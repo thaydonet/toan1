@@ -118,9 +118,7 @@ export function catalogForTarget(slug: string): LearningCatalog | undefined {
     return c.chapters.some(
       (chapter) =>
         `chuong-${chapter.slug}` === slug ||
-        chapter.lessons.some(
-          (l) => l.slug === resolved || l.skills.some((s) => s.id === slug),
-        ),
+        chapter.lessons.some((l) => l.slug === resolved || l.skills.some((s) => s.id === slug)),
     );
   });
 }
@@ -224,7 +222,11 @@ export function mergeLearningEvents(...groups: LearningEvent[][]): LearningEvent
   for (const group of groups) {
     for (const event of group) {
       try {
-        if (!event || typeof event.id !== 'string' || !Number.isFinite(Date.parse(event.createdAt))) {
+        if (
+          !event ||
+          typeof event.id !== 'string' ||
+          !Number.isFinite(Date.parse(event.createdAt))
+        ) {
           continue;
         }
         if (event.kind === 'read') {

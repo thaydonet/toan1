@@ -241,11 +241,15 @@ export function validateJsonContent(jsonStr: string): QuizJsonValidationResult {
       if (!firstErrorLoc) firstErrorLoc = { qIndex: idx, fieldName: 'question' };
     }
 
-    if (q.question && (q.question.includes('[[TIKZ') || q.question.includes('[ẢNH CHƯA CÓ LINK]'))) {
+    if (
+      q.question &&
+      (q.question.includes('[[TIKZ') || q.question.includes('[ẢNH CHƯA CÓ LINK]'))
+    ) {
       warnings.push(
         `Câu ${num}: Vẫn còn hình ảnh TikZ chưa được render hoặc chưa có link Cloudinary! Vui lòng hoàn tất render hoặc dán link ảnh.`,
       );
-      if (!firstErrorLoc) firstErrorLoc = { qIndex: idx, fieldName: 'question', snippet: q.question };
+      if (!firstErrorLoc)
+        firstErrorLoc = { qIndex: idx, fieldName: 'question', snippet: q.question };
     }
 
     if (
@@ -293,7 +297,9 @@ export function validateJsonContent(jsonStr: string): QuizJsonValidationResult {
         }
       }
 
-      const corr = asString(q.correct_option ?? q.correct).trim().toUpperCase();
+      const corr = asString(q.correct_option ?? q.correct)
+        .trim()
+        .toUpperCase();
       if (!corr) {
         warnings.push(
           `Câu ${num} (Trắc nghiệm - MCQ): Thiếu đáp án đúng ("correct_option" hoặc "correct").`,
@@ -327,10 +333,13 @@ export function validateJsonContent(jsonStr: string): QuizJsonValidationResult {
       const optsList = [optA, optB, optC, optD].filter((o) => o !== '');
       if (optsList.length < 2) {
         warnings.push(`Câu ${num} (Đúng/Sai - MSQ): Cần ít nhất 2 phương án lựa chọn.`);
-        if (!firstErrorLoc) firstErrorLoc = { qIndex: idx, fieldName: 'option_a', snippet: q.question };
+        if (!firstErrorLoc)
+          firstErrorLoc = { qIndex: idx, fieldName: 'option_a', snippet: q.question };
       }
 
-      const corr = asString(q.correct_option ?? q.correct).trim().toUpperCase();
+      const corr = asString(q.correct_option ?? q.correct)
+        .trim()
+        .toUpperCase();
       if (!corr) {
         warnings.push(
           `Câu ${num} (Đúng/Sai - MSQ): Thiếu đáp án đúng ("correct_option" hoặc "correct").`,
@@ -348,7 +357,9 @@ export function validateJsonContent(jsonStr: string): QuizJsonValidationResult {
     } else if (type === 'sa') {
       const corr = asString(q.correct_option ?? q.correct).trim();
       if (!corr) {
-        warnings.push(`Câu ${num} (Điền ngắn - SA): Thiếu đáp án ("correct_option" hoặc "correct").`);
+        warnings.push(
+          `Câu ${num} (Điền ngắn - SA): Thiếu đáp án ("correct_option" hoặc "correct").`,
+        );
         if (!firstErrorLoc) {
           firstErrorLoc = {
             qIndex: idx,

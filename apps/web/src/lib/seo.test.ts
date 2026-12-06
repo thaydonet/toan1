@@ -59,7 +59,9 @@ describe('seo, sitemap, and rss helpers', () => {
     const xml = buildRssXml(items, buildDate, SITE_ORIGIN);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     expect(xml).toContain('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">');
-    expect(xml).toContain('<atom:link href="https://toan1.com/rss.xml" rel="self" type="application/rss+xml" />');
+    expect(xml).toContain(
+      '<atom:link href="https://toan1.com/rss.xml" rel="self" type="application/rss+xml" />',
+    );
     expect(xml).toContain('<language>vi</language>');
     expect(xml).toContain('<guid isPermaLink="true">https://toan1.com/hoc-toan/</guid>');
   });

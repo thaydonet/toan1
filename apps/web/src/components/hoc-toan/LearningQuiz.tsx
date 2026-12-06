@@ -153,7 +153,9 @@ export default function LearningQuiz({
           <fieldset
             className="learn-question"
             key={`${round}-${question.id}`}
-            disabled={Boolean(finished) || (mode === 'practice' && answer !== undefined) || disabled}
+            disabled={
+              Boolean(finished) || (mode === 'practice' && answer !== undefined) || disabled
+            }
           >
             <legend>Câu {i + 1}</legend>
             <MathContent content={question.prompt} />

@@ -117,7 +117,10 @@ async function renderTikzToSvg(tikzCode: string): Promise<{ svg: string | null; 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
       const cleanErr =
-        errText.replace(/Error \d+:\s*/, '').trim().slice(0, 160) || `HTTP ${res.status}`;
+        errText
+          .replace(/Error \d+:\s*/, '')
+          .trim()
+          .slice(0, 160) || `HTTP ${res.status}`;
       return { svg: null, error: `Kroki: ${cleanErr}` };
     }
 
@@ -265,7 +268,10 @@ function hasTrue(opt: string): boolean {
 }
 
 function stripTrue(opt: string): string {
-  return opt.trimStart().replace(/^\\True\b\s*/i, '').trim();
+  return opt
+    .trimStart()
+    .replace(/^\\True\b\s*/i, '')
+    .trim();
 }
 
 function extractTikzBlocks(text: string): string[] {

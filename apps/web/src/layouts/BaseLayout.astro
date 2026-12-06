@@ -7,12 +7,7 @@ import '../styles/kids.css';
 import SiteHeader from '../components/navigation/SiteHeader.astro';
 import MobileBottomNav from '../components/navigation/MobileBottomNav.astro';
 import SiteFooter from '../components/shell/SiteFooter.astro';
-import {
-  DEFAULT_OG_IMAGE_PATH,
-  SITE_NAME,
-  SITE_ORIGIN,
-  toAbsoluteUrl,
-} from '../lib/seo';
+import { DEFAULT_OG_IMAGE_PATH, SITE_NAME, SITE_ORIGIN, toAbsoluteUrl } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -71,7 +66,9 @@ const serializedJsonLd = JSON.stringify(resolvedJsonLd).replace(/</g, '\\u003c')
     {resolvedKeywords && <meta name="keywords" content={resolvedKeywords} />}
     <meta
       name="robots"
-      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+      content={noindex
+        ? 'noindex, follow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1'}
     />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

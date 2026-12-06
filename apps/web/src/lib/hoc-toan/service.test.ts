@@ -45,9 +45,7 @@ describe('hoc-toan service', () => {
     expect(lessonPath('cuc-tri')).toBe('/hoc-toan/lop-12/tinh-don-dieu/');
     expect(lessonPath('cong-thuc-bayes')).toBe('/hoc-toan/lop-12/xac-suat-toan-phan/');
     expect(lessonPath('lop-11-day-so')).toBe('/hoc-toan/lop-11/lop-11-day-so/');
-    expect(lessonPath('chuong-ung-dung-dao-ham')).toBe(
-      '/hoc-toan/lop-12/chuong-ung-dung-dao-ham/',
-    );
+    expect(lessonPath('chuong-ung-dung-dao-ham')).toBe('/hoc-toan/lop-12/chuong-ung-dung-dao-ham/');
     expect(lessonPath('lop-10-menh-de')).toBe('/hoc-toan/lop-10/lop-10-menh-de/');
   });
 
@@ -58,7 +56,9 @@ describe('hoc-toan service', () => {
 
     const pool = getLessonQuizQuestions(lesson);
     const allCorrectAnswers = Object.fromEntries(pool.map((q) => [q.id, q.correct]));
-    const wrongAnswers = Object.fromEntries(pool.map((q) => [q.id, (q.correct + 1) % q.options.length]));
+    const wrongAnswers = Object.fromEntries(
+      pool.map((q) => [q.id, (q.correct + 1) % q.options.length]),
+    );
 
     const readEvent: LearningEvent = {
       id: 'evt-read',
@@ -95,7 +95,10 @@ describe('hoc-toan service', () => {
     expect(gradedPass.percentage).toBe(100);
     expect(gradedPass.correct).toBe(pool.length);
 
-    const merged = mergeLearningEvents([passCheckEvent, malformedEvent], [readEvent, lowCheckEvent]);
+    const merged = mergeLearningEvents(
+      [passCheckEvent, malformedEvent],
+      [readEvent, lowCheckEvent],
+    );
     expect(merged.map((e) => e.id)).toEqual(['evt-read', 'evt-check-low', 'evt-check-pass']);
 
     const lowSummary = summarizeLearning([readEvent, lowCheckEvent], lesson.slug);

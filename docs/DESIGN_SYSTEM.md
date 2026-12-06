@@ -12,40 +12,40 @@ Tài liệu quy chuẩn hệ thống thiết kế cho **TOAN1.COM**, kết hợp
 
 ## 2. Design Tokens (`apps/web/src/styles/tokens.css`)
 
-| Token                | Giá trị                        | Vai trò                                              |
-| -------------------- | ------------------------------ | ---------------------------------------------------- |
-| `--brand`            | `#005082`                      | Xanh thương hiệu chính (`.blueprint`, `.panel-bar`)  |
-| `--brand-hover`      | `#003a61`                      | Trạng thái hover nút chính / nền navy                |
-| `--brand-soft`       | `#ebf5fa`                      | Nền nhấn nhẹ xanh lam                                |
-| `--navy`             | `#003a61`                      | Xanh navy đậm cho nhấn mạnh thương hiệu              |
-| `--band-bg`          | `#062c47`                      | Nền dải blueprint đậm (Hero, Footer, thẻ nổi bật)    |
-| `--ground` / `--bg`  | `#ebf5fa`                      | Nền chính toàn trang (giấy bản vẽ sáng)              |
-| `--surface`          | `#ffffff`                      | Bề mặt panel / card chính                            |
-| `--surface-raised`   | `#f4f9fc`                      | Bề mặt phụ, ô thông số, hover nhẹ                   |
-| `--panel-bar-soft`   | `#d8f1f6`                      | Thanh tiêu đề phụ màu xanh băng                      |
-| `--panel-border`     | `#b9c7d6`                      | Viền chuẩn của `.panel` và bảng thông số             |
-| `--text`             | `#0e1a2b`                      | Chữ chính trên nền sáng (độ tương phản cao)          |
-| `--text-2`           | `#3b4656`                      | Chữ nội dung thứ cấp trên nền sáng                   |
-| `--text-muted`       | `#5b6676`                      | Chữ chú thích, mô tả phụ                             |
-| `--on-brand`         | `#cfe3ef`                      | Chữ chính trên nền `.band` / `.blueprint`            |
-| `--on-brand-muted`   | `#a9c9dc`                      | Chữ phụ trên nền `.band` / `.blueprint`              |
-| `--accent`           | `#005082`                      | Màu nhấn tương tác chính trên nền sáng               |
-| `--accent-cyan`      | `#64c8dc`                      | Cyan kỹ thuật (viền header, nút sáng trên nền đậm)   |
-| `--accent-secondary` | `#8b7cff`                      | Màu nhấn phụ cho tiếp tuyến và tham chiếu đồ thị     |
-| `--sale`             | `#c2410c`                      | Màu nhấn cam đất cho nhãn/CTA nổi bật                |
-| `--sale-soft`        | `#fdece3`                      | Nền dịu cho nhãn cam đất                             |
-| `--success`          | `#1e7b4f`                      | Trạng thái đúng / hoàn thành (nền sáng)              |
-| `--success-soft`     | `#e4f4ec`                      | Nền dịu trạng thái đúng                              |
-| `--warning`          | `#7a4a00`                      | Chữ gợi ý / lưu ý                                    |
-| `--warning-soft`     | `#fff7e6`                      | Nền dịu cho hộp gợi ý                                |
-| `--amber`            | `#e9a23b`                      | Điểm nhấn vàng hổ phách cho biểu tượng/đánh dấu      |
-| `--danger`           | `#be123c`                      | Trạng thái sai / cảnh báo lỗi                        |
-| `--danger-soft`      | `#ffe4e6`                      | Nền dịu cho thông báo lỗi                            |
-| `--canvas-bg`        | `#062c47`                      | Nền bảng tọa độ SVG & Phaser 2D                      |
-| `--border`           | `#e6ebf1`                      | Đường kẻ phân cách nhẹ trong nội bộ card             |
-| `--border-strong`    | `#b9c7d6`                      | Đường viền card, input và phân ô                     |
-| `--radius-card`      | `0.625rem` (`10px`)            | Bo góc chuẩn `.panel` và card                        |
-| `--content-max`      | `1200px`                       | Bề rộng tối đa vùng nội dung                         |
+| Token                | Giá trị             | Vai trò                                             |
+| -------------------- | ------------------- | --------------------------------------------------- |
+| `--brand`            | `#005082`           | Xanh thương hiệu chính (`.blueprint`, `.panel-bar`) |
+| `--brand-hover`      | `#003a61`           | Trạng thái hover nút chính / nền navy               |
+| `--brand-soft`       | `#ebf5fa`           | Nền nhấn nhẹ xanh lam                               |
+| `--navy`             | `#003a61`           | Xanh navy đậm cho nhấn mạnh thương hiệu             |
+| `--band-bg`          | `#062c47`           | Nền dải blueprint đậm (Hero, Footer, thẻ nổi bật)   |
+| `--ground` / `--bg`  | `#ebf5fa`           | Nền chính toàn trang (giấy bản vẽ sáng)             |
+| `--surface`          | `#ffffff`           | Bề mặt panel / card chính                           |
+| `--surface-raised`   | `#f4f9fc`           | Bề mặt phụ, ô thông số, hover nhẹ                   |
+| `--panel-bar-soft`   | `#d8f1f6`           | Thanh tiêu đề phụ màu xanh băng                     |
+| `--panel-border`     | `#b9c7d6`           | Viền chuẩn của `.panel` và bảng thông số            |
+| `--text`             | `#0e1a2b`           | Chữ chính trên nền sáng (độ tương phản cao)         |
+| `--text-2`           | `#3b4656`           | Chữ nội dung thứ cấp trên nền sáng                  |
+| `--text-muted`       | `#5b6676`           | Chữ chú thích, mô tả phụ                            |
+| `--on-brand`         | `#cfe3ef`           | Chữ chính trên nền `.band` / `.blueprint`           |
+| `--on-brand-muted`   | `#a9c9dc`           | Chữ phụ trên nền `.band` / `.blueprint`             |
+| `--accent`           | `#005082`           | Màu nhấn tương tác chính trên nền sáng              |
+| `--accent-cyan`      | `#64c8dc`           | Cyan kỹ thuật (viền header, nút sáng trên nền đậm)  |
+| `--accent-secondary` | `#8b7cff`           | Màu nhấn phụ cho tiếp tuyến và tham chiếu đồ thị    |
+| `--sale`             | `#c2410c`           | Màu nhấn cam đất cho nhãn/CTA nổi bật               |
+| `--sale-soft`        | `#fdece3`           | Nền dịu cho nhãn cam đất                            |
+| `--success`          | `#1e7b4f`           | Trạng thái đúng / hoàn thành (nền sáng)             |
+| `--success-soft`     | `#e4f4ec`           | Nền dịu trạng thái đúng                             |
+| `--warning`          | `#7a4a00`           | Chữ gợi ý / lưu ý                                   |
+| `--warning-soft`     | `#fff7e6`           | Nền dịu cho hộp gợi ý                               |
+| `--amber`            | `#e9a23b`           | Điểm nhấn vàng hổ phách cho biểu tượng/đánh dấu     |
+| `--danger`           | `#be123c`           | Trạng thái sai / cảnh báo lỗi                       |
+| `--danger-soft`      | `#ffe4e6`           | Nền dịu cho thông báo lỗi                           |
+| `--canvas-bg`        | `#062c47`           | Nền bảng tọa độ SVG & Phaser 2D                     |
+| `--border`           | `#e6ebf1`           | Đường kẻ phân cách nhẹ trong nội bộ card            |
+| `--border-strong`    | `#b9c7d6`           | Đường viền card, input và phân ô                    |
+| `--radius-card`      | `0.625rem` (`10px`) | Bo góc chuẩn `.panel` và card                       |
+| `--content-max`      | `1200px`            | Bề rộng tối đa vùng nội dung                        |
 
 ## 3. Ngữ pháp cấu trúc giao diện
 

@@ -561,7 +561,10 @@ export function HtmlExamEditor() {
             }
 
             if (tex) {
-              const cleanTex = tex.trim().replace(/^(\$\$|\$)(.*)(\$\$|\$)$/, '$2').trim();
+              const cleanTex = tex
+                .trim()
+                .replace(/^(\$\$|\$)(.*)(\$\$|\$)$/, '$2')
+                .trim();
               const rawDelimitedTex = isDisplay ? `$$${cleanTex}$$` : `$${cleanTex}$`;
 
               const span = doc.createElement('span');
@@ -638,11 +641,7 @@ export function HtmlExamEditor() {
 
     if (viewMode === 'code' && (newMode === 'visual' || newMode === 'split')) {
       const doc = iframeRef.current?.contentDocument;
-      if (
-        changeSourceRef.current === 'code' ||
-        !doc?.body ||
-        doc.body.innerHTML.trim() === ''
-      ) {
+      if (changeSourceRef.current === 'code' || !doc?.body || doc.body.innerHTML.trim() === '') {
         updateIframeContent(htmlContent);
       }
     }
@@ -916,7 +915,10 @@ export function HtmlExamEditor() {
   };
 
   const stats = useMemo(() => {
-    const textOnly = htmlContent.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const textOnly = htmlContent
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     const words = textOnly ? textOnly.split(' ').length : 0;
     const chars = textOnly.length;
     const sizeKb = (new Blob([htmlContent]).size / 1024).toFixed(1);
@@ -962,8 +964,8 @@ export function HtmlExamEditor() {
               </span>
             </div>
             <p className="text-xs text-slate-500 m-0">
-              Bấm trực tiếp vào công thức Toán để mở lại dạng <strong>$latex$</strong> sửa nhanh, rồi
-              bấm <strong>Render Math</strong> để hiển thị lại.
+              Bấm trực tiếp vào công thức Toán để mở lại dạng <strong>$latex$</strong> sửa nhanh,
+              rồi bấm <strong>Render Math</strong> để hiển thị lại.
             </p>
           </div>
         </div>
@@ -1698,8 +1700,8 @@ export function HtmlExamEditor() {
         <div className="flex items-center gap-2">
           <span className="text-emerald-600 font-bold">💡 Mẹo sửa công thức Toán:</span>
           <span>
-            Bấm trực tiếp vào bất kỳ công thức Toán nào trên đề thi để mở dạng{' '}
-            <code>$latex$</code> (khung vàng). Sửa xong, bấm <strong>Render Math</strong> (hoặc{' '}
+            Bấm trực tiếp vào bất kỳ công thức Toán nào trên đề thi để mở dạng <code>$latex$</code>{' '}
+            (khung vàng). Sửa xong, bấm <strong>Render Math</strong> (hoặc{' '}
             <strong>Ctrl + Enter</strong>) để hiển thị lại.
           </span>
         </div>

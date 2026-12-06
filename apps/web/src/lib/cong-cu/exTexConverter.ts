@@ -23,7 +23,12 @@ export function readExTexJson(input: string): ExTexQuiz {
       'JSON không hợp lệ. Kiểm tra dấu ngoặc, dấu phẩy và dùng \\\\ cho lệnh LaTeX trong chuỗi JSON.',
     );
   }
-  if (!quiz || typeof quiz.title !== 'string' || !Array.isArray(quiz.questions) || !quiz.questions.length) {
+  if (
+    !quiz ||
+    typeof quiz.title !== 'string' ||
+    !Array.isArray(quiz.questions) ||
+    !quiz.questions.length
+  ) {
     throw new Error('JSON cần có title và mảng questions không rỗng.');
   }
   quiz.questions.forEach((q, index) => {
@@ -47,7 +52,8 @@ export function readExTexJson(input: string): ExTexQuiz {
     if (q.type === 'mcq' || q.type === 'msq') {
       if (
         LETTERS.some(
-          (letter) => typeof q[`option_${letter.toLowerCase()}` as keyof LatexQuestion] !== 'string',
+          (letter) =>
+            typeof q[`option_${letter.toLowerCase()}` as keyof LatexQuestion] !== 'string',
         )
       ) {
         fail('cần đủ option_a, option_b, option_c, option_d.');
@@ -112,10 +118,7 @@ export async function texToExJson(
       };
       const q = quiz.questions[index];
       if (!q) return;
-      if (
-        extras.difficulty_level &&
-        ['easy', 'medium', 'hard'].includes(extras.difficulty_level)
-      ) {
+      if (extras.difficulty_level && ['easy', 'medium', 'hard'].includes(extras.difficulty_level)) {
         q.difficulty_level = extras.difficulty_level;
       }
       if (typeof extras.is_dynamic === 'boolean') q.is_dynamic = extras.is_dynamic;
@@ -201,7 +204,12 @@ export async function withReferenceTikz(input: string, reference: string): Promi
 
       if (ids.length > images.length) {
         targetQ[field] =
-          targetVal + '\n' + ids.slice(images.length).map((id) => `[[TIKZ:${id}]]`).join('\n');
+          targetVal +
+          '\n' +
+          ids
+            .slice(images.length)
+            .map((id) => `[[TIKZ:${id}]]`)
+            .join('\n');
       }
       if (images.length > ids.length) continue;
 
@@ -271,7 +279,11 @@ export function jsonToExTex(input: string): { tex: string; title: string; warnin
       const columns = Math.max(0, ...rows.map((row) => row.length));
       return columns
         ? `\\begin{center}\n\\begin{tabular}{|${'c|'.repeat(columns)}}\n\\hline\n${rows
-            .map((row) => [...row, ...Array<string>(columns - row.length).fill('')].join(' & ') + ' \\\\ \\hline')
+            .map(
+              (row) =>
+                [...row, ...Array<string>(columns - row.length).fill('')].join(' & ') +
+                ' \\\\ \\hline',
+            )
             .join('\n')}\n\\end{tabular}\n\\end{center}`
         : '';
     });

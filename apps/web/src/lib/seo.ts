@@ -55,11 +55,7 @@ export function getSitemapEntries(
   const entries: SitemapEntry[] = [];
   const seen = new Set<string>();
 
-  const push = (
-    path: string,
-    changefreq: SitemapEntry['changefreq'],
-    priority: string,
-  ) => {
+  const push = (path: string, changefreq: SitemapEntry['changefreq'], priority: string) => {
     const loc = toAbsoluteUrl(path, origin);
     if (seen.has(loc)) return;
     seen.add(loc);

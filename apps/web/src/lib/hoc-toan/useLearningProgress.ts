@@ -34,11 +34,9 @@ export function useLearningProgress() {
   }, []);
 
   const record = useCallback((event: LearningEvent) => {
-    const merged = mergeLearningEvents(
-      readLearningEvents(DEFAULT_OWNER),
-      eventsRef.current,
-      [event],
-    );
+    const merged = mergeLearningEvents(readLearningEvents(DEFAULT_OWNER), eventsRef.current, [
+      event,
+    ]);
     const saved = writeLearningEvents(merged, DEFAULT_OWNER);
     eventsRef.current = merged;
     setEvents(merged);

@@ -53,9 +53,8 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
   const [volume, setVolume] = useState(0);
 
   const candidate = slug ? findLearningLesson(slug) : undefined;
-  const lesson = candidate && learningLessons.some((l) => l.slug === candidate.slug)
-    ? candidate
-    : undefined;
+  const lesson =
+    candidate && learningLessons.some((l) => l.slug === candidate.slug) ? candidate : undefined;
   const chapter: LearningChapter | undefined = slug
     ? catalog.chapters.find((c) => `chuong-${c.slug}` === slug)
     : undefined;
@@ -90,10 +89,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
     }
   }, [chapter, slug]);
 
-  const lessonQuestions = useMemo(
-    () => (lesson ? getLessonQuizQuestions(lesson) : []),
-    [lesson],
-  );
+  const lessonQuestions = useMemo(() => (lesson ? getLessonQuizQuestions(lesson) : []), [lesson]);
 
   const renderProgressBadge = (itemSlug: string) => {
     const item = summaryOf(itemSlug);
@@ -122,9 +118,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
     });
   };
 
-  const lessonIndex = lesson
-    ? learningLessons.findIndex((item) => item.slug === lesson.slug)
-    : -1;
+  const lessonIndex = lesson ? learningLessons.findIndex((item) => item.slug === lesson.slug) : -1;
   const prevLesson = lessonIndex > 0 ? learningLessons[lessonIndex - 1] : undefined;
   const nextSeqLesson =
     lessonIndex >= 0 && lessonIndex < learningLessons.length - 1
@@ -169,8 +163,8 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                 <h1>
                   {lesson
                     ? learningTitle(lesson)
-                    : chapter?.title ??
-                      (isProgress ? 'Tiến độ của tôi' : 'Hiểu kiến thức. Luyện vững từng dạng.')}
+                    : (chapter?.title ??
+                      (isProgress ? 'Tiến độ của tôi' : 'Hiểu kiến thức. Luyện vững từng dạng.'))}
                 </h1>
                 <p>
                   {lesson
@@ -234,7 +228,9 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                       Kết nối tri thức · {course.chapters.length} chương ·{' '}
                       {course.chapters.flatMap((c) => c.lessons).length} bài
                     </p>
-                    <span>{course.grade === resolvedGrade ? 'Đang xem lộ trình' : 'Vào học →'}</span>
+                    <span>
+                      {course.grade === resolvedGrade ? 'Đang xem lộ trình' : 'Vào học →'}
+                    </span>
                   </a>
                 ))}
               </div>
@@ -255,9 +251,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                     </a>
                   ))}
                   {currentChapter && (!currentChapter.theoryOnly || currentChapter.review) && (
-                    <a href={lessonPath(`chuong-${currentChapter.slug}`)}>
-                      Bài tập cuối chương →
-                    </a>
+                    <a href={lessonPath(`chuong-${currentChapter.slug}`)}>Bài tập cuối chương →</a>
                   )}
                   <p>
                     <Clock3 size={15} /> Khoảng {lesson.duration} phút
@@ -611,11 +605,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                         {items.map((l) => {
                           const qTotal = getLessonQuizQuestions(l).length;
                           return (
-                            <a
-                              key={l.slug}
-                              href={lessonPath(l.slug)}
-                              className="learn-lesson-card"
-                            >
+                            <a key={l.slug} href={lessonPath(l.slug)} className="learn-lesson-card">
                               <BookOpen size={20} />
                               <div>
                                 <h3>{learningTitle(l)}</h3>

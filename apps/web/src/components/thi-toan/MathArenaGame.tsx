@@ -148,7 +148,18 @@ export function MathArenaGame() {
         setSelectedOpt(null);
       }, 520);
     },
-    [phase, selectedOpt, question, correctCount, answeredCount, combo, maxCombo, mode, grade, finishRound],
+    [
+      phase,
+      selectedOpt,
+      question,
+      correctCount,
+      answeredCount,
+      combo,
+      maxCombo,
+      mode,
+      grade,
+      finishRound,
+    ],
   );
 
   useEffect(() => {
@@ -321,17 +332,19 @@ export function MathArenaGame() {
         <span className="arena-hud__pill">🔥 {combo}</span>
       </div>
 
-      <div className="arena-progress" role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100}>
+      <div
+        className="arena-progress"
+        role="progressbar"
+        aria-valuenow={progressPct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
         <span className="arena-progress__fill" style={{ width: `${progressPct}%` }} />
       </div>
 
       <div
         className={`arena-card ${
-          selectedOpt !== null
-            ? selectedOpt === question.answer
-              ? 'is-right'
-              : 'is-wrong'
-            : ''
+          selectedOpt !== null ? (selectedOpt === question.answer ? 'is-right' : 'is-wrong') : ''
         }`}
       >
         {question.visual && <div className="arena-visual">{question.visual}</div>}

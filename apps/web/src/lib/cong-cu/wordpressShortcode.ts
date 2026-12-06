@@ -141,7 +141,8 @@ export function parseQuizShortcode(shortcode: string): ToolQuizJson {
   if (!shortcode.trim()) throw new Error('Vui lòng nhập Shortcode.');
 
   const questions: ToolQuestion[] = [];
-  const shortcodeRegex = /\[(quiz_question|quiz_question_T_F|quiz_question_TLN|quiz_question_TL)\s+([^\]]+)\]/g;
+  const shortcodeRegex =
+    /\[(quiz_question|quiz_question_T_F|quiz_question_TLN|quiz_question_TL)\s+([^\]]+)\]/g;
   let match: RegExpExecArray | null;
 
   while ((match = shortcodeRegex.exec(shortcode)) !== null) {

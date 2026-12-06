@@ -15,9 +15,12 @@ export default function ExTexConverter() {
   const [warnings, setWarnings] = useState<string[]>([]);
   const generation = useRef(0);
 
-  useEffect(() => () => {
-    generation.current += 1;
-  }, []);
+  useEffect(
+    () => () => {
+      generation.current += 1;
+    },
+    [],
+  );
 
   const run = async (action: (current: number) => Promise<void>) => {
     if (busy) return;
@@ -89,8 +92,7 @@ export default function ExTexConverter() {
 
   const download = (content: string, extension: 'json' | 'tex') => {
     const blob = new Blob([content], {
-      type:
-        extension === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8',
+      type: extension === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8',
     });
     downloadBlob(blob, `ex-tex.${extension}`);
   };

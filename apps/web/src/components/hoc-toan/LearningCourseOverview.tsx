@@ -29,10 +29,7 @@ export function LearningCourseOverview() {
   const progress = useLearningProgress();
 
   const catalog = getLearningCatalog(grade) ?? learningCatalogs[0]!;
-  const learningLessons = useMemo(
-    () => catalog.chapters.flatMap((c) => c.lessons),
-    [catalog],
-  );
+  const learningLessons = useMemo(() => catalog.chapters.flatMap((c) => c.lessons), [catalog]);
   const volumeOneCount = catalog.chapters
     .filter((c) => c.volume === 1)
     .flatMap((c) => c.lessons).length;
@@ -171,10 +168,7 @@ export function LearningCourseOverview() {
                       ))}
                     </div>
                     {(!chapter.theoryOnly || chapter.review) && (
-                      <a
-                        className="home-chapter-check"
-                        href={lessonPath(`chuong-${chapter.slug}`)}
-                      >
+                      <a className="home-chapter-check" href={lessonPath(`chuong-${chapter.slug}`)}>
                         Bài tập cuối chương <ArrowRight size={15} />
                       </a>
                     )}

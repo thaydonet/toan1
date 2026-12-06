@@ -19,9 +19,12 @@ export default function TikzConverter() {
   const [zoom, setZoom] = useState(100);
   const request = useRef(0);
 
-  useEffect(() => () => {
-    request.current += 1;
-  }, []);
+  useEffect(
+    () => () => {
+      request.current += 1;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!svg) {
@@ -128,7 +131,11 @@ export default function TikzConverter() {
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 className="font-semibold text-slate-800">Hình đã render</h3>
             {preview && (
-              <a href={preview} download="tikz.svg" className="text-sm text-blue-700 hover:underline">
+              <a
+                href={preview}
+                download="tikz.svg"
+                className="text-sm text-blue-700 hover:underline"
+              >
                 Tải SVG
               </a>
             )}

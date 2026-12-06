@@ -57,7 +57,9 @@ describe('cong-cu tools', () => {
     expect(valid.type).toBe('success');
     expect(valid.stats).toEqual({ total: 4, mcq: 1, msq: 1, sa: 1, tl: 1 });
 
-    const invalid = validateJsonContent('{"title": "Test", "questions": [{"question": "\\sqrt{x}"}]}');
+    const invalid = validateJsonContent(
+      '{"title": "Test", "questions": [{"question": "\\sqrt{x}"}]}',
+    );
     expect(invalid.isValid).toBe(false);
     expect(invalid.type).toBe('error');
     expect(invalid.errorLine).toBe(1);
