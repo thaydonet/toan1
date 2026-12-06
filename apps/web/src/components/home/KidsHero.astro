@@ -1,0 +1,200 @@
+---
+const WORLDS = [
+  { href: '/thi-toan/', icon: '🏆', label: 'Thi Toán', hint: 'Đấu trường 60s', tone: 'emerald' },
+  { href: '/play/', icon: '🎮', label: 'Trò chơi', hint: 'Đố vui & logic', tone: 'sky' },
+  { href: '/cong-cu/', icon: '🧰', label: 'Công cụ', hint: 'Đồ thị & hình học', tone: 'gold' },
+  { href: '/explore/', icon: '🔭', label: 'Khám phá', hint: 'Kéo thả trực quan', tone: 'coral' },
+];
+---
+
+<section class="kids-hero" aria-labelledby="kids-hero-title">
+  <span class="kh-float kh-float--1" aria-hidden="true">+</span>
+  <span class="kh-float kh-float--2" aria-hidden="true">×</span>
+  <span class="kh-float kh-float--3" aria-hidden="true">7</span>
+  <span class="kh-float kh-float--4" aria-hidden="true">★</span>
+
+  <div class="container kids-hero__inner">
+    <div class="kids-hero__copy">
+      <div class="kh-hud">
+        <div class="kh-chips" aria-label="Tiến độ của bạn">
+          <span class="kh-chip kh-chip--star">⭐ <b data-stars>0</b> sao</span>
+          <span class="kh-chip kh-chip--fire">🔥 Chuỗi <b data-streak>0</b></span>
+          <span class="kh-chip kh-chip--lvl">Cấp <b data-level>1</b></span>
+        </div>
+        <div
+          class="kh-xp"
+          role="progressbar"
+          aria-label="Điểm kinh nghiệm"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          data-xp-bar
+        >
+          <span class="kh-xp__fill" data-xp-fill></span>
+        </div>
+      </div>
+
+      <h1 id="kids-hero-title" class="kids-hero__title">
+        Chơi Game Toán <span class="kh-grad">vui mỗi ngày!</span>
+      </h1>
+      <p class="kids-hero__lead">
+        Giải đố nhanh, gom sao, thi đấu tính nhẩm cùng TOAN1 ngay trên điện thoại.
+      </p>
+
+      <div class="kids-hero__cta">
+        <a class="kh-btn kh-btn--go" href="/thi-toan/">▶ Thi Toán ngay</a>
+        <a class="kh-btn kh-btn--alt" href="/play/">🎮 Kho Trò chơi</a>
+      </div>
+    </div>
+
+    <div class="kids-hero__stage">
+      <div class="kh-owl" aria-hidden="true">
+        <div class="kh-owl__face">🦉</div>
+      </div>
+      <div class="kh-card" data-game>
+        <div class="kh-card__top">
+          <span class="kh-card__tag">⚡ Đố vui nhanh</span>
+          <span class="kh-card__round">Câu <b data-round>1</b>/5</span>
+        </div>
+        <p class="kh-q" data-question aria-live="polite">…</p>
+        <div class="kh-answers" data-answers></div>
+        <p class="kh-feedback" data-feedback aria-live="polite">Chọn đáp án đúng để nhận ⭐</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <ul class="kh-worlds">
+      {
+        WORLDS.map((w) => (
+          <li>
+            <a class={`kh-world kh-world--${w.tone}`} href={w.href}>
+              <span class="kh-world__icon" aria-hidden="true">{w.icon}</span>
+              <span class="kh-world__label">{w.label}</span>
+              <span class="kh-world__hint">{w.hint}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  const KEY = 'toan1:kids-progress';
+  const PROGRESS_EVENT = 'toan1:progress-updated';
+  type Progress = { stars: number; streak: number };
+
+  const loadProgress = (): Progress => {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<Progress>;
+      return { stars: Number(v.stars) || 0, streak: Number(v.streak) || 0 };
+    } catch {
+      return { stars: 0, streak: 0 };
+    }
+  };
+
+  const saveProgress = (p: Progress) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(p));
+      window.dispatchEvent(new CustomEvent(PROGRESS_EVENT));
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
+  const root = document.querySelector<HTMLElement>('.kids-hero');
+  if (root) {
+    const qEl = root.querySelector<HTMLElement>('[data-question]');
+    const aEl = root.querySelector<HTMLElement>('[data-answers]');
+    const fb = root.querySelector<HTMLElement>('[data-feedback]');
+    const roundEl = root.querySelector<HTMLElement>('[data-round]');
+    const starsEl = root.querySelector<HTMLElement>('[data-stars]');
+    const streakEl = root.querySelector<HTMLElement>('[data-streak]');
+    const lvlEl = root.querySelector<HTMLElement>('[data-level]');
+    const xpBar = root.querySelector<HTMLElement>('[data-xp-bar]');
+    const xpFill = root.querySelector<HTMLElement>('[data-xp-fill]');
+    const card = root.querySelector<HTMLElement>('[data-game]');
+
+    if (qEl && aEl && fb && roundEl && starsEl && streakEl && lvlEl && xpBar && xpFill && card) {
+      let progress = loadProgress();
+      let round = 1;
+      let locked = false;
+
+      const renderStats = () => {
+        progress = loadProgress();
+        starsEl.textContent = String(progress.stars);
+        streakEl.textContent = String(progress.streak);
+        const level = Math.floor(progress.stars / 5) + 1;
+        const pct = ((progress.stars % 5) / 5) * 100;
+        lvlEl.textContent = String(level);
+        xpFill.style.width = `${Math.max(pct, 8)}%`;
+        xpBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      };
+
+      const rnd = (a: number, b: number) => Math.floor(Math.random() * (b - a + 1)) + a;
+      const EMOJI = ['🍎', '🐟', '🚀', '🍪', '🐥', '🌟'] as const;
+
+      const nextQuestion = () => {
+        locked = false;
+        card.classList.remove('is-right', 'is-wrong');
+        const e = EMOJI[rnd(0, EMOJI.length - 1)] ?? '🍎';
+        const a = rnd(1, 5);
+        const b = rnd(1, 5);
+        const ans = a + b;
+        qEl.innerHTML = `<span class="kh-q__emo">${e.repeat(a)}</span> <span class="kh-q__op">+</span> <span class="kh-q__emo">${e.repeat(b)}</span> <span class="kh-q__op">=</span> <span class="kh-q__box">?</span>`;
+        const opts = new Set<number>([ans]);
+        while (opts.size < 3) {
+          opts.add(Math.max(2, ans + rnd(-3, 3)));
+        }
+        aEl.innerHTML = '';
+        [...opts]
+          .sort(() => Math.random() - 0.5)
+          .forEach((n, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `kh-ans kh-ans--${i}`;
+            btn.textContent = String(n);
+            btn.setAttribute('aria-label', `Đáp án ${n}`);
+            btn.addEventListener('click', () => choose(btn, n === ans));
+            aEl.appendChild(btn);
+          });
+        roundEl.textContent = String(round);
+        fb.textContent = 'Chọn đáp án đúng để nhận ⭐';
+      };
+
+      const choose = (btn: HTMLButtonElement, ok: boolean) => {
+        if (locked) return;
+        if (ok) {
+          locked = true;
+          btn.classList.add('is-correct');
+          card.classList.add('is-right');
+          progress.stars += 1;
+          progress.streak += 1;
+          fb.textContent =
+            progress.streak >= 3
+              ? `🔥 Siêu quá! Chuỗi ${progress.streak} câu đúng!`
+              : '🎉 Giỏi lắm! +1 ⭐';
+          saveProgress(progress);
+          renderStats();
+          round = round >= 5 ? 1 : round + 1;
+          window.setTimeout(nextQuestion, 1100);
+        } else {
+          progress.streak = 0;
+          btn.classList.add('is-wrong');
+          btn.disabled = true;
+          card.classList.remove('is-wrong');
+          void card.offsetWidth;
+          card.classList.add('is-wrong');
+          fb.textContent = 'Ối, thử lại nào! Đếm từng hình nhé 💪';
+          saveProgress(progress);
+          renderStats();
+        }
+      };
+
+      window.addEventListener(PROGRESS_EVENT, renderStats);
+      renderStats();
+      nextQuestion();
+    }
+  }
+</script>

@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SITE_ORIGIN,
+  buildBreadcrumbJsonLd,
+  buildRssXml,
+  buildSitemapXml,
+  escapeXml,
+  getRssItems,
+  getSitemapEntries,
+  toAbsoluteUrl,
+} from './seo.js';
+
+describe('seo, sitemap, and rss helpers', () => {
+  it('builds absolute URLs anchored on https://toan1.com', () => {
+    expect(toAbsoluteUrl('/')).toBe('https://toan1.com/');
+    expect(toAbsoluteUrl('/hoc-toan/')).toBe('https://toan1.com/hoc-toan/');
+    expect(toAbsoluteUrl('cong-cu/')).toBe('https://toan1.com/cong-cu/');
+    expect(toAbsoluteUrl('https://tool.lop12.com/cham-thi')).toBe(
+      'https://tool.lop12.com/cham-thi',
+    );
+  });
+
+  it('generates 121 deduplicated sitemap entries excluding fixtures, /create/, and /tien-do/', () => {
+    const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
+    expect(entries).toHaveLength(121);
+
+    const locs = entries.map((e) => e.loc);
+    expect(new Set(locs).size).toBe(121);
+    expect(locs).toContain('https://toan1.com/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/');
+    expect(locs).toContain('https://toan1.com/cong-cu/');
+    expect(locs).toContain('https://toan1.com/thi-toan/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-12/tinh-don-dieu/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-12/chuong-ung-dung-dao-ham/');
+    expect(locs).toContain('https://toan1.com/explore/function-explorer/');
+
+    for (const loc of locs) {
+      expect(loc.startsWith('https://toan1.com/')).toBe(true);
+      expect(loc).not.toContain('-fixture');
+      expect(loc).not.toContain('/tien-do/');
+      expect(loc).not.toBe('https://toan1.com/create/');
+    }
+
+    const xml = buildSitemapXml(entries);
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(xml).toContain('<loc>https://toan1.com/hoc-toan/lop-12/tinh-don-dieu/</loc>');
+  });
+
+  it('generates valid RSS 2.0 XML with escaped entities and absolute links', () => {
+    expect(escapeXml('A & B < C > D "E" \'F\'')).toBe(
+      'A &amp; B &lt; C &gt; D &quot;E&quot; &apos;F&apos;',
+    );
+
+    const buildDate = new Date('2026-12-06T10:00:00Z');
+    const items = getRssItems(SITE_ORIGIN, buildDate);
+    expect(items.length).toBe(90);
+
+    const xml = buildRssXml(items, buildDate, SITE_ORIGIN);
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">');
+    expect(xml).toContain('<atom:link href="https://toan1.com/rss.xml" rel="self" type="application/rss+xml" />');
+    expect(xml).toContain('<language>vi</language>');
+    expect(xml).toContain('<guid isPermaLink="true">https://toan1.com/hoc-toan/</guid>');
+  });
+
+  it('builds BreadcrumbList JSON-LD with absolute item URLs', () => {
+    const ld = buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Học Toán', path: '/hoc-toan/' },
+    ]);
+    expect(ld['@type']).toBe('BreadcrumbList');
+    const list = ld.itemListElement as Array<{ position: number; name: string; item: string }>;
+    expect(list).toHaveLength(2);
+    expect(list[1]?.item).toBe('https://toan1.com/hoc-toan/');
+  });
+});

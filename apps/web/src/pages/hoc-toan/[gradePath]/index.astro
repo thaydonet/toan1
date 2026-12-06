@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { MathLearningView } from '../../../components/hoc-toan/MathLearningView';
+import { learningCatalogs } from '../../../lib/hoc-toan/service';
+import { toAbsoluteUrl } from '../../../lib/seo';
+
+export function getStaticPaths() {
+  return learningCatalogs.map((catalog) => ({
+    params: { gradePath: `lop-${catalog.grade}` },
+    props: {
+      grade: catalog.grade,
+      lessonCount: catalog.chapters.flatMap((c) => c.lessons).length,
+      chapterCount: catalog.chapters.length,
+    },
+  }));
+}
+
+interface Props {
+  grade: number;
+  lessonCount: number;
+  chapterCount: number;
+}
+
+const { grade, lessonCount, chapterCount } = Astro.props;
+const canonicalPath = `/hoc-toan/lop-${grade}/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: `Học Toán ${grade} Kết nối tri thức`,
+  description: `Lộ trình Học Toán ${grade} Kết nối tri thức gồm ${chapterCount} chương và ${lessonCount} bài học có lý thuyết, ví dụ và câu hỏi tự luyện.`,
+  url: toAbsoluteUrl(canonicalPath),
+  educationalLevel: `Toán ${grade}`,
+  isAccessibleForFree: true,
+  inLanguage: 'vi',
+};
+---
+
+<BaseLayout
+  title={`Học Toán ${grade} Kết nối tri thức — ${lessonCount} bài học | TOAN1.COM`}
+  description={`Lộ trình Học Toán ${grade} Kết nối tri thức gồm ${chapterCount} chương và ${lessonCount} bài học có lý thuyết, ví dụ và câu hỏi tự luyện.`}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <MathLearningView client:load grade={grade} />
+</BaseLayout>

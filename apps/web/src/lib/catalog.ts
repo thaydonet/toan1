@@ -1,0 +1,378 @@
+import { PILLAR_IDS, type PillarId } from '@toan1/shared';
+
+export interface PortalItem {
+  id: PillarId;
+  label: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  href: string;
+}
+
+export interface DiscoveryItem {
+  id: string;
+  title: string;
+  pillar: PillarId;
+  level: 'Cơ bản' | 'Phổ thông' | 'Nâng cao';
+  formatLabel: string;
+  summary: string;
+  tags: string[];
+  href: string;
+}
+
+export interface DailyChallengeItem {
+  id: string;
+  topic: string;
+  prompt: string;
+  options: readonly string[];
+  correctIndex: number;
+  hint: string;
+  explanation: string;
+  relatedHref: string;
+}
+
+export interface SearchMatch {
+  id: string;
+  kind: 'portal' | 'discovery';
+  title: string;
+  subtitle: string;
+  badge: string;
+  href: string;
+}
+
+const PORTAL_META: Record<PillarId, Omit<PortalItem, 'id'>> = {
+  explore: {
+    label: 'Khám phá',
+    title: 'Khám phá trực quan',
+    description: 'Chạm, kéo tham số và quan sát hiện tượng Toán học thay đổi theo thời gian thực.',
+    ctaLabel: 'Mở Khám phá',
+    href: '/explore/',
+  },
+  play: {
+    label: 'Trò chơi',
+    title: 'Thử thách & Game 2D',
+    description: 'Rèn tư duy qua câu đố logic, thử thách hình học và nhiệm vụ mỗi ngày.',
+    ctaLabel: 'Vào Trò chơi',
+    href: '/play/',
+  },
+  create: {
+    label: 'Công cụ',
+    title: 'Công cụ Toán học',
+    description:
+      'Vẽ đồ thị, dựng hình học 2D, chuyển đổi LaTeX Ex_TeX, TikZ, JSON, sửa HTML và bộ công cụ Toán miễn phí.',
+    ctaLabel: 'Mở Công cụ',
+    href: '/cong-cu/',
+  },
+  solve: {
+    label: 'Giải toán',
+    title: 'Giải & kiểm chứng',
+    description: 'Phân tích bài toán từng bước, nhận gợi ý và minh họa trực quan.',
+    ctaLabel: 'Mở Giải toán',
+    href: '/solve/',
+  },
+  learn: {
+    label: 'Học Toán',
+    title: 'Học Toán THPT',
+    description:
+      'Mở bài học Toán 10, 11, 12 theo sách Kết nối tri thức, xem ví dụ và tự kiểm tra ngay sau khi học.',
+    ctaLabel: 'Vào Học Toán',
+    href: '/hoc-toan/',
+  },
+};
+
+export function getPillarLabel(pillar: PillarId): string {
+  return PORTAL_META[pillar].label;
+}
+
+export function getExperienceTypeLabel(type: string): string {
+  switch (type) {
+    case 'explore':
+      return 'Khám phá';
+    case 'game':
+      return 'Trò chơi';
+    case 'studio':
+      return 'Công cụ';
+    case 'solve':
+      return 'Giải toán';
+    case 'learn':
+    case 'lesson':
+      return 'Học Toán';
+    default:
+      return type;
+  }
+}
+
+export interface NavItem {
+  id: string;
+  label: string;
+  href: string;
+  icon: string;
+}
+
+export const PORTALS: readonly PortalItem[] = PILLAR_IDS.map((id) => ({
+  id,
+  ...PORTAL_META[id],
+}));
+
+export const DESKTOP_NAV_ITEMS: readonly NavItem[] = [
+  { id: 'play', label: 'Trò chơi', href: '/play/', icon: '🎮' },
+  { id: 'thi-toan', label: 'Thi Toán', href: '/thi-toan/', icon: '🏆' },
+  { id: 'explore', label: 'Khám phá', href: '/explore/', icon: '🔭' },
+  { id: 'tools', label: 'Công cụ', href: '/cong-cu/', icon: '🧰' },
+  { id: 'solve', label: 'Giải toán', href: '/solve/', icon: '🧮' },
+  { id: 'learn', label: 'Học Toán', href: '/hoc-toan/', icon: '📚' },
+];
+
+export const MOBILE_TAB_ITEMS: readonly NavItem[] = [
+  { id: 'home', label: 'Trang chủ', href: '/', icon: '🏠' },
+  { id: 'play', label: 'Trò chơi', href: '/play/', icon: '🎮' },
+  { id: 'thi-toan', label: 'Thi Toán', href: '/thi-toan/', icon: '🏆' },
+  { id: 'tools', label: 'Công cụ', href: '/cong-cu/', icon: '🧰' },
+  { id: 'explore', label: 'Khám phá', href: '/explore/', icon: '🔭' },
+];
+
+export const DISCOVERIES: readonly DiscoveryItem[] = [
+  {
+    id: 'thi-toan',
+    title: 'Đấu trường Thi Toán',
+    pillar: 'play',
+    level: 'Cơ bản',
+    formatLabel: 'Thi 60s / 10 câu',
+    summary: 'Thi tính nhẩm theo lớp, gom sao, giữ chuỗi combo và săn huy chương vàng.',
+    tags: ['thi toán', 'tính nhẩm', 'đấu trường'],
+    href: '/thi-toan/',
+  },
+  {
+    id: 'function-explorer',
+    title: 'Khám phá Hàm số',
+    pillar: 'explore',
+    level: 'Phổ thông',
+    formatLabel: 'Đồ thị SVG',
+    summary: 'Kéo biên độ, tần số và pha để hiểu ngay đồ thị hàm số phản ứng ra sao.',
+    tags: ['đồ thị', 'hàm số', 'lượng giác'],
+    href: '/explore/function-explorer/',
+  },
+  {
+    id: 'tangent-derivative',
+    title: 'Tiếp tuyến & Đạo hàm',
+    pillar: 'explore',
+    level: 'Phổ thông',
+    formatLabel: 'Mô phỏng SVG',
+    summary: 'Di chuyển điểm tiếp xúc và quan sát hệ số góc tiếp tuyến chính là đạo hàm.',
+    tags: ['đạo hàm', 'tiếp tuyến', 'giải tích'],
+    href: '/explore/tangent-derivative/',
+  },
+  {
+    id: 'vector-playground',
+    title: 'Sân chơi Vector 2D',
+    pillar: 'explore',
+    level: 'Cơ bản',
+    formatLabel: 'Tọa độ SVG',
+    summary: 'Kéo các vector trong mặt phẳng để nhìn rõ phép cộng, trừ và tích vô hướng.',
+    tags: ['vector', 'hình học', 'tọa độ'],
+    href: '/explore/vector-playground/',
+  },
+  {
+    id: 'logic-puzzle',
+    title: 'Câu đố Tư duy Logic',
+    pillar: 'play',
+    level: 'Cơ bản',
+    formatLabel: 'Trắc nghiệm 5 vòng',
+    summary: 'Chuỗi câu đố suy luận ngắn giúp làm nóng tư duy quy luật, tổ hợp và mệnh đề.',
+    tags: ['câu đố', 'logic', 'tư duy'],
+    href: '/play/logic-puzzle/',
+  },
+  {
+    id: 'geometry-challenge',
+    title: 'Thử thách Hình học 2D',
+    pillar: 'play',
+    level: 'Phổ thông',
+    formatLabel: 'Game Phaser 2D',
+    summary: 'Đặt điểm trên lưới tọa độ 2D để giải bài toán trung điểm, đối xứng và Pytago.',
+    tags: ['hình học', 'tọa độ', 'game 2d'],
+    href: '/play/geometry-challenge/',
+  },
+  {
+    id: 'probability-lab',
+    title: 'Phòng thí nghiệm Xác suất',
+    pillar: 'explore',
+    level: 'Phổ thông',
+    formatLabel: 'Mô phỏng ngẫu nhiên',
+    summary: 'Mô phỏng hàng trăm phép thử ngẫu nhiên để thấy tần suất hội tụ về xác suất.',
+    tags: ['xác suất', 'thống kê', 'mô phỏng'],
+    href: '/explore/#probability-lab',
+  },
+  {
+    id: 'hoc-toan',
+    title: 'Học Toán THPT (Lớp 10–12)',
+    pillar: 'learn',
+    level: 'Phổ thông',
+    formatLabel: '79 bài · Tự luyện',
+    summary:
+      'Lộ trình Toán 10, 11, 12 Kết nối tri thức với lý thuyết, ví dụ từng bước và kiểm tra cuối bài.',
+    tags: ['học toán', 'thpt', 'toán 10', 'toán 11', 'toán 12'],
+    href: '/hoc-toan/',
+  },
+  {
+    id: 'fibonacci-golden-ratio',
+    title: 'Fibonacci & Tỷ lệ vàng',
+    pillar: 'learn',
+    level: 'Nâng cao',
+    formatLabel: 'Bài học trực quan',
+    summary: 'Khám phá tỷ lệ giữa hai số Fibonacci liên tiếp tiến dần tới hằng số vàng φ.',
+    tags: ['dãy số', 'fibonacci', 'tỷ lệ vàng'],
+    href: '/hoc-toan/lop-11/lop-11-day-so/',
+  },
+  {
+    id: 'graph-studio',
+    title: 'Xưởng Đồ thị',
+    pillar: 'create',
+    level: 'Phổ thông',
+    formatLabel: 'Xưởng vẽ SVG',
+    summary: 'Vẽ nhiều đồ thị cùng lúc, đổi màu, hoàn tác, chia sẻ URL và xuất file SVG.',
+    tags: ['đồ thị', 'xưởng vẽ', 'svg'],
+    href: '/create/graph-studio/',
+  },
+  {
+    id: 'geometry-studio',
+    title: 'Xưởng Hình học',
+    pillar: 'create',
+    level: 'Cơ bản',
+    formatLabel: 'Dựng hình SVG',
+    summary: 'Dựng điểm, đoạn thẳng, đường tròn, vector và xoay/tịnh tiến trực quan.',
+    tags: ['hình học', 'dựng hình', 'svg'],
+    href: '/create/geometry-studio/',
+  },
+];
+
+export const DAILY_CHALLENGES: readonly DailyChallengeItem[] = [
+  {
+    id: 'daily-derivative-sin',
+    topic: 'Đạo hàm & Tiếp tuyến',
+    prompt: 'Với hàm số f(x) = 2·sin(x), hệ số góc của tiếp tuyến tại x = 0 là bao nhiêu?',
+    options: ['0', '1', '2', '-2'],
+    correctIndex: 2,
+    hint: "Đạo hàm của sin(x) là cos(x), và cos(0) = 1. Hãy tính f'(0).",
+    explanation: "Vì f'(x) = 2·cos(x), tại x = 0 ta có f'(0) = 2·cos(0) = 2.",
+    relatedHref: '/explore/tangent-derivative/',
+  },
+  {
+    id: 'daily-vector-dot',
+    topic: 'Vector trực giao',
+    prompt: 'Hai vector u = (3, 4) và v = (-4, 3) tạo với nhau góc bao nhiêu độ?',
+    options: ['45°', '60°', '90°', '180°'],
+    correctIndex: 2,
+    hint: 'Tính tích vô hướng u·v = 3·(-4) + 4·3.',
+    explanation: 'Tích vô hướng u·v = -12 + 12 = 0 nên hai vector vuông góc (90°).',
+    relatedHref: '/explore/vector-playground/',
+  },
+  {
+    id: 'daily-probability-dice',
+    topic: 'Xác suất cơ bản',
+    prompt: 'Tung một con xúc xắc cân đối 6 mặt. Xác suất để ra số nguyên tố (2, 3, 5) là:',
+    options: ['1/6', '1/3', '1/2', '2/3'],
+    correctIndex: 2,
+    hint: 'Đếm số mặt có giá trị thuộc {2, 3, 5} trên tổng số 6 mặt.',
+    explanation:
+      'Có 3 kết quả thuận lợi {2, 3, 5} trên 6 khả năng đồng khả năng, nên P = 3/6 = 1/2.',
+    relatedHref: '/explore/#probability-lab',
+  },
+  {
+    id: 'daily-fibonacci-next',
+    topic: 'Quy luật dãy số',
+    prompt: 'Trong dãy Fibonacci 1, 1, 2, 3, 5, 8, 13, 21, ... số tiếp theo là:',
+    options: ['29', '34', '35', '42'],
+    correctIndex: 1,
+    hint: 'Mỗi số hạng (từ số thứ 3) bằng tổng của hai số liền trước.',
+    explanation: 'Số tiếp theo bằng 13 + 21 = 34.',
+    relatedHref: '/hoc-toan/lop-11/lop-11-day-so/',
+  },
+  {
+    id: 'daily-parabola-vertex',
+    topic: 'Hàm số bậc hai',
+    prompt: 'Đỉnh của parabol y = (x - 3)² + 2 nằm tại tọa độ nào?',
+    options: ['(3, 2)', '(-3, 2)', '(3, -2)', '(2, 3)'],
+    correctIndex: 0,
+    hint: 'Biểu thức (x - 3)² >= 0 và đạt giá trị nhỏ nhất bằng 0 khi x = 3.',
+    explanation: 'Khi x = 3 thì (x - 3)² = 0, nên y đạt cực tiểu y = 2. Đỉnh là (3, 2).',
+    relatedHref: '/explore/function-explorer/',
+  },
+];
+
+export const SEARCH_TOPIC_CHIPS: readonly string[] = [
+  'Đạo hàm',
+  'Đồ thị',
+  'Vector',
+  'Xác suất',
+  'Câu đố',
+];
+
+export function formatUtcDateKey(date: Date = new Date()): string {
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Selects a deterministic daily challenge for a given UTC calendar date.
+ */
+export function getDailyChallenge(date: Date = new Date()): DailyChallengeItem {
+  const key = formatUtcDateKey(date);
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  }
+  const index = hash % DAILY_CHALLENGES.length;
+  const challenge = DAILY_CHALLENGES[index];
+  if (!challenge) {
+    return DAILY_CHALLENGES[0]!;
+  }
+  return challenge;
+}
+
+/**
+ * Normalizes Vietnamese text (lowercase + diacritics stripped) for tolerant search.
+ */
+export function normalizeVietnamese(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .trim();
+}
+
+export function searchCatalog(query: string): SearchMatch[] {
+  const normalizedQuery = normalizeVietnamese(query);
+
+  const discoveryMatches: SearchMatch[] = DISCOVERIES.filter((item) => {
+    if (!normalizedQuery) return true;
+    const haystack = normalizeVietnamese(
+      `${item.title} ${item.summary} ${item.pillar} ${PORTAL_META[item.pillar].label} ${item.level} ${item.tags.join(' ')}`,
+    );
+    return haystack.includes(normalizedQuery);
+  }).map((item) => ({
+    id: item.id,
+    kind: 'discovery',
+    title: item.title,
+    subtitle: item.summary,
+    badge: `${PORTAL_META[item.pillar].label} · ${item.level}`,
+    href: item.href,
+  }));
+
+  const portalMatches: SearchMatch[] = PORTALS.filter((portal) => {
+    if (!normalizedQuery) return false;
+    const haystack = normalizeVietnamese(
+      `${portal.id} ${portal.label} ${portal.title} ${portal.description}`,
+    );
+    return haystack.includes(normalizedQuery);
+  }).map((portal) => ({
+    id: `portal-${portal.id}`,
+    kind: 'portal',
+    title: `${portal.label} — ${portal.title}`,
+    subtitle: portal.description,
+    badge: 'Cổng học tập',
+    href: portal.href,
+  }));
+
+  return [...portalMatches, ...discoveryMatches];
+}

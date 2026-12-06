@@ -1,0 +1,178 @@
+---
+import { ContinueExploring } from '../components/home/ContinueExploring';
+import KidsHero from '../components/home/KidsHero.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const FEATURED_TILES = [
+  {
+    href: '/thi-toan/',
+    icon: '🏆',
+    title: 'Đấu trường Thi Toán',
+    badge: 'Hot · Lớp 1–6',
+    tone: 'emerald',
+  },
+  {
+    href: '/play/daily-challenge/',
+    icon: '🔥',
+    title: 'Thử thách mỗi ngày',
+    badge: '3 câu/ngày',
+    tone: 'gold',
+  },
+  {
+    href: '/play/logic-puzzle/',
+    icon: '🧩',
+    title: 'Câu đố Tư duy Logic',
+    badge: 'Trò chơi',
+    tone: 'sky',
+  },
+  {
+    href: '/play/geometry-challenge/',
+    icon: '📐',
+    title: 'Thử thách Hình học 2D',
+    badge: 'Game 2D',
+    tone: 'coral',
+  },
+  {
+    href: '/explore/function-explorer/',
+    icon: '📈',
+    title: 'Khám phá Hàm số',
+    badge: 'Khám phá',
+    tone: 'teal',
+  },
+  {
+    href: '/create/graph-studio/',
+    icon: '📊',
+    title: 'Bảng vẽ Đồ thị',
+    badge: 'Công cụ',
+    tone: 'indigo',
+  },
+  {
+    href: '/create/geometry-studio/',
+    icon: '✏️',
+    title: 'Bảng Hình học',
+    badge: 'Công cụ',
+    tone: 'amber',
+  },
+  {
+    href: '/explore/vector-playground/',
+    icon: '🧭',
+    title: 'Sân chơi Vector 2D',
+    badge: 'Khám phá',
+    tone: 'mint',
+  },
+];
+
+const FAQS = [
+  {
+    q: 'TOAN1.COM có miễn phí cho trẻ em học và chơi trên điện thoại không?',
+    a: 'Có. Toàn bộ trò chơi Toán học, Đấu trường Thi Toán và Công cụ trực quan đều miễn phí 100%, không cần đăng nhập và tối ưu nút bấm lớn cho màn hình điện thoại.',
+  },
+  {
+    q: 'Đấu trường Thi Toán phù hợp với những lớp nào?',
+    a: 'Thi Toán chia rõ 3 cấp độ: Lớp 1–2 (cộng trừ trong 20), Lớp 3–4 (bảng nhân chia và phạm vi 100) và Lớp 5–6 (tính nhanh, tìm số bí ẩn) với chế độ thi 60 giây hoặc đề 10 câu.',
+  },
+  {
+    q: 'Điểm sao (⭐) và chuỗi thắng của bé được lưu ở đâu?',
+    a: 'Sao, chuỗi trả lời đúng và kỷ lục Thi Toán được lưu trực tiếp trên trình duyệt của thiết bị, giúp bé mở lại chơi ngay mà không cần tạo tài khoản.',
+  },
+  {
+    q: 'Mục Công cụ trên TOAN1.COM dùng để làm gì?',
+    a: 'Mục Công cụ tập hợp bảng vẽ đồ thị, bảng dựng hình học 2D và mô phỏng hàm số trực quan giúp học sinh, phụ huynh và giáo viên minh họa bài toán nhanh chóng.',
+  },
+];
+
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'TOAN1.COM — Game Toán học & Thi Toán cho Trẻ Em',
+      url: 'https://toan1.com/',
+      inLanguage: 'vi',
+      description:
+        'Chơi game Toán vui, luyện Đấu trường Thi Toán 60 giây theo lớp và dùng công cụ Toán học trực quan miễn phí trên điện thoại.',
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'TOAN1.COM',
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'All',
+      isAccessibleForFree: true,
+      inLanguage: 'vi',
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="TOAN1.COM — Game Toán Vui & Thi Toán Online Cho Trẻ Em"
+  description="Chơi game Toán học vui nhộn, thi tính nhẩm theo lớp, giải câu đố gom sao và dùng công cụ Toán trực quan miễn phí trên điện thoại."
+  canonicalPath="/"
+  jsonLd={homeJsonLd}
+>
+  <KidsHero />
+
+  <div class="container flex flex-col gap-6 py-6 pb-10">
+    <ContinueExploring client:idle />
+
+    <section aria-labelledby="kham-pha-noi-bat-title" class="rbx-section" id="kham-pha-noi-bat">
+      <div class="rbx-section__head">
+        <h2 id="kham-pha-noi-bat-title" class="rbx-section__title">
+          🎮 Trò chơi, Thi Toán &amp; Công cụ nổi bật
+        </h2>
+        <a class="rbx-section__more" href="/play/">Xem tất cả →</a>
+      </div>
+
+      <div class="rbx-grid">
+        {
+          FEATURED_TILES.map((tile) => (
+            <a class="rbx-tile" href={tile.href}>
+              <div class={`rbx-tile__thumb rbx-tile__thumb--${tile.tone}`}>
+                <span class="rbx-tile__icon" aria-hidden="true">{tile.icon}</span>
+                <span class="rbx-tile__badge">{tile.badge}</span>
+              </div>
+              <div class="rbx-tile__body">
+                <h3 class="rbx-tile__title">{tile.title}</h3>
+                <span class="rbx-tile__play">▶ Chơi ngay</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="faq-title" class="panel" id="cau-hoi-thuong-gap">
+      <div class="panel-bar">
+        <h2 id="faq-title" class="m-0 text-base font-bold text-white sm:text-lg">
+          ❓ Câu hỏi thường gặp
+        </h2>
+      </div>
+
+      <div class="divide-y divide-line p-4 sm:p-5">
+        {
+          FAQS.map((faq) => (
+            <details class="group py-3 first:pt-0 last:pb-0">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-ink hover:text-brand sm:text-base">
+                <span>{faq.q}</span>
+                <span class="shrink-0 font-mono text-lg text-brand group-open:hidden">+</span>
+                <span class="hidden shrink-0 font-mono text-lg text-brand group-open:inline">−</span>
+              </summary>
+              <p class="mt-2 mb-0 text-sm leading-relaxed text-ink-2">{faq.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

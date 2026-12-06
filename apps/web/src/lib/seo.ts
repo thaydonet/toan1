@@ -1,0 +1,234 @@
+import { getExperiencePath } from '@toan1/experience-sdk';
+import { experienceRegistry } from '../experiences/registry.js';
+import { getExperienceTypeLabel } from './catalog.js';
+import { learningCatalogs, learningTitle } from './hoc-toan/service.js';
+
+export const SITE_ORIGIN = 'https://toan1.com';
+export const SITE_NAME = 'TOAN1.COM';
+export const SITE_TITLE_DEFAULT =
+  'TOAN1.COM — Game Toán Vui, Học Toán THPT & Công Cụ Toán Trực Tuyến';
+export const SITE_DESCRIPTION_DEFAULT =
+  'Học Toán THPT Kết nối tri thức (Lớp 10, 11, 12), chơi game Toán học, đấu trường Thi Toán tính nhẩm và kho công cụ Toán học trực tuyến miễn phí tại TOAN1.COM.';
+export const DEFAULT_OG_IMAGE_PATH = '/og-image.svg';
+
+export interface SitemapEntry {
+  loc: string;
+  lastmod: string;
+  changefreq: 'daily' | 'weekly' | 'monthly';
+  priority: string;
+}
+
+export interface RssFeedItem {
+  title: string;
+  link: string;
+  description: string;
+  category: string;
+  pubDate: string;
+}
+
+function normalizeOrigin(origin: string): string {
+  return origin.replace(/\/+$/, '');
+}
+
+export function toAbsoluteUrl(pathOrUrl: string, origin = SITE_ORIGIN): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) {
+    return pathOrUrl;
+  }
+  const normalizedOrigin = normalizeOrigin(origin);
+  const normalizedPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
+  return `${normalizedOrigin}${normalizedPath}`;
+}
+
+export function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export function getSitemapEntries(
+  origin = SITE_ORIGIN,
+  lastmod = new Date().toISOString().slice(0, 10),
+): SitemapEntry[] {
+  const entries: SitemapEntry[] = [];
+  const seen = new Set<string>();
+
+  const push = (
+    path: string,
+    changefreq: SitemapEntry['changefreq'],
+    priority: string,
+  ) => {
+    const loc = toAbsoluteUrl(path, origin);
+    if (seen.has(loc)) return;
+    seen.add(loc);
+    entries.push({ loc, lastmod, changefreq, priority });
+  };
+
+  push('/', 'daily', '1.0');
+
+  const coreHubs = ['/hoc-toan/', '/cong-cu/', '/thi-toan/', '/play/', '/explore/', '/solve/'];
+  for (const hub of coreHubs) {
+    push(hub, 'weekly', '0.9');
+  }
+
+  const publishedExperiences = experienceRegistry
+    .list({ status: 'published' })
+    .filter((item) => !item.id.endsWith('-fixture'));
+  for (const item of publishedExperiences) {
+    push(getExperiencePath(item), 'monthly', '0.8');
+  }
+
+  for (const catalog of learningCatalogs) {
+    push(`/hoc-toan/lop-${catalog.grade}/`, 'weekly', '0.85');
+  }
+
+  for (const catalog of learningCatalogs) {
+    for (const chapter of catalog.chapters) {
+      push(`/hoc-toan/lop-${catalog.grade}/chuong-${chapter.slug}/`, 'monthly', '0.75');
+      for (const lesson of chapter.lessons) {
+        push(`/hoc-toan/lop-${catalog.grade}/${lesson.slug}/`, 'monthly', '0.75');
+      }
+    }
+  }
+
+  return entries;
+}
+
+export function buildSitemapXml(entries: readonly SitemapEntry[]): string {
+  const rows = entries
+    .map(
+      (entry) =>
+        `  <url>\n` +
+        `    <loc>${escapeXml(entry.loc)}</loc>\n` +
+        `    <lastmod>${escapeXml(entry.lastmod)}</lastmod>\n` +
+        `    <changefreq>${entry.changefreq}</changefreq>\n` +
+        `    <priority>${entry.priority}</priority>\n` +
+        `  </url>`,
+    )
+    .join('\n');
+
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `${rows}\n` +
+    `</urlset>\n`
+  );
+}
+
+export function getRssItems(origin = SITE_ORIGIN, buildDate = new Date()): RssFeedItem[] {
+  const pubDate = buildDate.toUTCString();
+  const items: RssFeedItem[] = [
+    {
+      title: 'Đấu trường Thi Toán Online — Luyện tính nhẩm theo lớp',
+      link: toAbsoluteUrl('/thi-toan/', origin),
+      description:
+        'Thi tính nhẩm Toán tiểu học theo lớp (Lớp 1–6) với chế độ 60 giây hoặc đề 10 câu, nhận sao và huy chương.',
+      category: 'Thi Toán',
+      pubDate,
+    },
+    {
+      title: 'Kho Công cụ Toán học Trực tuyến — Ex_TeX, TikZ, Casio 580 & Word',
+      link: toAbsoluteUrl('/cong-cu/', origin),
+      description:
+        'Chuyển đổi LaTeX Ex_TeX, TikZ sang SVG, kiểm tra JSON, Shortcode, sửa HTML đề Toán và bộ công cụ từ tool.lop12.com.',
+      category: 'Công cụ',
+      pubDate,
+    },
+    {
+      title: 'Học Toán THPT — Toán 10, 11, 12 Kết nối tri thức',
+      link: toAbsoluteUrl('/hoc-toan/', origin),
+      description:
+        '79 bài học Toán 10, 11, 12 theo sách Kết nối tri thức kèm ví dụ minh họa và câu hỏi tự kiểm tra.',
+      category: 'Học Toán THPT',
+      pubDate,
+    },
+  ];
+
+  const publishedExperiences = experienceRegistry
+    .list({ status: 'published' })
+    .filter((item) => !item.id.endsWith('-fixture'));
+  for (const exp of publishedExperiences) {
+    items.push({
+      title: exp.title,
+      link: toAbsoluteUrl(getExperiencePath(exp), origin),
+      description: exp.summary,
+      category: getExperienceTypeLabel(exp.type),
+      pubDate,
+    });
+  }
+
+  for (const catalog of learningCatalogs) {
+    for (const chapter of catalog.chapters) {
+      for (const lesson of chapter.lessons) {
+        items.push({
+          title: `Toán ${catalog.grade} — ${learningTitle(lesson)}`,
+          link: toAbsoluteUrl(`/hoc-toan/lop-${catalog.grade}/${lesson.slug}/`, origin),
+          description:
+            lesson.objectives.join(' ') ||
+            `Lý thuyết, ví dụ và câu hỏi tự luyện ${learningTitle(lesson)} (Toán ${catalog.grade}).`,
+          category: `Toán ${catalog.grade} · ${chapter.title}`,
+          pubDate,
+        });
+      }
+    }
+  }
+
+  return items;
+}
+
+export function buildRssXml(
+  items: readonly RssFeedItem[],
+  buildDate = new Date(),
+  origin = SITE_ORIGIN,
+): string {
+  const normalizedOrigin = normalizeOrigin(origin);
+  const lastBuildDate = buildDate.toUTCString();
+  const feedUrl = `${normalizedOrigin}/rss.xml`;
+  const homeUrl = `${normalizedOrigin}/`;
+
+  const renderedItems = items
+    .map(
+      (item) =>
+        `    <item>\n` +
+        `      <title>${escapeXml(item.title)}</title>\n` +
+        `      <link>${escapeXml(item.link)}</link>\n` +
+        `      <guid isPermaLink="true">${escapeXml(item.link)}</guid>\n` +
+        `      <description>${escapeXml(item.description)}</description>\n` +
+        `      <category>${escapeXml(item.category)}</category>\n` +
+        `      <pubDate>${escapeXml(item.pubDate)}</pubDate>\n` +
+        `    </item>`,
+    )
+    .join('\n');
+
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n` +
+    `  <channel>\n` +
+    `    <title>${escapeXml(SITE_TITLE_DEFAULT)}</title>\n` +
+    `    <link>${escapeXml(homeUrl)}</link>\n` +
+    `    <description>${escapeXml(SITE_DESCRIPTION_DEFAULT)}</description>\n` +
+    `    <language>vi</language>\n` +
+    `    <lastBuildDate>${escapeXml(lastBuildDate)}</lastBuildDate>\n` +
+    `    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />\n` +
+    `${renderedItems}\n` +
+    `  </channel>\n` +
+    `</rss>\n`
+  );
+}
+
+export function buildBreadcrumbJsonLd(
+  items: ReadonlyArray<{ name: string; path: string }>,
+  origin = SITE_ORIGIN,
+): Record<string, unknown> {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: toAbsoluteUrl(item.path, origin),
+    })),
+  };
+}

@@ -1,0 +1,64 @@
+---
+import { DESKTOP_NAV_ITEMS } from '../../lib/catalog';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+---
+
+<header class="site-header blueprint">
+  <div class="container site-header__inner">
+    <a class="brand-link" href="/" aria-label="TOAN1.COM — Trang chủ">
+      <span class="brand-mark" aria-hidden="true">T1</span>
+      <span>
+        <span>TOAN1.COM</span>
+        <span class="brand-sub">Game Toán vui</span>
+      </span>
+    </a>
+
+    <nav class="site-nav" aria-label="Điều hướng chính">
+      {
+        DESKTOP_NAV_ITEMS.map((item) => {
+          const isCurrent =
+            item.href === '/'
+              ? currentPath === '/'
+              : currentPath === item.href.replace(/\/$/, '') || currentPath.startsWith(item.href);
+          return (
+            <a
+              class="site-nav__link"
+              href={item.href}
+              aria-current={isCurrent ? 'page' : undefined}
+            >
+              <span class="nav-emoji" aria-hidden="true">{item.icon}</span>
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <a class="header-stars" href="/thi-toan/" aria-label="Điểm sao và Thi Toán">
+      <span aria-hidden="true">⭐</span>
+      <b data-header-stars>0</b>
+    </a>
+  </div>
+</header>
+
+<script>
+  const PROGRESS_KEY = 'toan1:kids-progress';
+  const syncHeaderStars = () => {
+    const el = document.querySelector<HTMLElement>('[data-header-stars]');
+    if (!el) return;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
+      el.textContent = String(Number(parsed.stars) || 0);
+    } catch {
+      el.textContent = '0';
+    }
+  };
+  syncHeaderStars();
+  window.addEventListener('toan1:progress-updated', syncHeaderStars);
+  window.addEventListener('storage', syncHeaderStars);
+</script>

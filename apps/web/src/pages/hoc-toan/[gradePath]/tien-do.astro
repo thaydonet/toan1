@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { MathLearningView } from '../../../components/hoc-toan/MathLearningView';
+import { learningCatalogs } from '../../../lib/hoc-toan/service';
+
+export function getStaticPaths() {
+  return learningCatalogs.map((catalog) => ({
+    params: { gradePath: `lop-${catalog.grade}` },
+    props: { grade: catalog.grade },
+  }));
+}
+
+interface Props {
+  grade: number;
+}
+
+const { grade } = Astro.props;
+---
+
+<BaseLayout
+  title={`Tiến độ Học Toán ${grade} | TOAN1.COM`}
+  description={`Theo dõi tiến độ học Toán ${grade} Kết nối tri thức và các bài cần ôn lại.`}
+  canonicalPath={`/hoc-toan/lop-${grade}/tien-do/`}
+  noindex
+>
+  <MathLearningView client:load grade={grade} isProgress />
+</BaseLayout>

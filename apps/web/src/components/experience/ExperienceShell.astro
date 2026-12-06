@@ -1,0 +1,75 @@
+---
+import {
+  EXPERIENCE_ROUTE_PREFIX,
+  buildExperienceSeo,
+  type ExperienceManifest,
+} from '@toan1/experience-sdk';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getExperienceTypeLabel } from '../../lib/catalog';
+import { SITE_ORIGIN } from '../../lib/seo';
+import { ExperienceHost } from './ExperienceHost';
+
+interface Props {
+  manifest: ExperienceManifest;
+}
+
+const { manifest } = Astro.props;
+const seo = buildExperienceSeo(manifest, SITE_ORIGIN);
+const isFixture = manifest.id.endsWith('-fixture');
+const pillarPath = `${EXPERIENCE_ROUTE_PREFIX[manifest.type]}/`;
+const pillarLabel = getExperienceTypeLabel(manifest.type);
+---
+
+<BaseLayout
+  title={seo.title}
+  description={seo.description}
+  canonicalPath={seo.canonicalPath}
+  ogType={seo.ogType}
+  keywords={manifest.seo.keywords}
+  noindex={isFixture}
+  jsonLd={seo.jsonLd}
+>
+  <section class="exp-shell-header">
+    <div class="container">
+      <nav class="exp-breadcrumb" aria-label="Đường dẫn trang">
+        <a href="/">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <a href={pillarPath}>{pillarLabel}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{manifest.title}</span>
+      </nav>
+
+      <div class="exp-meta-row">
+        <span class="badge badge--accent">{pillarLabel}</span>
+        <span class="badge">Cấp độ: {manifest.level}</span>
+        {manifest.estimatedMinutes && <span class="badge">~{manifest.estimatedMinutes} phút</span>}
+        {manifest.topics.map((topic) => <span class="badge">{topic}</span>)}
+      </div>
+
+      <h1 class="section-title" style="margin-bottom: 0.5rem;">{manifest.title}</h1>
+      <p class="section-subtitle">{manifest.summary}</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="container">
+      <ExperienceHost manifest={manifest} client:load />
+
+      <div class="exp-docs-grid">
+        <article class="exp-doc-panel">
+          <span class="section-eyebrow">Hướng dẫn thao tác</span>
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Cách tương tác nhanh</h2>
+          <p style="color: var(--text-muted); margin-bottom: 0;">{manifest.instructions}</p>
+        </article>
+
+        <article class="exp-doc-panel">
+          <span class="section-eyebrow">Trợ năng &amp; SEO</span>
+          <h2 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Mô tả thay thế cho hình ảnh</h2>
+          <p style="color: var(--text-muted); margin-bottom: 0;">
+            {manifest.accessibleDescription}
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

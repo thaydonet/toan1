@@ -1,0 +1,87 @@
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { getExperiencePath, type ExperienceManifest } from '@toan1/experience-sdk';
+import { getExperienceLoader } from '../../experiences/registry';
+import { getExperienceTypeLabel } from '../../lib/catalog';
+import { recordActivity } from '../../lib/local-history';
+import { ExperienceErrorBoundary } from './ExperienceErrorBoundary';
+import { checkBrowserSupport, type BrowserSupportResult } from './support';
+
+interface Props {
+  manifest: ExperienceManifest;
+}
+
+export function ExperienceHost({ manifest }: Props) {
+  const [resetKey, setResetKey] = useState(0);
+  const [support, setSupport] = useState<BrowserSupportResult>({ supported: true, missing: [] });
+
+  useEffect(() => {
+    setSupport(checkBrowserSupport(manifest.requirements));
+    recordActivity({
+      id: manifest.id,
+      title: manifest.title,
+      href: getExperiencePath(manifest),
+    });
+  }, [manifest]);
+
+  const loader = getExperienceLoader(manifest.component);
+  const LazyExperience = useMemo(() => (loader ? lazy(loader) : null), [loader]);
+
+  return (
+    <div className="exp-host-card">
+      <div className="exp-host-toolbar">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+          <span className="badge badge--accent">{getExperienceTypeLabel(manifest.type)}</span>
+          <span className="mono" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            công cụ: {manifest.engine.join(', ')}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => setResetKey((prev) => prev + 1)}
+        >
+          Đặt lại trạng thái
+        </button>
+      </div>
+
+      {!support.supported ? (
+        <div className="exp-state-box exp-state-box--warning" role="status">
+          <h2 style={{ marginBottom: '0.5rem', fontSize: '1.15rem' }}>
+            Trình duyệt chưa hỗ trợ đầy đủ đồ họa yêu cầu
+          </h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
+            Trải nghiệm này cần khả năng:{' '}
+            <strong className="mono">{support.missing.join(', ')}</strong>. Bạn vẫn có thể đọc phần
+            hướng dẫn và mô tả thay thế bên dưới.
+          </p>
+        </div>
+      ) : !LazyExperience ? (
+        <div className="exp-state-box exp-state-box--error" role="alert">
+          <h2 style={{ marginBottom: '0.5rem', fontSize: '1.15rem' }}>
+            Chưa tìm thấy module trải nghiệm
+          </h2>
+          <p style={{ color: 'var(--text-muted)', marginBottom: 0 }}>
+            Component key <code className="mono">{manifest.component}</code> chưa được đăng ký trong
+            Experience Registry.
+          </p>
+        </div>
+      ) : (
+        <ExperienceErrorBoundary onReset={() => setResetKey((prev) => prev + 1)}>
+          <Suspense
+            fallback={
+              <div className="exp-state-box" role="status" aria-live="polite">
+                <strong>Đang nạp mô hình tương tác...</strong>
+                <p style={{ color: 'var(--text-muted)', marginBottom: 0, marginTop: '0.4rem' }}>
+                  {manifest.title} sẽ sẵn sàng trong giây lát.
+                </p>
+              </div>
+            }
+          >
+            <LazyExperience key={resetKey} manifest={manifest} />
+          </Suspense>
+        </ExperienceErrorBoundary>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,246 @@
+import { createHealthPayload } from '@toan1/shared';
+import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
+import { handleCorsPreflight, withSecurityHeaders } from '../middleware/cors.js';
+import { getClientRateKey, type RateLimiter } from '../middleware/rate-limit.js';
+import type { Toan1Repository } from '../repositories/types.js';
+import { gradeChallengeAttempt, toPublicChallenge } from '../services/challenge-service.js';
+import {
+  isValidExperienceTypeFilter,
+  validateAttemptPayload,
+  validateFeedbackPayload,
+  validateProjectPayload,
+} from '../validators/schemas.js';
+
+export interface RouterDependencies {
+  repo: Toan1Repository;
+  rateLimiter: RateLimiter;
+  allowedOrigin?: string;
+  apiVersion?: string;
+}
+
+function jsonResponse(
+  body: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>,
+): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      ...extraHeaders,
+    },
+  });
+}
+
+function createId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export async function routeRequest(request: Request, deps: RouterDependencies): Promise<Response> {
+  if (request.method === 'OPTIONS') {
+    return handleCorsPreflight(request, deps.allowedOrigin);
+  }
+
+  const respond = (res: Response): Response =>
+    withSecurityHeaders(res, request, deps.allowedOrigin);
+
+  const url = new URL(request.url);
+  const path = url.pathname;
+  const method = request.method;
+
+  if (method === 'GET' && path === '/api/v1/health') {
+    return respond(jsonResponse(createHealthPayload('toan1-api', deps.apiVersion ?? '0.1.0'), 200));
+  }
+
+  if (method === 'GET' && path === '/api/v1/experiences') {
+    const rawType = url.searchParams.get('type');
+    if (rawType !== null && !isValidExperienceTypeFilter(rawType)) {
+      return respond(jsonResponse({ error: 'Invalid experience type filter.' }, 400));
+    }
+    const items = await deps.repo.listPublishedExperiences(rawType ?? undefined);
+    return respond(jsonResponse({ items }, 200));
+  }
+
+  if (method === 'GET' && path === '/api/v1/challenges/today') {
+    const challenge = await deps.repo.getTodayChallenge();
+    if (!challenge) {
+      return respond(jsonResponse({ error: 'No active challenge found.' }, 404));
+    }
+    return respond(jsonResponse({ challenge: toPublicChallenge(challenge) }, 200));
+  }
+
+  const attemptMatch = /^\/api\/v1\/challenges\/([a-zA-Z0-9_-]{1,64})\/attempts$/.exec(path);
+  if (method === 'POST' && attemptMatch) {
+    const rate = deps.rateLimiter.check(getClientRateKey(request, 'attempts'), 30, 60_000);
+    if (!rate.allowed) {
+      return respond(
+        jsonResponse({ error: 'Rate limit exceeded. Please try again later.' }, 429, {
+          'retry-after': String(rate.retryAfterSeconds),
+        }),
+      );
+    }
+
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) {
+      return respond(jsonResponse({ error: parsedBody.error }, parsedBody.status));
+    }
+
+    const validation = validateAttemptPayload(parsedBody.data);
+    if (!validation.ok) {
+      return respond(jsonResponse({ error: 'Validation failed', details: validation.errors }, 400));
+    }
+
+    const challengeId = attemptMatch[1]!;
+    const challenge = await deps.repo.getChallengeById(challengeId);
+    if (!challenge) {
+      return respond(jsonResponse({ error: 'Challenge not found.' }, 404));
+    }
+
+    const graded = gradeChallengeAttempt(challenge, validation.data.selectedIndex);
+    if (!graded) {
+      return respond(jsonResponse({ error: 'Selected option index is out of bounds.' }, 400));
+    }
+
+    const attemptId = createId();
+    await deps.repo.insertAttempt({
+      id: attemptId,
+      challengeId: challenge.id,
+      anonymousSessionId: validation.data.anonymousSessionId ?? null,
+      answerJson: JSON.stringify({ selectedIndex: validation.data.selectedIndex }),
+      isCorrect: graded.isCorrect ? 1 : 0,
+      score: graded.score,
+      durationMs: validation.data.durationMs ?? null,
+    });
+
+    return respond(
+      jsonResponse(
+        {
+          attemptId,
+          challengeId: challenge.id,
+          isCorrect: graded.isCorrect,
+          score: graded.score,
+          explanation: graded.explanation,
+        },
+        201,
+      ),
+    );
+  }
+
+  if (method === 'POST' && path === '/api/v1/projects') {
+    const rate = deps.rateLimiter.check(getClientRateKey(request, 'projects'), 20, 60_000);
+    if (!rate.allowed) {
+      return respond(
+        jsonResponse({ error: 'Rate limit exceeded. Please try again later.' }, 429, {
+          'retry-after': String(rate.retryAfterSeconds),
+        }),
+      );
+    }
+
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) {
+      return respond(jsonResponse({ error: parsedBody.error }, parsedBody.status));
+    }
+
+    const validation = validateProjectPayload(parsedBody.data);
+    if (!validation.ok) {
+      return respond(jsonResponse({ error: 'Validation failed', details: validation.errors }, 400));
+    }
+
+    const id = createId();
+    const created = await deps.repo.insertProject({
+      id,
+      anonymousSessionId: validation.data.anonymousSessionId ?? null,
+      slug: null,
+      title: validation.data.title,
+      projectType: validation.data.projectType,
+      configJson: JSON.stringify(validation.data.config),
+      visibility: validation.data.visibility,
+      schemaVersion: validation.data.schemaVersion,
+    });
+
+    return respond(
+      jsonResponse(
+        {
+          project: {
+            id: created.id,
+            title: created.title,
+            projectType: created.project_type,
+            visibility: created.visibility,
+            schemaVersion: created.schema_version,
+            createdAt: created.created_at,
+          },
+        },
+        201,
+      ),
+    );
+  }
+
+  const projectGetMatch = /^\/api\/v1\/projects\/([a-zA-Z0-9_-]{1,64})$/.exec(path);
+  if (method === 'GET' && projectGetMatch) {
+    const project = await deps.repo.getShareableProjectById(projectGetMatch[1]!);
+    if (!project) {
+      return respond(jsonResponse({ error: 'Project not found.' }, 404));
+    }
+    return respond(
+      jsonResponse(
+        {
+          project: {
+            id: project.id,
+            title: project.title,
+            projectType: project.project_type,
+            config: JSON.parse(project.config_json) as unknown,
+            visibility: project.visibility,
+            schemaVersion: project.schema_version,
+            createdAt: project.created_at,
+          },
+        },
+        200,
+      ),
+    );
+  }
+
+  if (method === 'POST' && path === '/api/v1/feedback') {
+    const rate = deps.rateLimiter.check(getClientRateKey(request, 'feedback'), 10, 60_000);
+    if (!rate.allowed) {
+      return respond(
+        jsonResponse({ error: 'Rate limit exceeded. Please try again later.' }, 429, {
+          'retry-after': String(rate.retryAfterSeconds),
+        }),
+      );
+    }
+
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) {
+      return respond(jsonResponse({ error: parsedBody.error }, parsedBody.status));
+    }
+
+    const validation = validateFeedbackPayload(parsedBody.data);
+    if (!validation.ok) {
+      return respond(jsonResponse({ error: 'Validation failed', details: validation.errors }, 400));
+    }
+
+    if (validation.data.experienceId) {
+      const exists = await deps.repo.experienceExists(validation.data.experienceId);
+      if (!exists) {
+        return respond(jsonResponse({ error: 'Referenced experienceId does not exist.' }, 400));
+      }
+    }
+
+    const feedbackId = createId();
+    await deps.repo.insertFeedback({
+      id: feedbackId,
+      experienceId: validation.data.experienceId ?? null,
+      category: validation.data.category,
+      message: validation.data.message,
+      contact: validation.data.contact ?? null,
+    });
+
+    return respond(jsonResponse({ feedbackId, received: true }, 201));
+  }
+
+  return respond(jsonResponse({ error: 'Not Found', path }, 404));
+}

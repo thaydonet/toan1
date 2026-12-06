@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { MathLearningView } from '../../../components/hoc-toan/MathLearningView';
+import { learningCatalogs, learningTitle } from '../../../lib/hoc-toan/service';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { gradePath: string; slug: string };
+    props: {
+      grade: number;
+      slug: string;
+      shortTitle: string;
+      pageTitle: string;
+      pageDescription: string;
+    };
+  }> = [];
+
+  for (const catalog of learningCatalogs) {
+    const gradePath = `lop-${catalog.grade}`;
+    for (const chapter of catalog.chapters) {
+      const chapterSlug = `chuong-${chapter.slug}`;
+      paths.push({
+        params: { gradePath, slug: chapterSlug },
+        props: {
+          grade: catalog.grade,
+          slug: chapterSlug,
+          shortTitle: chapter.title,
+          pageTitle: `${chapter.title} — Toán ${catalog.grade} | TOAN1.COM`,
+          pageDescription: `Ôn tập và kiểm tra kiến thức ${chapter.title} (Toán ${catalog.grade} Kết nối tri thức).`,
+        },
+      });
+
+      for (const lesson of chapter.lessons) {
+        paths.push({
+          params: { gradePath, slug: lesson.slug },
+          props: {
+            grade: catalog.grade,
+            slug: lesson.slug,
+            shortTitle: learningTitle(lesson),
+            pageTitle: `${learningTitle(lesson)} — Toán ${catalog.grade} | TOAN1.COM`,
+            pageDescription:
+              lesson.objectives.join(' ') ||
+              `Lý thuyết, ví dụ và câu hỏi tự luyện ${learningTitle(lesson)} (Toán ${catalog.grade}).`,
+          },
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  grade: number;
+  slug: string;
+  shortTitle: string;
+  pageTitle: string;
+  pageDescription: string;
+}
+
+const { grade, slug, shortTitle, pageTitle, pageDescription } = Astro.props;
+const canonicalPath = `/hoc-toan/lop-${grade}/${slug}/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'LearningResource',
+      name: pageTitle,
+      description: pageDescription,
+      url: toAbsoluteUrl(canonicalPath),
+      educationalLevel: `Toán ${grade}`,
+      learningResourceType: 'lesson',
+      isAccessibleForFree: true,
+      inLanguage: 'vi',
+    },
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Học Toán', path: '/hoc-toan/' },
+      { name: `Toán ${grade}`, path: `/hoc-toan/lop-${grade}/` },
+      { name: shortTitle, path: canonicalPath },
+    ]),
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <MathLearningView client:load grade={grade} slug={slug} />
+</BaseLayout>
