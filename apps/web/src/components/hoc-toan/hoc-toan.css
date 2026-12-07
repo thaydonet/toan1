@@ -49,6 +49,78 @@
 }
 
 /* Grade themes scoped under .learn-shell */
+.learn-shell[data-grade='1'],
+.learn-shell [data-grade='1'] {
+  --grade-color: #c2410c;
+  --grade-dark: #7c2d12;
+  --grade-soft: #fff3ed;
+  --grade-border: #fdba74;
+}
+
+.learn-shell[data-grade='2'],
+.learn-shell [data-grade='2'] {
+  --grade-color: #b45309;
+  --grade-dark: #78350f;
+  --grade-soft: #fffbeb;
+  --grade-border: #fcd34d;
+}
+
+.learn-shell[data-grade='3'],
+.learn-shell [data-grade='3'] {
+  --grade-color: #0f766e;
+  --grade-dark: #115e59;
+  --grade-soft: #ecfdf5;
+  --grade-border: #86efac;
+}
+
+.learn-shell[data-grade='4'],
+.learn-shell [data-grade='4'] {
+  --grade-color: #0369a1;
+  --grade-dark: #0c4a6e;
+  --grade-soft: #eff8ff;
+  --grade-border: #93c5fd;
+}
+
+.learn-shell[data-grade='5'],
+.learn-shell [data-grade='5'] {
+  --grade-color: #be185d;
+  --grade-dark: #831843;
+  --grade-soft: #fdf2f8;
+  --grade-border: #f9a8d4;
+}
+
+.learn-shell[data-grade='6'],
+.learn-shell [data-grade='6'] {
+  --grade-color: #1d4ed8;
+  --grade-dark: #1e3a8a;
+  --grade-soft: #eff6ff;
+  --grade-border: #93c5fd;
+}
+
+.learn-shell[data-grade='7'],
+.learn-shell [data-grade='7'] {
+  --grade-color: #047857;
+  --grade-dark: #064e3b;
+  --grade-soft: #ecfdf5;
+  --grade-border: #6ee7b7;
+}
+
+.learn-shell[data-grade='8'],
+.learn-shell [data-grade='8'] {
+  --grade-color: #6d28d9;
+  --grade-dark: #4c1d95;
+  --grade-soft: #f5f3ff;
+  --grade-border: #c4b5fd;
+}
+
+.learn-shell[data-grade='9'],
+.learn-shell [data-grade='9'] {
+  --grade-color: #b91c1c;
+  --grade-dark: #7f1d1d;
+  --grade-soft: #fef2f2;
+  --grade-border: #fca5a5;
+}
+
 .learn-shell[data-grade='12'],
 .learn-shell [data-grade='12'] {
   --grade-color: #16634c;
@@ -208,6 +280,103 @@
   background: #e8f2e0;
   border-color: #c3d8b4;
   color: #305f34;
+}
+
+.learn-shell .home-level-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.learn-shell .home-level-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  background: white;
+  border: 1.5px solid #d6e2d1;
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #243c32;
+  transition:
+    border-color 0.18s,
+    background 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+
+.learn-shell .home-level-tab:hover {
+  border-color: #88b599;
+  transform: translateY(-1px);
+}
+
+.learn-shell .home-level-tab.active {
+  background: #146650;
+  border-color: #146650;
+  color: white;
+  box-shadow: 0 6px 18px #14665024;
+}
+
+.learn-shell .home-level-tab[data-level='thcs'].active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  box-shadow: 0 6px 18px #1d4ed826;
+}
+
+.learn-shell .home-level-tab[data-level='thpt'].active {
+  background: #482565;
+  border-color: #482565;
+  box-shadow: 0 6px 18px #48256526;
+}
+
+.learn-shell .home-level-tab-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.learn-shell .home-level-tab strong {
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.learn-shell .home-level-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #edf5ef;
+  color: #305f34;
+  white-space: nowrap;
+}
+
+.learn-shell .home-level-tab.active .home-level-badge {
+  background: #ffffff24;
+  color: white;
+}
+
+.learn-shell .home-level-range {
+  font-size: 12px;
+  color: #62786a;
+  font-weight: 500;
+}
+
+.learn-shell .home-level-tab.active .home-level-range {
+  color: #ffffffdf;
+}
+
+.learn-shell .home-external-notice {
+  background: var(--grade-soft);
+  border-top: 1px solid var(--grade-border);
+  color: var(--grade-dark);
+}
+
+.learn-shell .home-external-notice a {
+  color: var(--grade-color);
 }
 
 .learn-shell .home-grade-tabs {
@@ -963,7 +1132,7 @@
 
 .learn-shell .learn-grades {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 16px;
 }
 
@@ -1131,6 +1300,11 @@
 
   .learn-shell .home-course-heading > .home-button {
     margin-left: 69px;
+  }
+
+  .learn-shell .home-level-tabs {
+    grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .learn-shell .home-volume-tabs {

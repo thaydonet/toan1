@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { computeArenaMedal, generateArenaQuestion, type ArenaGrade } from './math-arena.js';
+import {
+  ARENA_CLASS_GRADES,
+  computeArenaMedal,
+  generateArenaQuestion,
+  type ArenaGrade,
+} from './math-arena.js';
 
 function createSeededRng(seed: number): () => number {
   let state = seed >>> 0;
@@ -11,7 +16,12 @@ function createSeededRng(seed: number): () => number {
 
 describe('math-arena', () => {
   it('generates 4 unique options including exact answer for all grades', () => {
-    const grades: ArenaGrade[] = ['grade12', 'grade34', 'grade56'];
+    const grades: ArenaGrade[] = [
+      'grade12',
+      'grade34',
+      'grade56',
+      ...ARENA_CLASS_GRADES.map((g) => g.id),
+    ];
     const rng = createSeededRng(42);
 
     for (const grade of grades) {
@@ -21,7 +31,7 @@ describe('math-arena', () => {
         expect(new Set(q.options).size).toBe(4);
         expect(q.options).toContain(q.answer);
 
-        if (grade === 'grade12') {
+        if (grade === 'grade12' || grade === 'lop-1') {
           expect(q.answer).toBeGreaterThanOrEqual(0);
           for (const opt of q.options) {
             expect(opt).toBeGreaterThanOrEqual(0);

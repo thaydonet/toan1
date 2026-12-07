@@ -1,0 +1,159 @@
+import { useState } from 'react';
+import type { AdminExamDetail, ExamQuestion, ExamSourceType } from '@toan1/shared';
+import { ExamDraftEditor, type ExamEditorDraft } from './ExamDraftEditor';
+import { AiSourcePanel } from './sources/AiSourcePanel';
+import { BankSourcePanel } from './sources/BankSourcePanel';
+import { JsonSourcePanel } from './sources/JsonSourcePanel';
+import { LatexSourcePanel } from './sources/LatexSourcePanel';
+import { PdfSourcePanel } from './sources/PdfSourcePanel';
+import { WordSourcePanel } from './sources/WordSourcePanel';
+
+type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
+
+const SOURCES: readonly { id: CreatorSourceId; icon: string; title: string; sub: string }[] = [
+  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'Lớp 1–5, 10–12 & D1' },
+  { id: 'json', icon: '📋', title: 'File JSON', sub: 'Nhập & phục hồi lỗi' },
+  { id: 'latex', icon: '📐', title: 'File LaTeX', sub: 'Ex_TeX & TikZ SVG' },
+  { id: 'word', icon: '📝', title: 'File Word', sub: '.docx + MathType' },
+  { id: 'pdf', icon: '📄', title: 'File PDF', sub: 'Trích xuất / Đề tương tự' },
+  { id: 'ai', icon: '🤖', title: 'Tạo bằng AI', sub: 'Ma trận Lớp 1–12' },
+];
+
+interface ExamCreatorStudioProps {
+  initialSource?: CreatorSourceId;
+  onExamSaved: (exam: AdminExamDetail) => void;
+}
+
+export function ExamCreatorStudio({ initialSource = 'bank', onExamSaved }: ExamCreatorStudioProps) {
+  const [activeSource, setActiveSource] = useState<CreatorSourceId>(initialSource);
+  const [importMode, setImportMode] = useState<'replace' | 'append'>('replace');
+  const [draft, setDraft] = useState<ExamEditorDraft>({
+    title: '',
+    description: '',
+    grade: 'Lớp 12',
+    sourceType: 'bank',
+    timeLimitMinutes: 45,
+    maxAttempts: 1,
+    shuffleQuestions: false,
+    shuffleOptions: false,
+    showResultsMode: 'immediate',
+    showCorrectAnswers: true,
+    password: '',
+    status: 'published',
+    isPublic: true,
+    questions: [],
+  });
+
+  const handleImport = (
+    sourceType: ExamSourceType,
+    questions: ExamQuestion[],
+    titleHint: string,
+    gradeHint: string,
+  ) => {
+    setDraft((prev) => {
+      const nextQuestions = importMode === 'append' ? [...prev.questions, ...questions] : questions;
+      return {
+        ...prev,
+        title: prev.title.trim() ? prev.title : titleHint,
+        grade: gradeHint !== 'Khác' ? gradeHint : prev.grade,
+        sourceType,
+        questions: nextQuestions,
+      };
+    });
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div className="admin-card">
+        <div className="admin-q-head" style={{ marginBottom: '0.65rem' }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: '1.15rem' }}>
+              ✨ Chọn nguồn tạo đề thi (6 phương thức)
+            </h2>
+            <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#4f685d' }}>
+              Tải câu hỏi từ nhiều nguồn khác nhau rồi xem trước, chỉnh sửa &amp; xuất bản lên D1.
+            </p>
+          </div>
+          <label
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+            }}
+          >
+            Khi nạp câu hỏi mới:
+            <select
+              value={importMode}
+              onChange={(e) => setImportMode(e.target.value as 'replace' | 'append')}
+              style={{
+                padding: '0.35rem 0.55rem',
+                borderRadius: 8,
+                border: '1.5px solid #c4dfcf',
+                background: '#ffffff',
+              }}
+            >
+              <option value="replace">Thay thế danh sách hiện tại</option>
+              <option value="append">Nối thêm vào đề đang soạn</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="admin-source-grid">
+          {SOURCES.map((src) => (
+            <button
+              key={src.id}
+              type="button"
+              className={`admin-source-btn ${activeSource === src.id ? 'is-active' : ''}`}
+              onClick={() => setActiveSource(src.id)}
+            >
+              <strong>
+                {src.icon} {src.title}
+              </strong>
+              <span>{src.sub}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {activeSource === 'bank' && (
+        <BankSourcePanel
+          onImportQuestions={(qs, title, grade) => handleImport('bank', qs, title, grade)}
+        />
+      )}
+      {activeSource === 'json' && (
+        <JsonSourcePanel
+          onImportQuestions={(qs, title, grade) => handleImport('json', qs, title, grade)}
+        />
+      )}
+      {activeSource === 'latex' && (
+        <LatexSourcePanel
+          onImportQuestions={(qs, title, grade) => handleImport('latex', qs, title, grade)}
+        />
+      )}
+      {activeSource === 'word' && (
+        <WordSourcePanel
+          onImportQuestions={(qs, title, grade) => handleImport('word', qs, title, grade)}
+        />
+      )}
+      {activeSource === 'pdf' && (
+        <PdfSourcePanel
+          onImportQuestions={(qs, title, grade) => handleImport('pdf', qs, title, grade)}
+        />
+      )}
+      {activeSource === 'ai' && (
+        <AiSourcePanel
+          onImportQuestions={(qs, title, grade) => handleImport('ai', qs, title, grade)}
+        />
+      )}
+
+      <ExamDraftEditor
+        draft={draft}
+        onChange={setDraft}
+        mode="create"
+        onSaved={(exam) => onExamSaved(exam)}
+      />
+    </div>
+  );
+}

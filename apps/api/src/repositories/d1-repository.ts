@@ -1,11 +1,25 @@
+import type { AdminOverviewStats, AdminSubmissionSummary } from '@toan1/shared';
 import type {
   AttemptInsert,
+  BankQuestionInsert,
+  BankQuestionRow,
   ChallengeRow,
+  ExamAttemptComplete,
+  ExamAttemptInsert,
+  ExamAttemptRow,
+  ExamInsert,
+  ExamRow,
+  ExamUpdate,
   ExperienceRow,
   FeedbackInsert,
   ProjectInsert,
   ProjectRow,
+  SessionInsert,
+  SessionWithUser,
   Toan1Repository,
+  UserInsert,
+  UserRow,
+  UserUpdate,
 } from './types.js';
 
 export function createD1Repository(db: D1Database): Toan1Repository {
@@ -144,6 +158,713 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         .bind(id)
         .first<ProjectRow>();
       return row ?? null;
+    },
+
+    async countUsers(): Promise<number> {
+      const row = await db.prepare(`SELECT COUNT(*) AS cnt FROM users`).first<{ cnt: number }>();
+      return Number(row?.cnt ?? 0);
+    },
+
+    async getUserByEmail(email: string): Promise<UserRow | null> {
+      const row = await db
+        .prepare(
+          `SELECT id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at
+           FROM users
+           WHERE lower(email) = lower(?)
+           LIMIT 1`,
+        )
+        .bind(email.trim())
+        .first<UserRow>();
+      return row ?? null;
+    },
+
+    async getUserById(id: string): Promise<UserRow | null> {
+      const row = await db
+        .prepare(
+          `SELECT id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at
+           FROM users
+           WHERE id = ?
+           LIMIT 1`,
+        )
+        .bind(id)
+        .first<UserRow>();
+      return row ?? null;
+    },
+
+    async insertUser(user: UserInsert): Promise<UserRow> {
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          `INSERT INTO users (id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+        )
+        .bind(
+          user.id,
+          user.email.trim().toLowerCase(),
+          user.fullName,
+          user.passwordHash,
+          user.role,
+          user.studentClass,
+          now,
+          now,
+        )
+        .run();
+
+      return {
+        id: user.id,
+        email: user.email.trim().toLowerCase(),
+        full_name: user.fullName,
+        password_hash: user.passwordHash,
+        role: user.role,
+        student_class: user.studentClass,
+        is_active: 1,
+        created_at: now,
+        updated_at: now,
+      };
+    },
+
+    async listUsers(): Promise<UserRow[]> {
+      const res = await db
+        .prepare(
+          `SELECT id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at
+           FROM users
+           ORDER BY created_at DESC`,
+        )
+        .all<UserRow>();
+      return res.results;
+    },
+
+    async updateUser(id: string, patch: UserUpdate): Promise<UserRow | null> {
+      const existing = await this.getUserById(id);
+      if (!existing) return null;
+
+      const now = new Date().toISOString();
+      const fullName = patch.fullName ?? existing.full_name;
+      const role = patch.role ?? existing.role;
+      const studentClass = patch.studentClass ?? existing.student_class;
+      const isActive = patch.isActive ?? existing.is_active;
+      const passwordHash = patch.passwordHash ?? existing.password_hash;
+
+      await db
+        .prepare(
+          `UPDATE users
+           SET full_name = ?, role = ?, student_class = ?, is_active = ?, password_hash = ?, updated_at = ?
+           WHERE id = ?`,
+        )
+        .bind(fullName, role, studentClass, isActive, passwordHash, now, id)
+        .run();
+
+      return {
+        ...existing,
+        full_name: fullName,
+        role,
+        student_class: studentClass,
+        is_active: isActive,
+        password_hash: passwordHash,
+        updated_at: now,
+      };
+    },
+
+    async deleteUser(id: string): Promise<boolean> {
+      const res = await db.prepare(`DELETE FROM users WHERE id = ?`).bind(id).run();
+      return (res.meta.changes ?? 0) > 0;
+    },
+
+    async insertSession(session: SessionInsert): Promise<void> {
+      await db
+        .prepare(
+          `INSERT INTO sessions (id, user_id, token_hash, expires_at)
+           VALUES (?, ?, ?, ?)`,
+        )
+        .bind(session.id, session.userId, session.tokenHash, session.expiresAt)
+        .run();
+    },
+
+    async getSessionWithUserByTokenHash(tokenHash: string): Promise<SessionWithUser | null> {
+      const row = await db
+        .prepare(
+          `SELECT
+             s.id AS session_id,
+             s.expires_at AS session_expires_at,
+             u.id,
+             u.email,
+             u.full_name,
+             u.password_hash,
+             u.role,
+             u.student_class,
+             u.is_active,
+             u.created_at,
+             u.updated_at
+           FROM sessions s
+           INNER JOIN users u ON u.id = s.user_id
+           WHERE s.token_hash = ?
+           LIMIT 1`,
+        )
+        .bind(tokenHash)
+        .first<
+          UserRow & {
+            session_id: string;
+            session_expires_at: string;
+          }
+        >();
+
+      if (!row) return null;
+      return {
+        sessionId: row.session_id,
+        expiresAt: row.session_expires_at,
+        user: {
+          id: row.id,
+          email: row.email,
+          full_name: row.full_name,
+          password_hash: row.password_hash,
+          role: row.role,
+          student_class: row.student_class,
+          is_active: row.is_active,
+          created_at: row.created_at,
+          updated_at: row.updated_at,
+        },
+      };
+    },
+
+    async deleteSessionByTokenHash(tokenHash: string): Promise<void> {
+      await db.prepare(`DELETE FROM sessions WHERE token_hash = ?`).bind(tokenHash).run();
+    },
+
+    async deleteSessionsByUserId(userId: string): Promise<void> {
+      await db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(userId).run();
+    },
+
+    async listPublicExams(gradeFilter?: string): Promise<ExamRow[]> {
+      if (gradeFilter && gradeFilter !== 'all') {
+        const res = await db
+          .prepare(
+            `SELECT * FROM exams
+             WHERE status = 'published' AND is_public = 1 AND grade = ?
+             ORDER BY created_at DESC`,
+          )
+          .bind(gradeFilter)
+          .all<ExamRow>();
+        return res.results;
+      }
+
+      const res = await db
+        .prepare(
+          `SELECT * FROM exams
+           WHERE status = 'published' AND is_public = 1
+           ORDER BY created_at DESC`,
+        )
+        .all<ExamRow>();
+      return res.results;
+    },
+
+    async getExamBySlugOrId(slugOrId: string): Promise<ExamRow | null> {
+      const row = await db
+        .prepare(`SELECT * FROM exams WHERE slug = ? OR id = ? LIMIT 1`)
+        .bind(slugOrId, slugOrId)
+        .first<ExamRow>();
+      return row ?? null;
+    },
+
+    async incrementExamViewCount(id: string): Promise<void> {
+      await db.prepare(`UPDATE exams SET view_count = view_count + 1 WHERE id = ?`).bind(id).run();
+    },
+
+    async listAdminExams(
+      creatorId?: string,
+    ): Promise<Array<ExamRow & { submission_count: number }>> {
+      if (creatorId) {
+        const res = await db
+          .prepare(
+            `SELECT e.*,
+              (SELECT COUNT(*) FROM exam_attempts a WHERE a.exam_id = e.id AND a.status = 'submitted') AS submission_count
+             FROM exams e
+             WHERE e.created_by = ?
+             ORDER BY e.created_at DESC`,
+          )
+          .bind(creatorId)
+          .all<ExamRow & { submission_count: number }>();
+        return res.results;
+      }
+
+      const res = await db
+        .prepare(
+          `SELECT e.*,
+            (SELECT COUNT(*) FROM exam_attempts a WHERE a.exam_id = e.id AND a.status = 'submitted') AS submission_count
+           FROM exams e
+           ORDER BY e.created_at DESC`,
+        )
+        .all<ExamRow & { submission_count: number }>();
+      return res.results;
+    },
+
+    async insertExam(exam: ExamInsert): Promise<ExamRow> {
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          `INSERT INTO exams (
+             id, slug, title, description, grade, subject, source_type, questions_json,
+             question_count, mcq_count, msq_count, sa_count, tl_count,
+             time_limit_minutes, max_attempts, shuffle_questions, shuffle_options,
+             show_results_mode, show_correct_answers, password_hash, status, is_public,
+             created_by, created_by_name, view_count, created_at, updated_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+        )
+        .bind(
+          exam.id,
+          exam.slug,
+          exam.title,
+          exam.description,
+          exam.grade,
+          exam.subject,
+          exam.sourceType,
+          exam.questionsJson,
+          exam.questionCount,
+          exam.mcqCount,
+          exam.msqCount,
+          exam.saCount,
+          exam.tlCount,
+          exam.timeLimitMinutes,
+          exam.maxAttempts,
+          exam.shuffleQuestions,
+          exam.shuffleOptions,
+          exam.showResultsMode,
+          exam.showCorrectAnswers,
+          exam.passwordHash,
+          exam.status,
+          exam.isPublic,
+          exam.createdBy,
+          exam.createdByName,
+          now,
+          now,
+        )
+        .run();
+
+      const created = await this.getExamBySlugOrId(exam.id);
+      if (!created) {
+        throw new Error('Failed to load inserted exam.');
+      }
+      return created;
+    },
+
+    async updateExam(id: string, patch: ExamUpdate): Promise<ExamRow | null> {
+      const existing = await this.getExamBySlugOrId(id);
+      if (!existing || existing.id !== id) return null;
+
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          `UPDATE exams SET
+             title = ?, description = ?, grade = ?, subject = ?,
+             questions_json = ?, question_count = ?, mcq_count = ?, msq_count = ?, sa_count = ?, tl_count = ?,
+             time_limit_minutes = ?, max_attempts = ?, shuffle_questions = ?, shuffle_options = ?,
+             show_results_mode = ?, show_correct_answers = ?, password_hash = ?,
+             status = ?, is_public = ?, updated_at = ?
+           WHERE id = ?`,
+        )
+        .bind(
+          patch.title ?? existing.title,
+          patch.description ?? existing.description,
+          patch.grade ?? existing.grade,
+          patch.subject ?? existing.subject,
+          patch.questionsJson ?? existing.questions_json,
+          patch.questionCount ?? existing.question_count,
+          patch.mcqCount ?? existing.mcq_count,
+          patch.msqCount ?? existing.msq_count,
+          patch.saCount ?? existing.sa_count,
+          patch.tlCount ?? existing.tl_count,
+          patch.timeLimitMinutes ?? existing.time_limit_minutes,
+          patch.maxAttempts ?? existing.max_attempts,
+          patch.shuffleQuestions ?? existing.shuffle_questions,
+          patch.shuffleOptions ?? existing.shuffle_options,
+          patch.showResultsMode ?? existing.show_results_mode,
+          patch.showCorrectAnswers ?? existing.show_correct_answers,
+          patch.passwordHash !== undefined ? patch.passwordHash : existing.password_hash,
+          patch.status ?? existing.status,
+          patch.isPublic ?? existing.is_public,
+          now,
+          id,
+        )
+        .run();
+
+      return this.getExamBySlugOrId(id);
+    },
+
+    async deleteExam(id: string): Promise<boolean> {
+      const res = await db.prepare(`DELETE FROM exams WHERE id = ?`).bind(id).run();
+      return (res.meta.changes ?? 0) > 0;
+    },
+
+    async examSlugExists(slug: string): Promise<boolean> {
+      const row = await db
+        .prepare(`SELECT id FROM exams WHERE slug = ? LIMIT 1`)
+        .bind(slug)
+        .first<{ id: string }>();
+      return Boolean(row);
+    },
+
+    async countAttemptsForExamActor(
+      examId: string,
+      userId: string | null,
+      studentEmail: string,
+    ): Promise<number> {
+      if (userId) {
+        const row = await db
+          .prepare(
+            `SELECT COUNT(*) AS cnt FROM exam_attempts
+             WHERE exam_id = ? AND user_id = ? AND status = 'submitted'`,
+          )
+          .bind(examId, userId)
+          .first<{ cnt: number }>();
+        return Number(row?.cnt ?? 0);
+      }
+      if (studentEmail.trim()) {
+        const row = await db
+          .prepare(
+            `SELECT COUNT(*) AS cnt FROM exam_attempts
+             WHERE exam_id = ? AND lower(student_email) = lower(?) AND status = 'submitted'`,
+          )
+          .bind(examId, studentEmail.trim())
+          .first<{ cnt: number }>();
+        return Number(row?.cnt ?? 0);
+      }
+      return 0;
+    },
+
+    async insertExamAttempt(attempt: ExamAttemptInsert): Promise<ExamAttemptRow> {
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          `INSERT INTO exam_attempts (
+             id, exam_id, user_id, attempt_token_hash, student_name, student_email, student_class,
+             snapshot_questions_json, answers_json, draft_revision, started_at, deadline_at,
+             status, grading_status, total_points, attempt_number, created_at
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'in_progress', 'graded', ?, ?, ?)`,
+        )
+        .bind(
+          attempt.id,
+          attempt.examId,
+          attempt.userId,
+          attempt.attemptTokenHash,
+          attempt.studentName,
+          attempt.studentEmail,
+          attempt.studentClass,
+          attempt.snapshotQuestionsJson,
+          attempt.answersJson,
+          attempt.startedAt,
+          attempt.deadlineAt,
+          attempt.totalPoints,
+          attempt.attemptNumber,
+          now,
+        )
+        .run();
+
+      const row = await this.getExamAttemptById(attempt.id);
+      if (!row) throw new Error('Failed to load inserted attempt.');
+      return row;
+    },
+
+    async getExamAttemptById(id: string): Promise<ExamAttemptRow | null> {
+      const row = await db
+        .prepare(`SELECT * FROM exam_attempts WHERE id = ? LIMIT 1`)
+        .bind(id)
+        .first<ExamAttemptRow>();
+      return row ?? null;
+    },
+
+    async updateExamAttemptDraft(
+      id: string,
+      answersJson: string,
+      studentName: string,
+      studentEmail: string,
+      studentClass: string,
+      expectedRevision?: number,
+    ): Promise<{ ok: boolean; revision: number }> {
+      const existing = await this.getExamAttemptById(id);
+      if (!existing || existing.status !== 'in_progress') {
+        return { ok: false, revision: existing?.draft_revision ?? 0 };
+      }
+      if (expectedRevision !== undefined && expectedRevision !== existing.draft_revision) {
+        return { ok: false, revision: existing.draft_revision };
+      }
+      const nextRevision = existing.draft_revision + 1;
+      await db
+        .prepare(
+          `UPDATE exam_attempts
+           SET answers_json = ?, student_name = ?, student_email = ?, student_class = ?, draft_revision = ?
+           WHERE id = ?`,
+        )
+        .bind(answersJson, studentName, studentEmail, studentClass, nextRevision, id)
+        .run();
+      return { ok: true, revision: nextRevision };
+    },
+
+    async completeExamAttempt(
+      id: string,
+      completion: ExamAttemptComplete,
+    ): Promise<ExamAttemptRow | null> {
+      await db
+        .prepare(
+          `UPDATE exam_attempts SET
+             answers_json = ?, student_name = ?, student_email = ?, student_class = ?,
+             submitted_at = ?, time_spent_seconds = ?, status = 'submitted',
+             grading_status = ?, score = ?, total_points = ?, percentage = ?,
+             correct_count = ?, wrong_count = ?, unanswered_count = ?, result_details_json = ?
+           WHERE id = ?`,
+        )
+        .bind(
+          completion.answersJson,
+          completion.studentName,
+          completion.studentEmail,
+          completion.studentClass,
+          completion.submittedAt,
+          completion.timeSpentSeconds,
+          completion.gradingStatus,
+          completion.score,
+          completion.totalPoints,
+          completion.percentage,
+          completion.correctCount,
+          completion.wrongCount,
+          completion.unansweredCount,
+          completion.resultDetailsJson,
+          id,
+        )
+        .run();
+
+      return this.getExamAttemptById(id);
+    },
+
+    async listAdminSubmissions(
+      creatorId?: string,
+      examId?: string,
+    ): Promise<AdminSubmissionSummary[]> {
+      const conditions: string[] = [`a.status = 'submitted'`];
+      const bindings: unknown[] = [];
+
+      if (creatorId) {
+        conditions.push(`e.created_by = ?`);
+        bindings.push(creatorId);
+      }
+      if (examId && examId !== 'all') {
+        conditions.push(`a.exam_id = ?`);
+        bindings.push(examId);
+      }
+
+      const sql = `
+        SELECT
+          a.id,
+          a.exam_id AS examId,
+          e.title AS examTitle,
+          e.slug AS examSlug,
+          a.user_id AS userId,
+          a.student_name AS studentName,
+          a.student_email AS studentEmail,
+          a.student_class AS studentClass,
+          a.score,
+          a.total_points AS totalPoints,
+          a.percentage,
+          a.correct_count AS correctCount,
+          a.wrong_count AS wrongCount,
+          a.unanswered_count AS unansweredCount,
+          e.question_count AS totalQuestions,
+          a.status,
+          a.grading_status AS gradingStatus,
+          a.attempt_number AS attemptNumber,
+          a.time_spent_seconds AS timeSpentSeconds,
+          a.started_at AS startedAt,
+          a.submitted_at AS submittedAt,
+          a.created_at AS createdAt
+        FROM exam_attempts a
+        INNER JOIN exams e ON e.id = a.exam_id
+        WHERE ${conditions.join(' AND ')}
+        ORDER BY a.submitted_at DESC, a.created_at DESC
+        LIMIT 500
+      `;
+
+      const stmt = db.prepare(sql);
+      const res = await (
+        bindings.length > 0 ? stmt.bind(...bindings) : stmt
+      ).all<AdminSubmissionSummary>();
+      return res.results;
+    },
+
+    async updateAttemptEssayGrades(
+      id: string,
+      score: number,
+      totalPoints: number,
+      percentage: number,
+      correctCount: number,
+      wrongCount: number,
+      unansweredCount: number,
+      gradingStatus: 'pending' | 'graded',
+      resultDetailsJson: string,
+    ): Promise<ExamAttemptRow | null> {
+      await db
+        .prepare(
+          `UPDATE exam_attempts SET
+             score = ?, total_points = ?, percentage = ?,
+             correct_count = ?, wrong_count = ?, unanswered_count = ?,
+             grading_status = ?, result_details_json = ?
+           WHERE id = ?`,
+        )
+        .bind(
+          score,
+          totalPoints,
+          percentage,
+          correctCount,
+          wrongCount,
+          unansweredCount,
+          gradingStatus,
+          resultDetailsJson,
+          id,
+        )
+        .run();
+
+      return this.getExamAttemptById(id);
+    },
+
+    async deleteExamAttempt(id: string): Promise<boolean> {
+      const res = await db.prepare(`DELETE FROM exam_attempts WHERE id = ?`).bind(id).run();
+      return (res.meta.changes ?? 0) > 0;
+    },
+
+    async listBankQuestions(gradeFilter?: string, typeFilter?: string): Promise<BankQuestionRow[]> {
+      const conditions: string[] = [];
+      const bindings: unknown[] = [];
+
+      if (gradeFilter && gradeFilter !== 'all') {
+        conditions.push(`grade = ?`);
+        bindings.push(gradeFilter);
+      }
+      if (typeFilter && typeFilter !== 'all') {
+        conditions.push(`type = ?`);
+        bindings.push(typeFilter);
+      }
+
+      const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+      const sql = `SELECT * FROM bank_questions ${where} ORDER BY created_at DESC LIMIT 500`;
+      const stmt = db.prepare(sql);
+      const res = await (
+        bindings.length > 0 ? stmt.bind(...bindings) : stmt
+      ).all<BankQuestionRow>();
+      return res.results;
+    },
+
+    async insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]> {
+      const now = new Date().toISOString();
+      const inserted: BankQuestionRow[] = [];
+
+      for (const item of items) {
+        await db
+          .prepare(
+            `INSERT INTO bank_questions (
+               id, grade, chapter, lesson, type, question,
+               option_a, option_b, option_c, option_d,
+               correct_option, explanation, difficulty, created_by, created_at, updated_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .bind(
+            item.id,
+            item.grade,
+            item.chapter,
+            item.lesson,
+            item.type,
+            item.question,
+            item.optionA,
+            item.optionB,
+            item.optionC,
+            item.optionD,
+            item.correctOption,
+            item.explanation,
+            item.difficulty,
+            item.createdBy,
+            now,
+            now,
+          )
+          .run();
+
+        inserted.push({
+          id: item.id,
+          grade: item.grade,
+          chapter: item.chapter,
+          lesson: item.lesson,
+          type: item.type,
+          question: item.question,
+          option_a: item.optionA,
+          option_b: item.optionB,
+          option_c: item.optionC,
+          option_d: item.optionD,
+          correct_option: item.correctOption,
+          explanation: item.explanation,
+          difficulty: item.difficulty,
+          created_by: item.createdBy,
+          created_at: now,
+          updated_at: now,
+        });
+      }
+      return inserted;
+    },
+
+    async deleteBankQuestion(id: string): Promise<boolean> {
+      const res = await db.prepare(`DELETE FROM bank_questions WHERE id = ?`).bind(id).run();
+      return (res.meta.changes ?? 0) > 0;
+    },
+
+    async getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats> {
+      const totalUsers = await this.countUsers();
+      const bankCountRow = await db
+        .prepare(`SELECT COUNT(*) AS cnt FROM bank_questions`)
+        .first<{ cnt: number }>();
+
+      const examsQuery = creatorId
+        ? db
+            .prepare(
+              `SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published
+               FROM exams WHERE created_by = ?`,
+            )
+            .bind(creatorId)
+        : db.prepare(
+            `SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END) AS published
+             FROM exams`,
+          );
+
+      const examsRow = await examsQuery.first<{ total: number; published: number | null }>();
+
+      const subQuery = creatorId
+        ? db
+            .prepare(
+              `SELECT
+                 COUNT(*) AS total,
+                 SUM(CASE WHEN a.grading_status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                 AVG(a.percentage) AS avg_pct
+               FROM exam_attempts a
+               INNER JOIN exams e ON e.id = a.exam_id
+               WHERE a.status = 'submitted' AND e.created_by = ?`,
+            )
+            .bind(creatorId)
+        : db.prepare(
+            `SELECT
+               COUNT(*) AS total,
+               SUM(CASE WHEN grading_status = 'pending' THEN 1 ELSE 0 END) AS pending,
+               AVG(percentage) AS avg_pct
+             FROM exam_attempts
+             WHERE status = 'submitted'`,
+          );
+
+      const subRow = await subQuery.first<{
+        total: number;
+        pending: number | null;
+        avg_pct: number | null;
+      }>();
+
+      return {
+        totalUsers,
+        totalExams: Number(examsRow?.total ?? 0),
+        publishedExams: Number(examsRow?.published ?? 0),
+        totalSubmissions: Number(subRow?.total ?? 0),
+        pendingEssays: Number(subRow?.pending ?? 0),
+        totalBankQuestions: Number(bankCountRow?.cnt ?? 0),
+        averageScorePercent: Math.round((Number(subRow?.avg_pct ?? 0) + Number.EPSILON) * 10) / 10,
+      };
     },
   };
 }

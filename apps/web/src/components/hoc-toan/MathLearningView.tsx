@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import {
+  EDUCATION_LEVELS,
+  chapterReviewLabel,
+  chapterUnitLabel,
   findLearningLesson,
+  getCatalogsForLevel,
   getLearningCatalog,
   getLessonQuizQuestions,
   gradeRoute,
@@ -36,8 +40,13 @@ interface MathLearningViewProps {
 }
 
 export function MathLearningView({ grade, slug, isProgress = false }: MathLearningViewProps) {
-  const catalog = getLearningCatalog(grade) ?? getLearningCatalog(12) ?? learningCatalogs[0]!;
+  const catalog = getLearningCatalog(grade) ?? getLearningCatalog(1) ?? learningCatalogs[0]!;
   const resolvedGrade = catalog.grade;
+  const levelId = 'tieu-hoc' as const;
+  const levelMeta = EDUCATION_LEVELS.find((item) => item.id === levelId) ?? EDUCATION_LEVELS[0]!;
+  const levelCatalogs = getCatalogsForLevel(levelId);
+  const unitLabel = chapterUnitLabel(resolvedGrade);
+  const reviewLabel = chapterReviewLabel(resolvedGrade);
   const learningLessons = useMemo(
     () => catalog.chapters.flatMap((chapter) => chapter.lessons),
     [catalog],
@@ -131,6 +140,8 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
         <nav className="learn-breadcrumb" aria-label="Đường dẫn">
           <a href="/hoc-toan/">Học Toán</a>
           <span>/</span>
+          <a href={`/hoc-toan/?cap=${levelId}`}>{levelMeta.label}</a>
+          <span>/</span>
           <a href={coursePath}>Lớp {resolvedGrade}</a>
           {lesson && currentChapter && (
             <>
@@ -172,8 +183,8 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                     : chapter
                       ? chapter.theoryOnly
                         ? chapter.lessons.map((item) => item.title).join(' · ')
-                        : 'Kiểm tra kiến thức của chương và xác định bài cần ôn lại.'
-                      : `Tập 1 & Tập 2 · Học theo ${learningLessons.length} bài, luyện từng dạng và kiểm tra cuối chương.`}
+                        : `Kiểm tra kiến thức của ${unitLabel.toLocaleLowerCase('vi')} và xác định bài cần ôn lại.`
+                      : `Tập 1 & Tập 2 · Học theo ${learningLessons.length} bài, luyện từng dạng và kiểm tra cuối ${unitLabel.toLocaleLowerCase('vi')}.`}
                 </p>
                 <div className="learn-actions">
                   {nextLesson && (
@@ -214,7 +225,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
 
             {!lesson && !chapter && !isProgress && (
               <div className="learn-grades" style={{ marginBottom: 20 }}>
-                {learningCatalogs.map((course) => (
+                {levelCatalogs.map((course) => (
                   <a
                     key={course.grade}
                     href={gradeRoute(course.grade)}
@@ -225,7 +236,8 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                   >
                     <h2>Toán {course.grade}</h2>
                     <p>
-                      Kết nối tri thức · {course.chapters.length} chương ·{' '}
+                      Kết nối tri thức · {course.chapters.length}{' '}
+                      {chapterUnitLabel(course.grade).toLocaleLowerCase('vi')} ·{' '}
                       {course.chapters.flatMap((c) => c.lessons).length} bài
                     </p>
                     <span>
@@ -251,7 +263,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                     </a>
                   ))}
                   {currentChapter && (!currentChapter.theoryOnly || currentChapter.review) && (
-                    <a href={lessonPath(`chuong-${currentChapter.slug}`)}>Bài tập cuối chương →</a>
+                    <a href={lessonPath(`chuong-${currentChapter.slug}`)}>{reviewLabel} →</a>
                   )}
                   <p>
                     <Clock3 size={15} /> Khoảng {lesson.duration} phút
@@ -431,14 +443,17 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                       </a>
                     ))}
                     <a className="active" href={lessonPath(`chuong-${chapter.slug}`)}>
-                      Bài tập cuối chương
+                      {reviewLabel}
                     </a>
                   </aside>
 
                   <div className="learn-content">
                     <section className="learn-panel">
                       <h2>{chapter.review.title}</h2>
-                      <p>Ôn lại các bài trong chương trước khi luyện tập và kiểm tra.</p>
+                      <p>
+                        Ôn lại các bài trong {unitLabel.toLocaleLowerCase('vi')} trước khi luyện tập
+                        và kiểm tra.
+                      </p>
                       <div className="learn-lesson-list">
                         {chapter.lessons.map((item) => (
                           <a
@@ -468,7 +483,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                             ? 'Lý thuyết'
                             : value === 'practice'
                               ? 'Luyện tập nhanh'
-                              : 'Kiểm tra cuối chương'}
+                              : `Kiểm tra cuối ${unitLabel.toLocaleLowerCase('vi')}`}
                         </button>
                       ))}
                     </div>
@@ -489,7 +504,9 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                           onComplete={progress.record}
                           disabled={false}
                           titleOverride={
-                            tab === 'practice' ? 'Luyện tập nhanh' : 'Kiểm tra cuối chương'
+                            tab === 'practice'
+                              ? 'Luyện tập nhanh'
+                              : `Kiểm tra cuối ${unitLabel.toLocaleLowerCase('vi')}`
                           }
                         />
                       )}
@@ -554,7 +571,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Ví dụ: cực trị, tích phân, Bayes…"
+                    placeholder="Ví dụ: cộng, trừ, nhân, chia, phân số, diện tích…"
                   />
                 </label>
 
@@ -588,7 +605,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                   return (
                     <section className="learn-panel" key={item.slug}>
                       <span className="learn-muted">
-                        Tập {item.volume} · Chương {index + 1}
+                        Tập {item.volume} · {unitLabel} {index + 1}
                       </span>
                       <div className="learn-row">
                         <h2>
@@ -597,7 +614,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                         </h2>
                         {(!item.theoryOnly || item.review) && (
                           <a className="learn-text-link" href={lessonPath(`chuong-${item.slug}`)}>
-                            Bài tập cuối chương →
+                            {reviewLabel} →
                           </a>
                         )}
                       </div>
@@ -657,7 +674,9 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                     <p className="learn-reference">
                       Danh mục đối chiếu:{' '}
                       <a href={catalog.referenceUrl} target="_blank" rel="noopener noreferrer">
-                        Toán {resolvedGrade} Kết nối tri thức Tập 1, Tập 2 – Booktoan
+                        {resolvedGrade <= 5
+                          ? `SGK Toán ${resolvedGrade} Kết nối tri thức Tập 1, Tập 2 – NXB Giáo dục Việt Nam`
+                          : `Toán ${resolvedGrade} Kết nối tri thức Tập 1, Tập 2 – Booktoan`}
                       </a>
                       . Nội dung lý thuyết, ví dụ và câu tự luyện trên trang được biên soạn riêng.
                     </p>

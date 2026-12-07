@@ -1,11 +1,25 @@
+import type { AdminOverviewStats, AdminSubmissionSummary } from '@toan1/shared';
 import type {
   AttemptInsert,
+  BankQuestionInsert,
+  BankQuestionRow,
   ChallengeRow,
+  ExamAttemptComplete,
+  ExamAttemptInsert,
+  ExamAttemptRow,
+  ExamInsert,
+  ExamRow,
+  ExamUpdate,
   ExperienceRow,
   FeedbackInsert,
   ProjectInsert,
   ProjectRow,
+  SessionInsert,
+  SessionWithUser,
   Toan1Repository,
+  UserInsert,
+  UserRow,
+  UserUpdate,
 } from './types.js';
 
 const DEFAULT_EXPERIENCES: ExperienceRow[] = [
@@ -64,6 +78,11 @@ export function createMemoryRepository(
   const attempts: AttemptInsert[] = [];
   const feedbacks: FeedbackInsert[] = [];
   const projects = new Map<string, ProjectRow>();
+  const users = new Map<string, UserRow>();
+  const sessions = new Map<string, SessionInsert>();
+  const exams = new Map<string, ExamRow>();
+  const examAttempts = new Map<string, ExamAttemptRow>();
+  const bankQuestions = new Map<string, BankQuestionRow>();
 
   return {
     attempts,
@@ -114,6 +133,459 @@ export function createMemoryRepository(
       const row = projects.get(id);
       if (!row || row.visibility === 'private') return null;
       return row;
+    },
+
+    async countUsers() {
+      return users.size;
+    },
+
+    async getUserByEmail(email: string) {
+      const needle = email.trim().toLowerCase();
+      for (const user of users.values()) {
+        if (user.email.toLowerCase() === needle) return user;
+      }
+      return null;
+    },
+
+    async getUserById(id: string) {
+      return users.get(id) ?? null;
+    },
+
+    async insertUser(user: UserInsert) {
+      const now = new Date().toISOString();
+      const row: UserRow = {
+        id: user.id,
+        email: user.email.trim().toLowerCase(),
+        full_name: user.fullName,
+        password_hash: user.passwordHash,
+        role: user.role,
+        student_class: user.studentClass,
+        is_active: 1,
+        created_at: now,
+        updated_at: now,
+      };
+      users.set(row.id, row);
+      return row;
+    },
+
+    async listUsers() {
+      return [...users.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async updateUser(id: string, patch: UserUpdate) {
+      const existing = users.get(id);
+      if (!existing) return null;
+      const updated: UserRow = {
+        ...existing,
+        full_name: patch.fullName ?? existing.full_name,
+        role: patch.role ?? existing.role,
+        student_class: patch.studentClass ?? existing.student_class,
+        is_active: patch.isActive ?? existing.is_active,
+        password_hash: patch.passwordHash ?? existing.password_hash,
+        updated_at: new Date().toISOString(),
+      };
+      users.set(id, updated);
+      return updated;
+    },
+
+    async deleteUser(id: string) {
+      const existed = users.delete(id);
+      if (existed) {
+        for (const [tokenHash, session] of sessions.entries()) {
+          if (session.userId === id) sessions.delete(tokenHash);
+        }
+      }
+      return existed;
+    },
+
+    async insertSession(session: SessionInsert) {
+      sessions.set(session.tokenHash, session);
+    },
+
+    async getSessionWithUserByTokenHash(tokenHash: string): Promise<SessionWithUser | null> {
+      const session = sessions.get(tokenHash);
+      if (!session) return null;
+      const user = users.get(session.userId);
+      if (!user) return null;
+      return { sessionId: session.id, expiresAt: session.expiresAt, user };
+    },
+
+    async deleteSessionByTokenHash(tokenHash: string) {
+      sessions.delete(tokenHash);
+    },
+
+    async deleteSessionsByUserId(userId: string) {
+      for (const [tokenHash, session] of sessions.entries()) {
+        if (session.userId === userId) sessions.delete(tokenHash);
+      }
+    },
+
+    async listPublicExams(gradeFilter?: string) {
+      return [...exams.values()]
+        .filter(
+          (exam) =>
+            exam.status === 'published' &&
+            exam.is_public === 1 &&
+            (!gradeFilter || gradeFilter === 'all' || exam.grade === gradeFilter),
+        )
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async getExamBySlugOrId(slugOrId: string) {
+      const byId = exams.get(slugOrId);
+      if (byId) return byId;
+      for (const exam of exams.values()) {
+        if (exam.slug === slugOrId) return exam;
+      }
+      return null;
+    },
+
+    async incrementExamViewCount(id: string) {
+      const exam = exams.get(id);
+      if (exam) {
+        exams.set(id, { ...exam, view_count: exam.view_count + 1 });
+      }
+    },
+
+    async listAdminExams(creatorId?: string) {
+      const rows = [...exams.values()].filter((e) => !creatorId || e.created_by === creatorId);
+      return rows
+        .map((exam) => {
+          let submissionCount = 0;
+          for (const attempt of examAttempts.values()) {
+            if (attempt.exam_id === exam.id && attempt.status === 'submitted') {
+              submissionCount += 1;
+            }
+          }
+          return { ...exam, submission_count: submissionCount };
+        })
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async insertExam(exam: ExamInsert) {
+      const now = new Date().toISOString();
+      const row: ExamRow = {
+        id: exam.id,
+        slug: exam.slug,
+        title: exam.title,
+        description: exam.description,
+        grade: exam.grade,
+        subject: exam.subject,
+        source_type: exam.sourceType,
+        questions_json: exam.questionsJson,
+        question_count: exam.questionCount,
+        mcq_count: exam.mcqCount,
+        msq_count: exam.msqCount,
+        sa_count: exam.saCount,
+        tl_count: exam.tlCount,
+        time_limit_minutes: exam.timeLimitMinutes,
+        max_attempts: exam.maxAttempts,
+        shuffle_questions: exam.shuffleQuestions,
+        shuffle_options: exam.shuffleOptions,
+        show_results_mode: exam.showResultsMode,
+        show_correct_answers: exam.showCorrectAnswers,
+        password_hash: exam.passwordHash,
+        status: exam.status,
+        is_public: exam.isPublic,
+        created_by: exam.createdBy,
+        created_by_name: exam.createdByName,
+        view_count: 0,
+        created_at: now,
+        updated_at: now,
+      };
+      exams.set(row.id, row);
+      return row;
+    },
+
+    async updateExam(id: string, patch: ExamUpdate) {
+      const existing = exams.get(id);
+      if (!existing) return null;
+      const updated: ExamRow = {
+        ...existing,
+        title: patch.title ?? existing.title,
+        description: patch.description ?? existing.description,
+        grade: patch.grade ?? existing.grade,
+        subject: patch.subject ?? existing.subject,
+        questions_json: patch.questionsJson ?? existing.questions_json,
+        question_count: patch.questionCount ?? existing.question_count,
+        mcq_count: patch.mcqCount ?? existing.mcq_count,
+        msq_count: patch.msqCount ?? existing.msq_count,
+        sa_count: patch.saCount ?? existing.sa_count,
+        tl_count: patch.tlCount ?? existing.tl_count,
+        time_limit_minutes: patch.timeLimitMinutes ?? existing.time_limit_minutes,
+        max_attempts: patch.maxAttempts ?? existing.max_attempts,
+        shuffle_questions: patch.shuffleQuestions ?? existing.shuffle_questions,
+        shuffle_options: patch.shuffleOptions ?? existing.shuffle_options,
+        show_results_mode: patch.showResultsMode ?? existing.show_results_mode,
+        show_correct_answers: patch.showCorrectAnswers ?? existing.show_correct_answers,
+        password_hash:
+          patch.passwordHash !== undefined ? patch.passwordHash : existing.password_hash,
+        status: patch.status ?? existing.status,
+        is_public: patch.isPublic ?? existing.is_public,
+        updated_at: new Date().toISOString(),
+      };
+      exams.set(id, updated);
+      return updated;
+    },
+
+    async deleteExam(id: string) {
+      const deleted = exams.delete(id);
+      if (deleted) {
+        for (const [attemptId, attempt] of examAttempts.entries()) {
+          if (attempt.exam_id === id) examAttempts.delete(attemptId);
+        }
+      }
+      return deleted;
+    },
+
+    async examSlugExists(slug: string) {
+      for (const exam of exams.values()) {
+        if (exam.slug === slug) return true;
+      }
+      return false;
+    },
+
+    async countAttemptsForExamActor(examId: string, userId: string | null, studentEmail: string) {
+      let count = 0;
+      const normalizedEmail = studentEmail.trim().toLowerCase();
+      for (const attempt of examAttempts.values()) {
+        if (attempt.exam_id !== examId || attempt.status !== 'submitted') continue;
+        if (userId && attempt.user_id === userId) {
+          count += 1;
+        } else if (
+          !userId &&
+          normalizedEmail &&
+          attempt.student_email.toLowerCase() === normalizedEmail
+        ) {
+          count += 1;
+        }
+      }
+      return count;
+    },
+
+    async insertExamAttempt(attempt: ExamAttemptInsert) {
+      const row: ExamAttemptRow = {
+        id: attempt.id,
+        exam_id: attempt.examId,
+        user_id: attempt.userId,
+        attempt_token_hash: attempt.attemptTokenHash,
+        student_name: attempt.studentName,
+        student_email: attempt.studentEmail,
+        student_class: attempt.studentClass,
+        snapshot_questions_json: attempt.snapshotQuestionsJson,
+        answers_json: attempt.answersJson,
+        draft_revision: 0,
+        started_at: attempt.startedAt,
+        deadline_at: attempt.deadlineAt,
+        submitted_at: null,
+        time_spent_seconds: 0,
+        status: 'in_progress',
+        grading_status: 'graded',
+        score: 0,
+        total_points: attempt.totalPoints,
+        percentage: 0,
+        correct_count: 0,
+        wrong_count: 0,
+        unanswered_count: 0,
+        result_details_json: '[]',
+        attempt_number: attempt.attemptNumber,
+        created_at: new Date().toISOString(),
+      };
+      examAttempts.set(row.id, row);
+      return row;
+    },
+
+    async getExamAttemptById(id: string) {
+      return examAttempts.get(id) ?? null;
+    },
+
+    async updateExamAttemptDraft(
+      id: string,
+      answersJson: string,
+      studentName: string,
+      studentEmail: string,
+      studentClass: string,
+      expectedRevision?: number,
+    ) {
+      const existing = examAttempts.get(id);
+      if (!existing || existing.status !== 'in_progress') {
+        return { ok: false, revision: existing?.draft_revision ?? 0 };
+      }
+      if (expectedRevision !== undefined && expectedRevision !== existing.draft_revision) {
+        return { ok: false, revision: existing.draft_revision };
+      }
+      const nextRevision = existing.draft_revision + 1;
+      examAttempts.set(id, {
+        ...existing,
+        answers_json: answersJson,
+        student_name: studentName,
+        student_email: studentEmail,
+        student_class: studentClass,
+        draft_revision: nextRevision,
+      });
+      return { ok: true, revision: nextRevision };
+    },
+
+    async completeExamAttempt(id: string, completion: ExamAttemptComplete) {
+      const existing = examAttempts.get(id);
+      if (!existing) return null;
+      const updated: ExamAttemptRow = {
+        ...existing,
+        answers_json: completion.answersJson,
+        student_name: completion.studentName,
+        student_email: completion.studentEmail,
+        student_class: completion.studentClass,
+        submitted_at: completion.submittedAt,
+        time_spent_seconds: completion.timeSpentSeconds,
+        status: 'submitted',
+        grading_status: completion.gradingStatus,
+        score: completion.score,
+        total_points: completion.totalPoints,
+        percentage: completion.percentage,
+        correct_count: completion.correctCount,
+        wrong_count: completion.wrongCount,
+        unanswered_count: completion.unansweredCount,
+        result_details_json: completion.resultDetailsJson,
+      };
+      examAttempts.set(id, updated);
+      return updated;
+    },
+
+    async listAdminSubmissions(
+      creatorId?: string,
+      examId?: string,
+    ): Promise<AdminSubmissionSummary[]> {
+      const out: AdminSubmissionSummary[] = [];
+      for (const a of examAttempts.values()) {
+        if (a.status !== 'submitted') continue;
+        if (examId && examId !== 'all' && a.exam_id !== examId) continue;
+        const exam = exams.get(a.exam_id);
+        if (!exam) continue;
+        if (creatorId && exam.created_by !== creatorId) continue;
+        out.push({
+          id: a.id,
+          examId: a.exam_id,
+          examTitle: exam.title,
+          examSlug: exam.slug,
+          userId: a.user_id,
+          studentName: a.student_name,
+          studentEmail: a.student_email,
+          studentClass: a.student_class,
+          score: a.score,
+          totalPoints: a.total_points,
+          percentage: a.percentage,
+          correctCount: a.correct_count,
+          wrongCount: a.wrong_count,
+          unansweredCount: a.unanswered_count,
+          totalQuestions: exam.question_count,
+          status: a.status,
+          gradingStatus: a.grading_status,
+          attemptNumber: a.attempt_number,
+          timeSpentSeconds: a.time_spent_seconds,
+          startedAt: a.started_at,
+          submittedAt: a.submitted_at,
+          createdAt: a.created_at,
+        });
+      }
+      return out.sort((a, b) =>
+        (b.submittedAt ?? b.createdAt).localeCompare(a.submittedAt ?? a.createdAt),
+      );
+    },
+
+    async updateAttemptEssayGrades(
+      id: string,
+      score: number,
+      totalPoints: number,
+      percentage: number,
+      correctCount: number,
+      wrongCount: number,
+      unansweredCount: number,
+      gradingStatus: 'pending' | 'graded',
+      resultDetailsJson: string,
+    ) {
+      const existing = examAttempts.get(id);
+      if (!existing) return null;
+      const updated: ExamAttemptRow = {
+        ...existing,
+        score,
+        total_points: totalPoints,
+        percentage,
+        correct_count: correctCount,
+        wrong_count: wrongCount,
+        unanswered_count: unansweredCount,
+        grading_status: gradingStatus,
+        result_details_json: resultDetailsJson,
+      };
+      examAttempts.set(id, updated);
+      return updated;
+    },
+
+    async deleteExamAttempt(id: string) {
+      return examAttempts.delete(id);
+    },
+
+    async listBankQuestions(gradeFilter?: string, typeFilter?: string) {
+      return [...bankQuestions.values()]
+        .filter(
+          (q) =>
+            (!gradeFilter || gradeFilter === 'all' || q.grade === gradeFilter) &&
+            (!typeFilter || typeFilter === 'all' || q.type === typeFilter),
+        )
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async insertBankQuestions(items: readonly BankQuestionInsert[]) {
+      const now = new Date().toISOString();
+      const inserted: BankQuestionRow[] = [];
+      for (const item of items) {
+        const row: BankQuestionRow = {
+          id: item.id,
+          grade: item.grade,
+          chapter: item.chapter,
+          lesson: item.lesson,
+          type: item.type,
+          question: item.question,
+          option_a: item.optionA,
+          option_b: item.optionB,
+          option_c: item.optionC,
+          option_d: item.optionD,
+          correct_option: item.correctOption,
+          explanation: item.explanation,
+          difficulty: item.difficulty,
+          created_by: item.createdBy,
+          created_at: now,
+          updated_at: now,
+        };
+        bankQuestions.set(row.id, row);
+        inserted.push(row);
+      }
+      return inserted;
+    },
+
+    async deleteBankQuestion(id: string) {
+      return bankQuestions.delete(id);
+    },
+
+    async getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats> {
+      const examList = [...exams.values()].filter((e) => !creatorId || e.created_by === creatorId);
+      const examIds = new Set(examList.map((e) => e.id));
+      const submissions = [...examAttempts.values()].filter(
+        (a) => a.status === 'submitted' && (!creatorId || examIds.has(a.exam_id)),
+      );
+      const avg =
+        submissions.length > 0
+          ? submissions.reduce((sum, s) => sum + s.percentage, 0) / submissions.length
+          : 0;
+
+      return {
+        totalUsers: users.size,
+        totalExams: examList.length,
+        publishedExams: examList.filter((e) => e.status === 'published').length,
+        totalSubmissions: submissions.length,
+        pendingEssays: submissions.filter((s) => s.grading_status === 'pending').length,
+        totalBankQuestions: bankQuestions.size,
+        averageScorePercent: Math.round((avg + Number.EPSILON) * 10) / 10,
+      };
     },
   };
 }

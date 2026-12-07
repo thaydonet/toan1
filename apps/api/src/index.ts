@@ -7,6 +7,9 @@ import { routeRequest } from './routes/router.js';
 export interface Env {
   APP_ENV?: string;
   ALLOWED_ORIGIN?: string;
+  ADMIN_EMAILS?: string;
+  AI_API_KEY?: string;
+  AI_MODEL?: string;
   DB?: D1Database;
 }
 
@@ -26,6 +29,9 @@ export function createApiHandler(options: ApiHandlerOptions = {}) {
       repo,
       rateLimiter,
       allowedOrigin: env.ALLOWED_ORIGIN,
+      adminEmails: env.ADMIN_EMAILS,
+      aiApiKey: env.AI_API_KEY,
+      aiModel: env.AI_MODEL,
     });
   };
 }

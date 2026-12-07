@@ -1,3 +1,14 @@
+import type {
+  AdminOverviewStats,
+  AdminSubmissionSummary,
+  ExamDifficulty,
+  ExamQuestionType,
+  ExamShowResultsMode,
+  ExamSourceType,
+  ExamStatus,
+  UserRole,
+} from '@toan1/shared';
+
 export interface ExperienceRow {
   id: string;
   slug: string;
@@ -60,6 +71,224 @@ export interface ProjectInsert {
   schemaVersion: number;
 }
 
+export interface UserRow {
+  id: string;
+  email: string;
+  full_name: string;
+  password_hash: string;
+  role: UserRole;
+  student_class: string;
+  is_active: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserInsert {
+  id: string;
+  email: string;
+  fullName: string;
+  passwordHash: string;
+  role: UserRole;
+  studentClass: string;
+}
+
+export interface UserUpdate {
+  fullName?: string;
+  role?: UserRole;
+  studentClass?: string;
+  isActive?: number;
+  passwordHash?: string;
+}
+
+export interface SessionInsert {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: string;
+}
+
+export interface SessionWithUser {
+  sessionId: string;
+  expiresAt: string;
+  user: UserRow;
+}
+
+export interface ExamRow {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  grade: string;
+  subject: string;
+  source_type: ExamSourceType;
+  questions_json: string;
+  question_count: number;
+  mcq_count: number;
+  msq_count: number;
+  sa_count: number;
+  tl_count: number;
+  time_limit_minutes: number;
+  max_attempts: number;
+  shuffle_questions: number;
+  shuffle_options: number;
+  show_results_mode: ExamShowResultsMode;
+  show_correct_answers: number;
+  password_hash: string | null;
+  status: ExamStatus;
+  is_public: number;
+  created_by: string | null;
+  created_by_name: string;
+  view_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExamInsert {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  grade: string;
+  subject: string;
+  sourceType: ExamSourceType;
+  questionsJson: string;
+  questionCount: number;
+  mcqCount: number;
+  msqCount: number;
+  saCount: number;
+  tlCount: number;
+  timeLimitMinutes: number;
+  maxAttempts: number;
+  shuffleQuestions: number;
+  shuffleOptions: number;
+  showResultsMode: ExamShowResultsMode;
+  showCorrectAnswers: number;
+  passwordHash: string | null;
+  status: ExamStatus;
+  isPublic: number;
+  createdBy: string | null;
+  createdByName: string;
+}
+
+export interface ExamUpdate {
+  title?: string;
+  description?: string;
+  grade?: string;
+  subject?: string;
+  questionsJson?: string;
+  questionCount?: number;
+  mcqCount?: number;
+  msqCount?: number;
+  saCount?: number;
+  tlCount?: number;
+  timeLimitMinutes?: number;
+  maxAttempts?: number;
+  shuffleQuestions?: number;
+  shuffleOptions?: number;
+  showResultsMode?: ExamShowResultsMode;
+  showCorrectAnswers?: number;
+  passwordHash?: string | null;
+  status?: ExamStatus;
+  isPublic?: number;
+}
+
+export interface ExamAttemptRow {
+  id: string;
+  exam_id: string;
+  user_id: string | null;
+  attempt_token_hash: string;
+  student_name: string;
+  student_email: string;
+  student_class: string;
+  snapshot_questions_json: string;
+  answers_json: string;
+  draft_revision: number;
+  started_at: number;
+  deadline_at: number | null;
+  submitted_at: string | null;
+  time_spent_seconds: number;
+  status: 'in_progress' | 'submitted';
+  grading_status: 'pending' | 'graded';
+  score: number;
+  total_points: number;
+  percentage: number;
+  correct_count: number;
+  wrong_count: number;
+  unanswered_count: number;
+  result_details_json: string;
+  attempt_number: number;
+  created_at: string;
+}
+
+export interface ExamAttemptInsert {
+  id: string;
+  examId: string;
+  userId: string | null;
+  attemptTokenHash: string;
+  studentName: string;
+  studentEmail: string;
+  studentClass: string;
+  snapshotQuestionsJson: string;
+  answersJson: string;
+  startedAt: number;
+  deadlineAt: number | null;
+  totalPoints: number;
+  attemptNumber: number;
+}
+
+export interface ExamAttemptComplete {
+  answersJson: string;
+  studentName: string;
+  studentEmail: string;
+  studentClass: string;
+  submittedAt: string;
+  timeSpentSeconds: number;
+  gradingStatus: 'pending' | 'graded';
+  score: number;
+  totalPoints: number;
+  percentage: number;
+  correctCount: number;
+  wrongCount: number;
+  unansweredCount: number;
+  resultDetailsJson: string;
+}
+
+export interface BankQuestionRow {
+  id: string;
+  grade: string;
+  chapter: string;
+  lesson: string;
+  type: ExamQuestionType;
+  question: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  correct_option: string;
+  explanation: string;
+  difficulty: ExamDifficulty;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BankQuestionInsert {
+  id: string;
+  grade: string;
+  chapter: string;
+  lesson: string;
+  type: ExamQuestionType;
+  question: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: string;
+  explanation: string;
+  difficulty: ExamDifficulty;
+  createdBy: string | null;
+}
+
 export interface Toan1Repository {
   listPublishedExperiences(typeFilter?: string): Promise<ExperienceRow[]>;
   experienceExists(id: string): Promise<boolean>;
@@ -69,4 +298,66 @@ export interface Toan1Repository {
   insertFeedback(feedback: FeedbackInsert): Promise<void>;
   insertProject(project: ProjectInsert): Promise<ProjectRow>;
   getShareableProjectById(id: string): Promise<ProjectRow | null>;
+
+  // Auth & Users
+  countUsers(): Promise<number>;
+  getUserByEmail(email: string): Promise<UserRow | null>;
+  getUserById(id: string): Promise<UserRow | null>;
+  insertUser(user: UserInsert): Promise<UserRow>;
+  listUsers(): Promise<UserRow[]>;
+  updateUser(id: string, patch: UserUpdate): Promise<UserRow | null>;
+  deleteUser(id: string): Promise<boolean>;
+
+  // Sessions
+  insertSession(session: SessionInsert): Promise<void>;
+  getSessionWithUserByTokenHash(tokenHash: string): Promise<SessionWithUser | null>;
+  deleteSessionByTokenHash(tokenHash: string): Promise<void>;
+  deleteSessionsByUserId(userId: string): Promise<void>;
+
+  // Exams
+  listPublicExams(gradeFilter?: string): Promise<ExamRow[]>;
+  getExamBySlugOrId(slugOrId: string): Promise<ExamRow | null>;
+  incrementExamViewCount(id: string): Promise<void>;
+  listAdminExams(creatorId?: string): Promise<Array<ExamRow & { submission_count: number }>>;
+  insertExam(exam: ExamInsert): Promise<ExamRow>;
+  updateExam(id: string, patch: ExamUpdate): Promise<ExamRow | null>;
+  deleteExam(id: string): Promise<boolean>;
+  examSlugExists(slug: string): Promise<boolean>;
+
+  // Exam attempts & grading
+  countAttemptsForExamActor(
+    examId: string,
+    userId: string | null,
+    studentEmail: string,
+  ): Promise<number>;
+  insertExamAttempt(attempt: ExamAttemptInsert): Promise<ExamAttemptRow>;
+  getExamAttemptById(id: string): Promise<ExamAttemptRow | null>;
+  updateExamAttemptDraft(
+    id: string,
+    answersJson: string,
+    studentName: string,
+    studentEmail: string,
+    studentClass: string,
+    expectedRevision?: number,
+  ): Promise<{ ok: boolean; revision: number }>;
+  completeExamAttempt(id: string, completion: ExamAttemptComplete): Promise<ExamAttemptRow | null>;
+  listAdminSubmissions(creatorId?: string, examId?: string): Promise<AdminSubmissionSummary[]>;
+  updateAttemptEssayGrades(
+    id: string,
+    score: number,
+    totalPoints: number,
+    percentage: number,
+    correctCount: number,
+    wrongCount: number,
+    unansweredCount: number,
+    gradingStatus: 'pending' | 'graded',
+    resultDetailsJson: string,
+  ): Promise<ExamAttemptRow | null>;
+  deleteExamAttempt(id: string): Promise<boolean>;
+
+  // Custom Question Bank & Overview
+  listBankQuestions(gradeFilter?: string, typeFilter?: string): Promise<BankQuestionRow[]>;
+  insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]>;
+  deleteBankQuestion(id: string): Promise<boolean>;
+  getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats>;
 }

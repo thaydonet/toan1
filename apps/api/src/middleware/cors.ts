@@ -28,8 +28,8 @@ export function withSecurityHeaders(
   const allowedOrigin = resolveAllowedOrigin(request.headers.get('origin'), configuredOrigins);
   if (allowedOrigin) {
     headers.set('access-control-allow-origin', allowedOrigin);
-    headers.set('access-control-allow-methods', 'GET, POST, OPTIONS');
-    headers.set('access-control-allow-headers', 'content-type');
+    headers.set('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    headers.set('access-control-allow-headers', 'content-type, authorization');
     headers.set('vary', 'Origin');
   }
 

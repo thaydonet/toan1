@@ -6,9 +6,9 @@ import { learningCatalogs, learningTitle } from './hoc-toan/service.js';
 export const SITE_ORIGIN = 'https://toan1.com';
 export const SITE_NAME = 'TOAN1.COM';
 export const SITE_TITLE_DEFAULT =
-  'TOAN1.COM — Game Toán Vui, Học Toán THPT & Công Cụ Toán Trực Tuyến';
+  'TOAN1.COM — Game Toán Vui, Học Toán Lớp 1–12 & Công Cụ Toán Trực Tuyến';
 export const SITE_DESCRIPTION_DEFAULT =
-  'Học Toán THPT Kết nối tri thức (Lớp 10, 11, 12), chơi game Toán học, đấu trường Thi Toán tính nhẩm và kho công cụ Toán học trực tuyến miễn phí tại TOAN1.COM.';
+  'Học Toán Lớp 1–12 theo 3 cấp (Tiểu học Kết nối tri thức, THCS trên booktoan.com/toanc2/ và THPT trên booktoan.com/sachtoan/), chơi game Toán học, đấu trường Thi Toán và kho công cụ Toán miễn phí tại TOAN1.COM.';
 export const DEFAULT_OG_IMAGE_PATH = '/og-image.svg';
 
 export interface SitemapEntry {
@@ -133,11 +133,11 @@ export function getRssItems(origin = SITE_ORIGIN, buildDate = new Date()): RssFe
       pubDate,
     },
     {
-      title: 'Học Toán THPT — Toán 10, 11, 12 Kết nối tri thức',
+      title: 'Học Toán Lớp 1–12 — Tiểu học, THCS & THPT',
       link: toAbsoluteUrl('/hoc-toan/', origin),
       description:
-        '79 bài học Toán 10, 11, 12 theo sách Kết nối tri thức kèm ví dụ minh họa và câu hỏi tự kiểm tra.',
-      category: 'Học Toán THPT',
+        'Lộ trình Học Toán 3 cấp: Toán 1–5 theo sách Kết nối tri thức kèm câu hỏi tự kiểm tra; Toán 6–9 liên kết booktoan.com/toanc2/ và Toán 10–12 liên kết booktoan.com/sachtoan/.',
+      category: 'Học Toán',
       pubDate,
     },
   ];

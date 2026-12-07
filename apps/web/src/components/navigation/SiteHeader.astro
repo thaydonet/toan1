@@ -41,15 +41,31 @@ const { currentPath } = Astro.props;
       }
     </nav>
 
-    <a class="header-stars" href="/thi-toan/" aria-label="Điểm sao và Thi Toán">
-      <span aria-hidden="true">⭐</span>
-      <b data-header-stars>0</b>
-    </a>
+    <div class="header-actions">
+      <a class="header-stars" href="/thi-toan/" aria-label="Điểm sao và Thi Toán">
+        <span aria-hidden="true">⭐</span>
+        <b data-header-stars>0</b>
+      </a>
+      <a
+        class="header-admin-pill"
+        href="/admin/"
+        data-header-admin
+        hidden
+        aria-label="Trang quản trị tạo đề"
+      >
+        ⚙️ Admin
+      </a>
+      <a class="header-auth-pill" href="/tai-khoan/" data-header-auth aria-label="Tài khoản">
+        <span data-header-auth-label>Đăng nhập</span>
+      </a>
+    </div>
   </div>
 </header>
 
 <script>
   const PROGRESS_KEY = 'toan1:kids-progress';
+  const AUTH_USER_KEY = 'toan1:auth-user';
+
   const syncHeaderStars = () => {
     const el = document.querySelector<HTMLElement>('[data-header-stars]');
     if (!el) return;
@@ -60,7 +76,35 @@ const { currentPath } = Astro.props;
       el.textContent = '0';
     }
   };
+
+  const syncHeaderAuth = () => {
+    const labelEl = document.querySelector<HTMLElement>('[data-header-auth-label]');
+    const adminEl = document.querySelector<HTMLElement>('[data-header-admin]');
+    if (!labelEl || !adminEl) return;
+    try {
+      const raw = localStorage.getItem(AUTH_USER_KEY);
+      if (!raw) {
+        labelEl.textContent = 'Đăng nhập';
+        adminEl.hidden = true;
+        return;
+      }
+      const user = JSON.parse(raw) as { fullName?: string; role?: string };
+      const firstName =
+        (user.fullName || 'Tài khoản').trim().split(/\s+/).slice(-1)[0] || 'Tài khoản';
+      labelEl.textContent = `👤 ${firstName}`;
+      adminEl.hidden = user.role !== 'teacher' && user.role !== 'admin';
+    } catch {
+      labelEl.textContent = 'Đăng nhập';
+      adminEl.hidden = true;
+    }
+  };
+
   syncHeaderStars();
+  syncHeaderAuth();
   window.addEventListener('toan1:progress-updated', syncHeaderStars);
-  window.addEventListener('storage', syncHeaderStars);
+  window.addEventListener('toan1:auth-updated', syncHeaderAuth);
+  window.addEventListener('storage', () => {
+    syncHeaderStars();
+    syncHeaderAuth();
+  });
 </script>

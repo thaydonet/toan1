@@ -1,56 +1,149 @@
 import { describe, expect, it } from 'vitest';
 import {
+  EDUCATION_LEVELS,
   allLearningLessons,
+  getExternalGradeCatalog,
   getLearningCatalog,
   getLessonQuizQuestions,
+  getLevelForGrade,
   gradeLearningEvent,
   learningCatalogs,
   lessonPath,
   mergeLearningEvents,
+  primaryLearningCatalogs,
   questionsForTarget,
   summarizeLearning,
+  thcsExternalCatalogs,
+  thptExternalCatalogs,
   type LearningEvent,
 } from './service.js';
 
 describe('hoc-toan service', () => {
-  it('loads all 3 THPT catalogs with expected chapter and lesson counts', () => {
-    expect(learningCatalogs).toHaveLength(3);
+  it('loads all 5 Primary catalogs (Grades 1–5) as local interactive courses', () => {
+    expect(EDUCATION_LEVELS.map((l) => l.id)).toEqual(['tieu-hoc', 'thcs', 'thpt']);
+    expect(EDUCATION_LEVELS[0]?.mode).toBe('local');
+    expect(EDUCATION_LEVELS[1]?.mode).toBe('external');
+    expect(EDUCATION_LEVELS[2]?.mode).toBe('external');
 
-    const g12 = getLearningCatalog(12);
-    const g11 = getLearningCatalog(11);
-    const g10 = getLearningCatalog(10);
+    expect(primaryLearningCatalogs).toHaveLength(5);
+    expect(learningCatalogs).toHaveLength(5);
 
-    expect(g12?.chapters.flatMap((c) => c.lessons)).toHaveLength(19);
-    expect(g11?.chapters.flatMap((c) => c.lessons)).toHaveLength(33);
-    expect(g10?.chapters.flatMap((c) => c.lessons)).toHaveLength(27);
-    expect(allLearningLessons).toHaveLength(79);
+    const g1 = getLearningCatalog(1);
+    const g2 = getLearningCatalog(2);
+    const g3 = getLearningCatalog(3);
+    const g4 = getLearningCatalog(4);
+    const g5 = getLearningCatalog(5);
+
+    expect(g1?.chapters.flatMap((c) => c.lessons)).toHaveLength(41);
+    expect(g2?.chapters.flatMap((c) => c.lessons)).toHaveLength(75);
+    expect(g3?.chapters.flatMap((c) => c.lessons)).toHaveLength(81);
+    expect(g4?.chapters.flatMap((c) => c.lessons)).toHaveLength(73);
+    expect(g5?.chapters.flatMap((c) => c.lessons)).toHaveLength(75);
+    expect(allLearningLessons).toHaveLength(345);
   });
 
-  it('provides at least 5 quiz questions for every lesson and 10 for every chapter', () => {
+  it('provides at least 5 valid quiz questions per lesson and 10 per chapter across all local grades', () => {
+    const seenLessonSlugs = new Set<string>();
+    const seenQuestionIds = new Set<string>();
+
     for (const catalog of learningCatalogs) {
+      let expectedNum = 1;
       for (const chapter of catalog.chapters) {
         const chapterPool = questionsForTarget(`chuong-${chapter.slug}`);
         expect(chapterPool.length).toBeGreaterThanOrEqual(10);
 
         for (const lesson of chapter.lessons) {
+          expect(lesson.number).toBe(expectedNum);
+          expectedNum += 1;
+
+          expect(seenLessonSlugs.has(lesson.slug)).toBe(false);
+          seenLessonSlugs.add(lesson.slug);
+
           const pool = getLessonQuizQuestions(lesson);
           expect(pool.length).toBeGreaterThanOrEqual(5);
+
+          for (const q of pool) {
+            expect(seenQuestionIds.has(q.id)).toBe(false);
+            seenQuestionIds.add(q.id);
+            expect(q.options.length).toBeGreaterThanOrEqual(2);
+            expect(new Set(q.options).size).toBe(q.options.length);
+            expect(q.correct).toBeGreaterThanOrEqual(0);
+            expect(q.correct).toBeLessThan(q.options.length);
+          }
         }
       }
     }
   });
 
-  it('resolves lesson, skill, chapter, and alias paths under /hoc-toan/', () => {
-    expect(lessonPath('tinh-don-dieu')).toBe('/hoc-toan/lop-12/tinh-don-dieu/');
-    expect(lessonPath('cuc-tri')).toBe('/hoc-toan/lop-12/tinh-don-dieu/');
-    expect(lessonPath('cong-thuc-bayes')).toBe('/hoc-toan/lop-12/xac-suat-toan-phan/');
-    expect(lessonPath('lop-11-day-so')).toBe('/hoc-toan/lop-11/lop-11-day-so/');
-    expect(lessonPath('chuong-ung-dung-dao-ham')).toBe('/hoc-toan/lop-12/chuong-ung-dung-dao-ham/');
-    expect(lessonPath('lop-10-menh-de')).toBe('/hoc-toan/lop-10/lop-10-menh-de/');
+  it('loads THCS (6–9) from booktoan.com/toanc2/ and THPT (10–12) from booktoan.com/sachtoan/', () => {
+    expect(thcsExternalCatalogs.map((c) => c.grade)).toEqual([6, 7, 8, 9]);
+    expect(thptExternalCatalogs.map((c) => c.grade)).toEqual([10, 11, 12]);
+
+    for (const g of [6, 7, 8, 9]) {
+      expect(getLearningCatalog(g)).toBeUndefined();
+      expect(getLevelForGrade(g)).toBe('thcs');
+    }
+    for (const g of [10, 11, 12]) {
+      expect(getLearningCatalog(g)).toBeUndefined();
+      expect(getLevelForGrade(g)).toBe('thpt');
+    }
+
+    expect(getExternalGradeCatalog(6)?.chapters.flatMap((c) => c.lessons)).toHaveLength(43);
+    expect(getExternalGradeCatalog(7)?.chapters.flatMap((c) => c.lessons)).toHaveLength(37);
+    expect(getExternalGradeCatalog(8)?.chapters.flatMap((c) => c.lessons)).toHaveLength(39);
+    expect(getExternalGradeCatalog(9)?.chapters.flatMap((c) => c.lessons)).toHaveLength(32);
+
+    expect(getExternalGradeCatalog(10)?.chapters.flatMap((c) => c.lessons)).toHaveLength(35);
+    expect(getExternalGradeCatalog(11)?.chapters.flatMap((c) => c.lessons)).toHaveLength(45);
+    expect(getExternalGradeCatalog(12)?.chapters.flatMap((c) => c.lessons)).toHaveLength(26);
+
+    for (const cat of thcsExternalCatalogs) {
+      expect(cat.portalUrl).toBe('https://booktoan.com/toanc2/');
+      expect(cat.gradeUrl).toBe(`https://booktoan.com/toanc2/lop${cat.grade}/`);
+      for (const ch of cat.chapters) {
+        if (ch.reviewUrl) {
+          expect(ch.reviewUrl.startsWith(`https://booktoan.com/toanc2/lop${cat.grade}/`)).toBe(
+            true,
+          );
+        }
+        for (const lesson of ch.lessons) {
+          expect(lesson.url.startsWith(`https://booktoan.com/toanc2/lop${cat.grade}/`)).toBe(true);
+        }
+      }
+    }
+
+    for (const cat of thptExternalCatalogs) {
+      expect(cat.portalUrl).toBe('https://booktoan.com/sachtoan/');
+      expect(cat.gradeUrl).toBe(`https://booktoan.com/sachtoan/toan-${cat.grade}/gioi-thieu/`);
+      expect(cat.chapters.some((c) => c.volume === 1)).toBe(true);
+      expect(cat.chapters.some((c) => c.volume === 2)).toBe(true);
+      expect(cat.chapters.some((c) => c.volume === 3)).toBe(true);
+      for (const ch of cat.chapters) {
+        if (ch.reviewUrl) {
+          expect(ch.reviewUrl.startsWith(`https://booktoan.com/sachtoan/toan-${cat.grade}/`)).toBe(
+            true,
+          );
+        }
+        for (const lesson of ch.lessons) {
+          expect(lesson.url.startsWith(`https://booktoan.com/sachtoan/toan-${cat.grade}/`)).toBe(
+            true,
+          );
+        }
+      }
+    }
+  });
+
+  it('resolves lesson and chapter paths under /hoc-toan/ for Primary grades', () => {
+    const g1Ch = getLearningCatalog(1)!.chapters[0]!;
+    const g1First = g1Ch.lessons[0]!;
+    const g5First = getLearningCatalog(5)!.chapters[0]!.lessons[0]!;
+    expect(lessonPath(g1First.slug)).toBe(`/hoc-toan/lop-1/${g1First.slug}/`);
+    expect(lessonPath(`chuong-${g1Ch.slug}`)).toBe(`/hoc-toan/lop-1/chuong-${g1Ch.slug}/`);
+    expect(lessonPath(g5First.slug)).toBe(`/hoc-toan/lop-5/${g5First.slug}/`);
   });
 
   it('grades events, filters malformed entries, and summarizes lesson progress', () => {
-    const lesson = allLearningLessons.find((l) => l.slug === 'vecto-khong-gian');
+    const lesson = allLearningLessons[0];
     expect(lesson).toBeDefined();
     if (!lesson) return;
 

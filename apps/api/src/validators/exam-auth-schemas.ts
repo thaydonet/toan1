@@ -1,0 +1,604 @@
+import type {
+  ExamDifficulty,
+  ExamQuestion,
+  ExamQuestionType,
+  ExamShowResultsMode,
+  ExamSourceType,
+  ExamStatus,
+  UserRole,
+} from '@toan1/shared';
+import type { ValidationResult } from './schemas.js';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ROLES: readonly UserRole[] = ['student', 'teacher', 'admin'];
+const QUESTION_TYPES: readonly ExamQuestionType[] = ['mcq', 'msq', 'sa', 'tl'];
+const DIFFICULTIES: readonly ExamDifficulty[] = ['easy', 'medium', 'hard'];
+const SOURCE_TYPES: readonly ExamSourceType[] = [
+  'bank',
+  'json',
+  'latex',
+  'word',
+  'pdf',
+  'ai',
+  'manual',
+];
+const SHOW_RESULTS_MODES: readonly ExamShowResultsMode[] = ['immediate', 'after_deadline', 'never'];
+const EXAM_STATUSES: readonly ExamStatus[] = ['draft', 'published', 'archived'];
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function asTrimmedString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+export interface RegisterPayload {
+  email: string;
+  password: string;
+  fullName: string;
+  studentClass: string;
+  requestedRole?: 'student' | 'teacher';
+}
+
+export function validateRegisterPayload(input: unknown): ValidationResult<RegisterPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const email = asTrimmedString(input.email).toLowerCase();
+  const password = typeof input.password === 'string' ? input.password : '';
+  const fullName = asTrimmedString(input.fullName);
+  const studentClass = asTrimmedString(input.studentClass).slice(0, 60);
+  const roleRaw = asTrimmedString(input.role || 'student');
+
+  if (!EMAIL_RE.test(email) || email.length > 160) {
+    errors.push('Email không hợp lệ.');
+  }
+  if (password.length < 6 || password.length > 128) {
+    errors.push('Mật khẩu phải từ 6 đến 128 ký tự.');
+  }
+  if (fullName.length < 2 || fullName.length > 120) {
+    errors.push('Họ tên phải từ 2 đến 120 ký tự.');
+  }
+  if (roleRaw !== 'student' && roleRaw !== 'teacher') {
+    errors.push('Vai trò đăng ký chỉ hỗ trợ học sinh hoặc giáo viên.');
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      email,
+      password,
+      fullName,
+      studentClass,
+      requestedRole: roleRaw as 'student' | 'teacher',
+    },
+  };
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export function validateLoginPayload(input: unknown): ValidationResult<LoginPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const email = asTrimmedString(input.email).toLowerCase();
+  const password = typeof input.password === 'string' ? input.password : '';
+  const errors: string[] = [];
+  if (!EMAIL_RE.test(email)) errors.push('Email không hợp lệ.');
+  if (!password) errors.push('Vui lòng nhập mật khẩu.');
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, data: { email, password } };
+}
+
+export interface UpdateMePayload {
+  fullName?: string;
+  studentClass?: string;
+  currentPassword?: string;
+  newPassword?: string;
+}
+
+export function validateUpdateMePayload(input: unknown): ValidationResult<UpdateMePayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const data: UpdateMePayload = {};
+
+  if (input.fullName !== undefined) {
+    const name = asTrimmedString(input.fullName);
+    if (name.length < 2 || name.length > 120) {
+      errors.push('Họ tên phải từ 2 đến 120 ký tự.');
+    } else {
+      data.fullName = name;
+    }
+  }
+  if (input.studentClass !== undefined) {
+    if (typeof input.studentClass !== 'string' || input.studentClass.trim().length > 60) {
+      errors.push('Tên lớp tối đa 60 ký tự.');
+    } else {
+      data.studentClass = input.studentClass.trim();
+    }
+  }
+  if (input.newPassword !== undefined) {
+    if (
+      typeof input.newPassword !== 'string' ||
+      input.newPassword.length < 6 ||
+      input.newPassword.length > 128
+    ) {
+      errors.push('Mật khẩu mới phải từ 6 đến 128 ký tự.');
+    } else if (typeof input.currentPassword !== 'string' || !input.currentPassword) {
+      errors.push('Vui lòng nhập mật khẩu hiện tại để đổi mật khẩu.');
+    } else {
+      data.currentPassword = input.currentPassword;
+      data.newPassword = input.newPassword;
+    }
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, data };
+}
+
+export interface AdminCreateUserPayload {
+  email: string;
+  password: string;
+  fullName: string;
+  role: UserRole;
+  studentClass: string;
+}
+
+export function validateAdminCreateUserPayload(
+  input: unknown,
+): ValidationResult<AdminCreateUserPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const email = asTrimmedString(input.email).toLowerCase();
+  const password = typeof input.password === 'string' ? input.password : '';
+  const fullName = asTrimmedString(input.fullName);
+  const role = asTrimmedString(input.role || 'student') as UserRole;
+  const studentClass = asTrimmedString(input.studentClass).slice(0, 60);
+
+  if (!EMAIL_RE.test(email) || email.length > 160) errors.push('Email không hợp lệ.');
+  if (password.length < 6 || password.length > 128)
+    errors.push('Mật khẩu phải từ 6 đến 128 ký tự.');
+  if (fullName.length < 2 || fullName.length > 120) errors.push('Họ tên phải từ 2 đến 120 ký tự.');
+  if (!ROLES.includes(role)) errors.push('Vai trò không hợp lệ.');
+
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, data: { email, password, fullName, role, studentClass } };
+}
+
+export interface AdminUpdateUserPayload {
+  fullName?: string;
+  role?: UserRole;
+  studentClass?: string;
+  isActive?: boolean;
+  password?: string;
+}
+
+export function validateAdminUpdateUserPayload(
+  input: unknown,
+): ValidationResult<AdminUpdateUserPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const data: AdminUpdateUserPayload = {};
+
+  if (input.fullName !== undefined) {
+    const name = asTrimmedString(input.fullName);
+    if (name.length < 2 || name.length > 120) errors.push('Họ tên phải từ 2 đến 120 ký tự.');
+    else data.fullName = name;
+  }
+  if (input.role !== undefined) {
+    const role = asTrimmedString(input.role) as UserRole;
+    if (!ROLES.includes(role)) errors.push('Vai trò không hợp lệ.');
+    else data.role = role;
+  }
+  if (input.studentClass !== undefined) {
+    if (typeof input.studentClass !== 'string' || input.studentClass.trim().length > 60) {
+      errors.push('Lớp tối đa 60 ký tự.');
+    } else {
+      data.studentClass = input.studentClass.trim();
+    }
+  }
+  if (input.isActive !== undefined) {
+    if (typeof input.isActive !== 'boolean') errors.push('isActive phải là boolean.');
+    else data.isActive = input.isActive;
+  }
+  if (input.password !== undefined && input.password !== '') {
+    if (
+      typeof input.password !== 'string' ||
+      input.password.length < 6 ||
+      input.password.length > 128
+    ) {
+      errors.push('Mật khẩu mới phải từ 6 đến 128 ký tự.');
+    } else {
+      data.password = input.password;
+    }
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, data };
+}
+
+export function normalizeExamQuestions(
+  rawQuestions: unknown,
+): { ok: true; questions: ExamQuestion[] } | { ok: false; errors: string[] } {
+  if (!Array.isArray(rawQuestions) || rawQuestions.length === 0) {
+    return { ok: false, errors: ['Đề thi phải có ít nhất 1 câu hỏi.'] };
+  }
+  if (rawQuestions.length > 300) {
+    return { ok: false, errors: ['Mỗi đề thi tối đa 300 câu hỏi.'] };
+  }
+
+  const errors: string[] = [];
+  const out: ExamQuestion[] = [];
+
+  rawQuestions.forEach((raw, idx) => {
+    if (!isPlainObject(raw)) {
+      errors.push(`Câu ${idx + 1}: dữ liệu không hợp lệ.`);
+      return;
+    }
+    const rawType = asTrimmedString(raw.type || 'mcq').toLowerCase();
+    const mappedType = (rawType === 'tf' ? 'msq' : rawType) as ExamQuestionType;
+    if (!QUESTION_TYPES.includes(mappedType)) {
+      errors.push(`Câu ${idx + 1}: loại câu hỏi không hợp lệ (${rawType}).`);
+      return;
+    }
+
+    const questionText = typeof raw.question === 'string' ? raw.question.trim() : '';
+    if (!questionText) {
+      errors.push(`Câu ${idx + 1}: thiếu nội dung câu hỏi.`);
+      return;
+    }
+
+    const difficultyRaw = asTrimmedString(
+      raw.difficulty || raw.difficulty_level || 'medium',
+    ).toLowerCase();
+    const difficulty: ExamDifficulty = DIFFICULTIES.includes(difficultyRaw as ExamDifficulty)
+      ? (difficultyRaw as ExamDifficulty)
+      : 'medium';
+
+    const points =
+      typeof raw.points === 'number' &&
+      Number.isFinite(raw.points) &&
+      raw.points > 0 &&
+      raw.points <= 20
+        ? raw.points
+        : undefined;
+
+    const item: ExamQuestion = {
+      id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `q${idx + 1}`,
+      type: mappedType,
+      question: questionText,
+      difficulty,
+      ...(points !== undefined ? { points } : {}),
+      ...(typeof raw.explanation === 'string' ? { explanation: raw.explanation } : {}),
+      ...(typeof raw.source === 'string' ? { source: raw.source } : {}),
+      ...(typeof raw.needs_review === 'boolean' ? { needs_review: raw.needs_review } : {}),
+      ...(typeof raw.review_notes === 'string' ? { review_notes: raw.review_notes } : {}),
+    };
+
+    if (mappedType === 'mcq' || mappedType === 'msq') {
+      item.option_a =
+        typeof raw.option_a === 'string'
+          ? raw.option_a
+          : typeof raw.optionA === 'string'
+            ? raw.optionA
+            : '';
+      item.option_b =
+        typeof raw.option_b === 'string'
+          ? raw.option_b
+          : typeof raw.optionB === 'string'
+            ? raw.optionB
+            : '';
+      item.option_c =
+        typeof raw.option_c === 'string'
+          ? raw.option_c
+          : typeof raw.optionC === 'string'
+            ? raw.optionC
+            : '';
+      item.option_d =
+        typeof raw.option_d === 'string'
+          ? raw.option_d
+          : typeof raw.optionD === 'string'
+            ? raw.optionD
+            : '';
+    }
+
+    const rawCorrect = raw.correct_option ?? raw.correct ?? '';
+    const correctOption =
+      typeof rawCorrect === 'string' ? rawCorrect.trim() : String(rawCorrect).trim();
+    if (mappedType === 'mcq' && !/^[ABCD]$/i.test(correctOption)) {
+      errors.push(`Câu ${idx + 1} (MCQ): đáp án đúng phải là A, B, C hoặc D.`);
+      return;
+    }
+    if (mappedType === 'sa' && !correctOption) {
+      errors.push(`Câu ${idx + 1} (Trả lời ngắn): thiếu đáp án đúng.`);
+      return;
+    }
+    item.correct_option = mappedType === 'mcq' ? correctOption.toUpperCase() : correctOption;
+    out.push(item);
+  });
+
+  if (errors.length > 0) return { ok: false, errors: errors.slice(0, 10) };
+  return { ok: true, questions: out };
+}
+
+export interface CreateOrUpdateExamPayload {
+  title: string;
+  description: string;
+  grade: string;
+  subject: string;
+  sourceType: ExamSourceType;
+  questions: ExamQuestion[];
+  timeLimitMinutes: number;
+  maxAttempts: number;
+  shuffleQuestions: boolean;
+  shuffleOptions: boolean;
+  showResultsMode: ExamShowResultsMode;
+  showCorrectAnswers: boolean;
+  password?: string | null;
+  status: ExamStatus;
+  isPublic: boolean;
+}
+
+export function validateExamPayload(
+  input: unknown,
+  requireAllFields = true,
+): ValidationResult<CreateOrUpdateExamPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu đề thi phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+
+  const title = asTrimmedString(input.title);
+  if (requireAllFields && (title.length < 3 || title.length > 200)) {
+    errors.push('Tên đề thi phải từ 3 đến 200 ký tự.');
+  } else if (input.title !== undefined && (title.length < 3 || title.length > 200)) {
+    errors.push('Tên đề thi phải từ 3 đến 200 ký tự.');
+  }
+
+  const description =
+    typeof input.description === 'string' ? input.description.trim().slice(0, 1000) : '';
+  const grade = asTrimmedString(input.grade) || 'Khác';
+  const subject = asTrimmedString(input.subject) || 'Toán';
+  const sourceTypeRaw = asTrimmedString(input.sourceType || 'manual') as ExamSourceType;
+  const sourceType: ExamSourceType = SOURCE_TYPES.includes(sourceTypeRaw)
+    ? sourceTypeRaw
+    : 'manual';
+
+  const timeLimitMinutes =
+    typeof input.timeLimitMinutes === 'number' && Number.isInteger(input.timeLimitMinutes)
+      ? Math.max(0, Math.min(360, input.timeLimitMinutes))
+      : 0;
+  const maxAttempts =
+    typeof input.maxAttempts === 'number' && Number.isInteger(input.maxAttempts)
+      ? Math.max(1, Math.min(20, input.maxAttempts))
+      : 1;
+
+  const shuffleQuestions = Boolean(input.shuffleQuestions);
+  const shuffleOptions = Boolean(input.shuffleOptions);
+  const showResultsRaw = asTrimmedString(
+    input.showResultsMode || 'immediate',
+  ) as ExamShowResultsMode;
+  const showResultsMode: ExamShowResultsMode = SHOW_RESULTS_MODES.includes(showResultsRaw)
+    ? showResultsRaw
+    : 'immediate';
+  const showCorrectAnswers =
+    input.showCorrectAnswers === undefined ? true : Boolean(input.showCorrectAnswers);
+  const statusRaw = asTrimmedString(input.status || 'published') as ExamStatus;
+  const status: ExamStatus = EXAM_STATUSES.includes(statusRaw) ? statusRaw : 'published';
+  const isPublic = input.isPublic === undefined ? true : Boolean(input.isPublic);
+
+  const normalizedQ = normalizeExamQuestions(input.questions);
+  if (!normalizedQ.ok) {
+    errors.push(...normalizedQ.errors);
+  }
+
+  let password: string | null | undefined = undefined;
+  if (input.password === null) {
+    password = null;
+  } else if (typeof input.password === 'string') {
+    const trimmedPw = input.password.trim();
+    password = trimmedPw ? trimmedPw.slice(0, 64) : null;
+  }
+
+  if (errors.length > 0 || !normalizedQ.ok) {
+    return { ok: false, errors };
+  }
+
+  return {
+    ok: true,
+    data: {
+      title,
+      description,
+      grade,
+      subject,
+      sourceType,
+      questions: normalizedQ.questions,
+      timeLimitMinutes,
+      maxAttempts,
+      shuffleQuestions,
+      shuffleOptions,
+      showResultsMode,
+      showCorrectAnswers,
+      password,
+      status,
+      isPublic,
+    },
+  };
+}
+
+export interface StartAttemptPayload {
+  password?: string;
+  studentName: string;
+  studentEmail: string;
+  studentClass: string;
+  attemptId?: string;
+  attemptToken?: string;
+  fresh?: boolean;
+}
+
+export function validateStartAttemptPayload(input: unknown): ValidationResult<StartAttemptPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const studentName = asTrimmedString(input.studentName);
+  const studentEmail = asTrimmedString(input.studentEmail).toLowerCase();
+  const studentClass = asTrimmedString(input.studentClass);
+  const fresh = Boolean(input.fresh);
+  const attemptId = asTrimmedString(input.attemptId);
+  const attemptToken = asTrimmedString(input.attemptToken);
+
+  if (!attemptId && (!studentName || studentName.length > 120)) {
+    errors.push('Vui lòng nhập họ và tên hợp lệ.');
+  }
+  if (!attemptId && (!studentClass || studentClass.length > 60)) {
+    errors.push('Vui lòng nhập lớp hợp lệ.');
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      password: typeof input.password === 'string' ? input.password : undefined,
+      studentName,
+      studentEmail,
+      studentClass,
+      ...(attemptId ? { attemptId } : {}),
+      ...(attemptToken ? { attemptToken } : {}),
+      fresh,
+    },
+  };
+}
+
+export interface DraftOrSubmitPayload {
+  attemptToken: string;
+  answers: Record<string, string>;
+  studentName: string;
+  studentEmail: string;
+  studentClass: string;
+  revision?: number;
+}
+
+export function validateDraftOrSubmitPayload(
+  input: unknown,
+): ValidationResult<DraftOrSubmitPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const attemptToken = asTrimmedString(input.attemptToken);
+  if (!attemptToken) {
+    errors.push('Thiếu attemptToken.');
+  }
+  if (!isPlainObject(input.answers)) {
+    errors.push('Trường answers phải là JSON object.');
+  }
+
+  const answers: Record<string, string> = {};
+  if (isPlainObject(input.answers)) {
+    for (const [key, val] of Object.entries(input.answers)) {
+      if (typeof val === 'string') {
+        answers[key] = val;
+      }
+    }
+  }
+
+  const revision =
+    typeof input.revision === 'number' && Number.isInteger(input.revision) && input.revision >= 0
+      ? input.revision
+      : undefined;
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      attemptToken,
+      answers,
+      studentName: asTrimmedString(input.studentName).slice(0, 120),
+      studentEmail: asTrimmedString(input.studentEmail).toLowerCase().slice(0, 160),
+      studentClass: asTrimmedString(input.studentClass).slice(0, 60),
+      ...(revision !== undefined ? { revision } : {}),
+    },
+  };
+}
+
+export interface GradeEssayPayload {
+  grades: Record<string, { points: number; feedback?: string }>;
+}
+
+export function validateGradeEssayPayload(input: unknown): ValidationResult<GradeEssayPayload> {
+  if (!isPlainObject(input) || !isPlainObject(input.grades)) {
+    return { ok: false, errors: ['Trường grades phải là JSON object.'] };
+  }
+  const grades: Record<string, { points: number; feedback?: string }> = {};
+  const errors: string[] = [];
+
+  for (const [questionId, rawVal] of Object.entries(input.grades)) {
+    if (
+      !isPlainObject(rawVal) ||
+      typeof rawVal.points !== 'number' ||
+      !Number.isFinite(rawVal.points)
+    ) {
+      errors.push(`Điểm cho câu ${questionId} không hợp lệ.`);
+      continue;
+    }
+    if (rawVal.points < 0 || rawVal.points > 20) {
+      errors.push(`Điểm cho câu ${questionId} phải từ 0 đến 20.`);
+      continue;
+    }
+    grades[questionId] = {
+      points: rawVal.points,
+      ...(typeof rawVal.feedback === 'string' ? { feedback: rawVal.feedback.slice(0, 1000) } : {}),
+    };
+  }
+
+  if (Object.keys(grades).length === 0 && errors.length === 0) {
+    errors.push('Cần nhập điểm cho ít nhất 1 câu tự luận.');
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, data: { grades } };
+}
+
+export interface CreateBankQuestionsPayload {
+  grade: string;
+  chapter: string;
+  lesson: string;
+  questions: ExamQuestion[];
+}
+
+export function validateCreateBankQuestionsPayload(
+  input: unknown,
+): ValidationResult<CreateBankQuestionsPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const grade = asTrimmedString(input.grade) || 'Toán 12';
+  const chapter = asTrimmedString(input.chapter).slice(0, 160);
+  const lesson = asTrimmedString(input.lesson).slice(0, 160);
+  const normalizedQ = normalizeExamQuestions(input.questions);
+  if (!normalizedQ.ok) {
+    return { ok: false, errors: normalizedQ.errors };
+  }
+  return {
+    ok: true,
+    data: {
+      grade,
+      chapter,
+      lesson,
+      questions: normalizedQ.questions,
+    },
+  };
+}

@@ -1,6 +1,50 @@
-import math10Raw from '../../data/hoc-toan/math10.json';
-import math11Raw from '../../data/hoc-toan/math11.json';
-import math12Raw from '../../data/hoc-toan/math12.json';
+import math1Raw from '../../data/hoc-toan/math1.json';
+import math2Raw from '../../data/hoc-toan/math2.json';
+import math3Raw from '../../data/hoc-toan/math3.json';
+import math4Raw from '../../data/hoc-toan/math4.json';
+import math5Raw from '../../data/hoc-toan/math5.json';
+import thcsLinksRaw from '../../data/hoc-toan/thcs-links.json';
+import thptLinksRaw from '../../data/hoc-toan/thpt-links.json';
+
+export type EducationLevelId = 'tieu-hoc' | 'thcs' | 'thpt';
+
+export interface EducationLevelMeta {
+  id: EducationLevelId;
+  label: string;
+  shortLabel: string;
+  gradeRangeLabel: string;
+  subtitle: string;
+  grades: readonly number[];
+  mode: 'local' | 'external';
+  externalUrl?: string;
+}
+
+export interface ExternalLessonLink {
+  number: number;
+  title: string;
+  url: string;
+}
+
+export interface ExternalChapterLink {
+  slug: string;
+  number: number;
+  title: string;
+  volume: 1 | 2 | 3;
+  unitLabel?: string;
+  lessons: ExternalLessonLink[];
+  reviewTitle?: string;
+  reviewUrl?: string;
+}
+
+export interface ExternalGradeCatalog {
+  grade: 6 | 7 | 8 | 9 | 10 | 11 | 12;
+  title: string;
+  textbook: string;
+  sourceLabel: string;
+  portalUrl: string;
+  gradeUrl: string;
+  chapters: ExternalChapterLink[];
+}
 
 export interface LearningQuestion {
   id: string;
@@ -82,17 +126,80 @@ export interface LearningSummary {
   needsReview: boolean;
 }
 
-export const math12 = math12Raw as LearningCatalog;
-export const math11 = math11Raw as LearningCatalog;
-export const math10 = math10Raw as LearningCatalog;
+export const EDUCATION_LEVELS: readonly EducationLevelMeta[] = [
+  {
+    id: 'tieu-hoc',
+    label: 'Tiểu học',
+    shortLabel: 'Tiểu học',
+    gradeRangeLabel: 'Toán 1 – Toán 5',
+    subtitle: 'Kết nối tri thức',
+    grades: [1, 2, 3, 4, 5],
+    mode: 'local',
+  },
+  {
+    id: 'thcs',
+    label: 'Trung học cơ sở',
+    shortLabel: 'THCS',
+    gradeRangeLabel: 'Toán 6 – Toán 9',
+    subtitle: 'Booktoan ↗',
+    grades: [6, 7, 8, 9],
+    mode: 'external',
+    externalUrl: 'https://booktoan.com/toanc2/',
+  },
+  {
+    id: 'thpt',
+    label: 'THPT',
+    shortLabel: 'THPT',
+    gradeRangeLabel: 'Toán 10 – Toán 12',
+    subtitle: 'Booktoan ↗',
+    grades: [10, 11, 12],
+    mode: 'external',
+    externalUrl: 'https://booktoan.com/sachtoan/',
+  },
+];
 
-export const learningCatalogs: LearningCatalog[] = [math12, math11, math10];
+export const math1 = math1Raw as LearningCatalog;
+export const math2 = math2Raw as LearningCatalog;
+export const math3 = math3Raw as LearningCatalog;
+export const math4 = math4Raw as LearningCatalog;
+export const math5 = math5Raw as LearningCatalog;
+
+export const primaryLearningCatalogs: LearningCatalog[] = [math1, math2, math3, math4, math5];
+export const learningCatalogs: LearningCatalog[] = [...primaryLearningCatalogs];
+export const thcsExternalCatalogs: ExternalGradeCatalog[] = thcsLinksRaw as ExternalGradeCatalog[];
+export const thptExternalCatalogs: ExternalGradeCatalog[] = thptLinksRaw as ExternalGradeCatalog[];
+export const externalGradeCatalogs: ExternalGradeCatalog[] = [
+  ...thcsExternalCatalogs,
+  ...thptExternalCatalogs,
+];
 
 export function getLearningCatalog(grade: number): LearningCatalog | undefined {
   return learningCatalogs.find((c) => c.grade === grade);
 }
 
-export const learningLessons: LearningLesson[] = math12.chapters.flatMap((c) => c.lessons);
+export function getExternalGradeCatalog(grade: number): ExternalGradeCatalog | undefined {
+  return externalGradeCatalogs.find((c) => c.grade === grade);
+}
+
+export function getLevelForGrade(grade: number): EducationLevelId {
+  if (grade <= 5) return 'tieu-hoc';
+  if (grade <= 9) return 'thcs';
+  return 'thpt';
+}
+
+export function getCatalogsForLevel(level: EducationLevelId): LearningCatalog[] {
+  return level === 'tieu-hoc' ? primaryLearningCatalogs : [];
+}
+
+export function chapterUnitLabel(grade: number): string {
+  return grade <= 5 ? 'Chủ đề' : 'Chương';
+}
+
+export function chapterReviewLabel(grade: number): string {
+  return grade <= 5 ? 'Bài tập cuối chủ đề' : 'Bài tập cuối chương';
+}
+
+export const learningLessons: LearningLesson[] = math1.chapters.flatMap((c) => c.lessons);
 export const allLearningLessons: LearningLesson[] = learningCatalogs.flatMap((c) =>
   c.chapters.flatMap((chapter) => chapter.lessons),
 );
@@ -136,7 +243,7 @@ export function progressRoute(grade: number): string {
 }
 
 export function lessonPath(slug: string): string {
-  const grade = catalogForTarget(slug)?.grade ?? 12;
+  const grade = catalogForTarget(slug)?.grade ?? 1;
   const resolvedSlug = findLearningLesson(slug)?.slug ?? findLessonForSkill(slug)?.slug ?? slug;
   return `/hoc-toan/lop-${grade}/${resolvedSlug}/`;
 }

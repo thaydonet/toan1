@@ -20,31 +20,32 @@ describe('seo, sitemap, and rss helpers', () => {
     );
   });
 
-  it('generates 121 deduplicated sitemap entries excluding fixtures, /create/, and /tien-do/', () => {
+  it('generates deduplicated sitemap entries for Primary excluding fixtures, THCS/THPT, /create/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(121);
+    expect(entries).toHaveLength(430);
 
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(121);
+    expect(new Set(locs).size).toBe(430);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-5/');
     expect(locs).toContain('https://toan1.com/cong-cu/');
     expect(locs).toContain('https://toan1.com/thi-toan/');
-    expect(locs).toContain('https://toan1.com/hoc-toan/lop-12/tinh-don-dieu/');
-    expect(locs).toContain('https://toan1.com/hoc-toan/lop-12/chuong-ung-dung-dao-ham/');
     expect(locs).toContain('https://toan1.com/explore/function-explorer/');
 
     for (const loc of locs) {
       expect(loc.startsWith('https://toan1.com/')).toBe(true);
       expect(loc).not.toContain('-fixture');
       expect(loc).not.toContain('/tien-do/');
+      expect(loc).not.toMatch(/\/hoc-toan\/lop-(?:[6-9]|1[0-2])\//);
       expect(loc).not.toBe('https://toan1.com/create/');
     }
 
     const xml = buildSitemapXml(entries);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
-    expect(xml).toContain('<loc>https://toan1.com/hoc-toan/lop-12/tinh-don-dieu/</loc>');
+    expect(xml).toContain('<loc>https://toan1.com/hoc-toan/lop-1/</loc>');
   });
 
   it('generates valid RSS 2.0 XML with escaped entities and absolute links', () => {
@@ -54,7 +55,7 @@ describe('seo, sitemap, and rss helpers', () => {
 
     const buildDate = new Date('2026-12-06T10:00:00Z');
     const items = getRssItems(SITE_ORIGIN, buildDate);
-    expect(items.length).toBe(90);
+    expect(items.length).toBe(356);
 
     const xml = buildRssXml(items, buildDate, SITE_ORIGIN);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);

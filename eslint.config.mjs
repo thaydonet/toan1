@@ -10,6 +10,7 @@ export default [
       '**/.astro/**',
       '**/.wrangler/**',
       '**/coverage/**',
+      'apps/web/public/lib/**',
     ],
   },
   js.configs.recommended,

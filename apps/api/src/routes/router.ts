@@ -1,8 +1,7 @@
 import { createHealthPayload } from '@toan1/shared';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { handleCorsPreflight, withSecurityHeaders } from '../middleware/cors.js';
-import { getClientRateKey, type RateLimiter } from '../middleware/rate-limit.js';
-import type { Toan1Repository } from '../repositories/types.js';
+import { getClientRateKey } from '../middleware/rate-limit.js';
 import { gradeChallengeAttempt, toPublicChallenge } from '../services/challenge-service.js';
 import {
   isValidExperienceTypeFilter,
@@ -10,35 +9,12 @@ import {
   validateFeedbackPayload,
   validateProjectPayload,
 } from '../validators/schemas.js';
+import { handleAdminRoutes } from './admin-routes.js';
+import { handleAuthRoutes } from './auth-routes.js';
+import { handleExamRoutes } from './exam-routes.js';
+import { createId, jsonResponse, type RouterContext } from './helpers.js';
 
-export interface RouterDependencies {
-  repo: Toan1Repository;
-  rateLimiter: RateLimiter;
-  allowedOrigin?: string;
-  apiVersion?: string;
-}
-
-function jsonResponse(
-  body: unknown,
-  status = 200,
-  extraHeaders?: Record<string, string>,
-): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'no-store',
-      ...extraHeaders,
-    },
-  });
-}
-
-function createId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
+export type RouterDependencies = RouterContext;
 
 export async function routeRequest(request: Request, deps: RouterDependencies): Promise<Response> {
   if (request.method === 'OPTIONS') {
@@ -51,6 +27,15 @@ export async function routeRequest(request: Request, deps: RouterDependencies): 
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
+
+  const authRes = await handleAuthRoutes(request, path, deps);
+  if (authRes) return respond(authRes);
+
+  const examRes = await handleExamRoutes(request, path, url, deps);
+  if (examRes) return respond(examRes);
+
+  const adminRes = await handleAdminRoutes(request, path, url, deps);
+  if (adminRes) return respond(adminRes);
 
   if (method === 'GET' && path === '/api/v1/health') {
     return respond(jsonResponse(createHealthPayload('toan1-api', deps.apiVersion ?? '0.1.0'), 200));

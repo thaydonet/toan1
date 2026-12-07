@@ -1,0 +1,392 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  ExamDraft,
+  PublicExamSummary,
+  SubmissionAttempt,
+  SubmissionResult,
+} from '@toan1/shared';
+import { apiRequest } from '../../lib/api-client';
+import { useAuth } from '../../lib/auth';
+import ExamWorkspace from './ExamWorkspace';
+
+function emptyDraft(): ExamDraft {
+  return { answers: {}, studentName: '', studentEmail: '', studentClass: '' };
+}
+
+function attemptKey(examId: string, owner: string): string {
+  return `toan1:exam_attempt:${examId}:${owner}`;
+}
+
+function localDraftKey(attemptId: string): string {
+  return `toan1:exam_draft:${attemptId}`;
+}
+
+export function OnlineExamRunner() {
+  const { user, loading: authLoading } = useAuth();
+  const owner = user?.id || 'guest';
+
+  const [exam, setExam] = useState<PublicExamSummary | null>(null);
+  const [attempt, setAttempt] = useState<SubmissionAttempt | null>(null);
+  const [draft, setDraft] = useState<ExamDraft>(emptyDraft);
+  const draftRef = useRef(draft);
+  const revisionRef = useRef(0);
+  const dirtyRef = useRef(false);
+
+  const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [error, setError] = useState('');
+  const [saveStatus, setSaveStatus] = useState('Chưa bắt đầu');
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [pending, setPending] = useState(false);
+  const [conflict, setConflict] = useState<ExamDraft | null>(null);
+  const [marked, setMarked] = useState<Set<string>>(new Set());
+  const autoSubmitted = useRef(false);
+  const clock = useRef({ server: 0, local: 0 });
+  const [reloadNonce, setReloadNonce] = useState(0);
+
+  const readSlugFromUrl = () => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('slug')?.trim() ?? '';
+  };
+
+  const persistLocalDraft = (
+    attemptId: string,
+    nextDraft: ExamDraft,
+    revision: number,
+    dirty: boolean,
+  ) => {
+    try {
+      window.localStorage.setItem(
+        localDraftKey(attemptId),
+        JSON.stringify({ draft: nextDraft, revision, dirty }),
+      );
+    } catch {
+      /* ignore storage errors */
+    }
+  };
+
+  const applyAttempt = useCallback((next: SubmissionAttempt, fallbackDraft?: ExamDraft) => {
+    let recovered = next.draft || fallbackDraft || emptyDraft();
+    let hasConflict: ExamDraft | null = null;
+
+    try {
+      const rawLocal = window.localStorage.getItem(localDraftKey(next.attemptId));
+      if (rawLocal) {
+        const parsed = JSON.parse(rawLocal) as {
+          draft?: ExamDraft;
+          revision?: number;
+          dirty?: boolean;
+        };
+        if (parsed?.draft && !next.submitted) {
+          if (parsed.revision === next.draftRevision) {
+            recovered = parsed.draft;
+          } else if (parsed.dirty) {
+            hasConflict = parsed.draft;
+          }
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+
+    revisionRef.current = next.draftRevision;
+    dirtyRef.current = false;
+    draftRef.current = recovered;
+    setDraft(recovered);
+    setConflict(hasConflict);
+    setAttempt(next);
+    setResult(next.result ?? null);
+    setPending(false);
+    clock.current = { server: next.serverTime, local: Date.now() };
+    setRemaining(next.deadlineAt === null ? null : Math.max(0, next.deadlineAt - next.serverTime));
+    autoSubmitted.current = false;
+    setMarked(new Set());
+    setSaveStatus('Đã đồng bộ lượt thi');
+  }, []);
+
+  useEffect(() => {
+    if (authLoading) return;
+    let active = true;
+    const slug = readSlugFromUrl();
+    if (!slug) {
+      setError('Thiếu mã đề thi (?slug=...). Vui lòng quay lại danh sách đề.');
+      setLoading(false);
+      return;
+    }
+
+    const load = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await apiRequest<{ exam: PublicExamSummary }>(
+          `/api/v1/exams/${encodeURIComponent(slug)}`,
+        );
+        if (!active) return;
+        setExam(res.exam);
+
+        const initial: ExamDraft = {
+          answers: {},
+          studentName: user?.fullName || '',
+          studentEmail: user?.email || '',
+          studentClass: user?.studentClass || '',
+        };
+        setDraft(initial);
+        draftRef.current = initial;
+
+        const savedRaw = window.sessionStorage.getItem(attemptKey(res.exam.id, owner));
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw) as { attemptId?: string; attemptToken?: string };
+          if (saved.attemptId && saved.attemptToken) {
+            const resumeRes = await apiRequest<{ attempt: SubmissionAttempt }>(
+              `/api/v1/exams/${res.exam.id}/attempts`,
+              {
+                method: 'POST',
+                body: {
+                  attemptId: saved.attemptId,
+                  attemptToken: saved.attemptToken,
+                  studentName: initial.studentName || 'Học sinh',
+                  studentEmail: initial.studentEmail,
+                  studentClass: initial.studentClass || '12A',
+                  fresh: false,
+                },
+              },
+            );
+            if (active) applyAttempt(resumeRes.attempt, initial);
+          }
+        }
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : 'Không tải được đề thi.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [
+    authLoading,
+    owner,
+    user?.email,
+    user?.fullName,
+    user?.studentClass,
+    reloadNonce,
+    applyAttempt,
+  ]);
+
+  const flushDraft = useCallback(async () => {
+    if (!attempt || result || !dirtyRef.current || busyRef.current) return;
+    try {
+      const res = await apiRequest<{ revision: number }>(
+        `/api/v1/exam-attempts/${attempt.attemptId}/draft`,
+        {
+          method: 'POST',
+          body: {
+            attemptToken: attempt.attemptToken,
+            answers: draftRef.current.answers,
+            studentName: draftRef.current.studentName,
+            studentEmail: draftRef.current.studentEmail,
+            studentClass: draftRef.current.studentClass,
+            revision: revisionRef.current,
+          },
+        },
+      );
+      revisionRef.current = res.revision;
+      dirtyRef.current = false;
+      persistLocalDraft(attempt.attemptId, draftRef.current, res.revision, false);
+      setSaveStatus('Đã lưu trên máy chủ D1');
+    } catch (err) {
+      setSaveStatus(`Chưa đồng bộ: ${err instanceof Error ? err.message : 'Lỗi mạng'}`);
+    }
+  }, [attempt, result]);
+
+  useEffect(() => {
+    if (!attempt || result || conflict) return;
+    const debounce = window.setTimeout(() => void flushDraft(), 600);
+    const interval = window.setInterval(() => void flushDraft(), 6000);
+    window.addEventListener('online', flushDraft);
+    return () => {
+      window.clearTimeout(debounce);
+      window.clearInterval(interval);
+      window.removeEventListener('online', flushDraft);
+    };
+  }, [attempt, draft, result, conflict, flushDraft]);
+
+  const submitNow = useCallback(
+    async (automatic = false) => {
+      if (!attempt || result || busyRef.current || conflict) return;
+      busyRef.current = true;
+      setBusy(true);
+      setError('');
+      setPending(true);
+      try {
+        const res = await apiRequest<{ result: SubmissionResult }>(
+          `/api/v1/exam-attempts/${attempt.attemptId}/submit`,
+          {
+            method: 'POST',
+            body: {
+              attemptToken: attempt.attemptToken,
+              answers: draftRef.current.answers,
+              studentName: draftRef.current.studentName,
+              studentEmail: draftRef.current.studentEmail,
+              studentClass: draftRef.current.studentClass,
+            },
+          },
+        );
+        setResult(res.result);
+        setPending(false);
+        setSaveStatus(automatic ? 'Đã tự động nộp bài khi hết giờ' : 'Đã nộp bài thành công');
+        try {
+          window.localStorage.removeItem(localDraftKey(attempt.attemptId));
+        } catch {
+          /* ignore */
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Không nộp được bài. Bấm Gửi lại bài.');
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
+      }
+    },
+    [attempt, result, conflict],
+  );
+
+  useEffect(() => {
+    if (!attempt || attempt.deadlineAt === null || result) return;
+    const tick = () => {
+      const now = clock.current.server + (Date.now() - clock.current.local) / 1000;
+      const left = Math.max(0, Math.ceil(attempt.deadlineAt! - now));
+      setRemaining(left);
+      if (left === 0 && !autoSubmitted.current && !conflict) {
+        autoSubmitted.current = true;
+        void submitNow(true);
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [attempt, result, conflict, submitNow]);
+
+  const beginAttempt = async (fresh = false) => {
+    if (!exam || busyRef.current) return;
+    if (!draftRef.current.studentName.trim() || !draftRef.current.studentClass.trim()) {
+      setError('Vui lòng nhập đầy đủ họ tên và lớp trước khi bắt đầu.');
+      return;
+    }
+    busyRef.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await apiRequest<{ attempt: SubmissionAttempt }>(
+        `/api/v1/exams/${exam.id}/attempts`,
+        {
+          method: 'POST',
+          body: {
+            password: password || undefined,
+            studentName: draftRef.current.studentName.trim(),
+            studentEmail: draftRef.current.studentEmail.trim() || user?.email || '',
+            studentClass: draftRef.current.studentClass.trim(),
+            fresh,
+          },
+        },
+      );
+      window.sessionStorage.setItem(
+        attemptKey(exam.id, owner),
+        JSON.stringify({
+          attemptId: res.attempt.attemptId,
+          attemptToken: res.attempt.attemptToken,
+        }),
+      );
+      setPassword('');
+      applyAttempt(res.attempt);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể bắt đầu bài thi.');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+
+  const updateDraft = (next: ExamDraft) => {
+    draftRef.current = next;
+    setDraft(next);
+    dirtyRef.current = true;
+    setSaveStatus('Đã lưu trên thiết bị; đang đồng bộ...');
+    if (attempt) {
+      persistLocalDraft(attempt.attemptId, next, revisionRef.current, true);
+    }
+  };
+
+  const handleChoose = (id: string, value: string) => {
+    updateDraft({
+      ...draftRef.current,
+      answers: { ...draftRef.current.answers, [id]: value },
+    });
+  };
+
+  const handleChooseBoolean = (id: string, key: string, value: string) => {
+    const current = draftRef.current.answers[id] ?? '';
+    const map = new Map<string, string>();
+    for (const part of current.split(',').filter(Boolean)) {
+      const [k, v] = part.split(':');
+      if (k && v) map.set(k, v);
+    }
+    map.set(key, value);
+    const serialized = ['a', 'b', 'c', 'd']
+      .filter((k) => map.has(k))
+      .map((k) => `${k}:${map.get(k)}`)
+      .join(',');
+    handleChoose(id, serialized);
+  };
+
+  const handleConflict = (useLocal: boolean) => {
+    if (!conflict || !attempt) return;
+    const chosen = useLocal ? conflict : attempt.draft || emptyDraft();
+    draftRef.current = chosen;
+    setDraft(chosen);
+    setConflict(null);
+    dirtyRef.current = useLocal;
+    persistLocalDraft(attempt.attemptId, chosen, revisionRef.current, useLocal);
+  };
+
+  return (
+    <ExamWorkspace
+      exam={exam}
+      attempt={attempt}
+      draft={draft}
+      result={result}
+      loading={loading}
+      busy={busy}
+      locked={Boolean(result) || busy || Boolean(conflict)}
+      error={error}
+      password={password}
+      saveStatus={saveStatus}
+      remaining={remaining}
+      pending={pending}
+      conflict={conflict}
+      marked={marked}
+      onPassword={setPassword}
+      onStudent={(field, value) => updateDraft({ ...draftRef.current, [field]: value })}
+      onBegin={(fresh) => void beginAttempt(fresh)}
+      onSubmit={() => void submitNow(false)}
+      onRetry={() => setReloadNonce((n) => n + 1)}
+      onConflict={handleConflict}
+      onChoose={handleChoose}
+      onChooseBoolean={handleChooseBoolean}
+      onMark={(id) =>
+        setMarked((prev) => {
+          const next = new Set(prev);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          return next;
+        })
+      }
+    />
+  );
+}

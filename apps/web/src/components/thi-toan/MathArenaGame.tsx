@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   addKidsStars,
+  ARENA_CLASS_GRADES,
   computeArenaMedal,
   generateArenaQuestion,
   readArenaBest,
   saveArenaBest,
   type ArenaBestRecord,
-  type ArenaGrade,
+  type ArenaClassGrade,
   type ArenaMode,
   type ArenaQuestion,
 } from '../../lib/math-arena';
 
 type Phase = 'lobby' | 'playing' | 'result';
+type ArenaLevel = 'tieu-hoc' | 'thcs' | 'thpt';
 
 interface MissedItem {
   prompt: string;
@@ -19,10 +21,10 @@ interface MissedItem {
   answer: number;
 }
 
-const GRADE_OPTIONS: readonly { id: ArenaGrade; label: string; sub: string }[] = [
-  { id: 'grade12', label: 'Lớp 1–2', sub: 'Cộng trừ trong 20' },
-  { id: 'grade34', label: 'Lớp 3–4', sub: 'Bảng nhân chia & 100' },
-  { id: 'grade56', label: 'Lớp 5–6', sub: 'Tính nhanh & tìm số ?' },
+const LEVEL_TABS: readonly { id: ArenaLevel; label: string }[] = [
+  { id: 'tieu-hoc', label: '🌱 Tiểu học (Lớp 1–5)' },
+  { id: 'thcs', label: '📐 THCS (Lớp 6–9)' },
+  { id: 'thpt', label: '🎓 THPT (Lớp 10–12)' },
 ];
 
 const MODE_OPTIONS: readonly { id: ArenaMode; label: string; sub: string }[] = [
@@ -31,12 +33,13 @@ const MODE_OPTIONS: readonly { id: ArenaMode; label: string; sub: string }[] = [
 ];
 
 export function MathArenaGame() {
-  const [grade, setGrade] = useState<ArenaGrade>('grade12');
+  const [level, setLevel] = useState<ArenaLevel>('tieu-hoc');
+  const [grade, setGrade] = useState<ArenaClassGrade>('lop-1');
   const [mode, setMode] = useState<ArenaMode>('speed60');
   const [phase, setPhase] = useState<Phase>('lobby');
   const [best, setBest] = useState<ArenaBestRecord>({ bestScore: 0, bestStreak: 0 });
 
-  const [question, setQuestion] = useState<ArenaQuestion>(() => generateArenaQuestion('grade12'));
+  const [question, setQuestion] = useState<ArenaQuestion>(() => generateArenaQuestion('lop-1'));
   const [questionIndex, setQuestionIndex] = useState(1);
   const [correctCount, setCorrectCount] = useState(0);
   const [answeredCount, setAnsweredCount] = useState(0);
@@ -50,14 +53,32 @@ export function MathArenaGame() {
   const advanceTimerRef = useRef<number | null>(null);
   const finishedRef = useRef(false);
 
+  const visibleGrades = useMemo(
+    () => ARENA_CLASS_GRADES.filter((item) => item.level === level),
+    [level],
+  );
+  const activeGradeInfo = useMemo(
+    () => ARENA_CLASS_GRADES.find((item) => item.id === grade) ?? ARENA_CLASS_GRADES[0]!,
+    [grade],
+  );
+
   useEffect(() => {
-    setBest(readArenaBest());
+    setBest(readArenaBest(grade));
+  }, [grade]);
+
+  useEffect(() => {
     return () => {
       if (advanceTimerRef.current !== null) {
         window.clearTimeout(advanceTimerRef.current);
       }
     };
   }, []);
+
+  const handleSelectLevel = (nextLevel: ArenaLevel) => {
+    setLevel(nextLevel);
+    const first = ARENA_CLASS_GRADES.find((item) => item.level === nextLevel);
+    if (first) setGrade(first.id);
+  };
 
   const finishRound = useCallback(
     (finalCorrect: number, finalAnswered: number, finalMaxCombo: number) => {
@@ -69,11 +90,11 @@ export function MathArenaGame() {
       }
       const result = computeArenaMedal(finalCorrect, finalAnswered, mode);
       addKidsStars(result.starsEarned, finalMaxCombo);
-      const updatedBest = saveArenaBest(finalCorrect, finalMaxCombo);
+      const updatedBest = saveArenaBest(finalCorrect, finalMaxCombo, grade);
       setBest(updatedBest);
       setPhase('result');
     },
-    [mode],
+    [mode, grade],
   );
 
   useEffect(() => {
@@ -193,23 +214,38 @@ export function MathArenaGame() {
       <section className="arena-shell">
         <div className="arena-lobby">
           <div className="arena-lobby__head">
-            <span className="arena-badge">🏆 ĐẤU TRƯỜNG ROBLOX TOÁN</span>
-            <h1 className="arena-title">Thi Toán Tính Nhẩm</h1>
+            <span className="arena-badge">🏆 ĐẤU TRƯỜNG TOÁN THEO LỚP</span>
+            <h2 className="arena-title">Đấu trường Tính nhẩm Lớp 1–12</h2>
             <p className="arena-sub">
-              Chọn cấp lớp và chế độ thi để gom thật nhiều ⭐ và huy chương vàng!
+              Chọn đúng lớp của bạn và chế độ thi tốc độ để gom thật nhiều ⭐ và huy chương vàng!
             </p>
             {best.bestScore > 0 && (
               <div className="arena-best-pill">
-                🏅 Kỷ lục cá nhân: <strong>{best.bestScore} câu đúng</strong> · 🔥 Chuỗi{' '}
-                <strong>{best.bestStreak}</strong>
+                🏅 Kỷ lục {activeGradeInfo.label}: <strong>{best.bestScore} câu đúng</strong> · 🔥
+                Chuỗi <strong>{best.bestStreak}</strong>
               </div>
             )}
           </div>
 
           <div className="arena-group">
-            <span className="arena-label">1. Chọn cấp độ</span>
-            <div className="arena-picks arena-picks--3">
-              {GRADE_OPTIONS.map((item) => (
+            <span className="arena-label">1. Chọn cấp học &amp; lớp thi đấu</span>
+            <div className="arena-level-tabs" role="tablist" aria-label="Cấp học">
+              {LEVEL_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={level === tab.id}
+                  className={`arena-level-tab ${level === tab.id ? 'is-active' : ''}`}
+                  onClick={() => handleSelectLevel(tab.id)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="arena-class-grid">
+              {visibleGrades.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -243,7 +279,7 @@ export function MathArenaGame() {
           </div>
 
           <button type="button" className="arena-start-btn" onClick={startGame}>
-            ▶ Bắt đầu Thi Toán
+            ▶ Bắt đầu Đấu trường {activeGradeInfo.label}
           </button>
         </div>
       </section>
@@ -258,7 +294,7 @@ export function MathArenaGame() {
           <div className={`arena-medal arena-medal--${resultSummary.medal}`}>
             {resultSummary.label}
           </div>
-          <h2 className="arena-result__title">Hoàn thành vòng thi!</h2>
+          <h2 className="arena-result__title">Hoàn thành vòng thi {activeGradeInfo.label}!</h2>
 
           <div className="arena-stats">
             <div className="arena-stat">
@@ -309,9 +345,9 @@ export function MathArenaGame() {
             <button type="button" className="arena-start-btn" onClick={startGame}>
               🔄 Thi lại ngay
             </button>
-            <a className="arena-home-btn" href="/">
-              🏠 Về Trang chủ
-            </a>
+            <button type="button" className="arena-home-btn" onClick={() => setPhase('lobby')}>
+              🎯 Đổi lớp / chế độ khác
+            </button>
           </div>
         </div>
       </section>
@@ -321,6 +357,7 @@ export function MathArenaGame() {
   return (
     <section className="arena-shell" aria-label="Đang thi Toán">
       <div className="arena-hud">
+        <span className="arena-hud__pill">{activeGradeInfo.label}</span>
         {mode === 'speed60' ? (
           <span className={`arena-hud__pill ${timeLeft <= 10 ? 'is-urgent' : ''}`}>
             ⏱ {timeLeft}s

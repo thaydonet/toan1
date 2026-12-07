@@ -23,12 +23,13 @@ interface Props {
 
 const { grade, lessonCount, chapterCount } = Astro.props;
 const canonicalPath = `/hoc-toan/lop-${grade}/`;
+const unitLabel = grade <= 5 ? 'chủ đề' : 'chương';
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Course',
   name: `Học Toán ${grade} Kết nối tri thức`,
-  description: `Lộ trình Học Toán ${grade} Kết nối tri thức gồm ${chapterCount} chương và ${lessonCount} bài học có lý thuyết, ví dụ và câu hỏi tự luyện.`,
+  description: `Lộ trình Học Toán ${grade} Kết nối tri thức gồm ${chapterCount} ${unitLabel} và ${lessonCount} bài học có lý thuyết, ví dụ và câu hỏi tự luyện.`,
   url: toAbsoluteUrl(canonicalPath),
   educationalLevel: `Toán ${grade}`,
   isAccessibleForFree: true,
@@ -38,7 +39,7 @@ const jsonLd = {
 
 <BaseLayout
   title={`Học Toán ${grade} Kết nối tri thức — ${lessonCount} bài học | TOAN1.COM`}
-  description={`Lộ trình Học Toán ${grade} Kết nối tri thức gồm ${chapterCount} chương và ${lessonCount} bài học có lý thuyết, ví dụ và câu hỏi tự luyện.`}
+  description={`Lộ trình Học Toán ${grade} Kết nối tri thức gồm ${chapterCount} ${unitLabel} và ${lessonCount} bài học có lý thuyết, ví dụ và câu hỏi tự luyện.`}
   canonicalPath={canonicalPath}
   jsonLd={jsonLd}
 >

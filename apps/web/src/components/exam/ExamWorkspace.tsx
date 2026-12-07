@@ -1,0 +1,943 @@
+import { useEffect, useRef } from 'react';
+import type {
+  ExamDraft,
+  PublicExamSummary,
+  SubmissionAttempt,
+  SubmissionResult,
+} from '@toan1/shared';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  Flag,
+  Info,
+  ListChecks,
+  LoaderCircle,
+  LockKeyhole,
+  RotateCcw,
+  Send,
+  ShieldCheck,
+  UserRound,
+  X,
+} from 'lucide-react';
+import ExamMathContent from './ExamMathContent';
+import {
+  answerState,
+  groupExamQuestions,
+  optionKeys,
+  optionText,
+  questionKind,
+} from '../../lib/exam/examPresentation';
+import './examWorkspace.css';
+
+interface ExamWorkspaceProps {
+  exam: PublicExamSummary | null;
+  attempt: SubmissionAttempt | null;
+  draft: ExamDraft;
+  result: SubmissionResult | null;
+  loading: boolean;
+  busy: boolean;
+  locked: boolean;
+  error: string;
+  password: string;
+  saveStatus: string;
+  remaining: number | null;
+  pending: boolean;
+  conflict: ExamDraft | null;
+  marked: Set<string>;
+  onPassword: (value: string) => void;
+  onStudent: (field: 'studentName' | 'studentClass', value: string) => void;
+  onBegin: (fresh?: boolean) => void;
+  onSubmit: () => void;
+  onRetry: () => void;
+  onConflict: (useLocal: boolean) => void;
+  onChoose: (id: string, value: string) => void;
+  onChooseBoolean: (id: string, key: string, value: string) => void;
+  onMark: (id: string) => void;
+}
+
+export default function ExamWorkspace(props: ExamWorkspaceProps) {
+  const {
+    exam,
+    attempt,
+    draft,
+    result,
+    loading,
+    busy,
+    locked,
+    error,
+    password,
+    saveStatus,
+    remaining,
+    pending,
+    conflict,
+    marked,
+  } = props;
+
+  const confirmRef = useRef<HTMLDialogElement>(null);
+  const groups = groupExamQuestions(attempt?.questions ?? []);
+  const questions = groups.flatMap((g) => g.questions);
+  const total = questions.length;
+  const completed = questions.filter(
+    ({ question: q }) => answerState(q, draft.answers[q.id]) === 'complete',
+  ).length;
+  const partial = questions.filter(
+    ({ question: q }) => answerState(q, draft.answers[q.id]) === 'partial',
+  ).length;
+  const unanswered = total - completed - partial;
+  const progress = total ? Math.round((completed / total) * 100) : 0;
+
+  const canSeeGrade = Boolean(result && !result.hidden);
+  const resultMap = new Map(
+    (!result?.hidden ? (result?.results ?? []) : []).map((g) => [g.questionId, g]),
+  );
+
+  const sectionScores = groups.map((group) => ({
+    ...group,
+    earned: group.questions.reduce(
+      (sum, { question }) => sum + Number(resultMap.get(question.id)?.pointsEarned ?? 0),
+      0,
+    ),
+  }));
+
+  const scoreLabel: Record<string, string> = {
+    mcq: 'Điểm nhóm Trắc nghiệm',
+    msq: 'Điểm nhóm Đúng / Sai',
+    sa: 'Điểm nhóm Trả lời ngắn',
+    tl: 'Điểm nhóm Tự luận',
+  };
+
+  const confirmedAt = result
+    ? new Intl.DateTimeFormat('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour12: false,
+      }).format(new Date(result.submittedAt || Date.now()))
+    : '';
+
+  const submitLabel = busy ? 'Đang nộp bài…' : pending ? 'Gửi lại bài' : 'Nộp bài';
+  const time =
+    remaining === null
+      ? 'Không giới hạn'
+      : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+
+  useEffect(() => {
+    if (result || pending || loading || busy || conflict) {
+      confirmRef.current?.close();
+    }
+  }, [result, pending, loading, busy, conflict]);
+
+  useEffect(() => {
+    if (!result) return;
+    const frame = requestAnimationFrame(() => {
+      const heading = document.getElementById('exam-result-title');
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [result]);
+
+  const requestSubmit = () => {
+    if (pending) props.onSubmit();
+    else confirmRef.current?.showModal();
+  };
+
+  const studentFields = (
+    <div className="exam-fields">
+      <label>
+        Họ và tên <span aria-hidden="true">*</span>
+        <input
+          autoComplete="name"
+          required
+          maxLength={120}
+          placeholder="Nhập họ và tên của bạn"
+          value={draft.studentName}
+          disabled={locked}
+          onChange={(e) => props.onStudent('studentName', e.target.value)}
+        />
+      </label>
+      <label>
+        Lớp <span aria-hidden="true">*</span>
+        <input
+          required
+          maxLength={60}
+          placeholder="Ví dụ: 12A1"
+          value={draft.studentClass}
+          disabled={locked}
+          onChange={(e) => props.onStudent('studentClass', e.target.value)}
+        />
+      </label>
+    </div>
+  );
+
+  if (loading) {
+    return (
+      <div className="exam-workspace exam-loading" role="status">
+        <LoaderCircle className="exam-spin" size={30} />
+        <h1>Đang chuẩn bị bài thi</h1>
+        <p>Vui lòng đợi trong giây lát…</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="exam-workspace">
+      <div className="exam-shell">
+        <div className="exam-breadcrumb">
+          <a href="/thi-toan/?tab=de-thi">
+            <ArrowLeft size={16} /> Danh sách đề thi
+          </a>
+          <span>
+            <ShieldCheck size={15} /> Chấm điểm tự động trên Cloudflare D1
+          </span>
+        </div>
+
+        <header className="exam-hero">
+          <div className="exam-hero-icon">
+            <BookOpen size={26} />
+          </div>
+          <div className="exam-hero-copy">
+            <div className="exam-eyebrow">
+              KHÔNG GIAN LÀM BÀI <span>{exam?.grade || 'TOÁN HỌC'}</span>
+            </div>
+            <h1>{attempt?.title || exam?.title || 'Bài thi trực tuyến'}</h1>
+            <div className="exam-meta">
+              <span>
+                <ListChecks size={16} /> {attempt ? total : (exam?.questionCount ?? '—')} câu hỏi
+              </span>
+              <span>
+                <Clock3 size={16} />{' '}
+                {exam?.timeLimitMinutes
+                  ? `${exam.timeLimitMinutes} phút`
+                  : 'Không giới hạn thời gian'}
+              </span>
+              {exam?.createdByName && (
+                <span>
+                  <UserRound size={16} /> {exam.createdByName}
+                </span>
+              )}
+              {exam?.hasPassword && (
+                <span>
+                  <LockKeyhole size={15} /> Đề có mật khẩu
+                </span>
+              )}
+            </div>
+          </div>
+          <span className={`exam-session-badge ${result ? 'is-done' : ''}`}>
+            <span />
+            {result ? 'Đã nộp bài' : attempt ? 'Đang làm bài' : 'Sẵn sàng bắt đầu'}
+          </span>
+        </header>
+
+        {error && (
+          <div className="exam-notice is-error" role="alert">
+            <Info size={20} />
+            <div>
+              <strong>Chưa thể hoàn tất thao tác</strong>
+              <p>{error}</p>
+              {!attempt && (
+                <button type="button" className="exam-text-button" onClick={props.onRetry}>
+                  Thử tải lại
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {conflict && (
+          <div className="exam-notice is-warning" role="alert">
+            <Info size={20} />
+            <div>
+              <strong>Tìm thấy hai bản nháp khác nhau</strong>
+              <p>Chọn bản bạn muốn tiếp tục. Bài làm chưa được nộp.</p>
+              <div className="exam-actions">
+                <button
+                  type="button"
+                  className="exam-button secondary"
+                  onClick={() => props.onConflict(true)}
+                >
+                  Dùng bản trên thiết bị
+                </button>
+                <button
+                  type="button"
+                  className="exam-button secondary"
+                  onClick={() => props.onConflict(false)}
+                >
+                  Dùng bản trên máy chủ
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!attempt && exam && (
+          <div className="exam-start-layout">
+            <form
+              className="exam-panel exam-start-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                props.onBegin();
+              }}
+            >
+              <span className="exam-step">01 / CHUẨN BỊ</span>
+              <h2>Chào bạn, cùng bắt đầu nhé!</h2>
+              <p className="exam-muted">
+                Điền họ tên và lớp để giáo viên ghi nhận kết quả bài thi của bạn.
+              </p>
+              {studentFields}
+              {exam.hasPassword && (
+                <label className="exam-password">
+                  Mật khẩu đề thi
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    required
+                    value={password}
+                    disabled={busy}
+                    onChange={(e) => props.onPassword(e.target.value)}
+                    placeholder="Nhập mật khẩu giáo viên cung cấp"
+                  />
+                </label>
+              )}
+              <div className="exam-start-footer">
+                <span>
+                  <ShieldCheck size={17} /> Tự động lưu bản nháp khi làm bài
+                </span>
+                <button type="submit" className="exam-button primary" disabled={busy}>
+                  {busy ? (
+                    <LoaderCircle className="exam-spin" size={18} />
+                  ) : (
+                    <ArrowRight size={18} />
+                  )}
+                  {busy ? 'Đang chuẩn bị…' : 'Bắt đầu làm bài'}
+                </button>
+              </div>
+            </form>
+
+            <aside className="exam-start-guide">
+              <span className="exam-step">HƯỚNG DẪN NHANH</span>
+              <h2>Tập trung làm bài. Tự tin với kiến thức.</h2>
+              <ol>
+                <li>
+                  <strong>Kiểm tra đồng hồ</strong>
+                  <p>Nếu đề có giới hạn thời gian, hệ thống sẽ tự nộp khi hết giờ.</p>
+                </li>
+                <li>
+                  <strong>Làm theo từng phần</strong>
+                  <p>Hỗ trợ Trắc nghiệm, Đúng/Sai (tính điểm từng ý), Trả lời ngắn và Tự luận.</p>
+                </li>
+                <li>
+                  <strong>Đánh dấu câu phân vân</strong>
+                  <p>Gắn cờ để rà soát nhanh trước khi bấm Nộp bài.</p>
+                </li>
+              </ol>
+            </aside>
+          </div>
+        )}
+
+        {result && (
+          <>
+            <section className="exam-result exam-panel" aria-labelledby="exam-result-title">
+              <div className="exam-certificate-border">
+                <div className="exam-certificate-heading">
+                  <span className="exam-result-check">
+                    <Award size={28} />
+                  </span>
+                  <h2 id="exam-result-title" tabIndex={-1}>
+                    KẾT QUẢ BÀI THI
+                  </h2>
+                </div>
+                <p className="exam-certificate-copy">Chứng nhận hoàn thành bài kiểm tra:</p>
+                <h3 className="exam-certificate-quiz-title">{attempt?.title || exam?.title}</h3>
+                <strong className="exam-certificate-name">{draft.studentName || 'Học sinh'}</strong>
+
+                {canSeeGrade ? (
+                  <>
+                    <div className="exam-certificate-scores">
+                      {sectionScores.map((group) => (
+                        <p key={group.type}>
+                          {scoreLabel[group.type] ||
+                            `Điểm ${questionKind(group.questions[0]!.question)}`}
+                          :{' '}
+                          <strong>
+                            {group.earned.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
+                          </strong>
+                        </p>
+                      ))}
+                      <p className="exam-certificate-total">
+                        Tổng điểm:{' '}
+                        <strong>
+                          {Number(result.score).toLocaleString('vi-VN', {
+                            maximumFractionDigits: 2,
+                          })}
+                        </strong>
+                        {result.totalPoints > 0 && <small> / {result.totalPoints}</small>} (
+                        {result.percentage}%)
+                      </p>
+                    </div>
+                    {result.gradingPending && (
+                      <div className="exam-notice" style={{ marginTop: 18 }}>
+                        <Info size={20} />
+                        <p>
+                          Câu tự luận đang chờ giáo viên chấm điểm. Điểm tổng sẽ được cập nhật sau
+                          khi giáo viên chấm xong.
+                        </p>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="exam-notice">
+                    <Info size={20} />
+                    <p>Bài làm của bạn đã được lưu. Giáo viên cài đặt ẩn điểm sau khi nộp.</p>
+                  </div>
+                )}
+
+                <div className="exam-result-footer">
+                  <span className="exam-muted">
+                    Xác nhận lúc {confirmedAt} · Lớp {draft.studentClass || '—'} · Mã #
+                    {result.id.slice(0, 8)}
+                  </span>
+                  <strong className="exam-certificate-signature">TOAN1.COM</strong>
+                </div>
+              </div>
+            </section>
+
+            <div className="exam-result-actions">
+              <button
+                type="button"
+                className="exam-button secondary"
+                disabled={busy}
+                onClick={() => props.onBegin(true)}
+              >
+                <RotateCcw size={16} /> {busy ? 'Đang chuẩn bị…' : 'Làm lượt mới'}
+              </button>
+              <a href="/thi-toan/?tab=de-thi" className="exam-button secondary">
+                <ArrowLeft size={16} /> Về danh sách đề thi
+              </a>
+            </div>
+          </>
+        )}
+
+        {attempt && (
+          <>
+            {!result && (
+              <div className="exam-mobile-toolbar">
+                <div
+                  className={
+                    remaining !== null && remaining <= 300 ? 'exam-time is-urgent' : 'exam-time'
+                  }
+                >
+                  <Clock3 size={17} />
+                  <strong>{time}</strong>
+                </div>
+                <span>
+                  {completed}/{total} câu
+                </span>
+                <button
+                  type="button"
+                  className="exam-button primary"
+                  disabled={busy || Boolean(conflict)}
+                  onClick={requestSubmit}
+                >
+                  {submitLabel}
+                </button>
+              </div>
+            )}
+            {!result && (
+              <div className="exam-mobile-save" role="status">
+                <ShieldCheck size={14} />
+                <span>{saveStatus}</span>
+              </div>
+            )}
+
+            <div className="exam-layout">
+              <div className="exam-main">
+                {!result && (
+                  <details className="exam-student exam-panel">
+                    <summary>
+                      <span>
+                        <UserRound size={18} />
+                        <strong>{draft.studentName || 'Thông tin học sinh'}</strong>
+                        <span className="exam-muted">{draft.studentClass}</span>
+                      </span>
+                      <span className="exam-muted">
+                        Chỉnh sửa <ChevronDown size={15} />
+                      </span>
+                    </summary>
+                    <div>{studentFields}</div>
+                  </details>
+                )}
+
+                <nav className="exam-section-tabs" aria-label="Các phần của bài thi">
+                  {groups.map((group, index) => (
+                    <a
+                      key={group.type}
+                      href={`#exam-section-${group.type}`}
+                      className={`exam-theme-${group.type}`}
+                    >
+                      <span>{String(index + 1).padStart(2, '0')}</span>
+                      {group.title}
+                      <small>{group.questions.length}</small>
+                    </a>
+                  ))}
+                </nav>
+
+                {groups.map((group, sectionIndex) => (
+                  <section
+                    key={group.type}
+                    className={`exam-question-section exam-theme-${group.type}`}
+                    aria-labelledby={`exam-section-title-${group.type}`}
+                  >
+                    <header id={`exam-section-${group.type}`} className="exam-section-heading">
+                      <span className="exam-section-number">
+                        {String(sectionIndex + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <span className="exam-step">
+                          PHẦN {sectionIndex + 1} · {group.questions.length} CÂU HỎI
+                        </span>
+                        <h2 id={`exam-section-title-${group.type}`}>{group.title}</h2>
+                        <p>{group.description}</p>
+                      </div>
+                    </header>
+
+                    {group.questions.map(({ question: q, number }) => {
+                      const id = q.id;
+                      const answer = draft.answers[id] ?? '';
+                      const state = answerState(q, answer);
+                      const grade = resultMap.get(id);
+                      const revealAnswer = Boolean(
+                        grade &&
+                        grade.isCorrect !== null &&
+                        result?.showCorrectAnswers &&
+                        grade.correctAnswer !== undefined,
+                      );
+                      const correctLetter = revealAnswer
+                        ? (grade?.correctAnswer ?? '').trim().toUpperCase()
+                        : '';
+                      const trueStatements = new Set(
+                        revealAnswer
+                          ? (grade?.correctAnswer ?? '')
+                              .toLowerCase()
+                              .split(',')
+                              .map((k) => k.trim())
+                          : [],
+                      );
+                      const boolAnswers: Record<string, string> = {};
+                      for (const part of answer.split(',').filter(Boolean)) {
+                        const [k, v] = part.split(':');
+                        if (k && v) boolAnswers[k] = v;
+                      }
+
+                      return (
+                        <article
+                          key={id}
+                          id={`question-${id}`}
+                          className={`exam-question exam-panel ${marked.has(id) ? 'is-marked' : ''}`}
+                          aria-labelledby={`question-title-${id}`}
+                        >
+                          <div className="exam-question-top">
+                            <div>
+                              <h3 id={`question-title-${id}`}>
+                                Câu {String(number).padStart(2, '0')}
+                              </h3>
+                              <span className={`exam-answer-state is-${state}`}>
+                                {state === 'complete' ? <Check size={12} /> : null}
+                                {state === 'complete'
+                                  ? 'Đã trả lời'
+                                  : state === 'partial'
+                                    ? 'Chưa đủ các ý'
+                                    : 'Chưa trả lời'}
+                              </span>
+                            </div>
+                            {!result && (
+                              <button
+                                type="button"
+                                className={`exam-flag ${marked.has(id) ? 'is-active' : ''}`}
+                                aria-pressed={marked.has(id)}
+                                onClick={() => props.onMark(id)}
+                              >
+                                <Flag size={15} />
+                                <span>{marked.has(id) ? 'Đã đánh dấu' : 'Xem lại'}</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="exam-question-content">
+                            <ExamMathContent content={q.question || ''} />
+                          </div>
+
+                          {group.type === 'mcq' && (
+                            <fieldset className="exam-options" disabled={locked}>
+                              <legend className="exam-sr-only">Chọn đáp án câu {number}</legend>
+                              {optionKeys.map((key) => {
+                                const letter = key.toUpperCase();
+                                const selected = answer === letter;
+                                const isRight =
+                                  correctLetter === letter ||
+                                  (selected && grade?.isCorrect === true);
+                                const isWrong = selected && grade?.isCorrect === false;
+                                const feedback = isRight
+                                  ? 'Đáp án đúng'
+                                  : isWrong
+                                    ? 'Bạn chọn sai'
+                                    : '';
+
+                                return (
+                                  <label
+                                    key={key}
+                                    className={`exam-option ${selected ? 'is-selected' : ''} ${
+                                      isRight ? 'is-correct' : isWrong ? 'is-incorrect' : ''
+                                    }`}
+                                  >
+                                    <input
+                                      type="radio"
+                                      name={`question-${id}`}
+                                      value={letter}
+                                      checked={selected}
+                                      onChange={() => props.onChoose(id, letter)}
+                                    />
+                                    <span className="exam-option-letter">{letter}</span>
+                                    <div className="exam-option-content">
+                                      <ExamMathContent content={optionText(q, key)} />
+                                    </div>
+                                    {feedback ? (
+                                      <span className="exam-option-result" title={feedback}>
+                                        {isRight ? <Check size={18} /> : <X size={18} />}
+                                      </span>
+                                    ) : (
+                                      selected && <Check size={18} className="exam-option-check" />
+                                    )}
+                                  </label>
+                                );
+                              })}
+                            </fieldset>
+                          )}
+
+                          {group.type === 'msq' && (
+                            <div className="exam-statements">
+                              {optionKeys
+                                .filter((key) => optionText(q, key).trim())
+                                .map((key) => (
+                                  <fieldset className="exam-statement" key={key} disabled={locked}>
+                                    <legend className="exam-sr-only">
+                                      Câu {number}, ý {key}
+                                    </legend>
+                                    <div className="exam-statement-copy">
+                                      <span>{key})</span>
+                                      <div>
+                                        <ExamMathContent content={optionText(q, key)} />
+                                      </div>
+                                    </div>
+                                    <div className="exam-boolean">
+                                      {(['true', 'false'] as const).map((value) => {
+                                        const selected = boolAnswers[key] === value;
+                                        const isRight =
+                                          revealAnswer &&
+                                          (trueStatements.has(key)
+                                            ? value === 'true'
+                                            : value === 'false');
+                                        const isWrong = revealAnswer && selected && !isRight;
+
+                                        return (
+                                          <label
+                                            key={value}
+                                            className={`${selected ? 'is-selected' : ''} ${
+                                              isRight ? 'is-correct' : isWrong ? 'is-incorrect' : ''
+                                            }`}
+                                          >
+                                            <input
+                                              type="radio"
+                                              name={`question-${id}-${key}`}
+                                              checked={selected}
+                                              onChange={() => props.onChooseBoolean(id, key, value)}
+                                            />
+                                            <span>{value === 'true' ? 'Đúng' : 'Sai'}</span>
+                                            {revealAnswer && (isRight || isWrong) && (
+                                              <span className="exam-boolean-result">
+                                                {isRight ? <Check size={14} /> : <X size={14} />}
+                                              </span>
+                                            )}
+                                          </label>
+                                        );
+                                      })}
+                                    </div>
+                                  </fieldset>
+                                ))}
+                            </div>
+                          )}
+
+                          {group.type === 'sa' && (
+                            <label className="exam-written-answer">
+                              Đáp án của bạn
+                              <input
+                                value={answer}
+                                onChange={(e) => props.onChoose(id, e.target.value)}
+                                disabled={locked}
+                                maxLength={1000}
+                                placeholder="Nhập đáp số ngắn gọn…"
+                              />
+                            </label>
+                          )}
+
+                          {group.type === 'tl' && (
+                            <label className="exam-written-answer">
+                              Bài làm tự luận của bạn
+                              <textarea
+                                value={answer}
+                                onChange={(e) => props.onChoose(id, e.target.value)}
+                                disabled={locked}
+                                maxLength={10000}
+                                placeholder="Trình bày lời giải của bạn tại đây…"
+                              />
+                              <span className="exam-answer-hint">
+                                <span>Trình bày rõ các bước và kết luận.</span>
+                                <span>{answer.length.toLocaleString('vi-VN')} / 10.000</span>
+                              </span>
+                            </label>
+                          )}
+
+                          {grade && (
+                            <div
+                              className={`exam-feedback ${
+                                grade.isCorrect === null
+                                  ? 'is-pending'
+                                  : grade.isCorrect
+                                    ? 'is-correct'
+                                    : 'is-incorrect'
+                              }`}
+                            >
+                              <strong>
+                                {grade.isCorrect === null
+                                  ? 'Chờ giáo viên chấm'
+                                  : grade.isCorrect
+                                    ? 'Trả lời đúng'
+                                    : 'Chưa đúng hoàn toàn'}
+                                {grade.isCorrect !== null && (
+                                  <span>
+                                    {grade.pointsEarned} / {grade.maxPoints} điểm
+                                  </span>
+                                )}
+                              </strong>
+                              {result?.showCorrectAnswers && grade.correctAnswer !== undefined && (
+                                <div className="exam-correct-answer">
+                                  Đáp án: <ExamMathContent content={grade.correctAnswer} inline />
+                                </div>
+                              )}
+                              {result?.showCorrectAnswers && grade.explanation && (
+                                <details>
+                                  <summary>
+                                    Lời giải chi tiết <ChevronDown size={15} />
+                                  </summary>
+                                  <ExamMathContent content={grade.explanation} />
+                                </details>
+                              )}
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </section>
+                ))}
+
+                {!result && (
+                  <div className="exam-finish exam-panel">
+                    <CheckCircle2 size={28} />
+                    <div>
+                      <h2>Bạn đã đến cuối bài thi</h2>
+                      <p>
+                        {completed === total
+                          ? 'Hãy kiểm tra lại các câu trả lời trước khi nộp.'
+                          : `Còn ${total - completed} câu chưa hoàn thành.`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="exam-button primary"
+                      onClick={requestSubmit}
+                      disabled={busy || Boolean(conflict)}
+                    >
+                      <Send size={17} /> {submitLabel}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <aside className="exam-sidebar">
+                <div className="exam-sidebar-inner exam-panel">
+                  {!result && (
+                    <div
+                      className={`exam-timer ${
+                        remaining !== null && remaining <= 300 ? 'is-urgent' : ''
+                      }`}
+                    >
+                      <span>
+                        <Clock3 size={16} /> Thời gian còn lại
+                      </span>
+                      <strong aria-label={`Thời gian còn lại: ${time}`}>{time}</strong>
+                      {remaining !== null && remaining <= 300 && (
+                        <small>
+                          {remaining === 0
+                            ? 'Đã hết thời gian làm bài'
+                            : 'Sắp hết giờ, hãy kiểm tra bài làm'}
+                        </small>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="exam-progress-block">
+                    <div>
+                      <h2>{result ? 'Bài làm của bạn' : 'Tiến độ làm bài'}</h2>
+                      <strong>{progress}%</strong>
+                    </div>
+                    <progress max={total || 1} value={completed} aria-label="Tiến độ bài thi" />
+                    <p>
+                      <strong>{completed}</strong> / {total} câu đã hoàn thành
+                    </p>
+                  </div>
+
+                  <details className="exam-question-map" open>
+                    <summary>
+                      Danh sách câu hỏi <ChevronDown size={16} />
+                    </summary>
+                    <nav aria-label="Điều hướng câu hỏi">
+                      {groups.map((group, index) => (
+                        <div className={`exam-map-group exam-theme-${group.type}`} key={group.type}>
+                          <div>
+                            <h3>
+                              Phần {index + 1} · {group.short}
+                            </h3>
+                            <span>
+                              {
+                                group.questions.filter(
+                                  ({ question: q }) =>
+                                    answerState(q, draft.answers[q.id]) === 'complete',
+                                ).length
+                              }
+                              /{group.questions.length}
+                            </span>
+                          </div>
+                          <div className="exam-map-grid">
+                            {group.questions.map(({ question: q, number }) => {
+                              const id = q.id;
+                              const state = answerState(q, draft.answers[id]);
+                              return (
+                                <a
+                                  href={`#question-${id}`}
+                                  key={id}
+                                  className={`is-${state} ${marked.has(id) ? 'is-marked' : ''}`}
+                                >
+                                  {number}
+                                  {marked.has(id) && <Flag size={10} />}
+                                </a>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </nav>
+                    <div className="exam-map-legend">
+                      <span>
+                        <i className="is-complete" /> Đã trả lời
+                      </span>
+                      <span>
+                        <i className="is-empty" /> Chưa trả lời
+                      </span>
+                      <span>
+                        <i className="is-partial" /> Làm dở
+                      </span>
+                      <span>
+                        <Flag size={12} /> Xem lại
+                      </span>
+                    </div>
+                  </details>
+
+                  {!result && (
+                    <div className="exam-sidebar-footer">
+                      <div className="exam-save-status" role="status">
+                        <ShieldCheck size={15} />
+                        <span>{saveStatus}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="exam-button primary"
+                        onClick={requestSubmit}
+                        disabled={busy || Boolean(conflict)}
+                      >
+                        {busy ? (
+                          <LoaderCircle className="exam-spin" size={17} />
+                        ) : (
+                          <Send size={17} />
+                        )}
+                        {submitLabel}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </aside>
+            </div>
+          </>
+        )}
+      </div>
+
+      <dialog className="exam-confirm" ref={confirmRef} aria-labelledby="exam-confirm-title">
+        <div className="exam-confirm-icon">
+          <Send size={22} />
+        </div>
+        <h2 id="exam-confirm-title">Sẵn sàng nộp bài?</h2>
+        <p className="exam-muted">
+          Sau khi nộp, bạn sẽ không thể thay đổi câu trả lời của lượt thi này.
+        </p>
+        <div className="exam-confirm-stats">
+          <div>
+            <strong>{completed}</strong>
+            <span>Hoàn thành</span>
+          </div>
+          <div>
+            <strong>{partial}</strong>
+            <span>Làm dở</span>
+          </div>
+          <div>
+            <strong>{unanswered}</strong>
+            <span>Chưa trả lời</span>
+          </div>
+        </div>
+        {marked.size > 0 && (
+          <p className="exam-confirm-marked">
+            <Flag size={15} /> Bạn có {marked.size} câu đã đánh dấu xem lại.
+          </p>
+        )}
+        <div className="exam-actions">
+          <button
+            type="button"
+            className="exam-button secondary"
+            autoFocus
+            onClick={() => confirmRef.current?.close()}
+          >
+            Tiếp tục làm bài
+          </button>
+          <button
+            type="button"
+            className="exam-button primary"
+            disabled={busy || Boolean(conflict)}
+            onClick={() => {
+              confirmRef.current?.close();
+              props.onSubmit();
+            }}
+          >
+            <Send size={16} /> Xác nhận nộp
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
+}
