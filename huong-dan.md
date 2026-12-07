@@ -304,7 +304,22 @@ pnpm --filter @toan1/web build
 pnpm --filter @toan1/web exec wrangler deploy
 ```
 
-### 6.3. Backup & Khôi phục dữ liệu D1 định kỳ
+### 6.3. Deploy tự động từ GitHub qua Cloudflare Workers Builds
+
+Repo đã cấu hình sẵn `wrangler` ở root `package.json` và file `wrangler.toml` tại thư mục gốc (`assets.directory = "./apps/web/dist"`):
+
+1. **Worker Web (`toan1-web`):**
+   - **Root directory:** để trống (root `/`)
+   - **Build command:** `pnpm build` (hoặc `pnpm --filter @toan1/web build`)
+   - **Deploy command:** `pnpm deploy:web` (hoặc `pnpm exec wrangler deploy` / `npx wrangler deploy`)
+   - **Build environment variable:** `PUBLIC_API_BASE_URL=https://api.toan1.com` (URL Worker API thật của bạn)
+
+2. **Worker API (`toan1-api`):**
+   - **Root directory:** để trống (root `/`) hoặc `apps/api`
+   - **Build command:** `pnpm --filter @toan1/api build` (nếu Root directory là `/`)
+   - **Deploy command:** `pnpm deploy:api` (hoặc `npx wrangler deploy --config apps/api/wrangler.toml --env production`)
+
+### 6.4. Backup & Khôi phục dữ liệu D1 định kỳ
 
 ```powershell
 # Xuất toàn bộ dữ liệu D1 (users, exams, bank_questions, exam_attempts...) ra file .sql
