@@ -32,6 +32,8 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-5/');
     expect(locs).toContain('https://toan1.com/cong-cu/');
     expect(locs).toContain('https://toan1.com/thi-toan/');
+    expect(locs).toContain('https://toan1.com/games/');
+    expect(locs).not.toContain('https://toan1.com/play/');
     expect(locs).toContain('https://toan1.com/explore/function-explorer/');
 
     for (const loc of locs) {

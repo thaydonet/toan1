@@ -59,7 +59,7 @@ export function DailyChallengeCard() {
           <a className="btn btn-ghost" href={challenge.relatedHref}>
             Khám phá chủ đề liên quan
           </a>
-          <a className="btn btn-ghost" href="/play/daily-challenge/">
+          <a className="btn btn-ghost" href="/games/daily-challenge/">
             Mở chuỗi Thử thách ngày →
           </a>
         </div>

@@ -1,5 +1,5 @@
 ---
-import ExperienceShell from '../../components/experience/ExperienceShell.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import { experienceRegistry } from '../../experiences/registry';
 
 export function getStaticPaths() {
@@ -7,6 +7,32 @@ export function getStaticPaths() {
 }
 
 const { manifest } = Astro.props;
+const targetPath = `/games/${manifest.slug}/`;
 ---
 
-<ExperienceShell manifest={manifest} />
+<BaseLayout
+  title={`Đang chuyển hướng: ${manifest.title} | TOAN1.COM`}
+  description={manifest.summary}
+  canonicalPath={targetPath}
+  noindex={true}
+>
+  <noscript>
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+  </noscript>
+  <section class="section">
+    <div class="container">
+      <div class="panel p-6 text-center">
+        <h1 class="text-xl font-extrabold">{manifest.title} đã chuyển sang {targetPath}</h1>
+        <p class="mt-2 text-sm text-muted">
+          Nhấn vào nút bên dưới nếu trình duyệt chưa tự chuyển hướng.
+        </p>
+        <div class="mt-4">
+          <a class="btn btn-primary" href={targetPath}>Chơi ngay →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script is:inline define:vars={{ targetPath }}>
+    window.location.replace(targetPath + window.location.search + window.location.hash);
+  </script>
+</BaseLayout>

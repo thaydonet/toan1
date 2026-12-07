@@ -3,7 +3,7 @@ import { EXPERIENCE_SCHEMA_VERSION, type ExperienceManifest } from '@toan1/exper
 export const graphStudioManifest: ExperienceManifest = {
   id: 'graph-studio',
   slug: 'graph-studio',
-  title: 'Xưởng Đồ thị',
+  title: 'Vẽ Đồ thị',
   summary:
     'Vẽ nhiều đồ thị hàm số cùng lúc, tùy chỉnh màu sắc, tham số a/b/c, zoom hệ trục, hoàn tác (Undo/Redo), chia sẻ URL và xuất file SVG.',
   type: 'studio',
@@ -17,7 +17,7 @@ export const graphStudioManifest: ExperienceManifest = {
   status: 'published',
   schemaVersion: EXPERIENCE_SCHEMA_VERSION,
   seo: {
-    title: 'Xưởng Đồ thị — Tạo & chia sẻ đồ thị | TOAN1.COM',
+    title: 'Vẽ Đồ thị — Tạo & chia sẻ đồ thị | TOAN1.COM',
     description:
       'Studio vẽ nhiều đồ thị hàm số an toàn với tham số chung, hoàn tác Undo/Redo, chia sẻ cấu hình qua URL và xuất SVG.',
     keywords: ['graph studio', 'vẽ nhiều đồ thị', 'xuất svg', 'toan1'],

@@ -50,10 +50,11 @@ const PORTAL_META: Record<PillarId, Omit<PortalItem, 'id'>> = {
   },
   play: {
     label: 'Trò chơi',
-    title: 'Thử thách & Game 2D',
-    description: 'Rèn tư duy qua câu đố logic, thử thách hình học và nhiệm vụ mỗi ngày.',
+    title: 'Trò chơi Giải trí & Học tập',
+    description:
+      'Cờ Caro, Cờ Vua, Cờ Tướng, Sudoku, 2048 và Trò chơi Học Toán 3 cấp (Lớp 1–12) chơi đơn, chơi nhóm, tích điểm nhận thưởng.',
     ctaLabel: 'Vào Trò chơi',
-    href: '/play/',
+    href: '/games/',
   },
   create: {
     label: 'Công cụ',
@@ -115,7 +116,7 @@ export const PORTALS: readonly PortalItem[] = PILLAR_IDS.map((id) => ({
 }));
 
 export const DESKTOP_NAV_ITEMS: readonly NavItem[] = [
-  { id: 'play', label: 'Trò chơi', href: '/play/', icon: '🎮' },
+  { id: 'play', label: 'Trò chơi', href: '/games/', icon: '🎮' },
   { id: 'thi-toan', label: 'Thi Toán', href: '/thi-toan/', icon: '🏆' },
   { id: 'explore', label: 'Khám phá', href: '/explore/', icon: '🔭' },
   { id: 'tools', label: 'Công cụ', href: '/cong-cu/', icon: '🧰' },
@@ -125,7 +126,7 @@ export const DESKTOP_NAV_ITEMS: readonly NavItem[] = [
 
 export const MOBILE_TAB_ITEMS: readonly NavItem[] = [
   { id: 'home', label: 'Trang chủ', href: '/', icon: '🏠' },
-  { id: 'play', label: 'Trò chơi', href: '/play/', icon: '🎮' },
+  { id: 'play', label: 'Trò chơi', href: '/games/', icon: '🎮' },
   { id: 'thi-toan', label: 'Thi Toán', href: '/thi-toan/', icon: '🏆' },
   { id: 'tools', label: 'Công cụ', href: '/cong-cu/', icon: '🧰' },
   { id: 'explore', label: 'Khám phá', href: '/explore/', icon: '🔭' },
@@ -180,7 +181,7 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     formatLabel: 'Trắc nghiệm 5 vòng',
     summary: 'Chuỗi câu đố suy luận ngắn giúp làm nóng tư duy quy luật, tổ hợp và mệnh đề.',
     tags: ['câu đố', 'logic', 'tư duy'],
-    href: '/play/logic-puzzle/',
+    href: '/games/logic-puzzle/',
   },
   {
     id: 'geometry-challenge',
@@ -190,7 +191,59 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     formatLabel: 'Game Phaser 2D',
     summary: 'Đặt điểm trên lưới tọa độ 2D để giải bài toán trung điểm, đối xứng và Pytago.',
     tags: ['hình học', 'tọa độ', 'game 2d'],
-    href: '/play/geometry-challenge/',
+    href: '/games/geometry-challenge/',
+  },
+  {
+    id: 'co-caro',
+    title: 'Cờ Caro (Gomoku)',
+    pillar: 'play',
+    level: 'Cơ bản',
+    formatLabel: 'Giải trí · AI & 2 người',
+    summary: 'Cờ Caro 10×10 và 15×15 đấu với máy 3 cấp độ hoặc 2 người trên cùng thiết bị.',
+    tags: ['cờ caro', 'gomoku', 'giải trí', 'trò chơi'],
+    href: '/games/?tab=giai-tri&game=caro',
+  },
+  {
+    id: 'co-vua',
+    title: 'Cờ Vua (Chess)',
+    pillar: 'play',
+    level: 'Phổ thông',
+    formatLabel: 'Giải trí · AI & 2 người',
+    summary:
+      'Bàn cờ vua chuẩn 8×8 hỗ trợ nhập thành, bắt tốt qua đường, phong cấp và AI thông minh.',
+    tags: ['cờ vua', 'chess', 'giải trí', 'chiến thuật'],
+    href: '/games/?tab=giai-tri&game=chess',
+  },
+  {
+    id: 'co-tuong',
+    title: 'Cờ Tướng (Xiangqi)',
+    pillar: 'play',
+    level: 'Nâng cao',
+    formatLabel: 'Giải trí · AI & 2 người',
+    summary: 'Cờ Tướng 9×10 chuẩn luật Việt Nam: cản mã, cản tượng, pháo cách quân, lộ mặt tướng.',
+    tags: ['cờ tướng', 'xiangqi', 'giải trí', 'chiến thuật'],
+    href: '/games/?tab=giai-tri&game=xiangqi',
+  },
+  {
+    id: 'sudoku',
+    title: 'Sudoku 9×9',
+    pillar: 'play',
+    level: 'Phổ thông',
+    formatLabel: 'Giải trí · 3 độ khó',
+    summary: 'Điền số 1–9 theo hàng, cột và ô 3×3 với ghi chú nháp, gợi ý và kiểm tra trùng lặp.',
+    tags: ['sudoku', 'logic', 'số học', 'giải trí'],
+    href: '/games/?tab=giai-tri&game=sudoku',
+  },
+  {
+    id: 'game-hoc-tap',
+    title: 'Trò chơi Học tập 3 cấp (Lớp 1–12)',
+    pillar: 'play',
+    level: 'Phổ thông',
+    formatLabel: 'Chơi đơn & Chơi nhóm',
+    summary:
+      'Đấu trường học Toán chia 3 cấp, chơi đơn hoặc chơi nhóm 2–6 đội, tích điểm và đổi thưởng.',
+    tags: ['học tập', 'chơi nhóm', 'chơi đơn', 'tích điểm', 'thưởng'],
+    href: '/games/?tab=hoc-tap',
   },
   {
     id: 'probability-lab',
@@ -242,17 +295,17 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
   },
   {
     id: 'graph-studio',
-    title: 'Xưởng Đồ thị',
+    title: 'Vẽ Đồ thị',
     pillar: 'create',
     level: 'Phổ thông',
-    formatLabel: 'Xưởng vẽ SVG',
+    formatLabel: 'Vẽ SVG',
     summary: 'Vẽ nhiều đồ thị cùng lúc, đổi màu, hoàn tác, chia sẻ URL và xuất file SVG.',
-    tags: ['đồ thị', 'xưởng vẽ', 'svg'],
+    tags: ['đồ thị', 'vẽ đồ thị', 'svg'],
     href: '/create/graph-studio/',
   },
   {
     id: 'geometry-studio',
-    title: 'Xưởng Hình học',
+    title: 'Vẽ Hình học',
     pillar: 'create',
     level: 'Cơ bản',
     formatLabel: 'Dựng hình SVG',

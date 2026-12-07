@@ -180,7 +180,7 @@ export default function DailyChallengeGame(_props: ExperienceComponentProps) {
             <button type="button" className="btn btn-primary" onClick={handleRestart}>
               Chơi lại
             </button>
-            <a className="btn btn-secondary" href="/play/logic-puzzle/">
+            <a className="btn btn-secondary" href="/games/logic-puzzle/">
               Mở Logic Puzzle →
             </a>
           </div>

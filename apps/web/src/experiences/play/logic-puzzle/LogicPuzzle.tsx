@@ -227,7 +227,7 @@ export default function LogicPuzzle(_props: ExperienceComponentProps) {
             <button type="button" className="btn btn-primary" onClick={handleRestart}>
               Chơi lại
             </button>
-            <a className="btn btn-secondary" href="/play/geometry-challenge/">
+            <a className="btn btn-secondary" href="/games/geometry-challenge/">
               Thử tiếp: Geometry Challenge 2D →
             </a>
           </div>

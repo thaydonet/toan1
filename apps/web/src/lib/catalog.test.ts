@@ -32,6 +32,11 @@ describe('catalog', () => {
     expect(learnPortal?.label).toBe('Học Toán');
     expect(learnPortal?.href).toBe('/hoc-toan/');
 
+    const playPortal = PORTALS.find((p) => p.id === 'play');
+    expect(playPortal?.href).toBe('/games/');
+    expect(DESKTOP_NAV_ITEMS.find((i) => i.id === 'play')?.href).toBe('/games/');
+    expect(MOBILE_TAB_ITEMS.find((i) => i.id === 'play')?.href).toBe('/games/');
+
     expect(DESKTOP_NAV_ITEMS).toHaveLength(6);
     expect(DESKTOP_NAV_ITEMS).toContainEqual({
       id: 'learn',
@@ -69,6 +74,12 @@ describe('catalog', () => {
 
     const byHocToan = searchCatalog('hoc toan');
     expect(byHocToan.some((m) => m.id === 'hoc-toan')).toBe(true);
+
+    const byChess = searchCatalog('co vua');
+    expect(byChess.some((m) => m.id === 'co-vua')).toBe(true);
+
+    const bySudoku = searchCatalog('sudoku');
+    expect(bySudoku.some((m) => m.id === 'sudoku')).toBe(true);
 
     const allDefault = searchCatalog('');
     expect(allDefault.length).toBe(DISCOVERIES.length);

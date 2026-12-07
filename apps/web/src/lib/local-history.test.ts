@@ -42,7 +42,7 @@ describe('local-history', () => {
       new Date('2026-12-04T01:00:00Z'),
     );
     recordActivity(
-      { id: 'b', title: 'B', href: '/play/' },
+      { id: 'b', title: 'B', href: '/games/' },
       store,
       new Date('2026-12-04T02:00:00Z'),
     );

@@ -2,7 +2,7 @@ import type { ExperienceManifest, ExperienceType } from './schema.js';
 
 export const EXPERIENCE_ROUTE_PREFIX: Record<ExperienceType, string> = {
   explore: '/explore',
-  game: '/play',
+  game: '/games',
   studio: '/create',
   solver: '/solve',
   lesson: '/hoc-toan',

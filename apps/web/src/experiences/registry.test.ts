@@ -22,7 +22,7 @@ describe('web experienceRegistry', () => {
 
     for (const item of published) {
       expect(getExperienceLoader(item.component)).toBeTypeOf('function');
-      expect(getExperiencePath(item)).toMatch(/^\/(explore|play|create|solve|hoc-toan)\//);
+      expect(getExperiencePath(item)).toMatch(/^\/(explore|games|create|solve|hoc-toan)\//);
     }
   });
 

@@ -1,119 +1,30 @@
 ---
-import { getExperiencePath } from '@toan1/experience-sdk';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { experienceRegistry } from '../../experiences/registry';
-import { DISCOVERIES } from '../../lib/catalog';
-
-const LEVEL_LABELS: Record<string, string> = {
-  beginner: 'Cơ bản',
-  school: 'Phổ thông',
-  advanced: 'Nâng cao',
-  olympiad: 'Chuyên sâu',
-};
-
-const publishedGames = experienceRegistry
-  .list({ type: 'game', status: 'published' })
-  .filter((item) => !item.id.endsWith('-fixture'));
-const playItems = DISCOVERIES.filter((item) => item.pillar === 'play');
-
-const playJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: 'Trò chơi — Thử thách & Game Toán học | TOAN1.COM',
-  description:
-    'Rèn tư duy logic, quy luật số và thử thách hình học 2D miễn phí ngay trên trình duyệt.',
-  url: 'https://toan1.com/play/',
-  inLanguage: 'vi',
-};
 ---
 
 <BaseLayout
-  title="Trò chơi — Thử thách & Game Toán học | TOAN1.COM"
-  description="Rèn tư duy logic, quy luật số và thử thách hình học 2D miễn phí ngay trên trình duyệt."
-  canonicalPath="/play/"
-  jsonLd={playJsonLd}
+  title="Đang chuyển hướng tới Kho Trò chơi (/games/) | TOAN1.COM"
+  description="Trang /play/ đã được chuyển sang /games/ với đầy đủ Trò chơi Giải trí và Trò chơi Học tập."
+  canonicalPath="/games/"
+  noindex={true}
 >
-  <section class="pillar-hero">
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=/games/" />
+  </noscript>
+  <section class="section">
     <div class="container">
-      <div class="pillar-panel">
-        <span class="badge badge--secondary">Cổng · Trò chơi</span>
-        <h1 class="section-title" style="margin-top: 0.75rem;">Chơi để hiểu sâu bản chất Toán</h1>
-        <p class="section-subtitle">
-          Vòng chơi ngắn gọn, phản hồi tức thì, lưu tiến trình cục bộ trên thiết bị và không yêu cầu
-          đăng nhập.
+      <div class="panel p-6 text-center">
+        <h1 class="text-xl font-extrabold">Trang Trò chơi đã chuyển sang /games/</h1>
+        <p class="mt-2 text-sm text-muted">
+          Nếu trình duyệt không tự chuyển hướng, hãy nhấn nút bên dưới để mở Kho Trò chơi.
         </p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a class="btn btn-accent" href="/thi-toan/">Vào Đấu trường Thi Toán →</a>
-          <a class="btn btn-outline-light" href="/play/daily-challenge/">Thử thách hôm nay</a>
+        <div class="mt-4">
+          <a class="btn btn-primary" href="/games/">Mở Kho Trò chơi (/games/) →</a>
         </div>
       </div>
     </div>
   </section>
-
-  {
-    publishedGames.length > 0 && (
-      <section class="section" style="padding-top: 0;">
-        <div class="container">
-          <div class="panel">
-            <div class="panel-bar">
-              <h2 class="m-0 text-base font-bold text-white sm:text-lg">
-                Trò chơi &amp; Thử thách đang hoạt động
-              </h2>
-              <span class="badge">Chơi ngay</span>
-            </div>
-
-            <div class="discoveries-grid p-5">
-              {publishedGames.map((item) => (
-                <a class="discovery-card" href={getExperiencePath(item)}>
-                  <div>
-                    <div class="discovery-card__top">
-                      <span class="badge badge--success">Đang hoạt động</span>
-                      <span class="badge">{LEVEL_LABELS[item.level] ?? item.level}</span>
-                    </div>
-                    <h3 class="discovery-card__title">{item.title}</h3>
-                    <p class="discovery-card__summary">{item.summary}</p>
-                  </div>
-                  <span class="portal-card__cta">Chơi ngay →</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  <section class="section" style="padding-top: 0;">
-    <div class="container">
-      <div class="panel">
-        <div class="panel-bar-soft">
-          <h2 class="m-0 text-base font-extrabold text-ink sm:text-lg">
-            Danh mục thử thách tư duy
-          </h2>
-        </div>
-
-        <div class="discoveries-grid p-5">
-          {
-            playItems.map((item) => (
-              <a class="discovery-card" href={item.href} id={item.id}>
-                <div>
-                  <div class="discovery-card__top">
-                    <span class="badge badge--secondary">{item.level}</span>
-                    <span class="mono text-xs text-muted">{item.formatLabel}</span>
-                  </div>
-                  <h3 class="discovery-card__title">{item.title}</h3>
-                  <p class="discovery-card__summary">{item.summary}</p>
-                </div>
-                <div class="discovery-card__tags">
-                  {item.tags.map((tag) => (
-                    <span class="badge">{tag}</span>
-                  ))}
-                </div>
-              </a>
-            ))
-          }
-        </div>
-      </div>
-    </div>
-  </section>
+  <script is:inline>
+    window.location.replace('/games/' + window.location.search + window.location.hash);
+  </script>
 </BaseLayout>

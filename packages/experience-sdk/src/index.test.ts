@@ -75,7 +75,7 @@ describe('@toan1/experience-sdk', () => {
 
   it('maps all five experience types to canonical routes and builds JSON-LD SEO', () => {
     expect(getExperiencePath('explore', 'a')).toBe('/explore/a/');
-    expect(getExperiencePath('game', 'b')).toBe('/play/b/');
+    expect(getExperiencePath('game', 'b')).toBe('/games/b/');
     expect(getExperiencePath('studio', 'c')).toBe('/create/c/');
     expect(getExperiencePath('solver', 'd')).toBe('/solve/d/');
     expect(getExperiencePath('lesson', 'e')).toBe('/hoc-toan/e/');

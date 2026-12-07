@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CALCULATOR_TOOLS } from './calculatorTools.js';
 import { jsonToExTex, readExTexJson, texToExJson } from './exTexConverter.js';
 import { LOP12_TOOLS } from './lop12Tools.js';
 import { validateJsonContent } from './quizJsonValidator.js';
@@ -13,6 +14,17 @@ describe('cong-cu tools', () => {
     for (const tool of LOP12_TOOLS) {
       expect(tool.url.startsWith('https://tool.lop12.com/')).toBe(true);
     }
+  });
+
+  it('lists the 3 online calculators in CALCULATOR_TOOLS with expected URLs', () => {
+    expect(CALCULATOR_TOOLS).toHaveLength(3);
+    const ids = new Set(CALCULATOR_TOOLS.map((t) => t.id));
+    expect(ids.size).toBe(3);
+    expect(CALCULATOR_TOOLS.map((t) => ({ name: t.name, url: t.url }))).toEqual([
+      { name: 'Casio 580 vnx', url: 'https://580.toan1.com/' },
+      { name: 'Casio 888gpt', url: 'https://casio.toan1.com/' },
+      { name: 'Vinacal 680', url: 'https://vinacal.toan1.com/' },
+    ]);
   });
 
   it('normalizes domain setminus syntax with fixDomainSetminus', () => {
