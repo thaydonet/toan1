@@ -1,91 +1,32 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-const solveJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: 'Giải toán — Gợi ý & kiểm chứng bài toán | TOAN1.COM',
-  description: 'Phân tích đề toán, gợi ý từng bước và đối chiếu trực quan ngay trên trình duyệt.',
-  url: 'https://toan1.com/solve/',
-  inLanguage: 'vi',
-};
+const targetPath = '/giai-toan/';
 ---
 
 <BaseLayout
-  title="Giải toán — Gợi ý & kiểm chứng bài toán | TOAN1.COM"
-  description="Phân tích đề toán, gợi ý từng bước và đối chiếu trực quan ngay trên trình duyệt."
-  canonicalPath="/solve/"
-  jsonLd={solveJsonLd}
+  title="Đang chuyển hướng: Giải Toán Online | TOAN1.COM"
+  description="Trang Giải toán đã chuyển sang /giai-toan/."
+  canonicalPath={targetPath}
+  noindex={true}
 >
-  <section class="pillar-hero">
+  <noscript>
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+  </noscript>
+  <section class="section">
     <div class="container">
-      <div class="pillar-panel">
-        <span class="badge badge--success">Cổng · Giải toán</span>
-        <h1 class="section-title" style="margin-top: 0.75rem;">Giải &amp; kiểm chứng từng bước</h1>
-        <p class="section-subtitle">
-          Cổng Giải toán ưu tiên gợi ý tư duy theo từng bước rõ ràng, giúp bạn tự suy luận và đối
-          chiếu trực quan với đồ thị và công cụ kiểm chứng. Hiện tại bạn có thể thử sức ngay với Thử
-          thách mỗi ngày và kiểm tra hàm số trên Vẽ Đồ thị.
+      <div class="panel p-6 text-center">
+        <h1 class="text-xl font-extrabold">Trang Giải toán đã chuyển sang {targetPath}</h1>
+        <p class="mt-2 text-sm text-muted">
+          Nhấn vào nút bên dưới nếu trình duyệt chưa tự chuyển hướng.
         </p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a class="btn btn-accent" href="/games/daily-challenge/">Thử thách kiểm chứng hôm nay →</a
-          >
-          <a class="btn btn-outline-light" href="/create/graph-studio/">Mở Bảng vẽ Đồ thị</a>
+        <div class="mt-4">
+          <a class="btn btn-primary" href={targetPath}>Mở Giải Toán →</a>
         </div>
       </div>
     </div>
   </section>
-
-  <section class="section" style="padding-top: 0;">
-    <div class="container">
-      <div class="panel">
-        <div class="panel-bar-soft">
-          <h2 class="m-0 text-base font-extrabold text-ink sm:text-lg">
-            Công cụ kiểm chứng &amp; thực hành nhanh
-          </h2>
-        </div>
-        <div class="discoveries-grid p-5">
-          <a class="discovery-card" href="/explore/function-explorer/">
-            <div>
-              <div class="discovery-card__top">
-                <span class="badge badge--accent">Kiểm chứng đồ thị</span>
-                <span class="mono text-xs text-muted">Đồ thị SVG</span>
-              </div>
-              <h3 class="discovery-card__title">Đối chiếu hàm số &amp; tiệm cận</h3>
-              <p class="discovery-card__summary">
-                Nhập biểu thức f(x) để kiểm tra miền xác định, giao điểm và giá trị tại điểm dò.
-              </p>
-            </div>
-            <span class="portal-card__cta">Mở công cụ →</span>
-          </a>
-          <a class="discovery-card" href="/explore/tangent-derivative/">
-            <div>
-              <div class="discovery-card__top">
-                <span class="badge badge--accent">Kiểm chứng đạo hàm</span>
-                <span class="mono text-xs text-muted">Giải tích</span>
-              </div>
-              <h3 class="discovery-card__title">Kiểm tra hệ số góc tiếp tuyến</h3>
-              <p class="discovery-card__summary">
-                Quan sát đạo hàm f&apos;(x₀) và đối chiếu cực trị trực tiếp trên đường cong.
-              </p>
-            </div>
-            <span class="portal-card__cta">Mở công cụ →</span>
-          </a>
-          <a class="discovery-card" href="/games/daily-challenge/">
-            <div>
-              <div class="discovery-card__top">
-                <span class="badge badge--success">Luyện giải nhanh</span>
-                <span class="mono text-xs text-muted">3 câu / ngày</span>
-              </div>
-              <h3 class="discovery-card__title">Chuỗi câu hỏi có gợi ý từng bước</h3>
-              <p class="discovery-card__summary">
-                Mỗi câu đều có nút gợi ý trước khi xem đáp án và phần giải thích chi tiết.
-              </p>
-            </div>
-            <span class="portal-card__cta">Thử ngay →</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <script is:inline define:vars={{ targetPath }}>
+    window.location.replace(targetPath + window.location.search + window.location.hash);
+  </script>
 </BaseLayout>

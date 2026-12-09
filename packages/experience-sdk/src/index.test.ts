@@ -74,15 +74,15 @@ describe('@toan1/experience-sdk', () => {
   });
 
   it('maps all five experience types to canonical routes and builds JSON-LD SEO', () => {
-    expect(getExperiencePath('explore', 'a')).toBe('/explore/a/');
+    expect(getExperiencePath('explore', 'a')).toBe('/kham-pha/a/');
     expect(getExperiencePath('game', 'b')).toBe('/games/b/');
-    expect(getExperiencePath('studio', 'c')).toBe('/create/c/');
-    expect(getExperiencePath('solver', 'd')).toBe('/solve/d/');
+    expect(getExperiencePath('studio', 'c')).toBe('/kham-pha/c/');
+    expect(getExperiencePath('solver', 'd')).toBe('/giai-toan/d/');
     expect(getExperiencePath('lesson', 'e')).toBe('/hoc-toan/e/');
 
     const seo = buildExperienceSeo(makeValidManifest(), 'https://toan1.com');
-    expect(seo.canonicalPath).toBe('/explore/harmonic-wave-fixture/');
-    expect(seo.canonicalUrl).toBe('https://toan1.com/explore/harmonic-wave-fixture/');
+    expect(seo.canonicalPath).toBe('/kham-pha/harmonic-wave-fixture/');
+    expect(seo.canonicalUrl).toBe('https://toan1.com/kham-pha/harmonic-wave-fixture/');
     expect(seo.jsonLd['@type']).toBe('LearningResource');
     expect(seo.jsonLd.isAccessibleForFree).toBe(true);
   });

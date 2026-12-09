@@ -4,19 +4,38 @@ import { DESKTOP_NAV_ITEMS } from '../../lib/catalog';
 
 <footer class="site-footer band">
   <div class="container">
-    <div class="grid grid-cols-1 gap-6 py-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+    <div class="grid grid-cols-1 gap-6 py-8 sm:grid-cols-2 lg:grid-cols-[1.45fr_1fr_1fr]">
       <div>
         <a class="brand-link" href="/" aria-label="TOAN1.COM — Trang chủ">
           <span class="brand-mark" aria-hidden="true">T1</span>
           <span>
             <span>TOAN1.COM</span>
-            <span class="brand-sub">Game Toán vui</span>
+            <span class="brand-sub">Học &amp; Chơi Toán</span>
           </span>
         </a>
         <p class="mt-3 max-w-sm text-sm leading-relaxed text-on-brand">
-          Học Toán qua game, đố vui tính nhẩm và công cụ trực quan miễn phí — tối ưu cho điện thoại,
-          không cần đăng nhập.
+          Nền tảng Học Toán Tiểu học - Trung học cơ sở và Trung học phổ thông &amp; Thi Toán Online
+          miễn phí, kết hợp Trò chơi tư duy và Kho Công cụ Toán học — đồng hành cùng học sinh, phụ
+          huynh và giáo viên.
         </p>
+        <div class="mt-4 flex flex-wrap items-center gap-2.5">
+          <a class="header-auth-pill" href="/tai-khoan/" data-footer-auth>
+            <span data-footer-auth-label>Đăng nhập</span>
+          </a>
+          <a class="header-auth-pill" href="/tai-khoan/?mode=register" data-footer-register>
+            Đăng ký
+          </a>
+          <button
+            type="button"
+            class="header-auth-pill cursor-pointer"
+            data-theme-toggle
+            aria-label="Chuyển chế độ sáng hoặc tối"
+            aria-pressed="false"
+          >
+            <span data-theme-icon aria-hidden="true">🌙</span>
+            <span data-theme-label>Tối</span>
+          </button>
+        </div>
       </div>
 
       <div>
@@ -39,14 +58,14 @@ import { DESKTOP_NAV_ITEMS } from '../../lib/catalog';
 
       <div>
         <h2 class="mb-2.5 text-xs font-bold uppercase tracking-[0.1em] text-accent">
-          Thi Toán &amp; Công cụ
+          Học &amp; Thi Toán
         </h2>
         <ul class="site-footer__links flex list-none flex-col gap-2 p-0 text-sm text-on-brand">
+          <li><a href="/hoc-toan/">Học Toán Lớp 1–12</a></li>
           <li><a href="/thi-toan/">Đấu trường Thi Toán</a></li>
           <li><a href="/games/daily-challenge/">Thử thách mỗi ngày</a></li>
-          <li><a href="/create/graph-studio/">Bảng vẽ Đồ thị</a></li>
-          <li><a href="/create/geometry-studio/">Bảng Hình học</a></li>
-          <li><a href="/#cau-hoi-thuong-gap">Câu hỏi thường gặp</a></li>
+          <li><a href="/kham-pha/ve-do-thi-ham-so/">Vẽ Đồ thị hàm số 2D</a></li>
+          <li><a href="/kham-pha/ve-hinh-hoc-2d/">Vẽ Hình học 2D tương tác</a></li>
         </ul>
       </div>
     </div>
@@ -54,14 +73,74 @@ import { DESKTOP_NAV_ITEMS } from '../../lib/catalog';
     <div
       class="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 py-4 text-xs text-on-brand-muted"
     >
-      <span>© TOAN1.COM — Game Toán học tiếng Việt</span>
+      <span>© TOAN1.COM — Học Toán, Game Toán Vui &amp; Thi Toán Online cho Trẻ Em</span>
       <div class="flex flex-wrap items-center gap-3">
-        <a class="underline-offset-2 hover:underline" href="/sitemap.xml">Sitemap</a>
+        <a class="underline-offset-2 hover:underline" href="/gioi-thieu/">Giới thiệu</a>
+        <span aria-hidden="true">·</span>
+        <a class="underline-offset-2 hover:underline" href="/huong-dan/">Hướng dẫn</a>
+        <span aria-hidden="true">·</span>
+        <a class="underline-offset-2 hover:underline" href="/sitemap/">Sitemap</a>
+        <span aria-hidden="true">·</span>
+        <a class="underline-offset-2 hover:underline" href="/quy-dinh/">Quy định</a>
+        <span aria-hidden="true">·</span>
+        <a class="underline-offset-2 hover:underline" href="/lien-he/">Liên hệ</a>
+        <span aria-hidden="true">·</span>
+        <a class="underline-offset-2 hover:underline" href="/sitemap.xml">Sitemap XML</a>
         <span aria-hidden="true">·</span>
         <a class="underline-offset-2 hover:underline" href="/rss.xml">RSS</a>
-        <span aria-hidden="true">·</span>
-        <span>Miễn phí 100% · Chạy mượt trên điện thoại</span>
       </div>
     </div>
   </div>
 </footer>
+
+<button
+  type="button"
+  class="floating-top-btn"
+  data-scroll-top
+  aria-label="Lên đầu trang"
+  title="Lên đầu trang"
+>
+  <span aria-hidden="true">↑</span>
+  <span>TOP</span>
+</button>
+
+<script>
+  const THEME_KEY = 'toan1:theme';
+  const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const themeIcon = document.querySelector<HTMLElement>('[data-theme-icon]');
+  const themeLabel = document.querySelector<HTMLElement>('[data-theme-label]');
+  const scrollTopBtn = document.querySelector<HTMLButtonElement>('[data-scroll-top]');
+
+  const applyTheme = (theme: 'light' | 'dark') => {
+    if (theme === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+    if (themeBtn) themeBtn.setAttribute('aria-pressed', String(theme === 'dark'));
+    if (themeIcon) themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+    if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Sáng' : 'Tối';
+  };
+
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  themeBtn?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {}
+  });
+
+  const syncScrollTop = () => {
+    if (!scrollTopBtn) return;
+    scrollTopBtn.classList.toggle('is-visible', window.scrollY > 240);
+  };
+
+  syncScrollTop();
+  window.addEventListener('scroll', syncScrollTop, { passive: true });
+
+  scrollTopBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>

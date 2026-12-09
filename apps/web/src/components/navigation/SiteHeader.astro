@@ -14,13 +14,13 @@ const { currentPath } = Astro.props;
       <span class="brand-mark" aria-hidden="true">T1</span>
       <span>
         <span>TOAN1.COM</span>
-        <span class="brand-sub">Game Toán vui</span>
+        <span class="brand-sub">Học &amp; Chơi Toán</span>
       </span>
     </a>
 
     <nav class="site-nav" aria-label="Điều hướng chính">
       {
-        DESKTOP_NAV_ITEMS.map((item) => {
+        DESKTOP_NAV_ITEMS.filter((item) => item.id !== 'play').map((item) => {
           const isCurrent =
             item.href === '/'
               ? currentPath === '/'
@@ -55,9 +55,6 @@ const { currentPath } = Astro.props;
       >
         ⚙️ Admin
       </a>
-      <a class="header-auth-pill" href="/tai-khoan/" data-header-auth aria-label="Tài khoản">
-        <span data-header-auth-label>Đăng nhập</span>
-      </a>
     </div>
   </div>
 </header>
@@ -78,24 +75,27 @@ const { currentPath } = Astro.props;
   };
 
   const syncHeaderAuth = () => {
-    const labelEl = document.querySelector<HTMLElement>('[data-header-auth-label]');
+    const labelEl = document.querySelector<HTMLElement>('[data-footer-auth-label]');
+    const registerEl = document.querySelector<HTMLElement>('[data-footer-register]');
     const adminEl = document.querySelector<HTMLElement>('[data-header-admin]');
-    if (!labelEl || !adminEl) return;
     try {
       const raw = localStorage.getItem(AUTH_USER_KEY);
       if (!raw) {
-        labelEl.textContent = 'Đăng nhập';
-        adminEl.hidden = true;
+        if (labelEl) labelEl.textContent = 'Đăng nhập';
+        if (registerEl) registerEl.hidden = false;
+        if (adminEl) adminEl.hidden = true;
         return;
       }
       const user = JSON.parse(raw) as { fullName?: string; role?: string };
       const firstName =
         (user.fullName || 'Tài khoản').trim().split(/\s+/).slice(-1)[0] || 'Tài khoản';
-      labelEl.textContent = `👤 ${firstName}`;
-      adminEl.hidden = user.role !== 'teacher' && user.role !== 'admin';
+      if (labelEl) labelEl.textContent = `👤 ${firstName}`;
+      if (registerEl) registerEl.hidden = true;
+      if (adminEl) adminEl.hidden = user.role !== 'teacher' && user.role !== 'admin';
     } catch {
-      labelEl.textContent = 'Đăng nhập';
-      adminEl.hidden = true;
+      if (labelEl) labelEl.textContent = 'Đăng nhập';
+      if (registerEl) registerEl.hidden = false;
+      if (adminEl) adminEl.hidden = true;
     }
   };
 

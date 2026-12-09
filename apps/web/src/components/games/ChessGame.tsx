@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   CHESS_PIECE_NAMES_VI,
   CHESS_UNICODE,
@@ -29,7 +37,17 @@ interface ChessSnapshot {
   capturedByB: ChessPiece[];
 }
 
+type ChessPieceStyle = CSSProperties & {
+  '--chess-dx'?: number;
+  '--chess-dy'?: number;
+};
+
+type ChessTrailLineStyle = CSSProperties & {
+  '--trail-len'?: number;
+};
+
 export function ChessGame({ onReward }: ChessGameProps) {
+  const trailGradId = useId();
   const [mode, setMode] = useState<'ai' | 'pvp'>('ai');
   const [difficulty, setDifficulty] = useState<ChessDifficulty>('medium');
   const [flipped, setFlipped] = useState(false);
@@ -37,6 +55,7 @@ export function ChessGame({ onReward }: ChessGameProps) {
   const [state, setState] = useState<ChessState>(() => createInitialChessState());
   const [selected, setSelected] = useState<ChessCoord | null>(null);
   const [lastMove, setLastMove] = useState<ChessMove | null>(null);
+  const [lastMoveAnimSeq, setLastMoveAnimSeq] = useState(0);
   const [history, setHistory] = useState<ChessSnapshot[]>([]);
   const [capturedByW, setCapturedByW] = useState<ChessPiece[]>([]);
   const [capturedByB, setCapturedByB] = useState<ChessPiece[]>([]);
@@ -77,6 +96,7 @@ export function ChessGame({ onReward }: ChessGameProps) {
     setState(createInitialChessState());
     setSelected(null);
     setLastMove(null);
+    setLastMoveAnimSeq(0);
     setHistory([]);
     setCapturedByW([]);
     setCapturedByB([]);
@@ -112,6 +132,7 @@ export function ChessGame({ onReward }: ChessGameProps) {
       setState(nextState);
       setSelected(null);
       setLastMove(move);
+      setLastMoveAnimSeq((seq) => seq + 1);
       setCapturedByW(nextCapturedW);
       setCapturedByB(nextCapturedB);
 
@@ -209,6 +230,7 @@ export function ChessGame({ onReward }: ChessGameProps) {
     rewardedRef.current = false;
     setState(snap.state);
     setLastMove(snap.lastMove);
+    setLastMoveAnimSeq(0);
     setCapturedByW(snap.capturedByW);
     setCapturedByB(snap.capturedByB);
     setHistory(history.slice(0, targetIdx));
@@ -218,6 +240,53 @@ export function ChessGame({ onReward }: ChessGameProps) {
 
   const rows = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
   const cols = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+
+  const moveTrail = useMemo(() => {
+    if (!lastMove) return null;
+    const fromCol = flipped ? 7 - lastMove.from.c : lastMove.from.c;
+    const fromRow = flipped ? 7 - lastMove.from.r : lastMove.from.r;
+    const toCol = flipped ? 7 - lastMove.to.c : lastMove.to.c;
+    const toRow = flipped ? 7 - lastMove.to.r : lastMove.to.r;
+
+    const x1 = fromCol * 100 + 50;
+    const y1 = fromRow * 100 + 50;
+    const x2 = toCol * 100 + 50;
+    const y2 = toRow * 100 + 50;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1) return null;
+
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const tipTrim = 24;
+    const headLength = 20;
+    const headHalfWidth = 11;
+
+    const tx = x2 - ux * tipTrim;
+    const ty = y2 - uy * tipTrim;
+    const bx = x2 - ux * (tipTrim + headLength);
+    const by = y2 - uy * (tipTrim + headLength);
+    // Overlap 4 units inside arrowhead base to avoid any visible seam.
+    const lx = x2 - ux * (tipTrim + headLength - 4);
+    const ly = y2 - uy * (tipTrim + headLength - 4);
+    const shaftLen = Math.hypot(lx - x1, ly - y1);
+
+    const headPoints = `${tx},${ty} ${bx - uy * headHalfWidth},${by + ux * headHalfWidth} ${bx + uy * headHalfWidth},${by - ux * headHalfWidth}`;
+
+    return {
+      x1,
+      y1,
+      x2,
+      y2,
+      lx,
+      ly,
+      shaftLen,
+      headPoints,
+      pieceDx: fromCol - toCol,
+      pieceDy: fromRow - toRow,
+    };
+  }, [lastMove, flipped]);
 
   return (
     <div className="game-stage-panel">
@@ -330,38 +399,101 @@ export function ChessGame({ onReward }: ChessGameProps) {
 
         <div className="chess-layout">
           <div>
-            <div className="chess-board" role="grid" aria-label="Bàn cờ Vua 8x8">
-              {rows.map((r) =>
-                cols.map((c) => {
-                  const isLight = (r + c) % 2 === 0;
-                  const piece = state.board[r]?.[c];
-                  const isSelected = selected?.r === r && selected?.c === c;
-                  const isLast =
-                    (lastMove?.from.r === r && lastMove?.from.c === c) ||
-                    (lastMove?.to.r === r && lastMove?.to.c === c);
-                  const isChecked = checkedKing?.r === r && checkedKing?.c === c;
-                  const legalTarget = legalMovesForSelected.some(
-                    (m) => m.to.r === r && m.to.c === c,
-                  );
+            <div className="chess-board-stage">
+              <div className="chess-board" role="grid" aria-label="Bàn cờ Vua 8x8">
+                {rows.map((r) =>
+                  cols.map((c) => {
+                    const isLight = (r + c) % 2 === 0;
+                    const piece = state.board[r]?.[c];
+                    const isSelected = selected?.r === r && selected?.c === c;
+                    const isLastFrom = lastMove?.from.r === r && lastMove?.from.c === c;
+                    const isLastTo = lastMove?.to.r === r && lastMove?.to.c === c;
+                    const isLast = isLastFrom || isLastTo;
+                    const isChecked = checkedKing?.r === r && checkedKing?.c === c;
+                    const legalTarget = legalMovesForSelected.some(
+                      (m) => m.to.r === r && m.to.c === c,
+                    );
+                    const isArrived = isLastTo && lastMoveAnimSeq > 0 && moveTrail !== null;
+                    const pieceStyle: ChessPieceStyle | undefined = isArrived
+                      ? { '--chess-dx': moveTrail.pieceDx, '--chess-dy': moveTrail.pieceDy }
+                      : undefined;
 
-                  return (
-                    <button
-                      key={`${r}-${c}`}
-                      type="button"
-                      className={`chess-sq ${isLight ? 'is-light' : 'is-dark'} ${isLast ? 'is-last' : ''} ${isSelected ? 'is-selected' : ''} ${isChecked ? 'is-check' : ''}`}
-                      onClick={() => handleSquareClick(r, c)}
-                      aria-label={`Ô ${String.fromCharCode(97 + c)}${8 - r}${piece ? ` ${CHESS_PIECE_NAMES_VI[piece.type]}` : ''}`}
+                    return (
+                      <button
+                        key={`${r}-${c}`}
+                        type="button"
+                        className={`chess-sq ${isLight ? 'is-light' : 'is-dark'} ${isLast ? 'is-last' : ''} ${isLastFrom ? 'is-last-from' : ''} ${isLastTo ? 'is-last-to' : ''} ${isSelected ? 'is-selected' : ''} ${isChecked ? 'is-check' : ''}`}
+                        onClick={() => handleSquareClick(r, c)}
+                        aria-label={`Ô ${String.fromCharCode(97 + c)}${8 - r}${piece ? ` ${CHESS_PIECE_NAMES_VI[piece.type]}` : ''}`}
+                      >
+                        {piece && (
+                          <span
+                            key={isArrived ? `arrived-${lastMoveAnimSeq}` : 'static'}
+                            className={`chess-piece ${piece.color === 'w' ? 'chess-piece-w' : 'chess-piece-b'} ${isArrived ? 'chess-piece--arrived' : ''}`}
+                            style={pieceStyle}
+                          >
+                            {CHESS_UNICODE[piece.color][piece.type]}
+                          </span>
+                        )}
+                        {legalTarget && !piece && <span className="chess-legal-dot" />}
+                        {legalTarget && piece && <span className="chess-legal-ring" />}
+                      </button>
+                    );
+                  }),
+                )}
+              </div>
+
+              {moveTrail && (
+                <svg
+                  key={lastMoveAnimSeq > 0 ? `trail-${lastMoveAnimSeq}` : 'trail-static'}
+                  className={`chess-move-trail ${lastMoveAnimSeq > 0 ? 'chess-move-trail--animated' : ''}`}
+                  viewBox="0 0 800 800"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient
+                      id={trailGradId}
+                      gradientUnits="userSpaceOnUse"
+                      x1={moveTrail.x1}
+                      y1={moveTrail.y1}
+                      x2={moveTrail.x2}
+                      y2={moveTrail.y2}
                     >
-                      {piece && (
-                        <span className={piece.color === 'w' ? 'chess-piece-w' : 'chess-piece-b'}>
-                          {CHESS_UNICODE[piece.color][piece.type]}
-                        </span>
-                      )}
-                      {legalTarget && !piece && <span className="chess-legal-dot" />}
-                      {legalTarget && piece && <span className="chess-legal-ring" />}
-                    </button>
-                  );
-                }),
+                      <stop offset="0%" stopColor="rgba(245, 158, 11, 0.36)" />
+                      <stop offset="100%" stopColor="rgba(217, 119, 6, 0.9)" />
+                    </linearGradient>
+                  </defs>
+                  <g className="chess-move-trail__origin">
+                    <circle
+                      cx={moveTrail.x1}
+                      cy={moveTrail.y1}
+                      r="16"
+                      fill="rgba(245, 158, 11, 0.28)"
+                    />
+                    <circle
+                      cx={moveTrail.x1}
+                      cy={moveTrail.y1}
+                      r="8"
+                      fill="rgba(217, 119, 6, 0.82)"
+                    />
+                  </g>
+                  <line
+                    className="chess-move-trail__line"
+                    x1={moveTrail.x1}
+                    y1={moveTrail.y1}
+                    x2={moveTrail.lx}
+                    y2={moveTrail.ly}
+                    stroke={`url(#${trailGradId})`}
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                    style={{ '--trail-len': moveTrail.shaftLen } as ChessTrailLineStyle}
+                  />
+                  <polygon
+                    className="chess-move-trail__head"
+                    points={moveTrail.headPoints}
+                    fill="rgba(217, 119, 6, 0.9)"
+                  />
+                </svg>
               )}
             </div>
           </div>

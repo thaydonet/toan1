@@ -1,0 +1,124 @@
+---
+import { getExperiencePath } from '@toan1/experience-sdk';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { experienceRegistry } from '../../experiences/registry';
+import { KHAM_PHA_GROUPS, LEVEL_VI_LABELS } from '../../lib/kham-pha';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../lib/seo';
+
+const resolvedGroups = KHAM_PHA_GROUPS.map((group) => {
+  const items = group.experienceIds
+    .map((id) => experienceRegistry.getById(id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item && item.status === 'published'));
+  return {
+    ...group,
+    items,
+  };
+});
+
+const allItems = resolvedGroups.flatMap((g) => g.items);
+
+const khamPhaJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Khám phá tiện ích Toán', path: '/kham-pha/' },
+    ]),
+    {
+      '@type': 'CollectionPage',
+      name: 'Khám phá tiện ích Toán — Trực quan hóa, Đồ thị & Hình học 2D | TOAN1.COM',
+      description:
+        'Khám phá tiện ích Toán theo từng cấp học Tiểu học, THCS và THPT: vẽ hình học 2D, phòng thí nghiệm xác suất, vẽ đồ thị hàm số, vector 2D và tiếp tuyến đạo hàm.',
+      url: 'https://toan1.com/kham-pha/',
+      inLanguage: 'vi',
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: allItems.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.title,
+          description: item.summary,
+          url: toAbsoluteUrl(getExperiencePath(item)),
+        })),
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Khám phá tiện ích Toán — Trực quan hóa, Đồ thị & Hình học 2D | TOAN1.COM"
+  description="Khám phá tiện ích Toán theo cấp học Tiểu học, THCS và THPT: vẽ hình học 2D, thí nghiệm xác suất, vẽ đồ thị hàm số, vector 2D, tiếp tuyến và đạo hàm — mỗi tiện ích là một trang SEO riêng."
+  keywords={[
+    'khám phá tiện ích toán',
+    'vẽ hình học 2d',
+    'vẽ đồ thị hàm số',
+    'phòng thí nghiệm xác suất',
+    'khám phá vector 2d',
+    'tiếp tuyến đạo hàm',
+  ]}
+  canonicalPath="/kham-pha/"
+  jsonLd={khamPhaJsonLd}
+>
+  <section class="pillar-hero">
+    <div class="container">
+      <div class="pillar-panel">
+        <span class="badge badge--accent">Cổng · Khám phá tiện ích Toán</span>
+        <h1 class="section-title" style="margin-top: 0.75rem;">Khám phá tiện ích Toán</h1>
+        <p class="section-subtitle">
+          Mỗi tiện ích và mô phỏng Toán học là một trang tương tác độc lập chuẩn SEO, được sắp xếp
+          rõ ràng theo 3 cấp học: Tiểu học (Lớp 1–5), THCS (Lớp 6–9) và THPT (Lớp 10–12).
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a class="btn btn-accent" href="#tieu-hoc">Tiểu học · Lớp 1–5 ↓</a>
+          <a class="btn btn-outline-light" href="#thcs">THCS · Lớp 6–9 ↓</a>
+          <a class="btn btn-outline-light" href="#thpt">THPT · Lớp 10–12 ↓</a>
+          <a class="btn btn-outline-light" href="/cong-cu/">Kho Công cụ &amp; Casio →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    resolvedGroups.map((group) => (
+      <section class="section scroll-mt-20" id={group.id} style="padding-top: 0;">
+        <div class="container">
+          <div class="panel">
+            <div class="panel-bar">
+              <div>
+                <h2 class="m-0 text-base font-bold text-white sm:text-lg">{group.title}</h2>
+                <p class="mt-1 mb-0 text-xs text-on-brand-muted">{group.description}</p>
+              </div>
+              <span class="badge badge--accent">
+                {group.gradeRange} · {group.items.length} tiện ích
+              </span>
+            </div>
+
+            <div class="discoveries-grid p-5">
+              {group.items.map((item) => (
+                <a class="discovery-card" href={getExperiencePath(item)}>
+                  <div>
+                    <div class="discovery-card__top">
+                      <span class="badge badge--success">{group.gradeRange}</span>
+                      <span class="badge">{LEVEL_VI_LABELS[item.level] ?? item.level}</span>
+                    </div>
+                    <h3 class="discovery-card__title">{item.title}</h3>
+                    <p class="discovery-card__summary">{item.summary}</p>
+                  </div>
+                  <div class="flex flex-col gap-3">
+                    <div class="discovery-card__tags">
+                      {item.topics.map((topic) => (
+                        <span class="badge">{topic}</span>
+                      ))}
+                    </div>
+                    <span class="portal-card__cta">Mở tiện ích →</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</BaseLayout>

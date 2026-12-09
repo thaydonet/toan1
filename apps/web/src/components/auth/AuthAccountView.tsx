@@ -34,6 +34,13 @@ export function AuthAccountView() {
   const [newPassword, setNewPassword] = useState('');
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const m = new URLSearchParams(window.location.search).get('mode');
+      if (m === 'register') setMode('register');
+    }
+  }, []);
+
+  useEffect(() => {
     if (user) {
       setEditName(user.fullName);
       setEditClass(user.studentClass ?? '');

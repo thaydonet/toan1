@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { XiangqiPuzzles } from '../../../components/games/XiangqiPuzzles';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://toan1.com/' },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Kho trò chơi',
+          item: 'https://toan1.com/games/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Đấu trường Cờ Tướng',
+          item: 'https://toan1.com/games/co-tuong/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 4,
+          name: 'Cờ thế',
+          item: 'https://toan1.com/games/co-tuong/co-the/',
+        },
+      ],
+    },
+    {
+      '@type': 'VideoGame',
+      name: 'Cờ thế — 10 thế cờ từ dễ đến giang hồ',
+      description:
+        'Luyện 10 thế cờ Tướng: 3 thế nhập môn chiếu hết trong 1 nước, 3 thế khó tối đa 10 nước và 4 thế rất khó lấy cảm hứng từ cờ thế giang hồ.',
+      url: 'https://toan1.com/games/co-tuong/co-the/',
+      inLanguage: 'vi',
+      genre: ['Board game', 'Strategy', 'Puzzle'],
+      gamePlatform: 'Web browser',
+      applicationCategory: 'Game',
+      operatingSystem: 'Any',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'VND',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Cờ thế — 10 thế cờ từ dễ đến giang hồ | Cờ Tướng TOAN1.COM"
+  description="Luyện 10 thế cờ Tướng: 3 thế nhập môn, 3 thế khó tối đa 10 nước và 4 thế rất khó lấy cảm hứng từ cờ thế giang hồ nổi tiếng. Có gợi ý, đi lại và đáp án."
+  keywords={[
+    'cờ thế',
+    'cờ tướng',
+    'thế cờ tướng',
+    'cờ thế giang hồ',
+    'giải cờ thế',
+    'chiếu hết',
+    'xiangqi puzzle',
+  ]}
+  canonicalPath="/games/co-tuong/co-the/"
+  jsonLd={jsonLd}
+>
+  <section class="xq-hero">
+    <div class="container">
+      <div class="xq-hero__panel">
+        <span class="xq-hero__eyebrow">🏯 Luyện tập · Cờ thế</span>
+        <h1>Cờ Thế — 10 Thế Cờ</h1>
+        <p>
+          Từ những thế chiếu hết một nước dành cho người mới, tới các bài công sát 10 nước và những
+          thế cờ nhiều quân lấy cảm hứng từ cờ thế giang hồ. Mỗi thế đều có gợi ý, đi lại và đáp án
+          để bạn học từng bước.
+        </p>
+        <ul class="xq-hero__facts">
+          <li>🌱 3 thế nhập môn</li>
+          <li>🔥 3 thế tối đa 10 nước</li>
+          <li>🏮 4 thế giang hồ</li>
+          <li>🤖 Máy đáp trả từng nước</li>
+          <li>💡 Gợi ý &amp; đáp án</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section xq-page-body">
+    <div class="container">
+      <a class="xq-back-link" href="/games/co-tuong/">← Quay lại Đấu trường Cờ Tướng</a>
+      <XiangqiPuzzles client:load />
+    </div>
+  </section>
+</BaseLayout>

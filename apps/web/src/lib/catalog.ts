@@ -43,10 +43,11 @@ export interface SearchMatch {
 const PORTAL_META: Record<PillarId, Omit<PortalItem, 'id'>> = {
   explore: {
     label: 'Khám phá',
-    title: 'Khám phá trực quan',
-    description: 'Chạm, kéo tham số và quan sát hiện tượng Toán học thay đổi theo thời gian thực.',
+    title: 'Khám phá tiện ích Toán',
+    description:
+      'Khám phá tiện ích Toán học tương tác theo cấp học: vẽ hình học 2D, thí nghiệm xác suất, vẽ đồ thị hàm số, vector 2D và tiếp tuyến đạo hàm.',
     ctaLabel: 'Mở Khám phá',
-    href: '/explore/',
+    href: '/kham-pha/',
   },
   play: {
     label: 'Trò chơi',
@@ -67,9 +68,9 @@ const PORTAL_META: Record<PillarId, Omit<PortalItem, 'id'>> = {
   solve: {
     label: 'Giải toán',
     title: 'Giải & kiểm chứng',
-    description: 'Phân tích bài toán từng bước, nhận gợi ý và minh họa trực quan.',
+    description: 'Phân tích bài toán từng bước, tính toán biểu thức, giải phương trình và giải tích.',
     ctaLabel: 'Mở Giải toán',
-    href: '/solve/',
+    href: '/giai-toan/',
   },
   learn: {
     label: 'Học Toán',
@@ -88,11 +89,10 @@ export function getPillarLabel(pillar: PillarId): string {
 export function getExperienceTypeLabel(type: string): string {
   switch (type) {
     case 'explore':
-      return 'Khám phá';
+    case 'studio':
+      return 'Khám phá tiện ích Toán';
     case 'game':
       return 'Trò chơi';
-    case 'studio':
-      return 'Công cụ';
     case 'solve':
       return 'Giải toán';
     case 'learn':
@@ -118,9 +118,9 @@ export const PORTALS: readonly PortalItem[] = PILLAR_IDS.map((id) => ({
 export const DESKTOP_NAV_ITEMS: readonly NavItem[] = [
   { id: 'play', label: 'Trò chơi', href: '/games/', icon: '🎮' },
   { id: 'thi-toan', label: 'Thi Toán', href: '/thi-toan/', icon: '🏆' },
-  { id: 'explore', label: 'Khám phá', href: '/explore/', icon: '🔭' },
+  { id: 'explore', label: 'Khám phá', href: '/kham-pha/', icon: '🔭' },
   { id: 'tools', label: 'Công cụ', href: '/cong-cu/', icon: '🧰' },
-  { id: 'solve', label: 'Giải toán', href: '/solve/', icon: '🧮' },
+  { id: 'solve', label: 'Giải toán', href: '/giai-toan/', icon: '🧮' },
   { id: 'learn', label: 'Học Toán', href: '/hoc-toan/', icon: '📚' },
 ];
 
@@ -129,7 +129,7 @@ export const MOBILE_TAB_ITEMS: readonly NavItem[] = [
   { id: 'play', label: 'Trò chơi', href: '/games/', icon: '🎮' },
   { id: 'thi-toan', label: 'Thi Toán', href: '/thi-toan/', icon: '🏆' },
   { id: 'tools', label: 'Công cụ', href: '/cong-cu/', icon: '🧰' },
-  { id: 'explore', label: 'Khám phá', href: '/explore/', icon: '🔭' },
+  { id: 'explore', label: 'Khám phá', href: '/kham-pha/', icon: '🔭' },
 ];
 
 export const DISCOVERIES: readonly DiscoveryItem[] = [
@@ -145,33 +145,33 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
   },
   {
     id: 'function-explorer',
-    title: 'Khám phá Hàm số',
+    title: 'Khám phá Hàm số & Tham số',
     pillar: 'explore',
     level: 'Phổ thông',
     formatLabel: 'Đồ thị SVG',
     summary: 'Kéo biên độ, tần số và pha để hiểu ngay đồ thị hàm số phản ứng ra sao.',
     tags: ['đồ thị', 'hàm số', 'lượng giác'],
-    href: '/explore/function-explorer/',
+    href: '/kham-pha/kham-pha-ham-so/',
   },
   {
     id: 'tangent-derivative',
-    title: 'Tiếp tuyến & Đạo hàm',
+    title: 'Khám phá Tiếp tuyến & Đạo hàm',
     pillar: 'explore',
     level: 'Phổ thông',
     formatLabel: 'Mô phỏng SVG',
     summary: 'Di chuyển điểm tiếp xúc và quan sát hệ số góc tiếp tuyến chính là đạo hàm.',
     tags: ['đạo hàm', 'tiếp tuyến', 'giải tích'],
-    href: '/explore/tangent-derivative/',
+    href: '/kham-pha/tiep-tuyen-va-dao-ham/',
   },
   {
     id: 'vector-playground',
-    title: 'Sân chơi Vector 2D',
+    title: 'Khám phá Vector 2D',
     pillar: 'explore',
     level: 'Cơ bản',
     formatLabel: 'Tọa độ SVG',
     summary: 'Kéo các vector trong mặt phẳng để nhìn rõ phép cộng, trừ và tích vô hướng.',
     tags: ['vector', 'hình học', 'tọa độ'],
-    href: '/explore/vector-playground/',
+    href: '/kham-pha/kham-pha-vector-2d/',
   },
   {
     id: 'logic-puzzle',
@@ -249,11 +249,11 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     id: 'probability-lab',
     title: 'Phòng thí nghiệm Xác suất',
     pillar: 'explore',
-    level: 'Phổ thông',
+    level: 'Cơ bản',
     formatLabel: 'Mô phỏng ngẫu nhiên',
     summary: 'Mô phỏng hàng trăm phép thử ngẫu nhiên để thấy tần suất hội tụ về xác suất.',
     tags: ['xác suất', 'thống kê', 'mô phỏng'],
-    href: '/explore/#probability-lab',
+    href: '/kham-pha/phong-thi-nghiem-xac-suat/',
   },
   {
     id: 'hoc-toan',
@@ -295,23 +295,23 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
   },
   {
     id: 'graph-studio',
-    title: 'Vẽ Đồ thị',
-    pillar: 'create',
+    title: 'Vẽ Đồ thị hàm số 2D',
+    pillar: 'explore',
     level: 'Phổ thông',
     formatLabel: 'Vẽ SVG',
     summary: 'Vẽ nhiều đồ thị cùng lúc, đổi màu, hoàn tác, chia sẻ URL và xuất file SVG.',
     tags: ['đồ thị', 'vẽ đồ thị', 'svg'],
-    href: '/create/graph-studio/',
+    href: '/kham-pha/ve-do-thi-ham-so/',
   },
   {
     id: 'geometry-studio',
-    title: 'Vẽ Hình học',
-    pillar: 'create',
+    title: 'Vẽ Hình học 2D tương tác',
+    pillar: 'explore',
     level: 'Cơ bản',
     formatLabel: 'Dựng hình SVG',
     summary: 'Dựng điểm, đoạn thẳng, đường tròn, vector và xoay/tịnh tiến trực quan.',
     tags: ['hình học', 'dựng hình', 'svg'],
-    href: '/create/geometry-studio/',
+    href: '/kham-pha/ve-hinh-hoc-2d/',
   },
 ];
 
@@ -324,7 +324,7 @@ export const DAILY_CHALLENGES: readonly DailyChallengeItem[] = [
     correctIndex: 2,
     hint: "Đạo hàm của sin(x) là cos(x), và cos(0) = 1. Hãy tính f'(0).",
     explanation: "Vì f'(x) = 2·cos(x), tại x = 0 ta có f'(0) = 2·cos(0) = 2.",
-    relatedHref: '/explore/tangent-derivative/',
+    relatedHref: '/kham-pha/tiep-tuyen-va-dao-ham/',
   },
   {
     id: 'daily-vector-dot',
@@ -334,7 +334,7 @@ export const DAILY_CHALLENGES: readonly DailyChallengeItem[] = [
     correctIndex: 2,
     hint: 'Tính tích vô hướng u·v = 3·(-4) + 4·3.',
     explanation: 'Tích vô hướng u·v = -12 + 12 = 0 nên hai vector vuông góc (90°).',
-    relatedHref: '/explore/vector-playground/',
+    relatedHref: '/kham-pha/kham-pha-vector-2d/',
   },
   {
     id: 'daily-probability-dice',
@@ -345,7 +345,7 @@ export const DAILY_CHALLENGES: readonly DailyChallengeItem[] = [
     hint: 'Đếm số mặt có giá trị thuộc {2, 3, 5} trên tổng số 6 mặt.',
     explanation:
       'Có 3 kết quả thuận lợi {2, 3, 5} trên 6 khả năng đồng khả năng, nên P = 3/6 = 1/2.',
-    relatedHref: '/explore/#probability-lab',
+    relatedHref: '/kham-pha/phong-thi-nghiem-xac-suat/',
   },
   {
     id: 'daily-fibonacci-next',
@@ -365,7 +365,7 @@ export const DAILY_CHALLENGES: readonly DailyChallengeItem[] = [
     correctIndex: 0,
     hint: 'Biểu thức (x - 3)² >= 0 và đạt giá trị nhỏ nhất bằng 0 khi x = 3.',
     explanation: 'Khi x = 3 thì (x - 3)² = 0, nên y đạt cực tiểu y = 2. Đỉnh là (3, 2).',
-    relatedHref: '/explore/function-explorer/',
+    relatedHref: '/kham-pha/kham-pha-ham-so/',
   },
 ];
 

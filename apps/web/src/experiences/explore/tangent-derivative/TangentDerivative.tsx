@@ -295,8 +295,8 @@ export default function TangentDerivative({ manifest }: ExperienceComponentProps
           </button>
         </div>
 
-        <a className="btn btn-ghost" href="/explore/vector-playground/">
-          Khám phá tiếp: Vector Playground →
+        <a className="btn btn-ghost" href="/kham-pha/kham-pha-vector-2d/">
+          Khám phá tiếp: Khám phá Vector 2D →
         </a>
       </div>
     </div>

@@ -15,7 +15,6 @@ import { EduGamesSection } from './EduGamesSection';
 import { Game2048 } from './Game2048';
 import { RewardsBar } from './RewardsBar';
 import { SudokuGame } from './SudokuGame';
-import { XiangqiGame } from './XiangqiGame';
 import './games.css';
 
 type CategoryTab = 'giai-tri' | 'hoc-tap';
@@ -27,6 +26,7 @@ interface EntertainmentGameMeta {
   icon: string;
   badge: string;
   subtitle: string;
+  href?: string;
 }
 
 const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
@@ -50,6 +50,7 @@ const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
     icon: '🏮',
     badge: '9×10 Chuẩn luật',
     subtitle: 'Sở Hà – Hán Giới, cản Mã/Tượng, Pháo, Lộ mặt Tướng',
+    href: '/games/co-tuong/',
   },
   {
     id: 'sudoku',
@@ -275,6 +276,39 @@ export function GamesHub() {
               <div className="game-picker-grid" role="tablist" aria-label="Chọn game giải trí">
                 {ENTERTAINMENT_GAMES.map((item) => {
                   const active = item.id === gameId;
+                  const cardBody = (
+                    <>
+                      <div className="game-picker-card__head">
+                        <span className="game-picker-card__icon" aria-hidden="true">
+                          {item.icon}
+                        </span>
+                        <span className="badge">{item.badge}</span>
+                      </div>
+                      <h2 className="game-picker-card__title">{item.title}</h2>
+                      <p className="game-picker-card__sub">{item.subtitle}</p>
+                      {item.href && (
+                        <span className="game-picker-card__launch">Mở tab mới ↗</span>
+                      )}
+                    </>
+                  );
+
+                  if (item.href) {
+                    return (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`game-picker-card game-picker-card--launch ${
+                          active ? 'is-active' : ''
+                        }`}
+                        aria-label={`Mở ${item.title} trong tab mới`}
+                      >
+                        {cardBody}
+                      </a>
+                    );
+                  }
+
                   return (
                     <button
                       key={item.id}
@@ -293,14 +327,7 @@ export function GamesHub() {
                         });
                       }}
                     >
-                      <div className="game-picker-card__head">
-                        <span className="game-picker-card__icon" aria-hidden="true">
-                          {item.icon}
-                        </span>
-                        <span className="badge">{item.badge}</span>
-                      </div>
-                      <h2 className="game-picker-card__title">{item.title}</h2>
-                      <p className="game-picker-card__sub">{item.subtitle}</p>
+                      {cardBody}
                     </button>
                   );
                 })}
@@ -308,7 +335,25 @@ export function GamesHub() {
 
               {gameId === 'caro' && <CaroGame onReward={handleReward} />}
               {gameId === 'chess' && <ChessGame onReward={handleReward} />}
-              {gameId === 'xiangqi' && <XiangqiGame onReward={handleReward} />}
+              {gameId === 'xiangqi' && (
+                <div className="game-external-callout">
+                  <div>
+                    <strong>🏮 Cờ Tướng đã có đấu trường riêng</strong>
+                    <span>
+                      Bàn cờ màu kiểu Trung Hoa, vết nước đi trực quan, gợi ý thông minh và máy
+                      đánh 4 cấp độ từ Dễ đến Cao thủ.
+                    </span>
+                  </div>
+                  <a
+                    className="btn btn-primary"
+                    href="/games/co-tuong/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Mở Đấu trường Cờ Tướng ↗
+                  </a>
+                </div>
+              )}
               {gameId === 'sudoku' && (
                 <SudokuGame
                   hintBoosterCount={rewards.boosters.sudokuHint}

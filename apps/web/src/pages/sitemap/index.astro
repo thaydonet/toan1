@@ -1,0 +1,440 @@
+---
+import { getExperiencePath } from '@toan1/experience-sdk';
+import InfoPageCta from '../../components/info/InfoPageCta.astro';
+import { experienceRegistry } from '../../experiences/registry';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CALCULATOR_TOOLS } from '../../lib/cong-cu/calculatorTools';
+import { LOP12_TOOLS } from '../../lib/cong-cu/lop12Tools';
+import {
+  EDUCATION_LEVELS,
+  gradeRoute,
+  learningTitle,
+  primaryLearningCatalogs,
+} from '../../lib/hoc-toan/service';
+import { buildBreadcrumbJsonLd } from '../../lib/seo';
+
+const MAIN_LINKS = [
+  { href: '/', label: 'Trang chủ TOAN1.COM' },
+  { href: '/hoc-toan/', label: 'Học Toán Lớp 1–12' },
+  { href: '/thi-toan/', label: 'Đấu trường Thi Toán & Đề online' },
+  { href: '/games/', label: 'Kho Trò chơi Giải trí & Học tập' },
+  { href: '/kham-pha/', label: 'Khám phá tiện ích Toán' },
+  { href: '/cong-cu/', label: 'Kho Công cụ Toán học' },
+  { href: '/giai-toan/', label: 'Giải toán trực tuyến (Máy tính Super)' },
+  { href: '/gioi-thieu/', label: 'Giới thiệu' },
+  { href: '/huong-dan/', label: 'Hướng dẫn sử dụng' },
+  { href: '/sitemap/', label: 'Sitemap – Sơ đồ trang' },
+  { href: '/quy-dinh/', label: 'Quy định sử dụng' },
+  { href: '/lien-he/', label: 'Liên hệ & Hỗ trợ' },
+  { href: '/sitemap.xml', label: 'Sitemap XML (tự động)' },
+  { href: '/rss.xml', label: 'RSS Feed' },
+];
+
+const publishedExperiences = experienceRegistry
+  .list({ status: 'published' })
+  .filter((item) => !item.id.endsWith('-fixture'));
+
+const EXTERNAL_LEVELS = EDUCATION_LEVELS.filter((lvl) => lvl.mode === 'external');
+
+const totalPrimaryLessons = primaryLearningCatalogs.reduce(
+  (sum, c) => sum + c.chapters.reduce((s, ch) => s + ch.lessons.length, 0),
+  0,
+);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Sitemap', path: '/sitemap/' },
+    ]),
+    {
+      '@type': 'CollectionPage',
+      name: 'Sitemap – Sơ đồ trang TOAN1.COM',
+      description:
+        'Tìm nhanh toàn bộ trang học Toán Lớp 1–5 Kết nối tri thức, chủ đề, bài học theo lớp, Đấu trường Thi Toán, Kho Trò chơi, Công cụ Toán học và thông tin hỗ trợ.',
+      url: 'https://toan1.com/sitemap/',
+      inLanguage: 'vi',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Sitemap – Sơ đồ trang TOAN1.COM | Học Toán, Game & Công Cụ"
+  description="Tìm nhanh toàn bộ trang học Toán Lớp 1–5 Kết nối tri thức, danh sách chủ đề và bài học theo lớp, Đấu trường Thi Toán, Kho Trò chơi, Công cụ Toán học và thông tin hỗ trợ."
+  keywords={['sitemap toan1', 'sơ đồ trang toan1', 'mục lục toán tiểu học kết nối tri thức']}
+  canonicalPath="/sitemap/"
+  jsonLd={jsonLd}
+>
+  <section class="pillar-hero">
+    <div class="container">
+      <div class="pillar-panel">
+        <nav
+          class="mb-3 flex flex-wrap items-center gap-2 text-xs text-on-brand-muted"
+          aria-label="Breadcrumb"
+        >
+          <a class="hover:text-white hover:underline" href="/">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span class="font-bold text-white">Sitemap – Sơ đồ trang</span>
+        </nav>
+
+        <span class="badge badge--accent">Sơ đồ hệ thống · Danh mục truy cập toàn diện</span>
+        <h1 class="section-title" style="margin-top: 0.75rem;">Sitemap – Sơ đồ trang TOAN1.COM</h1>
+        <p class="section-subtitle">
+          Tìm nhanh các trang học Toán Lớp 1–5 Kết nối tri thức ({totalPrimaryLessons} bài học), liên
+          thông THCS &amp; THPT, Đấu trường Thi Toán, Kho Trò chơi, Công cụ Toán học và thông tin hỗ trợ.
+        </p>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span class="badge">Chương trình Toán 1–5 KNTT</span>
+          <span class="badge">Game &amp; Thi Toán online</span>
+          <span class="badge">Tìm kiếm bài học tức thì</span>
+          <span class="badge">Sitemap XML tự động</span>
+        </div>
+
+        <div
+          class="mt-5 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4 text-xs text-on-brand"
+        >
+          <strong class="text-white">Mục lục nội dung:</strong>
+          <a class="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20" href="#cac-trang-chinh">
+            1. Các trang chính
+          </a>
+          <a class="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20" href="#danh-muc-chi-tiet">
+            2. Danh mục bài học, Game &amp; Công cụ
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container flex flex-col gap-6 pb-10">
+    <section id="cac-trang-chinh" class="panel scroll-mt-20">
+      <div class="panel-bar-soft">
+        <span class="badge badge--accent">Phần 1</span>
+        <h2 class="m-0 flex-1 text-base font-extrabold text-ink sm:text-lg">Các trang chính</h2>
+        <a class="text-xs font-bold text-brand hover:underline" href="/sitemap.xml">
+          Xem Sitemap XML →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-2.5 p-5 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          MAIN_LINKS.map((item) => (
+            <a
+              class="flex items-center justify-between rounded-lg border border-line-panel bg-white px-3.5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brand hover:bg-emerald-50/40 hover:text-brand"
+              href={item.href}
+            >
+              <span>{item.label}</span>
+              <span class="text-brand">→</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="danh-muc-chi-tiet" class="panel scroll-mt-20">
+      <div class="panel-bar-soft flex-wrap gap-3">
+        <div class="flex items-center gap-2">
+          <span class="badge badge--accent">Phần 2</span>
+          <h2 class="m-0 text-base font-extrabold text-ink sm:text-lg">
+            Danh mục bài học Lớp 1–5, Trò chơi &amp; Công cụ
+          </h2>
+        </div>
+
+        <label
+          class="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm sm:ml-auto sm:w-72"
+        >
+          <span aria-hidden="true">🔎</span>
+          <input
+            id="sitemapSearch"
+            type="search"
+            placeholder="Tìm bài học, trò chơi, công cụ..."
+            aria-label="Tìm nhanh trên Sitemap"
+            class="w-full bg-transparent text-sm text-ink outline-none"
+          />
+        </label>
+      </div>
+
+      <div class="border-b border-line bg-slate-50/70 px-5 py-3">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Lọc danh mục sitemap">
+          <button
+            type="button"
+            class="sm-filter-btn rounded-full border border-brand bg-brand px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+            data-sm-filter="all"
+            aria-pressed="true"
+          >
+            Tất cả
+          </button>
+          {
+            primaryLearningCatalogs.map((c) => (
+              <button
+                type="button"
+                class="sm-filter-btn rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-brand hover:text-brand cursor-pointer"
+                data-sm-filter={`lop-${c.grade}`}
+                aria-pressed="false"
+              >
+                Toán {c.grade}
+              </button>
+            ))
+          }
+          <button
+            type="button"
+            class="sm-filter-btn rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-brand hover:text-brand cursor-pointer"
+            data-sm-filter="trai-nghiem"
+            aria-pressed="false"
+          >
+            Trò chơi &amp; Khám phá
+          </button>
+          <button
+            type="button"
+            class="sm-filter-btn rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-brand hover:text-brand cursor-pointer"
+            data-sm-filter="cong-cu"
+            aria-pressed="false"
+          >
+            Công cụ &amp; Máy tính
+          </button>
+        </div>
+      </div>
+
+      <div id="sitemapSections" class="space-y-6 p-5">
+        {
+          primaryLearningCatalogs.map((catalog) => {
+            const lessonTotal = catalog.chapters.reduce((s, ch) => s + ch.lessons.length, 0);
+            return (
+              <div
+                class="sm-group rounded-xl border border-line-panel bg-white p-4 sm:p-5"
+                data-sm-group={`lop-${catalog.grade}`}
+              >
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                  <div>
+                    <span class="badge badge--accent">Khối {catalog.grade}</span>
+                    <h3 class="mt-1.5 mb-0 text-lg font-extrabold text-ink">
+                      <a class="hover:text-brand hover:underline" href={gradeRoute(catalog.grade)}>
+                        {catalog.title} — {catalog.textbook}
+                      </a>
+                    </h3>
+                  </div>
+                  <span class="text-xs font-bold text-muted">
+                    {catalog.chapters.length} chủ đề · {lessonTotal} bài học
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {catalog.chapters.map((chapter) => (
+                    <div class="rounded-lg border border-slate-200 bg-slate-50/60 p-3.5">
+                      <h4 class="mt-0 mb-2 text-sm font-extrabold text-ink">
+                        <a
+                          class="hover:text-brand hover:underline"
+                          href={`/hoc-toan/lop-${catalog.grade}/chuong-${chapter.slug}/`}
+                        >
+                          {chapter.title}
+                        </a>
+                      </h4>
+                      <ul class="m-0 space-y-1 pl-4 text-xs text-ink-2">
+                        {chapter.lessons.map((lesson) => {
+                          const title = learningTitle(lesson);
+                          return (
+                            <li data-sm-item={title.toLocaleLowerCase('vi')}>
+                              <a
+                                class="hover:text-brand hover:underline"
+                                href={`/hoc-toan/lop-${catalog.grade}/${lesson.slug}/`}
+                              >
+                                {title}
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        }
+
+        <!-- Trò chơi & Khám phá tương tác -->
+        <div
+          class="sm-group rounded-xl border border-line-panel bg-white p-4 sm:p-5"
+          data-sm-group="trai-nghiem"
+        >
+          <div
+            class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5"
+          >
+            <h3 class="m-0 text-lg font-extrabold text-ink">
+              🎮 Trò chơi, Thi Toán &amp; Khám phá
+            </h3>
+            <span class="text-xs font-bold text-muted">{publishedExperiences.length} mục</span>
+          </div>
+          <ul
+            class="m-0 grid grid-cols-1 gap-2 pl-0 list-none sm:grid-cols-2 lg:grid-cols-3 text-sm"
+          >
+            <li data-sm-item="đấu trường thi toán online">
+              <a class="font-semibold text-ink hover:text-brand hover:underline" href="/thi-toan/">
+                🏆 Đấu trường Thi Toán Online
+              </a>
+            </li>
+            {
+              publishedExperiences.map((exp) => (
+                <li data-sm-item={`${exp.title} ${exp.summary}`.toLocaleLowerCase('vi')}>
+                  <a
+                    class="font-semibold text-ink hover:text-brand hover:underline"
+                    href={getExperiencePath(exp)}
+                  >
+                    {exp.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <!-- Công cụ, Máy tính & Liên thông THCS/THPT -->
+        <div
+          class="sm-group rounded-xl border border-line-panel bg-white p-4 sm:p-5"
+          data-sm-group="cong-cu"
+        >
+          <div
+            class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5"
+          >
+            <h3 class="m-0 text-lg font-extrabold text-ink">
+              🧰 Máy tính, Công cụ Toán &amp; Liên thông THCS / THPT
+            </h3>
+            <a class="text-xs font-bold text-brand hover:underline" href="/cong-cu/">
+              Mở Kho Công cụ →
+            </a>
+          </div>
+          <ul
+            class="m-0 grid grid-cols-1 gap-2 pl-0 list-none sm:grid-cols-2 lg:grid-cols-3 text-xs"
+          >
+            {
+              CALCULATOR_TOOLS.map((calc) => (
+                <li data-sm-item={`${calc.name} ${calc.hostLabel}`.toLocaleLowerCase('vi')}>
+                  <a
+                    class="font-bold text-brand hover:underline"
+                    href={calc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    🧮 {calc.name} ↗
+                  </a>
+                </li>
+              ))
+            }
+            {
+              LOP12_TOOLS.map((tool) => (
+                <li data-sm-item={`${tool.name} ${tool.tags.join(' ')}`.toLocaleLowerCase('vi')}>
+                  <a
+                    class="text-ink-2 hover:text-brand hover:underline"
+                    href={tool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {tool.icon} {tool.name} ↗
+                  </a>
+                </li>
+              ))
+            }
+            {
+              EXTERNAL_LEVELS.map((lvl) => (
+                <li data-sm-item={`${lvl.label} ${lvl.gradeRangeLabel}`.toLocaleLowerCase('vi')}>
+                  <a
+                    class="font-bold text-ink hover:text-brand hover:underline"
+                    href={lvl.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    📚 {lvl.label} ({lvl.gradeRangeLabel}) ↗
+                  </a>
+                </li>
+              ))
+            }
+            <li data-sm-item="học toán ai thpt hoc.io.vn">
+              <a
+                class="font-bold text-ink hover:text-brand hover:underline"
+                href="https://hoc.io.vn/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                🎓 Học Toán AI (hoc.io.vn) ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <p id="sitemapEmpty" class="px-5 pb-6 text-center text-sm text-muted" hidden>
+        Không tìm thấy mục nào khớp với từ khóa tìm kiếm.
+      </p>
+    </section>
+
+    <InfoPageCta />
+  </div>
+</BaseLayout>
+
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sm-filter]'));
+  const searchInput = document.getElementById('sitemapSearch') as HTMLInputElement | null;
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-sm-group]'));
+  const emptyEl = document.getElementById('sitemapEmpty');
+
+  let activeFilter = 'all';
+
+  function applySitemapFilter() {
+    const q = (searchInput?.value ?? '').trim().toLocaleLowerCase('vi');
+    let visibleGroups = 0;
+
+    for (const group of groups) {
+      const groupKey = group.dataset.smGroup ?? '';
+      const groupMatchesFilter = activeFilter === 'all' || groupKey === activeFilter;
+
+      if (!groupMatchesFilter) {
+        group.hidden = true;
+        continue;
+      }
+
+      const items = Array.from(group.querySelectorAll<HTMLElement>('[data-sm-item]'));
+      if (!q) {
+        for (const item of items) item.hidden = false;
+        group.hidden = false;
+        visibleGroups += 1;
+        continue;
+      }
+
+      let visibleItems = 0;
+      for (const item of items) {
+        const text = item.dataset.smItem ?? '';
+        const match = text.includes(q);
+        item.hidden = !match;
+        if (match) visibleItems += 1;
+      }
+
+      group.hidden = visibleItems === 0;
+      if (visibleItems > 0) visibleGroups += 1;
+    }
+
+    if (emptyEl) {
+      emptyEl.hidden = visibleGroups > 0;
+    }
+  }
+
+  for (const btn of filterBtns) {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.smFilter ?? 'all';
+      for (const b of filterBtns) {
+        const isActive = b === btn;
+        b.setAttribute('aria-pressed', String(isActive));
+        b.classList.toggle('bg-brand', isActive);
+        b.classList.toggle('border-brand', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('bg-white', !isActive);
+        b.classList.toggle('border-slate-300', !isActive);
+        b.classList.toggle('text-slate-700', !isActive);
+      }
+      applySitemapFilter();
+    });
+  }
+
+  searchInput?.addEventListener('input', applySitemapFilter);
+</script>

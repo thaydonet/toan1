@@ -327,8 +327,8 @@ export default function FunctionExplorer({ manifest }: ExperienceComponentProps)
           </button>
         </div>
 
-        <a className="btn btn-ghost" href="/explore/tangent-derivative/">
-          Khám phá tiếp: Đạo hàm &amp; Tiếp tuyến →
+        <a className="btn btn-ghost" href="/kham-pha/tiep-tuyen-va-dao-ham/">
+          Khám phá tiếp: Tiếp tuyến &amp; Đạo hàm →
         </a>
       </div>
     </div>

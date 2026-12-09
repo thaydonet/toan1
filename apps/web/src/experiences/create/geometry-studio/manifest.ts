@@ -2,8 +2,8 @@ import { EXPERIENCE_SCHEMA_VERSION, type ExperienceManifest } from '@toan1/exper
 
 export const geometryStudioManifest: ExperienceManifest = {
   id: 'geometry-studio',
-  slug: 'geometry-studio',
-  title: 'Vẽ Hình học',
+  slug: 've-hinh-hoc-2d',
+  title: 'Vẽ Hình học 2D tương tác',
   summary:
     'Dựng điểm, đoạn thẳng, đường tròn, vector; kéo điểm trực tiếp trên mặt phẳng, xoay/tịnh tiến, hoàn tác Undo/Redo, chia sẻ URL và xuất SVG.',
   type: 'studio',
@@ -17,10 +17,10 @@ export const geometryStudioManifest: ExperienceManifest = {
   status: 'published',
   schemaVersion: EXPERIENCE_SCHEMA_VERSION,
   seo: {
-    title: 'Vẽ Hình học — Dựng hình tương tác | TOAN1.COM',
+    title: 'Vẽ Hình học 2D tương tác — Dựng điểm, đoạn thẳng, đường tròn & xuất SVG | TOAN1.COM',
     description:
       'Dựng điểm, đoạn thẳng, đường tròn, vector trên hệ tọa độ 2D với Undo/Redo, phép biến hình, chia sẻ URL và xuất SVG.',
-    keywords: ['geometry studio', 'dựng hình 2d', 'đường tròn', 'xuất svg'],
+    keywords: ['vẽ hình học 2d', 'dựng hình 2d', 'đường tròn', 'xuất svg', 'tiện ích toán'],
   },
   instructions:
     'Ở chế độ "Kéo điểm", chạm và kéo bất kỳ điểm nào. Chọn "Thêm điểm" rồi chạm vào lưới để đặt điểm mới; chọn "Đoạn thẳng", "Đường tròn" hoặc "Vector" rồi chạm lần lượt 2 điểm để nối hình.',

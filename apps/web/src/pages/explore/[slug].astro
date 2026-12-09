@@ -1,12 +1,44 @@
 ---
-import ExperienceShell from '../../components/experience/ExperienceShell.astro';
-import { experienceRegistry } from '../../experiences/registry';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LEGACY_EXPLORE_REDIRECTS } from '../../lib/kham-pha';
 
 export function getStaticPaths() {
-  return experienceRegistry.getStaticRoutes('explore');
+  return LEGACY_EXPLORE_REDIRECTS.map((item) => ({
+    params: { slug: item.oldSlug },
+    props: {
+      targetPath: item.targetPath,
+      title: item.title,
+      summary: item.summary,
+    },
+  }));
 }
 
-const { manifest } = Astro.props;
+const { targetPath, title, summary } = Astro.props;
 ---
 
-<ExperienceShell manifest={manifest} />
+<BaseLayout
+  title={`Đang chuyển hướng: ${title} | TOAN1.COM`}
+  description={summary}
+  canonicalPath={targetPath}
+  noindex={true}
+>
+  <noscript>
+    <meta http-equiv="refresh" content={`0;url=${targetPath}`} />
+  </noscript>
+  <section class="section">
+    <div class="container">
+      <div class="panel p-6 text-center">
+        <h1 class="text-xl font-extrabold">{title} đã chuyển sang {targetPath}</h1>
+        <p class="mt-2 text-sm text-muted">
+          Nhấn vào nút bên dưới nếu trình duyệt chưa tự chuyển hướng.
+        </p>
+        <div class="mt-4">
+          <a class="btn btn-primary" href={targetPath}>Mở trang mới →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script is:inline define:vars={{ targetPath }}>
+    window.location.replace(targetPath + window.location.search + window.location.hash);
+  </script>
+</BaseLayout>

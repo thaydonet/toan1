@@ -2,8 +2,8 @@ import { EXPERIENCE_SCHEMA_VERSION, type ExperienceManifest } from '@toan1/exper
 
 export const graphStudioManifest: ExperienceManifest = {
   id: 'graph-studio',
-  slug: 'graph-studio',
-  title: 'Vẽ Đồ thị',
+  slug: 've-do-thi-ham-so',
+  title: 'Vẽ Đồ thị hàm số 2D',
   summary:
     'Vẽ nhiều đồ thị hàm số cùng lúc, tùy chỉnh màu sắc, tham số a/b/c, zoom hệ trục, hoàn tác (Undo/Redo), chia sẻ URL và xuất file SVG.',
   type: 'studio',
@@ -17,10 +17,10 @@ export const graphStudioManifest: ExperienceManifest = {
   status: 'published',
   schemaVersion: EXPERIENCE_SCHEMA_VERSION,
   seo: {
-    title: 'Vẽ Đồ thị — Tạo & chia sẻ đồ thị | TOAN1.COM',
+    title: 'Vẽ Đồ thị hàm số 2D — Vẽ nhiều đồ thị & xuất SVG trực tuyến | TOAN1.COM',
     description:
       'Studio vẽ nhiều đồ thị hàm số an toàn với tham số chung, hoàn tác Undo/Redo, chia sẻ cấu hình qua URL và xuất SVG.',
-    keywords: ['graph studio', 'vẽ nhiều đồ thị', 'xuất svg', 'toan1'],
+    keywords: ['vẽ đồ thị hàm số', 'đồ thị 2d', 'xuất svg', 'tiện ích toán'],
   },
   instructions:
     'Chỉnh sửa biểu thức ở từng đường cong hoặc nhấn "+ Thêm đường cong". Dùng thanh trượt a, b, c để đổi tham số chung, Undo/Redo để hoàn tác, và "Xuất SVG" để tải ảnh đồ thị.',

@@ -6,9 +6,9 @@ import { learningCatalogs, learningTitle } from './hoc-toan/service.js';
 export const SITE_ORIGIN = 'https://toan1.com';
 export const SITE_NAME = 'TOAN1.COM';
 export const SITE_TITLE_DEFAULT =
-  'TOAN1.COM — Game Toán Vui, Học Toán Lớp 1–12 & Công Cụ Toán Trực Tuyến';
+  'Học Toán Tiểu học - Trung học cơ sở và Trung học phổ thông & Thi Toán Online | TOAN1.COM';
 export const SITE_DESCRIPTION_DEFAULT =
-  'Học Toán Lớp 1–12 theo 3 cấp (Tiểu học Kết nối tri thức, THCS trên booktoan.com/toanc2/ và THPT trên booktoan.com/sachtoan/), chơi game Toán học, đấu trường Thi Toán và kho công cụ Toán miễn phí tại TOAN1.COM.';
+  'Học Toán Tiểu học - Trung học cơ sở và Trung học phổ thông & Thi Toán Online miễn phí tại TOAN1.COM: bài học trực quan theo sách Kết nối tri thức, bài tập có lời giải, trò chơi Toán tư duy và kho công cụ Toán học.';
 export const DEFAULT_OG_IMAGE_PATH = '/og-image.svg';
 
 export interface SitemapEntry {
@@ -64,9 +64,14 @@ export function getSitemapEntries(
 
   push('/', 'daily', '1.0');
 
-  const coreHubs = ['/hoc-toan/', '/cong-cu/', '/thi-toan/', '/games/', '/explore/', '/solve/'];
+  const coreHubs = ['/hoc-toan/', '/cong-cu/', '/thi-toan/', '/games/', '/kham-pha/', '/giai-toan/'];
   for (const hub of coreHubs) {
     push(hub, 'weekly', '0.9');
+  }
+
+  const infoPages = ['/gioi-thieu/', '/huong-dan/', '/sitemap/', '/quy-dinh/', '/lien-he/'];
+  for (const page of infoPages) {
+    push(page, 'monthly', '0.7');
   }
 
   const publishedExperiences = experienceRegistry

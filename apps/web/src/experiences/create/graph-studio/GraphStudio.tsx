@@ -308,8 +308,8 @@ export default function GraphStudio({ manifest }: ExperienceComponentProps) {
           </button>
         </div>
 
-        <a className="btn btn-ghost" href="/create/geometry-studio/">
-          Mở Geometry Studio →
+        <a className="btn btn-ghost" href="/kham-pha/ve-hinh-hoc-2d/">
+          Mở Vẽ Hình học 2D tương tác →
         </a>
       </div>
     </div>

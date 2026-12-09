@@ -20,12 +20,12 @@ describe('seo, sitemap, and rss helpers', () => {
     );
   });
 
-  it('generates deduplicated sitemap entries for Primary excluding fixtures, THCS/THPT, /create/, and /tien-do/', () => {
+  it('generates deduplicated sitemap entries for Primary excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(430);
+    expect(entries).toHaveLength(436);
 
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(430);
+    expect(new Set(locs).size).toBe(436);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
@@ -34,14 +34,26 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/thi-toan/');
     expect(locs).toContain('https://toan1.com/games/');
     expect(locs).not.toContain('https://toan1.com/play/');
-    expect(locs).toContain('https://toan1.com/explore/function-explorer/');
+    expect(locs).toContain('https://toan1.com/kham-pha/');
+    expect(locs).toContain('https://toan1.com/giai-toan/');
+    expect(locs).toContain('https://toan1.com/kham-pha/kham-pha-ham-so/');
+    expect(locs).toContain('https://toan1.com/kham-pha/ve-do-thi-ham-so/');
+    expect(locs).toContain('https://toan1.com/kham-pha/ve-hinh-hoc-2d/');
+    expect(locs).toContain('https://toan1.com/kham-pha/phong-thi-nghiem-xac-suat/');
+    expect(locs).toContain('https://toan1.com/gioi-thieu/');
+    expect(locs).toContain('https://toan1.com/huong-dan/');
+    expect(locs).toContain('https://toan1.com/sitemap/');
+    expect(locs).toContain('https://toan1.com/quy-dinh/');
+    expect(locs).toContain('https://toan1.com/lien-he/');
 
     for (const loc of locs) {
       expect(loc.startsWith('https://toan1.com/')).toBe(true);
       expect(loc).not.toContain('-fixture');
       expect(loc).not.toContain('/tien-do/');
       expect(loc).not.toMatch(/\/hoc-toan\/lop-(?:[6-9]|1[0-2])\//);
-      expect(loc).not.toBe('https://toan1.com/create/');
+      expect(loc).not.toContain('/create/');
+      expect(loc).not.toContain('/explore/');
+      expect(loc).not.toContain('/solve/');
     }
 
     const xml = buildSitemapXml(entries);
@@ -57,7 +69,7 @@ describe('seo, sitemap, and rss helpers', () => {
 
     const buildDate = new Date('2026-12-06T10:00:00Z');
     const items = getRssItems(SITE_ORIGIN, buildDate);
-    expect(items.length).toBe(356);
+    expect(items.length).toBe(357);
 
     const xml = buildRssXml(items, buildDate, SITE_ORIGIN);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);

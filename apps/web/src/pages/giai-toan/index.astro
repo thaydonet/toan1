@@ -1,0 +1,43 @@
+---
+import GiaiToanGeminiApp from '../../components/giai-toan/GiaiToanGeminiApp.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbJsonLd } from '../../lib/seo';
+
+const giaiToanJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Giải toán', path: '/giai-toan/' },
+    ]),
+    {
+      '@type': 'WebApplication',
+      name: 'Giải Toán Online — Máy tính Super TOAN1.COM',
+      description:
+        'Giải Toán trực tuyến kiểu Gemini kết hợp Máy tính Super từ lớp 1 đến lớp 12: rút gọn, khai triển, giải phương trình, hệ phương trình, đạo hàm, tích phân, khảo sát hàm số, tọa độ Oxy/Oxyz và thống kê xác suất.',
+      url: 'https://toan1.com/giai-toan/',
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'All',
+      isAccessibleForFree: true,
+      inLanguage: 'vi',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Giải Toán Online — Máy tính Super Tiểu học, THCS & THPT | TOAN1.COM"
+  description="Giải Toán trực tuyến kiểu Gemini kết hợp Máy tính Super từ lớp 1 đến lớp 12: rút gọn, khai triển, giải phương trình, hệ phương trình, đạo hàm, tích phân, khảo sát hàm số, tọa độ Oxy/Oxyz và thống kê xác suất."
+  keywords={[
+    'giải toán online',
+    'máy tính super',
+    'giải phương trình',
+    'tính đạo hàm tích phân',
+    'khảo sát hàm số',
+    'giải toán lớp 1-12',
+  ]}
+  canonicalPath="/giai-toan/"
+  jsonLd={giaiToanJsonLd}
+>
+  <GiaiToanGeminiApp />
+</BaseLayout>

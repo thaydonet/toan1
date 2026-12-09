@@ -457,8 +457,8 @@ export default function VectorPlayground({ manifest }: ExperienceComponentProps)
           </button>
         </div>
 
-        <a className="btn btn-ghost" href="/explore/function-explorer/">
-          Khám phá tiếp: Function Explorer →
+        <a className="btn btn-ghost" href="/kham-pha/kham-pha-ham-so/">
+          Khám phá tiếp: Khám phá Hàm số &amp; Tham số →
         </a>
       </div>
     </div>

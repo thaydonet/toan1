@@ -2,6 +2,7 @@ import { createExperienceRegistry } from '@toan1/experience-sdk';
 import { geometryStudioManifest } from './create/geometry-studio/manifest';
 import { graphStudioManifest } from './create/graph-studio/manifest';
 import { functionExplorerManifest } from './explore/function-explorer/manifest';
+import { probabilityLabManifest } from './explore/probability-lab/manifest';
 import { tangentDerivativeManifest } from './explore/tangent-derivative/manifest';
 import { vectorPlaygroundManifest } from './explore/vector-playground/manifest';
 import { harmonicWaveManifest } from './fixtures/harmonic-wave/manifest';
@@ -23,6 +24,10 @@ const EXPERIENCE_DEFINITIONS: readonly ExperienceDefinition[] = [
   {
     manifest: vectorPlaygroundManifest,
     load: () => import('./explore/vector-playground/VectorPlayground'),
+  },
+  {
+    manifest: probabilityLabManifest,
+    load: () => import('./explore/probability-lab/ProbabilityLab'),
   },
   {
     manifest: graphStudioManifest,

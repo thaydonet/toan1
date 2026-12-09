@@ -2,13 +2,14 @@
 import { ContinueExploring } from '../components/home/ContinueExploring';
 import KidsHero from '../components/home/KidsHero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { EDUCATION_LEVELS, gradeRoute, primaryLearningCatalogs } from '../lib/hoc-toan/service';
 
 const FEATURED_TILES = [
   {
     href: '/thi-toan/',
     icon: '🏆',
     title: 'Đấu trường Thi Toán',
-    badge: 'Hot · Lớp 1–6',
+    badge: 'Hot · Lớp 1–12',
     tone: 'emerald',
   },
   {
@@ -33,52 +34,87 @@ const FEATURED_TILES = [
     tone: 'coral',
   },
   {
-    href: '/explore/function-explorer/',
+    href: '/kham-pha/kham-pha-ham-so/',
     icon: '📈',
-    title: 'Khám phá Hàm số',
+    title: 'Khám phá Hàm số & Tham số',
     badge: 'Khám phá',
     tone: 'teal',
   },
   {
-    href: '/create/graph-studio/',
+    href: '/kham-pha/ve-do-thi-ham-so/',
     icon: '📊',
-    title: 'Bảng vẽ Đồ thị',
-    badge: 'Công cụ',
+    title: 'Vẽ Đồ thị hàm số 2D',
+    badge: 'Tiện ích',
     tone: 'indigo',
   },
   {
-    href: '/create/geometry-studio/',
+    href: '/kham-pha/ve-hinh-hoc-2d/',
     icon: '✏️',
-    title: 'Bảng Hình học',
-    badge: 'Công cụ',
+    title: 'Vẽ Hình học 2D tương tác',
+    badge: 'Tiện ích',
     tone: 'amber',
   },
   {
-    href: '/explore/vector-playground/',
+    href: '/kham-pha/kham-pha-vector-2d/',
     icon: '🧭',
-    title: 'Sân chơi Vector 2D',
+    title: 'Khám phá Vector 2D',
     badge: 'Khám phá',
     tone: 'mint',
   },
 ];
 
+const GRADE_CARDS = primaryLearningCatalogs.map((catalog) => {
+  const totalLessons = catalog.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0);
+  return {
+    grade: catalog.grade,
+    href: gradeRoute(catalog.grade),
+    chapterCount: catalog.chapters.length,
+    lessonCount: totalLessons,
+    previewChapters: catalog.chapters.slice(0, 6),
+    extraCount: Math.max(0, catalog.chapters.length - 6),
+  };
+});
+
+const EXTERNAL_LEVELS = EDUCATION_LEVELS.filter((lvl) => lvl.mode === 'external');
+
 const FAQS = [
   {
-    q: 'TOAN1.COM có miễn phí cho trẻ em học và chơi trên điện thoại không?',
-    a: 'Có. Toàn bộ trò chơi Toán học, Đấu trường Thi Toán và Công cụ trực quan đều miễn phí 100%, không cần đăng nhập và tối ưu nút bấm lớn cho màn hình điện thoại.',
+    q: 'Phần Học Toán trên TOAN1.COM hiện có những lớp nào?',
+    a: 'TOAN1.COM cung cấp trọn bộ bài học Toán Tiểu học Lớp 1, 2, 3, 4 và 5 theo sách giáo khoa Kết nối tri thức (Tập 1 & Tập 2) với lý thuyết dễ hiểu, ví dụ minh họa và câu hỏi tự luyện. Ngoài ra, hệ thống còn liên thông lên Toán THCS (Lớp 6–9) và THPT (Lớp 10–12).',
+  },
+  {
+    q: 'Bé có cần đăng nhập để học và chơi game trên điện thoại không?',
+    a: 'Không bắt buộc. Trẻ em có thể đọc bài học, chơi trò chơi Toán tư duy, luyện Đấu trường Thi Toán và dùng công cụ trực quan miễn phí 100% mà không cần tạo tài khoản; nút bấm lớn tối ưu cho điện thoại.',
   },
   {
     q: 'Đấu trường Thi Toán phù hợp với những lớp nào?',
-    a: 'Thi Toán chia rõ 3 cấp độ: Lớp 1–2 (cộng trừ trong 20), Lớp 3–4 (bảng nhân chia và phạm vi 100) và Lớp 5–6 (tính nhanh, tìm số bí ẩn) với chế độ thi 60 giây hoặc đề 10 câu.',
+    a: 'Thi Toán chia rõ lộ trình từ Tiểu học đến THPT (Lớp 1–12), nổi bật với Đấu trường tính nhẩm 60 giây hoặc đề 10 câu cho trẻ em cùng kho đề thi trực tuyến do giáo viên biên soạn.',
   },
   {
-    q: 'Điểm sao (⭐) và chuỗi thắng của bé được lưu ở đâu?',
-    a: 'Sao, chuỗi trả lời đúng và kỷ lục Thi Toán được lưu trực tiếp trên trình duyệt của thiết bị, giúp bé mở lại chơi ngay mà không cần tạo tài khoản.',
+    q: 'Điểm sao (⭐), chuỗi thắng và tiến độ học của bé được lưu ở đâu?',
+    a: 'Điểm sao, chuỗi trả lời đúng, kỷ lục Thi Toán và tiến độ bài học được lưu trực tiếp trên trình duyệt của thiết bị; khi đăng nhập tài khoản, dữ liệu có thể đồng bộ giữa các thiết bị.',
   },
   {
-    q: 'Mục Công cụ trên TOAN1.COM dùng để làm gì?',
-    a: 'Mục Công cụ tập hợp bảng vẽ đồ thị, bảng dựng hình học 2D và mô phỏng hàm số trực quan giúp học sinh, phụ huynh và giáo viên minh họa bài toán nhanh chóng.',
+    q: 'Kho Công cụ Toán học và Máy tính trên TOAN1.COM có gì nổi bật?',
+    a: 'Mục Công cụ tích hợp nhóm Máy tính cầm tay trực tuyến (Casio 580 vnx, Casio 888gpt, Vinacal 680), Vẽ Đồ thị, Vẽ Hình học 2D, bộ chuyển đổi Ex_TeX / TikZ → SVG / JSON / Shortcode / Sửa HTML và hệ sinh thái 10 tiện ích từ tool.lop12.com.',
   },
+  {
+    q: 'Phụ huynh và giáo viên có thể xem hướng dẫn hoặc liên hệ hỗ trợ ở đâu?',
+    a: 'Quý phụ huynh và thầy cô có thể xem chi tiết cách học, thi và tạo đề tại trang Hướng dẫn (/huong-dan/), xem Quy định sử dụng (/quy-dinh/) hoặc gửi góp ý, báo lỗi trực tiếp qua trang Liên hệ (/lien-he/).',
+  },
+];
+
+const HOME_KEYWORDS = [
+  'học toán lớp 1',
+  'học toán lớp 2',
+  'học toán lớp 3',
+  'học toán lớp 4',
+  'học toán lớp 5',
+  'toán tiểu học kết nối tri thức',
+  'game toán cho trẻ em',
+  'thi toán online',
+  'máy tính casio online',
+  'toan1',
 ];
 
 const homeJsonLd = {
@@ -86,11 +122,21 @@ const homeJsonLd = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'TOAN1.COM — Game Toán học & Thi Toán cho Trẻ Em',
+      name: 'TOAN1.COM — Học Toán Tiểu học - Trung học cơ sở và Trung học phổ thông & Thi Toán Online',
       url: 'https://toan1.com/',
       inLanguage: 'vi',
       description:
-        'Chơi game Toán vui, luyện Đấu trường Thi Toán 60 giây theo lớp và dùng công cụ Toán học trực quan miễn phí trên điện thoại.',
+        'Học Toán Tiểu học - Trung học cơ sở và Trung học phổ thông & Thi Toán Online miễn phí tại TOAN1.COM: bài học theo sách Kết nối tri thức, trò chơi Toán tư duy và kho công cụ Toán miễn phí.',
+    },
+    {
+      '@type': 'Organization',
+      name: 'TOAN1.COM',
+      url: 'https://toan1.com/',
+      founder: {
+        '@type': 'Person',
+        name: 'Thầy Đồ',
+      },
+      sameAs: ['https://hoc.io.vn/', 'https://booktoan.com/'],
     },
     {
       '@type': 'WebApplication',
@@ -116,21 +162,149 @@ const homeJsonLd = {
 ---
 
 <BaseLayout
-  title="TOAN1.COM — Game Toán Vui & Thi Toán Online Cho Trẻ Em"
-  description="Chơi game Toán học vui nhộn, thi tính nhẩm theo lớp, giải câu đố gom sao và dùng công cụ Toán trực quan miễn phí trên điện thoại."
+  title="Học Toán Tiểu học - Trung học cơ sở và Trung học phổ thông & Thi Toán Online | TOAN1.COM"
+  description="Học Toán Tiểu học - Trung học cơ sở và Trung học phổ thông & Thi Toán Online miễn phí tại TOAN1.COM: bài học theo sách Kết nối tri thức, bài tập có lời giải, trò chơi Toán tư duy và kho công cụ Toán học."
+  keywords={HOME_KEYWORDS}
   canonicalPath="/"
   jsonLd={homeJsonLd}
 >
   <KidsHero />
 
-  <div class="container flex flex-col gap-6 py-6 pb-10">
+  <div class="container flex flex-col gap-8 py-6 pb-10">
     <ContinueExploring client:idle />
+
+    <!-- Học từ gốc, vững từng bài: Lộ trình Tiểu học Lớp 1-5 (tương tự hoc.io.vn mở rộng cho trẻ em) -->
+    <section aria-labelledby="hoc-toan-tieu-hoc-title" class="panel" id="hoc-toan-tieu-hoc">
+      <div class="panel-bar">
+        <div>
+          <p class="m-0 text-[11px] font-extrabold uppercase tracking-[0.12em] text-accent">
+            Học từ gốc, vững từng bài
+          </p>
+          <h2 id="hoc-toan-tieu-hoc-title" class="m-0 text-base font-bold text-white sm:text-xl">
+            📚 Học Toán Tiểu học (Lớp 1–5 · Kết nối tri thức)
+          </h2>
+        </div>
+        <a
+          class="rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-white/20"
+          href="/hoc-toan/"
+        >
+          Xem lộ trình Lớp 1–12 →
+        </a>
+      </div>
+
+      <div class="p-4 sm:p-6">
+        <p class="mt-0 mb-5 text-sm leading-relaxed text-ink-2">
+          Xây nền tảng Toán học vững chắc cho trẻ em từ Lớp 1 đến Lớp 5 theo bộ sách giáo khoa{' '}
+          <strong>Kết nối tri thức</strong>. Chọn lớp và chủ đề để bé đọc lý thuyết trực quan, xem
+          ví dụ mẫu và làm bài tập tự luyện có chấm điểm tức thì.
+        </p>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {
+            GRADE_CARDS.map((card) => (
+              <article class="flex flex-col justify-between rounded-xl border border-line-panel bg-white p-4 shadow-xs transition-colors hover:border-brand">
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-2">
+                    <span class="badge badge--accent">Toán {card.grade}</span>
+                    <span class="text-xs font-semibold text-muted">Kết nối tri thức</span>
+                  </div>
+                  <p class="mt-0 mb-3 text-xs font-bold text-ink-2">
+                    {card.chapterCount} chủ đề · {card.lessonCount} bài học · Tập 1 &amp; Tập 2
+                  </p>
+                  <ul class="mt-0 mb-4 space-y-1.5 pl-4 text-xs leading-snug text-ink-2">
+                    {card.previewChapters.map((ch) => (
+                      <li>
+                        <a
+                          class="hover:text-brand hover:underline"
+                          href={`/hoc-toan/lop-${card.grade}/chuong-${ch.slug}/`}
+                        >
+                          {ch.title}
+                        </a>
+                      </li>
+                    ))}
+                    {card.extraCount > 0 && (
+                      <li class="list-none -ml-4 pt-0.5 text-[11px] font-semibold text-muted">
+                        + {card.extraCount} chủ đề khác trong chương trình Lớp {card.grade}
+                      </li>
+                    )}
+                  </ul>
+                </div>
+
+                <a
+                  class="inline-flex items-center justify-center rounded-lg bg-brand px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700"
+                  href={card.href}
+                >
+                  Học Toán {card.grade} theo từng bài →
+                </a>
+              </article>
+            ))
+          }
+
+          <article
+            class="flex flex-col justify-between rounded-xl border border-dashed border-line-panel bg-emerald-50/50 p-4"
+          >
+            <div>
+              <div class="mb-2 flex items-center justify-between gap-2">
+                <span class="badge badge--success">Liên thông 6–12</span>
+                <span class="text-xs font-semibold text-muted">THCS &amp; THPT</span>
+              </div>
+              <h3 class="mt-0 mb-2 text-base font-bold text-ink">
+                Mở rộng lên THCS &amp; Luyện thi THPT
+              </h3>
+              <p class="mt-0 mb-3 text-xs leading-relaxed text-ink-2">
+                Khi bé lớn hơn hoặc cần tài liệu cho anh chị lớp trên, hệ thống kết nối thẳng sang
+                kho bài giảng THCS và THPT (cùng hệ sinh thái{' '}
+                <a
+                  class="font-bold text-brand hover:underline"
+                  href="https://hoc.io.vn/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  hoc.io.vn ↗
+                </a>
+                ).
+              </p>
+              <ul class="mt-0 mb-4 space-y-2 pl-0 list-none text-xs">
+                {
+                  EXTERNAL_LEVELS.map((lvl) => (
+                    <li class="rounded-lg border border-emerald-200 bg-white px-3 py-2">
+                      <a
+                        class="flex items-center justify-between font-bold text-ink hover:text-brand"
+                        href={lvl.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <span>
+                          {lvl.label} ({lvl.gradeRangeLabel})
+                        </span>
+                        <span class="text-brand">↗</span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+            <a
+              class="inline-flex items-center justify-center rounded-lg border border-emerald-600 bg-white px-3.5 py-2 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-50"
+              href="/hoc-toan/"
+            >
+              Khám phá lộ trình 3 cấp →
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
 
     <section aria-labelledby="kham-pha-noi-bat-title" class="rbx-section" id="kham-pha-noi-bat">
       <div class="rbx-section__head">
-        <h2 id="kham-pha-noi-bat-title" class="rbx-section__title">
-          🎮 Trò chơi, Thi Toán &amp; Công cụ nổi bật
-        </h2>
+        <div>
+          <p class="mt-0 mb-0.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-brand">
+            Thử sức, vừa học vừa chơi
+          </p>
+          <h2 id="kham-pha-noi-bat-title" class="rbx-section__title">
+            🎮 Trò chơi, Thi Toán &amp; Công cụ nổi bật
+          </h2>
+        </div>
         <a class="rbx-section__more" href="/games/">Xem tất cả →</a>
       </div>
 
@@ -157,8 +331,11 @@ const homeJsonLd = {
     <section aria-labelledby="faq-title" class="panel" id="cau-hoi-thuong-gap">
       <div class="panel-bar">
         <h2 id="faq-title" class="m-0 text-base font-bold text-white sm:text-lg">
-          ❓ Câu hỏi thường gặp
+          ❓ Bạn cần biết — Câu hỏi thường gặp
         </h2>
+        <a class="text-xs font-bold text-accent hover:underline" href="/huong-dan/">
+          Xem hướng dẫn chi tiết →
+        </a>
       </div>
 
       <div class="divide-y divide-line p-4 sm:p-5">
@@ -176,6 +353,26 @@ const homeJsonLd = {
             </details>
           ))
         }
+      </div>
+    </section>
+
+    <!-- Bottom CTA banner (tương tự hoc.io.vn) -->
+    <section class="panel band p-6 sm:p-8" aria-label="Bắt đầu học và thi Toán">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="mt-0 mb-2 text-xl font-extrabold text-white sm:text-2xl">
+            Sẵn sàng cùng bé học vui &amp; vững Toán mỗi ngày?
+          </h2>
+          <p class="m-0 text-sm leading-relaxed text-on-brand">
+            Học lý thuyết theo sách Kết nối tri thức, chơi game tư duy gom sao và thử sức với Đấu
+            trường Thi Toán online hoàn toàn miễn phí ngay hôm nay.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a class="btn btn-accent" href="/hoc-toan/">📚 Học Toán theo bài</a>
+          <a class="btn btn-outline-light" href="/thi-toan/">🏆 Thi Toán online</a>
+          <a class="btn btn-outline-light" href="/huong-dan/">📖 Hướng dẫn</a>
+        </div>
       </div>
     </section>
   </div>

@@ -2,11 +2,14 @@
 import {
   EXPERIENCE_ROUTE_PREFIX,
   buildExperienceSeo,
+  getExperiencePath,
   type ExperienceManifest,
 } from '@toan1/experience-sdk';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { experienceRegistry } from '../../experiences/registry';
 import { getExperienceTypeLabel } from '../../lib/catalog';
-import { SITE_ORIGIN } from '../../lib/seo';
+import { getEducationBandForExperience, LEVEL_VI_LABELS } from '../../lib/kham-pha';
+import { SITE_ORIGIN, buildBreadcrumbJsonLd } from '../../lib/seo';
 import { ExperienceHost } from './ExperienceHost';
 
 interface Props {
@@ -18,6 +21,29 @@ const seo = buildExperienceSeo(manifest, SITE_ORIGIN);
 const isFixture = manifest.id.endsWith('-fixture');
 const pillarPath = `${EXPERIENCE_ROUTE_PREFIX[manifest.type]}/`;
 const pillarLabel = getExperienceTypeLabel(manifest.type);
+const educationBand = getEducationBandForExperience(manifest.id);
+const levelLabel = LEVEL_VI_LABELS[manifest.level] ?? manifest.level;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: pillarLabel, path: pillarPath },
+      { name: manifest.title, path: seo.canonicalPath },
+    ]),
+    seo.jsonLd,
+  ],
+};
+
+const isMathUtility = manifest.type === 'explore' || manifest.type === 'studio';
+const relatedUtilities =
+  isMathUtility && !isFixture
+    ? [
+        ...experienceRegistry.list({ type: 'explore', status: 'published' }),
+        ...experienceRegistry.list({ type: 'studio', status: 'published' }),
+      ].filter((item) => item.id !== manifest.id && !item.id.endsWith('-fixture'))
+    : [];
 ---
 
 <BaseLayout
@@ -27,7 +53,7 @@ const pillarLabel = getExperienceTypeLabel(manifest.type);
   ogType={seo.ogType}
   keywords={manifest.seo.keywords}
   noindex={isFixture}
-  jsonLd={seo.jsonLd}
+  jsonLd={jsonLd}
 >
   <section class="exp-shell-header">
     <div class="container">
@@ -41,7 +67,14 @@ const pillarLabel = getExperienceTypeLabel(manifest.type);
 
       <div class="exp-meta-row">
         <span class="badge badge--accent">{pillarLabel}</span>
-        <span class="badge">Cấp độ: {manifest.level}</span>
+        {
+          educationBand && (
+            <span class="badge badge--success">
+              {educationBand.label} · {educationBand.gradeRange}
+            </span>
+          )
+        }
+        <span class="badge">Cấp độ: {levelLabel}</span>
         {manifest.estimatedMinutes && <span class="badge">~{manifest.estimatedMinutes} phút</span>}
         {manifest.topics.map((topic) => <span class="badge">{topic}</span>)}
       </div>
@@ -70,6 +103,39 @@ const pillarLabel = getExperienceTypeLabel(manifest.type);
           </p>
         </article>
       </div>
+
+      {
+        relatedUtilities.length > 0 && (
+          <div class="panel mt-6">
+            <div class="panel-bar-soft">
+              <h2 class="m-0 text-base font-extrabold text-ink sm:text-lg">
+                Khám phá tiện ích Toán khác
+              </h2>
+              <a class="text-xs font-bold text-brand hover:underline" href="/kham-pha/">
+                Xem tất cả theo cấp học →
+              </a>
+            </div>
+            <div class="discoveries-grid p-5">
+              {relatedUtilities.map((item) => {
+                const band = getEducationBandForExperience(item.id);
+                return (
+                  <a class="discovery-card" href={getExperiencePath(item)}>
+                    <div>
+                      <div class="discovery-card__top">
+                        {band && <span class="badge badge--success">{band.gradeRange}</span>}
+                        <span class="badge">{LEVEL_VI_LABELS[item.level] ?? item.level}</span>
+                      </div>
+                      <h3 class="discovery-card__title">{item.title}</h3>
+                      <p class="discovery-card__summary">{item.summary}</p>
+                    </div>
+                    <span class="portal-card__cta">Mở tiện ích →</span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )
+      }
     </div>
   </section>
 </BaseLayout>

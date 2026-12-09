@@ -32,11 +32,14 @@ import {
   isSudokuSolved,
 } from './sudoku-engine.js';
 import {
+  XIANGQI_UPSIDE_DOWN_VARIANT,
+  analyzeXiangqiMove,
   applyXiangqiMove,
   areGeneralsFacing,
   createInitialXiangqiState,
   getLegalXiangqiMoves,
   getXiangqiAiMove,
+  getXiangqiStatus,
   type XiangqiState,
 } from './xiangqi-engine.js';
 
@@ -195,6 +198,61 @@ describe('games engines', () => {
     const next = applyXiangqiMove(init, { from: { r: 7, c: 1 }, to: { r: 7, c: 4 } });
     const aiMove = getXiangqiAiMove(next, 'medium', createSeededRng('xiangqi'));
     expect(aiMove).not.toBeNull();
+  });
+
+  it('upgraded Xiangqi AI searches deeper and finds a free piece', () => {
+    const board: XiangqiState['board'] = Array.from({ length: 10 }, () =>
+      Array.from({ length: 9 }, () => null),
+    );
+    board[0]![3] = { color: 'b', type: 'K' };
+    board[9]![4] = { color: 'r', type: 'K' };
+    board[1]![0] = { color: 'b', type: 'R' };
+    board[1]![8] = { color: 'r', type: 'R' };
+    const tactical: XiangqiState = { board, turn: 'b', moveCount: 1 };
+
+    const analysis = analyzeXiangqiMove(tactical, 'medium', createSeededRng('xq-tactic'));
+    expect(analysis.move).not.toBeNull();
+    expect(analysis.depth).toBeGreaterThanOrEqual(2);
+    expect(analysis.nodes).toBeGreaterThan(0);
+    expect(analysis.legalMoves).toBeGreaterThan(0);
+    expect(analysis.move!.to).toEqual({ r: 1, c: 8 });
+
+    const legal = getLegalXiangqiMoves(tactical, 1, 0);
+    expect(
+      legal.some((move) => move.to.r === analysis.move!.to.r && move.to.c === analysis.move!.to.c),
+    ).toBe(true);
+  });
+
+  it('supports cờ úp Sĩ/Tượng crossing the river and their checks', () => {
+    const empty = (): XiangqiState['board'] =>
+      Array.from({ length: 10 }, () => Array.from({ length: 9 }, () => null));
+
+    // Sĩ đứng ngoài cung: cờ tướng chuẩn không có nước, cờ úp đi chéo 1 ô.
+    const advisorBoard = empty();
+    advisorBoard[9]![3] = { color: 'r', type: 'K' };
+    advisorBoard[0]![4] = { color: 'b', type: 'K' };
+    advisorBoard[5]![4] = { color: 'r', type: 'A' };
+    const advisorState: XiangqiState = { board: advisorBoard, turn: 'r', moveCount: 1 };
+    expect(getLegalXiangqiMoves(advisorState, 5, 4)).toHaveLength(0);
+    expect(getLegalXiangqiMoves(advisorState, 5, 4, XIANGQI_UPSIDE_DOWN_VARIANT)).toHaveLength(4);
+
+    // Tượng đã ở bên kia sông: cờ úp được đi cả 4 hướng.
+    const elephantBoard = empty();
+    elephantBoard[9]![4] = { color: 'r', type: 'K' };
+    elephantBoard[0]![3] = { color: 'b', type: 'K' };
+    elephantBoard[4]![2] = { color: 'r', type: 'E' };
+    const elephantState: XiangqiState = { board: elephantBoard, turn: 'r', moveCount: 1 };
+    expect(getLegalXiangqiMoves(elephantState, 4, 2)).toHaveLength(2);
+    expect(getLegalXiangqiMoves(elephantState, 4, 2, XIANGQI_UPSIDE_DOWN_VARIANT)).toHaveLength(4);
+
+    // Sĩ chiến chiếu Tướng: chỉ được nhận diện khi bật luật cờ úp.
+    const checkBoard = empty();
+    checkBoard[0]![4] = { color: 'b', type: 'K' };
+    checkBoard[9]![3] = { color: 'r', type: 'K' };
+    checkBoard[1]![3] = { color: 'r', type: 'A' };
+    const checkState: XiangqiState = { board: checkBoard, turn: 'b', moveCount: 1 };
+    expect(getXiangqiStatus(checkState)).toBe('playing');
+    expect(getXiangqiStatus(checkState, XIANGQI_UPSIDE_DOWN_VARIANT)).toBe('check');
   });
 
   it('generates valid Sudoku puzzles, detects conflicts, and provides accurate hints', () => {

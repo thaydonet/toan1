@@ -1,0 +1,241 @@
+---
+import '../../styles/giai-toan-gemini.css';
+import { SC_SLASH } from '../../scripts/supercalc/commands';
+
+const WELCOME_CHIPS = [
+  { label: 'Khai triển đa thức', expr: 'khai triển (x-2)^2' },
+  { label: 'Giải phương trình bậc 2', expr: 'solve(x^2 - 5x + 6 = 0, x)' },
+  { label: 'Hệ phương trình 2 ẩn', expr: 'hệ x+y=5, x-y=1' },
+  { label: 'Tính đạo hàm', expr: "derivative('x^3 + 2x^2 - 5x + 1', 'x')" },
+  { label: 'Tính tích phân xác định', expr: 'integrate(x^2, x, 0, 3)' },
+  { label: 'Vectơ & Tọa độ Oxy', expr: 'vecto A(1,2), B(3,4)' },
+];
+
+const QUICK_INSERTS = [
+  { label: 'solve()', insert: 'solve(, x)' },
+  { label: 'hệ PT', insert: 'hệ x+y=5, x-y=1' },
+  { label: 'd/dx', insert: 'đạo hàm ' },
+  { label: '∫ dx', insert: 'integrate(x^2, x, 0, 3)' },
+  { label: 'lim', insert: 'lim sin(x)/x khi x->0' },
+  { label: '√', insert: 'sqrt()' },
+];
+---
+
+<script is:inline src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/nerdamer.core.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Calculus.js"></script>
+<script is:inline src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/Algebra.js"></script>
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+  crossorigin="anonymous"
+/>
+<script
+  is:inline
+  defer
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+  crossorigin="anonymous"></script>
+<script
+  is:inline
+  defer
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  crossorigin="anonymous"></script>
+
+<div class="gm-shell">
+  <div class="gm-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Left Command Sidebar (Gemini-style) -->
+  <aside class="gm-sidebar" id="gmSidebar" aria-label="Danh sách lệnh Giải Toán">
+    <div class="gm-sidebar__head">
+      <div class="gm-sidebar__toprow">
+        <button type="button" class="gm-new-chat-btn" id="newChatBtn">
+          <span aria-hidden="true">＋</span>
+          <span>Bài toán mới</span>
+        </button>
+        <button
+          type="button"
+          class="gm-icon-btn gm-mobile-only"
+          id="sidebarCloseBtn"
+          aria-label="Đóng thanh lệnh"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="gm-search-wrap">
+        <span class="gm-search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="sidebarSearch"
+          class="gm-search-input"
+          placeholder="Tìm lệnh giải toán (đạo hàm, hệ, lim...)"
+          aria-label="Tìm lệnh giải toán"
+        />
+      </div>
+    </div>
+
+    <div class="gm-sidebar__scroll">
+      <p class="gm-sidebar__hint">
+        Bấm lệnh để điền vào khung tính, hoặc bấm <strong>▶</strong> để chạy ngay.
+      </p>
+
+      {
+        SC_SLASH.map((cat, idx) => (
+          <details class="gm-cmd-group" open={idx < 3}>
+            <summary class="gm-cmd-group__title">
+              <span>{cat.label}</span>
+              <span class="gm-cmd-group__count">{cat.commands.length}</span>
+            </summary>
+            <div class="gm-cmd-list">
+              {cat.commands.map((item) => (
+                <div class="gm-cmd-row" data-search={`${cat.label} ${item.cmd} ${item.desc}`}>
+                  <button
+                    type="button"
+                    class="gm-cmd-btn"
+                    data-cmd={item.cmd}
+                    title={`Điền lệnh: ${item.cmd}`}
+                  >
+                    <code>{item.cmd}</code>
+                    <span class="gm-cmd-desc">{item.desc}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="gm-cmd-run"
+                    data-cmd={item.cmd}
+                    aria-label={`Chạy ngay ${item.cmd}`}
+                    title="Chạy ngay"
+                  >
+                    ▶
+                  </button>
+                </div>
+              ))}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </aside>
+
+  <!-- Right Main Workspace -->
+  <section class="gm-main" aria-label="Khung Giải Toán">
+    <div class="gm-topbar">
+      <div class="gm-topbar__left">
+        <button
+          type="button"
+          class="gm-icon-btn gm-mobile-only"
+          id="mobileSidebarBtn"
+          aria-label="Mở danh sách lệnh bên trái"
+          title="Danh sách lệnh"
+        >
+          ☰
+        </button>
+        <button
+          type="button"
+          class="gm-icon-btn gm-desktop-only"
+          id="sidebarToggleBtn"
+          aria-label="Thu gọn hoặc mở thanh lệnh bên trái"
+          title="Thu gọn / mở thanh lệnh"
+        >
+          ☰
+        </button>
+        <div class="gm-brand">
+          <span class="gm-sparkle-badge" aria-hidden="true">✦</span>
+          <span>Giải Toán</span>
+        </div>
+        <span class="gm-model-pill">Máy tính Super · Lớp 1–12</span>
+      </div>
+
+      <div class="gm-topbar__actions">
+        <button type="button" class="gm-pill-link" id="clearBtn" title="Xóa lịch sử tính toán">
+          Xóa đoạn chat
+        </button>
+        <a class="gm-pill-link" href="/cong-cu/">Casio &amp; Công cụ</a>
+      </div>
+    </div>
+
+    <div class="gm-chat-scroll" id="chatArea">
+      <div class="gm-chat-inner">
+        <div class="gm-welcome" id="welcomeHero">
+          <h1 class="gm-welcome__hello">Xin chào!</h1>
+          <p class="gm-welcome__sub">
+            Nhập phép tính, phương trình hoặc chọn lệnh bên trái để giải Toán từ lớp 1 đến lớp 12.
+          </p>
+
+          <div class="gm-suggestion-grid">
+            {
+              WELCOME_CHIPS.map((chip) => (
+                <button type="button" class="sc-chip" data-expr={chip.expr}>
+                  <span class="sc-chip__title">{chip.label}</span>
+                  <span class="sc-chip__code">{chip.expr}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gm-prompt-dock">
+      <div class="sc-input-wrap">
+        <div class="gm-prompt-card">
+          <textarea
+            id="mathInput"
+            class="sc-input"
+            placeholder="Nhập bài toán hoặc gõ / để chọn lệnh... (Enter để giải, Shift+Enter xuống dòng)"
+            rows="1"
+            autocomplete="off"
+            spellcheck="false"></textarea>
+
+          <div class="gm-prompt-toolbar">
+            <div class="gm-prompt-tools">
+              <button
+                type="button"
+                class="gm-tool-chip"
+                id="slashTriggerBtn"
+                title="Mở bảng gợi ý lệnh nhanh"
+              >
+                <span>/ Lệnh nhanh</span>
+              </button>
+              {
+                QUICK_INSERTS.map((q) => (
+                  <button type="button" class="gm-tool-chip" data-insert={q.insert}>
+                    {q.label}
+                  </button>
+                ))
+              }
+            </div>
+
+            <button
+              type="button"
+              class="sc-send-btn"
+              id="sendBtn"
+              aria-label="Giải toán (Enter)"
+              title="Giải toán (Enter)"
+            >
+              <svg
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7"
+                ></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="gm-prompt-caption">
+          Hỗ trợ số học, đại số, hệ phương trình, lượng giác, giới hạn, đạo hàm, tích phân, khảo
+          sát hàm số, Oxy/Oxyz và thống kê xác suất.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  import '../../scripts/supercalc';
+</script>

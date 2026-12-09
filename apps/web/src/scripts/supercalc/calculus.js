@@ -1,0 +1,98 @@
+import { roundNice } from './format';
+
+export function doLimit(exprStr, varName, valStr) {
+   try {
+      if (typeof nerdamer !== 'undefined') {
+         const result = nerdamer(`limit(${exprStr}, ${varName}, ${valStr})`);
+         let parseTex = '';
+         try { parseTex = math.parse(exprStr).toTex({parenthesis: 'auto'}); } catch(e) { parseTex = exprStr; }
+         let displayValStr = valStr === 'Infinity' ? '\\infty' : valStr;
+         return {
+             value: result.toString(),
+             latex: `\\lim_{${varName} \\to ${displayValStr}} \\left( ${parseTex} \\right) = ${result.toTeX()}`,
+             detail: `<strong>Giới hạn hàm số</strong> khi $${varName}$ tiến tới $${valStr === 'Infinity' ? '+\\infty' : valStr}$`
+         };
+      }
+      throw new Error("Tính giới hạn cần thư viện Nerdamer.");
+   } catch(e) { throw new Error('Tính giới hạn: ' + e.message); }
+}
+
+export function doSum(exprStr, varName, startStr, endStr) {
+   try {
+      if (typeof nerdamer !== 'undefined') {
+         const result = nerdamer(`sum(${exprStr}, ${varName}, ${startStr}, ${endStr})`);
+         let parseTex = '';
+         try { parseTex = math.parse(exprStr).toTex({parenthesis: 'auto'}); } catch(e) { parseTex = exprStr; }
+         return {
+             value: result.toString(),
+             latex: `\\sum_{${varName}=${startStr}}^{${endStr}} ${parseTex} = ${result.toTeX()}`,
+             detail: `<strong>Tổng chuỗi số</strong>`
+         };
+      }
+      throw new Error("Tính tổng chuỗi cần thư viện Nerdamer.");
+   } catch(e) { throw new Error('Tính tổng chuỗi: ' + e.message); }
+}
+
+export function doDerivative(exprStr, varName, atValue, order = 1) {
+  try {
+    const node = math.parse(exprStr);
+    let drvNode = node;
+    let parseTex = node.toTex({parenthesis: 'auto'});
+    
+    // Calculate taking N derivatives
+    for (let i = 0; i < order; i++) {
+      drvNode = math.derivative(drvNode, varName);
+      drvNode = math.simplify(drvNode); // Tự động rút gọn sau khi đạo hàm tránh tràn bộ nhớ
+    }
+    
+    const simplified = drvNode;
+    let derivNotation = order === 1 ? `\\frac{d}{d${varName}}` : `\\frac{d^{${order}}}{d${varName}^{${order}}}`;
+    let detailLabel = order === 1 ? `Đạo hàm` : `Đạo hàm cấp ${order}`;
+
+    if (atValue !== undefined) {
+       const num = math.evaluate(atValue);
+       const scope = {}; scope[varName] = num;
+       const val = simplified.evaluate(scope);
+       return {
+          value: String(roundNice(val)),
+          latex: `\\left. ${derivNotation} \\left( ${parseTex} \\right) \\right|_{${varName}=${atValue}} = ${roundNice(val)}`,
+          detail: `<strong>${detailLabel} tại một điểm</strong> ${varName} = ${atValue}`
+       };
+    }
+    return {
+      value: simplified.toString(),
+      latex: `${derivNotation} \\left( ${parseTex} \\right) = ${simplified.toTex()}`,
+      detail: `<strong>${detailLabel}</strong> của biểu thức theo <em>${varName}</em>`
+    };
+  } catch(e) {
+    throw new Error(`Không tính được đạo hàm cấp ${order}: ` + e.message);
+  }
+}
+
+export function doIntegrate(fStr, varName, aStr, bStr) {
+  try {
+    const fn = math.parse(fStr).compile();
+    const a = math.evaluate(aStr), b = math.evaluate(bStr);
+    const n = 10000;
+    const h = (b - a) / n;
+    let sum = 0;
+    const scope = {};
+    for (let i = 0; i <= n; i++) {
+      scope[varName] = a + i * h;
+      const fv = fn.evaluate(scope);
+      const coef = (i === 0 || i === n) ? 1 : (i % 2 === 0 ? 2 : 4);
+      sum += coef * fv;
+    }
+    const result = (h / 3) * sum;
+    const rounded = roundNice(result);
+    let parseTex = '';
+    try { parseTex = math.parse(fStr).toTex({parenthesis: 'auto'}); } catch(e) { parseTex = fStr; }
+    return {
+      value: `∫[${aStr} → ${bStr}] ${fStr} d${varName} = ${rounded}`,
+      latex: `\\int_{${aStr}}^{${bStr}} ${parseTex} \\,d${varName} = ${rounded}`,
+      detail: `<strong>Tích phân xác định</strong> (Simpson's rule, n=${n})`
+    };
+  } catch(e) {
+    throw new Error('Không tính được tích phân: ' + e.message);
+  }
+}

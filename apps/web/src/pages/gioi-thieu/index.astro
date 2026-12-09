@@ -1,0 +1,253 @@
+---
+import InfoPageCta from '../../components/info/InfoPageCta.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { EDUCATION_LEVELS, gradeRoute, primaryLearningCatalogs } from '../../lib/hoc-toan/service';
+import { buildBreadcrumbJsonLd } from '../../lib/seo';
+
+const GRADE_CARDS = primaryLearningCatalogs.map((catalog) => ({
+  grade: catalog.grade,
+  href: gradeRoute(catalog.grade),
+  chapterCount: catalog.chapters.length,
+  lessonCount: catalog.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0),
+  sampleTopics: catalog.chapters
+    .slice(0, 3)
+    .map((c) => c.title)
+    .join(', '),
+}));
+
+const EXTERNAL_LEVELS = EDUCATION_LEVELS.filter((lvl) => lvl.mode === 'external');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Giới thiệu', path: '/gioi-thieu/' },
+    ]),
+    {
+      '@type': 'AboutPage',
+      name: 'Giới thiệu TOAN1.COM',
+      description:
+        'TOAN1.COM hỗ trợ trẻ em học Toán Tiểu học Lớp 1–5 theo sách Kết nối tri thức, chơi game tư duy, thi tính nhẩm online và liên thông THCS, THPT cùng bộ công cụ hỗ trợ giáo viên.',
+      url: 'https://toan1.com/gioi-thieu/',
+      inLanguage: 'vi',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Giới thiệu TOAN1.COM — Nền tảng Học Toán, Game & Thi Toán Cho Trẻ Em"
+  description="TOAN1.COM hỗ trợ trẻ em học Toán Tiểu học Lớp 1–5 theo sách Kết nối tri thức, chơi game tư duy, thi tính nhẩm online và liên thông THCS, THPT cùng bộ công cụ hỗ trợ giáo viên."
+  keywords={['giới thiệu toan1', 'học toán lớp 1-5', 'kết nối tri thức', 'game toán trẻ em']}
+  canonicalPath="/gioi-thieu/"
+  jsonLd={jsonLd}
+>
+  <section class="pillar-hero">
+    <div class="container">
+      <div class="pillar-panel">
+        <nav
+          class="mb-3 flex flex-wrap items-center gap-2 text-xs text-on-brand-muted"
+          aria-label="Breadcrumb"
+        >
+          <a class="hover:text-white hover:underline" href="/">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span class="font-bold text-white">Giới thiệu TOAN1.COM</span>
+        </nav>
+
+        <span class="badge badge--accent">Học Toán Vui · Kết Nối Tri Thức · Mở Rộng Cho Trẻ Em</span
+        >
+        <h1 class="section-title" style="margin-top: 0.75rem;">Giới thiệu TOAN1.COM</h1>
+        <p class="section-subtitle">
+          TOAN1.COM hỗ trợ trẻ em học Toán Tiểu học Lớp 1, 2, 3, 4, 5 theo từng bài sách Kết nối tri
+          thức, vừa chơi game tư duy vừa rèn tính nhẩm, đồng thời liên thông kiến thức THCS, THPT và
+          cung cấp bộ công cụ soạn giảng cho giáo viên.
+        </p>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <span class="badge">Lớp 1–5 chuẩn SGK KNTT</span>
+          <span class="badge">Game Toán &amp; Thi tính nhẩm</span>
+          <span class="badge">Công cụ Máy tính &amp; Đồ thị</span>
+          <span class="badge">Miễn phí · Lưu tiến độ trên thiết bị</span>
+        </div>
+
+        <div
+          class="mt-5 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4 text-xs text-on-brand"
+        >
+          <strong class="text-white">Mục lục nội dung:</strong>
+          <a class="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20" href="#phan-1">
+            1. Học Toán Tiểu học &amp; Liên thông
+          </a>
+          <a class="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20" href="#phan-2">
+            2. Trò chơi &amp; Thi Toán online
+          </a>
+          <a class="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20" href="#phan-3">
+            3. Công cụ Toán &amp; Hỗ trợ giáo viên
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container flex flex-col gap-6 pb-10">
+    <!-- Tóm tắt các lớp Tiểu học -->
+    <section
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      aria-label="Tổng quan chương trình theo lớp"
+    >
+      {
+        GRADE_CARDS.map((card) => (
+          <div class="panel flex flex-col justify-between p-5">
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <span class="badge badge--accent">Toán {card.grade} · Kết nối tri thức</span>
+                <span class="font-mono text-xs font-bold text-brand">{card.lessonCount} bài</span>
+              </div>
+              <h2 class="mt-0 mb-1.5 text-lg font-extrabold text-ink">
+                Toán Lớp {card.grade} ({card.chapterCount} chủ đề)
+              </h2>
+              <p class="mt-0 mb-4 text-xs leading-relaxed text-ink-2">
+                Bao gồm {card.sampleTopics}… và bài tập tự luyện theo từng bài.
+              </p>
+            </div>
+            <a class="portal-card__cta hover:underline" href={card.href}>
+              Học Toán {card.grade} →
+            </a>
+          </div>
+        ))
+      }
+
+      <div class="panel flex flex-col justify-between p-5">
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="badge badge--success">Liên thông 6–12</span>
+            <span class="font-mono text-xs font-bold text-brand">THCS &amp; THPT</span>
+          </div>
+          <h2 class="mt-0 mb-1.5 text-lg font-extrabold text-ink">Mở rộng cho các lớp lớn</h2>
+          <p class="mt-0 mb-3 text-xs leading-relaxed text-ink-2">
+            Kết nối tiếp chương trình THCS (Lớp 6–9) và THPT (Lớp 10–12) cùng hệ thống{' '}
+            <a
+              class="font-bold text-brand hover:underline"
+              href="https://hoc.io.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              hoc.io.vn ↗
+            </a>
+            .
+          </p>
+          <div class="mb-3 flex flex-wrap gap-2">
+            {
+              EXTERNAL_LEVELS.map((lvl) => (
+                <a
+                  class="badge hover:border-brand hover:text-brand"
+                  href={lvl.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {lvl.shortLabel} ({lvl.gradeRangeLabel}) ↗
+                </a>
+              ))
+            }
+          </div>
+        </div>
+        <a class="portal-card__cta hover:underline" href="/hoc-toan/"> Xem lộ trình Lớp 1–12 → </a>
+      </div>
+    </section>
+
+    <section id="phan-1" class="panel scroll-mt-20">
+      <div class="panel-bar-soft">
+        <span class="badge badge--accent">Phần 1</span>
+        <h2 class="m-0 flex-1 text-base font-extrabold text-ink sm:text-lg">
+          Học Toán Tiểu học Lớp 1–5 theo từng bài (mở rộng THCS &amp; THPT)
+        </h2>
+      </div>
+      <div class="space-y-3 p-5 text-sm leading-relaxed text-ink-2">
+        <p class="m-0">
+          Chọn Lớp 1, 2, 3, 4 hoặc 5 để học theo từng chủ đề và bài học của bộ sách giáo khoa{' '}
+          <strong>Kết nối tri thức với cuộc sống</strong>. Mỗi bài gồm mục tiêu bài học, kiến thức
+          trọng tâm trình bày ngắn gọn cho trẻ em, ví dụ minh họa từng bước và bộ câu hỏi tự luyện.
+        </p>
+        <p class="m-0">
+          Bé và phụ huynh có thể mở bài học công khai ngay lập tức mà không cần đăng nhập. Tiến độ
+          đọc bài và luyện tập được lưu trực tiếp trên thiết bị; đăng nhập tài khoản để đồng bộ giữa
+          nhiều thiết bị khi cần.
+        </p>
+        <p class="m-0 pt-1">
+          <strong>Liên kết liên quan:</strong>{' '}
+          <a class="font-bold text-brand hover:underline" href="/hoc-toan/">
+            Chọn lớp và bài học Toán →
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section id="phan-2" class="panel scroll-mt-20">
+      <div class="panel-bar-soft">
+        <span class="badge badge--accent">Phần 2</span>
+        <h2 class="m-0 flex-1 text-base font-extrabold text-ink sm:text-lg">
+          Chơi Game Toán tư duy &amp; Đấu trường Thi Toán online
+        </h2>
+      </div>
+      <div class="space-y-3 p-5 text-sm leading-relaxed text-ink-2">
+        <p class="m-0">
+          <strong>Đấu trường Thi Toán</strong> giúp bé rèn phản xạ tính nhẩm theo lớp (chế độ 60 giây
+          hoặc đề 10 câu) để tích lũy sao (⭐), chuỗi trả lời đúng và huy chương. Bên cạnh đó, danh sách
+          đề thi công khai còn hỗ trợ học sinh làm bài luyện tập, đề kiểm tra theo cài đặt thời gian của
+          giáo viên.
+        </p>
+        <p class="m-0">
+          <strong>Kho Trò chơi</strong> kết hợp cả trò chơi trí tuệ kinh điển (Cờ Caro, Cờ Vua, Cờ Tướng,
+          Sudoku, 2048) và trò chơi học Toán 3 cấp từ Lớp 1 đến Lớp 12 với nút bấm lớn, thân thiện trên
+          điện thoại.
+        </p>
+        <p class="m-0 pt-1">
+          <strong>Liên kết liên quan:</strong>{' '}
+          <a class="font-bold text-brand hover:underline" href="/thi-toan/">
+            Vào Đấu trường Thi Toán →
+          </a>{' '}
+          ·{' '}
+          <a class="font-bold text-brand hover:underline" href="/games/"> Mở Kho Trò chơi → </a>
+        </p>
+      </div>
+    </section>
+
+    <section id="phan-3" class="panel scroll-mt-20">
+      <div class="panel-bar-soft">
+        <span class="badge badge--accent">Phần 3</span>
+        <h2 class="m-0 flex-1 text-base font-extrabold text-ink sm:text-lg">
+          Kho Công cụ Toán học &amp; Hỗ trợ phụ huynh, giáo viên
+        </h2>
+      </div>
+      <div class="space-y-3 p-5 text-sm leading-relaxed text-ink-2">
+        <p class="m-0">
+          Mục <strong>Công cụ Toán</strong> cung cấp nhóm máy tính trực tuyến (Casio 580 vnx, Casio 888gpt,
+          Vinacal 680), công cụ Vẽ Đồ thị, Vẽ Hình học 2D, cùng bộ chuyển đổi Ex_TeX, TikZ → SVG, JSON
+          Quiz Bank, Shortcode WordPress và trình sửa HTML đề Toán hỗ trợ MathJax.
+        </p>
+        <p class="m-0">
+          Giáo viên được cấp quyền có thể quản lý ngân hàng câu hỏi, soạn đề thi với sự hỗ trợ của
+          AI, chia sẻ đường dẫn cho học sinh làm bài và theo dõi kết quả đã nộp.{' '}
+          <strong>Thầy Đồ</strong> phát triển và duy trì ứng dụng cùng sự hỗ trợ của AI; nội dung do AI
+          tạo cần được giáo viên rà soát trước khi giao cho học sinh.
+        </p>
+        <p class="m-0 pt-1">
+          <strong>Liên kết liên quan:</strong>{' '}
+          <a class="font-bold text-brand hover:underline" href="/cong-cu/">
+            Mở Kho Công cụ Toán →
+          </a>{' '}
+          ·{' '}
+          <a class="font-bold text-brand hover:underline" href="/huong-dan/">
+            Đọc Hướng dẫn sử dụng →
+          </a>{' '}
+          ·{' '}
+          <a class="font-bold text-brand hover:underline" href="/lien-he/">
+            Liên hệ &amp; Cấp quyền giáo viên →
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <InfoPageCta />
+  </div>
+</BaseLayout>

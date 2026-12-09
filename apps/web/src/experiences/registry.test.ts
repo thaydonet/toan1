@@ -6,12 +6,13 @@ import { experienceRegistry, getExperienceLoader } from './registry.js';
 describe('web experienceRegistry', () => {
   it('registers all Explore MVP, Create Studio, Play MVP, and fixture experiences with valid loaders', () => {
     const published = experienceRegistry.list({ status: 'published' });
-    expect(published).toHaveLength(10);
+    expect(published).toHaveLength(11);
 
     const ids = published.map((m) => m.id);
     expect(ids).toContain('function-explorer');
     expect(ids).toContain('tangent-derivative');
     expect(ids).toContain('vector-playground');
+    expect(ids).toContain('probability-lab');
     expect(ids).toContain('graph-studio');
     expect(ids).toContain('geometry-studio');
     expect(ids).toContain('logic-puzzle');
@@ -22,7 +23,7 @@ describe('web experienceRegistry', () => {
 
     for (const item of published) {
       expect(getExperienceLoader(item.component)).toBeTypeOf('function');
-      expect(getExperiencePath(item)).toMatch(/^\/(explore|games|create|solve|hoc-toan)\//);
+      expect(getExperiencePath(item)).toMatch(/^\/(kham-pha|games|giai-toan|hoc-toan)\//);
     }
   });
 

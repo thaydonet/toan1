@@ -94,6 +94,15 @@ const serializedJsonLd = JSON.stringify(resolvedJsonLd).replace(/</g, '\\u003c')
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
     <script type="application/ld+json" set:html={serializedJsonLd} />
+    <script is:inline>
+      (() => {
+        try {
+          if (localStorage.getItem('toan1:theme') === 'dark') {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch {}
+      })();
+    </script>
     <title>{title}</title>
   </head>
   <body>
