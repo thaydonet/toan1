@@ -1,5 +1,8 @@
 import {
+  XIANGQI_UPSIDE_DOWN_VARIANT,
   applyXiangqiMove,
+  getAllLegalXiangqiMoves,
+  getXiangqiStatus,
   type XiangqiBoard,
   type XiangqiColor,
   type XiangqiMove,
@@ -10,6 +13,12 @@ import {
 
 const ROWS = 10;
 const COLS = 9;
+
+/** Sau 120 nước liên tiếp không ăn quân, ván cờ hòa. */
+export const UPSIDE_DOWN_MAX_CAPTURELESS_PLIES = 120;
+
+/** Cấm chiếu Tướng liên tục 10 lần: nước chiếu thứ 10 là nước không hợp lệ. */
+export const UPSIDE_DOWN_MAX_CONSECUTIVE_CHECKS = 10;
 
 /** Danh sách quân ở hàng cuối theo đúng thứ tự cột 0 → 8. */
 const BACK_RANK_ORDER: readonly XiangqiPieceType[] = ['R', 'H', 'E', 'A', 'K', 'A', 'E', 'H', 'R'];
@@ -35,12 +44,22 @@ export const UPSIDE_DOWN_POOL: readonly XiangqiPieceType[] = [
 
 export type HiddenTruthBoard = (XiangqiPieceType | null)[][];
 
+/** Bộ đếm luật cờ úp: hòa sau 120 nước không ăn quân và cấm chiếu 10 lần liên tiếp. */
+export interface UpsideDownRules {
+  /** Số nước liên tiếp chưa có quân nào bị ăn (tính chung cả 2 bên). */
+  capturelessPlies: number;
+  /** Số nước liên tiếp mỗi bên đang chiếu Tướng đối phương. */
+  checkStreak: Record<XiangqiColor, number>;
+}
+
 export interface UpsideDownLayout {
   state: XiangqiState;
   /** Danh tính thật của từng quân (kể cả quân đã lật). */
   truth: HiddenTruthBoard;
   /** Ô nào đã lật mặt. Tướng luôn là true. */
   revealed: boolean[][];
+  /** Bộ đếm phục vụ luật hòa và luật cấm chiếu liên tiếp. */
+  rules: UpsideDownRules;
 }
 
 export interface HiddenMoveResult {
@@ -50,7 +69,14 @@ export interface HiddenMoveResult {
   /** Quân bị ăn với danh tính thật. */
   captured: XiangqiPiece | null;
   wasHidden: boolean;
+  /** Nước vừa đi có chiếu Tướng đối phương hay không (tính cả chiếu hết). */
+  gaveCheck: boolean;
 }
+
+export type UpsideDownOutcome =
+  | { kind: 'playing' }
+  | { kind: 'win'; winner: XiangqiColor; reason: 'checkmate' | 'stalemate' | 'no-legal-moves' }
+  | { kind: 'draw'; reason: 'captureless' };
 
 interface Slot {
   r: number;
@@ -130,6 +156,10 @@ export function createUpsideDownLayout(rng: () => number = Math.random): UpsideD
     state: { board, turn: 'r', moveCount: 1 },
     truth,
     revealed,
+    rules: {
+      capturelessPlies: 0,
+      checkStreak: { r: 0, b: 0 },
+    },
   };
 }
 
@@ -140,7 +170,7 @@ export function createUpsideDownLayout(rng: () => number = Math.random): UpsideD
 export function playHiddenMove(layout: UpsideDownLayout, move: XiangqiMove): HiddenMoveResult {
   const moving = layout.state.board[move.from.r]?.[move.from.c] ?? null;
   if (!moving) {
-    return { layout, revealedType: null, captured: null, wasHidden: false };
+    return { layout, revealedType: null, captured: null, wasHidden: false, gaveCheck: false };
   }
 
   const target = layout.state.board[move.to.r]?.[move.to.c] ?? null;
@@ -163,12 +193,63 @@ export function playHiddenMove(layout: UpsideDownLayout, move: XiangqiMove): Hid
   nextRevealed[move.from.r]![move.from.c] = false;
   nextRevealed[move.to.r]![move.to.c] = true;
 
+  // Chiếu Tướng được xét trên danh tính thật của quân vừa lật mặt.
+  const nextStatus = getXiangqiStatus(nextState, XIANGQI_UPSIDE_DOWN_VARIANT);
+  const gaveCheck = nextStatus === 'check' || nextStatus === 'checkmate';
+
+  const mover = moving.color;
+  const nextRules: UpsideDownRules = {
+    capturelessPlies: captured ? 0 : layout.rules.capturelessPlies + 1,
+    checkStreak: {
+      ...layout.rules.checkStreak,
+      [mover]: gaveCheck ? layout.rules.checkStreak[mover] + 1 : 0,
+    },
+  };
+
   return {
-    layout: { state: nextState, truth: nextTruth, revealed: nextRevealed },
+    layout: { state: nextState, truth: nextTruth, revealed: nextRevealed, rules: nextRules },
     revealedType,
     captured,
     wasHidden,
+    gaveCheck,
   };
+}
+
+/**
+ * Nước đi có bị cấm vì là nước chiếu thứ 10 liên tiếp của bên đi hay không.
+ * Trọng tài luôn nhìn được danh tính thật để xét chiếu chính xác.
+ */
+export function isHiddenMoveForbidden(layout: UpsideDownLayout, move: XiangqiMove): boolean {
+  const moving = layout.state.board[move.from.r]?.[move.from.c] ?? null;
+  if (!moving) return false;
+  if (layout.rules.checkStreak[moving.color] < UPSIDE_DOWN_MAX_CONSECUTIVE_CHECKS - 1) return false;
+  return playHiddenMove(layout, move).gaveCheck;
+}
+
+function opponentOf(color: XiangqiColor): XiangqiColor {
+  return color === 'r' ? 'b' : 'r';
+}
+
+/** Kết cục ván cờ úp theo luật: chiếu hết / hết nước đi / hòa 120 nước không ăn quân. */
+export function getUpsideDownOutcome(layout: UpsideDownLayout): UpsideDownOutcome {
+  const status = getXiangqiStatus(layout.state, XIANGQI_UPSIDE_DOWN_VARIANT);
+  if (status === 'checkmate') {
+    return { kind: 'win', winner: opponentOf(layout.state.turn), reason: 'checkmate' };
+  }
+  if (status === 'stalemate') {
+    return { kind: 'win', winner: opponentOf(layout.state.turn), reason: 'stalemate' };
+  }
+  if (layout.rules.capturelessPlies >= UPSIDE_DOWN_MAX_CAPTURELESS_PLIES) {
+    return { kind: 'draw', reason: 'captureless' };
+  }
+
+  // Nếu mọi nước hợp lệ đều là nước chiếu thứ 10 bị cấm thì bên đi coi như hết nước đi và thua.
+  const legal = getAllLegalXiangqiMoves(layout.state, XIANGQI_UPSIDE_DOWN_VARIANT);
+  if (legal.length > 0 && legal.every((move) => isHiddenMoveForbidden(layout, move))) {
+    return { kind: 'win', winner: opponentOf(layout.state.turn), reason: 'no-legal-moves' };
+  }
+
+  return { kind: 'playing' };
 }
 
 /** Đếm số quân còn úp của cả hai bên. */

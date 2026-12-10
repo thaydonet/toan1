@@ -258,6 +258,8 @@ export interface BankQuestionRow {
   grade: string;
   chapter: string;
   lesson: string;
+  question_type?: string;
+  question_type_id?: number | null;
   type: ExamQuestionType;
   question: string;
   option_a: string;
@@ -267,16 +269,20 @@ export interface BankQuestionRow {
   correct_option: string;
   explanation: string;
   difficulty: ExamDifficulty;
+  is_dynamic?: number;
+  source?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
 }
 
 export interface BankQuestionInsert {
-  id: string;
+  id?: string;
   grade: string;
   chapter: string;
   lesson: string;
+  questionType?: string;
+  questionTypeId?: number;
   type: ExamQuestionType;
   question: string;
   optionA: string;
@@ -286,6 +292,7 @@ export interface BankQuestionInsert {
   correctOption: string;
   explanation: string;
   difficulty: ExamDifficulty;
+  source?: string;
   createdBy: string | null;
 }
 
@@ -341,7 +348,11 @@ export interface Toan1Repository {
     expectedRevision?: number,
   ): Promise<{ ok: boolean; revision: number }>;
   completeExamAttempt(id: string, completion: ExamAttemptComplete): Promise<ExamAttemptRow | null>;
-  listAdminSubmissions(creatorId?: string, examId?: string): Promise<AdminSubmissionSummary[]>;
+  listAdminSubmissions(
+    creatorId?: string,
+    examId?: string,
+    userId?: string,
+  ): Promise<AdminSubmissionSummary[]>;
   updateAttemptEssayGrades(
     id: string,
     score: number,

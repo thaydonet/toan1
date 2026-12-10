@@ -576,6 +576,8 @@ export interface CreateBankQuestionsPayload {
   grade: string;
   chapter: string;
   lesson: string;
+  questionType?: string;
+  questionTypeId?: number;
   questions: ExamQuestion[];
 }
 
@@ -588,6 +590,13 @@ export function validateCreateBankQuestionsPayload(
   const grade = asTrimmedString(input.grade) || 'Toán 12';
   const chapter = asTrimmedString(input.chapter).slice(0, 160);
   const lesson = asTrimmedString(input.lesson).slice(0, 160);
+  const questionType = asTrimmedString(input.questionType).slice(0, 160);
+  const questionTypeId =
+    typeof input.questionTypeId === 'number' &&
+    Number.isInteger(input.questionTypeId) &&
+    input.questionTypeId > 0
+      ? input.questionTypeId
+      : undefined;
   const normalizedQ = normalizeExamQuestions(input.questions);
   if (!normalizedQ.ok) {
     return { ok: false, errors: normalizedQ.errors };
@@ -598,6 +607,8 @@ export function validateCreateBankQuestionsPayload(
       grade,
       chapter,
       lesson,
+      ...(questionType ? { questionType } : {}),
+      ...(questionTypeId !== undefined ? { questionTypeId } : {}),
       questions: normalizedQ.questions,
     },
   };

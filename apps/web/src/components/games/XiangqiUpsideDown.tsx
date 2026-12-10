@@ -5,6 +5,7 @@ import {
   analyzeXiangqiMove,
   findXiangqiGeneral,
   formatXiangqiMove,
+  getAllLegalXiangqiMoves,
   getLegalXiangqiMoves,
   getXiangqiStatus,
   type XiangqiColor,
@@ -15,8 +16,11 @@ import {
   type XiangqiPieceType,
 } from '../../lib/games/xiangqi-engine';
 import {
+  UPSIDE_DOWN_MAX_CAPTURELESS_PLIES,
   countHiddenPieces,
   createUpsideDownLayout,
+  getUpsideDownOutcome,
+  isHiddenMoveForbidden,
   playHiddenMove,
   type UpsideDownLayout,
 } from '../../lib/games/xiangqi-upside-down';
@@ -35,6 +39,37 @@ const LEVELS: readonly { id: AiLevel; label: string; icon: string }[] = [
 const ROWS = 10;
 const COLS = 9;
 
+const PIECE_VALUE: Record<XiangqiPieceType, number> = {
+  K: 1000,
+  R: 9,
+  C: 4.5,
+  H: 4,
+  E: 2,
+  A: 2,
+  P: 1,
+};
+
+/** Chọn nước dự phòng khi nước máy muốn đi bị luật cấm chiếu 10 lần chặn. */
+function pickFallbackMove(
+  layout: UpsideDownLayout,
+  candidates: XiangqiMove[],
+  rng: () => number,
+): XiangqiMove | null {
+  if (candidates.length === 0) return null;
+  let best: XiangqiMove | null = null;
+  let bestScore = -Infinity;
+  for (const move of candidates) {
+    const target = layout.state.board[move.to.r]?.[move.to.c] ?? null;
+    const targetValue = target ? (PIECE_VALUE[target.type] ?? 0) : 0;
+    const score = targetValue + rng() * 0.5;
+    if (score > bestScore) {
+      bestScore = score;
+      best = move;
+    }
+  }
+  return best;
+}
+
 interface HiddenSnapshot {
   layout: UpsideDownLayout;
   capturedByR: XiangqiPiece[];
@@ -48,6 +83,7 @@ interface HiddenMoveLog {
   color: XiangqiColor;
   captured: XiangqiPiece | null;
   revealedAs: XiangqiPieceType | null;
+  gaveCheck: boolean;
 }
 
 /**
@@ -78,20 +114,26 @@ export function XiangqiUpsideDown() {
     () => getXiangqiStatus(layout.state, XIANGQI_UPSIDE_DOWN_VARIANT),
     [layout.state],
   );
-  const finished = status === 'checkmate' || status === 'stalemate';
+  const outcome = useMemo(() => getUpsideDownOutcome(layout), [layout]);
+  const finished = outcome.kind !== 'playing';
   const checkedGeneral = useMemo(
     () =>
-      status === 'check' || status === 'checkmate'
+      !finished && (status === 'check' || status === 'checkmate')
         ? findXiangqiGeneral(layout.state.board, layout.state.turn)
         : null,
-    [status, layout.state],
+    [status, layout.state, finished],
   );
   const legalMoves = useMemo(
     () =>
       selected
-        ? getLegalXiangqiMoves(layout.state, selected.r, selected.c, XIANGQI_UPSIDE_DOWN_VARIANT)
+        ? getLegalXiangqiMoves(
+            layout.state,
+            selected.r,
+            selected.c,
+            XIANGQI_UPSIDE_DOWN_VARIANT,
+          ).filter((move) => !isHiddenMoveForbidden(layout, move))
         : [],
-    [layout.state, selected],
+    [layout, selected],
   );
 
   const showTruth = revealAll || finished;
@@ -145,6 +187,10 @@ export function XiangqiUpsideDown() {
     (move: XiangqiMove) => {
       const moving = layout.state.board[move.from.r]?.[move.from.c] ?? null;
       if (!moving) return;
+      if (isHiddenMoveForbidden(layout, move)) {
+        setToast('🚫 Cấm chiếu Tướng liên tiếp 10 lần — hãy chọn nước khác.');
+        return;
+      }
 
       const result = playHiddenMove(layout, move);
       const nextLayout = result.layout;
@@ -170,6 +216,7 @@ export function XiangqiUpsideDown() {
           color: moving.color,
           captured: result.captured,
           revealedAs: result.revealedType,
+          gaveCheck: result.gaveCheck,
         },
       ]);
       setLayout(nextLayout);
@@ -179,33 +226,54 @@ export function XiangqiUpsideDown() {
       setCapturedByR(nextCapturedR);
       setCapturedByB(nextCapturedB);
 
-      const nextStatus = getXiangqiStatus(nextLayout.state, XIANGQI_UPSIDE_DOWN_VARIANT);
-      if ((nextStatus === 'checkmate' || nextStatus === 'stalemate') && !rewardedRef.current) {
-        rewardedRef.current = true;
-        const playerWon = nextLayout.state.turn === 'b';
-        const reward = playerWon
-          ? awardGameReward({
-              category: 'entertainment',
-              gameId: 'xiangqi',
-              points: level === 'hard' ? 180 : level === 'medium' ? 130 : 90,
-              coins: 40,
-              stars: 4,
-              won: true,
-            })
-          : awardGameReward({
-              category: 'entertainment',
-              gameId: 'xiangqi',
-              points: 30,
-              coins: 8,
-              stars: 1,
-              won: false,
-            });
+      const nextOutcome = getUpsideDownOutcome(nextLayout);
+      if (nextOutcome.kind === 'playing' || rewardedRef.current) return;
+      rewardedRef.current = true;
+
+      if (nextOutcome.kind === 'draw') {
+        const reward = awardGameReward({
+          category: 'entertainment',
+          gameId: 'xiangqi',
+          points: 50,
+          coins: 10,
+          stars: 1,
+          won: false,
+        });
         setToast(
-          `${playerWon ? '🏆 Bạn thắng cờ úp!' : '🤖 Máy thắng ván này'} · +${
-            reward.addedPoints
-          } điểm, +${reward.addedCoins} xu, +${reward.addedStars} ⭐`,
+          `🤝 Hòa sau ${UPSIDE_DOWN_MAX_CAPTURELESS_PLIES} nước không ăn quân · +${reward.addedPoints} điểm, +${reward.addedCoins} xu, +${reward.addedStars} ⭐`,
         );
+        return;
       }
+
+      const playerWon = nextOutcome.winner === 'r';
+      const reasonLabel =
+        nextOutcome.reason === 'checkmate'
+          ? 'chiếu hết'
+          : nextOutcome.reason === 'stalemate'
+            ? 'hết nước đi'
+            : 'cấm chiếu 10 lần liên tiếp';
+      const reward = playerWon
+        ? awardGameReward({
+            category: 'entertainment',
+            gameId: 'xiangqi',
+            points: level === 'hard' ? 180 : level === 'medium' ? 130 : 90,
+            coins: 40,
+            stars: 4,
+            won: true,
+          })
+        : awardGameReward({
+            category: 'entertainment',
+            gameId: 'xiangqi',
+            points: 30,
+            coins: 8,
+            stars: 1,
+            won: false,
+          });
+      setToast(
+        `${playerWon ? '🏆 Bạn thắng cờ úp!' : '🤖 Máy thắng ván này'} · ${reasonLabel} · +${
+          reward.addedPoints
+        } điểm, +${reward.addedCoins} xu, +${reward.addedStars} ⭐`,
+      );
     },
     [layout, capturedByR, capturedByB, lastMove, moveLog.length, level],
   );
@@ -224,7 +292,15 @@ export function XiangqiUpsideDown() {
         XIANGQI_UPSIDE_DOWN_VARIANT,
       );
       setAiThinking(false);
-      if (analysis.move) commitMove(analysis.move);
+      let chosen = analysis.move;
+      if (chosen && isHiddenMoveForbidden(layout, chosen)) {
+        const candidates = getAllLegalXiangqiMoves(
+          layout.state,
+          XIANGQI_UPSIDE_DOWN_VARIANT,
+        ).filter((move) => !isHiddenMoveForbidden(layout, move));
+        chosen = pickFallbackMove(layout, candidates, Math.random);
+      }
+      if (chosen) commitMove(chosen);
     }, 260);
     aiTimerRef.current = timer;
 
@@ -379,10 +455,16 @@ export function XiangqiUpsideDown() {
               .join(' ')}
           >
             <div className="xq-status__main">
-              {finished ? (
+              {outcome.kind === 'draw' ? (
+                <span>🤝 Hòa · {UPSIDE_DOWN_MAX_CAPTURELESS_PLIES} nước không ăn quân</span>
+              ) : outcome.kind === 'win' ? (
                 <span>
-                  🏆 {layout.state.turn === 'r' ? 'Đen' : 'Đỏ'} thắng ·{' '}
-                  {status === 'checkmate' ? 'chiếu hết' : 'hết nước đi'}
+                  🏆 {outcome.winner === 'r' ? 'Đỏ' : 'Đen'} thắng ·{' '}
+                  {outcome.reason === 'checkmate'
+                    ? 'chiếu hết'
+                    : outcome.reason === 'stalemate'
+                      ? 'hết nước đi'
+                      : 'cấm chiếu 10 lần liên tiếp'}
                 </span>
               ) : aiThinking ? (
                 <span>
@@ -404,8 +486,25 @@ export function XiangqiUpsideDown() {
             </div>
             <div className="xq-status__meta">
               <span>Nước #{layout.state.moveCount}</span>
+              <span
+                className={
+                  layout.rules.capturelessPlies >= UPSIDE_DOWN_MAX_CAPTURELESS_PLIES - 20
+                    ? 'is-warn'
+                    : undefined
+                }
+              >
+                Không ăn quân {layout.rules.capturelessPlies}/{UPSIDE_DOWN_MAX_CAPTURELESS_PLIES}
+              </span>
             </div>
           </div>
+
+          {!finished && (layout.rules.checkStreak.r >= 8 || layout.rules.checkStreak.b >= 8) && (
+            <p className="xq-rule-warn" role="status">
+              ⚡ {layout.rules.checkStreak.r >= layout.rules.checkStreak.b ? 'Đỏ' : 'Đen'} đã chiếu{' '}
+              {Math.max(layout.rules.checkStreak.r, layout.rules.checkStreak.b)} nước liên tiếp —
+              nước chiếu thứ 10 sẽ bị cấm.
+            </p>
+          )}
 
           {toast && (
             <div className="xq-toast" role="status">
@@ -479,6 +578,14 @@ export function XiangqiUpsideDown() {
               <li>
                 <strong>Sĩ và Tượng được qua sông</strong> để chiến đấu (Sĩ chiến, Tượng chiến).
               </li>
+              <li>
+                <strong>Hòa</strong> nếu sau {UPSIDE_DOWN_MAX_CAPTURELESS_PLIES} nước liên tiếp mà
+                không có quân nào bị ăn.
+              </li>
+              <li>
+                <strong>Cấm chiếu Tướng 10 lần liên tiếp</strong>: nước chiếu thứ 10 của một bên là
+                nước không hợp lệ.
+              </li>
               <li>Bắt quân úp sẽ thấy danh tính thật của quân bị ăn.</li>
             </ul>
           </div>
@@ -506,6 +613,7 @@ export function XiangqiUpsideDown() {
                       />
                       <span className="xq-move-text">
                         {entry.notation}
+                        {entry.gaveCheck && <span className="xq-move-capture">chiếu</span>}
                         {entry.revealedAs && (
                           <span className="xq-move-capture">
                             lật: {XIANGQI_PIECE_LABELS[entry.color][entry.revealedAs].vi}

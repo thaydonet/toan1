@@ -15,9 +15,19 @@ export const AUTH_TOKEN_KEY = 'toan1:auth-token';
 export function getApiBaseUrl(): string {
   const configured =
     typeof import.meta !== 'undefined' && import.meta.env?.PUBLIC_API_BASE_URL
-      ? String(import.meta.env.PUBLIC_API_BASE_URL)
-      : 'http://127.0.0.1:8787';
-  return configured.replace(/\/+$/, '');
+      ? String(import.meta.env.PUBLIC_API_BASE_URL).trim()
+      : '';
+  if (configured) {
+    return configured.replace(/\/+$/, '');
+  }
+  if (
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    return '';
+  }
+  return 'http://127.0.0.1:8787';
 }
 
 export function getStoredAuthToken(): string | null {

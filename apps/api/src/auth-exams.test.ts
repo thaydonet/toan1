@@ -352,6 +352,7 @@ describe('Auth, Exams, Results & Bank API', () => {
         grade: 'Toán 12',
         chapter: 'Hàm số',
         lesson: 'Cực trị',
+        questionType: 'Tìm cực trị hàm bậc ba',
         questions: [
           {
             type: 'mcq',
@@ -367,12 +368,33 @@ describe('Auth, Exams, Results & Bank API', () => {
       },
     });
     expect(bankAdd.status).toBe(201);
+    const bankAddBody = (await bankAdd.json()) as {
+      items: Array<{ id: string; questionType?: string }>;
+    };
+    expect(bankAddBody.items[0]?.questionType).toBe('Tìm cực trị hàm bậc ba');
 
     const bankList = await req(fetch, env, '/api/v1/admin/bank?grade=To%C3%A1n%2012', {
       token: adminToken,
     });
     expect(bankList.status).toBe(200);
-    const bankBody = (await bankList.json()) as { items: Array<{ id: string }> };
+    const bankBody = (await bankList.json()) as {
+      items: Array<{ id: string; questionType?: string }>;
+    };
     expect(bankBody.items).toHaveLength(1);
+    expect(bankBody.items[0]?.questionType).toBe('Tìm cực trị hàm bậc ba');
+
+    // Delete bank question
+    const bankDel = await req(fetch, env, `/api/v1/admin/bank/${bankBody.items[0]!.id}`, {
+      method: 'DELETE',
+      token: adminToken,
+    });
+    expect(bankDel.status).toBe(200);
+
+    const bankListAfter = await req(fetch, env, '/api/v1/admin/bank?grade=To%C3%A1n%2012', {
+      token: adminToken,
+    });
+    expect(bankListAfter.status).toBe(200);
+    const bankBodyAfter = (await bankListAfter.json()) as { items: Array<{ id: string }> };
+    expect(bankBodyAfter.items).toHaveLength(0);
   });
 });

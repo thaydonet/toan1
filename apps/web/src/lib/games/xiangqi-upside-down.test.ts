@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { XiangqiPieceType } from './xiangqi-engine.js';
 import {
+  UPSIDE_DOWN_MAX_CAPTURELESS_PLIES,
   UPSIDE_DOWN_POOL,
   countHiddenPieces,
   createUpsideDownLayout,
+  getUpsideDownOutcome,
+  isHiddenMoveForbidden,
   playHiddenMove,
+  type UpsideDownLayout,
 } from './xiangqi-upside-down.js';
 
 function seededRng(seed: number): () => number {
@@ -14,6 +18,40 @@ function seededRng(seed: number): () => number {
     return state / 0x100000000;
   };
 }
+
+/** Bàn cờ trống với hai Tướng đặt an toàn, dùng cho các test luật. */
+function emptyDuelLayout(): UpsideDownLayout {
+  const layout = createUpsideDownLayout(seededRng(1));
+  for (let r = 0; r < 10; r += 1) {
+    for (let c = 0; c < 9; c += 1) {
+      layout.state.board[r]![c] = null;
+      layout.truth[r]![c] = null;
+      layout.revealed[r]![c] = false;
+    }
+  }
+
+  layout.state.board[0]![4] = { color: 'b', type: 'K' };
+  layout.truth[0]![4] = 'K';
+  layout.revealed[0]![4] = true;
+  layout.state.board[9]![3] = { color: 'r', type: 'K' };
+  layout.truth[9]![3] = 'K';
+  layout.revealed[9]![3] = true;
+  layout.state.turn = 'r';
+  layout.state.moveCount = 1;
+  layout.rules = { capturelessPlies: 0, checkStreak: { r: 0, b: 0 } };
+  return layout;
+}
+
+/** Thêm một quân Xe đỏ đã lộ mặt ở (5,0). */
+function withRedRook(layout: UpsideDownLayout): UpsideDownLayout {
+  layout.state.board[5]![0] = { color: 'r', type: 'R' };
+  layout.truth[5]![0] = 'R';
+  layout.revealed[5]![0] = true;
+  return layout;
+}
+
+const CHECKING_MOVE = { from: { r: 5, c: 0 }, to: { r: 0, c: 0 } } as const;
+const QUIET_MOVE = { from: { r: 5, c: 0 }, to: { r: 5, c: 1 } } as const;
 
 describe('xiangqi upside-down layout', () => {
   it('keeps kings face-up and hides 15 shuffled pieces per side', () => {
@@ -78,5 +116,68 @@ describe('xiangqi upside-down layout', () => {
     expect(result.captured).toEqual({ color: 'b', type: 'H' });
     expect(result.layout.state.board[5]![1]).toBeNull();
     expect(result.layout.state.board[5]![0]).toEqual({ color: 'r', type: 'R' });
+  });
+
+  it('counts captureless plies and resets the counter after a capture', () => {
+    const quiet = withRedRook(emptyDuelLayout());
+    quiet.rules.capturelessPlies = 4;
+    const quietResult = playHiddenMove(quiet, QUIET_MOVE);
+    expect(quietResult.captured).toBeNull();
+    expect(quietResult.layout.rules.capturelessPlies).toBe(5);
+
+    const capturing = withRedRook(emptyDuelLayout());
+    capturing.rules.capturelessPlies = 4;
+    capturing.state.board[5]![1] = { color: 'b', type: 'P' };
+    capturing.truth[5]![1] = 'P';
+    capturing.revealed[5]![1] = true;
+    const captureResult = playHiddenMove(capturing, QUIET_MOVE);
+    expect(captureResult.captured).toEqual({ color: 'b', type: 'P' });
+    expect(captureResult.layout.rules.capturelessPlies).toBe(0);
+  });
+
+  it('forbids the tenth consecutive check but allows the ninth', () => {
+    const layout = withRedRook(emptyDuelLayout());
+    layout.rules.checkStreak.r = 9;
+    expect(isHiddenMoveForbidden(layout, QUIET_MOVE)).toBe(false);
+    expect(isHiddenMoveForbidden(layout, CHECKING_MOVE)).toBe(true);
+
+    const ninth = withRedRook(emptyDuelLayout());
+    ninth.rules.checkStreak.r = 8;
+    expect(isHiddenMoveForbidden(ninth, CHECKING_MOVE)).toBe(false);
+
+    const checked = playHiddenMove(ninth, CHECKING_MOVE);
+    expect(checked.gaveCheck).toBe(true);
+    expect(checked.layout.rules.checkStreak.r).toBe(9);
+
+    const quiet = playHiddenMove(layout, QUIET_MOVE);
+    expect(quiet.gaveCheck).toBe(false);
+    expect(quiet.layout.rules.checkStreak.r).toBe(0);
+  });
+
+  it('judges check from the revealed true type, not the nominal slot type', () => {
+    // Quân úp ở ô Xe, đi như Xe sang (0,0), nhưng thật ra là Pháo: không có
+    // quân chắn nên Pháo không chiếu Tướng.
+    const cannon = withRedRook(emptyDuelLayout());
+    cannon.revealed[5]![0] = false;
+    cannon.truth[5]![0] = 'C';
+    cannon.rules.checkStreak.r = 9;
+
+    const result = playHiddenMove(cannon, CHECKING_MOVE);
+    expect(result.revealedType).toBe('C');
+    expect(result.gaveCheck).toBe(false);
+    expect(isHiddenMoveForbidden(cannon, CHECKING_MOVE)).toBe(false);
+
+    const rook = withRedRook(emptyDuelLayout());
+    rook.rules.checkStreak.r = 9;
+    expect(isHiddenMoveForbidden(rook, CHECKING_MOVE)).toBe(true);
+  });
+
+  it('declares a draw after 120 captureless plies', () => {
+    const layout = withRedRook(emptyDuelLayout());
+    layout.rules.capturelessPlies = UPSIDE_DOWN_MAX_CAPTURELESS_PLIES - 1;
+    expect(getUpsideDownOutcome(layout)).toEqual({ kind: 'playing' });
+
+    layout.rules.capturelessPlies = UPSIDE_DOWN_MAX_CAPTURELESS_PLIES;
+    expect(getUpsideDownOutcome(layout)).toEqual({ kind: 'draw', reason: 'captureless' });
   });
 });

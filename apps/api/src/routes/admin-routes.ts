@@ -5,6 +5,7 @@ import type {
   ExamQuestion,
   SubmissionQuestionGrade,
 } from '@toan1/shared';
+import type { BankQuestionRow } from '../repositories/types.js';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { hashPassword, toPublicUser } from '../services/auth-service.js';
 import {
@@ -36,6 +37,30 @@ function parseJsonSafe<T>(raw: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function toBankQuestionRecord(r: BankQuestionRow): BankQuestionRecord {
+  return {
+    id: r.id,
+    grade: r.grade,
+    chapter: r.chapter,
+    lesson: r.lesson,
+    questionType: r.question_type || undefined,
+    questionTypeId: r.question_type_id ?? undefined,
+    type: r.type,
+    question: r.question,
+    option_a: r.option_a || undefined,
+    option_b: r.option_b || undefined,
+    option_c: r.option_c || undefined,
+    option_d: r.option_d || undefined,
+    correct_option: r.correct_option || undefined,
+    explanation: r.explanation || undefined,
+    difficulty: r.difficulty,
+    isDynamic: r.is_dynamic === 1 ? true : undefined,
+    source: r.source || undefined,
+    createdBy: r.created_by,
+    createdAt: r.created_at,
+  };
 }
 
 export async function handleAdminRoutes(
@@ -340,23 +365,7 @@ export async function handleAdminRoutes(
     const grade = url.searchParams.get('grade') ?? undefined;
     const type = url.searchParams.get('type') ?? undefined;
     const rows = await ctx.repo.listBankQuestions(grade, type);
-    const items: BankQuestionRecord[] = rows.map((r) => ({
-      id: r.id,
-      grade: r.grade,
-      chapter: r.chapter,
-      lesson: r.lesson,
-      type: r.type,
-      question: r.question,
-      option_a: r.option_a || undefined,
-      option_b: r.option_b || undefined,
-      option_c: r.option_c || undefined,
-      option_d: r.option_d || undefined,
-      correct_option: r.correct_option || undefined,
-      explanation: r.explanation || undefined,
-      difficulty: r.difficulty,
-      createdBy: r.created_by,
-      createdAt: r.created_at,
-    }));
+    const items: BankQuestionRecord[] = rows.map(toBankQuestionRecord);
     return jsonResponse({ items });
   }
 
@@ -376,10 +385,11 @@ export async function handleAdminRoutes(
 
     const inserted = await ctx.repo.insertBankQuestions(
       validation.data.questions.map((q) => ({
-        id: createId(),
         grade: validation.data.grade,
         chapter: validation.data.chapter,
         lesson: validation.data.lesson,
+        questionType: validation.data.questionType,
+        questionTypeId: validation.data.questionTypeId,
         type: q.type,
         question: q.question,
         optionA: q.option_a ?? '',
@@ -389,11 +399,12 @@ export async function handleAdminRoutes(
         correctOption: q.correct_option ?? '',
         explanation: q.explanation ?? '',
         difficulty: q.difficulty ?? 'medium',
+        source: q.source,
         createdBy: auth.user.id,
       })),
     );
 
-    return jsonResponse({ insertedCount: inserted.length, items: inserted }, 201);
+    return jsonResponse({ insertedCount: inserted.length, items: inserted.map(toBankQuestionRecord) }, 201);
   }
 
   const bankDeleteMatch = /^\/api\/v1\/admin\/bank\/([a-zA-Z0-9_-]{1,100})$/.exec(path);

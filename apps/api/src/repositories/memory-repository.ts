@@ -83,6 +83,7 @@ export function createMemoryRepository(
   const exams = new Map<string, ExamRow>();
   const examAttempts = new Map<string, ExamAttemptRow>();
   const bankQuestions = new Map<string, BankQuestionRow>();
+  let nextBankQuestionId = 1;
 
   return {
     attempts,
@@ -454,10 +455,12 @@ export function createMemoryRepository(
     async listAdminSubmissions(
       creatorId?: string,
       examId?: string,
+      userId?: string,
     ): Promise<AdminSubmissionSummary[]> {
       const out: AdminSubmissionSummary[] = [];
       for (const a of examAttempts.values()) {
         if (a.status !== 'submitted') continue;
+        if (userId && a.user_id !== userId) continue;
         if (examId && examId !== 'all' && a.exam_id !== examId) continue;
         const exam = exams.get(a.exam_id);
         if (!exam) continue;
@@ -538,11 +541,15 @@ export function createMemoryRepository(
       const now = new Date().toISOString();
       const inserted: BankQuestionRow[] = [];
       for (const item of items) {
+        const id = item.id ?? String(nextBankQuestionId++);
+        const questionType = item.questionType?.trim() || 'Mặc định';
         const row: BankQuestionRow = {
-          id: item.id,
+          id,
           grade: item.grade,
           chapter: item.chapter,
           lesson: item.lesson,
+          question_type: questionType,
+          question_type_id: item.questionTypeId ?? 1,
           type: item.type,
           question: item.question,
           option_a: item.optionA,
@@ -552,6 +559,8 @@ export function createMemoryRepository(
           correct_option: item.correctOption,
           explanation: item.explanation,
           difficulty: item.difficulty,
+          is_dynamic: 0,
+          source: item.source ?? null,
           created_by: item.createdBy,
           created_at: now,
           updated_at: now,

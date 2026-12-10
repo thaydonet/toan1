@@ -22,6 +22,138 @@ import type {
   UserUpdate,
 } from './types.js';
 
+const DYNAMIC_QUESTION_RE =
+  /\{tinh:|iff\(|![a-zA-Z_][a-zA-Z0-9_]*(?::[^!]+|\([^!)]+\))?!/;
+
+function slugifySegment(text: string, fallback: string): string {
+  const slug = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+  return slug || fallback;
+}
+
+function extractGradeNumber(gradeLabel: string): number | null {
+  const match = /\b(1[0-2]|[1-9])\b/.exec(gradeLabel);
+  return match?.[1] ? Number(match[1]) : null;
+}
+
+function isDynamicQuestionText(fields: readonly string[]): number {
+  return DYNAMIC_QUESTION_RE.test(fields.join(' ')) ? 1 : 0;
+}
+
+async function ensureQuestionTypeId(
+  db: D1Database,
+  params: {
+    questionTypeId?: number;
+    grade: string;
+    chapter: string;
+    lesson: string;
+    questionType?: string;
+    createdBy: string | null;
+    now: string;
+  },
+): Promise<{ id: number; questionType: string }> {
+  const fallbackQType = (params.questionType ?? '').trim() || 'Mặc định';
+
+  if (params.questionTypeId && params.questionTypeId > 0) {
+    const existingQt = await db
+      .prepare(`SELECT id, name FROM question_types WHERE id = ? LIMIT 1`)
+      .bind(params.questionTypeId)
+      .first<{ id: number; name: string }>();
+    if (existingQt) {
+      return { id: Number(existingQt.id), questionType: existingQt.name };
+    }
+  }
+
+  const subjectName = params.grade.trim() || 'Toán 12';
+  const subjectSlug = slugifySegment(subjectName, 'toan');
+  const existingSub = await db
+    .prepare(`SELECT id FROM subjects WHERE slug = ? LIMIT 1`)
+    .bind(subjectSlug)
+    .first<{ id: number }>();
+
+  let subjectId: number;
+  if (existingSub) {
+    subjectId = Number(existingSub.id);
+  } else {
+    const res = await db
+      .prepare(
+        `INSERT INTO subjects (name, slug, grade, is_active, created_at, updated_at, code)
+         VALUES (?, ?, ?, 1, ?, ?, '')`,
+      )
+      .bind(subjectName, subjectSlug, extractGradeNumber(subjectName), params.now, params.now)
+      .run();
+    subjectId = Number(res.meta.last_row_id);
+  }
+
+  const chapterName = params.chapter.trim() || 'Chung';
+  const chapterSlug = slugifySegment(chapterName, 'chung');
+  const existingChap = await db
+    .prepare(`SELECT id FROM chapters WHERE subject_id = ? AND slug = ? LIMIT 1`)
+    .bind(subjectId, chapterSlug)
+    .first<{ id: number }>();
+
+  let chapterId: number;
+  if (existingChap) {
+    chapterId = Number(existingChap.id);
+  } else {
+    const res = await db
+      .prepare(
+        `INSERT INTO chapters (subject_id, name, slug, is_active, created_at, updated_at, code)
+         VALUES (?, ?, ?, 1, ?, ?, '')`,
+      )
+      .bind(subjectId, chapterName, chapterSlug, params.now, params.now)
+      .run();
+    chapterId = Number(res.meta.last_row_id);
+  }
+
+  const lessonName = params.lesson.trim() || 'Chung';
+  const lessonSlug = slugifySegment(lessonName, 'chung');
+  const existingLesson = await db
+    .prepare(`SELECT id FROM lessons WHERE chapter_id = ? AND slug = ? LIMIT 1`)
+    .bind(chapterId, lessonSlug)
+    .first<{ id: number }>();
+
+  let lessonId: number;
+  if (existingLesson) {
+    lessonId = Number(existingLesson.id);
+  } else {
+    const res = await db
+      .prepare(
+        `INSERT INTO lessons (chapter_id, name, slug, is_active, created_at, updated_at, code, is_published, created_by)
+         VALUES (?, ?, ?, 1, ?, ?, '', 1, ?)`,
+      )
+      .bind(chapterId, lessonName, lessonSlug, params.now, params.now, params.createdBy)
+      .run();
+    lessonId = Number(res.meta.last_row_id);
+  }
+
+  const qTypeSlug = slugifySegment(fallbackQType, 'mac-dinh');
+  const existingQType = await db
+    .prepare(`SELECT id FROM question_types WHERE lesson_id = ? AND slug = ? LIMIT 1`)
+    .bind(lessonId, qTypeSlug)
+    .first<{ id: number }>();
+
+  if (existingQType) {
+    return { id: Number(existingQType.id), questionType: fallbackQType };
+  }
+
+  const res = await db
+    .prepare(
+      `INSERT INTO question_types (lesson_id, name, slug, is_active, created_at, updated_at, code)
+       VALUES (?, ?, ?, 1, ?, ?, '')`,
+    )
+    .bind(lessonId, fallbackQType, qTypeSlug, params.now, params.now)
+    .run();
+  return { id: Number(res.meta.last_row_id), questionType: fallbackQType };
+}
+
 export function createD1Repository(db: D1Database): Toan1Repository {
   return {
     async listPublishedExperiences(typeFilter?: string): Promise<ExperienceRow[]> {
@@ -636,6 +768,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     async listAdminSubmissions(
       creatorId?: string,
       examId?: string,
+      userId?: string,
     ): Promise<AdminSubmissionSummary[]> {
       const conditions: string[] = [`a.status = 'submitted'`];
       const bindings: unknown[] = [];
@@ -643,6 +776,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       if (creatorId) {
         conditions.push(`e.created_by = ?`);
         bindings.push(creatorId);
+      }
+      if (userId) {
+        conditions.push(`a.user_id = ?`);
+        bindings.push(userId);
       }
       if (examId && examId !== 'all') {
         conditions.push(`a.exam_id = ?`);
@@ -728,20 +865,55 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     },
 
     async listBankQuestions(gradeFilter?: string, typeFilter?: string): Promise<BankQuestionRow[]> {
-      const conditions: string[] = [];
+      const conditions: string[] = [`q.is_active = 1`];
       const bindings: unknown[] = [];
 
       if (gradeFilter && gradeFilter !== 'all') {
-        conditions.push(`grade = ?`);
-        bindings.push(gradeFilter);
+        conditions.push(
+          `(s.name = ? OR ('Toán ' || CAST(s.grade AS TEXT)) = ? OR CAST(s.grade AS TEXT) = ?)`,
+        );
+        bindings.push(gradeFilter, gradeFilter, gradeFilter);
       }
       if (typeFilter && typeFilter !== 'all') {
-        conditions.push(`type = ?`);
-        bindings.push(typeFilter);
+        if (typeFilter === 'msq') {
+          conditions.push(`q.type IN ('msq', 'tf')`);
+        } else {
+          conditions.push(`q.type = ?`);
+          bindings.push(typeFilter);
+        }
       }
 
-      const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-      const sql = `SELECT * FROM bank_questions ${where} ORDER BY created_at DESC LIMIT 500`;
+      const sql = `
+        SELECT
+          CAST(q.id AS TEXT) AS id,
+          COALESCE(s.name, 'Khác') AS grade,
+          COALESCE(c.name, '') AS chapter,
+          COALESCE(l.name, '') AS lesson,
+          COALESCE(qt.name, '') AS question_type,
+          q.question_type_id,
+          CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
+          q.question_text AS question,
+          q.option_a,
+          q.option_b,
+          q.option_c,
+          q.option_d,
+          q.correct_option,
+          COALESCE(q.explanation, '') AS explanation,
+          COALESCE(q.difficulty, 'medium') AS difficulty,
+          q.is_dynamic,
+          q.source,
+          q.created_by,
+          q.created_at,
+          q.updated_at
+        FROM questions q
+        LEFT JOIN question_types qt ON qt.id = q.question_type_id
+        LEFT JOIN lessons l ON l.id = qt.lesson_id
+        LEFT JOIN chapters c ON c.id = l.chapter_id
+        LEFT JOIN subjects s ON s.id = c.subject_id
+        WHERE ${conditions.join(' AND ')}
+        ORDER BY q.created_at DESC, q.id DESC
+        LIMIT 500
+      `;
       const stmt = db.prepare(sql);
       const res = await (
         bindings.length > 0 ? stmt.bind(...bindings) : stmt
@@ -752,21 +924,46 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     async insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]> {
       const now = new Date().toISOString();
       const inserted: BankQuestionRow[] = [];
+      const qtCache = new Map<string, { id: number; questionType: string }>();
 
       for (const item of items) {
-        await db
+        const cacheKey = `${item.questionTypeId ?? ''}|${item.grade}|${item.chapter}|${item.lesson}|${item.questionType ?? ''}`;
+        let resolved = qtCache.get(cacheKey);
+        if (!resolved) {
+          resolved = await ensureQuestionTypeId(db, {
+            questionTypeId: item.questionTypeId,
+            grade: item.grade,
+            chapter: item.chapter,
+            lesson: item.lesson,
+            questionType: item.questionType,
+            createdBy: item.createdBy,
+            now,
+          });
+          qtCache.set(cacheKey, resolved);
+        }
+
+        const isDynamic = isDynamicQuestionText([
+          item.question,
+          item.optionA,
+          item.optionB,
+          item.optionC,
+          item.optionD,
+          item.correctOption,
+          item.explanation,
+        ]);
+        const source = item.source ?? null;
+
+        const res = await db
           .prepare(
-            `INSERT INTO bank_questions (
-               id, grade, chapter, lesson, type, question,
+            `INSERT INTO questions (
+               question_type_id, type, question_text,
                option_a, option_b, option_c, option_d,
-               correct_option, explanation, difficulty, created_by, created_at, updated_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               correct_option, explanation, difficulty, is_dynamic, source,
+               is_active, created_by, created_at, updated_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
           )
           .bind(
-            item.id,
-            item.grade,
-            item.chapter,
-            item.lesson,
+            resolved.id,
             item.type,
             item.question,
             item.optionA,
@@ -776,6 +973,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
             item.correctOption,
             item.explanation,
             item.difficulty,
+            isDynamic,
+            source,
             item.createdBy,
             now,
             now,
@@ -783,10 +982,12 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           .run();
 
         inserted.push({
-          id: item.id,
+          id: String(res.meta.last_row_id ?? ''),
           grade: item.grade,
           chapter: item.chapter,
           lesson: item.lesson,
+          question_type: resolved.questionType,
+          question_type_id: resolved.id,
           type: item.type,
           question: item.question,
           option_a: item.optionA,
@@ -796,6 +997,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           correct_option: item.correctOption,
           explanation: item.explanation,
           difficulty: item.difficulty,
+          is_dynamic: isDynamic,
+          source,
           created_by: item.createdBy,
           created_at: now,
           updated_at: now,
@@ -805,14 +1008,18 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     },
 
     async deleteBankQuestion(id: string): Promise<boolean> {
-      const res = await db.prepare(`DELETE FROM bank_questions WHERE id = ?`).bind(id).run();
+      const numId = Number(id);
+      if (!Number.isInteger(numId) || numId <= 0) {
+        return false;
+      }
+      const res = await db.prepare(`DELETE FROM questions WHERE id = ?`).bind(numId).run();
       return (res.meta.changes ?? 0) > 0;
     },
 
     async getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats> {
       const totalUsers = await this.countUsers();
       const bankCountRow = await db
-        .prepare(`SELECT COUNT(*) AS cnt FROM bank_questions`)
+        .prepare(`SELECT COUNT(*) AS cnt FROM questions WHERE is_active = 1`)
         .first<{ cnt: number }>();
 
       const examsQuery = creatorId

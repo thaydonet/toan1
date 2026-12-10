@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, BookOpenCheck, FilePlus2, LayoutDashboard, LogOut, Users } from 'lucide-react';
 import { useAuth } from '../../lib/auth';
+import { AdminLoginModal } from './AdminLoginModal';
 import { AdminOverviewTab } from './AdminOverviewTab';
+import { StudentPortal } from './StudentPortal';
+import { StudentsTab } from './StudentsTab';
 import { ExamCreatorStudio } from './ExamCreatorStudio';
 import { ExamManagerTab } from './ExamManagerTab';
 import { TeacherResultsTab } from './TeacherResultsTab';
 import { UserManagerTab } from './UserManagerTab';
 import './admin.css';
 
-type AdminTab = 'overview' | 'create' | 'exams' | 'results' | 'users';
+type AdminTab = 'overview' | 'create' | 'exams' | 'results' | 'students' | 'users';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 
 function readInitialTab(): AdminTab {
   if (typeof window === 'undefined') return 'overview';
   const param = new URLSearchParams(window.location.search).get('tab');
-  if (param === 'create' || param === 'exams' || param === 'results' || param === 'users') {
+  if (param === 'create' || param === 'exams' || param === 'results' || param === 'students' || param === 'users') {
     return param;
   }
   return 'overview';
@@ -51,48 +54,16 @@ export function AdminWorkspace() {
   if (!user) {
     return (
       <div className="admin-shell">
-        <div
-          className="admin-card"
-          style={{ maxWidth: 560, margin: '2rem auto', textAlign: 'center' }}
-        >
-          <h1 style={{ marginTop: 0 }}>🔐 Khu vực Quản trị &amp; Tạo Đề thi</h1>
-          <p style={{ color: '#4f685d', marginBottom: '1.15rem' }}>
-            Vui lòng đăng nhập tài khoản <strong>Giáo viên</strong> hoặc <strong>Admin</strong> để
-            tạo đề thi từ Ngân hàng, JSON, LaTeX, Word, PDF, AI và xem kết quả học sinh.
-          </p>
-          <a href="/tai-khoan/?next=/admin/" className="admin-btn admin-btn-primary">
-            Đăng nhập / Đăng ký tài khoản
-          </a>
+        <div className="admin-card" style={{ textAlign: 'center', padding: '2.5rem' }}>
+          Vui lòng đăng nhập để tiếp tục.
         </div>
+        <AdminLoginModal />
       </div>
     );
   }
 
   if (user.role !== 'teacher' && user.role !== 'admin') {
-    return (
-      <div className="admin-shell">
-        <div
-          className="admin-card"
-          style={{ maxWidth: 580, margin: '2rem auto', textAlign: 'center' }}
-        >
-          <h1 style={{ marginTop: 0 }}>⛔ Không đủ quyền truy cập</h1>
-          <p style={{ color: '#4f685d', marginBottom: '1.15rem' }}>
-            Tài khoản <strong>{user.email}</strong> đang có vai trò <strong>Học sinh</strong>. Chỉ
-            tài khoản Giáo viên hoặc Admin mới truy cập được <code>/admin/</code>.
-          </p>
-          <div
-            style={{ display: 'flex', justifyContent: 'center', gap: '0.65rem', flexWrap: 'wrap' }}
-          >
-            <a href="/thi-toan/?tab=de-thi" className="admin-btn admin-btn-primary">
-              Vào trang Thi Toán
-            </a>
-            <a href="/tai-khoan/" className="admin-btn admin-btn-secondary">
-              Quản lý tài khoản
-            </a>
-          </div>
-        </div>
-      </div>
-    );
+    return <StudentPortal user={user} onLogout={() => void logout()} />;
   }
 
   const isAdmin = user.role === 'admin';
@@ -160,6 +131,15 @@ export function AdminWorkspace() {
         >
           <BarChart3 size={16} /> Kết quả &amp; Chấm thi
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'students'}
+          className={`admin-tab ${activeTab === 'students' ? 'is-active' : ''}`}
+          onClick={() => switchTab('students')}
+        >
+          <Users size={16} /> Học sinh
+        </button>
         {isAdmin && (
           <button
             type="button"
@@ -196,6 +176,7 @@ export function AdminWorkspace() {
 
       {activeTab === 'exams' && <ExamManagerTab />}
       {activeTab === 'results' && <TeacherResultsTab />}
+      {activeTab === 'students' && <StudentsTab />}
       {activeTab === 'users' && isAdmin && <UserManagerTab currentUserId={user.id} />}
     </div>
   );

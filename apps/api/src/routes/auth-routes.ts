@@ -151,6 +151,15 @@ export async function handleAuthRoutes(
     return jsonResponse({ user: toPublicUser(auth.user) });
   }
 
+  if (method === 'GET' && path === '/api/v1/auth/my-results') {
+    const auth = await authenticateRequest(request, ctx.repo);
+    if (!auth) {
+      return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
+    }
+    const items = await ctx.repo.listAdminSubmissions(undefined, undefined, auth.user.id);
+    return jsonResponse({ items });
+  }
+
   if (method === 'PATCH' && path === '/api/v1/auth/me') {
     const auth = await authenticateRequest(request, ctx.repo);
     if (!auth) {

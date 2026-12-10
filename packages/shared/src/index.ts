@@ -201,6 +201,8 @@ export interface BankQuestionRecord {
   grade: string;
   chapter: string;
   lesson: string;
+  questionType?: string;
+  questionTypeId?: number | null;
   type: ExamQuestionType;
   question: string;
   option_a?: string;
@@ -210,6 +212,8 @@ export interface BankQuestionRecord {
   correct_option?: string;
   explanation?: string;
   difficulty: ExamDifficulty;
+  isDynamic?: boolean;
+  source?: string;
   createdBy?: string | null;
   createdAt: string;
 }

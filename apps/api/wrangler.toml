@@ -1,30 +1,20 @@
-# Cloudflare Worker API configuration (Sprint 7 Local & Preview Baseline)
-# Do NOT configure production routes, DNS, or secrets here.
 name = "toan1-api"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 
 [vars]
-APP_ENV = "development"
-ALLOWED_ORIGIN = "http://localhost:4321"
+APP_ENV = "production"
+ALLOWED_ORIGIN = "https://toan1.com,https://www.toan1.com,http://localhost:4321,https://toan1-web.toanhoc.workers.dev"
 ADMIN_EMAILS = "lvdoqt@gmail.com"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "toan1-local"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_name = "toan1d1"
+database_id = "8cbe19d7-a9a7-48de-b271-e17781cf6cfa"
 migrations_dir = "migrations"
 
-[env.preview]
-name = "toan1-api-preview"
-
-[env.preview.vars]
-APP_ENV = "preview"
-ALLOWED_ORIGIN = "https://preview.toan1.com"
-
-# Preview D1/R2/KV bindings (replace database_id with real preview ID when provisioning preview):
-# [[env.preview.d1_databases]]
-# binding = "DB"
-# database_name = "toan1-preview"
-# database_id = "<preview-d1-id>"
-# migrations_dir = "migrations"
+# Gắn trực tiếp lên cùng domain toan1.com (không cần tạo api.toan1.com):
+# routes = [
+#   { pattern = "toan1.com/api/*", zone_name = "toan1.com" },
+#   { pattern = "www.toan1.com/api/*", zone_name = "toan1.com" }
+# ]

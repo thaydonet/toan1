@@ -28,6 +28,8 @@ export function BankSourcePanel({ onImportQuestions }: BankSourcePanelProps) {
   const [showAddD1, setShowAddD1] = useState(false);
   const [newGrade, setNewGrade] = useState('Toán 12');
   const [newChapter, setNewChapter] = useState('');
+  const [newLesson, setNewLesson] = useState('');
+  const [newQuestionType, setNewQuestionType] = useState('');
   const [newType, setNewType] = useState<ExamQuestionType>('mcq');
   const [newQuestion, setNewQuestion] = useState('');
   const [newOptA, setNewOptA] = useState('');
@@ -104,12 +106,14 @@ export function BankSourcePanel({ onImportQuestions }: BankSourcePanelProps) {
         return (
           item.question.toLowerCase().includes(q) ||
           item.grade.toLowerCase().includes(q) ||
-          item.chapter.toLowerCase().includes(q)
+          item.chapter.toLowerCase().includes(q) ||
+          item.lesson.toLowerCase().includes(q) ||
+          (item.questionType ?? '').toLowerCase().includes(q)
         );
       })
       .map((item) => ({
         id: item.id,
-        meta: `${item.grade}${item.chapter ? ` · ${item.chapter}` : ''}`,
+        meta: [item.grade, item.chapter, item.lesson, item.questionType].filter(Boolean).join(' · '),
         question: {
           id: item.id,
           type: item.type,
@@ -176,7 +180,8 @@ export function BankSourcePanel({ onImportQuestions }: BankSourcePanelProps) {
         body: {
           grade: newGrade,
           chapter: newChapter,
-          lesson: '',
+          lesson: newLesson,
+          ...(newQuestionType.trim() ? { questionType: newQuestionType.trim() } : {}),
           questions: [
             {
               type: newType,
@@ -258,6 +263,22 @@ export function BankSourcePanel({ onImportQuestions }: BankSourcePanelProps) {
             <label className="admin-field">
               Chuyên đề / Chương
               <input value={newChapter} onChange={(e) => setNewChapter(e.target.value)} />
+            </label>
+            <label className="admin-field">
+              Bài học
+              <input
+                value={newLesson}
+                onChange={(e) => setNewLesson(e.target.value)}
+                placeholder="VD: Cực trị hàm số"
+              />
+            </label>
+            <label className="admin-field">
+              Dạng bài
+              <input
+                value={newQuestionType}
+                onChange={(e) => setNewQuestionType(e.target.value)}
+                placeholder="VD: Tìm cực trị hàm bậc ba"
+              />
             </label>
             <label className="admin-field">
               Loại câu
