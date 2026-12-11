@@ -255,3 +255,94 @@ export interface BankQuestionRecord {
   createdBy?: string | null;
   createdAt: string;
 }
+
+export type AssignmentType = 'lesson' | 'exam' | 'homework';
+export type AssignmentStatus = 'assigned' | 'in_progress' | 'completed';
+export type NotificationType = 'assignment' | 'exam' | 'announcement';
+
+export interface TeacherStudentRecord {
+  id: string;
+  rosterId: string | null;
+  email: string;
+  fullName: string;
+  studentClass: string;
+  studentCode: string;
+  notes: string;
+  source: 'roster' | 'exam' | 'both';
+  attempts: number;
+  avgPercentage: number;
+  bestPercentage: number;
+  lastSubmittedAt: string | null;
+  createdAt: string;
+}
+
+export interface AssignmentRecipientSummary {
+  studentId: string;
+  studentName: string;
+  studentEmail: string;
+  studentClass: string;
+  studentCode: string;
+  status: AssignmentStatus;
+  completedAt: string | null;
+  examAttemptCount: number;
+  examBestPercentage: number | null;
+}
+
+export interface TeacherAssignment {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  assignmentType: AssignmentType;
+  title: string;
+  description: string;
+  examId: string | null;
+  examSlug: string | null;
+  lessonUrl: string | null;
+  targetClass: string;
+  dueAt: string | null;
+  createdAt: string;
+  recipients: AssignmentRecipientSummary[];
+}
+
+export interface StudentAssignmentItem {
+  id: string;
+  recipientId: string;
+  teacherId: string;
+  teacherName: string;
+  assignmentType: AssignmentType;
+  title: string;
+  description: string;
+  examId: string | null;
+  examSlug: string | null;
+  lessonUrl: string | null;
+  targetClass: string;
+  dueAt: string | null;
+  status: AssignmentStatus;
+  completedAt: string | null;
+  createdAt: string;
+  examAttemptId: string | null;
+  examBestScore: number | null;
+  examTotalPoints: number | null;
+  examBestPercentage: number | null;
+}
+
+export interface UserNotification {
+  id: string;
+  userId: string;
+  senderId: string | null;
+  senderName: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  linkUrl: string | null;
+  isRead: boolean;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface StudentSubmissionReviewResponse {
+  hidden: boolean;
+  showCorrectAnswers: boolean;
+  submission: AdminSubmissionSummary;
+  detail?: AdminSubmissionDetail;
+}

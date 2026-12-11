@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
-import {
-  KeyRound,
-  LogIn,
-  LogOut,
-  MailCheck,
-  Save,
-  ShieldCheck,
-  UserCheck,
-  UserPlus,
-} from 'lucide-react';
+import type { PublicUser } from '@toan1/shared';
+import { KeyRound, LogIn, MailCheck, Save, ShieldCheck, UserPlus } from 'lucide-react';
 import { ApiError } from '../../lib/api-client';
 import {
   confirmPasswordReset,
@@ -17,16 +9,44 @@ import {
   registerAccount,
   requestPasswordReset,
   resendVerificationEmail,
-  updateMyProfile,
   useAuth,
   verifyEmailToken,
 } from '../../lib/auth';
+import { StudentPortal } from '../admin/StudentPortal';
+import { TeacherAccountPortal } from './TeacherAccountPortal';
+import './auth.css';
 
 function readSafeNextUrl(): string | null {
   if (typeof window === 'undefined') return null;
   const next = new URLSearchParams(window.location.search).get('next');
   if (!next || !next.startsWith('/') || next.startsWith('//')) return null;
+  if (next.startsWith('/tai-khoan')) return null;
   return next;
+}
+
+function resolvePostLoginRedirect(user: PublicUser): string {
+  const nextUrl = readSafeNextUrl();
+  if (nextUrl) return nextUrl;
+
+  if (typeof window !== 'undefined' && document.referrer) {
+    try {
+      const refUrl = new URL(document.referrer);
+      if (
+        refUrl.origin === window.location.origin &&
+        refUrl.pathname !== '/' &&
+        !refUrl.pathname.startsWith('/tai-khoan')
+      ) {
+        return `${refUrl.pathname}${refUrl.search}`;
+      }
+    } catch {
+      /* ignore invalid referrer */
+    }
+  }
+
+  if (user.role === 'admin' || user.role === 'teacher') {
+    return '/admin/';
+  }
+  return '/';
 }
 
 export function AuthAccountView() {
@@ -50,13 +70,6 @@ export function AuthAccountView() {
   const [resetPassConfirm, setResetPassConfirm] = useState('');
   const verifiedTokenRef = useRef<string | null>(null);
 
-  // Profile edit state
-  const [editName, setEditName] = useState('');
-  const [editClass, setEditClass] = useState('');
-  const [editCode, setEditCode] = useState('');
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -74,13 +87,9 @@ export function AuthAccountView() {
       setError('');
       setNotice('Đang xác thực liên kết kích hoạt email...');
       void verifyEmailToken(tok)
-        .then(async (res) => {
+        .then((res) => {
           setNotice(res.message || 'Kích hoạt tài khoản thành công!');
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.searchParams.delete('mode');
-          cleanUrl.searchParams.delete('token');
-          window.history.replaceState({}, '', cleanUrl.toString());
-          await refresh();
+          window.location.href = resolvePostLoginRedirect(res.user);
         })
         .catch((err) => {
           setNotice('');
@@ -90,14 +99,6 @@ export function AuthAccountView() {
     }
   }, [refresh]);
 
-  useEffect(() => {
-    if (user) {
-      setEditName(user.fullName);
-      setEditClass(user.studentClass ?? '');
-      setEditCode(user.studentCode ?? '');
-    }
-  }, [user]);
-
   const handleLogin = async (e: SyntheticEvent) => {
     e.preventDefault();
     setError('');
@@ -106,13 +107,8 @@ export function AuthAccountView() {
     setBusy(true);
     try {
       const res = await loginWithPassword(email.trim(), password);
-      const nextUrl = readSafeNextUrl();
-      if (nextUrl) {
-        window.location.href = nextUrl;
-        return;
-      }
-      setNotice(`Chào mừng ${res.user.fullName} quay lại!`);
-      await refresh();
+      window.location.href = resolvePostLoginRedirect(res.user);
+      return;
     } catch (err) {
       if (err instanceof ApiError && err.code === 'EMAIL_NOT_VERIFIED') {
         setNeedVerifyHint(true);
@@ -146,13 +142,8 @@ export function AuthAccountView() {
         );
         return;
       }
-      const nextUrl = readSafeNextUrl();
-      if (nextUrl) {
-        window.location.href = nextUrl;
-        return;
-      }
-      setNotice(`Đăng ký thành công! Tài khoản ${res.user.email} đã được lưu trên D1.`);
-      await refresh();
+      window.location.href = resolvePostLoginRedirect(res.user);
+      return;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Đăng ký thất bại.');
     } finally {
@@ -223,28 +214,6 @@ export function AuthAccountView() {
     }
   };
 
-  const handleUpdateProfile = async (e: SyntheticEvent) => {
-    e.preventDefault();
-    setError('');
-    setNotice('');
-    setBusy(true);
-    try {
-      await updateMyProfile({
-        fullName: editName.trim(),
-        studentClass: editClass.trim(),
-        studentCode: editCode.trim(),
-        ...(newPassword ? { currentPassword, newPassword } : {}),
-      });
-      setCurrentPassword('');
-      setNewPassword('');
-      setNotice('Đã cập nhật thông tin tài khoản.');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không cập nhật được thông tin.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="auth-shell">
@@ -254,99 +223,10 @@ export function AuthAccountView() {
   }
 
   if (user) {
-    const canAdmin = user.role === 'teacher' || user.role === 'admin';
-    const roleLabel =
-      user.role === 'admin'
-        ? 'Quản trị viên (Admin)'
-        : user.role === 'teacher'
-          ? 'Giáo viên'
-          : 'Học sinh';
-
-    return (
-      <div className="auth-shell">
-        <div className="auth-card">
-          <div className="auth-head">
-            <div>
-              <span className="auth-badge">
-                <UserCheck size={14} /> ĐÃ ĐĂNG NHẬP D1
-              </span>
-              <h1>{user.fullName}</h1>
-              <p>
-                {user.email} · <strong>{roleLabel}</strong>
-                {user.studentCode ? ` · SBD: ${user.studentCode}` : ''}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="auth-btn-secondary"
-              onClick={() => void logoutAccount()}
-            >
-              <LogOut size={15} /> Đăng xuất
-            </button>
-          </div>
-
-          <div className="auth-quick-links">
-            <a href="/thi-toan/" className="auth-btn-primary">
-              🏆 Vào Thi Toán
-            </a>
-            {canAdmin && (
-              <a href="/admin/" className="auth-btn-primary">
-                🛠️ Mở trang /admin (Tạo đề &amp; Chấm thi)
-              </a>
-            )}
-          </div>
-
-          {error && <div className="auth-alert is-error">{error}</div>}
-          {notice && <div className="auth-alert is-success">{notice}</div>}
-
-          <form className="auth-form" onSubmit={(e) => void handleUpdateProfile(e)}>
-            <h2>Cập nhật hồ sơ &amp; mật khẩu</h2>
-            <div className="auth-grid">
-              <label>
-                Họ và tên
-                <input required value={editName} onChange={(e) => setEditName(e.target.value)} />
-              </label>
-              <label>
-                Lớp (học sinh)
-                <input
-                  value={editClass}
-                  onChange={(e) => setEditClass(e.target.value)}
-                  placeholder="Ví dụ: 12A1"
-                />
-              </label>
-              <label>
-                Số báo danh (STT)
-                <input
-                  value={editCode}
-                  onChange={(e) => setEditCode(e.target.value)}
-                  placeholder="Ví dụ: 015"
-                  maxLength={40}
-                />
-              </label>
-              <label>
-                Mật khẩu hiện tại (chỉ nhập nếu đổi mật khẩu)
-                <input
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                />
-              </label>
-              <label>
-                Mật khẩu mới (&ge; 6 ký tự)
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                />
-              </label>
-            </div>
-            <button type="submit" className="auth-btn-primary" disabled={busy}>
-              <Save size={15} /> {busy ? 'Đang lưu...' : 'Lưu thay đổi'}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
+    if (user.role === 'teacher' || user.role === 'admin') {
+      return <TeacherAccountPortal user={user} onLogout={() => void logoutAccount()} />;
+    }
+    return <StudentPortal user={user} onLogout={() => void logoutAccount()} />;
   }
 
   return (
@@ -679,183 +559,6 @@ export function AuthAccountView() {
           </div>
         )}
       </div>
-
-      <style>{`
-        .auth-shell {
-          max-width: 580px;
-          margin: 1.5rem auto 3rem;
-          padding: 0 1rem;
-        }
-        .auth-card {
-          background: #ffffff;
-          border: 2px solid var(--rbx-border, #c4dfcf);
-          border-radius: 1.25rem;
-          padding: 1.5rem;
-          box-shadow: 0 5px 0 var(--rbx-border, #c4dfcf);
-        }
-        .auth-intro h1, .auth-head h1 {
-          margin: 0.45rem 0 0.25rem;
-          font-size: 1.55rem;
-          color: var(--rbx-ink, #12201a);
-        }
-        .auth-intro p, .auth-head p {
-          margin: 0;
-          color: #4f685d;
-          font-size: 0.9rem;
-        }
-        .auth-head {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: space-between;
-          align-items: flex-start;
-          gap: 1rem;
-          margin-bottom: 1rem;
-        }
-        .auth-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.35rem;
-          padding: 0.25rem 0.65rem;
-          border-radius: 999px;
-          background: #dcfce7;
-          color: #166534;
-          font-size: 0.74rem;
-          font-weight: 800;
-        }
-        .auth-tabs {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 0.5rem;
-          margin: 1.1rem 0;
-        }
-        .auth-tabs button {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.4rem;
-          padding: 0.65rem;
-          border-radius: 0.8rem;
-          border: 2px solid #c4dfcf;
-          background: #f6fbf8;
-          font-weight: 700;
-          cursor: pointer;
-        }
-        .auth-tabs button.is-active {
-          background: #13261f;
-          color: #ffffff;
-          border-color: #00b06f;
-        }
-        .auth-form {
-          display: flex;
-          flex-direction: column;
-          gap: 0.85rem;
-        }
-        .auth-form h2 {
-          margin: 0.5rem 0 0;
-          font-size: 1.05rem;
-        }
-        .auth-form label {
-          display: flex;
-          flex-direction: column;
-          gap: 0.3rem;
-          font-size: 0.85rem;
-          font-weight: 600;
-        }
-        .auth-form input, .auth-form select {
-          padding: 0.6rem 0.8rem;
-          border-radius: 0.7rem;
-          border: 1.5px solid #c4dfcf;
-          font: inherit;
-          font-weight: 400;
-        }
-        .auth-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 0.75rem;
-        }
-        @media (max-width: 540px) {
-          .auth-grid { grid-template-columns: 1fr; }
-        }
-        .auth-quick-links {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.55rem;
-          margin-bottom: 1rem;
-        }
-        .auth-btn-primary, .auth-btn-secondary {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.4rem;
-          padding: 0.65rem 1rem;
-          border-radius: 0.8rem;
-          font-weight: 700;
-          font-size: 0.9rem;
-          text-decoration: none;
-          cursor: pointer;
-        }
-        .auth-btn-primary {
-          background: #00b06f;
-          color: #ffffff;
-          border: 0;
-          box-shadow: 0 3px 0 #007a4b;
-        }
-        .auth-btn-secondary {
-          background: #f3f9f5;
-          color: #13261f;
-          border: 1.5px solid #c4dfcf;
-        }
-        .auth-alert {
-          padding: 0.7rem 0.9rem;
-          border-radius: 0.75rem;
-          font-size: 0.86rem;
-          font-weight: 600;
-          margin-bottom: 0.85rem;
-        }
-        .auth-alert.is-error {
-          background: #fef2f2;
-          border: 1.5px solid #fca5a5;
-          color: #991b1b;
-        }
-        .auth-alert.is-success {
-          background: #ecfdf5;
-          border: 1.5px solid #6ee7b7;
-          color: #065f46;
-        }
-        .auth-link-btn {
-          border: 0;
-          background: transparent;
-          color: #007f4f;
-          font-size: 0.84rem;
-          font-weight: 700;
-          cursor: pointer;
-          padding: 0;
-          text-decoration: underline;
-        }
-        .auth-verify-box {
-          padding: 1rem;
-          border-radius: 0.9rem;
-          border: 1.5px solid #9cccb2;
-          background: #f6fbf8;
-          display: flex;
-          flex-direction: column;
-          gap: 0.7rem;
-        }
-        .auth-verify-box h3 {
-          margin: 0;
-          display: flex;
-          align-items: center;
-          gap: 0.45rem;
-          font-size: 1.02rem;
-          color: #13261f;
-        }
-        .auth-verify-box p {
-          margin: 0;
-          font-size: 0.88rem;
-          color: #355044;
-          line-height: 1.5;
-        }
-      `}</style>
     </div>
   );
 }

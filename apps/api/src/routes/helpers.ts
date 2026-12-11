@@ -74,6 +74,27 @@ export function parseExamConfigJson(raw?: string | null): ExamConfig {
   }
 }
 
+export function resolveSiteOrigin(ctx: RouterContext): string {
+  const configured = ctx.publicSiteUrl?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
+  return 'https://toan1.com';
+}
+
+export function canRevealCorrectAnswers(
+  showCorrectAnswers: number,
+  showResultsMode: string,
+  closeAt: string | null | undefined,
+): boolean {
+  if (showResultsMode === 'never' || showCorrectAnswers !== 1) return false;
+  if (showResultsMode === 'after_deadline' && closeAt) {
+    const closeMs = Date.parse(closeAt);
+    if (Number.isFinite(closeMs) && Date.now() < closeMs) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function toPublicExamSummary(row: ExamRow): PublicExamSummary {
   const examConfig = parseExamConfigJson(row.exam_config_json);
   return {

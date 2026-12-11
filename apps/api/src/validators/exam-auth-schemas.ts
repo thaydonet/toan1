@@ -1,4 +1,6 @@
 import type {
+  AssignmentStatus,
+  AssignmentType,
   ExamConfig,
   ExamDifficulty,
   ExamQuestion,
@@ -848,4 +850,210 @@ export function validateCreateBankQuestionsPayload(
       questions: normalizedQ.questions,
     },
   };
+}
+
+function isSafeLinkUrl(value: string): boolean {
+  if (!value) return true;
+  if (value.startsWith('/')) return true;
+  return /^https?:\/\//i.test(value);
+}
+
+function asStringIdList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const item of value) {
+    if (typeof item === 'string' && item.trim()) {
+      out.push(item.trim().slice(0, 120));
+    }
+  }
+  return [...new Set(out)];
+}
+
+export interface AddTeacherStudentPayload {
+  email: string;
+  fullName: string;
+  studentClass: string;
+  studentCode: string;
+  notes: string;
+  password?: string;
+  sendEmail: boolean;
+}
+
+export function validateAddTeacherStudentPayload(
+  input: unknown,
+): ValidationResult<AddTeacherStudentPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const email = asTrimmedString(input.email).toLowerCase();
+  const fullName = asTrimmedString(input.fullName).slice(0, 120);
+  const studentClass = asTrimmedString(input.studentClass).slice(0, 50);
+  const studentCode = asTrimmedString(input.studentCode).slice(0, 40);
+  const notes = asTrimmedString(input.notes).slice(0, 500);
+  const password =
+    typeof input.password === 'string' && input.password ? input.password : undefined;
+  const sendEmail = input.sendEmail === undefined ? true : Boolean(input.sendEmail);
+
+  if (!EMAIL_RE.test(email) || email.length > 160) {
+    errors.push('Email học sinh không hợp lệ.');
+  }
+  if (fullName && fullName.length < 2) {
+    errors.push('Họ tên học sinh phải từ 2 ký tự trở lên.');
+  }
+  if (password !== undefined && (password.length < 6 || password.length > 128)) {
+    errors.push('Mật khẩu phải từ 6 đến 128 ký tự.');
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      email,
+      fullName,
+      studentClass,
+      studentCode,
+      notes,
+      ...(password !== undefined ? { password } : {}),
+      sendEmail,
+    },
+  };
+}
+
+export interface CreateAssignmentPayload {
+  assignmentType: AssignmentType;
+  title: string;
+  description: string;
+  examId: string | null;
+  lessonUrl: string | null;
+  studentIds: string[];
+  targetClass: string;
+  dueAt: string | null;
+  sendEmail: boolean;
+}
+
+const ASSIGNMENT_TYPES: readonly AssignmentType[] = ['lesson', 'exam', 'homework'];
+const ASSIGNMENT_STATUSES: readonly AssignmentStatus[] = ['assigned', 'in_progress', 'completed'];
+
+export function validateCreateAssignmentPayload(
+  input: unknown,
+): ValidationResult<CreateAssignmentPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const typeRaw = asTrimmedString(input.assignmentType || 'lesson') as AssignmentType;
+  if (!ASSIGNMENT_TYPES.includes(typeRaw)) {
+    errors.push('Loại bài giao phải là lesson, exam hoặc homework.');
+  }
+
+  const title = asTrimmedString(input.title).slice(0, 200);
+  if (title.length < 2) {
+    errors.push('Tiêu đề bài giao phải từ 2 đến 200 ký tự.');
+  }
+
+  const description =
+    typeof input.description === 'string' ? input.description.trim().slice(0, 2000) : '';
+  const examIdRaw = asTrimmedString(input.examId);
+  const examId = examIdRaw || null;
+  if (typeRaw === 'exam' && !examId) {
+    errors.push('Vui lòng chọn đề thi để giao.');
+  }
+
+  const lessonUrlRaw = asTrimmedString(input.lessonUrl).slice(0, 500);
+  if (lessonUrlRaw && !isSafeLinkUrl(lessonUrlRaw)) {
+    errors.push('Đường dẫn bài học không hợp lệ (chỉ chấp nhận /... hoặc https://...).');
+  }
+
+  const studentIds = asStringIdList(input.studentIds);
+  const targetClass = asTrimmedString(input.targetClass).slice(0, 50);
+  if (studentIds.length === 0 && !targetClass) {
+    errors.push('Vui lòng chọn ít nhất 1 học sinh hoặc 1 lớp học.');
+  }
+
+  const dueAt = parseOptionalIsoDate(input.dueAt);
+  if (dueAt === undefined) {
+    errors.push('Hạn nộp không hợp lệ.');
+  }
+
+  const sendEmail = input.sendEmail === undefined ? true : Boolean(input.sendEmail);
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      assignmentType: typeRaw,
+      title,
+      description,
+      examId,
+      lessonUrl: lessonUrlRaw || null,
+      studentIds,
+      targetClass,
+      dueAt: dueAt ?? null,
+      sendEmail,
+    },
+  };
+}
+
+export interface SendNotificationPayload {
+  title: string;
+  message: string;
+  linkUrl: string | null;
+  studentIds: string[];
+  targetClass: string;
+  sendEmail: boolean;
+}
+
+export function validateSendNotificationPayload(
+  input: unknown,
+): ValidationResult<SendNotificationPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const title = asTrimmedString(input.title).slice(0, 200);
+  const message = typeof input.message === 'string' ? input.message.trim().slice(0, 2000) : '';
+  const linkUrlRaw = asTrimmedString(input.linkUrl).slice(0, 500);
+  const studentIds = asStringIdList(input.studentIds);
+  const targetClass = asTrimmedString(input.targetClass).slice(0, 50);
+  const sendEmail = input.sendEmail === undefined ? true : Boolean(input.sendEmail);
+
+  if (title.length < 2) {
+    errors.push('Tiêu đề thông báo phải từ 2 đến 200 ký tự.');
+  }
+  if (!message) {
+    errors.push('Vui lòng nhập nội dung thông báo.');
+  }
+  if (linkUrlRaw && !isSafeLinkUrl(linkUrlRaw)) {
+    errors.push('Đường dẫn đính kèm không hợp lệ.');
+  }
+  if (studentIds.length === 0 && !targetClass) {
+    errors.push('Vui lòng chọn ít nhất 1 học sinh hoặc 1 lớp học.');
+  }
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      title,
+      message,
+      linkUrl: linkUrlRaw || null,
+      studentIds,
+      targetClass,
+      sendEmail,
+    },
+  };
+}
+
+export function validateAssignmentStatusPayload(
+  input: unknown,
+): ValidationResult<{ status: AssignmentStatus }> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const status = asTrimmedString(input.status) as AssignmentStatus;
+  if (!ASSIGNMENT_STATUSES.includes(status)) {
+    return { ok: false, errors: ['Trạng thái không hợp lệ.'] };
+  }
+  return { ok: true, data: { status } };
 }

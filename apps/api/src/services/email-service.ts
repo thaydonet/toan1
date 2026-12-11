@@ -1,3 +1,5 @@
+import type { NotificationType } from '@toan1/shared';
+
 export interface EmailMessage {
   to: string;
   subject: string;
@@ -146,6 +148,83 @@ export function buildPasswordResetEmail(params: { fullName: string; resetUrl: st
     '',
     'Nếu bạn không yêu cầu thao tác này, vui lòng bỏ qua email.',
   ].join('\n');
+
+  return { subject, html, text };
+}
+
+function formatDueAtVietnam(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return iso;
+  const vn = new Date(ts + 7 * 60 * 60 * 1000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(vn.getUTCDate())}/${pad(vn.getUTCMonth() + 1)}/${vn.getUTCFullYear()} ${pad(vn.getUTCHours())}:${pad(vn.getUTCMinutes())} (GMT+7)`;
+}
+
+export function buildLmsNotificationEmail(params: {
+  studentName: string;
+  teacherName: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  dueAt?: string | null;
+  actionUrl?: string | null;
+  actionLabel?: string;
+}): { subject: string; html: string; text: string } {
+  const safeStudent = escapeHtml(params.studentName || 'bạn');
+  const safeTeacher = escapeHtml(params.teacherName || 'Giáo viên');
+  const safeTitle = escapeHtml(params.title);
+  const safeMessage = escapeHtml(params.message || '').replace(/\n/g, '<br />');
+  const formattedDue = formatDueAtVietnam(params.dueAt);
+
+  const subjectPrefix =
+    params.type === 'exam'
+      ? '[TOAN1.COM] Đề thi mới'
+      : params.type === 'assignment'
+        ? '[TOAN1.COM] Bài tập / Bài học mới'
+        : `[TOAN1.COM] Thông báo từ ${params.teacherName || 'Giáo viên'}`;
+  const subject = `${subjectPrefix}: ${params.title}`;
+
+  const dueHtml = formattedDue
+    ? `<p style="margin:0 0 12px;font-size:13px;color:#b45309;font-weight:700;">⏰ Hạn hoàn thành: ${escapeHtml(formattedDue)}</p>`
+    : '';
+  const ctaHtml = params.actionUrl
+    ? `<p style="margin:20px 0;">
+        <a href="${escapeHtml(params.actionUrl)}" style="display:inline-block;padding:12px 22px;background:#00b06f;color:#ffffff;text-decoration:none;font-weight:700;border-radius:10px;">
+          ${escapeHtml(params.actionLabel || 'Mở trên TOAN1.COM')}
+        </a>
+      </p>`
+    : '';
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;background:#f4faf6;border-radius:14px;border:1px solid #c4dfcf;color:#12201a;">
+      <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#007f4f;">THÔNG BÁO HỌC TẬP · TOAN1.COM</p>
+      <h2 style="margin:0 0 12px;color:#12201a;">${safeTitle}</h2>
+      <p style="margin:0 0 12px;line-height:1.55;">
+        Xin chào <strong>${safeStudent}</strong>, giáo viên <strong>${safeTeacher}</strong> vừa gửi thông báo mới cho bạn:
+      </p>
+      ${
+        safeMessage
+          ? `<div style="margin:0 0 14px;padding:12px 14px;background:#ffffff;border-left:4px solid #00b06f;border-radius:8px;line-height:1.55;">${safeMessage}</div>`
+          : ''
+      }
+      ${dueHtml}
+      ${ctaHtml}
+      <p style="margin:12px 0 0;font-size:12px;color:#4f685d;">
+        Bạn cũng có thể xem mọi bài giao và thông báo tại mục <strong>Tài khoản (/tai-khoan/)</strong> hoặc biểu tượng chuông 🔔 trên TOAN1.COM.
+      </p>
+    </div>
+  `.trim();
+
+  const text = [
+    `Xin chào ${params.studentName || 'bạn'},`,
+    `Giáo viên ${params.teacherName || 'Giáo viên'} vừa gửi thông báo mới: ${params.title}`,
+    params.message ? `\n${params.message}` : '',
+    formattedDue ? `\nHạn hoàn thành: ${formattedDue}` : '',
+    params.actionUrl ? `\nMở ngay: ${params.actionUrl}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return { subject, html, text };
 }

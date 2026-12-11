@@ -4,8 +4,13 @@ import type {
   AdminSubmissionDetail,
   PublicExamSummary,
   PublicUser,
+  StudentAssignmentItem,
+  StudentSubmissionReviewResponse,
   SubmissionAttempt,
   SubmissionResult,
+  TeacherAssignment,
+  TeacherStudentRecord,
+  UserNotification,
 } from '@toan1/shared';
 import { createApiHandler, type Env } from './index.js';
 import { InMemoryRateLimiter } from './middleware/rate-limit.js';
@@ -765,5 +770,291 @@ describe('Auth, Exams, Results & Bank API', () => {
       body: { email: 'student-mail@toan1.com', password: 'newPassword456' },
     });
     expect(newPwLogin.status).toBe(200);
+  });
+
+  it('supports teacher student roster, lesson & exam assignments, email + bell notifications, and student review', async () => {
+    const { fetch, env, sentEmails } = makeAppWithEmail();
+
+    // Bootstrap teacher/admin
+    const teacherReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin@toan1.com',
+        password: 'password123',
+        fullName: 'Cô Lan',
+        studentClass: '',
+      },
+    });
+    expect(teacherReg.status).toBe(201);
+    const teacherToken = ((await teacherReg.json()) as { token: string }).token;
+
+    // 1. Teacher adds a new student account directly to roster
+    const addNewStudentRes = await req(fetch, env, '/api/v1/admin/students', {
+      method: 'POST',
+      token: teacherToken,
+      body: {
+        email: 'minh@toan1.com',
+        fullName: 'Trần Nhật Minh',
+        studentClass: '5A1',
+        studentCode: '005',
+        notes: 'Học sinh mới',
+        sendEmail: true,
+      },
+    });
+    expect(addNewStudentRes.status).toBe(201);
+    const addNewStudentJson = (await addNewStudentRes.json()) as {
+      createdNewUser: boolean;
+      generatedPassword?: string;
+      student: TeacherStudentRecord;
+    };
+    expect(addNewStudentJson.createdNewUser).toBe(true);
+    expect(addNewStudentJson.generatedPassword).toBeTruthy();
+    expect(addNewStudentJson.student.studentCode).toBe('005');
+    expect(sentEmails).toHaveLength(1);
+    expect(sentEmails[0]!.to).toBe('minh@toan1.com');
+
+    // New student can immediately log in with generated password
+    const stuLogin = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: {
+        email: 'minh@toan1.com',
+        password: addNewStudentJson.generatedPassword!,
+      },
+    });
+    expect(stuLogin.status).toBe(200);
+    const studentToken = ((await stuLogin.json()) as { token: string }).token;
+
+    // Add a second existing student
+    const stu2Reg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'hoa@toan1.com',
+        password: 'password123',
+        fullName: 'Nguyễn Ngọc Hoa',
+        studentClass: '5A1',
+        studentCode: '006',
+      },
+    });
+    expect(stu2Reg.status).toBe(201);
+    const stu2VerifyMatch = /mode=verify&token=([a-f0-9]+)/i.exec(sentEmails[1]!.text);
+    const stu2VerifyRes = await req(fetch, env, '/api/v1/auth/verify-email', {
+      method: 'POST',
+      body: { token: stu2VerifyMatch![1]! },
+    });
+    const stu2Token = ((await stu2VerifyRes.json()) as { token: string }).token;
+
+    const addExistingRes = await req(fetch, env, '/api/v1/admin/students', {
+      method: 'POST',
+      token: teacherToken,
+      body: {
+        email: 'hoa@toan1.com',
+      },
+    });
+    expect(addExistingRes.status).toBe(201);
+    const addExistingJson = (await addExistingRes.json()) as {
+      createdNewUser: boolean;
+      student: TeacherStudentRecord;
+    };
+    expect(addExistingJson.createdNewUser).toBe(false);
+
+    // Teacher creates an exam
+    const createExamRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: teacherToken,
+      body: {
+        title: 'Đề kiểm tra tuần 5',
+        grade: 'Lớp 5',
+        isOfficialExam: true,
+        showResultsMode: 'immediate',
+        showCorrectAnswers: true,
+        questions: [
+          {
+            type: 'mcq',
+            question: '25 + 15 = ?',
+            option_a: '30',
+            option_b: '40',
+            option_c: '45',
+            option_d: '50',
+            correct_option: 'B',
+            explanation: '25 + 15 = 40',
+          },
+        ],
+      },
+    });
+    expect(createExamRes.status).toBe(201);
+    const createdExam = ((await createExamRes.json()) as { exam: AdminExamDetail }).exam;
+
+    // 2. Teacher assigns a lesson by class 5A1
+    const assignLessonRes = await req(fetch, env, '/api/v1/admin/assignments', {
+      method: 'POST',
+      token: teacherToken,
+      body: {
+        assignmentType: 'lesson',
+        title: 'Bài 10. Số thập phân',
+        description: 'Đọc kỹ lý thuyết và luyện tập.',
+        lessonUrl: '/hoc-toan/lop-5/so-thap-phan/',
+        targetClass: '5A1',
+        sendEmail: true,
+      },
+    });
+    expect(assignLessonRes.status).toBe(201);
+    const assignLessonJson = (await assignLessonRes.json()) as {
+      notifiedCount: number;
+      emailSentCount: number;
+      assignment: TeacherAssignment;
+    };
+    expect(assignLessonJson.notifiedCount).toBe(2);
+    expect(assignLessonJson.emailSentCount).toBe(2);
+
+    // 3. Teacher assigns the created exam to student Minh specifically
+    const assignExamRes = await req(fetch, env, '/api/v1/admin/assignments', {
+      method: 'POST',
+      token: teacherToken,
+      body: {
+        assignmentType: 'exam',
+        title: 'Làm Đề kiểm tra tuần 5',
+        examId: createdExam.id,
+        studentIds: [addNewStudentJson.student.id],
+        sendEmail: true,
+      },
+    });
+    expect(assignExamRes.status).toBe(201);
+    const assignExamJson = (await assignExamRes.json()) as {
+      notifiedCount: number;
+      emailSentCount: number;
+    };
+    expect(assignExamJson.notifiedCount).toBe(1);
+    expect(assignExamJson.emailSentCount).toBe(1);
+
+    // 4. Teacher sends direct announcement
+    const noticeRes = await req(fetch, env, '/api/v1/admin/notifications', {
+      method: 'POST',
+      token: teacherToken,
+      body: {
+        title: 'Nhắc lịch học',
+        message: 'Tối nay 19h30 ôn tập nhé các em.',
+        studentIds: [addNewStudentJson.student.id],
+        sendEmail: true,
+      },
+    });
+    expect(noticeRes.status).toBe(201);
+
+    // Student Minh fetches notifications (should have 3 unread: lesson, exam, announcement)
+    const notifListRes = await req(fetch, env, '/api/v1/auth/notifications', {
+      token: studentToken,
+    });
+    expect(notifListRes.status).toBe(200);
+    const notifList = (await notifListRes.json()) as {
+      items: UserNotification[];
+      unreadCount: number;
+    };
+    expect(notifList.unreadCount).toBe(3);
+    expect(notifList.items).toHaveLength(3);
+
+    // Mark 1 notification read, then read-all
+    const readOne = await req(
+      fetch,
+      env,
+      `/api/v1/auth/notifications/${notifList.items[0]!.id}/read`,
+      { method: 'POST', token: studentToken },
+    );
+    expect(readOne.status).toBe(200);
+    const afterReadOne = (await (
+      await req(fetch, env, '/api/v1/auth/notifications', { token: studentToken })
+    ).json()) as { unreadCount: number };
+    expect(afterReadOne.unreadCount).toBe(2);
+
+    const readAll = await req(fetch, env, '/api/v1/auth/notifications/read-all', {
+      method: 'POST',
+      token: studentToken,
+    });
+    expect(readAll.status).toBe(200);
+
+    // Student Minh fetches assigned items & marks lesson completed
+    const myAssignRes = await req(fetch, env, '/api/v1/auth/my-assignments', {
+      token: studentToken,
+    });
+    expect(myAssignRes.status).toBe(200);
+    const myAssignments = ((await myAssignRes.json()) as { items: StudentAssignmentItem[] }).items;
+    expect(myAssignments).toHaveLength(2);
+
+    const markLessonDone = await req(
+      fetch,
+      env,
+      `/api/v1/auth/my-assignments/${assignLessonJson.assignment.id}/status`,
+      {
+        method: 'POST',
+        token: studentToken,
+        body: { status: 'completed' },
+      },
+    );
+    expect(markLessonDone.status).toBe(200);
+
+    // Student Minh takes and submits the assigned exam
+    const startAttempt = await req(fetch, env, `/api/v1/exams/${createdExam.id}/attempts`, {
+      method: 'POST',
+      token: studentToken,
+      body: {
+        studentName: 'Trần Nhật Minh',
+        studentClass: '5A1',
+        studentCode: '005',
+      },
+    });
+    expect(startAttempt.status).toBe(201);
+    const attempt = ((await startAttempt.json()) as { attempt: SubmissionAttempt }).attempt;
+    const submitExam = await req(fetch, env, `/api/v1/exam-attempts/${attempt.attemptId}/submit`, {
+      method: 'POST',
+      token: studentToken,
+      body: {
+        attemptToken: attempt.attemptToken,
+        studentName: 'Trần Nhật Minh',
+        studentClass: '5A1',
+        studentCode: '005',
+        answers: { [attempt.questions[0]!.id]: 'B' },
+      },
+    });
+    expect(submitExam.status).toBe(201);
+
+    // Assigned exam automatically becomes completed with attempt score
+    const myAssignAfterExam = (await (
+      await req(fetch, env, '/api/v1/auth/my-assignments', { token: studentToken })
+    ).json()) as { items: StudentAssignmentItem[] };
+    const examAssign = myAssignAfterExam.items.find((a) => a.assignmentType === 'exam')!;
+    expect(examAssign.status).toBe('completed');
+    expect(examAssign.examAttemptId).toBe(attempt.attemptId);
+    expect(examAssign.examBestPercentage).toBe(100);
+
+    // Student Minh reviews own exam submission
+    const reviewRes = await req(fetch, env, `/api/v1/auth/my-results/${attempt.attemptId}`, {
+      token: studentToken,
+    });
+    expect(reviewRes.status).toBe(200);
+    const reviewBody = (await reviewRes.json()) as StudentSubmissionReviewResponse;
+    expect(reviewBody.hidden).toBe(false);
+    expect(reviewBody.showCorrectAnswers).toBe(true);
+    expect(reviewBody.detail?.questions[0]?.correct_option).toBe('B');
+
+    // Another student cannot view Minh's submission
+    const otherReviewRes = await req(fetch, env, `/api/v1/auth/my-results/${attempt.attemptId}`, {
+      token: stu2Token,
+    });
+    expect(otherReviewRes.status).toBe(403);
+
+    // Teacher cleans up assignment and removes student from roster
+    const delAssign = await req(
+      fetch,
+      env,
+      `/api/v1/admin/assignments/${assignLessonJson.assignment.id}`,
+      { method: 'DELETE', token: teacherToken },
+    );
+    expect(delAssign.status).toBe(200);
+
+    const delStudent = await req(
+      fetch,
+      env,
+      `/api/v1/admin/students/${addExistingJson.student.id}`,
+      { method: 'DELETE', token: teacherToken },
+    );
+    expect(delStudent.status).toBe(200);
   });
 });

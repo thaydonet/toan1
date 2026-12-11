@@ -1,13 +1,16 @@
 import type {
   AdminExamDetail,
   AdminSubmissionDetail,
+  AdminSubmissionSummary,
   BankQuestionRecord,
   ExamQuestion,
   SubmissionQuestionGrade,
+  TeacherStudentRecord,
 } from '@toan1/shared';
-import type { BankQuestionRow } from '../repositories/types.js';
+import type { BankQuestionRow, UserRow } from '../repositories/types.js';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { hashPassword, toPublicUser } from '../services/auth-service.js';
+import { buildLmsNotificationEmail } from '../services/email-service.js';
 import {
   applyEssayGrades,
   countQuestionTypes,
@@ -15,11 +18,14 @@ import {
   slugifyExamTitle,
 } from '../services/exam-grader.js';
 import {
+  validateAddTeacherStudentPayload,
   validateAdminCreateUserPayload,
   validateAdminUpdateUserPayload,
+  validateCreateAssignmentPayload,
   validateCreateBankQuestionsPayload,
   validateExamPayload,
   validateGradeEssayPayload,
+  validateSendNotificationPayload,
 } from '../validators/exam-auth-schemas.js';
 import {
   authenticateRequest,
@@ -27,6 +33,7 @@ import {
   hasRole,
   jsonResponse,
   LARGE_JSON_BODY_BYTES,
+  resolveSiteOrigin,
   toPublicExamSummary,
   type RouterContext,
 } from './helpers.js';
@@ -61,6 +68,160 @@ function toBankQuestionRecord(r: BankQuestionRow): BankQuestionRecord {
     createdBy: r.created_by,
     createdAt: r.created_at,
   };
+}
+
+function generateTempPassword(): string {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let out = '';
+  for (let i = 0; i < 8; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)] ?? 'x';
+  }
+  return out;
+}
+
+function toFullSiteUrl(ctx: RouterContext, linkUrl: string | null): string | null {
+  if (!linkUrl) return null;
+  if (/^https?:\/\//i.test(linkUrl)) return linkUrl;
+  const origin = resolveSiteOrigin(ctx);
+  return `${origin}${linkUrl.startsWith('/') ? '' : '/'}${linkUrl}`;
+}
+
+async function resolveTeacherStudents(
+  ctx: RouterContext,
+  actor: UserRow,
+): Promise<TeacherStudentRecord[]> {
+  const creatorScope = actor.role === 'admin' ? undefined : actor.id;
+  const [rosterRows, submissions, allUsers] = await Promise.all([
+    ctx.repo.listTeacherRosterStudents(actor.id),
+    ctx.repo.listAdminSubmissions(creatorScope),
+    actor.role === 'admin' ? ctx.repo.listUsers() : Promise.resolve<UserRow[]>([]),
+  ]);
+
+  const subsByKey = new Map<string, AdminSubmissionSummary[]>();
+  for (const sub of submissions) {
+    const key = sub.userId || sub.studentEmail.trim().toLowerCase() || `guest:${sub.studentName}`;
+    const list = subsByKey.get(key) ?? [];
+    list.push(sub);
+    subsByKey.set(key, list);
+  }
+
+  const recordMap = new Map<string, TeacherStudentRecord>();
+
+  const computeSubStats = (list: AdminSubmissionSummary[] | undefined) => {
+    if (!list || list.length === 0) {
+      return { attempts: 0, avgPercentage: 0, bestPercentage: 0, lastSubmittedAt: null };
+    }
+    const graded = list.filter((s) => s.gradingStatus === 'graded');
+    const avgPercentage = graded.length
+      ? Math.round(graded.reduce((sum, s) => sum + s.percentage, 0) / graded.length)
+      : 0;
+    const bestPercentage = graded.reduce((max, s) => Math.max(max, s.percentage), 0);
+    const lastSubmittedAt =
+      list
+        .map((s) => s.submittedAt ?? '')
+        .filter(Boolean)
+        .sort()
+        .pop() ?? null;
+    return { attempts: list.length, avgPercentage, bestPercentage, lastSubmittedAt };
+  };
+
+  for (const r of rosterRows) {
+    const subList =
+      subsByKey.get(r.student_id) ?? subsByKey.get(r.email.trim().toLowerCase()) ?? [];
+    const stats = computeSubStats(subList);
+    recordMap.set(r.student_id, {
+      id: r.student_id,
+      rosterId: r.roster_id,
+      email: r.email,
+      fullName: r.full_name,
+      studentClass: r.class_name || r.student_class,
+      studentCode: r.student_code,
+      notes: r.notes,
+      source: subList.length > 0 ? 'both' : 'roster',
+      ...stats,
+      createdAt: r.created_at || r.user_created_at,
+    });
+  }
+
+  if (actor.role === 'admin') {
+    for (const u of allUsers) {
+      if (u.role !== 'student' || recordMap.has(u.id)) continue;
+      const subList = subsByKey.get(u.id) ?? subsByKey.get(u.email.trim().toLowerCase()) ?? [];
+      const stats = computeSubStats(subList);
+      recordMap.set(u.id, {
+        id: u.id,
+        rosterId: null,
+        email: u.email,
+        fullName: u.full_name,
+        studentClass: u.student_class,
+        studentCode: u.student_code,
+        notes: '',
+        source: subList.length > 0 ? 'both' : 'roster',
+        ...stats,
+        createdAt: u.created_at,
+      });
+    }
+  }
+
+  for (const [key, list] of subsByKey.entries()) {
+    const first = list[0];
+    if (!first) continue;
+    const existingById = first.userId ? recordMap.get(first.userId) : undefined;
+    if (existingById) continue;
+
+    // Avoid duplicate key if matched by email earlier
+    const matchedByEmail = [...recordMap.values()].find(
+      (rec) => first.studentEmail && rec.email.toLowerCase() === first.studentEmail.toLowerCase(),
+    );
+    if (matchedByEmail) continue;
+
+    const stats = computeSubStats(list);
+    const resolvedId = first.userId || key;
+    recordMap.set(resolvedId, {
+      id: resolvedId,
+      rosterId: null,
+      email: first.studentEmail,
+      fullName: first.studentName,
+      studentClass: first.studentClass,
+      studentCode: first.studentCode || '',
+      notes: '',
+      source: 'exam',
+      ...stats,
+      createdAt: first.createdAt,
+    });
+  }
+
+  return [...recordMap.values()].sort((a, b) => a.fullName.localeCompare(b.fullName, 'vi'));
+}
+
+async function resolveTargetStudentUsers(
+  ctx: RouterContext,
+  actor: UserRow,
+  studentIds: readonly string[],
+  targetClass: string,
+): Promise<UserRow[]> {
+  const candidateIds = new Set<string>(studentIds);
+
+  if (targetClass) {
+    const visibleStudents = await resolveTeacherStudents(ctx, actor);
+    const normalizedClass = targetClass.trim().toLowerCase();
+    for (const s of visibleStudents) {
+      if (s.studentClass.trim().toLowerCase() === normalizedClass) {
+        candidateIds.add(s.id);
+      }
+    }
+  }
+
+  const resolved: UserRow[] = [];
+  const seen = new Set<string>();
+  for (const id of candidateIds) {
+    if (!id || seen.has(id) || id.startsWith('guest:')) continue;
+    const user = await ctx.repo.getUserById(id);
+    if (!user || user.is_active !== 1 || user.role !== 'student') continue;
+    seen.add(user.id);
+    resolved.push(user);
+  }
+  return resolved;
 }
 
 export async function handleAdminRoutes(
@@ -489,6 +650,358 @@ export async function handleAdminRoutes(
       return jsonResponse({ error: 'Gemini API trả về lỗi.', details: payload }, geminiRes.status);
     }
     return jsonResponse({ data: payload });
+  }
+
+  // Teacher/Admin Student Roster, Assignments & Notifications
+  if (method === 'GET' && path === '/api/v1/admin/students') {
+    const items = await resolveTeacherStudents(ctx, auth.user);
+    return jsonResponse({ items });
+  }
+
+  if (method === 'POST' && path === '/api/v1/admin/students') {
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) {
+      return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+    }
+    const validation = validateAddTeacherStudentPayload(parsedBody.data);
+    if (!validation.ok) {
+      return jsonResponse(
+        { error: 'Dữ liệu học sinh không hợp lệ.', details: validation.errors },
+        400,
+      );
+    }
+
+    const data = validation.data;
+    const existing = await ctx.repo.getUserByEmail(data.email);
+    let studentUser: UserRow;
+    let createdNewUser = false;
+    let generatedPassword: string | undefined;
+
+    if (existing) {
+      if (existing.role !== 'student') {
+        return jsonResponse({ error: 'Email này thuộc tài khoản Giáo viên hoặc Admin.' }, 400);
+      }
+      const nextClass =
+        !existing.student_class && data.studentClass ? data.studentClass : undefined;
+      const nextCode = !existing.student_code && data.studentCode ? data.studentCode : undefined;
+      if (nextClass || nextCode) {
+        const updated = await ctx.repo.updateUser(existing.id, {
+          ...(nextClass ? { studentClass: nextClass } : {}),
+          ...(nextCode ? { studentCode: nextCode } : {}),
+        });
+        studentUser = updated ?? existing;
+      } else {
+        studentUser = existing;
+      }
+    } else {
+      if (!data.fullName || data.fullName.length < 2) {
+        return jsonResponse(
+          {
+            error:
+              'Email chưa có tài khoản trên hệ thống. Vui lòng nhập Họ tên học sinh để tạo tài khoản mới.',
+          },
+          400,
+        );
+      }
+      const rawPassword = data.password || generateTempPassword();
+      if (!data.password) {
+        generatedPassword = rawPassword;
+      }
+      const passwordHash = await hashPassword(rawPassword);
+      studentUser = await ctx.repo.insertUser({
+        id: createId(),
+        email: data.email,
+        fullName: data.fullName,
+        passwordHash,
+        role: 'student',
+        studentClass: data.studentClass,
+        studentCode: data.studentCode,
+        emailVerified: 1,
+      });
+      createdNewUser = true;
+    }
+
+    await ctx.repo.upsertTeacherStudent({
+      id: createId(),
+      teacherId: auth.user.id,
+      studentId: studentUser.id,
+      className: data.studentClass || studentUser.student_class,
+      notes: data.notes,
+    });
+
+    if (createdNewUser && data.sendEmail && ctx.emailSender) {
+      const loginUrl = toFullSiteUrl(ctx, '/tai-khoan/');
+      const passwordLine = data.password ? '(theo mật khẩu giáo viên đã đặt)' : generatedPassword;
+      const msg = buildLmsNotificationEmail({
+        studentName: studentUser.full_name,
+        teacherName: auth.user.full_name,
+        type: 'announcement',
+        title: 'Tài khoản học sinh TOAN1.COM đã sẵn sàng',
+        message: [
+          `Giáo viên ${auth.user.full_name} đã thêm bạn vào danh sách lớp trên TOAN1.COM.`,
+          `Email đăng nhập: ${studentUser.email}`,
+          `Mật khẩu tạm thời: ${passwordLine}`,
+          'Sau khi đăng nhập tại /tai-khoan/, bạn có thể đổi mật khẩu mới và xem bài tập được giao.',
+        ].join('\n'),
+        actionUrl: loginUrl,
+        actionLabel: 'Đăng nhập TOAN1.COM',
+      });
+      try {
+        await ctx.emailSender({ to: studentUser.email, ...msg });
+      } catch {
+        /* ignore email error on student creation */
+      }
+    }
+
+    const updatedRoster = await resolveTeacherStudents(ctx, auth.user);
+    const student = updatedRoster.find((item) => item.id === studentUser.id);
+
+    return jsonResponse(
+      {
+        createdNewUser,
+        ...(generatedPassword ? { generatedPassword } : {}),
+        student,
+      },
+      201,
+    );
+  }
+
+  const removeStudentMatch = /^\/api\/v1\/admin\/students\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
+  if (method === 'DELETE' && removeStudentMatch) {
+    const deleted = await ctx.repo.deleteTeacherStudent(auth.user.id, removeStudentMatch[1]!);
+    return jsonResponse({ deleted });
+  }
+
+  if (method === 'GET' && path === '/api/v1/admin/assignments') {
+    const items = await ctx.repo.listTeacherAssignments(creatorScope);
+    return jsonResponse({ items });
+  }
+
+  if (method === 'POST' && path === '/api/v1/admin/assignments') {
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) {
+      return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+    }
+    const validation = validateCreateAssignmentPayload(parsedBody.data);
+    if (!validation.ok) {
+      return jsonResponse(
+        { error: 'Dữ liệu giao bài không hợp lệ.', details: validation.errors },
+        400,
+      );
+    }
+
+    const data = validation.data;
+    const targets = await resolveTargetStudentUsers(
+      ctx,
+      auth.user,
+      data.studentIds,
+      data.targetClass,
+    );
+    if (targets.length === 0) {
+      return jsonResponse(
+        { error: 'Chưa chọn được học sinh hợp lệ có tài khoản trên hệ thống.' },
+        400,
+      );
+    }
+
+    let resolvedExamId: string | null = null;
+    let resolvedExamSlug: string | null = null;
+    let resolvedLinkUrl = data.lessonUrl;
+
+    if (data.assignmentType === 'exam' && data.examId) {
+      const exam = await ctx.repo.getExamBySlugOrId(data.examId);
+      if (!exam) {
+        return jsonResponse({ error: 'Không tìm thấy đề thi được chọn.' }, 404);
+      }
+      if (auth.user.role !== 'admin' && exam.created_by !== auth.user.id) {
+        return jsonResponse({ error: 'Bạn chỉ có thể giao đề thi do chính mình tạo.' }, 403);
+      }
+      resolvedExamId = exam.id;
+      resolvedExamSlug = exam.slug;
+      resolvedLinkUrl = `/thi-toan/lam-bai/?slug=${encodeURIComponent(exam.slug)}`;
+    } else if (data.assignmentType === 'lesson' && !resolvedLinkUrl) {
+      resolvedLinkUrl = '/hoc-toan/';
+    } else if (data.assignmentType === 'homework' && !resolvedLinkUrl) {
+      resolvedLinkUrl = '/tai-khoan/?tab=assignments';
+    }
+
+    const assignmentId = createId();
+    const assignment = await ctx.repo.insertAssignmentWithRecipients(
+      {
+        id: assignmentId,
+        teacherId: auth.user.id,
+        teacherName: auth.user.full_name,
+        assignmentType: data.assignmentType,
+        title: data.title,
+        description: data.description,
+        examId: resolvedExamId,
+        examSlug: resolvedExamSlug,
+        lessonUrl: resolvedLinkUrl,
+        targetClass: data.targetClass,
+        dueAt: data.dueAt,
+      },
+      targets.map((student) => ({ id: createId(), studentId: student.id })),
+    );
+
+    const notifType = data.assignmentType === 'exam' ? 'exam' : 'assignment';
+    const notifPrefix =
+      data.assignmentType === 'exam'
+        ? 'Đề thi mới được giao'
+        : data.assignmentType === 'lesson'
+          ? 'Bài học mới được giao'
+          : 'Bài tập mới được giao';
+    const notifTitle = `${notifPrefix}: ${data.title}`;
+    const notifMessage =
+      data.description ||
+      `Giáo viên ${auth.user.full_name} vừa giao ${
+        data.assignmentType === 'exam'
+          ? 'đề thi'
+          : data.assignmentType === 'lesson'
+            ? 'bài học'
+            : 'bài tập'
+      } "${data.title}" cho bạn.`;
+
+    await ctx.repo.insertNotifications(
+      targets.map((student) => ({
+        id: createId(),
+        userId: student.id,
+        senderId: auth.user.id,
+        senderName: auth.user.full_name,
+        type: notifType,
+        title: notifTitle,
+        message: notifMessage,
+        linkUrl: resolvedLinkUrl,
+      })),
+    );
+
+    let emailSentCount = 0;
+    let emailFailedCount = 0;
+    if (data.sendEmail && ctx.emailSender) {
+      const fullActionUrl = toFullSiteUrl(ctx, resolvedLinkUrl);
+      const actionLabel =
+        data.assignmentType === 'exam'
+          ? 'Làm đề thi ngay'
+          : data.assignmentType === 'lesson'
+            ? 'Mở bài học ngay'
+            : 'Xem chi tiết bài giao';
+      for (const student of targets) {
+        const msg = buildLmsNotificationEmail({
+          studentName: student.full_name,
+          teacherName: auth.user.full_name,
+          type: notifType,
+          title: data.title,
+          message: notifMessage,
+          dueAt: data.dueAt,
+          actionUrl: fullActionUrl,
+          actionLabel,
+        });
+        try {
+          const sent = await ctx.emailSender({ to: student.email, ...msg });
+          if (sent.ok) emailSentCount += 1;
+          else emailFailedCount += 1;
+        } catch {
+          emailFailedCount += 1;
+        }
+      }
+    }
+
+    return jsonResponse(
+      {
+        assignment,
+        notifiedCount: targets.length,
+        emailSentCount,
+        emailFailedCount,
+        emailConfigured: Boolean(ctx.emailSender),
+      },
+      201,
+    );
+  }
+
+  const assignmentDeleteMatch = /^\/api\/v1\/admin\/assignments\/([a-zA-Z0-9_-]{1,100})$/.exec(
+    path,
+  );
+  if (method === 'DELETE' && assignmentDeleteMatch) {
+    const deleted = await ctx.repo.deleteAssignment(assignmentDeleteMatch[1]!, creatorScope);
+    if (!deleted) {
+      return jsonResponse({ error: 'Không tìm thấy bài giao.' }, 404);
+    }
+    return jsonResponse({ deleted: true });
+  }
+
+  if (method === 'POST' && path === '/api/v1/admin/notifications') {
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) {
+      return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+    }
+    const validation = validateSendNotificationPayload(parsedBody.data);
+    if (!validation.ok) {
+      return jsonResponse(
+        { error: 'Dữ liệu thông báo không hợp lệ.', details: validation.errors },
+        400,
+      );
+    }
+
+    const data = validation.data;
+    const targets = await resolveTargetStudentUsers(
+      ctx,
+      auth.user,
+      data.studentIds,
+      data.targetClass,
+    );
+    if (targets.length === 0) {
+      return jsonResponse(
+        { error: 'Chưa chọn được học sinh hợp lệ có tài khoản trên hệ thống.' },
+        400,
+      );
+    }
+
+    const resolvedLinkUrl = data.linkUrl || '/tai-khoan/?tab=notifications';
+    await ctx.repo.insertNotifications(
+      targets.map((student) => ({
+        id: createId(),
+        userId: student.id,
+        senderId: auth.user.id,
+        senderName: auth.user.full_name,
+        type: 'announcement',
+        title: data.title,
+        message: data.message,
+        linkUrl: resolvedLinkUrl,
+      })),
+    );
+
+    let emailSentCount = 0;
+    let emailFailedCount = 0;
+    if (data.sendEmail && ctx.emailSender) {
+      const fullActionUrl = toFullSiteUrl(ctx, resolvedLinkUrl);
+      for (const student of targets) {
+        const msg = buildLmsNotificationEmail({
+          studentName: student.full_name,
+          teacherName: auth.user.full_name,
+          type: 'announcement',
+          title: data.title,
+          message: data.message,
+          actionUrl: fullActionUrl,
+          actionLabel: 'Xem trên TOAN1.COM',
+        });
+        try {
+          const sent = await ctx.emailSender({ to: student.email, ...msg });
+          if (sent.ok) emailSentCount += 1;
+          else emailFailedCount += 1;
+        } catch {
+          emailFailedCount += 1;
+        }
+      }
+    }
+
+    return jsonResponse(
+      {
+        notifiedCount: targets.length,
+        emailSentCount,
+        emailFailedCount,
+        emailConfigured: Boolean(ctx.emailSender),
+      },
+      201,
+    );
   }
 
   // User management (Admin only)

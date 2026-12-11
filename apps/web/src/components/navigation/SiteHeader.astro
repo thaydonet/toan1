@@ -1,5 +1,6 @@
 ---
 import { DESKTOP_NAV_ITEMS } from '../../lib/catalog';
+import { NotificationBell } from './NotificationBell';
 
 interface Props {
   currentPath: string;
@@ -46,6 +47,15 @@ const { currentPath } = Astro.props;
         <span aria-hidden="true">⭐</span>
         <b data-header-stars>0</b>
       </a>
+      <NotificationBell client:load />
+      <a
+        class="header-auth-pill"
+        href="/tai-khoan/"
+        data-header-auth
+        aria-label="Tài khoản học tập"
+      >
+        Đăng nhập
+      </a>
       <a
         class="header-admin-pill"
         href="/admin/"
@@ -76,12 +86,14 @@ const { currentPath } = Astro.props;
 
   const syncHeaderAuth = () => {
     const labelEl = document.querySelector<HTMLElement>('[data-footer-auth-label]');
+    const headerAuthEl = document.querySelector<HTMLElement>('[data-header-auth]');
     const registerEl = document.querySelector<HTMLElement>('[data-footer-register]');
     const adminEl = document.querySelector<HTMLElement>('[data-header-admin]');
     try {
       const raw = localStorage.getItem(AUTH_USER_KEY);
       if (!raw) {
         if (labelEl) labelEl.textContent = 'Đăng nhập';
+        if (headerAuthEl) headerAuthEl.textContent = 'Đăng nhập';
         if (registerEl) registerEl.hidden = false;
         if (adminEl) adminEl.hidden = true;
         return;
@@ -90,10 +102,12 @@ const { currentPath } = Astro.props;
       const firstName =
         (user.fullName || 'Tài khoản').trim().split(/\s+/).slice(-1)[0] || 'Tài khoản';
       if (labelEl) labelEl.textContent = `👤 ${firstName}`;
+      if (headerAuthEl) headerAuthEl.textContent = `👤 ${firstName}`;
       if (registerEl) registerEl.hidden = true;
       if (adminEl) adminEl.hidden = user.role !== 'teacher' && user.role !== 'admin';
     } catch {
       if (labelEl) labelEl.textContent = 'Đăng nhập';
+      if (headerAuthEl) headerAuthEl.textContent = 'Đăng nhập';
       if (registerEl) registerEl.hidden = false;
       if (adminEl) adminEl.hidden = true;
     }

@@ -1,11 +1,17 @@
 import type {
   AdminOverviewStats,
   AdminSubmissionSummary,
+  AssignmentStatus,
+  AssignmentType,
   ExamDifficulty,
   ExamQuestionType,
   ExamShowResultsMode,
   ExamSourceType,
   ExamStatus,
+  NotificationType,
+  StudentAssignmentItem,
+  TeacherAssignment,
+  UserNotification,
   UserRole,
 } from '@toan1/shared';
 
@@ -339,6 +345,45 @@ export interface BankQuestionInsert {
   createdBy: string | null;
 }
 
+export interface TeacherStudentRow {
+  roster_id: string;
+  teacher_id: string;
+  student_id: string;
+  class_name: string;
+  notes: string;
+  created_at: string;
+  email: string;
+  full_name: string;
+  student_class: string;
+  student_code: string;
+  user_created_at: string;
+}
+
+export interface AssignmentInsert {
+  id: string;
+  teacherId: string;
+  teacherName: string;
+  assignmentType: AssignmentType;
+  title: string;
+  description: string;
+  examId: string | null;
+  examSlug: string | null;
+  lessonUrl: string | null;
+  targetClass: string;
+  dueAt: string | null;
+}
+
+export interface NotificationInsert {
+  id: string;
+  userId: string;
+  senderId: string | null;
+  senderName: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  linkUrl: string | null;
+}
+
 export interface Toan1Repository {
   listPublishedExperiences(typeFilter?: string): Promise<ExperienceRow[]>;
   experienceExists(id: string): Promise<boolean>;
@@ -422,4 +467,34 @@ export interface Toan1Repository {
   insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]>;
   deleteBankQuestion(id: string): Promise<boolean>;
   getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats>;
+
+  // LMS Roster, Assignments & Notifications
+  listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]>;
+  upsertTeacherStudent(input: {
+    id: string;
+    teacherId: string;
+    studentId: string;
+    className: string;
+    notes: string;
+  }): Promise<void>;
+  deleteTeacherStudent(teacherId: string, studentId: string): Promise<boolean>;
+  insertAssignmentWithRecipients(
+    assignment: AssignmentInsert,
+    recipients: Array<{ id: string; studentId: string }>,
+  ): Promise<TeacherAssignment>;
+  listTeacherAssignments(teacherId?: string): Promise<TeacherAssignment[]>;
+  deleteAssignment(id: string, teacherId?: string): Promise<boolean>;
+  listStudentAssignments(studentId: string): Promise<StudentAssignmentItem[]>;
+  updateStudentAssignmentStatus(
+    assignmentId: string,
+    studentId: string,
+    status: AssignmentStatus,
+  ): Promise<boolean>;
+  insertNotifications(items: readonly NotificationInsert[]): Promise<UserNotification[]>;
+  listUserNotifications(
+    userId: string,
+    limit?: number,
+  ): Promise<{ items: UserNotification[]; unreadCount: number }>;
+  markNotificationRead(id: string, userId: string): Promise<boolean>;
+  markAllNotificationsRead(userId: string): Promise<number>;
 }

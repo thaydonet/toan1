@@ -1,5 +1,15 @@
-import type { AdminOverviewStats, AdminSubmissionSummary } from '@toan1/shared';
 import type {
+  AdminOverviewStats,
+  AdminSubmissionSummary,
+  AssignmentRecipientSummary,
+  AssignmentStatus,
+  AssignmentType,
+  StudentAssignmentItem,
+  TeacherAssignment,
+  UserNotification,
+} from '@toan1/shared';
+import type {
+  AssignmentInsert,
   AttemptInsert,
   AuthTokenInsert,
   AuthTokenPurpose,
@@ -15,10 +25,12 @@ import type {
   ExamUpdate,
   ExperienceRow,
   FeedbackInsert,
+  NotificationInsert,
   ProjectInsert,
   ProjectRow,
   SessionInsert,
   SessionWithUser,
+  TeacherStudentRow,
   Toan1Repository,
   UserInsert,
   UserRow,
@@ -88,6 +100,30 @@ export function createMemoryRepository(
   const examAttempts = new Map<string, ExamAttemptRow>();
   const bankQuestions = new Map<string, BankQuestionRow>();
   let nextBankQuestionId = 1;
+  const teacherStudents = new Map<
+    string,
+    {
+      id: string;
+      teacherId: string;
+      studentId: string;
+      className: string;
+      notes: string;
+      createdAt: string;
+    }
+  >();
+  const assignments = new Map<string, AssignmentInsert & { createdAt: string }>();
+  const assignmentRecipients = new Map<
+    string,
+    {
+      id: string;
+      assignmentId: string;
+      studentId: string;
+      status: AssignmentStatus;
+      completedAt: string | null;
+      createdAt: string;
+    }
+  >();
+  const notifications = new Map<string, UserNotification>();
 
   return {
     attempts,
@@ -663,6 +699,291 @@ export function createMemoryRepository(
         totalBankQuestions: bankQuestions.size,
         averageScorePercent: Math.round((avg + Number.EPSILON) * 10) / 10,
       };
+    },
+
+    async listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]> {
+      const rows: TeacherStudentRow[] = [];
+      for (const entry of teacherStudents.values()) {
+        if (entry.teacherId !== teacherId) continue;
+        const user = users.get(entry.studentId);
+        if (!user) continue;
+        rows.push({
+          roster_id: entry.id,
+          teacher_id: entry.teacherId,
+          student_id: entry.studentId,
+          class_name: entry.className,
+          notes: entry.notes,
+          created_at: entry.createdAt,
+          email: user.email,
+          full_name: user.full_name,
+          student_class: user.student_class,
+          student_code: user.student_code,
+          user_created_at: user.created_at,
+        });
+      }
+      return rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async upsertTeacherStudent(input: {
+      id: string;
+      teacherId: string;
+      studentId: string;
+      className: string;
+      notes: string;
+    }): Promise<void> {
+      const key = `${input.teacherId}::${input.studentId}`;
+      const existing = teacherStudents.get(key);
+      if (existing) {
+        teacherStudents.set(key, {
+          ...existing,
+          className: input.className || existing.className,
+          notes: input.notes || existing.notes,
+        });
+        return;
+      }
+      teacherStudents.set(key, {
+        id: input.id,
+        teacherId: input.teacherId,
+        studentId: input.studentId,
+        className: input.className,
+        notes: input.notes,
+        createdAt: new Date().toISOString(),
+      });
+    },
+
+    async deleteTeacherStudent(teacherId: string, studentId: string): Promise<boolean> {
+      return teacherStudents.delete(`${teacherId}::${studentId}`);
+    },
+
+    async insertAssignmentWithRecipients(
+      assignment: AssignmentInsert,
+      recipients: Array<{ id: string; studentId: string }>,
+    ): Promise<TeacherAssignment> {
+      const now = new Date().toISOString();
+      assignments.set(assignment.id, { ...assignment, createdAt: now });
+      for (const rec of recipients) {
+        const key = `${assignment.id}::${rec.studentId}`;
+        if (!assignmentRecipients.has(key)) {
+          assignmentRecipients.set(key, {
+            id: rec.id,
+            assignmentId: assignment.id,
+            studentId: rec.studentId,
+            status: 'assigned',
+            completedAt: null,
+            createdAt: now,
+          });
+        }
+      }
+      const list = await this.listTeacherAssignments(assignment.teacherId);
+      const found = list.find((a) => a.id === assignment.id);
+      if (found) return found;
+      return { ...assignment, createdAt: now, recipients: [] };
+    },
+
+    async listTeacherAssignments(teacherId?: string): Promise<TeacherAssignment[]> {
+      const list = [...assignments.values()]
+        .filter((a) => !teacherId || a.teacherId === teacherId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+      return list.map((a) => {
+        const recs: AssignmentRecipientSummary[] = [];
+        for (const r of assignmentRecipients.values()) {
+          if (r.assignmentId !== a.id) continue;
+          const u = users.get(r.studentId);
+          if (!u) continue;
+          let count = 0;
+          let bestPct: number | null = null;
+          let latestAt: string | null = null;
+          if (a.examId) {
+            for (const att of examAttempts.values()) {
+              if (
+                att.exam_id === a.examId &&
+                att.user_id === r.studentId &&
+                att.status === 'submitted'
+              ) {
+                count += 1;
+                bestPct = bestPct === null ? att.percentage : Math.max(bestPct, att.percentage);
+                if (!latestAt || (att.submitted_at && att.submitted_at > latestAt)) {
+                  latestAt = att.submitted_at;
+                }
+              }
+            }
+          }
+          recs.push({
+            studentId: r.studentId,
+            studentName: u.full_name,
+            studentEmail: u.email,
+            studentClass: u.student_class,
+            studentCode: u.student_code,
+            status: count > 0 ? 'completed' : r.status,
+            completedAt: r.completedAt ?? latestAt,
+            examAttemptCount: count,
+            examBestPercentage: bestPct,
+          });
+        }
+        recs.sort((x, y) => x.studentName.localeCompare(y.studentName, 'vi'));
+        return {
+          id: a.id,
+          teacherId: a.teacherId,
+          teacherName: a.teacherName,
+          assignmentType: a.assignmentType as AssignmentType,
+          title: a.title,
+          description: a.description,
+          examId: a.examId,
+          examSlug: a.examSlug,
+          lessonUrl: a.lessonUrl,
+          targetClass: a.targetClass,
+          dueAt: a.dueAt,
+          createdAt: a.createdAt,
+          recipients: recs,
+        };
+      });
+    },
+
+    async deleteAssignment(id: string, teacherId?: string): Promise<boolean> {
+      const existing = assignments.get(id);
+      if (!existing) return false;
+      if (teacherId && existing.teacherId !== teacherId) return false;
+      assignments.delete(id);
+      for (const [key, rec] of assignmentRecipients.entries()) {
+        if (rec.assignmentId === id) assignmentRecipients.delete(key);
+      }
+      return true;
+    },
+
+    async listStudentAssignments(studentId: string): Promise<StudentAssignmentItem[]> {
+      const out: StudentAssignmentItem[] = [];
+      for (const r of assignmentRecipients.values()) {
+        if (r.studentId !== studentId) continue;
+        const a = assignments.get(r.assignmentId);
+        if (!a) continue;
+        let bestAttempt:
+          | {
+              id: string;
+              score: number;
+              totalPoints: number;
+              percentage: number;
+              submittedAt: string | null;
+            }
+          | undefined;
+        if (a.examId) {
+          for (const att of examAttempts.values()) {
+            if (
+              att.exam_id === a.examId &&
+              att.user_id === studentId &&
+              att.status === 'submitted'
+            ) {
+              if (!bestAttempt || att.percentage > bestAttempt.percentage) {
+                bestAttempt = {
+                  id: att.id,
+                  score: att.score,
+                  totalPoints: att.total_points,
+                  percentage: att.percentage,
+                  submittedAt: att.submitted_at,
+                };
+              }
+            }
+          }
+        }
+        out.push({
+          id: a.id,
+          recipientId: r.id,
+          teacherId: a.teacherId,
+          teacherName: a.teacherName,
+          assignmentType: a.assignmentType,
+          title: a.title,
+          description: a.description,
+          examId: a.examId,
+          examSlug: a.examSlug,
+          lessonUrl: a.lessonUrl,
+          targetClass: a.targetClass,
+          dueAt: a.dueAt,
+          status: bestAttempt ? 'completed' : r.status,
+          completedAt: r.completedAt ?? bestAttempt?.submittedAt ?? null,
+          createdAt: a.createdAt,
+          examAttemptId: bestAttempt?.id ?? null,
+          examBestScore: bestAttempt?.score ?? null,
+          examTotalPoints: bestAttempt?.totalPoints ?? null,
+          examBestPercentage: bestAttempt?.percentage ?? null,
+        });
+      }
+      return out.sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+    },
+
+    async updateStudentAssignmentStatus(
+      assignmentId: string,
+      studentId: string,
+      status: AssignmentStatus,
+    ): Promise<boolean> {
+      const key = `${assignmentId}::${studentId}`;
+      const existing = assignmentRecipients.get(key);
+      if (!existing) return false;
+      assignmentRecipients.set(key, {
+        ...existing,
+        status,
+        completedAt: status === 'completed' ? new Date().toISOString() : null,
+      });
+      return true;
+    },
+
+    async insertNotifications(items: readonly NotificationInsert[]): Promise<UserNotification[]> {
+      const now = new Date().toISOString();
+      const out: UserNotification[] = [];
+      for (const item of items) {
+        const record: UserNotification = {
+          id: item.id,
+          userId: item.userId,
+          senderId: item.senderId,
+          senderName: item.senderName,
+          type: item.type,
+          title: item.title,
+          message: item.message,
+          linkUrl: item.linkUrl,
+          isRead: false,
+          readAt: null,
+          createdAt: now,
+        };
+        notifications.set(record.id, record);
+        out.push(record);
+      }
+      return out;
+    },
+
+    async listUserNotifications(
+      userId: string,
+      limit = 30,
+    ): Promise<{ items: UserNotification[]; unreadCount: number }> {
+      const safeLimit = Math.max(1, Math.min(100, Math.floor(limit)));
+      const all = [...notifications.values()]
+        .filter((n) => n.userId === userId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      return {
+        items: all.slice(0, safeLimit),
+        unreadCount: all.filter((n) => !n.isRead).length,
+      };
+    },
+
+    async markNotificationRead(id: string, userId: string): Promise<boolean> {
+      const existing = notifications.get(id);
+      if (!existing || existing.userId !== userId) return false;
+      notifications.set(id, {
+        ...existing,
+        isRead: true,
+        readAt: existing.readAt ?? new Date().toISOString(),
+      });
+      return true;
+    },
+
+    async markAllNotificationsRead(userId: string): Promise<number> {
+      let count = 0;
+      const now = new Date().toISOString();
+      for (const [id, n] of notifications.entries()) {
+        if (n.userId === userId && !n.isRead) {
+          notifications.set(id, { ...n, isRead: true, readAt: n.readAt ?? now });
+          count += 1;
+        }
+      }
+      return count;
     },
   };
 }

@@ -1,4 +1,10 @@
-import type { UserRole } from '@toan1/shared';
+import type {
+  AdminSubmissionSummary,
+  ExamQuestion,
+  StudentSubmissionReviewResponse,
+  SubmissionQuestionGrade,
+  UserRole,
+} from '@toan1/shared';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
 import {
@@ -12,6 +18,7 @@ import {
 } from '../services/auth-service.js';
 import { buildPasswordResetEmail, buildVerificationEmail } from '../services/email-service.js';
 import {
+  validateAssignmentStatusPayload,
   validateEmailOnlyPayload,
   validateLoginPayload,
   validateRegisterPayload,
@@ -19,15 +26,24 @@ import {
   validateUpdateMePayload,
   validateVerifyEmailPayload,
 } from '../validators/exam-auth-schemas.js';
-import { authenticateRequest, createId, jsonResponse, type RouterContext } from './helpers.js';
+import {
+  authenticateRequest,
+  canRevealCorrectAnswers,
+  createId,
+  jsonResponse,
+  resolveSiteOrigin,
+  type RouterContext,
+} from './helpers.js';
 
 const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 
-function resolveSiteOrigin(ctx: RouterContext): string {
-  const configured = ctx.publicSiteUrl?.trim();
-  if (configured) return configured.replace(/\/+$/, '');
-  return 'https://toan1.com';
+function parseJsonSafe<T>(raw: string, fallback: T): T {
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function handleAuthRoutes(
@@ -439,6 +455,172 @@ export async function handleAuthRoutes(
     }
     const items = await ctx.repo.listAdminSubmissions(undefined, undefined, auth.user.id);
     return jsonResponse({ items });
+  }
+
+  const myResultDetailMatch = /^\/api\/v1\/auth\/my-results\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
+  if (method === 'GET' && myResultDetailMatch) {
+    const auth = await authenticateRequest(request, ctx.repo);
+    if (!auth) {
+      return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
+    }
+    const attempt = await ctx.repo.getExamAttemptById(myResultDetailMatch[1]!);
+    if (!attempt) {
+      return jsonResponse({ error: 'Không tìm thấy bài nộp.' }, 404);
+    }
+    const isOwner =
+      attempt.user_id === auth.user.id ||
+      (Boolean(attempt.student_email) &&
+        attempt.student_email.toLowerCase() === auth.user.email.toLowerCase());
+    if (!isOwner) {
+      return jsonResponse({ error: 'Bạn không có quyền xem bài làm của người khác.' }, 403);
+    }
+    const exam = await ctx.repo.getExamBySlugOrId(attempt.exam_id);
+    if (!exam) {
+      return jsonResponse({ error: 'Không tìm thấy đề thi.' }, 404);
+    }
+
+    const submission: AdminSubmissionSummary = {
+      id: attempt.id,
+      examId: exam.id,
+      examTitle: exam.title,
+      examSlug: exam.slug,
+      userId: attempt.user_id,
+      studentName: attempt.student_name,
+      studentEmail: attempt.student_email,
+      studentClass: attempt.student_class,
+      studentCode: attempt.student_code ?? '',
+      tabSwitchCount: attempt.tab_switch_count ?? 0,
+      score: attempt.score,
+      totalPoints: attempt.total_points,
+      percentage: attempt.percentage,
+      correctCount: attempt.correct_count,
+      wrongCount: attempt.wrong_count,
+      unansweredCount: attempt.unanswered_count,
+      totalQuestions: exam.question_count,
+      status: attempt.status,
+      gradingStatus: attempt.grading_status,
+      attemptNumber: attempt.attempt_number,
+      timeSpentSeconds: attempt.time_spent_seconds,
+      startedAt: attempt.started_at,
+      submittedAt: attempt.submitted_at,
+      createdAt: attempt.created_at,
+    };
+
+    const hidden = exam.show_results_mode === 'never';
+    const showCorrect = canRevealCorrectAnswers(
+      exam.show_correct_answers,
+      exam.show_results_mode,
+      exam.close_at,
+    );
+
+    if (hidden) {
+      const payload: StudentSubmissionReviewResponse = {
+        hidden: true,
+        showCorrectAnswers: false,
+        submission,
+      };
+      return jsonResponse(payload);
+    }
+
+    const rawQuestions = parseJsonSafe<ExamQuestion[]>(attempt.snapshot_questions_json, []);
+    const rawAnswers = parseJsonSafe<Record<string, string>>(attempt.answers_json, {});
+    const rawResults = parseJsonSafe<SubmissionQuestionGrade[]>(attempt.result_details_json, []);
+
+    const questions = showCorrect
+      ? rawQuestions
+      : rawQuestions.map((q) => ({
+          ...q,
+          correct_option: undefined,
+          explanation: undefined,
+        }));
+    const results = showCorrect
+      ? rawResults
+      : rawResults.map((r) => ({
+          ...r,
+          correctAnswer: undefined,
+          explanation: undefined,
+        }));
+
+    const payload: StudentSubmissionReviewResponse = {
+      hidden: false,
+      showCorrectAnswers: showCorrect,
+      submission,
+      detail: {
+        submission,
+        questions,
+        answers: rawAnswers,
+        results,
+      },
+    };
+    return jsonResponse(payload);
+  }
+
+  if (method === 'GET' && path === '/api/v1/auth/my-assignments') {
+    const auth = await authenticateRequest(request, ctx.repo);
+    if (!auth) {
+      return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
+    }
+    const items = await ctx.repo.listStudentAssignments(auth.user.id);
+    return jsonResponse({ items });
+  }
+
+  const myAssignmentStatusMatch =
+    /^\/api\/v1\/auth\/my-assignments\/([a-zA-Z0-9_-]{1,100})\/status$/.exec(path);
+  if (method === 'POST' && myAssignmentStatusMatch) {
+    const auth = await authenticateRequest(request, ctx.repo);
+    if (!auth) {
+      return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
+    }
+    const parsedBody = await readJsonBodyWithLimit(request);
+    if (!parsedBody.ok) {
+      return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+    }
+    const validation = validateAssignmentStatusPayload(parsedBody.data);
+    if (!validation.ok) {
+      return jsonResponse({ error: validation.errors[0] || 'Trạng thái không hợp lệ.' }, 400);
+    }
+    const updated = await ctx.repo.updateStudentAssignmentStatus(
+      myAssignmentStatusMatch[1]!,
+      auth.user.id,
+      validation.data.status,
+    );
+    if (!updated) {
+      return jsonResponse({ error: 'Không tìm thấy bài được giao.' }, 404);
+    }
+    return jsonResponse({ updated: true, status: validation.data.status });
+  }
+
+  if (method === 'GET' && path === '/api/v1/auth/notifications') {
+    const auth = await authenticateRequest(request, ctx.repo);
+    if (!auth) {
+      return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
+    }
+    const reqUrl = new URL(request.url);
+    const limitParam = Number(reqUrl.searchParams.get('limit') || '30');
+    const limit = Number.isFinite(limitParam) ? Math.max(1, Math.min(100, limitParam)) : 30;
+    const data = await ctx.repo.listUserNotifications(auth.user.id, limit);
+    return jsonResponse(data);
+  }
+
+  if (method === 'POST' && path === '/api/v1/auth/notifications/read-all') {
+    const auth = await authenticateRequest(request, ctx.repo);
+    if (!auth) {
+      return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
+    }
+    const updatedCount = await ctx.repo.markAllNotificationsRead(auth.user.id);
+    return jsonResponse({ updatedCount });
+  }
+
+  const notifReadMatch = /^\/api\/v1\/auth\/notifications\/([a-zA-Z0-9_-]{1,100})\/read$/.exec(
+    path,
+  );
+  if (method === 'POST' && notifReadMatch) {
+    const auth = await authenticateRequest(request, ctx.repo);
+    if (!auth) {
+      return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
+    }
+    const updated = await ctx.repo.markNotificationRead(notifReadMatch[1]!, auth.user.id);
+    return jsonResponse({ updated });
   }
 
   if (method === 'PATCH' && path === '/api/v1/auth/me') {
