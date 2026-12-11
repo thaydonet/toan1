@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { PublicUser, UserRole } from '@toan1/shared';
-import { RefreshCw, Trash2, UserPlus } from 'lucide-react';
+import { KeyRound, RefreshCw, Trash2, UserPlus } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
 
 interface UserManagerTabProps {
@@ -19,6 +19,7 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
   const [newPass, setNewPass] = useState('');
   const [newRole, setNewRole] = useState<UserRole>('teacher');
   const [newClass, setNewClass] = useState('');
+  const [newCode, setNewCode] = useState('');
   const [busy, setBusy] = useState(false);
 
   const loadUsers = async () => {
@@ -46,6 +47,7 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
         u.email.toLowerCase().includes(q) ||
         u.fullName.toLowerCase().includes(q) ||
         (u.studentClass ?? '').toLowerCase().includes(q) ||
+        (u.studentCode ?? '').toLowerCase().includes(q) ||
         u.role.toLowerCase().includes(q),
     );
   }, [users, search]);
@@ -62,6 +64,7 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
           password: newPass,
           role: newRole,
           studentClass: newClass.trim(),
+          studentCode: newCode.trim(),
         },
       });
       setUsers((prev) => [res.user, ...prev]);
@@ -69,6 +72,7 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
       setNewName('');
       setNewPass('');
       setNewClass('');
+      setNewCode('');
       setShowCreate(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không tạo được tài khoản.');
@@ -77,7 +81,10 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
     }
   };
 
-  const handlePatchUser = async (id: string, patch: { role?: UserRole; isActive?: boolean }) => {
+  const handlePatchUser = async (
+    id: string,
+    patch: { role?: UserRole; isActive?: boolean; emailVerified?: boolean; password?: string },
+  ) => {
     setError('');
     try {
       const res = await apiRequest<{ user: PublicUser }>(`/api/v1/admin/users/${id}`, {
@@ -88,6 +95,18 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không cập nhật được tài khoản.');
     }
+  };
+
+  const handleResetUserPassword = async (u: PublicUser) => {
+    const nextPassword = window.prompt(
+      `Nhập mật khẩu mới cho ${u.fullName} (${u.email}) — tối thiểu 6 ký tự:`,
+    );
+    if (!nextPassword) return;
+    if (nextPassword.length < 6) {
+      setError('Mật khẩu mới phải từ 6 ký tự trở lên.');
+      return;
+    }
+    await handlePatchUser(u.id, { password: nextPassword });
   };
 
   const handleDeleteUser = async (u: PublicUser) => {
@@ -182,6 +201,15 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
                 placeholder="12A1"
               />
             </label>
+            <label className="admin-field">
+              Số báo danh (STT)
+              <input
+                value={newCode}
+                onChange={(e) => setNewCode(e.target.value)}
+                placeholder="015"
+                maxLength={40}
+              />
+            </label>
           </div>
           <button
             type="button"
@@ -211,6 +239,7 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
           <table className="admin-table">
             <thead>
               <tr>
+                <th>Số báo danh (STT)</th>
                 <th>Họ tên &amp; Email</th>
                 <th>Lớp</th>
                 <th>Vai trò</th>
@@ -224,6 +253,7 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
                 const isSelf = u.id === currentUserId;
                 return (
                   <tr key={u.id}>
+                    <td>{u.studentCode || '—'}</td>
                     <td>
                       <strong>{u.fullName}</strong>{' '}
                       {isSelf && <span className="admin-badge">Bạn</span>}
@@ -257,19 +287,40 @@ export function UserManagerTab({ currentUserId }: UserManagerTabProps) {
                         onClick={() => void handlePatchUser(u.id, { isActive: !u.isActive })}
                       >
                         {u.isActive ? 'Hoạt động' : 'Đã khóa'}
-                      </button>
+                      </button>{' '}
+                      {u.emailVerified === false && (
+                        <button
+                          type="button"
+                          className="admin-badge is-warn"
+                          style={{ border: 0, cursor: 'pointer' }}
+                          title="Bấm để kích hoạt email thủ công"
+                          onClick={() => void handlePatchUser(u.id, { emailVerified: true })}
+                        >
+                          Chờ xác thực mail
+                        </button>
+                      )}
                     </td>
                     <td>{new Date(u.createdAt).toLocaleDateString('vi-VN')}</td>
                     <td>
-                      <button
-                        type="button"
-                        disabled={isSelf}
-                        className="admin-btn admin-btn-danger"
-                        onClick={() => void handleDeleteUser(u)}
-                        title={isSelf ? 'Không thể tự xóa' : 'Xóa người dùng'}
-                      >
-                        <Trash2 size={13} />
-                      </button>
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <button
+                          type="button"
+                          className="admin-btn admin-btn-secondary"
+                          title="Đặt lại mật khẩu"
+                          onClick={() => void handleResetUserPassword(u)}
+                        >
+                          <KeyRound size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isSelf}
+                          className="admin-btn admin-btn-danger"
+                          onClick={() => void handleDeleteUser(u)}
+                          title={isSelf ? 'Không thể tự xóa' : 'Xóa người dùng'}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

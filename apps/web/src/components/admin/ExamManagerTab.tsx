@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { AdminExamDetail } from '@toan1/shared';
 import { Check, Copy, Edit3, ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
+import { toVietnamDateTimeLocalInput } from '../../lib/exam/formatters';
 import { ExamDraftEditor, type ExamEditorDraft } from './ExamDraftEditor';
 
 export function ExamManagerTab() {
@@ -53,6 +54,8 @@ export function ExamManagerTab() {
   };
 
   const openEditor = (exam: AdminExamDetail) => {
+    const scoring = exam.examConfig?.scoring;
+    const pick = exam.examConfig?.randomPick;
     setEditingDraft({
       id: exam.id,
       slug: exam.slug,
@@ -66,6 +69,18 @@ export function ExamManagerTab() {
       shuffleOptions: exam.shuffleOptions,
       showResultsMode: exam.showResultsMode,
       showCorrectAnswers: exam.showCorrectAnswers,
+      isOfficialExam: exam.isOfficialExam ?? true,
+      openAt: toVietnamDateTimeLocalInput(exam.openAt),
+      closeAt: toVietnamDateTimeLocalInput(exam.closeAt),
+      mcqPoints: scoring?.mcqPoints ?? 0.25,
+      saPoints: scoring?.saPoints ?? 0.5,
+      maxScore: scoring?.maxScore ?? 10,
+      randomPick: {
+        mcq: pick?.mcq ? String(pick.mcq) : '',
+        msq: pick?.msq ? String(pick.msq) : '',
+        sa: pick?.sa ? String(pick.sa) : '',
+        tl: pick?.tl ? String(pick.tl) : '',
+      },
       password: '',
       clearPassword: false,
       status: exam.status,

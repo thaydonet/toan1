@@ -1,7 +1,8 @@
-import type { PublicExamSummary, UserRole } from '@toan1/shared';
+import type { ExamConfig, PublicExamSummary, UserRole } from '@toan1/shared';
 import type { RateLimiter } from '../middleware/rate-limit.js';
 import type { ExamRow, Toan1Repository, UserRow } from '../repositories/types.js';
 import { extractBearerToken, sha256Hex } from '../services/auth-service.js';
+import type { EmailSender } from '../services/email-service.js';
 
 export const LARGE_JSON_BODY_BYTES = 2 * 1024 * 1024;
 
@@ -13,6 +14,8 @@ export interface RouterContext {
   adminEmails?: string;
   aiApiKey?: string;
   aiModel?: string;
+  publicSiteUrl?: string;
+  emailSender?: EmailSender;
 }
 
 export function jsonResponse(
@@ -61,7 +64,18 @@ export function hasRole(user: UserRow, allowed: readonly UserRole[]): boolean {
   return allowed.includes(user.role);
 }
 
+export function parseExamConfigJson(raw?: string | null): ExamConfig {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as ExamConfig;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 export function toPublicExamSummary(row: ExamRow): PublicExamSummary {
+  const examConfig = parseExamConfigJson(row.exam_config_json);
   return {
     id: row.id,
     slug: row.slug,
@@ -81,6 +95,10 @@ export function toPublicExamSummary(row: ExamRow): PublicExamSummary {
     shuffleOptions: row.shuffle_options === 1,
     showResultsMode: row.show_results_mode,
     showCorrectAnswers: row.show_correct_answers === 1,
+    isOfficialExam: row.is_official_exam !== 0,
+    openAt: row.open_at ?? null,
+    closeAt: row.close_at ?? null,
+    ...(Object.keys(examConfig).length > 0 ? { examConfig } : {}),
     hasPassword: Boolean(row.password_hash),
     status: row.status,
     isPublic: row.is_public === 1,

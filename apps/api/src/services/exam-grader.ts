@@ -1,6 +1,9 @@
 import type {
   ExamQuestion,
   ExamQuestionType,
+  ExamRandomPickConfig,
+  ExamScoringConfig,
+  PracticeQuestionMeta,
   PublicExamQuestion,
   SubmissionQuestionGrade,
 } from '@toan1/shared';
@@ -21,45 +24,148 @@ function shuffleArray<T>(items: readonly T[]): T[] {
   return copy;
 }
 
+function applyMcqOptionOrder(
+  question: ExamQuestion,
+  order: readonly ('A' | 'B' | 'C' | 'D')[],
+): ExamQuestion {
+  const letters = ['A', 'B', 'C', 'D'] as const;
+  const original = { ...question };
+  const cloned = { ...question };
+  const origCorrect = (original.correct_option ?? '').trim().toUpperCase();
+  let newCorrect = origCorrect;
+
+  order.forEach((origLetter, pos) => {
+    const targetLetter = letters[pos]!;
+    const sourceField = `option_${origLetter.toLowerCase()}` as
+      'option_a' | 'option_b' | 'option_c' | 'option_d';
+    const targetField = `option_${targetLetter.toLowerCase()}` as
+      'option_a' | 'option_b' | 'option_c' | 'option_d';
+    cloned[targetField] = original[sourceField] ?? '';
+    if (origCorrect === origLetter) {
+      newCorrect = targetLetter;
+    }
+  });
+  cloned.correct_option = newCorrect;
+  return cloned;
+}
+
 /**
- * Freezes attempt questions with stable IDs and optional question/option shuffling.
+ * Freezes attempt questions with stable IDs, optional per-type random K picking,
+ * and optional question/option shuffling, returning stateless practice metadata.
  */
+export function createAttemptSnapshotWithMeta(
+  questions: readonly ExamQuestion[],
+  shuffleQuestions: boolean,
+  shuffleOptions: boolean,
+  randomPick?: ExamRandomPickConfig,
+): { snapshot: ExamQuestion[]; meta: PracticeQuestionMeta[] } {
+  const indexed = questions.map((q, sourceIndex) => ({ q, sourceIndex }));
+  let selected = indexed;
+
+  if (randomPick) {
+    const pickMap: Record<ExamQuestionType, number | null | undefined> = {
+      mcq: randomPick.mcq,
+      msq: randomPick.msq,
+      sa: randomPick.sa,
+      tl: randomPick.tl,
+    };
+    const hasAnyPick = Object.values(pickMap).some((v) => typeof v === 'number' && v > 0);
+    if (hasAnyPick) {
+      const pickedSet = new Set<number>();
+      for (const type of ['mcq', 'msq', 'sa', 'tl'] as const) {
+        const pool = indexed.filter((item) => item.q.type === type);
+        const k = pickMap[type];
+        if (typeof k === 'number' && k > 0) {
+          const chosen = shuffleArray(pool).slice(0, Math.min(k, pool.length));
+          for (const item of chosen) pickedSet.add(item.sourceIndex);
+        } else {
+          for (const item of pool) pickedSet.add(item.sourceIndex);
+        }
+      }
+      selected = indexed.filter((item) => pickedSet.has(item.sourceIndex));
+    }
+  }
+
+  const normalized = selected.map(({ q, sourceIndex }, index) => {
+    const id = `q${index + 1}`;
+    let cloned: ExamQuestion = {
+      ...q,
+      id,
+    };
+    let optionOrder: ('A' | 'B' | 'C' | 'D')[] | undefined;
+
+    if (shuffleOptions && cloned.type === 'mcq') {
+      optionOrder = shuffleArray(['A', 'B', 'C', 'D'] as const);
+      cloned = applyMcqOptionOrder(cloned, optionOrder);
+    }
+
+    return {
+      question: cloned,
+      meta: {
+        id,
+        sourceIndex,
+        ...(optionOrder ? { optionOrder } : {}),
+      } satisfies PracticeQuestionMeta,
+    };
+  });
+
+  const finalList = shuffleQuestions ? shuffleArray(normalized) : normalized;
+  return {
+    snapshot: finalList.map((entry) => entry.question),
+    meta: finalList.map((entry) => entry.meta),
+  };
+}
+
 export function createAttemptSnapshot(
   questions: readonly ExamQuestion[],
   shuffleQuestions: boolean,
   shuffleOptions: boolean,
+  randomPick?: ExamRandomPickConfig,
 ): ExamQuestion[] {
-  const normalized: ExamQuestion[] = questions.map((q, index) => {
-    const cloned: ExamQuestion = {
-      ...q,
-      id: `q${index + 1}`,
-    };
+  return createAttemptSnapshotWithMeta(questions, shuffleQuestions, shuffleOptions, randomPick)
+    .snapshot;
+}
 
-    if (shuffleOptions && cloned.type === 'mcq') {
-      const letters = ['A', 'B', 'C', 'D'] as const;
-      const perm = shuffleArray(letters);
-      const original = { ...cloned };
-      const origCorrect = (original.correct_option ?? '').trim().toUpperCase();
-      let newCorrect = origCorrect;
+export function reconstructPracticeSnapshot(
+  baseQuestions: readonly ExamQuestion[],
+  meta: readonly PracticeQuestionMeta[],
+): ExamQuestion[] | null {
+  if (!Array.isArray(meta) || meta.length === 0 || meta.length > 300) {
+    return null;
+  }
+  const seenIds = new Set<string>();
+  const out: ExamQuestion[] = [];
 
-      perm.forEach((origLetter, pos) => {
-        const targetLetter = letters[pos]!;
-        const sourceField = `option_${origLetter.toLowerCase()}` as
-          'option_a' | 'option_b' | 'option_c' | 'option_d';
-        const targetField = `option_${targetLetter.toLowerCase()}` as
-          'option_a' | 'option_b' | 'option_c' | 'option_d';
-        cloned[targetField] = original[sourceField] ?? '';
-        if (origCorrect === origLetter) {
-          newCorrect = targetLetter;
-        }
-      });
-      cloned.correct_option = newCorrect;
+  for (const item of meta) {
+    if (!item || typeof item.id !== 'string' || !item.id || seenIds.has(item.id)) {
+      return null;
     }
-
-    return cloned;
-  });
-
-  return shuffleQuestions ? shuffleArray(normalized) : normalized;
+    if (
+      typeof item.sourceIndex !== 'number' ||
+      !Number.isInteger(item.sourceIndex) ||
+      item.sourceIndex < 0 ||
+      item.sourceIndex >= baseQuestions.length
+    ) {
+      return null;
+    }
+    const base = baseQuestions[item.sourceIndex];
+    if (!base) return null;
+    seenIds.add(item.id);
+    let cloned: ExamQuestion = { ...base, id: item.id };
+    if (item.optionOrder && cloned.type === 'mcq') {
+      const allowedLetters = new Set<string>(['A', 'B', 'C', 'D']);
+      if (
+        item.optionOrder.length !== 4 ||
+        new Set(item.optionOrder).size !== 4 ||
+        item.optionOrder.some((l: string) => !allowedLetters.has(l))
+      ) {
+        return null;
+      }
+      cloned = applyMcqOptionOrder(cloned, item.optionOrder);
+    }
+    out.push(cloned);
+  }
+  return out;
 }
 
 export function stripQuestionAnswers(questions: readonly ExamQuestion[]): PublicExamQuestion[] {
@@ -123,12 +229,15 @@ export interface GradedSubmissionPayload {
 export function gradeExamSubmission(
   questions: readonly ExamQuestion[],
   answers: Record<string, string>,
+  scoring?: ExamScoringConfig,
 ): GradedSubmissionPayload {
   const results: SubmissionQuestionGrade[] = [];
   let correctCount = 0;
   let totalPoints = 0;
   let earnedPoints = 0;
   let hasPendingEssay = false;
+  const defaultMcqPoints = scoring && scoring.mcqPoints > 0 ? scoring.mcqPoints : 0.25;
+  const defaultSaPoints = scoring && scoring.saPoints > 0 ? scoring.saPoints : 0.5;
 
   for (const q of questions) {
     const rawUserAnswer = answers[q.id];
@@ -140,7 +249,7 @@ export function gradeExamSubmission(
     let isCorrect: boolean | null = false;
 
     if (q.type === 'mcq') {
-      maxPoints = typeof q.points === 'number' && q.points > 0 ? q.points : 0.25;
+      maxPoints = typeof q.points === 'number' && q.points > 0 ? q.points : defaultMcqPoints;
       totalPoints += maxPoints;
       if (userAnswer !== null) {
         isCorrect = userAnswer.trim().toUpperCase() === correctAnswer.trim().toUpperCase();
@@ -201,7 +310,7 @@ export function gradeExamSubmission(
         earnedPoints += pointsEarned;
       }
     } else if (q.type === 'sa') {
-      maxPoints = typeof q.points === 'number' && q.points > 0 ? q.points : 0.5;
+      maxPoints = typeof q.points === 'number' && q.points > 0 ? q.points : defaultSaPoints;
       totalPoints += maxPoints;
       if (userAnswer !== null) {
         const accepted = correctAnswer
@@ -237,8 +346,12 @@ export function gradeExamSubmission(
 
   const unansweredCount = results.filter((r) => r.userAnswer === null).length;
   const wrongCount = results.filter((r) => r.isCorrect === false && r.userAnswer !== null).length;
-  const score = roundScore(earnedPoints);
-  const roundedTotal = roundScore(totalPoints);
+  let score = roundScore(earnedPoints);
+  let roundedTotal = roundScore(totalPoints);
+  if (scoring && scoring.maxScore > 0 && roundedTotal > scoring.maxScore) {
+    roundedTotal = roundScore(scoring.maxScore);
+    score = roundScore(Math.min(score, roundedTotal));
+  }
   const percentage = roundedTotal > 0 ? roundScore((score / roundedTotal) * 100) : 0;
 
   return {

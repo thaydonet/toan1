@@ -2,6 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import type { AdminExamDetail, AdminSubmissionDetail, AdminSubmissionSummary } from '@toan1/shared';
 import { ClipboardCheck, Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
+import {
+  buildResultsCsv,
+  formatDurationMinSec,
+  formatVietnamDateTime,
+} from '../../lib/exam/formatters';
 import ExamMathContent from '../exam/ExamMathContent';
 
 export function TeacherResultsTab() {
@@ -48,6 +53,7 @@ export function TeacherResultsTab() {
       if (pendingOnly && s.gradingStatus !== 'pending') return false;
       if (!q) return true;
       return (
+        (s.studentCode ?? '').toLowerCase().includes(q) ||
         s.studentName.toLowerCase().includes(q) ||
         s.studentClass.toLowerCase().includes(q) ||
         s.studentEmail.toLowerCase().includes(q) ||
@@ -140,45 +146,7 @@ export function TeacherResultsTab() {
   };
 
   const handleExportCsv = () => {
-    const headers = [
-      'Họ tên',
-      'Lớp',
-      'Email',
-      'Đề thi',
-      'Điểm',
-      'Tổng điểm',
-      'Phần trăm (%)',
-      'Đúng',
-      'Sai',
-      'Bỏ trống',
-      'Trạng thái chấm',
-      'Thời gian làm (giây)',
-      'Nộp lúc',
-    ];
-    const escapeCsv = (val: string | number | null | undefined) => {
-      const s = String(val ?? '');
-      return `"${s.replace(/"/g, '""')}"`;
-    };
-    const rows = filtered.map((s) =>
-      [
-        s.studentName,
-        s.studentClass,
-        s.studentEmail,
-        s.examTitle,
-        s.score,
-        s.totalPoints,
-        s.percentage,
-        s.correctCount,
-        s.wrongCount,
-        s.unansweredCount,
-        s.gradingStatus === 'pending' ? 'Chờ chấm tự luận' : 'Đã chấm',
-        s.timeSpentSeconds,
-        s.submittedAt ?? s.createdAt,
-      ]
-        .map(escapeCsv)
-        .join(','),
-    );
-    const csv = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\n');
+    const csv = buildResultsCsv(filtered);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -284,12 +252,12 @@ export function TeacherResultsTab() {
           </label>
 
           <label className="admin-field">
-            Tìm học sinh / lớp / email
+            Tìm SBD / học sinh / lớp / email
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Nguyễn Văn A, 12A1..."
+              placeholder="015, Nguyễn Văn A, 12A1..."
             />
           </label>
 
@@ -317,6 +285,7 @@ export function TeacherResultsTab() {
             <table className="admin-table">
               <thead>
                 <tr>
+                  <th>Số báo danh (STT)</th>
                   <th>Học sinh</th>
                   <th>Lớp</th>
                   <th>Đề thi</th>
@@ -324,12 +293,16 @@ export function TeacherResultsTab() {
                   <th>Đúng / Sai</th>
                   <th>Chấm điểm</th>
                   <th>Thời gian</th>
+                  <th>Nộp lúc</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((s) => (
                   <tr key={s.id}>
+                    <td>
+                      <strong>{s.studentCode || '—'}</strong>
+                    </td>
                     <td>
                       <strong>{s.studentName}</strong>
                       <div style={{ fontSize: '0.75rem', color: '#5c756a' }}>{s.studentEmail}</div>
@@ -352,7 +325,8 @@ export function TeacherResultsTab() {
                         {s.gradingStatus === 'pending' ? 'Chờ chấm TL' : 'Đã chấm'}
                       </span>
                     </td>
-                    <td>{Math.max(1, Math.round(s.timeSpentSeconds / 60))} phút</td>
+                    <td>{formatDurationMinSec(s.timeSpentSeconds)}</td>
+                    <td>{formatVietnamDateTime(s.submittedAt ?? s.createdAt)}</td>
                     <td>
                       <div style={{ display: 'flex', gap: '0.35rem' }}>
                         <button
@@ -399,6 +373,7 @@ export function TeacherResultsTab() {
               <div>
                 <h3 style={{ margin: 0 }}>
                   📋 Bài làm: {detail.submission.studentName} (
+                  {detail.submission.studentCode ? `SBD: ${detail.submission.studentCode} · ` : ''}
                   {detail.submission.studentClass || '—'})
                 </h3>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#4f685d' }}>
@@ -406,7 +381,16 @@ export function TeacherResultsTab() {
                   <strong>
                     {detail.submission.score}/{detail.submission.totalPoints}
                   </strong>{' '}
-                  ({detail.submission.percentage}%)
+                  ({detail.submission.percentage}%) · Thời gian:{' '}
+                  <strong>{formatDurationMinSec(detail.submission.timeSpentSeconds)}</strong> · Nộp
+                  lúc:{' '}
+                  <strong>
+                    {formatVietnamDateTime(
+                      detail.submission.submittedAt ?? detail.submission.createdAt,
+                    )}
+                  </strong>
+                  {(detail.submission.tabSwitchCount ?? 0) > 0 &&
+                    ` · ⚠️ Chuyển tab: ${detail.submission.tabSwitchCount} lần`}
                 </p>
               </div>
               <button

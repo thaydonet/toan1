@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DauTruongToanHub } from '../../components/dau-truong-toan/DauTruongToanHub';
+import { buildBreadcrumbJsonLd } from '../../lib/seo';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Thi Toán', path: '/thi-toan/' },
+      { name: 'Đấu trường Toán theo lớp', path: '/dau-truong-toan/' },
+    ]),
+    {
+      '@type': 'CollectionPage',
+      name: 'Đấu trường Toán theo lớp (Lớp 1–12) | TOAN1.COM',
+      description:
+        'Đấu trường Toán học phân chia theo từng lớp từ Lớp 1 đến Lớp 12 (Tiểu học, THCS, THPT).',
+      url: 'https://toan1.com/dau-truong-toan/',
+      inLanguage: 'vi',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Đấu trường Toán theo lớp (Lớp 1–12) | TOAN1.COM"
+  description="Đấu trường Toán học phân chia theo từng lớp từ Lớp 1 đến Lớp 12 (Tiểu học, THCS, THPT) tại TOAN1.COM."
+  keywords={[
+    'đấu trường toán',
+    'đấu trường toán theo lớp',
+    'thi toán lớp 1 đến lớp 12',
+    'luyện toán theo lớp',
+  ]}
+  canonicalPath="/dau-truong-toan/"
+  jsonLd={jsonLd}
+>
+  <div class="container py-4 pb-8 sm:py-6">
+    <DauTruongToanHub client:load />
+  </div>
+</BaseLayout>

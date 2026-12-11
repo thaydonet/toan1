@@ -13,6 +13,8 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   Edit3,
@@ -21,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
+import { fromVietnamDateTimeLocalInput } from '../../lib/exam/formatters';
 import { validateQuestionIssues } from '../../lib/exam/lenientQuizParser';
 import ExamMathContent from '../exam/ExamMathContent';
 
@@ -37,6 +40,18 @@ export interface ExamEditorDraft {
   shuffleOptions: boolean;
   showResultsMode: ExamShowResultsMode;
   showCorrectAnswers: boolean;
+  isOfficialExam: boolean;
+  openAt: string;
+  closeAt: string;
+  mcqPoints: number;
+  saPoints: number;
+  maxScore: number;
+  randomPick: {
+    mcq: string;
+    msq: string;
+    sa: string;
+    tl: string;
+  };
   password: string;
   clearPassword?: boolean;
   status: ExamStatus;
@@ -95,6 +110,7 @@ export function ExamDraftEditor({
   const [error, setError] = useState('');
   const [savedExam, setSavedExam] = useState<AdminExamDetail | null>(null);
   const [copied, setCopied] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(true);
 
   const stats = useMemo(() => {
     const counts = { mcq: 0, msq: 0, sa: 0, tl: 0, errors: 0, warnings: 0 };
@@ -171,6 +187,11 @@ export function ExamDraftEditor({
 
     setSaving(true);
     try {
+      const parsePick = (raw: string): number | null => {
+        const n = Number.parseInt(raw.trim(), 10);
+        return Number.isInteger(n) && n > 0 ? n : null;
+      };
+
       const payload: Record<string, unknown> = {
         title: draft.title.trim(),
         description: draft.description.trim(),
@@ -183,6 +204,22 @@ export function ExamDraftEditor({
         shuffleOptions: draft.shuffleOptions,
         showResultsMode: draft.showResultsMode,
         showCorrectAnswers: draft.showCorrectAnswers,
+        isOfficialExam: draft.isOfficialExam,
+        openAt: fromVietnamDateTimeLocalInput(draft.openAt),
+        closeAt: fromVietnamDateTimeLocalInput(draft.closeAt),
+        examConfig: {
+          scoring: {
+            mcqPoints: draft.mcqPoints > 0 ? draft.mcqPoints : 0.25,
+            saPoints: draft.saPoints > 0 ? draft.saPoints : 0.5,
+            maxScore: draft.maxScore > 0 ? draft.maxScore : 10,
+          },
+          randomPick: {
+            mcq: parsePick(draft.randomPick.mcq),
+            msq: parsePick(draft.randomPick.msq),
+            sa: parsePick(draft.randomPick.sa),
+            tl: parsePick(draft.randomPick.tl),
+          },
+        },
         status: draft.status,
         isPublic: draft.isPublic,
         questions: draft.questions,
@@ -345,36 +382,6 @@ export function ExamDraftEditor({
           </label>
 
           <label className="admin-field">
-            Số lượt làm tối đa
-            <input
-              type="number"
-              min={1}
-              max={20}
-              value={draft.maxAttempts}
-              onChange={(e) =>
-                onChange({
-                  ...draft,
-                  maxAttempts: Math.max(1, Math.min(20, Number(e.target.value) || 1)),
-                })
-              }
-            />
-          </label>
-
-          <label className="admin-field">
-            Hiển thị kết quả
-            <select
-              value={draft.showResultsMode}
-              onChange={(e) =>
-                onChange({ ...draft, showResultsMode: e.target.value as ExamShowResultsMode })
-              }
-            >
-              <option value="immediate">Xem điểm ngay sau khi nộp</option>
-              <option value="after_deadline">Sau khi kết thúc</option>
-              <option value="never">Ẩn điểm (chỉ lưu bài)</option>
-            </select>
-          </label>
-
-          <label className="admin-field">
             Trạng thái đề
             <select
               value={draft.status}
@@ -387,20 +394,6 @@ export function ExamDraftEditor({
           </label>
 
           <label className="admin-field">
-            Mật khẩu đề thi (tùy chọn)
-            <input
-              type="text"
-              value={draft.password}
-              onChange={(e) =>
-                onChange({ ...draft, password: e.target.value, clearPassword: false })
-              }
-              placeholder={
-                mode === 'edit' ? 'Để trống nếu giữ nguyên mật khẩu cũ' : 'Không bắt buộc'
-              }
-            />
-          </label>
-
-          <label className="admin-field">
             Mô tả ngắn
             <input
               value={draft.description}
@@ -408,6 +401,267 @@ export function ExamDraftEditor({
               placeholder="Ghi chú nội dung ôn tập..."
             />
           </label>
+        </div>
+
+        {/* Official Exam vs Practice Mode + Schedule + Visibility (matching reference UI) */}
+        <div className="admin-official-box">
+          <label className="admin-official-toggle">
+            <input
+              type="checkbox"
+              checked={draft.isOfficialExam}
+              onChange={(e) => onChange({ ...draft, isOfficialExam: e.target.checked })}
+            />
+            <span>
+              <strong>
+                📝 Tổ chức Ca thi chính thức (Lấy điểm, điền SBD/Lớp, lưu kết quả &amp; giám sát
+                chuyển tab)
+              </strong>
+              <small>
+                Bỏ chọn = <strong>Chế độ Luyện tập tự do</strong> (không điền thông tin học sinh,
+                chỉ hiện điểm cho học sinh xem, không lưu vào D1). Khi bật = yêu cầu Họ tên, SBD,
+                Lớp và lưu bảng điểm CSV.
+              </small>
+            </span>
+          </label>
+
+          <div className="admin-official-grid">
+            <label className="admin-field">
+              🔒 Mật khẩu đề thi (tùy chọn)
+              <input
+                type="text"
+                value={draft.password}
+                onChange={(e) =>
+                  onChange({ ...draft, password: e.target.value, clearPassword: false })
+                }
+                placeholder={mode === 'edit' ? 'Giữ nguyên nếu để trống' : 'Để trống = không khóa'}
+              />
+            </label>
+
+            <label className="admin-field">
+              🟢 Giờ mở ca thi (tùy chọn)
+              <input
+                type="datetime-local"
+                value={draft.openAt}
+                onChange={(e) => onChange({ ...draft, openAt: e.target.value })}
+              />
+            </label>
+
+            <label className="admin-field">
+              🔴 Giờ đóng ca thi (tùy chọn)
+              <input
+                type="datetime-local"
+                value={draft.closeAt}
+                onChange={(e) => onChange({ ...draft, closeAt: e.target.value })}
+              />
+            </label>
+
+            <label className="admin-field">
+              🔁 Giới hạn lượt thi / HS
+              <input
+                type="number"
+                min={0}
+                max={100}
+                value={draft.maxAttempts === 0 ? '' : draft.maxAttempts}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  onChange({
+                    ...draft,
+                    maxAttempts: raw === '' ? 0 : Math.max(0, Math.min(100, Number(raw) || 0)),
+                  });
+                }}
+                placeholder="Không giới hạn"
+              />
+            </label>
+          </div>
+
+          <label className="admin-field admin-official-visibility">
+            👁️ Chế độ công bố đáp án &amp; lời giải sau khi học sinh nộp bài
+            <select
+              value={`${draft.showResultsMode}:${draft.showCorrectAnswers ? '1' : '0'}`}
+              onChange={(e) => {
+                const [nextMode, nextCorrect] = e.target.value.split(':') as [
+                  ExamShowResultsMode,
+                  string,
+                ];
+                onChange({
+                  ...draft,
+                  showResultsMode: nextMode,
+                  showCorrectAnswers: nextCorrect === '1',
+                });
+              }}
+            >
+              <option value="immediate:1">
+                ✅ Xem đáp án &amp; lời giải chi tiết ngay sau khi nộp bài (Mặc định)
+              </option>
+              <option value="immediate:0">
+                📊 Chỉ xem điểm ngay sau khi nộp (ẩn đáp án &amp; lời giải)
+              </option>
+              <option value="after_deadline:1">
+                ⏳ Xem điểm ngay, mở đáp án sau khi hết giờ đóng ca thi
+              </option>
+              <option value="never:0">🙈 Ẩn toàn bộ kết quả (chỉ giáo viên xem)</option>
+            </select>
+          </label>
+        </div>
+
+        {/* Collapsible Scoring Scale & Random K-Question Draw */}
+        <div className="admin-advanced-box">
+          <button
+            type="button"
+            className="admin-advanced-head"
+            onClick={() => setAdvancedOpen((v) => !v)}
+            aria-expanded={advancedOpen}
+          >
+            <span>⚙️ CẤU HÌNH THANG ĐIỂM (TỰ ĐỘNG THEO MÔN) &amp; BỐC NGẪU NHIÊN CÂU HỎI</span>
+            {advancedOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
+
+          {advancedOpen && (
+            <div className="admin-advanced-body">
+              <div className="admin-score-box">
+                <div className="admin-score-head">
+                  <strong>🏆 CẤU HÌNH ĐIỂM SỐ</strong>
+                  <span>Đúng/Sai 4 ý: 1 ý = 0.1đ · 2 ý = 0.25đ · 3 ý = 0.5đ · 4 ý = 1.0đ</span>
+                </div>
+                <div className="admin-score-grid">
+                  <label className="admin-field">
+                    Điểm mỗi câu MCQ / câu con
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0.05"
+                      max="20"
+                      value={draft.mcqPoints}
+                      onChange={(e) =>
+                        onChange({
+                          ...draft,
+                          mcqPoints: Math.max(0.05, Number(e.target.value) || 0.25),
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="admin-field">
+                    Điểm mỗi câu Trả lời ngắn (sa)
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="0.05"
+                      max="20"
+                      value={draft.saPoints}
+                      onChange={(e) =>
+                        onChange({
+                          ...draft,
+                          saPoints: Math.max(0.05, Number(e.target.value) || 0.5),
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="admin-field">
+                    Thang điểm tối đa toàn bài
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="1"
+                      max="100"
+                      value={draft.maxScore}
+                      onChange={(e) =>
+                        onChange({
+                          ...draft,
+                          maxScore: Math.max(1, Number(e.target.value) || 10),
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="admin-random-box">
+                <div className="admin-random-head">
+                  <strong>
+                    🎲 BỐC NGẪU NHIÊN K CÂU TỪ KHO CÂU HỎI CỦA ĐỀ CHO MỖI LƯỢT LÀM BÀI
+                  </strong>
+                  <button
+                    type="button"
+                    className="admin-link-btn"
+                    onClick={() =>
+                      onChange({
+                        ...draft,
+                        randomPick: { mcq: '', msq: '', sa: '', tl: '' },
+                      })
+                    }
+                  >
+                    Xóa trắng
+                  </button>
+                </div>
+                <div className="admin-random-grid">
+                  <label className="admin-random-item">
+                    <span>TN 4 lựa chọn (mcq)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={300}
+                      placeholder="Tất cả"
+                      value={draft.randomPick.mcq}
+                      onChange={(e) =>
+                        onChange({
+                          ...draft,
+                          randomPick: { ...draft.randomPick, mcq: e.target.value },
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="admin-random-item">
+                    <span>Đúng/Sai 4 ý (msq)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={300}
+                      placeholder="Tất cả"
+                      value={draft.randomPick.msq}
+                      onChange={(e) =>
+                        onChange({
+                          ...draft,
+                          randomPick: { ...draft.randomPick, msq: e.target.value },
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="admin-random-item">
+                    <span>Trả lời ngắn (sa)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={300}
+                      placeholder="Tất cả"
+                      value={draft.randomPick.sa}
+                      onChange={(e) =>
+                        onChange({
+                          ...draft,
+                          randomPick: { ...draft.randomPick, sa: e.target.value },
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="admin-random-item">
+                    <span>Tự luận (tl)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={300}
+                      placeholder="Tất cả"
+                      value={draft.randomPick.tl}
+                      onChange={(e) =>
+                        onChange({
+                          ...draft,
+                          randomPick: { ...draft.randomPick, tl: e.target.value },
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div
@@ -435,14 +689,6 @@ export function ExamDraftEditor({
               onChange={(e) => onChange({ ...draft, shuffleOptions: e.target.checked })}
             />
             Trộn đáp án A/B/C/D (MCQ)
-          </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-            <input
-              type="checkbox"
-              checked={draft.showCorrectAnswers}
-              onChange={(e) => onChange({ ...draft, showCorrectAnswers: e.target.checked })}
-            />
-            Hiện đáp án &amp; lời giải sau khi nộp
           </label>
           <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
             <input

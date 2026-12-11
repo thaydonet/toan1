@@ -3,14 +3,16 @@ import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
 import { generateOpaqueToken, sha256Hex, verifyPassword } from '../services/auth-service.js';
 import {
-  createAttemptSnapshot,
+  createAttemptSnapshotWithMeta,
   formatPublicResults,
   gradeExamSubmission,
+  reconstructPracticeSnapshot,
   stripQuestionAnswers,
   validateExamAnswers,
 } from '../services/exam-grader.js';
 import {
   validateDraftOrSubmitPayload,
+  validatePracticeGradePayload,
   validateStartAttemptPayload,
 } from '../validators/exam-auth-schemas.js';
 import {
@@ -18,6 +20,7 @@ import {
   createId,
   jsonResponse,
   LARGE_JSON_BODY_BYTES,
+  parseExamConfigJson,
   toPublicExamSummary,
   type RouterContext,
 } from './helpers.js';
@@ -28,6 +31,41 @@ function parseJsonSafe<T>(raw: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function canRevealCorrectAnswers(
+  showCorrectAnswers: number,
+  showResultsMode: string,
+  closeAt: string | null | undefined,
+): boolean {
+  if (showResultsMode === 'never' || showCorrectAnswers !== 1) return false;
+  if (showResultsMode === 'after_deadline' && closeAt) {
+    const closeMs = Date.parse(closeAt);
+    if (Number.isFinite(closeMs) && Date.now() < closeMs) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function checkExamScheduleWindow(
+  openAt: string | null | undefined,
+  closeAt: string | null | undefined,
+): string | null {
+  const now = Date.now();
+  if (openAt) {
+    const openMs = Date.parse(openAt);
+    if (Number.isFinite(openMs) && now < openMs) {
+      return 'Ca thi chưa mở. Vui lòng quay lại đúng giờ mở ca thi.';
+    }
+  }
+  if (closeAt) {
+    const closeMs = Date.parse(closeAt);
+    if (Number.isFinite(closeMs) && now > closeMs) {
+      return 'Ca thi đã đóng. Không thể tham gia làm bài nữa.';
+    }
+  }
+  return null;
 }
 
 export async function handleExamRoutes(
@@ -99,18 +137,24 @@ export async function handleExamRoutes(
           studentName: existing.student_name,
           studentEmail: existing.student_email,
           studentClass: existing.student_class,
+          studentCode: existing.student_code ?? '',
         };
 
         let resultPayload: SubmissionResult | null = null;
         if (existing.status === 'submitted') {
           const hideResults = exam.show_results_mode === 'never';
-          const showCorrect = exam.show_correct_answers === 1 && !hideResults;
+          const showCorrect = canRevealCorrectAnswers(
+            exam.show_correct_answers,
+            exam.show_results_mode,
+            exam.close_at,
+          );
           const storedDetails = parseJsonSafe(existing.result_details_json, []);
           resultPayload = {
             id: existing.id,
             examId: existing.exam_id,
             hidden: hideResults,
             gradingPending: existing.grading_status === 'pending',
+            timeSpentSeconds: existing.time_spent_seconds,
             score: hideResults ? 0 : existing.score,
             totalPoints: hideResults ? 0 : existing.total_points,
             percentage: hideResults ? 0 : existing.percentage,
@@ -135,12 +179,18 @@ export async function handleExamRoutes(
           serverTime: Math.floor(Date.now() / 1000),
           questions: stripQuestionAnswers(snapshot),
           submitted: existing.status === 'submitted',
+          tabSwitchCount: existing.tab_switch_count ?? 0,
           draft,
           draftRevision: existing.draft_revision,
           result: resultPayload,
         };
         return jsonResponse({ attempt: resumed }, 200);
       }
+    }
+
+    const scheduleErr = checkExamScheduleWindow(exam.open_at, exam.close_at);
+    if (scheduleErr) {
+      return jsonResponse({ error: scheduleErr }, 403);
     }
 
     if (exam.password_hash) {
@@ -151,6 +201,57 @@ export async function handleExamRoutes(
       if (!pwOk) {
         return jsonResponse({ error: 'Mật khẩu đề thi không đúng.' }, 403);
       }
+    }
+
+    const baseQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
+    if (baseQuestions.length === 0) {
+      return jsonResponse({ error: 'Đề thi chưa có câu hỏi hợp lệ.' }, 400);
+    }
+
+    const examConfig = parseExamConfigJson(exam.exam_config_json);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const deadlineAt = exam.time_limit_minutes > 0 ? nowSec + exam.time_limit_minutes * 60 : null;
+
+    // Practice mode (not an official scored exam): no student info required, no DB persistence
+    if (exam.is_official_exam === 0) {
+      const { snapshot, meta } = createAttemptSnapshotWithMeta(
+        baseQuestions,
+        exam.shuffle_questions === 1,
+        exam.shuffle_options === 1,
+        examConfig.randomPick,
+      );
+      const practiceAttempt: SubmissionAttempt = {
+        attemptId: `practice_${createId()}`,
+        attemptToken: '',
+        examId: exam.id,
+        title: exam.title,
+        grade: exam.grade,
+        startedAt: nowSec,
+        deadlineAt,
+        serverTime: nowSec,
+        questions: stripQuestionAnswers(snapshot),
+        submitted: false,
+        practiceMode: true,
+        practiceMeta: meta,
+        draft: {
+          answers: {},
+          studentName: '',
+          studentEmail: '',
+          studentClass: '',
+          studentCode: '',
+        },
+        draftRevision: 0,
+        result: null,
+      };
+      return jsonResponse({ attempt: practiceAttempt }, 201);
+    }
+
+    // Official exam mode: validate student info & attempt limit, persist to D1
+    if (!data.studentName) {
+      return jsonResponse({ error: 'Vui lòng nhập họ và tên hợp lệ.' }, 400);
+    }
+    if (!data.studentClass) {
+      return jsonResponse({ error: 'Vui lòng nhập lớp hợp lệ.' }, 400);
     }
 
     const actorUserId = auth?.user.id ?? null;
@@ -167,24 +268,19 @@ export async function handleExamRoutes(
       );
     }
 
-    const baseQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
-    if (baseQuestions.length === 0) {
-      return jsonResponse({ error: 'Đề thi chưa có câu hỏi hợp lệ.' }, 400);
-    }
-
-    const snapshot = createAttemptSnapshot(
+    const { snapshot } = createAttemptSnapshotWithMeta(
       baseQuestions,
       exam.shuffle_questions === 1,
       exam.shuffle_options === 1,
+      examConfig.randomPick,
     );
     const attemptId = createId();
     const attemptToken = generateOpaqueToken();
     const attemptTokenHash = await sha256Hex(attemptToken);
-    const nowSec = Math.floor(Date.now() / 1000);
-    const deadlineAt = exam.time_limit_minutes > 0 ? nowSec + exam.time_limit_minutes * 60 : null;
 
     const studentName = data.studentName || auth?.user.full_name || 'Học sinh';
     const studentClass = data.studentClass || auth?.user.student_class || '';
+    const studentCode = data.studentCode || auth?.user.student_code || '';
     const studentEmail = actorEmail || `guest_${attemptId.slice(0, 8)}@toan1.local`;
 
     await ctx.repo.insertExamAttempt({
@@ -195,6 +291,7 @@ export async function handleExamRoutes(
       studentName,
       studentEmail,
       studentClass,
+      studentCode,
       snapshotQuestionsJson: JSON.stringify(snapshot),
       answersJson: '{}',
       startedAt: nowSec,
@@ -214,17 +311,90 @@ export async function handleExamRoutes(
       serverTime: nowSec,
       questions: stripQuestionAnswers(snapshot),
       submitted: false,
+      practiceMode: false,
+      tabSwitchCount: 0,
       draft: {
         answers: {},
         studentName,
         studentEmail,
         studentClass,
+        studentCode,
       },
       draftRevision: 0,
       result: null,
     };
 
     return jsonResponse({ attempt }, 201);
+  }
+
+  // Stateless practice grading (no DB write)
+  const practiceGradeMatch = /^\/api\/v1\/exams\/([a-zA-Z0-9_-]{1,100})\/practice-grade$/.exec(
+    path,
+  );
+  if (method === 'POST' && practiceGradeMatch) {
+    const parsedBody = await readJsonBodyWithLimit(request, LARGE_JSON_BODY_BYTES);
+    if (!parsedBody.ok) {
+      return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+    }
+
+    const validation = validatePracticeGradePayload(parsedBody.data);
+    if (!validation.ok) {
+      return jsonResponse(
+        { error: 'Dữ liệu chấm bài thực hành không hợp lệ.', details: validation.errors },
+        400,
+      );
+    }
+
+    const exam = await ctx.repo.getExamBySlugOrId(practiceGradeMatch[1]!);
+    if (!exam || exam.status !== 'published') {
+      return jsonResponse({ error: 'Không tìm thấy đề thi.' }, 404);
+    }
+    if (exam.is_official_exam !== 0) {
+      return jsonResponse({ error: 'Đề thi chính thức phải nộp bài theo lượt thi được cấp.' }, 400);
+    }
+
+    const baseQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
+    const snapshot = reconstructPracticeSnapshot(baseQuestions, validation.data.practiceMeta);
+    if (!snapshot) {
+      return jsonResponse({ error: 'Danh sách câu hỏi thực hành không khớp với đề gốc.' }, 400);
+    }
+
+    const ansError = validateExamAnswers(snapshot, validation.data.answers);
+    if (ansError) {
+      return jsonResponse({ error: ansError }, 400);
+    }
+
+    const examConfig = parseExamConfigJson(exam.exam_config_json);
+    const graded = gradeExamSubmission(snapshot, validation.data.answers, examConfig.scoring);
+    const nowSec = Math.floor(Date.now() / 1000);
+    const timeSpent =
+      validation.data.startedAt !== undefined ? Math.max(0, nowSec - validation.data.startedAt) : 0;
+    const showCorrect = canRevealCorrectAnswers(
+      exam.show_correct_answers,
+      exam.show_results_mode,
+      exam.close_at,
+    );
+
+    const result: SubmissionResult = {
+      id: `practice_${createId()}`,
+      examId: exam.id,
+      hidden: false,
+      gradingPending: graded.gradingStatus === 'pending',
+      practiceMode: true,
+      timeSpentSeconds: timeSpent,
+      score: graded.score,
+      totalPoints: graded.totalPoints,
+      percentage: graded.percentage,
+      correctCount: graded.correctCount,
+      wrongCount: graded.wrongCount,
+      unansweredCount: graded.unansweredCount,
+      totalQuestions: snapshot.length,
+      showCorrectAnswers: showCorrect,
+      submittedAt: new Date().toISOString(),
+      results: formatPublicResults(graded.results, showCorrect),
+    };
+
+    return jsonResponse({ result }, 200);
   }
 
   const draftMatch = /^\/api\/v1\/exam-attempts\/([a-zA-Z0-9_-]{1,100})\/draft$/.exec(path);
@@ -264,6 +434,8 @@ export async function handleExamRoutes(
       validation.data.studentName || attempt.student_name,
       validation.data.studentEmail || attempt.student_email,
       validation.data.studentClass || attempt.student_class,
+      validation.data.studentCode || attempt.student_code || '',
+      validation.data.tabSwitchCount,
       validation.data.revision,
     );
 
@@ -308,7 +480,11 @@ export async function handleExamRoutes(
     }
 
     const hideResults = exam.show_results_mode === 'never';
-    const showCorrect = exam.show_correct_answers === 1 && !hideResults;
+    const showCorrect = canRevealCorrectAnswers(
+      exam.show_correct_answers,
+      exam.show_results_mode,
+      exam.close_at,
+    );
 
     // Idempotent if already submitted
     if (attempt.status === 'submitted') {
@@ -318,6 +494,7 @@ export async function handleExamRoutes(
         examId: attempt.exam_id,
         hidden: hideResults,
         gradingPending: attempt.grading_status === 'pending',
+        timeSpentSeconds: attempt.time_spent_seconds,
         score: hideResults ? 0 : attempt.score,
         totalPoints: hideResults ? 0 : attempt.total_points,
         percentage: hideResults ? 0 : attempt.percentage,
@@ -338,7 +515,8 @@ export async function handleExamRoutes(
       return jsonResponse({ error: ansError }, 400);
     }
 
-    const graded = gradeExamSubmission(snapshot, validation.data.answers);
+    const examConfig = parseExamConfigJson(exam.exam_config_json);
+    const graded = gradeExamSubmission(snapshot, validation.data.answers, examConfig.scoring);
     const nowSec = Math.floor(Date.now() / 1000);
     const timeSpent = Math.max(0, nowSec - attempt.started_at);
     const submittedAt = new Date().toISOString();
@@ -348,6 +526,8 @@ export async function handleExamRoutes(
       studentName: validation.data.studentName || attempt.student_name,
       studentEmail: validation.data.studentEmail || attempt.student_email,
       studentClass: validation.data.studentClass || attempt.student_class,
+      studentCode: validation.data.studentCode || attempt.student_code || '',
+      tabSwitchCount: validation.data.tabSwitchCount,
       submittedAt,
       timeSpentSeconds: timeSpent,
       gradingStatus: graded.gradingStatus,
@@ -365,6 +545,7 @@ export async function handleExamRoutes(
       examId: attempt.exam_id,
       hidden: hideResults,
       gradingPending: graded.gradingStatus === 'pending',
+      timeSpentSeconds: timeSpent,
       score: hideResults ? 0 : graded.score,
       totalPoints: hideResults ? 0 : graded.totalPoints,
       percentage: hideResults ? 0 : graded.percentage,

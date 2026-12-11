@@ -1,6 +1,9 @@
 import type { AdminOverviewStats, AdminSubmissionSummary } from '@toan1/shared';
 import type {
   AttemptInsert,
+  AuthTokenInsert,
+  AuthTokenPurpose,
+  AuthTokenRow,
   BankQuestionInsert,
   BankQuestionRow,
   ChallengeRow,
@@ -80,6 +83,7 @@ export function createMemoryRepository(
   const projects = new Map<string, ProjectRow>();
   const users = new Map<string, UserRow>();
   const sessions = new Map<string, SessionInsert>();
+  const authTokens = new Map<string, AuthTokenRow>();
   const exams = new Map<string, ExamRow>();
   const examAttempts = new Map<string, ExamAttemptRow>();
   const bankQuestions = new Map<string, BankQuestionRow>();
@@ -161,6 +165,8 @@ export function createMemoryRepository(
         password_hash: user.passwordHash,
         role: user.role,
         student_class: user.studentClass,
+        student_code: user.studentCode,
+        email_verified: user.emailVerified ?? 1,
         is_active: 1,
         created_at: now,
         updated_at: now,
@@ -181,6 +187,8 @@ export function createMemoryRepository(
         full_name: patch.fullName ?? existing.full_name,
         role: patch.role ?? existing.role,
         student_class: patch.studentClass ?? existing.student_class,
+        student_code: patch.studentCode ?? existing.student_code,
+        email_verified: patch.emailVerified ?? existing.email_verified,
         is_active: patch.isActive ?? existing.is_active,
         password_hash: patch.passwordHash ?? existing.password_hash,
         updated_at: new Date().toISOString(),
@@ -218,6 +226,42 @@ export function createMemoryRepository(
     async deleteSessionsByUserId(userId: string) {
       for (const [tokenHash, session] of sessions.entries()) {
         if (session.userId === userId) sessions.delete(tokenHash);
+      }
+    },
+
+    async insertAuthToken(token: AuthTokenInsert) {
+      authTokens.set(token.tokenHash, {
+        id: token.id,
+        user_id: token.userId,
+        token_hash: token.tokenHash,
+        purpose: token.purpose,
+        expires_at: token.expiresAt,
+        used_at: null,
+        created_at: new Date().toISOString(),
+      });
+    },
+
+    async getAuthTokenByHash(tokenHash: string, purpose: AuthTokenPurpose) {
+      const row = authTokens.get(tokenHash);
+      if (!row || row.purpose !== purpose) return null;
+      return row;
+    },
+
+    async markAuthTokenUsed(id: string, usedAt: string) {
+      for (const [hash, row] of authTokens.entries()) {
+        if (row.id === id) {
+          authTokens.set(hash, { ...row, used_at: usedAt });
+          break;
+        }
+      }
+    },
+
+    async invalidateAuthTokensForUser(userId: string, purpose: AuthTokenPurpose) {
+      const now = new Date().toISOString();
+      for (const [hash, row] of authTokens.entries()) {
+        if (row.user_id === userId && row.purpose === purpose && row.used_at === null) {
+          authTokens.set(hash, { ...row, used_at: now });
+        }
       }
     },
 
@@ -285,6 +329,10 @@ export function createMemoryRepository(
         shuffle_options: exam.shuffleOptions,
         show_results_mode: exam.showResultsMode,
         show_correct_answers: exam.showCorrectAnswers,
+        is_official_exam: exam.isOfficialExam,
+        open_at: exam.openAt,
+        close_at: exam.closeAt,
+        exam_config_json: exam.examConfigJson,
         password_hash: exam.passwordHash,
         status: exam.status,
         is_public: exam.isPublic,
@@ -319,6 +367,10 @@ export function createMemoryRepository(
         shuffle_options: patch.shuffleOptions ?? existing.shuffle_options,
         show_results_mode: patch.showResultsMode ?? existing.show_results_mode,
         show_correct_answers: patch.showCorrectAnswers ?? existing.show_correct_answers,
+        is_official_exam: patch.isOfficialExam ?? existing.is_official_exam,
+        open_at: patch.openAt !== undefined ? patch.openAt : existing.open_at,
+        close_at: patch.closeAt !== undefined ? patch.closeAt : existing.close_at,
+        exam_config_json: patch.examConfigJson ?? existing.exam_config_json,
         password_hash:
           patch.passwordHash !== undefined ? patch.passwordHash : existing.password_hash,
         status: patch.status ?? existing.status,
@@ -373,6 +425,8 @@ export function createMemoryRepository(
         student_name: attempt.studentName,
         student_email: attempt.studentEmail,
         student_class: attempt.studentClass,
+        student_code: attempt.studentCode,
+        tab_switch_count: 0,
         snapshot_questions_json: attempt.snapshotQuestionsJson,
         answers_json: attempt.answersJson,
         draft_revision: 0,
@@ -406,6 +460,8 @@ export function createMemoryRepository(
       studentName: string,
       studentEmail: string,
       studentClass: string,
+      studentCode: string,
+      tabSwitchCount?: number,
       expectedRevision?: number,
     ) {
       const existing = examAttempts.get(id);
@@ -422,6 +478,11 @@ export function createMemoryRepository(
         student_name: studentName,
         student_email: studentEmail,
         student_class: studentClass,
+        student_code: studentCode,
+        tab_switch_count:
+          tabSwitchCount !== undefined
+            ? Math.max(existing.tab_switch_count, tabSwitchCount)
+            : existing.tab_switch_count,
         draft_revision: nextRevision,
       });
       return { ok: true, revision: nextRevision };
@@ -436,6 +497,11 @@ export function createMemoryRepository(
         student_name: completion.studentName,
         student_email: completion.studentEmail,
         student_class: completion.studentClass,
+        student_code: completion.studentCode,
+        tab_switch_count:
+          completion.tabSwitchCount !== undefined
+            ? Math.max(existing.tab_switch_count, completion.tabSwitchCount)
+            : existing.tab_switch_count,
         submitted_at: completion.submittedAt,
         time_spent_seconds: completion.timeSpentSeconds,
         status: 'submitted',
@@ -474,6 +540,8 @@ export function createMemoryRepository(
           studentName: a.student_name,
           studentEmail: a.student_email,
           studentClass: a.student_class,
+          studentCode: a.student_code,
+          tabSwitchCount: a.tab_switch_count,
           score: a.score,
           totalPoints: a.total_points,
           percentage: a.percentage,

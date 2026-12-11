@@ -149,6 +149,10 @@ export async function handleAdminRoutes(
       shuffleOptions: data.shuffleOptions ? 1 : 0,
       showResultsMode: data.showResultsMode,
       showCorrectAnswers: data.showCorrectAnswers ? 1 : 0,
+      isOfficialExam: data.isOfficialExam ? 1 : 0,
+      openAt: data.openAt,
+      closeAt: data.closeAt,
+      examConfigJson: JSON.stringify(data.examConfig ?? {}),
       passwordHash,
       status: data.status,
       isPublic: data.isPublic ? 1 : 0,
@@ -224,6 +228,10 @@ export async function handleAdminRoutes(
         shuffleOptions: data.shuffleOptions ? 1 : 0,
         showResultsMode: data.showResultsMode,
         showCorrectAnswers: data.showCorrectAnswers ? 1 : 0,
+        isOfficialExam: data.isOfficialExam ? 1 : 0,
+        openAt: data.openAt,
+        closeAt: data.closeAt,
+        examConfigJson: JSON.stringify(data.examConfig ?? {}),
         ...(nextPasswordHash !== undefined ? { passwordHash: nextPasswordHash } : {}),
         status: data.status,
         isPublic: data.isPublic ? 1 : 0,
@@ -278,6 +286,8 @@ export async function handleAdminRoutes(
           studentName: attempt.student_name,
           studentEmail: attempt.student_email,
           studentClass: attempt.student_class,
+          studentCode: attempt.student_code ?? '',
+          tabSwitchCount: attempt.tab_switch_count ?? 0,
           score: attempt.score,
           totalPoints: attempt.total_points,
           percentage: attempt.percentage,
@@ -404,7 +414,10 @@ export async function handleAdminRoutes(
       })),
     );
 
-    return jsonResponse({ insertedCount: inserted.length, items: inserted.map(toBankQuestionRecord) }, 201);
+    return jsonResponse(
+      { insertedCount: inserted.length, items: inserted.map(toBankQuestionRecord) },
+      201,
+    );
   }
 
   const bankDeleteMatch = /^\/api\/v1\/admin\/bank\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
@@ -515,6 +528,7 @@ export async function handleAdminRoutes(
         passwordHash,
         role: validation.data.role,
         studentClass: validation.data.studentClass,
+        studentCode: validation.data.studentCode,
       });
 
       return jsonResponse({ user: toPublicUser(created) }, 201);
@@ -557,6 +571,12 @@ export async function handleAdminRoutes(
           ...(validation.data.role !== undefined ? { role: validation.data.role } : {}),
           ...(validation.data.studentClass !== undefined
             ? { studentClass: validation.data.studentClass }
+            : {}),
+          ...(validation.data.studentCode !== undefined
+            ? { studentCode: validation.data.studentCode }
+            : {}),
+          ...(validation.data.emailVerified !== undefined
+            ? { emailVerified: validation.data.emailVerified ? 1 : 0 }
             : {}),
           ...(validation.data.isActive !== undefined
             ? { isActive: validation.data.isActive ? 1 : 0 }

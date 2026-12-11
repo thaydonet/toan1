@@ -17,7 +17,13 @@ type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 function readInitialTab(): AdminTab {
   if (typeof window === 'undefined') return 'overview';
   const param = new URLSearchParams(window.location.search).get('tab');
-  if (param === 'create' || param === 'exams' || param === 'results' || param === 'students' || param === 'users') {
+  if (
+    param === 'create' ||
+    param === 'exams' ||
+    param === 'results' ||
+    param === 'students' ||
+    param === 'users'
+  ) {
     return param;
   }
   return 'overview';
@@ -81,7 +87,7 @@ export function AdminWorkspace() {
           <span className="admin-role-pill">
             {isAdmin ? 'ADMIN' : 'GIÁO VIÊN'} · {user.fullName}
           </span>
-          <a href="/thi-toan/?tab=de-thi" className="admin-btn admin-btn-secondary">
+          <a href="/thi-toan/" className="admin-btn admin-btn-secondary">
             Xem trang /thi-toan/
           </a>
           <button

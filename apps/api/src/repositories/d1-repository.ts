@@ -1,6 +1,9 @@
 import type { AdminOverviewStats, AdminSubmissionSummary } from '@toan1/shared';
 import type {
   AttemptInsert,
+  AuthTokenInsert,
+  AuthTokenPurpose,
+  AuthTokenRow,
   BankQuestionInsert,
   BankQuestionRow,
   ChallengeRow,
@@ -22,8 +25,7 @@ import type {
   UserUpdate,
 } from './types.js';
 
-const DYNAMIC_QUESTION_RE =
-  /\{tinh:|iff\(|![a-zA-Z_][a-zA-Z0-9_]*(?::[^!]+|\([^!)]+\))?!/;
+const DYNAMIC_QUESTION_RE = /\{tinh:|iff\(|![a-zA-Z_][a-zA-Z0-9_]*(?::[^!]+|\([^!)]+\))?!/;
 
 function slugifySegment(text: string, fallback: string): string {
   const slug = text
@@ -300,7 +302,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     async getUserByEmail(email: string): Promise<UserRow | null> {
       const row = await db
         .prepare(
-          `SELECT id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at
+          `SELECT id, email, full_name, password_hash, role, student_class, student_code, email_verified, is_active, created_at, updated_at
            FROM users
            WHERE lower(email) = lower(?)
            LIMIT 1`,
@@ -313,7 +315,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     async getUserById(id: string): Promise<UserRow | null> {
       const row = await db
         .prepare(
-          `SELECT id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at
+          `SELECT id, email, full_name, password_hash, role, student_class, student_code, email_verified, is_active, created_at, updated_at
            FROM users
            WHERE id = ?
            LIMIT 1`,
@@ -325,10 +327,11 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
     async insertUser(user: UserInsert): Promise<UserRow> {
       const now = new Date().toISOString();
+      const emailVerified = user.emailVerified ?? 1;
       await db
         .prepare(
-          `INSERT INTO users (id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+          `INSERT INTO users (id, email, full_name, password_hash, role, student_class, student_code, email_verified, is_active, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
         )
         .bind(
           user.id,
@@ -337,6 +340,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           user.passwordHash,
           user.role,
           user.studentClass,
+          user.studentCode,
+          emailVerified,
           now,
           now,
         )
@@ -349,6 +354,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         password_hash: user.passwordHash,
         role: user.role,
         student_class: user.studentClass,
+        student_code: user.studentCode,
+        email_verified: emailVerified,
         is_active: 1,
         created_at: now,
         updated_at: now,
@@ -358,7 +365,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     async listUsers(): Promise<UserRow[]> {
       const res = await db
         .prepare(
-          `SELECT id, email, full_name, password_hash, role, student_class, is_active, created_at, updated_at
+          `SELECT id, email, full_name, password_hash, role, student_class, student_code, email_verified, is_active, created_at, updated_at
            FROM users
            ORDER BY created_at DESC`,
         )
@@ -374,16 +381,28 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       const fullName = patch.fullName ?? existing.full_name;
       const role = patch.role ?? existing.role;
       const studentClass = patch.studentClass ?? existing.student_class;
+      const studentCode = patch.studentCode ?? existing.student_code;
+      const emailVerified = patch.emailVerified ?? existing.email_verified ?? 1;
       const isActive = patch.isActive ?? existing.is_active;
       const passwordHash = patch.passwordHash ?? existing.password_hash;
 
       await db
         .prepare(
           `UPDATE users
-           SET full_name = ?, role = ?, student_class = ?, is_active = ?, password_hash = ?, updated_at = ?
+           SET full_name = ?, role = ?, student_class = ?, student_code = ?, email_verified = ?, is_active = ?, password_hash = ?, updated_at = ?
            WHERE id = ?`,
         )
-        .bind(fullName, role, studentClass, isActive, passwordHash, now, id)
+        .bind(
+          fullName,
+          role,
+          studentClass,
+          studentCode,
+          emailVerified,
+          isActive,
+          passwordHash,
+          now,
+          id,
+        )
         .run();
 
       return {
@@ -391,6 +410,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         full_name: fullName,
         role,
         student_class: studentClass,
+        student_code: studentCode,
+        email_verified: emailVerified,
         is_active: isActive,
         password_hash: passwordHash,
         updated_at: now,
@@ -424,6 +445,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
              u.password_hash,
              u.role,
              u.student_class,
+             u.student_code,
+             u.email_verified,
              u.is_active,
              u.created_at,
              u.updated_at
@@ -451,6 +474,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           password_hash: row.password_hash,
           role: row.role,
           student_class: row.student_class,
+          student_code: row.student_code ?? '',
+          email_verified: row.email_verified ?? 1,
           is_active: row.is_active,
           created_at: row.created_at,
           updated_at: row.updated_at,
@@ -464,6 +489,49 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
     async deleteSessionsByUserId(userId: string): Promise<void> {
       await db.prepare(`DELETE FROM sessions WHERE user_id = ?`).bind(userId).run();
+    },
+
+    async insertAuthToken(token: AuthTokenInsert): Promise<void> {
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          `INSERT INTO auth_tokens (id, user_id, token_hash, purpose, expires_at, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+        )
+        .bind(token.id, token.userId, token.tokenHash, token.purpose, token.expiresAt, now)
+        .run();
+    },
+
+    async getAuthTokenByHash(
+      tokenHash: string,
+      purpose: AuthTokenPurpose,
+    ): Promise<AuthTokenRow | null> {
+      const row = await db
+        .prepare(
+          `SELECT id, user_id, token_hash, purpose, expires_at, used_at, created_at
+           FROM auth_tokens
+           WHERE token_hash = ? AND purpose = ?
+           LIMIT 1`,
+        )
+        .bind(tokenHash, purpose)
+        .first<AuthTokenRow>();
+      return row ?? null;
+    },
+
+    async markAuthTokenUsed(id: string, usedAt: string): Promise<void> {
+      await db.prepare(`UPDATE auth_tokens SET used_at = ? WHERE id = ?`).bind(usedAt, id).run();
+    },
+
+    async invalidateAuthTokensForUser(userId: string, purpose: AuthTokenPurpose): Promise<void> {
+      const now = new Date().toISOString();
+      await db
+        .prepare(
+          `UPDATE auth_tokens
+           SET used_at = ?
+           WHERE user_id = ? AND purpose = ? AND used_at IS NULL`,
+        )
+        .bind(now, userId, purpose)
+        .run();
     },
 
     async listPublicExams(gradeFilter?: string): Promise<ExamRow[]> {
@@ -537,9 +605,11 @@ export function createD1Repository(db: D1Database): Toan1Repository {
              id, slug, title, description, grade, subject, source_type, questions_json,
              question_count, mcq_count, msq_count, sa_count, tl_count,
              time_limit_minutes, max_attempts, shuffle_questions, shuffle_options,
-             show_results_mode, show_correct_answers, password_hash, status, is_public,
+             show_results_mode, show_correct_answers,
+             is_official_exam, open_at, close_at, exam_config_json,
+             password_hash, status, is_public,
              created_by, created_by_name, view_count, created_at, updated_at
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
         )
         .bind(
           exam.id,
@@ -561,6 +631,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           exam.shuffleOptions,
           exam.showResultsMode,
           exam.showCorrectAnswers,
+          exam.isOfficialExam,
+          exam.openAt,
+          exam.closeAt,
+          exam.examConfigJson,
           exam.passwordHash,
           exam.status,
           exam.isPublic,
@@ -589,8 +663,9 @@ export function createD1Repository(db: D1Database): Toan1Repository {
              title = ?, description = ?, grade = ?, subject = ?,
              questions_json = ?, question_count = ?, mcq_count = ?, msq_count = ?, sa_count = ?, tl_count = ?,
              time_limit_minutes = ?, max_attempts = ?, shuffle_questions = ?, shuffle_options = ?,
-             show_results_mode = ?, show_correct_answers = ?, password_hash = ?,
-             status = ?, is_public = ?, updated_at = ?
+             show_results_mode = ?, show_correct_answers = ?,
+             is_official_exam = ?, open_at = ?, close_at = ?, exam_config_json = ?,
+             password_hash = ?, status = ?, is_public = ?, updated_at = ?
            WHERE id = ?`,
         )
         .bind(
@@ -610,6 +685,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           patch.shuffleOptions ?? existing.shuffle_options,
           patch.showResultsMode ?? existing.show_results_mode,
           patch.showCorrectAnswers ?? existing.show_correct_answers,
+          patch.isOfficialExam ?? existing.is_official_exam,
+          patch.openAt !== undefined ? patch.openAt : existing.open_at,
+          patch.closeAt !== undefined ? patch.closeAt : existing.close_at,
+          patch.examConfigJson ?? existing.exam_config_json,
           patch.passwordHash !== undefined ? patch.passwordHash : existing.password_hash,
           patch.status ?? existing.status,
           patch.isPublic ?? existing.is_public,
@@ -667,10 +746,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       await db
         .prepare(
           `INSERT INTO exam_attempts (
-             id, exam_id, user_id, attempt_token_hash, student_name, student_email, student_class,
-             snapshot_questions_json, answers_json, draft_revision, started_at, deadline_at,
+             id, exam_id, user_id, attempt_token_hash, student_name, student_email, student_class, student_code,
+             tab_switch_count, snapshot_questions_json, answers_json, draft_revision, started_at, deadline_at,
              status, grading_status, total_points, attempt_number, created_at
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'in_progress', 'graded', ?, ?, ?)`,
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, 'in_progress', 'graded', ?, ?, ?)`,
         )
         .bind(
           attempt.id,
@@ -680,6 +759,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           attempt.studentName,
           attempt.studentEmail,
           attempt.studentClass,
+          attempt.studentCode,
           attempt.snapshotQuestionsJson,
           attempt.answersJson,
           attempt.startedAt,
@@ -709,6 +789,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       studentName: string,
       studentEmail: string,
       studentClass: string,
+      studentCode: string,
+      tabSwitchCount?: number,
       expectedRevision?: number,
     ): Promise<{ ok: boolean; revision: number }> {
       const existing = await this.getExamAttemptById(id);
@@ -719,13 +801,26 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         return { ok: false, revision: existing.draft_revision };
       }
       const nextRevision = existing.draft_revision + 1;
+      const nextTabSwitch =
+        tabSwitchCount !== undefined
+          ? Math.max(existing.tab_switch_count ?? 0, tabSwitchCount)
+          : (existing.tab_switch_count ?? 0);
       await db
         .prepare(
           `UPDATE exam_attempts
-           SET answers_json = ?, student_name = ?, student_email = ?, student_class = ?, draft_revision = ?
+           SET answers_json = ?, student_name = ?, student_email = ?, student_class = ?, student_code = ?, tab_switch_count = ?, draft_revision = ?
            WHERE id = ?`,
         )
-        .bind(answersJson, studentName, studentEmail, studentClass, nextRevision, id)
+        .bind(
+          answersJson,
+          studentName,
+          studentEmail,
+          studentClass,
+          studentCode,
+          nextTabSwitch,
+          nextRevision,
+          id,
+        )
         .run();
       return { ok: true, revision: nextRevision };
     },
@@ -734,11 +829,16 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       id: string,
       completion: ExamAttemptComplete,
     ): Promise<ExamAttemptRow | null> {
+      const existing = await this.getExamAttemptById(id);
+      const nextTabSwitch =
+        completion.tabSwitchCount !== undefined
+          ? Math.max(existing?.tab_switch_count ?? 0, completion.tabSwitchCount)
+          : (existing?.tab_switch_count ?? 0);
       await db
         .prepare(
           `UPDATE exam_attempts SET
-             answers_json = ?, student_name = ?, student_email = ?, student_class = ?,
-             submitted_at = ?, time_spent_seconds = ?, status = 'submitted',
+             answers_json = ?, student_name = ?, student_email = ?, student_class = ?, student_code = ?,
+             tab_switch_count = ?, submitted_at = ?, time_spent_seconds = ?, status = 'submitted',
              grading_status = ?, score = ?, total_points = ?, percentage = ?,
              correct_count = ?, wrong_count = ?, unanswered_count = ?, result_details_json = ?
            WHERE id = ?`,
@@ -748,6 +848,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           completion.studentName,
           completion.studentEmail,
           completion.studentClass,
+          completion.studentCode,
+          nextTabSwitch,
           completion.submittedAt,
           completion.timeSpentSeconds,
           completion.gradingStatus,
@@ -796,6 +898,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           a.student_name AS studentName,
           a.student_email AS studentEmail,
           a.student_class AS studentClass,
+          COALESCE(a.student_code, '') AS studentCode,
+          COALESCE(a.tab_switch_count, 0) AS tabSwitchCount,
           a.score,
           a.total_points AS totalPoints,
           a.percentage,

@@ -1,12 +1,14 @@
 export class ApiError extends Error {
   readonly status: number;
   readonly details?: string[];
+  readonly code?: string;
 
-  constructor(message: string, status = 500, details?: string[]) {
+  constructor(message: string, status = 500, details?: string[], code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.details = details;
+    this.code = code;
   }
 }
 
@@ -103,7 +105,8 @@ export async function apiRequest<T>(
     const details = Array.isArray(errObj?.details)
       ? errObj.details.filter((d): d is string => typeof d === 'string')
       : undefined;
-    throw new ApiError(message, response.status, details);
+    const code = typeof errObj?.code === 'string' ? errObj.code : undefined;
+    throw new ApiError(message, response.status, details, code);
   }
 
   return payload as T;

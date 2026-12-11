@@ -1,10 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
-import {
-  LOP12_TOOL_CATEGORIES,
-  LOP12_TOOLS,
-  type Lop12Category,
-  type ToolWorkbenchTab,
-} from '../../lib/cong-cu/lop12Tools';
+import { useRef, useState } from 'react';
 import {
   validateJsonContent,
   type QuizJsonValidationResult,
@@ -16,7 +10,8 @@ import {
 } from '../../lib/cong-cu/wordpressShortcode';
 import ExTexConverter from './ExTexConverter';
 import HtmlExamEditor from './HtmlExamEditor';
-import TikzConverter from './TikzConverter';
+
+type ToolWorkbenchTab = 'ex_tex' | 'tikz' | 'json' | 'shortcode' | 'html';
 
 const TABS: ReadonlyArray<{
   key: ToolWorkbenchTab;
@@ -31,13 +26,6 @@ const TABS: ReadonlyArray<{
     icon: '📝',
     active: 'bg-indigo-600 text-white shadow-md border border-indigo-600',
     inactive: 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50',
-  },
-  {
-    key: 'tikz',
-    label: 'TikZ → SVG',
-    icon: '📐',
-    active: 'bg-blue-600 text-white shadow-md border border-blue-600',
-    inactive: 'bg-white text-blue-700 border border-blue-200 hover:bg-blue-50',
   },
   {
     key: 'json',
@@ -112,9 +100,6 @@ export function MathToolsHub() {
   const [error, setError] = useState('');
   const [copyToast, setCopyToast] = useState<string | null>(null);
 
-  const [category, setCategory] = useState<Lop12Category>('all');
-  const [toolQuery, setToolQuery] = useState('');
-
   const jsonTextareaRef = useRef<HTMLTextAreaElement>(null);
   const workbenchRef = useRef<HTMLElement>(null);
 
@@ -178,25 +163,6 @@ export function MathToolsHub() {
     }
   };
 
-  const openWorkbenchTab = (tab: ToolWorkbenchTab) => {
-    setActiveTab(tab);
-    setError('');
-    workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const filteredTools = useMemo(() => {
-    const q = toolQuery.trim().toLocaleLowerCase('vi');
-    return LOP12_TOOLS.filter((tool) => {
-      if (category !== 'all' && tool.category !== category) return false;
-      if (!q) return true;
-      return (
-        tool.name.toLocaleLowerCase('vi').includes(q) ||
-        tool.description.toLocaleLowerCase('vi').includes(q) ||
-        tool.tags.some((t) => t.toLocaleLowerCase('vi').includes(q))
-      );
-    });
-  }, [category, toolQuery]);
-
   return (
     <div className="cong-cu-hub flex flex-col gap-8">
       {/* BLOCK A: Bộ công cụ Chuyển đổi & Soạn thảo trực tiếp (từ quizbank16/cong-cu) */}
@@ -221,7 +187,7 @@ export function MathToolsHub() {
 
         <div className="p-4 sm:p-6 bg-slate-50/70">
           <p className="text-sm text-ink-2 mb-4">
-            Chuyển đổi qua lại giữa <strong>LaTeX Ex_TeX</strong>, <strong>TikZ → SVG</strong>,{' '}
+             Chuyển đổi qua lại giữa <strong>LaTeX Ex_TeX</strong>,{' '}
             <strong>JSON Quiz Bank</strong>, <strong>WordPress Shortcode</strong> và{' '}
             <strong>trình soạn thảo HTML đề Toán</strong> hỗ trợ MathJax.
           </p>
@@ -496,130 +462,8 @@ export function MathToolsHub() {
             </div>
           )}
 
-          {activeTab === 'tikz' && <TikzConverter />}
           {activeTab === 'ex_tex' && <ExTexConverter />}
           {activeTab === 'html' && <HtmlExamEditor />}
-        </div>
-      </section>
-
-      {/* BLOCK B: Hệ sinh thái 10 Công cụ Toán học từ tool.lop12.com */}
-      <section id="kho-tool-lop12" className="panel overflow-hidden scroll-mt-20">
-        <div className="panel-bar-soft flex flex-wrap items-center justify-between gap-2">
-          <h2
-            className="m-0 text-base font-extrabold text-ink sm:text-lg"
-            style={{ fontFamily: 'var(--font-sans)' }}
-          >
-            🚀 Bộ công cụ Toán học từ tool.lop12.com
-          </h2>
-          <a
-            className="text-xs font-bold text-brand hover:underline"
-            href="https://tool.lop12.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Mở trang chủ tool.lop12.com ↗
-          </a>
-        </div>
-
-        <div className="p-4 sm:p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-5">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo nhóm công cụ">
-              {LOP12_TOOL_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  aria-pressed={category === cat.id}
-                  onClick={() => setCategory(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
-                    category === cat.id
-                      ? 'bg-emerald-700 text-white border-emerald-700'
-                      : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-
-            <label className="flex items-center gap-2 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm sm:w-64">
-              <span className="text-slate-400" aria-hidden="true">
-                🔎
-              </span>
-              <input
-                type="search"
-                value={toolQuery}
-                onChange={(e) => setToolQuery(e.target.value)}
-                placeholder="Tìm Casio, trộn đề, PDF..."
-                aria-label="Tìm công cụ từ tool.lop12.com"
-                className="w-full bg-transparent outline-none text-sm text-ink"
-              />
-            </label>
-          </div>
-
-          {filteredTools.length === 0 ? (
-            <p className="text-sm text-muted py-6 text-center">
-              Không tìm thấy công cụ phù hợp với từ khóa “{toolQuery}”.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredTools.map((tool) => (
-                <article
-                  key={tool.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs hover:border-emerald-400 transition-colors"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                        <span aria-hidden="true">{tool.icon}</span>
-                        <span>{tool.badge}</span>
-                      </span>
-                      <span className="text-[11px] font-medium text-slate-500">
-                        {tool.categoryLabel}
-                      </span>
-                    </div>
-
-                    <h3
-                      className="text-base font-bold text-ink mb-1.5 leading-snug"
-                      style={{ fontFamily: 'var(--font-sans)' }}
-                    >
-                      {tool.name}
-                    </h3>
-                    <p className="text-xs text-ink-2 leading-relaxed mb-3">{tool.description}</p>
-                  </div>
-
-                  <div>
-                    <div className="flex flex-wrap gap-1.5 mb-3">
-                      {tool.tags.map((tag) => (
-                        <span key={tag} className="badge">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <a
-                        href={tool.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors text-center"
-                      >
-                        Mở trên tool.lop12.com ↗
-                      </a>
-                      {tool.localTab && (
-                        <button
-                          type="button"
-                          onClick={() => openWorkbenchTab(tool.localTab!)}
-                          className="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          Dùng ngay tại đây
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
         </div>
       </section>
 

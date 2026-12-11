@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { MathToolsHub } from '../../components/cong-cu/MathToolsHub';
 import { CALCULATOR_TOOLS } from '../../lib/cong-cu/calculatorTools';
-import { LOP12_TOOLS } from '../../lib/cong-cu/lop12Tools';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -14,7 +12,7 @@ const jsonLd = {
   inLanguage: 'vi',
   mainEntity: {
     '@type': 'ItemList',
-    itemListElement: [...CALCULATOR_TOOLS, ...LOP12_TOOLS].map((tool, index) => ({
+    itemListElement: CALCULATOR_TOOLS.map((tool, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       name: tool.name,
@@ -46,17 +44,18 @@ const jsonLd = {
         <h1 class="section-title" style="margin-top: 0.75rem;">Kho Công cụ Toán học Trực tuyến</h1>
         <p class="section-subtitle">
           Tích hợp nhóm Máy tính trực tuyến (Casio 580 vnx, Casio 888gpt, Vinacal 680), bộ chuyển
-          đổi Ex_TeX, TikZ → SVG, JSON/Shortcode, trình sửa HTML đề Toán hỗ trợ MathJax cùng hệ sinh
-          thái 10 công cụ Toán miễn phí từ tool.lop12.com. Các tiện ích vẽ đồ thị và dựng hình 2D
-          đã được sắp xếp riêng tại mục Khám phá tiện ích Toán.
+           đổi Ex_TeX, TikZ → SVG, JSON/Shortcode và trình sửa HTML đề Toán hỗ trợ MathJax.
+           Các tiện ích vẽ đồ thị và dựng hình 2D đã được sắp xếp riêng tại mục Khám phá tiện ích Toán.
         </p>
         <div class="mt-5 flex flex-wrap gap-3">
           <a class="btn btn-accent" href="#may-tinh">🧮 Máy tính ↓</a>
-          <a class="btn btn-outline-light" href="#bo-chuyen-doi"
+          <a
+            class="btn btn-outline-light"
+            href="/cong-cu/bo-chuyen-doi"
+            target="_blank"
+            rel="noopener noreferrer"
             >Bộ chuyển đổi LaTeX / JSON / HTML</a
           >
-          <a class="btn btn-outline-light" href="#kho-tool-lop12">10 Công cụ tool.lop12.com</a>
-          <a class="btn btn-outline-light" href="/kham-pha/">Khám phá tiện ích Toán →</a>
         </div>
       </div>
     </div>
@@ -100,7 +99,19 @@ const jsonLd = {
 
   <section class="section" style="padding-top: 0;">
     <div class="container">
-      <MathToolsHub client:load />
+      <a
+        href="/cong-cu/tikz2svg"
+        class="discovery-card flex items-center gap-4"
+        aria-label="Mở công cụ TikZ sang SVG"
+      >
+        <span class="text-3xl" aria-hidden="true">📐</span>
+        <span>
+          <strong class="discovery-card__title">TikZ → SVG</strong>
+          <span class="discovery-card__summary">Render hình TikZ và lưu ảnh lên Cloudinary</span>
+        </span>
+        <span class="portal-card__cta ml-auto">Mở công cụ ↗</span>
+      </a>
     </div>
   </section>
+
 </BaseLayout>

@@ -39,6 +39,8 @@ export interface PublicUser {
   fullName: string;
   role: UserRole;
   studentClass?: string;
+  studentCode?: string;
+  emailVerified?: boolean;
   isActive: boolean;
   createdAt: string;
 }
@@ -68,6 +70,30 @@ export interface ExamQuestion {
 
 export type PublicExamQuestion = Omit<ExamQuestion, 'correct_option' | 'explanation'>;
 
+export interface ExamScoringConfig {
+  mcqPoints: number;
+  saPoints: number;
+  maxScore: number;
+}
+
+export interface ExamRandomPickConfig {
+  mcq?: number | null;
+  msq?: number | null;
+  sa?: number | null;
+  tl?: number | null;
+}
+
+export interface ExamConfig {
+  scoring?: ExamScoringConfig;
+  randomPick?: ExamRandomPickConfig;
+}
+
+export interface PracticeQuestionMeta {
+  id: string;
+  sourceIndex: number;
+  optionOrder?: readonly ('A' | 'B' | 'C' | 'D')[];
+}
+
 export interface PublicExamSummary {
   id: string;
   slug: string;
@@ -87,6 +113,10 @@ export interface PublicExamSummary {
   shuffleOptions: boolean;
   showResultsMode: ExamShowResultsMode;
   showCorrectAnswers: boolean;
+  isOfficialExam: boolean;
+  openAt?: string | null;
+  closeAt?: string | null;
+  examConfig?: ExamConfig;
   hasPassword: boolean;
   status: ExamStatus;
   isPublic: boolean;
@@ -107,6 +137,7 @@ export interface ExamDraft {
   studentName: string;
   studentEmail: string;
   studentClass: string;
+  studentCode: string;
 }
 
 export interface SubmissionQuestionGrade {
@@ -126,6 +157,8 @@ export interface SubmissionResult {
   examId: string;
   hidden: boolean;
   gradingPending: boolean;
+  practiceMode?: boolean;
+  timeSpentSeconds?: number;
   score: number;
   totalPoints: number;
   percentage: number;
@@ -149,6 +182,9 @@ export interface SubmissionAttempt {
   serverTime: number;
   questions: PublicExamQuestion[];
   submitted: boolean;
+  practiceMode?: boolean;
+  practiceMeta?: PracticeQuestionMeta[];
+  tabSwitchCount?: number;
   draft?: ExamDraft | null;
   draftRevision: number;
   result?: SubmissionResult | null;
@@ -163,6 +199,8 @@ export interface AdminSubmissionSummary {
   studentName: string;
   studentEmail: string;
   studentClass: string;
+  studentCode: string;
+  tabSwitchCount?: number;
   score: number;
   totalPoints: number;
   percentage: number;

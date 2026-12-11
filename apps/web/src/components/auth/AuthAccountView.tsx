@@ -1,11 +1,25 @@
-import { useEffect, useState, type SyntheticEvent } from 'react';
-import { LogIn, LogOut, Save, ShieldCheck, UserCheck, UserPlus } from 'lucide-react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import {
+  KeyRound,
+  LogIn,
+  LogOut,
+  MailCheck,
+  Save,
+  ShieldCheck,
+  UserCheck,
+  UserPlus,
+} from 'lucide-react';
+import { ApiError } from '../../lib/api-client';
+import {
+  confirmPasswordReset,
   loginWithPassword,
   logoutAccount,
   registerAccount,
+  requestPasswordReset,
+  resendVerificationEmail,
   updateMyProfile,
   useAuth,
+  verifyEmailToken,
 } from '../../lib/auth';
 
 function readSafeNextUrl(): string | null {
@@ -17,33 +31,70 @@ function readSafeNextUrl(): string | null {
 
 export function AuthAccountView() {
   const { user, loading, refresh } = useAuth();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot' | 'reset' | 'verify'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [studentClass, setStudentClass] = useState('');
+  const [studentCode, setStudentCode] = useState('');
   const [role, setRole] = useState<'student' | 'teacher'>('student');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [pendingVerifyEmail, setPendingVerifyEmail] = useState('');
+  const [needVerifyHint, setNeedVerifyHint] = useState(false);
+
+  // Reset / verify token state
+  const [actionToken, setActionToken] = useState('');
+  const [resetPass, setResetPass] = useState('');
+  const [resetPassConfirm, setResetPassConfirm] = useState('');
+  const verifiedTokenRef = useRef<string | null>(null);
 
   // Profile edit state
   const [editName, setEditName] = useState('');
   const [editClass, setEditClass] = useState('');
+  const [editCode, setEditCode] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const m = new URLSearchParams(window.location.search).get('mode');
-      if (m === 'register') setMode('register');
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const m = params.get('mode');
+    const tok = params.get('token') ?? '';
+    if (m === 'register' || m === 'forgot' || m === 'reset' || m === 'verify') {
+      setMode(m);
     }
-  }, []);
+    if (tok) {
+      setActionToken(tok);
+    }
+    if (m === 'verify' && tok && verifiedTokenRef.current !== tok) {
+      verifiedTokenRef.current = tok;
+      setBusy(true);
+      setError('');
+      setNotice('Đang xác thực liên kết kích hoạt email...');
+      void verifyEmailToken(tok)
+        .then(async (res) => {
+          setNotice(res.message || 'Kích hoạt tài khoản thành công!');
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('mode');
+          cleanUrl.searchParams.delete('token');
+          window.history.replaceState({}, '', cleanUrl.toString());
+          await refresh();
+        })
+        .catch((err) => {
+          setNotice('');
+          setError(err instanceof Error ? err.message : 'Liên kết kích hoạt không hợp lệ.');
+        })
+        .finally(() => setBusy(false));
+    }
+  }, [refresh]);
 
   useEffect(() => {
     if (user) {
       setEditName(user.fullName);
       setEditClass(user.studentClass ?? '');
+      setEditCode(user.studentCode ?? '');
     }
   }, [user]);
 
@@ -51,6 +102,7 @@ export function AuthAccountView() {
     e.preventDefault();
     setError('');
     setNotice('');
+    setNeedVerifyHint(false);
     setBusy(true);
     try {
       const res = await loginWithPassword(email.trim(), password);
@@ -62,6 +114,10 @@ export function AuthAccountView() {
       setNotice(`Chào mừng ${res.user.fullName} quay lại!`);
       await refresh();
     } catch (err) {
+      if (err instanceof ApiError && err.code === 'EMAIL_NOT_VERIFIED') {
+        setNeedVerifyHint(true);
+        setPendingVerifyEmail(email.trim());
+      }
       setError(err instanceof Error ? err.message : 'Đăng nhập thất bại.');
     } finally {
       setBusy(false);
@@ -79,8 +135,17 @@ export function AuthAccountView() {
         password,
         fullName: fullName.trim(),
         studentClass: studentClass.trim(),
+        studentCode: studentCode.trim(),
         role,
       });
+      if (res.requiresVerification) {
+        setPendingVerifyEmail(res.user.email);
+        setNotice(
+          res.message ||
+            `Đã gửi email kích hoạt tới ${res.user.email}. Vui lòng mở hộp thư để xác nhận.`,
+        );
+        return;
+      }
       const nextUrl = readSafeNextUrl();
       if (nextUrl) {
         window.location.href = nextUrl;
@@ -95,6 +160,69 @@ export function AuthAccountView() {
     }
   };
 
+  const handleResendVerification = async (targetEmail: string) => {
+    const cleanEmail = targetEmail.trim();
+    if (!cleanEmail) {
+      setError('Vui lòng nhập địa chỉ email để gửi lại liên kết kích hoạt.');
+      return;
+    }
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      const res = await resendVerificationEmail(cleanEmail);
+      setNotice(res.message);
+      setNeedVerifyHint(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không gửi lại được email kích hoạt.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleForgotPassword = async (e: SyntheticEvent) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      const res = await requestPasswordReset(email.trim());
+      setNotice(res.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không gửi được yêu cầu đặt lại mật khẩu.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleResetPassword = async (e: SyntheticEvent) => {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    if (resetPass !== resetPassConfirm) {
+      setError('Mật khẩu xác nhận không khớp.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await confirmPasswordReset(actionToken, resetPass);
+      setResetPass('');
+      setResetPassConfirm('');
+      setMode('login');
+      setNotice(res.message);
+      if (typeof window !== 'undefined') {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('mode');
+        cleanUrl.searchParams.delete('token');
+        window.history.replaceState({}, '', cleanUrl.toString());
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không đặt lại được mật khẩu.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleUpdateProfile = async (e: SyntheticEvent) => {
     e.preventDefault();
     setError('');
@@ -104,6 +232,7 @@ export function AuthAccountView() {
       await updateMyProfile({
         fullName: editName.trim(),
         studentClass: editClass.trim(),
+        studentCode: editCode.trim(),
         ...(newPassword ? { currentPassword, newPassword } : {}),
       });
       setCurrentPassword('');
@@ -144,6 +273,7 @@ export function AuthAccountView() {
               <h1>{user.fullName}</h1>
               <p>
                 {user.email} · <strong>{roleLabel}</strong>
+                {user.studentCode ? ` · SBD: ${user.studentCode}` : ''}
               </p>
             </div>
             <button
@@ -156,7 +286,7 @@ export function AuthAccountView() {
           </div>
 
           <div className="auth-quick-links">
-            <a href="/thi-toan/?tab=de-thi" className="auth-btn-primary">
+            <a href="/thi-toan/" className="auth-btn-primary">
               🏆 Vào Thi Toán
             </a>
             {canAdmin && (
@@ -182,6 +312,15 @@ export function AuthAccountView() {
                   value={editClass}
                   onChange={(e) => setEditClass(e.target.value)}
                   placeholder="Ví dụ: 12A1"
+                />
+              </label>
+              <label>
+                Số báo danh (STT)
+                <input
+                  value={editCode}
+                  onChange={(e) => setEditCode(e.target.value)}
+                  placeholder="Ví dụ: 015"
+                  maxLength={40}
                 />
               </label>
               <label>
@@ -233,6 +372,8 @@ export function AuthAccountView() {
             onClick={() => {
               setMode('login');
               setError('');
+              setNeedVerifyHint(false);
+              setPendingVerifyEmail('');
             }}
           >
             <LogIn size={15} /> Đăng nhập
@@ -245,6 +386,8 @@ export function AuthAccountView() {
             onClick={() => {
               setMode('register');
               setError('');
+              setNeedVerifyHint(false);
+              setPendingVerifyEmail('');
             }}
           >
             <UserPlus size={15} /> Đăng ký mới
@@ -254,7 +397,20 @@ export function AuthAccountView() {
         {error && <div className="auth-alert is-error">{error}</div>}
         {notice && <div className="auth-alert is-success">{notice}</div>}
 
-        {mode === 'login' ? (
+        {needVerifyHint && (
+          <div style={{ marginBottom: '0.85rem' }}>
+            <button
+              type="button"
+              className="auth-btn-secondary"
+              disabled={busy}
+              onClick={() => void handleResendVerification(pendingVerifyEmail || email)}
+            >
+              <MailCheck size={15} /> Gửi lại email kích hoạt qua Resend
+            </button>
+          </div>
+        )}
+
+        {mode === 'login' && (
           <form className="auth-form" onSubmit={(e) => void handleLogin(e)}>
             <label>
               Email
@@ -278,11 +434,59 @@ export function AuthAccountView() {
                 placeholder="Nhập mật khẩu"
               />
             </label>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="auth-link-btn"
+                onClick={() => {
+                  setMode('forgot');
+                  setError('');
+                  setNotice('');
+                  setNeedVerifyHint(false);
+                }}
+              >
+                Quên mật khẩu? Lấy lại qua email
+              </button>
+            </div>
             <button type="submit" className="auth-btn-primary" disabled={busy}>
               <LogIn size={16} /> {busy ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </button>
           </form>
-        ) : (
+        )}
+
+        {mode === 'register' && pendingVerifyEmail && (
+          <div className="auth-verify-box">
+            <h3>
+              <MailCheck size={18} /> Kiểm tra hộp thư để kích hoạt tài khoản
+            </h3>
+            <p>
+              Chúng tôi đã gửi liên kết kích hoạt tới <strong>{pendingVerifyEmail}</strong> (qua
+              Resend, hiệu lực 24 giờ). Vui lòng mở email và bấm nút kích hoạt trước khi đăng nhập.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+              <button
+                type="button"
+                className="auth-btn-secondary"
+                disabled={busy}
+                onClick={() => void handleResendVerification(pendingVerifyEmail)}
+              >
+                <MailCheck size={15} /> Gửi lại email kích hoạt
+              </button>
+              <button
+                type="button"
+                className="auth-btn-primary"
+                onClick={() => {
+                  setPendingVerifyEmail('');
+                  setMode('login');
+                }}
+              >
+                Sang màn hình Đăng nhập
+              </button>
+            </div>
+          </div>
+        )}
+
+        {mode === 'register' && !pendingVerifyEmail && (
           <form className="auth-form" onSubmit={(e) => void handleRegister(e)}>
             <label>
               Họ và tên *
@@ -325,6 +529,17 @@ export function AuthAccountView() {
                 />
               </label>
             </div>
+            {role === 'student' && (
+              <label>
+                Số báo danh (STT)
+                <input
+                  value={studentCode}
+                  onChange={(e) => setStudentCode(e.target.value)}
+                  placeholder="Ví dụ: 015 hoặc STT 15"
+                  maxLength={40}
+                />
+              </label>
+            )}
             <label>
               Mật khẩu * (tối thiểu 6 ký tự)
               <input
@@ -338,13 +553,130 @@ export function AuthAccountView() {
               />
             </label>
             <p style={{ margin: 0, fontSize: '0.78rem', color: '#5c756a' }}>
-              Lưu ý: Tài khoản đầu tiên đăng ký trên D1 (hoặc email quản trị cấu hình trong Worker)
-              sẽ tự động có quyền <strong>Admin</strong>.
+              Sau khi đăng ký, hệ thống gửi email kích hoạt qua Resend tới hộp thư của bạn (trừ tài
+              khoản Admin đầu tiên).
             </p>
             <button type="submit" className="auth-btn-primary" disabled={busy}>
               <UserPlus size={16} /> {busy ? 'Đang đăng ký...' : 'Tạo tài khoản D1'}
             </button>
           </form>
+        )}
+
+        {mode === 'forgot' && (
+          <form className="auth-form" onSubmit={(e) => void handleForgotPassword(e)}>
+            <h2>Quên mật khẩu — Lấy lại qua email</h2>
+            <p style={{ margin: 0, fontSize: '0.86rem', color: '#4f685d' }}>
+              Nhập email đã đăng ký, hệ thống sẽ gửi liên kết đặt lại mật khẩu (hiệu lực 30 phút).
+            </p>
+            <label>
+              Email đăng ký *
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="tenban@example.com"
+              />
+            </label>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+              <button type="submit" className="auth-btn-primary" disabled={busy}>
+                <KeyRound size={15} /> {busy ? 'Đang gửi email...' : 'Gửi liên kết đặt lại'}
+              </button>
+              <button
+                type="button"
+                className="auth-btn-secondary"
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                }}
+              >
+                Quay lại đăng nhập
+              </button>
+            </div>
+          </form>
+        )}
+
+        {mode === 'reset' && (
+          <form className="auth-form" onSubmit={(e) => void handleResetPassword(e)}>
+            <h2>Đặt lại mật khẩu mới</h2>
+            {!actionToken ? (
+              <p className="auth-alert is-error">
+                Liên kết đặt lại mật khẩu bị thiếu mã xác thực. Vui lòng yêu cầu gửi lại email.
+              </p>
+            ) : (
+              <>
+                <label>
+                  Mật khẩu mới * (tối thiểu 6 ký tự)
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={resetPass}
+                    onChange={(e) => setResetPass(e.target.value)}
+                    placeholder="Nhập mật khẩu mới"
+                  />
+                </label>
+                <label>
+                  Nhập lại mật khẩu mới *
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={resetPassConfirm}
+                    onChange={(e) => setResetPassConfirm(e.target.value)}
+                    placeholder="Nhập lại mật khẩu mới"
+                  />
+                </label>
+              </>
+            )}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+              {actionToken && (
+                <button type="submit" className="auth-btn-primary" disabled={busy}>
+                  <Save size={15} /> {busy ? 'Đang lưu...' : 'Xác nhận đổi mật khẩu'}
+                </button>
+              )}
+              <button
+                type="button"
+                className="auth-btn-secondary"
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                }}
+              >
+                Quay lại đăng nhập
+              </button>
+            </div>
+          </form>
+        )}
+
+        {mode === 'verify' && (
+          <div className="auth-verify-box">
+            <h3>
+              <MailCheck size={18} /> Xác thực kích hoạt tài khoản
+            </h3>
+            <p>
+              {busy
+                ? 'Đang xác thực liên kết kích hoạt...'
+                : error
+                  ? 'Liên kết kích hoạt không hợp lệ hoặc đã hết hạn.'
+                  : 'Tài khoản của bạn đã sẵn sàng.'}
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+              <button
+                type="button"
+                className="auth-btn-primary"
+                onClick={() => {
+                  setMode('login');
+                  setError('');
+                }}
+              >
+                Về trang Đăng nhập
+              </button>
+            </div>
+          </div>
         )}
       </div>
 
@@ -489,6 +821,39 @@ export function AuthAccountView() {
           background: #ecfdf5;
           border: 1.5px solid #6ee7b7;
           color: #065f46;
+        }
+        .auth-link-btn {
+          border: 0;
+          background: transparent;
+          color: #007f4f;
+          font-size: 0.84rem;
+          font-weight: 700;
+          cursor: pointer;
+          padding: 0;
+          text-decoration: underline;
+        }
+        .auth-verify-box {
+          padding: 1rem;
+          border-radius: 0.9rem;
+          border: 1.5px solid #9cccb2;
+          background: #f6fbf8;
+          display: flex;
+          flex-direction: column;
+          gap: 0.7rem;
+        }
+        .auth-verify-box h3 {
+          margin: 0;
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+          font-size: 1.02rem;
+          color: #13261f;
+        }
+        .auth-verify-box p {
+          margin: 0;
+          font-size: 0.88rem;
+          color: #355044;
+          line-height: 1.5;
         }
       `}</style>
     </div>

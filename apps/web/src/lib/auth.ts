@@ -74,15 +74,78 @@ export async function registerAccount(input: {
   password: string;
   fullName: string;
   studentClass: string;
+  studentCode?: string;
   role: 'student' | 'teacher';
-}): Promise<{ token: string; user: PublicUser }> {
-  const res = await apiRequest<{ token: string; user: PublicUser }>('/api/v1/auth/register', {
+}): Promise<{
+  token?: string;
+  user: PublicUser;
+  requiresVerification?: boolean;
+  message?: string;
+}> {
+  const res = await apiRequest<{
+    token?: string;
+    user: PublicUser;
+    requiresVerification?: boolean;
+    message?: string;
+  }>('/api/v1/auth/register', {
     method: 'POST',
     body: input,
     token: null,
   });
-  setStoredAuthSession(res.token, res.user);
+  if (res.token) {
+    setStoredAuthSession(res.token, res.user);
+  }
   return res;
+}
+
+export async function verifyEmailToken(
+  token: string,
+): Promise<{ verified: boolean; token: string; user: PublicUser; message?: string }> {
+  const res = await apiRequest<{
+    verified: boolean;
+    token: string;
+    user: PublicUser;
+    message?: string;
+  }>('/api/v1/auth/verify-email', {
+    method: 'POST',
+    body: { token },
+    token: null,
+  });
+  if (res.token) {
+    setStoredAuthSession(res.token, res.user);
+  }
+  return res;
+}
+
+export async function resendVerificationEmail(
+  email: string,
+): Promise<{ sent: boolean; message: string }> {
+  return apiRequest<{ sent: boolean; message: string }>('/api/v1/auth/resend-verification', {
+    method: 'POST',
+    body: { email },
+    token: null,
+  });
+}
+
+export async function requestPasswordReset(
+  email: string,
+): Promise<{ sent: boolean; message: string }> {
+  return apiRequest<{ sent: boolean; message: string }>('/api/v1/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+    token: null,
+  });
+}
+
+export async function confirmPasswordReset(
+  token: string,
+  newPassword: string,
+): Promise<{ reset: boolean; message: string }> {
+  return apiRequest<{ reset: boolean; message: string }>('/api/v1/auth/reset-password', {
+    method: 'POST',
+    body: { token, newPassword },
+    token: null,
+  });
 }
 
 export async function logoutAccount(): Promise<void> {
@@ -101,6 +164,7 @@ export async function logoutAccount(): Promise<void> {
 export async function updateMyProfile(patch: {
   fullName?: string;
   studentClass?: string;
+  studentCode?: string;
   currentPassword?: string;
   newPassword?: string;
 }): Promise<PublicUser> {

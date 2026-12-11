@@ -10,6 +10,7 @@ import type {
 import { createApiHandler, type Env } from './index.js';
 import { InMemoryRateLimiter } from './middleware/rate-limit.js';
 import { createMemoryRepository } from './repositories/memory-repository.js';
+import type { EmailMessage } from './services/email-service.js';
 
 function makeApp() {
   const repo = createMemoryRepository();
@@ -21,6 +22,27 @@ function makeApp() {
     ADMIN_EMAILS: 'admin@toan1.com',
   };
   return { repo, fetch, env };
+}
+
+function makeAppWithEmail() {
+  const repo = createMemoryRepository();
+  const rateLimiter = new InMemoryRateLimiter();
+  const sentEmails: EmailMessage[] = [];
+  const fetch = createApiHandler({
+    repo,
+    rateLimiter,
+    emailSender: async (message) => {
+      sentEmails.push(message);
+      return { ok: true, id: `email-${sentEmails.length}` };
+    },
+  });
+  const env: Env = {
+    APP_ENV: 'test',
+    ALLOWED_ORIGIN: 'http://localhost:4321',
+    ADMIN_EMAILS: 'admin@toan1.com',
+    PUBLIC_SITE_URL: 'https://toan1.com',
+  };
+  return { repo, fetch, env, sentEmails };
 }
 
 async function req(
@@ -396,5 +418,352 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(bankListAfter.status).toBe(200);
     const bankBodyAfter = (await bankListAfter.json()) as { items: Array<{ id: string }> };
     expect(bankBodyAfter.items).toHaveLength(0);
+  });
+
+  it('persists studentCode (SBD) and tabSwitchCount on official exams, and skips D1 storage in practice mode', async () => {
+    const { fetch, env } = makeApp();
+
+    // Bootstrap admin
+    const adminReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin@toan1.com',
+        password: 'password123',
+        fullName: 'Cô Lan',
+        studentClass: '',
+      },
+    });
+    const { token: adminToken } = (await adminReg.json()) as { token: string };
+
+    // Student registers with studentCode (SBD / STT)
+    const stuReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'hs-sbd@toan1.com',
+        password: 'password123',
+        fullName: 'Trần Bảo Ngọc',
+        studentClass: '12A2',
+        studentCode: '028',
+      },
+    });
+    expect(stuReg.status).toBe(201);
+    const stuBody = (await stuReg.json()) as { token: string; user: PublicUser };
+    expect(stuBody.user.studentCode).toBe('028');
+
+    // 1. Official exam saves SBD & tabSwitchCount to results
+    const officialRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề chính thức có SBD',
+        grade: 'Lớp 12',
+        isOfficialExam: true,
+        questions: [
+          {
+            type: 'mcq',
+            question: '2 + 2 = ?',
+            option_a: '3',
+            option_b: '4',
+            option_c: '5',
+            option_d: '6',
+            correct_option: 'B',
+          },
+        ],
+      },
+    });
+    expect(officialRes.status).toBe(201);
+    const officialExam = ((await officialRes.json()) as { exam: AdminExamDetail }).exam;
+
+    const startOfficial = await req(fetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
+      method: 'POST',
+      token: stuBody.token,
+      body: {
+        studentName: 'Trần Bảo Ngọc',
+        studentClass: '12A2',
+        studentCode: '028',
+      },
+    });
+    expect(startOfficial.status).toBe(201);
+    const officialAttempt = ((await startOfficial.json()) as { attempt: SubmissionAttempt })
+      .attempt;
+    expect(officialAttempt.practiceMode).toBe(false);
+
+    const submitOfficial = await req(
+      fetch,
+      env,
+      `/api/v1/exam-attempts/${officialAttempt.attemptId}/submit`,
+      {
+        method: 'POST',
+        body: {
+          attemptToken: officialAttempt.attemptToken,
+          studentName: 'Trần Bảo Ngọc',
+          studentClass: '12A2',
+          studentCode: '028',
+          tabSwitchCount: 2,
+          answers: { q1: 'B' },
+        },
+      },
+    );
+    expect(submitOfficial.status).toBe(201);
+
+    const adminResultsRes = await req(fetch, env, '/api/v1/admin/results', { token: adminToken });
+    expect(adminResultsRes.status).toBe(200);
+    const adminResults = (await adminResultsRes.json()) as {
+      items: Array<{ studentCode: string; tabSwitchCount?: number }>;
+    };
+    expect(adminResults.items).toHaveLength(1);
+    expect(adminResults.items[0]?.studentCode).toBe('028');
+    expect(adminResults.items[0]?.tabSwitchCount).toBe(2);
+
+    // 2. Practice exam (isOfficialExam: false): no student info, custom scoring & randomPick, no DB write
+    const practiceRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề luyện tập tự do',
+        grade: 'Lớp 12',
+        isOfficialExam: false,
+        maxAttempts: 0,
+        examConfig: {
+          scoring: { mcqPoints: 0.5, saPoints: 1.0, maxScore: 10 },
+          randomPick: { mcq: 1 },
+        },
+        questions: [
+          {
+            type: 'mcq',
+            question: 'Câu 1: 3 + 3 = ?',
+            option_a: '5',
+            option_b: '6',
+            option_c: '7',
+            option_d: '8',
+            correct_option: 'B',
+          },
+          {
+            type: 'mcq',
+            question: 'Câu 2: 4 + 4 = ?',
+            option_a: '6',
+            option_b: '7',
+            option_c: '8',
+            option_d: '9',
+            correct_option: 'C',
+          },
+        ],
+      },
+    });
+    expect(practiceRes.status).toBe(201);
+    const practiceExam = ((await practiceRes.json()) as { exam: AdminExamDetail }).exam;
+    expect(practiceExam.isOfficialExam).toBe(false);
+
+    // Start without student info
+    const startPractice = await req(fetch, env, `/api/v1/exams/${practiceExam.id}/attempts`, {
+      method: 'POST',
+      body: {},
+    });
+    expect(startPractice.status).toBe(201);
+    const practiceAttempt = ((await startPractice.json()) as { attempt: SubmissionAttempt })
+      .attempt;
+    expect(practiceAttempt.practiceMode).toBe(true);
+    expect(practiceAttempt.questions).toHaveLength(1);
+    expect(practiceAttempt.practiceMeta).toHaveLength(1);
+
+    const pickedQ = practiceAttempt.questions[0]!;
+    const expectedAnswer = pickedQ.question.includes('Câu 1') ? 'B' : 'C';
+    const gradePractice = await req(fetch, env, `/api/v1/exams/${practiceExam.id}/practice-grade`, {
+      method: 'POST',
+      body: {
+        answers: { [pickedQ.id]: expectedAnswer },
+        practiceMeta: practiceAttempt.practiceMeta,
+        startedAt: practiceAttempt.startedAt - 65,
+      },
+    });
+    expect(gradePractice.status).toBe(200);
+    const practiceResult = ((await gradePractice.json()) as { result: SubmissionResult }).result;
+    expect(practiceResult.practiceMode).toBe(true);
+    expect(practiceResult.score).toBe(0.5);
+    expect(practiceResult.totalPoints).toBe(0.5);
+    expect(practiceResult.timeSpentSeconds).toBeGreaterThanOrEqual(65);
+
+    // Verify practice attempt was NOT stored in D1
+    const resultsAfterPractice = await req(fetch, env, '/api/v1/admin/results', {
+      token: adminToken,
+    });
+    const afterBody = (await resultsAfterPractice.json()) as { items: unknown[] };
+    expect(afterBody.items).toHaveLength(1);
+
+    // 3. Schedule window enforcement (future openAt rejects attempts)
+    const futureExamRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề chưa mở ca',
+        grade: 'Lớp 12',
+        isOfficialExam: false,
+        openAt: new Date(Date.now() + 3600_000).toISOString(),
+        questions: [
+          {
+            type: 'sa',
+            question: '1 + 1 = ?',
+            correct_option: '2',
+          },
+        ],
+      },
+    });
+    expect(futureExamRes.status).toBe(201);
+    const futureExam = ((await futureExamRes.json()) as { exam: AdminExamDetail }).exam;
+    const blockedStart = await req(fetch, env, `/api/v1/exams/${futureExam.id}/attempts`, {
+      method: 'POST',
+      body: {},
+    });
+    expect(blockedStart.status).toBe(403);
+  });
+
+  it('requires Resend email activation on signup and supports resend, verify, forgot & reset password', async () => {
+    const { fetch, env, sentEmails } = makeAppWithEmail();
+
+    // Bootstrap admin auto-verifies even when emailSender is enabled
+    const adminReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin@toan1.com',
+        password: 'password123',
+        fullName: 'Admin',
+        studentClass: '',
+      },
+    });
+    expect(adminReg.status).toBe(201);
+    const adminBody = (await adminReg.json()) as {
+      token?: string;
+      requiresVerification?: boolean;
+      user: PublicUser;
+    };
+    expect(adminBody.token).toBeTruthy();
+    expect(adminBody.requiresVerification).toBe(false);
+    expect(adminBody.user.emailVerified).toBe(true);
+    expect(sentEmails).toHaveLength(0);
+
+    // Student registers -> requiresVerification: true, no token, sends verify email
+    const stuReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'student-mail@toan1.com',
+        password: 'password123',
+        fullName: 'Lê Minh Anh',
+        studentClass: '11A3',
+        studentCode: '012',
+      },
+    });
+    expect(stuReg.status).toBe(201);
+    const stuBody = (await stuReg.json()) as {
+      token?: string;
+      requiresVerification?: boolean;
+      user: PublicUser;
+    };
+    expect(stuBody.requiresVerification).toBe(true);
+    expect(stuBody.token).toBeUndefined();
+    expect(stuBody.user.emailVerified).toBe(false);
+    expect(sentEmails).toHaveLength(1);
+    const firstVerifyMatch = /mode=verify&token=([a-f0-9]+)/i.exec(sentEmails[0]!.text);
+    expect(firstVerifyMatch?.[1]).toBeTruthy();
+    const firstToken = firstVerifyMatch![1]!;
+
+    // Unverified user is blocked from logging in
+    const blockedLogin = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'student-mail@toan1.com', password: 'password123' },
+    });
+    expect(blockedLogin.status).toBe(403);
+    const blockedJson = (await blockedLogin.json()) as { code?: string };
+    expect(blockedJson.code).toBe('EMAIL_NOT_VERIFIED');
+
+    // Resend verification invalidates firstToken and sends a new one
+    const resendRes = await req(fetch, env, '/api/v1/auth/resend-verification', {
+      method: 'POST',
+      body: { email: 'student-mail@toan1.com' },
+    });
+    expect(resendRes.status).toBe(200);
+    expect(sentEmails).toHaveLength(2);
+    const secondVerifyMatch = /mode=verify&token=([a-f0-9]+)/i.exec(sentEmails[1]!.text);
+    expect(secondVerifyMatch?.[1]).toBeTruthy();
+    const secondToken = secondVerifyMatch![1]!;
+    expect(secondToken).not.toBe(firstToken);
+
+    const oldVerify = await req(fetch, env, '/api/v1/auth/verify-email', {
+      method: 'POST',
+      body: { token: firstToken },
+    });
+    expect(oldVerify.status).toBe(400);
+
+    // Verify with new token activates account and returns a valid session token
+    const verifyRes = await req(fetch, env, '/api/v1/auth/verify-email', {
+      method: 'POST',
+      body: { token: secondToken },
+    });
+    expect(verifyRes.status).toBe(200);
+    const verifyJson = (await verifyRes.json()) as {
+      verified: boolean;
+      token: string;
+      user: PublicUser;
+    };
+    expect(verifyJson.verified).toBe(true);
+    expect(verifyJson.user.emailVerified).toBe(true);
+    const sessionBeforeReset = verifyJson.token;
+
+    // Reusing verification token fails
+    const reuseVerify = await req(fetch, env, '/api/v1/auth/verify-email', {
+      method: 'POST',
+      body: { token: secondToken },
+    });
+    expect(reuseVerify.status).toBe(400);
+
+    // Forgot password for unknown email returns generic 200 without sending email
+    const unknownForgot = await req(fetch, env, '/api/v1/auth/forgot-password', {
+      method: 'POST',
+      body: { email: 'nobody@toan1.com' },
+    });
+    expect(unknownForgot.status).toBe(200);
+    expect(sentEmails).toHaveLength(2);
+
+    // Forgot password for verified user sends reset link
+    const forgotRes = await req(fetch, env, '/api/v1/auth/forgot-password', {
+      method: 'POST',
+      body: { email: 'student-mail@toan1.com' },
+    });
+    expect(forgotRes.status).toBe(200);
+    expect(sentEmails).toHaveLength(3);
+    const resetMatch = /mode=reset&token=([a-f0-9]+)/i.exec(sentEmails[2]!.text);
+    expect(resetMatch?.[1]).toBeTruthy();
+    const resetToken = resetMatch![1]!;
+
+    // Reset password updates password and revokes previous sessions
+    const resetRes = await req(fetch, env, '/api/v1/auth/reset-password', {
+      method: 'POST',
+      body: { token: resetToken, newPassword: 'newPassword456' },
+    });
+    expect(resetRes.status).toBe(200);
+
+    const oldSessionMe = await req(fetch, env, '/api/v1/auth/me', {
+      token: sessionBeforeReset,
+    });
+    expect(oldSessionMe.status).toBe(401);
+
+    // Token cannot be reused
+    const reuseReset = await req(fetch, env, '/api/v1/auth/reset-password', {
+      method: 'POST',
+      body: { token: resetToken, newPassword: 'anotherPassword' },
+    });
+    expect(reuseReset.status).toBe(400);
+
+    // Old password fails, new password succeeds
+    const oldPwLogin = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'student-mail@toan1.com', password: 'password123' },
+    });
+    expect(oldPwLogin.status).toBe(401);
+
+    const newPwLogin = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'student-mail@toan1.com', password: 'newPassword456' },
+    });
+    expect(newPwLogin.status).toBe(200);
   });
 });

@@ -78,6 +78,8 @@ export interface UserRow {
   password_hash: string;
   role: UserRole;
   student_class: string;
+  student_code: string;
+  email_verified: number;
   is_active: number;
   created_at: string;
   updated_at: string;
@@ -90,14 +92,38 @@ export interface UserInsert {
   passwordHash: string;
   role: UserRole;
   studentClass: string;
+  studentCode: string;
+  emailVerified?: number;
 }
 
 export interface UserUpdate {
   fullName?: string;
   role?: UserRole;
   studentClass?: string;
+  studentCode?: string;
+  emailVerified?: number;
   isActive?: number;
   passwordHash?: string;
+}
+
+export type AuthTokenPurpose = 'verify_email' | 'reset_password';
+
+export interface AuthTokenRow {
+  id: string;
+  user_id: string;
+  token_hash: string;
+  purpose: AuthTokenPurpose;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
+
+export interface AuthTokenInsert {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  purpose: AuthTokenPurpose;
+  expiresAt: string;
 }
 
 export interface SessionInsert {
@@ -133,6 +159,10 @@ export interface ExamRow {
   shuffle_options: number;
   show_results_mode: ExamShowResultsMode;
   show_correct_answers: number;
+  is_official_exam: number;
+  open_at: string | null;
+  close_at: string | null;
+  exam_config_json: string;
   password_hash: string | null;
   status: ExamStatus;
   is_public: number;
@@ -163,6 +193,10 @@ export interface ExamInsert {
   shuffleOptions: number;
   showResultsMode: ExamShowResultsMode;
   showCorrectAnswers: number;
+  isOfficialExam: number;
+  openAt: string | null;
+  closeAt: string | null;
+  examConfigJson: string;
   passwordHash: string | null;
   status: ExamStatus;
   isPublic: number;
@@ -187,6 +221,10 @@ export interface ExamUpdate {
   shuffleOptions?: number;
   showResultsMode?: ExamShowResultsMode;
   showCorrectAnswers?: number;
+  isOfficialExam?: number;
+  openAt?: string | null;
+  closeAt?: string | null;
+  examConfigJson?: string;
   passwordHash?: string | null;
   status?: ExamStatus;
   isPublic?: number;
@@ -200,6 +238,8 @@ export interface ExamAttemptRow {
   student_name: string;
   student_email: string;
   student_class: string;
+  student_code: string;
+  tab_switch_count: number;
   snapshot_questions_json: string;
   answers_json: string;
   draft_revision: number;
@@ -228,6 +268,7 @@ export interface ExamAttemptInsert {
   studentName: string;
   studentEmail: string;
   studentClass: string;
+  studentCode: string;
   snapshotQuestionsJson: string;
   answersJson: string;
   startedAt: number;
@@ -241,6 +282,8 @@ export interface ExamAttemptComplete {
   studentName: string;
   studentEmail: string;
   studentClass: string;
+  studentCode: string;
+  tabSwitchCount?: number;
   submittedAt: string;
   timeSpentSeconds: number;
   gradingStatus: 'pending' | 'graded';
@@ -321,6 +364,12 @@ export interface Toan1Repository {
   deleteSessionByTokenHash(tokenHash: string): Promise<void>;
   deleteSessionsByUserId(userId: string): Promise<void>;
 
+  // Auth tokens (email verification & password reset)
+  insertAuthToken(token: AuthTokenInsert): Promise<void>;
+  getAuthTokenByHash(tokenHash: string, purpose: AuthTokenPurpose): Promise<AuthTokenRow | null>;
+  markAuthTokenUsed(id: string, usedAt: string): Promise<void>;
+  invalidateAuthTokensForUser(userId: string, purpose: AuthTokenPurpose): Promise<void>;
+
   // Exams
   listPublicExams(gradeFilter?: string): Promise<ExamRow[]>;
   getExamBySlugOrId(slugOrId: string): Promise<ExamRow | null>;
@@ -345,6 +394,8 @@ export interface Toan1Repository {
     studentName: string,
     studentEmail: string,
     studentClass: string,
+    studentCode: string,
+    tabSwitchCount?: number,
     expectedRevision?: number,
   ): Promise<{ ok: boolean; revision: number }>;
   completeExamAttempt(id: string, completion: ExamAttemptComplete): Promise<ExamAttemptRow | null>;

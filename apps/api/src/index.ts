@@ -3,6 +3,7 @@ import { createD1Repository } from './repositories/d1-repository.js';
 import { createMemoryRepository } from './repositories/memory-repository.js';
 import type { Toan1Repository } from './repositories/types.js';
 import { routeRequest } from './routes/router.js';
+import { createResendEmailSender, type EmailSender } from './services/email-service.js';
 
 export interface Env {
   APP_ENV?: string;
@@ -10,12 +11,16 @@ export interface Env {
   ADMIN_EMAILS?: string;
   AI_API_KEY?: string;
   AI_MODEL?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  PUBLIC_SITE_URL?: string;
   DB?: D1Database;
 }
 
 export interface ApiHandlerOptions {
   repo?: Toan1Repository;
   rateLimiter?: RateLimiter;
+  emailSender?: EmailSender;
 }
 
 const defaultRateLimiter = new InMemoryRateLimiter();
@@ -24,6 +29,14 @@ export function createApiHandler(options: ApiHandlerOptions = {}) {
   return async (request: Request, env: Env = {}): Promise<Response> => {
     const repo = options.repo ?? (env.DB ? createD1Repository(env.DB) : createMemoryRepository());
     const rateLimiter = options.rateLimiter ?? defaultRateLimiter;
+    const emailSender =
+      options.emailSender ??
+      (env.RESEND_API_KEY
+        ? createResendEmailSender(
+            env.RESEND_API_KEY,
+            env.EMAIL_FROM || 'TOAN1.COM <no-reply@toan1.com>',
+          )
+        : undefined);
 
     return routeRequest(request, {
       repo,
@@ -32,6 +45,8 @@ export function createApiHandler(options: ApiHandlerOptions = {}) {
       adminEmails: env.ADMIN_EMAILS,
       aiApiKey: env.AI_API_KEY,
       aiModel: env.AI_MODEL,
+      publicSiteUrl: env.PUBLIC_SITE_URL,
+      emailSender,
     });
   };
 }

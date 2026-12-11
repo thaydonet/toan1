@@ -26,6 +26,7 @@ import {
   X,
 } from 'lucide-react';
 import ExamMathContent from './ExamMathContent';
+import { formatDurationMinSec, formatVietnamDateTime } from '../../lib/exam/formatters';
 import {
   answerState,
   groupExamQuestions,
@@ -50,8 +51,9 @@ interface ExamWorkspaceProps {
   pending: boolean;
   conflict: ExamDraft | null;
   marked: Set<string>;
+  tabSwitchCount?: number;
   onPassword: (value: string) => void;
-  onStudent: (field: 'studentName' | 'studentClass', value: string) => void;
+  onStudent: (field: 'studentName' | 'studentClass' | 'studentCode', value: string) => void;
   onBegin: (fresh?: boolean) => void;
   onSubmit: () => void;
   onRetry: () => void;
@@ -112,17 +114,11 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
     tl: 'Điểm nhóm Tự luận',
   };
 
-  const confirmedAt = result
-    ? new Intl.DateTimeFormat('vi-VN', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour12: false,
-      }).format(new Date(result.submittedAt || Date.now()))
-    : '';
+  const confirmedAt = result ? formatVietnamDateTime(result.submittedAt || Date.now()) : '';
+  const isPracticeMode = Boolean(
+    attempt?.practiceMode || result?.practiceMode || exam?.isOfficialExam === false,
+  );
+  const tabSwitchCount = props.tabSwitchCount ?? 0;
 
   const submitLabel = busy ? 'Đang nộp bài…' : pending ? 'Gửi lại bài' : 'Nộp bài';
   const time =
@@ -166,6 +162,17 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
         />
       </label>
       <label>
+        Số báo danh (STT) <span aria-hidden="true">*</span>
+        <input
+          required
+          maxLength={40}
+          placeholder="Ví dụ: 015"
+          value={draft.studentCode}
+          disabled={locked}
+          onChange={(e) => props.onStudent('studentCode', e.target.value)}
+        />
+      </label>
+      <label>
         Lớp <span aria-hidden="true">*</span>
         <input
           required
@@ -193,11 +200,14 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
     <div className="exam-workspace">
       <div className="exam-shell">
         <div className="exam-breadcrumb">
-          <a href="/thi-toan/?tab=de-thi">
+          <a href="/thi-toan/">
             <ArrowLeft size={16} /> Danh sách đề thi
           </a>
           <span>
-            <ShieldCheck size={15} /> Chấm điểm tự động trên Cloudflare D1
+            <ShieldCheck size={15} />{' '}
+            {isPracticeMode
+              ? 'Chế độ Luyện tập tự do (không lưu D1)'
+              : 'Ca thi chính thức · Lưu kết quả trên D1'}
           </span>
         </div>
 
@@ -288,12 +298,20 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                 props.onBegin();
               }}
             >
-              <span className="exam-step">01 / CHUẨN BỊ</span>
-              <h2>Chào bạn, cùng bắt đầu nhé!</h2>
+              <span className="exam-step">
+                {isPracticeMode ? '01 / LUYỆN TẬP TỰ DO' : '01 / CHUẨN BỊ'}
+              </span>
+              <h2>
+                {isPracticeMode
+                  ? 'Thực hành tự do — Bắt đầu làm bài ngay!'
+                  : 'Chào bạn, cùng bắt đầu nhé!'}
+              </h2>
               <p className="exam-muted">
-                Điền họ tên và lớp để giáo viên ghi nhận kết quả bài thi của bạn.
+                {isPracticeMode
+                  ? 'Đề thi ở chế độ thực hành: không cần điền thông tin học sinh. Điểm và đáp án chỉ hiển thị cho bạn xem ngay sau khi nộp, không lưu vào hệ thống D1.'
+                  : 'Điền đầy đủ họ tên, số báo danh (STT) và lớp để giáo viên ghi nhận kết quả bài thi chính thức.'}
               </p>
-              {studentFields}
+              {!isPracticeMode && studentFields}
               {exam.hasPassword && (
                 <label className="exam-password">
                   Mật khẩu đề thi
@@ -310,7 +328,10 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
               )}
               <div className="exam-start-footer">
                 <span>
-                  <ShieldCheck size={17} /> Tự động lưu bản nháp khi làm bài
+                  <ShieldCheck size={17} />{' '}
+                  {isPracticeMode
+                    ? 'Chỉ hiển thị điểm cho bạn xem · Không lưu D1'
+                    : 'Tự động lưu bản nháp khi làm bài'}
                 </span>
                 <button type="submit" className="exam-button primary" disabled={busy}>
                   {busy ? (
@@ -318,7 +339,11 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                   ) : (
                     <ArrowRight size={18} />
                   )}
-                  {busy ? 'Đang chuẩn bị…' : 'Bắt đầu làm bài'}
+                  {busy
+                    ? 'Đang chuẩn bị…'
+                    : isPracticeMode
+                      ? 'Bắt đầu thực hành'
+                      : 'Bắt đầu làm bài'}
                 </button>
               </div>
             </form>
@@ -356,9 +381,17 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                     KẾT QUẢ BÀI THI
                   </h2>
                 </div>
-                <p className="exam-certificate-copy">Chứng nhận hoàn thành bài kiểm tra:</p>
+                <p className="exam-certificate-copy">
+                  {isPracticeMode
+                    ? 'Kết quả luyện tập tự do (không lưu hệ thống D1):'
+                    : 'Chứng nhận hoàn thành bài kiểm tra:'}
+                </p>
                 <h3 className="exam-certificate-quiz-title">{attempt?.title || exam?.title}</h3>
-                <strong className="exam-certificate-name">{draft.studentName || 'Học sinh'}</strong>
+                <strong className="exam-certificate-name">
+                  {isPracticeMode
+                    ? 'Thí sinh thực hành'
+                    : `${draft.studentName || 'Học sinh'}${draft.studentCode ? ` · SBD: ${draft.studentCode}` : ''}`}
+                </strong>
 
                 {canSeeGrade ? (
                   <>
@@ -403,8 +436,11 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
 
                 <div className="exam-result-footer">
                   <span className="exam-muted">
-                    Xác nhận lúc {confirmedAt} · Lớp {draft.studentClass || '—'} · Mã #
-                    {result.id.slice(0, 8)}
+                    Nộp lúc {confirmedAt} (UTC+7)
+                    {result.timeSpentSeconds !== undefined &&
+                      ` · Thời gian: ${formatDurationMinSec(result.timeSpentSeconds)}`}
+                    {!isPracticeMode &&
+                      ` · ${draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}Lớp ${draft.studentClass || '—'} · Mã #${result.id.slice(0, 8)}`}
                   </span>
                   <strong className="exam-certificate-signature">TOAN1.COM</strong>
                 </div>
@@ -420,7 +456,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
               >
                 <RotateCcw size={16} /> {busy ? 'Đang chuẩn bị…' : 'Làm lượt mới'}
               </button>
-              <a href="/thi-toan/?tab=de-thi" className="exam-button secondary">
+              <a href="/thi-toan/" className="exam-button secondary">
                 <ArrowLeft size={16} /> Về danh sách đề thi
               </a>
             </div>
@@ -461,13 +497,28 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
 
             <div className="exam-layout">
               <div className="exam-main">
-                {!result && (
+                {!result && !isPracticeMode && tabSwitchCount > 0 && (
+                  <div className="exam-notice is-warning" role="status">
+                    <Info size={20} />
+                    <div>
+                      <strong>
+                        Hệ thống ghi nhận bạn vừa rời khỏi tab làm bài ({tabSwitchCount} lần)
+                      </strong>
+                      <p>Vui lòng giữ màn hình làm bài ổn định trong suốt ca thi chính thức.</p>
+                    </div>
+                  </div>
+                )}
+
+                {!result && !isPracticeMode && (
                   <details className="exam-student exam-panel">
                     <summary>
                       <span>
                         <UserRound size={18} />
                         <strong>{draft.studentName || 'Thông tin học sinh'}</strong>
-                        <span className="exam-muted">{draft.studentClass}</span>
+                        <span className="exam-muted">
+                          {draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}
+                          {draft.studentClass}
+                        </span>
                       </span>
                       <span className="exam-muted">
                         Chỉnh sửa <ChevronDown size={15} />

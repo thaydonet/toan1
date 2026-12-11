@@ -22,16 +22,17 @@ describe('seo, sitemap, and rss helpers', () => {
 
   it('generates deduplicated sitemap entries for Primary excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(436);
+    expect(entries).toHaveLength(437);
 
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(436);
+    expect(new Set(locs).size).toBe(437);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-5/');
     expect(locs).toContain('https://toan1.com/cong-cu/');
     expect(locs).toContain('https://toan1.com/thi-toan/');
+    expect(locs).toContain('https://toan1.com/dau-truong-toan/');
     expect(locs).toContain('https://toan1.com/games/');
     expect(locs).not.toContain('https://toan1.com/play/');
     expect(locs).toContain('https://toan1.com/kham-pha/');

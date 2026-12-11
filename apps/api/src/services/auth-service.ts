@@ -117,6 +117,8 @@ export function toPublicUser(row: UserRow): PublicUser {
     fullName: row.full_name,
     role: row.role,
     studentClass: row.student_class || undefined,
+    studentCode: row.student_code || undefined,
+    emailVerified: (row.email_verified ?? 1) === 1,
     isActive: row.is_active === 1,
     createdAt: row.created_at,
   };

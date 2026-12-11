@@ -2,13 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import type { AdminSubmissionSummary, PublicUser } from '@toan1/shared';
 import { LogOut } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
-import { getLearningCatalog, readLearningEvents, summarizeLearning } from '../../lib/hoc-toan/service';
+import {
+  getLearningCatalog,
+  readLearningEvents,
+  summarizeLearning,
+} from '../../lib/hoc-toan/service';
 import {
   GAME_BADGES,
   getNextRank,
   getRankForPoints,
   readGamesRewards,
 } from '../../lib/games/rewards';
+import { formatDurationMinSec, formatVietnamDateTime } from '../../lib/exam/formatters';
 
 interface Props {
   user: PublicUser;
@@ -22,9 +27,7 @@ interface GradeProgress {
 }
 
 function fmtDate(value?: string | null): string {
-  if (!value) return '—';
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('vi-VN');
+  return formatVietnamDateTime(value);
 }
 
 export function StudentPortal({ user, onLogout }: Props) {
@@ -77,7 +80,7 @@ export function StudentPortal({ user, onLogout }: Props) {
         </div>
         <div className="admin-header__user">
           <span className="admin-role-pill">HỌC SINH</span>
-          <a href="/thi-toan/?tab=de-thi" className="admin-btn admin-btn-secondary">
+          <a href="/thi-toan/" className="admin-btn admin-btn-secondary">
             Làm bài thi
           </a>
           <button type="button" className="admin-btn admin-btn-secondary" onClick={onLogout}>
@@ -89,13 +92,22 @@ export function StudentPortal({ user, onLogout }: Props) {
       <div style={{ display: 'grid', gap: '1rem' }}>
         <section className="admin-card">
           <h2 style={{ marginTop: 0 }}>👤 Thông tin cá nhân</h2>
-          <dl style={{ display: 'grid', gridTemplateColumns: 'max-content 1fr', gap: '0.35rem 1rem', margin: 0 }}>
+          <dl
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'max-content 1fr',
+              gap: '0.35rem 1rem',
+              margin: 0,
+            }}
+          >
             <dt>Họ tên</dt>
             <dd style={{ margin: 0 }}>{user.fullName}</dd>
             <dt>Email</dt>
             <dd style={{ margin: 0 }}>{user.email}</dd>
             <dt>Lớp</dt>
             <dd style={{ margin: 0 }}>{user.studentClass || '—'}</dd>
+            <dt>Số báo danh (STT)</dt>
+            <dd style={{ margin: 0 }}>{user.studentCode || '—'}</dd>
             <dt>Ngày tham gia</dt>
             <dd style={{ margin: 0 }}>{fmtDate(user.createdAt)}</dd>
           </dl>
@@ -107,12 +119,21 @@ export function StudentPortal({ user, onLogout }: Props) {
         <section className="admin-card">
           <h2 style={{ marginTop: 0 }}>📝 Điểm làm bài</h2>
           <p style={{ color: '#4f685d' }}>
-            Số bài đã nộp: <strong>{stats.total}</strong> · Điểm TB: <strong>{stats.avg}%</strong> · Cao nhất:{' '}
-            <strong>{stats.best}%</strong>
-            {stats.pending > 0 && <> · Chờ chấm tự luận: <strong>{stats.pending}</strong></>}
+            Số bài đã nộp: <strong>{stats.total}</strong> · Điểm TB: <strong>{stats.avg}%</strong> ·
+            Cao nhất: <strong>{stats.best}%</strong>
+            {stats.pending > 0 && (
+              <>
+                {' '}
+                · Chờ chấm tự luận: <strong>{stats.pending}</strong>
+              </>
+            )}
           </p>
           {loading && <p>Đang tải...</p>}
-          {error && <p role="alert" style={{ color: '#991b1b' }}>{error}</p>}
+          {error && (
+            <p role="alert" style={{ color: '#991b1b' }}>
+              {error}
+            </p>
+          )}
           {!loading && !error && results.length === 0 && <p>Bạn chưa nộp bài thi nào.</p>}
           {results.length > 0 && (
             <div className="admin-table-wrap">
@@ -140,7 +161,7 @@ export function StudentPortal({ user, onLogout }: Props) {
                       <td>
                         {r.correctCount}/{r.wrongCount}/{r.unansweredCount}
                       </td>
-                      <td>{Math.round(r.timeSpentSeconds / 60)} phút</td>
+                      <td>{formatDurationMinSec(r.timeSpentSeconds)}</td>
                       <td>{fmtDate(r.submittedAt)}</td>
                     </tr>
                   ))}
@@ -158,7 +179,9 @@ export function StudentPortal({ user, onLogout }: Props) {
               const pct = Math.round((p.completed / p.total) * 100);
               return (
                 <div key={p.grade}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}>
+                  <div
+                    style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600 }}
+                  >
                     <a href={`/hoc-toan/lop-${p.grade}/`}>Lớp {p.grade}</a>
                     <span>
                       {p.completed}/{p.total} bài ({pct}%)
@@ -177,9 +200,18 @@ export function StudentPortal({ user, onLogout }: Props) {
         <section className="admin-card">
           <h2 style={{ marginTop: 0 }}>🏆 Thành tích</h2>
           <p>
-            Hạng: <strong>{rank.icon} {rank.label}</strong> · Điểm: <strong>{rewards.points}</strong> · Sao:{' '}
-            <strong>{rewards.stars}</strong> · Xu: <strong>{rewards.coins}</strong>
-            {nextRank && <> · Hạng tiếp theo: {nextRank.label} (cần {nextRank.minPoints} điểm)</>}
+            Hạng:{' '}
+            <strong>
+              {rank.icon} {rank.label}
+            </strong>{' '}
+            · Điểm: <strong>{rewards.points}</strong> · Sao: <strong>{rewards.stars}</strong> · Xu:{' '}
+            <strong>{rewards.coins}</strong>
+            {nextRank && (
+              <>
+                {' '}
+                · Hạng tiếp theo: {nextRank.label} (cần {nextRank.minPoints} điểm)
+              </>
+            )}
           </p>
           {badges.length === 0 ? (
             <p>Chưa mở huy hiệu nào. Chơi game và làm bài để nhận huy hiệu!</p>

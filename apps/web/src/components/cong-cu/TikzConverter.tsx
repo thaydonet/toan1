@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { renderAndUploadTikz } from '../../lib/cong-cu/latexParser';
+import { renderTikzToSvg, uploadSvgToCloudinary } from '../../lib/cong-cu/latexParser';
 
 const EXAMPLE = String.raw`\begin{tikzpicture}
   \draw[->] (-1,0) -- (4,0) node[right] {$x$};
@@ -8,16 +8,36 @@ const EXAMPLE = String.raw`\begin{tikzpicture}
   \node[below left] at (0,0) {$O$};
 \end{tikzpicture}`;
 
+const HISTORY_KEY = 'toan1_tikz_render_history_v1';
+const HISTORY_LIMIT = 10;
+
+type RenderedImage = {
+  id: string;
+  svg: string;
+  url: string;
+  savedUrl?: string;
+};
+
 export default function TikzConverter() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [svg, setSvg] = useState('');
   const [preview, setPreview] = useState('');
   const [url, setUrl] = useState('');
+  const [history, setHistory] = useState<RenderedImage[]>([]);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [zoom, setZoom] = useState(100);
   const request = useRef(0);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]') as RenderedImage[];
+      if (Array.isArray(saved)) setHistory(saved.slice(0, HISTORY_LIMIT));
+    } catch {
+      localStorage.removeItem(HISTORY_KEY);
+    }
+  }, []);
 
   useEffect(
     () => () => {
@@ -46,11 +66,24 @@ export default function TikzConverter() {
     setCopied(false);
     setZoom(100);
     try {
-      const result = await renderAndUploadTikz(code.trim());
+      const result = await renderTikzToSvg(code.trim());
       if (current !== request.current) return;
-      setSvg(result.svg ?? '');
-      setUrl(result.url ?? '');
-      setError(result.error ?? '');
+       const renderedSvg = result.svg ?? '';
+       setSvg(renderedSvg);
+       setUrl('');
+       if (renderedSvg) {
+         const image: RenderedImage = {
+           id: `${Date.now()}`,
+           svg: renderedSvg,
+           url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderedSvg)}`,
+         };
+         setHistory((currentHistory) => {
+           const next = [image, ...currentHistory].slice(0, HISTORY_LIMIT);
+           localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+           return next;
+         });
+       }
+       setError(result.error ?? '');
     } catch (err: unknown) {
       if (current === request.current) {
         setError(
@@ -60,6 +93,26 @@ export default function TikzConverter() {
     } finally {
       if (current === request.current) setBusy(false);
     }
+  };
+
+  const saveToCloudinary = async () => {
+    if (!svg || busy) return;
+    setBusy(true);
+    setError('');
+    const savedUrl = await uploadSvgToCloudinary(svg, `tikz-${Date.now()}`);
+    if (!savedUrl) {
+      setError('Không thể lưu ảnh lên Cloudinary. Vui lòng thử lại.');
+    } else {
+      setUrl(savedUrl);
+      setHistory((currentHistory) => {
+        const next = currentHistory.map((image, index) =>
+          index === 0 ? { ...image, savedUrl } : image,
+        );
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+        return next;
+      });
+    }
+    setBusy(false);
   };
 
   const copyUrl = async () => {
@@ -89,7 +142,7 @@ export default function TikzConverter() {
             <label htmlFor="tikz-code" className="font-semibold text-slate-800">
               Code TikZ
             </label>
-            <button
+           <button
               type="button"
               disabled={busy}
               onClick={() => {
@@ -123,7 +176,7 @@ export default function TikzConverter() {
             disabled={busy || !code.trim()}
             className="mt-4 w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {busy ? 'Đang biên dịch và upload…' : 'Convert'}
+             {busy ? 'Đang xử lý…' : 'Render SVG'}
           </button>
         </div>
 
@@ -152,13 +205,13 @@ export default function TikzConverter() {
                 role="status"
                 className="h-full flex items-center justify-center text-center text-sm text-slate-500"
               >
-                {busy
-                  ? 'Đang xử lý qua Kroki TeX Engine và Cloudinary…'
+                   {busy
+                   ? 'Đang xử lý qua Kroki TeX Engine…'
                   : 'Ảnh SVG sẽ hiển thị ở đây sau khi Convert.'}
               </div>
             )}
           </div>
-          {preview && (
+           {preview && (
             <label className="flex items-center gap-3 mt-3 text-sm text-slate-600">
               Phóng to {zoom}%
               <input
@@ -172,7 +225,17 @@ export default function TikzConverter() {
                 className="flex-1"
               />
             </label>
-          )}
+           )}
+           {preview && !url && (
+             <button
+               type="button"
+               onClick={saveToCloudinary}
+               disabled={busy}
+               className="mt-3 w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+             >
+               ☁️ Lưu ảnh vào Cloudinary
+             </button>
+           )}
           {url && (
             <div className="mt-4">
               <label htmlFor="tikz-url" className="text-sm font-semibold text-emerald-700">
@@ -193,7 +256,30 @@ export default function TikzConverter() {
                 >
                   {copied ? 'Đã copy!' : 'Copy link'}
                 </button>
-              </div>
+       </div>
+       <div className="border-t border-slate-200 bg-slate-50 p-6">
+         <h3 className="mb-4 text-base font-semibold text-slate-800">10 hình ảnh đã render gần nhất</h3>
+         {history.length === 0 ? (
+           <p className="text-sm text-slate-500">Các hình ảnh sau khi render sẽ được lưu lại tại đây.</p>
+         ) : (
+           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+             {history.map((image) => (
+               <a
+                 key={image.id}
+                 href={image.savedUrl ?? image.url}
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 className="rounded-lg border border-slate-200 bg-white p-2 hover:border-blue-400"
+               >
+                 <img src={image.savedUrl ?? image.url} alt="Hình TikZ đã render" className="h-28 w-full object-contain" />
+                 <span className="mt-1 block text-center text-xs text-slate-500">
+                   {image.savedUrl ? 'Đã lưu Cloudinary' : 'Chưa lưu Cloudinary'}
+                 </span>
+               </a>
+             ))}
+           </div>
+         )}
+       </div>
             </div>
           )}
           {error && (

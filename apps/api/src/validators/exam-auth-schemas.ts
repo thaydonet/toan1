@@ -1,10 +1,12 @@
 import type {
+  ExamConfig,
   ExamDifficulty,
   ExamQuestion,
   ExamQuestionType,
   ExamShowResultsMode,
   ExamSourceType,
   ExamStatus,
+  PracticeQuestionMeta,
   UserRole,
 } from '@toan1/shared';
 import type { ValidationResult } from './schemas.js';
@@ -38,6 +40,7 @@ export interface RegisterPayload {
   password: string;
   fullName: string;
   studentClass: string;
+  studentCode: string;
   requestedRole?: 'student' | 'teacher';
 }
 
@@ -50,6 +53,7 @@ export function validateRegisterPayload(input: unknown): ValidationResult<Regist
   const password = typeof input.password === 'string' ? input.password : '';
   const fullName = asTrimmedString(input.fullName);
   const studentClass = asTrimmedString(input.studentClass).slice(0, 60);
+  const studentCode = asTrimmedString(input.studentCode).slice(0, 40);
   const roleRaw = asTrimmedString(input.role || 'student');
 
   if (!EMAIL_RE.test(email) || email.length > 160) {
@@ -73,6 +77,7 @@ export function validateRegisterPayload(input: unknown): ValidationResult<Regist
       password,
       fullName,
       studentClass,
+      studentCode,
       requestedRole: roleRaw as 'student' | 'teacher',
     },
   };
@@ -99,6 +104,7 @@ export function validateLoginPayload(input: unknown): ValidationResult<LoginPayl
 export interface UpdateMePayload {
   fullName?: string;
   studentClass?: string;
+  studentCode?: string;
   currentPassword?: string;
   newPassword?: string;
 }
@@ -123,6 +129,13 @@ export function validateUpdateMePayload(input: unknown): ValidationResult<Update
       errors.push('Tên lớp tối đa 60 ký tự.');
     } else {
       data.studentClass = input.studentClass.trim();
+    }
+  }
+  if (input.studentCode !== undefined) {
+    if (typeof input.studentCode !== 'string' || input.studentCode.trim().length > 40) {
+      errors.push('Số báo danh (STT) tối đa 40 ký tự.');
+    } else {
+      data.studentCode = input.studentCode.trim();
     }
   }
   if (input.newPassword !== undefined) {
@@ -150,6 +163,7 @@ export interface AdminCreateUserPayload {
   fullName: string;
   role: UserRole;
   studentClass: string;
+  studentCode: string;
 }
 
 export function validateAdminCreateUserPayload(
@@ -164,6 +178,7 @@ export function validateAdminCreateUserPayload(
   const fullName = asTrimmedString(input.fullName);
   const role = asTrimmedString(input.role || 'student') as UserRole;
   const studentClass = asTrimmedString(input.studentClass).slice(0, 60);
+  const studentCode = asTrimmedString(input.studentCode).slice(0, 40);
 
   if (!EMAIL_RE.test(email) || email.length > 160) errors.push('Email không hợp lệ.');
   if (password.length < 6 || password.length > 128)
@@ -172,13 +187,15 @@ export function validateAdminCreateUserPayload(
   if (!ROLES.includes(role)) errors.push('Vai trò không hợp lệ.');
 
   if (errors.length > 0) return { ok: false, errors };
-  return { ok: true, data: { email, password, fullName, role, studentClass } };
+  return { ok: true, data: { email, password, fullName, role, studentClass, studentCode } };
 }
 
 export interface AdminUpdateUserPayload {
   fullName?: string;
   role?: UserRole;
   studentClass?: string;
+  studentCode?: string;
+  emailVerified?: boolean;
   isActive?: boolean;
   password?: string;
 }
@@ -209,6 +226,17 @@ export function validateAdminUpdateUserPayload(
       data.studentClass = input.studentClass.trim();
     }
   }
+  if (input.studentCode !== undefined) {
+    if (typeof input.studentCode !== 'string' || input.studentCode.trim().length > 40) {
+      errors.push('Số báo danh (STT) tối đa 40 ký tự.');
+    } else {
+      data.studentCode = input.studentCode.trim();
+    }
+  }
+  if (input.emailVerified !== undefined) {
+    if (typeof input.emailVerified !== 'boolean') errors.push('emailVerified phải là boolean.');
+    else data.emailVerified = input.emailVerified;
+  }
   if (input.isActive !== undefined) {
     if (typeof input.isActive !== 'boolean') errors.push('isActive phải là boolean.');
     else data.isActive = input.isActive;
@@ -227,6 +255,60 @@ export function validateAdminUpdateUserPayload(
 
   if (errors.length > 0) return { ok: false, errors };
   return { ok: true, data };
+}
+
+export interface EmailOnlyPayload {
+  email: string;
+}
+
+export function validateEmailOnlyPayload(input: unknown): ValidationResult<EmailOnlyPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const email = asTrimmedString(input.email).toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 160) {
+    return { ok: false, errors: ['Email không hợp lệ.'] };
+  }
+  return { ok: true, data: { email } };
+}
+
+export interface VerifyEmailPayload {
+  token: string;
+}
+
+export function validateVerifyEmailPayload(input: unknown): ValidationResult<VerifyEmailPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const token = asTrimmedString(input.token);
+  if (!token || token.length < 16 || token.length > 256) {
+    return { ok: false, errors: ['Mã kích hoạt không hợp lệ hoặc bị thiếu.'] };
+  }
+  return { ok: true, data: { token } };
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  newPassword: string;
+}
+
+export function validateResetPasswordPayload(
+  input: unknown,
+): ValidationResult<ResetPasswordPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  const token = asTrimmedString(input.token);
+  const newPassword = typeof input.newPassword === 'string' ? input.newPassword : '';
+  if (!token || token.length < 16 || token.length > 256) {
+    errors.push('Liên kết đặt lại mật khẩu không hợp lệ.');
+  }
+  if (newPassword.length < 6 || newPassword.length > 128) {
+    errors.push('Mật khẩu mới phải từ 6 đến 128 ký tự.');
+  }
+  if (errors.length > 0) return { ok: false, errors };
+  return { ok: true, data: { token, newPassword } };
 }
 
 export function normalizeExamQuestions(
@@ -346,9 +428,70 @@ export interface CreateOrUpdateExamPayload {
   shuffleOptions: boolean;
   showResultsMode: ExamShowResultsMode;
   showCorrectAnswers: boolean;
+  isOfficialExam: boolean;
+  openAt: string | null;
+  closeAt: string | null;
+  examConfig: ExamConfig;
   password?: string | null;
   status: ExamStatus;
   isPublic: boolean;
+}
+
+function parseOptionalIsoDate(value: unknown): string | null | undefined {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const ts = Date.parse(trimmed);
+  if (!Number.isFinite(ts)) return undefined;
+  return new Date(ts).toISOString();
+}
+
+function parseExamConfig(raw: unknown): ExamConfig {
+  if (!isPlainObject(raw)) return {};
+  const config: ExamConfig = {};
+
+  if (isPlainObject(raw.scoring)) {
+    const mcqPoints =
+      typeof raw.scoring.mcqPoints === 'number' &&
+      Number.isFinite(raw.scoring.mcqPoints) &&
+      raw.scoring.mcqPoints > 0 &&
+      raw.scoring.mcqPoints <= 20
+        ? raw.scoring.mcqPoints
+        : 0.25;
+    const saPoints =
+      typeof raw.scoring.saPoints === 'number' &&
+      Number.isFinite(raw.scoring.saPoints) &&
+      raw.scoring.saPoints > 0 &&
+      raw.scoring.saPoints <= 20
+        ? raw.scoring.saPoints
+        : 0.5;
+    const maxScore =
+      typeof raw.scoring.maxScore === 'number' &&
+      Number.isFinite(raw.scoring.maxScore) &&
+      raw.scoring.maxScore > 0 &&
+      raw.scoring.maxScore <= 100
+        ? raw.scoring.maxScore
+        : 10;
+    config.scoring = { mcqPoints, saPoints, maxScore };
+  }
+
+  if (isPlainObject(raw.randomPick)) {
+    const parsePick = (val: unknown): number | null => {
+      if (typeof val === 'number' && Number.isInteger(val) && val >= 1 && val <= 300) {
+        return val;
+      }
+      return null;
+    };
+    config.randomPick = {
+      mcq: parsePick(raw.randomPick.mcq),
+      msq: parsePick(raw.randomPick.msq),
+      sa: parsePick(raw.randomPick.sa),
+      tl: parsePick(raw.randomPick.tl),
+    };
+  }
+
+  return config;
 }
 
 export function validateExamPayload(
@@ -382,7 +525,7 @@ export function validateExamPayload(
       : 0;
   const maxAttempts =
     typeof input.maxAttempts === 'number' && Number.isInteger(input.maxAttempts)
-      ? Math.max(1, Math.min(20, input.maxAttempts))
+      ? Math.max(0, Math.min(100, input.maxAttempts))
       : 1;
 
   const shuffleQuestions = Boolean(input.shuffleQuestions);
@@ -395,6 +538,20 @@ export function validateExamPayload(
     : 'immediate';
   const showCorrectAnswers =
     input.showCorrectAnswers === undefined ? true : Boolean(input.showCorrectAnswers);
+  const isOfficialExam = input.isOfficialExam === undefined ? true : Boolean(input.isOfficialExam);
+  const openAt = parseOptionalIsoDate(input.openAt);
+  if (openAt === undefined) {
+    errors.push('Giờ mở ca thi không hợp lệ.');
+  }
+  const closeAt = parseOptionalIsoDate(input.closeAt);
+  if (closeAt === undefined) {
+    errors.push('Giờ đóng ca thi không hợp lệ.');
+  }
+  if (openAt && closeAt && Date.parse(openAt) >= Date.parse(closeAt)) {
+    errors.push('Giờ đóng ca thi phải sau giờ mở ca thi.');
+  }
+  const examConfig = parseExamConfig(input.examConfig);
+
   const statusRaw = asTrimmedString(input.status || 'published') as ExamStatus;
   const status: ExamStatus = EXAM_STATUSES.includes(statusRaw) ? statusRaw : 'published';
   const isPublic = input.isPublic === undefined ? true : Boolean(input.isPublic);
@@ -431,6 +588,10 @@ export function validateExamPayload(
       shuffleOptions,
       showResultsMode,
       showCorrectAnswers,
+      isOfficialExam,
+      openAt: openAt ?? null,
+      closeAt: closeAt ?? null,
+      examConfig,
       password,
       status,
       isPublic,
@@ -443,6 +604,7 @@ export interface StartAttemptPayload {
   studentName: string;
   studentEmail: string;
   studentClass: string;
+  studentCode: string;
   attemptId?: string;
   attemptToken?: string;
   fresh?: boolean;
@@ -452,22 +614,14 @@ export function validateStartAttemptPayload(input: unknown): ValidationResult<St
   if (!isPlainObject(input)) {
     return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
   }
-  const errors: string[] = [];
-  const studentName = asTrimmedString(input.studentName);
-  const studentEmail = asTrimmedString(input.studentEmail).toLowerCase();
-  const studentClass = asTrimmedString(input.studentClass);
+  const studentName = asTrimmedString(input.studentName).slice(0, 120);
+  const studentEmail = asTrimmedString(input.studentEmail).toLowerCase().slice(0, 160);
+  const studentClass = asTrimmedString(input.studentClass).slice(0, 60);
+  const studentCode = asTrimmedString(input.studentCode).slice(0, 40);
   const fresh = Boolean(input.fresh);
   const attemptId = asTrimmedString(input.attemptId);
   const attemptToken = asTrimmedString(input.attemptToken);
 
-  if (!attemptId && (!studentName || studentName.length > 120)) {
-    errors.push('Vui lòng nhập họ và tên hợp lệ.');
-  }
-  if (!attemptId && (!studentClass || studentClass.length > 60)) {
-    errors.push('Vui lòng nhập lớp hợp lệ.');
-  }
-
-  if (errors.length > 0) return { ok: false, errors };
   return {
     ok: true,
     data: {
@@ -475,6 +629,7 @@ export function validateStartAttemptPayload(input: unknown): ValidationResult<St
       studentName,
       studentEmail,
       studentClass,
+      studentCode,
       ...(attemptId ? { attemptId } : {}),
       ...(attemptToken ? { attemptToken } : {}),
       fresh,
@@ -488,6 +643,8 @@ export interface DraftOrSubmitPayload {
   studentName: string;
   studentEmail: string;
   studentClass: string;
+  studentCode: string;
+  tabSwitchCount?: number;
   revision?: number;
 }
 
@@ -519,6 +676,13 @@ export function validateDraftOrSubmitPayload(
     typeof input.revision === 'number' && Number.isInteger(input.revision) && input.revision >= 0
       ? input.revision
       : undefined;
+  const tabSwitchCount =
+    typeof input.tabSwitchCount === 'number' &&
+    Number.isInteger(input.tabSwitchCount) &&
+    input.tabSwitchCount >= 0 &&
+    input.tabSwitchCount <= 1000
+      ? input.tabSwitchCount
+      : undefined;
 
   if (errors.length > 0) return { ok: false, errors };
   return {
@@ -529,7 +693,79 @@ export function validateDraftOrSubmitPayload(
       studentName: asTrimmedString(input.studentName).slice(0, 120),
       studentEmail: asTrimmedString(input.studentEmail).toLowerCase().slice(0, 160),
       studentClass: asTrimmedString(input.studentClass).slice(0, 60),
+      studentCode: asTrimmedString(input.studentCode).slice(0, 40),
+      ...(tabSwitchCount !== undefined ? { tabSwitchCount } : {}),
       ...(revision !== undefined ? { revision } : {}),
+    },
+  };
+}
+
+export interface PracticeGradePayload {
+  answers: Record<string, string>;
+  practiceMeta: PracticeQuestionMeta[];
+  startedAt?: number;
+}
+
+export function validatePracticeGradePayload(
+  input: unknown,
+): ValidationResult<PracticeGradePayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const errors: string[] = [];
+  if (!isPlainObject(input.answers)) {
+    errors.push('Trường answers phải là JSON object.');
+  }
+  if (!Array.isArray(input.practiceMeta) || input.practiceMeta.length === 0) {
+    errors.push('Thiếu danh sách câu hỏi thực hành (practiceMeta).');
+  }
+
+  const answers: Record<string, string> = {};
+  if (isPlainObject(input.answers)) {
+    for (const [key, val] of Object.entries(input.answers)) {
+      if (typeof val === 'string') {
+        answers[key] = val;
+      }
+    }
+  }
+
+  const practiceMeta: PracticeQuestionMeta[] = [];
+  if (Array.isArray(input.practiceMeta)) {
+    for (const raw of input.practiceMeta) {
+      if (
+        !isPlainObject(raw) ||
+        typeof raw.id !== 'string' ||
+        typeof raw.sourceIndex !== 'number' ||
+        !Number.isInteger(raw.sourceIndex)
+      ) {
+        errors.push('Dữ liệu practiceMeta không hợp lệ.');
+        break;
+      }
+      const optionOrder = Array.isArray(raw.optionOrder)
+        ? (raw.optionOrder.filter(
+            (v): v is 'A' | 'B' | 'C' | 'D' => v === 'A' || v === 'B' || v === 'C' || v === 'D',
+          ) as ('A' | 'B' | 'C' | 'D')[])
+        : undefined;
+      practiceMeta.push({
+        id: raw.id,
+        sourceIndex: raw.sourceIndex,
+        ...(optionOrder && optionOrder.length === 4 ? { optionOrder } : {}),
+      });
+    }
+  }
+
+  const startedAt =
+    typeof input.startedAt === 'number' && Number.isFinite(input.startedAt) && input.startedAt > 0
+      ? Math.floor(input.startedAt)
+      : undefined;
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    data: {
+      answers,
+      practiceMeta,
+      ...(startedAt !== undefined ? { startedAt } : {}),
     },
   };
 }

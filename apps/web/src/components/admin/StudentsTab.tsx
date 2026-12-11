@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import type { AdminSubmissionSummary } from '@toan1/shared';
 import { RefreshCw } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
+import { formatVietnamDateTime } from '../../lib/exam/formatters';
 
 interface StudentRow {
   key: string;
+  studentCode: string;
   name: string;
   email: string;
   className: string;
@@ -51,6 +53,7 @@ export function StudentsTab() {
         const first = list[0]!;
         return {
           key,
+          studentCode: first.studentCode || '',
           name: first.studentName,
           email: first.studentEmail,
           className: first.studentClass,
@@ -59,12 +62,17 @@ export function StudentsTab() {
             ? Math.round(graded.reduce((a, s) => a + s.percentage, 0) / graded.length)
             : 0,
           best: graded.reduce((m, s) => Math.max(m, s.percentage), 0),
-          last: list.map((s) => s.submittedAt ?? '').sort().pop() ?? '',
+          last:
+            list
+              .map((s) => s.submittedAt ?? '')
+              .sort()
+              .pop() ?? '',
         };
       })
       .filter(
         (r) =>
           !q ||
+          r.studentCode.toLowerCase().includes(q) ||
           r.name.toLowerCase().includes(q) ||
           r.email.toLowerCase().includes(q) ||
           r.className.toLowerCase().includes(q),
@@ -88,13 +96,18 @@ export function StudentsTab() {
         </button>
       </div>
       {loading && <p>Đang tải...</p>}
-      {error && <p role="alert" style={{ color: '#991b1b' }}>{error}</p>}
+      {error && (
+        <p role="alert" style={{ color: '#991b1b' }}>
+          {error}
+        </p>
+      )}
       {!loading && !error && rows.length === 0 && <p>Chưa có học sinh nào làm đề của bạn.</p>}
       {rows.length > 0 && (
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead>
               <tr>
+                <th>SBD (STT)</th>
                 <th>Học sinh</th>
                 <th>Lớp</th>
                 <th>Email</th>
@@ -107,13 +120,14 @@ export function StudentsTab() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.key}>
+                  <td>{r.studentCode || '—'}</td>
                   <td>{r.name}</td>
                   <td>{r.className || '—'}</td>
                   <td>{r.email}</td>
                   <td>{r.attempts}</td>
                   <td>{r.avg}%</td>
                   <td>{r.best}%</td>
-                  <td>{r.last ? new Date(r.last).toLocaleString('vi-VN') : '—'}</td>
+                  <td>{formatVietnamDateTime(r.last)}</td>
                 </tr>
               ))}
             </tbody>

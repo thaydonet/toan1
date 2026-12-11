@@ -64,7 +64,15 @@ export function getSitemapEntries(
 
   push('/', 'daily', '1.0');
 
-  const coreHubs = ['/hoc-toan/', '/cong-cu/', '/thi-toan/', '/games/', '/kham-pha/', '/giai-toan/'];
+  const coreHubs = [
+    '/hoc-toan/',
+    '/cong-cu/',
+    '/thi-toan/',
+    '/dau-truong-toan/',
+    '/games/',
+    '/kham-pha/',
+    '/giai-toan/',
+  ];
   for (const hub of coreHubs) {
     push(hub, 'weekly', '0.9');
   }
