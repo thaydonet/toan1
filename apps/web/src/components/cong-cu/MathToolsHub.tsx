@@ -187,9 +187,9 @@ export function MathToolsHub() {
 
         <div className="p-4 sm:p-6 bg-slate-50/70">
           <p className="text-sm text-ink-2 mb-4">
-             Chuyển đổi qua lại giữa <strong>LaTeX Ex_TeX</strong>,{' '}
-            <strong>JSON Quiz Bank</strong>, <strong>WordPress Shortcode</strong> và{' '}
-            <strong>trình soạn thảo HTML đề Toán</strong> hỗ trợ MathJax.
+            Chuyển đổi qua lại giữa <strong>LaTeX Ex_TeX</strong>, <strong>JSON Quiz Bank</strong>,{' '}
+            <strong>WordPress Shortcode</strong> và <strong>trình soạn thảo HTML đề Toán</strong> hỗ
+            trợ MathJax.
           </p>
 
           {error && (

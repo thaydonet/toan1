@@ -113,7 +113,9 @@ export function BankSourcePanel({ onImportQuestions }: BankSourcePanelProps) {
       })
       .map((item) => ({
         id: item.id,
-        meta: [item.grade, item.chapter, item.lesson, item.questionType].filter(Boolean).join(' · '),
+        meta: [item.grade, item.chapter, item.lesson, item.questionType]
+          .filter(Boolean)
+          .join(' · '),
         question: {
           id: item.id,
           type: item.type,

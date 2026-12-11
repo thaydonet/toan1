@@ -68,8 +68,7 @@ export const LEGACY_EXPLORE_REDIRECTS: readonly LegacyRedirectEntry[] = [
     oldSlug: 'tangent-derivative',
     targetPath: '/kham-pha/tiep-tuyen-va-dao-ham/',
     title: 'Khám phá Tiếp tuyến & Đạo hàm',
-    summary:
-      'Trang Khám phá Tiếp tuyến & Đạo hàm đã chuyển sang đường dẫn Tiếng Việt chuẩn SEO.',
+    summary: 'Trang Khám phá Tiếp tuyến & Đạo hàm đã chuyển sang đường dẫn Tiếng Việt chuẩn SEO.',
   },
   {
     oldSlug: 'vector-playground',

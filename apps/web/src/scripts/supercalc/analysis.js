@@ -4,28 +4,48 @@ import { findRootsNumerical } from './algebra';
 function detectVarName(exprStr) {
   let varName = 'x';
   try {
-    const symbols = math.parse(exprStr).filter(n => n.isSymbolNode && typeof math[n.name] === 'undefined' && !['pi','e','i'].includes(n.name));
+    const symbols = math
+      .parse(exprStr)
+      .filter(
+        (n) =>
+          n.isSymbolNode &&
+          typeof math[n.name] === 'undefined' &&
+          !['pi', 'e', 'i'].includes(n.name),
+      );
     if (symbols.length > 0) varName = symbols[0].name;
-  } catch(e) {}
+  } catch {
+    /* fallback to default var 'x' */
+  }
   return varName;
 }
 
 function makeEvalFn(exprStr, varName) {
   const fn = math.parse(exprStr).compile();
-  return function(v) {
+  return function (v) {
     try {
-      const s = {}; s[varName] = v;
+      const s = {};
+      s[varName] = v;
       const r = fn.evaluate(s);
-      return (typeof r === 'number') ? r : NaN;
-    } catch(e) { return NaN; }
+      return typeof r === 'number' ? r : NaN;
+    } catch {
+      return NaN;
+    }
   };
 }
 
 function uniqueSortedArr(arr) {
   const out = [];
-  arr.slice().sort((a, b) => a - b).forEach(function(x) {
-    if (!out.some(function(y) { return Math.abs(y - x) < 1e-7; })) out.push(x);
-  });
+  arr
+    .slice()
+    .sort((a, b) => a - b)
+    .forEach(function (x) {
+      if (
+        !out.some(function (y) {
+          return Math.abs(y - x) < 1e-7;
+        })
+      )
+        out.push(x);
+    });
   return out;
 }
 
@@ -35,9 +55,13 @@ function parseCoeffArray(s) {
   if (inner.charAt(inner.length - 1) === ']') inner = inner.slice(0, -1);
   inner = inner.trim();
   if (!inner) return [];
-  return inner.split(',').map(function(t) {
+  return inner.split(',').map(function (t) {
     const tt = t.trim();
-    try { return math.evaluate(tt); } catch(e) { return parseFloat(tt); }
+    try {
+      return math.evaluate(tt);
+    } catch {
+      return parseFloat(tt);
+    }
   });
 }
 
@@ -60,7 +84,7 @@ function polyDivideArr(A, B) {
 
 function linearStrFmt(a, b) {
   if (a === 0) return String(roundNice(b));
-  let s = '';
+  let s;
   if (a === 1) s = 'x';
   else if (a === -1) s = '-x';
   else s = roundNice(a) + 'x';
@@ -87,19 +111,38 @@ export function doAsymptote(exprStr) {
     const results = [];
 
     const denRoots = findRootsNumerical(denFn, -200, 200, 0.25, 1e-9);
-    denRoots.forEach(function(r) {
+    denRoots.forEach(function (r) {
       const nv = numFn(r);
       if (isNaN(nv) || !isFinite(nv) || Math.abs(nv) > 1e-6) {
         results.push({ label: 'Tiệm cận đứng', latex: varName + ' = ' + roundNice(r) });
       }
     });
 
-    let degNum = 0, degDen = 0, coeffNum = [], coeffDen = [];
+    let degNum = 0,
+      degDen = 0,
+      coeffNum = [],
+      coeffDen = [];
     if (typeof nerdamer !== 'undefined') {
-      try { degNum = parseInt(nerdamer('deg(' + numStr + ')').toString(), 10) || 0; } catch(e) {}
-      try { degDen = parseInt(nerdamer('deg(' + denStr + ')').toString(), 10) || 0; } catch(e) {}
-      try { coeffNum = parseCoeffArray(nerdamer('coeffs(' + numStr + ', ' + varName + ')').toString()); } catch(e) {}
-      try { coeffDen = parseCoeffArray(nerdamer('coeffs(' + denStr + ', ' + varName + ')').toString()); } catch(e) {}
+      try {
+        degNum = parseInt(nerdamer('deg(' + numStr + ')').toString(), 10) || 0;
+      } catch {
+        /* ignore nerdamer parse error */
+      }
+      try {
+        degDen = parseInt(nerdamer('deg(' + denStr + ')').toString(), 10) || 0;
+      } catch {
+        /* ignore nerdamer parse error */
+      }
+      try {
+        coeffNum = parseCoeffArray(nerdamer('coeffs(' + numStr + ', ' + varName + ')').toString());
+      } catch {
+        /* ignore nerdamer parse error */
+      }
+      try {
+        coeffDen = parseCoeffArray(nerdamer('coeffs(' + denStr + ', ' + varName + ')').toString());
+      } catch {
+        /* ignore nerdamer parse error */
+      }
     }
 
     if (degDen > 0) {
@@ -111,7 +154,10 @@ export function doAsymptote(exprStr) {
         results.push({ label: 'Tiệm cận ngang', latex: 'y = ' + roundNice(lcN / lcD) });
       } else if (degNum === degDen + 1) {
         const q = polyDivideArr(coeffNum, coeffDen).q;
-        results.push({ label: 'Tiệm cận xiên', latex: 'y = ' + linearStrFmt(q[1] || 0, q[0] || 0) });
+        results.push({
+          label: 'Tiệm cận xiên',
+          latex: 'y = ' + linearStrFmt(q[1] || 0, q[0] || 0),
+        });
       }
     }
 
@@ -119,16 +165,31 @@ export function doAsymptote(exprStr) {
     if (results.length === 0) {
       html += '<div>Hàm số không có tiệm cận.</div>';
     } else {
-      results.forEach(function(r) {
-        html += '<div style="margin:.2rem 0;"><strong>' + escHtml(r.label) + ':</strong> $' + escHtml(r.latex) + '$</div>';
+      results.forEach(function (r) {
+        html +=
+          '<div style="margin:.2rem 0;"><strong>' +
+          escHtml(r.label) +
+          ':</strong> $' +
+          escHtml(r.latex) +
+          '$</div>';
       });
     }
     html += '</div>';
 
-    const value = results.length ? results.map(function(r) { return r.label + ': ' + r.latex; }).join('; ') : 'Không có tiệm cận';
-    return { value: value, fullHtml: html, detail: '<strong>Tiệm cận</strong> của <em>' + escHtml(exprStr) + '</em>' };
-  } catch(e) {
-    throw new Error('Không xác định được tiệm cận: ' + e.message);
+    const value = results.length
+      ? results
+          .map(function (r) {
+            return r.label + ': ' + r.latex;
+          })
+          .join('; ')
+      : 'Không có tiệm cận';
+    return {
+      value: value,
+      fullHtml: html,
+      detail: '<strong>Tiệm cận</strong> của <em>' + escHtml(exprStr) + '</em>',
+    };
+  } catch (e) {
+    throw new Error('Không xác định được tiệm cận: ' + e.message, { cause: e });
   }
 }
 
@@ -144,7 +205,13 @@ export function doMonotonic(exprStr) {
     let disc = [];
     const node = math.parse(exprStr);
     if (node.type === 'OperatorNode' && node.op === '/') {
-      disc = findRootsNumerical(makeEvalFn(node.args[1].toString(), varName), -200, 200, 0.25, 1e-9);
+      disc = findRootsNumerical(
+        makeEvalFn(node.args[1].toString(), varName),
+        -200,
+        200,
+        0.25,
+        1e-9,
+      );
     }
 
     const points = uniqueSortedArr(crit.concat(disc));
@@ -155,13 +222,22 @@ export function doMonotonic(exprStr) {
     } else {
       intervals.push({ a: '-∞', b: roundNice(points[0]), sample: points[0] - 1 });
       for (let i = 0; i < points.length - 1; i++) {
-        intervals.push({ a: roundNice(points[i]), b: roundNice(points[i + 1]), sample: (points[i] + points[i + 1]) / 2 });
+        intervals.push({
+          a: roundNice(points[i]),
+          b: roundNice(points[i + 1]),
+          sample: (points[i] + points[i + 1]) / 2,
+        });
       }
-      intervals.push({ a: roundNice(points[points.length - 1]), b: '+∞', sample: points[points.length - 1] + 1 });
+      intervals.push({
+        a: roundNice(points[points.length - 1]),
+        b: '+∞',
+        sample: points[points.length - 1] + 1,
+      });
     }
 
-    const inc = [], dec = [];
-    intervals.forEach(function(iv) {
+    const inc = [],
+      dec = [];
+    intervals.forEach(function (iv) {
       const s = Math.sign(evalFp(iv.sample));
       const label = '(' + iv.a + '; ' + iv.b + ')';
       if (s > 0) inc.push(label);
@@ -169,17 +245,23 @@ export function doMonotonic(exprStr) {
     });
 
     let html = '<div>';
-    html += '<div><strong>Đồng biến:</strong> ' + (inc.length ? inc.join(', ') : 'không có') + '</div>';
-    html += '<div><strong>Nghịch biến:</strong> ' + (dec.length ? dec.join(', ') : 'không có') + '</div>';
+    html +=
+      '<div><strong>Đồng biến:</strong> ' + (inc.length ? inc.join(', ') : 'không có') + '</div>';
+    html +=
+      '<div><strong>Nghịch biến:</strong> ' + (dec.length ? dec.join(', ') : 'không có') + '</div>';
     html += '</div>';
 
     return {
-      value: 'Đồng biến: ' + (inc.join(', ') || 'không có') + '; Nghịch biến: ' + (dec.join(', ') || 'không có'),
+      value:
+        'Đồng biến: ' +
+        (inc.join(', ') || 'không có') +
+        '; Nghịch biến: ' +
+        (dec.join(', ') || 'không có'),
       fullHtml: html,
-      detail: '<strong>Chiều biến thiên</strong> của <em>' + escHtml(exprStr) + '</em>'
+      detail: '<strong>Chiều biến thiên</strong> của <em>' + escHtml(exprStr) + '</em>',
     };
-  } catch(e) {
-    throw new Error('Không xét được tính đơn điệu: ' + e.message);
+  } catch (e) {
+    throw new Error('Không xét được tính đơn điệu: ' + e.message, { cause: e });
   }
 }
 
@@ -193,12 +275,13 @@ export function doExtremum(exprStr) {
 
     const crit = uniqueSortedArr(findRootsNumerical(evalFp, -200, 200, 0.25, 1e-9));
 
-    const maxs = [], mins = [];
-    crit.forEach(function(r, i) {
+    const maxs = [],
+      mins = [];
+    crit.forEach(function (r, i) {
       const y = evalF(r);
       if (!isFinite(y)) return;
-      const left = (i === 0) ? r - 1 : (crit[i - 1] + r) / 2;
-      const right = (i === crit.length - 1) ? r + 1 : (r + crit[i + 1]) / 2;
+      const left = i === 0 ? r - 1 : (crit[i - 1] + r) / 2;
+      const right = i === crit.length - 1 ? r + 1 : (r + crit[i + 1]) / 2;
       const sl = Math.sign(evalFp(left));
       const sr = Math.sign(evalFp(right));
       if (sl > 0 && sr < 0) maxs.push({ x: r, y: y });
@@ -211,11 +294,25 @@ export function doExtremum(exprStr) {
       html += '<div>Hàm số không có cực trị.</div>';
     } else {
       html += '<div>Hàm số có <strong>' + count + '</strong> cực trị.</div>';
-      maxs.forEach(function(p) {
-        html += '<div style="margin:.2rem 0;">Cực đại tại $' + varName + ' = ' + roundNice(p.x) + '$, $y = ' + roundNice(p.y) + '$</div>';
+      maxs.forEach(function (p) {
+        html +=
+          '<div style="margin:.2rem 0;">Cực đại tại $' +
+          varName +
+          ' = ' +
+          roundNice(p.x) +
+          '$, $y = ' +
+          roundNice(p.y) +
+          '$</div>';
       });
-      mins.forEach(function(p) {
-        html += '<div style="margin:.2rem 0;">Cực tiểu tại $' + varName + ' = ' + roundNice(p.x) + '$, $y = ' + roundNice(p.y) + '$</div>';
+      mins.forEach(function (p) {
+        html +=
+          '<div style="margin:.2rem 0;">Cực tiểu tại $' +
+          varName +
+          ' = ' +
+          roundNice(p.x) +
+          '$, $y = ' +
+          roundNice(p.y) +
+          '$</div>';
       });
     }
     html += '</div>';
@@ -225,13 +322,21 @@ export function doExtremum(exprStr) {
       value = 'Không có cực trị';
     } else {
       const parts = [];
-      maxs.forEach(function(p) { parts.push('Cực đại tại x = ' + roundNice(p.x) + ' (y = ' + roundNice(p.y) + ')'); });
-      mins.forEach(function(p) { parts.push('Cực tiểu tại x = ' + roundNice(p.x) + ' (y = ' + roundNice(p.y) + ')'); });
+      maxs.forEach(function (p) {
+        parts.push('Cực đại tại x = ' + roundNice(p.x) + ' (y = ' + roundNice(p.y) + ')');
+      });
+      mins.forEach(function (p) {
+        parts.push('Cực tiểu tại x = ' + roundNice(p.x) + ' (y = ' + roundNice(p.y) + ')');
+      });
       value = count + ' cực trị: ' + parts.join('; ');
     }
-    return { value: value, fullHtml: html, detail: '<strong>Cực trị</strong> của <em>' + escHtml(exprStr) + '</em>' };
-  } catch(e) {
-    throw new Error('Không tìm được cực trị: ' + e.message);
+    return {
+      value: value,
+      fullHtml: html,
+      detail: '<strong>Cực trị</strong> của <em>' + escHtml(exprStr) + '</em>',
+    };
+  } catch (e) {
+    throw new Error('Không tìm được cực trị: ' + e.message, { cause: e });
   }
 }
 
@@ -243,44 +348,89 @@ export function doMinMax(exprStr, aStr, bStr, mode) {
     const evalFp = makeEvalFn(fpNode.toString(), varName);
     const evalF = makeEvalFn(fNode.toString(), varName);
 
-    let A = math.evaluate(aStr), B = math.evaluate(bStr);
-    if (A > B) { const t = A; A = B; B = t; }
+    let A = math.evaluate(aStr),
+      B = math.evaluate(bStr);
+    if (A > B) {
+      const t = A;
+      A = B;
+      B = t;
+    }
 
     const step = Math.max(0.0005, (B - A) / 2000);
     const crit = findRootsNumerical(evalFp, A, B, step, 1e-9);
 
-    const cands = [{ x: A, y: evalF(A) }, { x: B, y: evalF(B) }];
-    crit.forEach(function(r) {
+    const cands = [
+      { x: A, y: evalF(A) },
+      { x: B, y: evalF(B) },
+    ];
+    crit.forEach(function (r) {
       if (r > A + 1e-9 && r < B - 1e-9) cands.push({ x: r, y: evalF(r) });
     });
 
-    const finite = cands.filter(function(c) { return isFinite(c.y); });
+    const finite = cands.filter(function (c) {
+      return isFinite(c.y);
+    });
     if (finite.length === 0) throw new Error('Hàm số không xác định trên đoạn đã cho.');
 
-    let minC = finite[0], maxC = finite[0];
-    finite.forEach(function(c) { if (c.y < minC.y) minC = c; if (c.y > maxC.y) maxC = c; });
+    let minC = finite[0],
+      maxC = finite[0];
+    finite.forEach(function (c) {
+      if (c.y < minC.y) minC = c;
+      if (c.y > maxC.y) maxC = c;
+    });
 
     let html = '<div>';
     if (mode === 'min' || mode === 'both') {
-      html += '<div style="margin:.2rem 0;"><strong>GTNN:</strong> $y = ' + roundNice(minC.y) + '$ tại $' + varName + ' = ' + roundNice(minC.x) + '$</div>';
+      html +=
+        '<div style="margin:.2rem 0;"><strong>GTNN:</strong> $y = ' +
+        roundNice(minC.y) +
+        '$ tại $' +
+        varName +
+        ' = ' +
+        roundNice(minC.x) +
+        '$</div>';
     }
     if (mode === 'max' || mode === 'both') {
-      html += '<div style="margin:.2rem 0;"><strong>GTLN:</strong> $y = ' + roundNice(maxC.y) + '$ tại $' + varName + ' = ' + roundNice(maxC.x) + '$</div>';
+      html +=
+        '<div style="margin:.2rem 0;"><strong>GTLN:</strong> $y = ' +
+        roundNice(maxC.y) +
+        '$ tại $' +
+        varName +
+        ' = ' +
+        roundNice(maxC.x) +
+        '$</div>';
     }
     html += '</div>';
 
     let value = '';
     if (mode === 'min') value = 'GTNN = ' + roundNice(minC.y) + ' tại x = ' + roundNice(minC.x);
-    else if (mode === 'max') value = 'GTLN = ' + roundNice(maxC.y) + ' tại x = ' + roundNice(maxC.x);
-    else value = 'GTNN = ' + roundNice(minC.y) + ' tại x = ' + roundNice(minC.x) + '; GTLN = ' + roundNice(maxC.y) + ' tại x = ' + roundNice(maxC.x);
+    else if (mode === 'max')
+      value = 'GTLN = ' + roundNice(maxC.y) + ' tại x = ' + roundNice(maxC.x);
+    else
+      value =
+        'GTNN = ' +
+        roundNice(minC.y) +
+        ' tại x = ' +
+        roundNice(minC.x) +
+        '; GTLN = ' +
+        roundNice(maxC.y) +
+        ' tại x = ' +
+        roundNice(maxC.x);
 
     return {
       value: value,
       fullHtml: html,
-      detail: '<strong>GTLN/GTNN</strong> của <em>' + escHtml(exprStr) + '</em> trên đoạn [' + escHtml(String(A)) + '; ' + escHtml(String(B)) + ']'
+      detail:
+        '<strong>GTLN/GTNN</strong> của <em>' +
+        escHtml(exprStr) +
+        '</em> trên đoạn [' +
+        escHtml(String(A)) +
+        '; ' +
+        escHtml(String(B)) +
+        ']',
     };
-  } catch(e) {
-    throw new Error('Không tính được min/max: ' + e.message);
+  } catch (e) {
+    throw new Error('Không tính được min/max: ' + e.message, { cause: e });
   }
 }
 
@@ -289,82 +439,97 @@ export function doTable(expr1Str, expr2Str, startStr, endStr, stepStr) {
     const start = math.evaluate(startStr);
     const end = math.evaluate(endStr);
     const step = math.evaluate(stepStr);
-    
-    if (step === 0) throw new Error("Bước nhảy không được bằng 0");
-    if (Math.abs((end - start) / step) > 200) throw new Error("Số lượng phần tử quá lớn (tối đa 200 dòng). Hãy tăng bước nhảy.");
-    if (Math.sign(end - start) !== Math.sign(step) && start !== end) throw new Error("Bước nhảy ngược hướng với khoảng [Từ, Đến].");
+
+    if (step === 0) throw new Error('Bước nhảy không được bằng 0');
+    if (Math.abs((end - start) / step) > 200)
+      throw new Error('Số lượng phần tử quá lớn (tối đa 200 dòng). Hãy tăng bước nhảy.');
+    if (Math.sign(end - start) !== Math.sign(step) && start !== end)
+      throw new Error('Bước nhảy ngược hướng với khoảng [Từ, Đến].');
 
     // Attempt to auto-detect variable
     let varName = 'x';
     const parsed1 = math.parse(expr1Str);
-    let symbols = parsed1.filter(n => n.isSymbolNode && typeof math[n.name] === 'undefined' && !['pi','e'].includes(n.name));
+    let symbols = parsed1.filter(
+      (n) => n.isSymbolNode && typeof math[n.name] === 'undefined' && !['pi', 'e'].includes(n.name),
+    );
     if (symbols.length > 0) varName = symbols[0].name;
 
     const fn1 = parsed1.compile();
     let fn2 = null;
     let hasG = false;
-    
+
     if (expr2Str.trim() !== '') {
-        hasG = true;
-        const parsed2 = math.parse(expr2Str);
-        if (symbols.length === 0) {
-           symbols = parsed2.filter(n => n.isSymbolNode && typeof math[n.name] === 'undefined' && !['pi','e'].includes(n.name));
-           if (symbols.length > 0) varName = symbols[0].name;
-        }
-        fn2 = parsed2.compile();
+      hasG = true;
+      const parsed2 = math.parse(expr2Str);
+      if (symbols.length === 0) {
+        symbols = parsed2.filter(
+          (n) =>
+            n.isSymbolNode && typeof math[n.name] === 'undefined' && !['pi', 'e'].includes(n.name),
+        );
+        if (symbols.length > 0) varName = symbols[0].name;
+      }
+      fn2 = parsed2.compile();
     }
 
     const scope = {};
-    
+
     let thead = `<tr><th>$${varName}$</th><th>$f(${varName})$</th>${hasG ? `<th>$g(${varName})$</th>` : ''}</tr>`;
 
     let html = `<div class="sc-table-wrapper"><table class="sc-table">
       <thead>${thead}</thead>
       <tbody>`;
-    
+
     let i = 0;
     let curr = start;
-    
+
     const formatVal = (val) => {
       if (typeof val === 'number') {
-         if (!isFinite(val)) return '\\text{Không xác định}';
-         return String(roundNice(val));
+        if (!isFinite(val)) return '\\text{Không xác định}';
+        return String(roundNice(val));
       } else if (val === null || val === undefined || Number.isNaN(val)) {
-         return '\\text{Lỗi}';
+        return '\\text{Lỗi}';
       } else {
-         return math.format(val);
+        return math.format(val);
       }
     };
 
-    while ( (step > 0 ? curr <= end + 1e-9 : curr >= end - 1e-9) && i <= 200 ) {
+    while ((step > 0 ? curr <= end + 1e-9 : curr >= end - 1e-9) && i <= 200) {
       scope[varName] = curr;
-      
+
       let val1;
-      try { val1 = fn1.evaluate(scope); } catch(e) { val1 = NaN; }
-      
-      let rowHtml = `<tr><td>$${roundNice(curr)}$</td><td>$${formatVal(val1)}$</td>`;
-      
-      if (hasG) {
-         let val2;
-         try { val2 = fn2.evaluate(scope); } catch(e) { val2 = NaN; }
-         rowHtml += `<td>$${formatVal(val2)}$</td>`;
+      try {
+        val1 = fn1.evaluate(scope);
+      } catch {
+        val1 = NaN;
       }
-      
+
+      let rowHtml = `<tr><td>$${roundNice(curr)}$</td><td>$${formatVal(val1)}$</td>`;
+
+      if (hasG) {
+        let val2;
+        try {
+          val2 = fn2.evaluate(scope);
+        } catch {
+          val2 = NaN;
+        }
+        rowHtml += `<td>$${formatVal(val2)}$</td>`;
+      }
+
       rowHtml += `</tr>`;
       html += rowHtml;
-      
+
       curr += step;
       i++;
     }
-    
+
     html += `</tbody></table></div>`;
-    
+
     return {
-       value: `Bảng giá trị của ${expr1Str}${hasG ? ' và ' + expr2Str : ''}`,
-       fullHtml: html,
-       detail: `<strong>Bảng giá trị</strong> (MODE TABLE) trên đoạn $[${roundNice(start)}; ${roundNice(end)}]$ bước nhảy ${roundNice(step)}`
+      value: `Bảng giá trị của ${expr1Str}${hasG ? ' và ' + expr2Str : ''}`,
+      fullHtml: html,
+      detail: `<strong>Bảng giá trị</strong> (MODE TABLE) trên đoạn $[${roundNice(start)}; ${roundNice(end)}]$ bước nhảy ${roundNice(step)}`,
     };
-  } catch(e) {
-    throw new Error("Lập bảng: " + e.message);
+  } catch (e) {
+    throw new Error('Lập bảng: ' + e.message, { cause: e });
   }
 }

@@ -4,7 +4,19 @@ import { doSolveSystem, doSolve, doEvalAt, doFactor, doSimplify, doExpand } from
 import { doLimit, doSum, doDerivative, doIntegrate } from './calculus';
 import { doAsymptote, doMonotonic, doExtremum, doMinMax, doTable } from './analysis';
 import { toVectorArray, formatResult, friendlyError, roundNice } from './format';
-import { tryStatIntercept, doPerm, doArrange, doCombine, doProb, doCondProb, doTotalProb, doBayes, doGroupedStat, doGroupedAll, doStatsAll } from './stats';
+import {
+  tryStatIntercept,
+  doPerm,
+  doArrange,
+  doCombine,
+  doProb,
+  doCondProb,
+  doTotalProb,
+  doBayes,
+  doGroupedStat,
+  doGroupedAll,
+  doStatsAll,
+} from './stats';
 import { doDegToRad, doRadToDeg, doArithmeticTerm, doGeometricTerm } from './sequences';
 
 export function compute(raw) {
@@ -12,7 +24,7 @@ export function compute(raw) {
     const expr = preprocess(raw);
     const result = smartEval(expr, raw);
     return result;
-  } catch(e) {
+  } catch (e) {
     return { value: '⚠️ ' + friendlyError(e.message, raw), error: true };
   }
 }
@@ -41,67 +53,71 @@ function smartEval(expr, raw) {
   // Table function: _table(expr1|expr2|start|end|step)
   const tableMatch = expr.match(/^_table\((.+?)\|(.*?)\|(.+?)\|(.+?)\|(.+?)\)$/i);
   if (tableMatch) {
-     return doTable(tableMatch[1], tableMatch[2], tableMatch[3], tableMatch[4], tableMatch[5]);
+    return doTable(tableMatch[1], tableMatch[2], tableMatch[3], tableMatch[4], tableMatch[5]);
   }
 
   // Evaluate At: _evalAt(expr, var, val)
   const evalAtMatch = expr.match(/^_evalAt\(\s*(.+?)\s*,\s*([a-zA-Z]+)\s*,\s*(.+?)\s*\)$/i);
   if (evalAtMatch) {
-     return doEvalAt(evalAtMatch[1], evalAtMatch[2], evalAtMatch[3]);
+    return doEvalAt(evalAtMatch[1], evalAtMatch[2], evalAtMatch[3]);
   }
 
   // Factorize: _factor(expr)
   const factorMatch = expr.match(/^_factor\(\s*(.+?)\s*\)$/i);
   if (factorMatch) {
-     return doFactor(factorMatch[1]);
+    return doFactor(factorMatch[1]);
   }
 
   // Limit: _limit(expr, var, val)
   const limitMatch = expr.match(/^_limit\(\s*(.+?)\s*,\s*([a-zA-Z]+)\s*,\s*(.+?)\s*\)$/i);
   if (limitMatch) {
-     return doLimit(limitMatch[1], limitMatch[2], limitMatch[3]);
+    return doLimit(limitMatch[1], limitMatch[2], limitMatch[3]);
   }
 
   // Summation: _sum(expr, var, startStr, endStr)
-  const sumMatch = expr.match(/^_sum\(\s*(.+?)\s*,\s*([a-zA-Z]+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)$/i);
+  const sumMatch = expr.match(
+    /^_sum\(\s*(.+?)\s*,\s*([a-zA-Z]+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)$/i,
+  );
   if (sumMatch) {
-     return doSum(sumMatch[1], sumMatch[2], sumMatch[3], sumMatch[4]);
+    return doSum(sumMatch[1], sumMatch[2], sumMatch[3], sumMatch[4]);
   }
 
   // Asymptote: _asymptote(expr)
   const asymMatch = expr.match(/^_asymptote\(\s*(.+?)\s*\)$/i);
   if (asymMatch) {
-     return doAsymptote(asymMatch[1]);
+    return doAsymptote(asymMatch[1]);
   }
 
   // Monotonic: _monotonic(expr)
   const monoMatch = expr.match(/^_monotonic\(\s*(.+?)\s*\)$/i);
   if (monoMatch) {
-     return doMonotonic(monoMatch[1]);
+    return doMonotonic(monoMatch[1]);
   }
 
   // Extremum: _extremum(expr)
   const extrMatch = expr.match(/^_extremum\(\s*(.+?)\s*\)$/i);
   if (extrMatch) {
-     return doExtremum(extrMatch[1]);
+    return doExtremum(extrMatch[1]);
   }
 
   // Min/max on interval: _minmax(expr, a, b, mode)
-  const minmaxMatch = expr.match(/^_minmax\(\s*(.+?)\s*,\s*(.+?)\s*,\s*(.+?)\s*,\s*(min|max)\s*\)$/i);
+  const minmaxMatch = expr.match(
+    /^_minmax\(\s*(.+?)\s*,\s*(.+?)\s*,\s*(.+?)\s*,\s*(min|max)\s*\)$/i,
+  );
   if (minmaxMatch) {
-     return doMinMax(minmaxMatch[1], minmaxMatch[2], minmaxMatch[3], minmaxMatch[4]);
+    return doMinMax(minmaxMatch[1], minmaxMatch[2], minmaxMatch[3], minmaxMatch[4]);
   }
 
   // N-th Derivative with value: _derivativeNAt(expr, n, val)
   const drvNAtMatch = expr.match(/^_derivativeNAt\(\s*(.+?)\s*,\s*(\d+)\s*,\s*(.+?)\s*\)$/i);
   if (drvNAtMatch) {
-     return doDerivative(drvNAtMatch[1], 'x', drvNAtMatch[3], parseInt(drvNAtMatch[2]));
+    return doDerivative(drvNAtMatch[1], 'x', drvNAtMatch[3], parseInt(drvNAtMatch[2]));
   }
 
   // N-th Derivative: _derivativeN(expr, n)
   const drvNMatch = expr.match(/^_derivativeN\(\s*(.+?)\s*,\s*(\d+)\s*\)$/i);
   if (drvNMatch) {
-     return doDerivative(drvNMatch[1], 'x', undefined, parseInt(drvNMatch[2]));
+    return doDerivative(drvNMatch[1], 'x', undefined, parseInt(drvNMatch[2]));
   }
 
   // Numerical integration: _integrate(expr, x, a, b)
@@ -131,14 +147,18 @@ function smartEval(expr, raw) {
         // ensure implicit multi like 2x is translated if possible or let nerdamer handle it natively
         const result = nerdamer(`integrate(${indefIntMatch[2]}, ${indefIntMatch[3] || 'x'})`);
         let parseTex = '';
-        try { parseTex = math.parse(indefIntMatch[2]).toTex({parenthesis: 'auto'}); } catch(e) { parseTex = nerdamer(indefIntMatch[2]).toTeX(); }
-        return { 
-           value: result.toString() + ' + C', 
-           latex: `\\int ${parseTex} \\,d${indefIntMatch[3] || 'x'} = ` + result.toTeX() + ' + C', 
-           detail: `<strong>Nguyên hàm</strong> (tích phân bất định)` 
+        try {
+          parseTex = math.parse(indefIntMatch[2]).toTex({ parenthesis: 'auto' });
+        } catch {
+          parseTex = nerdamer(indefIntMatch[2]).toTeX();
+        }
+        return {
+          value: result.toString() + ' + C',
+          latex: `\\int ${parseTex} \\,d${indefIntMatch[3] || 'x'} = ` + result.toTeX() + ' + C',
+          detail: `<strong>Nguyên hàm</strong> (tích phân bất định)`,
         };
-      } catch(e) {
-        throw new Error('Chưa thể tính nguyên hàm này (chỉ hỗ trợ hàm cơ bản).');
+      } catch (e) {
+        throw new Error('Chưa thể tính nguyên hàm này (chỉ hỗ trợ hàm cơ bản).', { cause: e });
       }
     }
   }
@@ -149,9 +169,9 @@ function smartEval(expr, raw) {
     const eq = solveMatch[1].replace(/=-=/g, '='); // Restore = from preprocess
     // Check if it's a linear system (contains commas or semicolons)
     if (eq.includes(',') || eq.includes(';')) {
-       return doSolveSystem(eq);
+      return doSolveSystem(eq);
     }
-    const v  = solveMatch[2] || 'x';
+    const v = solveMatch[2] || 'x';
     return doSolve(eq, v);
   }
 
@@ -175,10 +195,12 @@ function smartEval(expr, raw) {
   if (radM) return doRadToDeg(parseFloat(radM[1]), parseFloat(radM[2]));
 
   const arithM = expr.match(/^_arithmetic\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(\d+)\s*\)$/i);
-  if (arithM) return doArithmeticTerm(parseFloat(arithM[1]), parseFloat(arithM[2]), parseInt(arithM[3], 10));
+  if (arithM)
+    return doArithmeticTerm(parseFloat(arithM[1]), parseFloat(arithM[2]), parseInt(arithM[3], 10));
 
   const geomM = expr.match(/^_geometric\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(\d+)\s*\)$/i);
-  if (geomM) return doGeometricTerm(parseFloat(geomM[1]), parseFloat(geomM[2]), parseInt(geomM[3], 10));
+  if (geomM)
+    return doGeometricTerm(parseFloat(geomM[1]), parseFloat(geomM[2]), parseInt(geomM[3], 10));
 
   // Statistics & probability intercepts (src/scripts/supercalc/stats.js)
   // Must run BEFORE math.parse below: these tokens are not valid mathjs syntax
@@ -206,7 +228,9 @@ function smartEval(expr, raw) {
   const bayM = expr.match(/^_bayes\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$/i);
   if (bayM) return doBayes(parseFloat(bayM[1]), parseFloat(bayM[2]), parseFloat(bayM[3]));
 
-  const grpM = expr.match(/^_(groupMean|groupVar|groupStd|groupMedian|groupQuartile|groupAll)\((.+)\)$/i);
+  const grpM = expr.match(
+    /^_(groupMean|groupVar|groupStd|groupMedian|groupQuartile|groupAll)\((.+)\)$/i,
+  );
   if (grpM) {
     if (grpM[1].toLowerCase() === 'groupall') return doGroupedAll(grpM[2]);
     return doGroupedStat(grpM[1], grpM[2]);
@@ -217,23 +241,24 @@ function smartEval(expr, raw) {
 
   // General math.js evaluation
   const scope = {
-     angle: function(v1, v2) {
-        const a1 = toVectorArray(v1) || (Array.isArray(v1) ? v1 : null);
-        const a2 = toVectorArray(v2) || (Array.isArray(v2) ? v2 : null);
-        if (a1 && a2) {
-           let d = math.dot(a1, a2);
-           let mag = math.norm(a1) * math.norm(a2);
-           let cos0 = Math.max(-1, Math.min(1, d / mag));
-           return Math.acos(cos0) * 180 / Math.PI;
-        }
-        throw new Error('Lệnh angle yêu cầu 2 vectơ.');
-     }
+    angle: function (v1, v2) {
+      const a1 = toVectorArray(v1) || (Array.isArray(v1) ? v1 : null);
+      const a2 = toVectorArray(v2) || (Array.isArray(v2) ? v2 : null);
+      if (a1 && a2) {
+        let d = math.dot(a1, a2);
+        let mag = math.norm(a1) * math.norm(a2);
+        let cos0 = Math.max(-1, Math.min(1, d / mag));
+        return (Math.acos(cos0) * 180) / Math.PI;
+      }
+      throw new Error('Lệnh angle yêu cầu 2 vectơ.');
+    },
   };
-  
+
   // Geometry OXY/OXYZ handling
   // Patterns like A(1;2), A(1,2), u(1;2;3), u(1,2,3) ignores mathjs builtin commands
   const points = {};
-  const pointRegex = /\b(?!(?:gcd|lcm|combinations|permutations|distance|dot|cross|norm|max|min|pow|mod|log|log10|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|sqrt|cbrt|exp|abs|round|floor|ceil)\b)([A-Za-z]\w*)\s*\(\s*(-?\d*\.?\d+(?:\/[0-9]+)?)\s*[,;]\s*(-?\d*\.?\d+(?:\/[0-9]+)?)(?:\s*[,;]\s*(-?\d*\.?\d+(?:\/[0-9]+)?))?\s*\)/gi;
+  const pointRegex =
+    /\b(?!(?:gcd|lcm|combinations|permutations|distance|dot|cross|norm|max|min|pow|mod|log|log10|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|sqrt|cbrt|exp|abs|round|floor|ceil)\b)([A-Za-z]\w*)\s*\(\s*(-?\d*\.?\d+(?:\/[0-9]+)?)\s*[,;]\s*(-?\d*\.?\d+(?:\/[0-9]+)?)(?:\s*[,;]\s*(-?\d*\.?\d+(?:\/[0-9]+)?))?\s*\)/gi;
   let m;
   let processedExpr = expr;
   while ((m = pointRegex.exec(expr)) !== null) {
@@ -252,47 +277,60 @@ function smartEval(expr, raw) {
   if (node.isFunctionNode && ['dot', 'cross', 'distance', 'norm', 'angle'].includes(node.fn.name)) {
     try {
       const fnName = node.fn.name;
-      const args = node.args.map(a => a.compile().evaluate(scope));
-      const vecA = toVectorArray(args[0]) || (args[0] && args[0].toArray ? args[0].toArray() : args[0]);
-      const vecB = toVectorArray(args[1]) || (args[1] && args[1].toArray ? args[1].toArray() : args[1]);
+      const args = node.args.map((a) => a.compile().evaluate(scope));
+      const vecA =
+        toVectorArray(args[0]) || (args[0] && args[0].toArray ? args[0].toArray() : args[0]);
+      const vecB =
+        toVectorArray(args[1]) || (args[1] && args[1].toArray ? args[1].toArray() : args[1]);
 
       if (Array.isArray(vecA)) {
         if (fnName === 'angle' && Array.isArray(vecB)) {
-           let dotProduct = math.dot(vecA, vecB);
-           let normA = math.norm(vecA);
-           let normB = math.norm(vecB);
-           let cos0 = dotProduct / (normA * normB);
-           cos0 = Math.max(-1, Math.min(1, cos0));
-           let deg = Math.acos(cos0) * 180 / Math.PI;
-           const is3D = vecA.length === 3;
-           return {
-               value: String(roundNice(deg)) + '°',
-               latex: `\\cos(\\alpha) = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| \\cdot |\\vec{v}|} = \\frac{${roundNice(dotProduct)}}{${roundNice(normA)} \\cdot ${roundNice(normB)}} = ${roundNice(cos0)} \\Rightarrow \\alpha \\approx ${roundNice(deg)}^\\circ`,
-               detail: `<strong>Góc giữa 2 vectơ</strong> trong ${is3D ? 'Oxyz (3D)' : 'Oxy (2D)'}`
-           };
+          let dotProduct = math.dot(vecA, vecB);
+          let normA = math.norm(vecA);
+          let normB = math.norm(vecB);
+          let cos0 = dotProduct / (normA * normB);
+          cos0 = Math.max(-1, Math.min(1, cos0));
+          let deg = (Math.acos(cos0) * 180) / Math.PI;
+          const is3D = vecA.length === 3;
+          return {
+            value: String(roundNice(deg)) + '°',
+            latex: `\\cos(\\alpha) = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| \\cdot |\\vec{v}|} = \\frac{${roundNice(dotProduct)}}{${roundNice(normA)} \\cdot ${roundNice(normB)}} = ${roundNice(cos0)} \\Rightarrow \\alpha \\approx ${roundNice(deg)}^\\circ`,
+            detail: `<strong>Góc giữa 2 vectơ</strong> trong ${is3D ? 'Oxyz (3D)' : 'Oxy (2D)'}`,
+          };
         }
         if (fnName === 'dot' && Array.isArray(vecB)) {
           const dotProduct = math.dot(vecA, vecB);
           const is3D = vecA.length === 3;
-          const latex = is3D 
+          const latex = is3D
             ? `\\vec{u} \\cdot \\vec{v} = (${vecA.join(';\\; ')}) \\cdot (${vecB.join(';\\; ')}) = ${vecA[0]}\\cdot${vecB[0]} + ${vecA[1]}\\cdot${vecB[1]} + ${vecA[2]}\\cdot${vecB[2]} = ${roundNice(dotProduct)}`
             : `\\vec{u} \\cdot \\vec{v} = (${vecA.join(';\\; ')}) \\cdot (${vecB.join(';\\; ')}) = ${vecA[0]}\\cdot${vecB[0]} + ${vecA[1]}\\cdot${vecB[1]} = ${roundNice(dotProduct)}`;
-          return { value: String(roundNice(dotProduct)), latex, detail: `<strong>Tích vô hướng</strong> của hai vectơ trong ${is3D ? 'Oxyz' : 'Oxy'}` };
+          return {
+            value: String(roundNice(dotProduct)),
+            latex,
+            detail: `<strong>Tích vô hướng</strong> của hai vectơ trong ${is3D ? 'Oxyz' : 'Oxy'}`,
+          };
         }
         if (fnName === 'cross' && Array.isArray(vecB)) {
-          if (vecA.length !== 3 || vecB.length !== 3) throw new Error('Tích có hướng (cross product) chỉ áp dụng cho không gian 3 chiều Oxyz.');
+          if (vecA.length !== 3 || vecB.length !== 3)
+            throw new Error(
+              'Tích có hướng (cross product) chỉ áp dụng cho không gian 3 chiều Oxyz.',
+            );
           let res = math.cross(vecA, vecB);
           res = toVectorArray(res) || (res.toArray ? res.toArray() : res);
-          const resTex = res.map(v => roundNice(v)).join(';\\; ');
-          const resVal = res.map(v => roundNice(v)).join('; ');
+          const resTex = res.map((v) => roundNice(v)).join(';\\; ');
+          const resVal = res.map((v) => roundNice(v)).join('; ');
           const latex = `[\\vec{u}, \\vec{v}] = \\left( ${resTex} \\right)`;
-          return { value: `(${resVal})`, latex, detail: `<strong>Tích có hướng</strong> trong không gian Oxyz: $[\\vec{u}, \\vec{v}] = (${resTex})$` };
+          return {
+            value: `(${resVal})`,
+            latex,
+            detail: `<strong>Tích có hướng</strong> trong không gian Oxyz: $[\\vec{u}, \\vec{v}] = (${resTex})$`,
+          };
         }
         if (fnName === 'norm') {
           const len = math.norm(vecA);
           const is3D = vecA.length === 3;
-          const sqSum = vecA.map(x => `(${roundNice(x)})^2`).join(' + ');
-          const detail = is3D 
+          const sqSum = vecA.map((x) => `(${roundNice(x)})^2`).join(' + ');
+          const detail = is3D
             ? `<strong>Độ dài vectơ</strong> trong Oxyz: $|\\vec{v}| = \\sqrt{${sqSum}} = ${roundNice(len)}$`
             : `<strong>Độ dài vectơ</strong> trong Oxy: $|\\vec{v}| = \\sqrt{${sqSum}} = ${roundNice(len)}$`;
           return { value: String(roundNice(len)), latex: `|\\vec{v}| = ${roundNice(len)}`, detail };
@@ -300,14 +338,16 @@ function smartEval(expr, raw) {
         if (fnName === 'distance' && Array.isArray(vecB)) {
           const dist = math.distance(vecA, vecB);
           const is3D = vecA.length === 3 && vecB.length === 3;
-          const sqDiff = vecA.map((x, i) => `(${roundNice(vecB[i])} - (${roundNice(x)}))^2`).join(' + ');
+          const sqDiff = vecA
+            .map((x, i) => `(${roundNice(vecB[i])} - (${roundNice(x)}))^2`)
+            .join(' + ');
           const detail = is3D
             ? `<strong>Khoảng cách</strong> giữa hai điểm trong Oxyz: $d = \\sqrt{${sqDiff}} = ${roundNice(dist)}$`
             : `<strong>Khoảng cách</strong> giữa hai điểm trong Oxy: $d = \\sqrt{${sqDiff}} = ${roundNice(dist)}$`;
           return { value: String(roundNice(dist)), latex: `d = ${roundNice(dist)}`, detail };
         }
       }
-    } catch(e) {
+    } catch (e) {
       console.error(e);
     }
   }

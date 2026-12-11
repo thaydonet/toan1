@@ -70,9 +70,7 @@ export default function ProbabilityLab({ manifest }: ExperienceComponentProps) {
 
   const maxDeviation = useMemo(() => {
     if (totalTrials === 0) return 0;
-    return Math.max(
-      ...counts.map((c) => Math.abs(c / totalTrials - config.theoretical) * 100),
-    );
+    return Math.max(...counts.map((c) => Math.abs(c / totalTrials - config.theoretical) * 100));
   }, [counts, totalTrials, config.theoretical]);
 
   // SVG chart coordinates

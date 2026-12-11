@@ -68,7 +68,8 @@ const PORTAL_META: Record<PillarId, Omit<PortalItem, 'id'>> = {
   solve: {
     label: 'Giải toán',
     title: 'Giải & kiểm chứng',
-    description: 'Phân tích bài toán từng bước, tính toán biểu thức, giải phương trình và giải tích.',
+    description:
+      'Phân tích bài toán từng bước, tính toán biểu thức, giải phương trình và giải tích.',
     ctaLabel: 'Mở Giải toán',
     href: '/giai-toan/',
   },

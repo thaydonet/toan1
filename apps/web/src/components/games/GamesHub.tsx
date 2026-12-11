@@ -286,9 +286,7 @@ export function GamesHub() {
                       </div>
                       <h2 className="game-picker-card__title">{item.title}</h2>
                       <p className="game-picker-card__sub">{item.subtitle}</p>
-                      {item.href && (
-                        <span className="game-picker-card__launch">Mở tab mới ↗</span>
-                      )}
+                      {item.href && <span className="game-picker-card__launch">Mở tab mới ↗</span>}
                     </>
                   );
 
@@ -340,8 +338,8 @@ export function GamesHub() {
                   <div>
                     <strong>🏮 Cờ Tướng đã có đấu trường riêng</strong>
                     <span>
-                      Bàn cờ màu kiểu Trung Hoa, vết nước đi trực quan, gợi ý thông minh và máy
-                      đánh 4 cấp độ từ Dễ đến Cao thủ.
+                      Bàn cờ màu kiểu Trung Hoa, vết nước đi trực quan, gợi ý thông minh và máy đánh
+                      4 cấp độ từ Dễ đến Cao thủ.
                     </span>
                   </div>
                   <a

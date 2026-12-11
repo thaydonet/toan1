@@ -8,7 +8,9 @@ import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../lib/seo';
 const resolvedGroups = KHAM_PHA_GROUPS.map((group) => {
   const items = group.experienceIds
     .map((id) => experienceRegistry.getById(id))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item && item.status === 'published'));
+    .filter((item): item is NonNullable<typeof item> =>
+      Boolean(item && item.status === 'published'),
+    );
   return {
     ...group,
     items,

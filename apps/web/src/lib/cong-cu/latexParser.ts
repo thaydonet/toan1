@@ -83,7 +83,9 @@ async function hashFilename(content: string): Promise<string> {
   return `quiz-${hex}`;
 }
 
-export async function renderTikzToSvg(tikzCode: string): Promise<{ svg: string | null; error?: string }> {
+export async function renderTikzToSvg(
+  tikzCode: string,
+): Promise<{ svg: string | null; error?: string }> {
   const doc = /\\documentclass\s*(?:\[[^\]]*\]\s*)?\{/.test(tikzCode)
     ? tikzCode
     : [

@@ -224,10 +224,8 @@ export function XiangqiArena() {
         ...trails.slice(-3),
         { move, seq, captured: target, color: moving.color } satisfies TrailEntry,
       ];
-      const nextCapturedR =
-        target && moving.color === 'r' ? [...capturedByR, target] : capturedByR;
-      const nextCapturedB =
-        target && moving.color === 'b' ? [...capturedByB, target] : capturedByB;
+      const nextCapturedR = target && moving.color === 'r' ? [...capturedByR, target] : capturedByR;
+      const nextCapturedB = target && moving.color === 'b' ? [...capturedByB, target] : capturedByB;
 
       const nextState = applyXiangqiMove(state, move);
       const notation = formatXiangqiMove(move, moving);
@@ -393,11 +391,17 @@ export function XiangqiArena() {
   };
 
   const displayRows = useMemo(
-    () => (flipped ? Array.from({ length: ROWS }, (_, i) => ROWS - 1 - i) : Array.from({ length: ROWS }, (_, i) => i)),
+    () =>
+      flipped
+        ? Array.from({ length: ROWS }, (_, i) => ROWS - 1 - i)
+        : Array.from({ length: ROWS }, (_, i) => i),
     [flipped],
   );
   const displayCols = useMemo(
-    () => (flipped ? Array.from({ length: COLS }, (_, i) => COLS - 1 - i) : Array.from({ length: COLS }, (_, i) => i)),
+    () =>
+      flipped
+        ? Array.from({ length: COLS }, (_, i) => COLS - 1 - i)
+        : Array.from({ length: COLS }, (_, i) => i),
     [flipped],
   );
 
@@ -450,9 +454,7 @@ export function XiangqiArena() {
     [trails, flipped],
   );
 
-  const redEvalShare = aiReport
-    ? 100 / (1 + Math.exp(-aiReport.redScore / 420))
-    : 50;
+  const redEvalShare = aiReport ? 100 / (1 + Math.exp(-aiReport.redScore / 420)) : 50;
 
   const lastEntry = moveLog.length > 0 ? moveLog[moveLog.length - 1] : null;
 
@@ -663,12 +665,7 @@ export function XiangqiArena() {
                 </text>
 
                 {Array.from({ length: COLS }, (_, col) => (
-                  <text
-                    key={`file-${col}`}
-                    x={5 + col * 10}
-                    y={2.9}
-                    className="xq-grid__coord"
-                  >
+                  <text key={`file-${col}`} x={5 + col * 10} y={2.9} className="xq-grid__coord">
                     {col + 1}
                   </text>
                 ))}
@@ -780,10 +777,7 @@ export function XiangqiArena() {
           </div>
 
           <div
-            className={[
-              'xq-status',
-              finished ? 'is-win' : status === 'check' ? 'is-warn' : '',
-            ]
+            className={['xq-status', finished ? 'is-win' : status === 'check' ? 'is-warn' : '']
               .filter(Boolean)
               .join(' ')}
           >
@@ -882,7 +876,9 @@ export function XiangqiArena() {
               <div className="xq-eval">
                 <div className="xq-eval__labels">
                   <span className="is-red">Đỏ {aiReport ? Math.round(redEvalShare) : 50}%</span>
-                  <span className="is-black">Đen {aiReport ? 100 - Math.round(redEvalShare) : 50}%</span>
+                  <span className="is-black">
+                    Đen {aiReport ? 100 - Math.round(redEvalShare) : 50}%
+                  </span>
                 </div>
                 <div className="xq-eval__track" aria-hidden="true">
                   <span className="xq-eval__red" style={{ width: `${redEvalShare}%` }} />
@@ -957,7 +953,8 @@ export function XiangqiArena() {
                 <strong>Sĩ / Tượng</strong> giữ cung và không qua sông; Tượng bị cản mắt.
               </li>
               <li>
-                <strong>Mã</strong> đi chữ L, bị cản chân; <strong>Pháo</strong> cần 1 quân làm ngòi.
+                <strong>Mã</strong> đi chữ L, bị cản chân; <strong>Pháo</strong> cần 1 quân làm
+                ngòi.
               </li>
               <li>
                 <strong>Tốt</strong> qua sông được đi ngang; hết nước hợp lệ là thua.

@@ -17,6 +17,38 @@ export default [
   ...tseslint.configs.recommended,
   ...eslintPluginAstro.configs.recommended,
   {
+    files: ['apps/web/src/**/*.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        navigator: 'readonly',
+        console: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        localStorage: 'readonly',
+        sessionStorage: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
+        HTMLElement: 'readonly',
+        Event: 'readonly',
+        CustomEvent: 'readonly',
+        requestAnimationFrame: 'readonly',
+        cancelAnimationFrame: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['apps/web/src/scripts/supercalc/**/*.js'],
+    languageOptions: {
+      globals: {
+        math: 'readonly',
+        nerdamer: 'readonly',
+      },
+    },
+  },
+  {
     rules: {
       'no-eval': 'error',
       'no-implied-eval': 'error',

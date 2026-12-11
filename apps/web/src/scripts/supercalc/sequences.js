@@ -3,7 +3,11 @@ import { roundNice } from './format';
 function gcd(a, b) {
   a = Math.abs(Math.round(a));
   b = Math.abs(Math.round(b));
-  while (b) { const t = b; b = a % b; a = t; }
+  while (b) {
+    const t = b;
+    b = a % b;
+    a = t;
+  }
   return a || 1;
 }
 
@@ -18,7 +22,8 @@ function decToFrac(x) {
 
 function piParts(num, den) {
   const g = gcd(num, den);
-  let n = num / g, d = den / g;
+  let n = num / g,
+    d = den / g;
   const sign = n < 0 ? '-' : '';
   n = Math.abs(n);
   return { sign, n, d };
@@ -39,22 +44,22 @@ function piLatex(num, den) {
 }
 
 export function doDegToRad(deg) {
-  const rad = deg * Math.PI / 180;
+  const rad = (deg * Math.PI) / 180;
   const f = decToFrac(deg);
   return {
     value: `${piString(f[0], f[1] * 180)} rad ≈ ${roundNice(rad)}`,
     latex: `${roundNice(deg)}^{\\circ} = ${piLatex(f[0], f[1] * 180)} \\text{ rad} \\approx ${roundNice(rad)}`,
-    detail: `<strong>Đổi độ sang radian</strong>: $\\alpha_{rad} = \\alpha_{độ} \\cdot \\frac{\\pi}{180}$`
+    detail: `<strong>Đổi độ sang radian</strong>: $\\alpha_{rad} = \\alpha_{độ} \\cdot \\frac{\\pi}{180}$`,
   };
 }
 
 export function doRadToDeg(coef, den) {
-  const rad = coef * Math.PI / den;
-  const deg = rad * 180 / Math.PI;
+  const rad = (coef * Math.PI) / den;
+  const deg = (rad * 180) / Math.PI;
   return {
     value: `${roundNice(deg)}°`,
     latex: `${piLatex(coef, den)} \\text{ rad} = ${roundNice(deg)}^{\\circ}`,
-    detail: `<strong>Đổi radian sang độ</strong>: $\\alpha_{độ} = \\alpha_{rad} \\cdot \\frac{180}{\\pi}$`
+    detail: `<strong>Đổi radian sang độ</strong>: $\\alpha_{độ} = \\alpha_{rad} \\cdot \\frac{180}{\\pi}$`,
   };
 }
 
@@ -64,7 +69,7 @@ export function doArithmeticTerm(u1, d, k) {
   return {
     value: `u${k} = ${roundNice(un)}`,
     latex: `u_{${k}} = u_1 + (${k}-1)d = ${roundNice(u1)} + ${k - 1} \\cdot ${roundNice(d)} = ${roundNice(un)}`,
-    detail: `<strong>Cấp số cộng</strong> ($u_1$, công sai $d$): $u_n = u_1 + (n-1)d$`
+    detail: `<strong>Cấp số cộng</strong> ($u_1$, công sai $d$): $u_n = u_1 + (n-1)d$`,
   };
 }
 
@@ -74,6 +79,6 @@ export function doGeometricTerm(u1, q, k) {
   return {
     value: `u${k} = ${roundNice(un)}`,
     latex: `u_{${k}} = u_1 \\cdot q^{${k}-1} = ${roundNice(u1)} \\cdot ${roundNice(q)}^{${k - 1}} = ${roundNice(un)}`,
-    detail: `<strong>Cấp số nhân</strong> ($u_1$, công bội $q$): $u_n = u_1 \\cdot q^{n-1}$`
+    detail: `<strong>Cấp số nhân</strong> ($u_1$, công bội $q$): $u_n = u_1 \\cdot q^{n-1}$`,
   };
 }

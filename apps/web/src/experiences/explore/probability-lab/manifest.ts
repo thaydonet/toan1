@@ -20,12 +20,7 @@ export const probabilityLabManifest: ExperienceManifest = {
     title: 'Phòng thí nghiệm Xác suất — Mô phỏng tung đồng xu & xúc xắc | TOAN1.COM',
     description:
       'Mô phỏng trực quan phép thử tung đồng xu và tung xúc xắc 6 mặt, theo dõi bảng tần suất và biểu đồ hội tụ về xác suất lý thuyết.',
-    keywords: [
-      'phòng thí nghiệm xác suất',
-      'tung đồng xu',
-      'tung xúc xắc',
-      'xác suất thực nghiệm',
-    ],
+    keywords: ['phòng thí nghiệm xác suất', 'tung đồng xu', 'tung xúc xắc', 'xác suất thực nghiệm'],
   },
   instructions:
     'Chọn chế độ "Đồng xu (2 mặt)" hoặc "Xúc xắc (6 mặt)", sau đó nhấn Tung 1 lần, Tung 10 lần hoặc Tung 100 lần để quan sát cột tần suất tiến dần về đường nét đứt xác suất lý thuyết.',
