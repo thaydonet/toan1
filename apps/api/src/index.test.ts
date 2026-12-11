@@ -220,4 +220,33 @@ describe('@toan1/api worker', () => {
     const response = await fetch(new Request('https://example.local/api/v1/unknown'), env);
     expect(response.status).toBe(404);
   });
+
+  it('returns 500 JSON with CORS headers when repository throws unexpectedly', async () => {
+    const { repo, env } = makeTestApp();
+    const rateLimiter = new InMemoryRateLimiter();
+    const failingRepo = {
+      ...repo,
+      async getUserByEmail() {
+        throw new Error('Simulated D1 SQLITE_ERROR');
+      },
+    };
+    const fetchWithErr = createApiHandler({ repo: failingRepo, rateLimiter });
+
+    const response = await fetchWithErr(
+      new Request('https://example.local/api/v1/auth/login', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          Origin: 'http://localhost:4321',
+        },
+        body: JSON.stringify({ email: 'test@example.com', password: 'password123' }),
+      }),
+      env,
+    );
+
+    expect(response.status).toBe(500);
+    expect(response.headers.get('access-control-allow-origin')).toBe('http://localhost:4321');
+    const body = (await response.json()) as { error: string };
+    expect(body.error).toContain('D1');
+  });
 });
