@@ -392,10 +392,18 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                 </p>
                 <h3 className="exam-certificate-quiz-title">{attempt?.title || exam?.title}</h3>
                 <strong className="exam-certificate-name">
-                  {isPracticeMode
-                    ? 'Thí sinh thực hành'
-                    : `${draft.studentName || 'Học sinh'}${draft.studentCode ? ` · SBD: ${draft.studentCode}` : ''}`}
+                  {isPracticeMode ? 'Thí sinh thực hành' : draft.studentName || 'Học sinh'}
                 </strong>
+                {!isPracticeMode && (
+                  <p className="exam-certificate-id">
+                    <span>
+                      Số báo danh: <b>{draft.studentCode || '—'}</b>
+                    </span>
+                    <span>
+                      Lớp: <b>{draft.studentClass || '—'}</b>
+                    </span>
+                  </p>
+                )}
 
                 {canSeeGrade ? (
                   <>
