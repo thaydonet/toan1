@@ -1,6 +1,5 @@
 import type {
   AdminSubmissionSummary,
-  ExamQuestion,
   StudentSubmissionReviewResponse,
   SubmissionQuestionGrade,
   UserRole,

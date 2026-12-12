@@ -40,6 +40,15 @@ export default [
     },
   },
   {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+      },
+    },
+  },
+  {
     files: ['apps/web/src/scripts/supercalc/**/*.js'],
     languageOptions: {
       globals: {

@@ -122,7 +122,7 @@ export const grade5Generators: QuestionGenerator[] = [
   make('g5-decimal-measure', 'grade5-measurement', (difficulty, rng) => {
     const cm = randomInt(rng, 110, 990);
     const dmWhole = Math.floor(cm / 10);
-    const rem = cm % 10;
+    const _rem = cm % 10;
     const answerValue = cm / 10;
     return decQ('g5-decimal-measure', 'grade5-measurement', difficulty, `${cm} cm bằng bao nhiêu đề-xi-mét?`, answerValue, [dmWhole, answerValue + 1], `${cm} cm = ${fmtDec(answerValue)} dm.`, rng);
   }),

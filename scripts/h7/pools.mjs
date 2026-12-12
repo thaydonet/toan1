@@ -1,11 +1,9 @@
 import { formatThousands, int, numSpec, pick, textSpec } from '../h4/helpers.mjs';
 import {
-  addWithin,
   averageOf,
   convertArea,
   convertMass,
   convertTime,
-  digitValue,
 } from '../h6/helpers.mjs';
 import {
   areaUnitConvert,
@@ -89,7 +87,7 @@ const calculatorEstimate = (rng) => {
   const a = int(rng, 1234, 9876);
   const b = int(rng, 11, 99);
   if (rng() < 0.5) return numSpec(`Máy tính cho: ${a} × ${b} = ?`, a * b, `${a} × ${b} = ${a * b}.`, [a * b + b, a * b - b]);
-  const q = int(rng, 101, 999);
+  const _q = int(rng, 101, 999);
   return numSpec(`Máy tính: ${a * b} : ${b} = ?`, a, `${a * b} : ${b} = ${a}.`, [a + 1, a - 1]);
 };
 
@@ -144,8 +142,8 @@ const chapter3 = [
   areaUnitConvert(),
   convertArea,
   convertMass,
-  (rng) => textSpec('1 ha bằng bao nhiêu mét vuông?', '10 000 m²', ['100 m²', '1 000 m²', '100 000 m²'], '1 ha = 10 000 m².'),
-  (rng) => textSpec('1 km² bằng bao nhiêu héc-ta?', '100 ha', ['10 ha', '1 000 ha', '10 000 ha'], '1 km² = 100 ha.'),
+  (_rng) => textSpec('1 ha bằng bao nhiêu mét vuông?', '10 000 m²', ['100 m²', '1 000 m²', '100 000 m²'], '1 ha = 10 000 m².'),
+  (_rng) => textSpec('1 km² bằng bao nhiêu héc-ta?', '100 ha', ['10 ha', '1 000 ha', '10 000 ha'], '1 km² = 100 ha.'),
   (rng) => {
     const ha = int(rng, 2, 9);
     return numSpec(`${ha} ha bằng bao nhiêu mét vuông?`, ha * 10000, `${ha} × 10 000 = ${ha * 10000} m².`, [ha * 1000, ha * 10000 + 10000]);
@@ -210,8 +208,8 @@ const chapter7 = [
 const chapter8 = [
   volumeUnitConvert(),
   countUnitCubes(),
-  (rng) => textSpec('1 m³ bằng bao nhiêu đề-xi-mét khối?', '1 000 dm³', ['100 dm³', '10 dm³', '10 000 dm³'], '1 m³ = 1 000 dm³.'),
-  (rng) => textSpec('1 dm³ bằng bao nhiêu lít?', '1 lít', ['10 lít', '100 lít', '1 000 lít'], '1 dm³ = 1 lít.'),
+  (_rng) => textSpec('1 m³ bằng bao nhiêu đề-xi-mét khối?', '1 000 dm³', ['100 dm³', '10 dm³', '10 000 dm³'], '1 m³ = 1 000 dm³.'),
+  (_rng) => textSpec('1 dm³ bằng bao nhiêu lít?', '1 lít', ['10 lít', '100 lít', '1 000 lít'], '1 dm³ = 1 lít.'),
   (rng) => {
     const a = int(rng, 2, 9);
     const b = int(rng, 2, 9);

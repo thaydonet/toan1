@@ -128,13 +128,13 @@ export const chapter4 = [
 
 /* Chủ đề 5 — Hình phẳng: điểm, đoạn thẳng, đường gấp khúc, hình tứ giác */
 export const chapter5 = [
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Hình tứ giác có mấy cạnh?',
     '4 cạnh',
     ['3 cạnh', '5 cạnh', '6 cạnh'],
     'Hình tứ giác có 4 cạnh và 4 đỉnh.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Hình tam giác có mấy đỉnh?',
     '3 đỉnh',
     ['2 đỉnh', '4 đỉnh', '5 đỉnh'],
@@ -161,25 +161,25 @@ export const chapter5 = [
       `Cộng độ dài hai đoạn: ${a} + ${b} = ${a + b} cm.`,
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Ba điểm cùng nằm trên một đường thẳng được gọi là:',
     'ba điểm thẳng hàng',
     ['ba điểm cong', 'ba điểm tròn', 'ba điểm vuông'],
     'Ba điểm cùng nằm trên một đường thẳng là ba điểm thẳng hàng.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Đường thẳng được kéo dài về mấy phía?',
     'hai phía',
     ['một phía', 'ba phía', 'bốn phía'],
     'Đường thẳng được kéo dài mãi về hai phía.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Một điểm thường được đặt tên bằng:',
     'chữ cái in hoa',
     ['chữ cái in thường', 'chữ số', 'hình tròn'],
     'Điểm được đặt tên bằng chữ cái in hoa như A, B, C.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Hình nào dưới đây có 4 cạnh?',
     'Hình tứ giác',
     ['Hình tam giác', 'Hình tròn', 'Đường gấp khúc'],
@@ -199,10 +199,10 @@ export const chapter5 = [
 
 /* Chủ đề 6 — Ngày, giờ, phút, tháng */
 export const chapter6 = [
-  (rng) => textSpec('1 giờ bằng bao nhiêu phút?', '60 phút', ['24 phút', '30 phút', '100 phút'], 'Một giờ có 60 phút.'),
-  (rng) => textSpec('1 ngày có bao nhiêu giờ?', '24 giờ', ['12 giờ', '20 giờ', '60 giờ'], 'Một ngày có 24 giờ.'),
-  (rng) => textSpec('Một tuần có mấy ngày?', '7 ngày', ['5 ngày', '6 ngày', '8 ngày'], 'Một tuần có 7 ngày.'),
-  (rng) => textSpec('Một năm có mấy tháng?', '12 tháng', ['10 tháng', '11 tháng', '24 tháng'], 'Một năm có 12 tháng.'),
+  (_rng) => textSpec('1 giờ bằng bao nhiêu phút?', '60 phút', ['24 phút', '30 phút', '100 phút'], 'Một giờ có 60 phút.'),
+  (_rng) => textSpec('1 ngày có bao nhiêu giờ?', '24 giờ', ['12 giờ', '20 giờ', '60 giờ'], 'Một ngày có 24 giờ.'),
+  (_rng) => textSpec('Một tuần có mấy ngày?', '7 ngày', ['5 ngày', '6 ngày', '8 ngày'], 'Một tuần có 7 ngày.'),
+  (_rng) => textSpec('Một năm có mấy tháng?', '12 tháng', ['10 tháng', '11 tháng', '24 tháng'], 'Một năm có 12 tháng.'),
   (rng) => {
     const month = pick(rng, [1, 3, 5, 7, 8, 10, 12]);
     return textSpec(
@@ -221,7 +221,7 @@ export const chapter6 = [
       `Tháng ${month} là tháng có 30 ngày.`,
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Tháng nào có 28 ngày (hoặc 29 ngày vào năm nhuận)?',
     'Tháng 2',
     ['Tháng 1', 'Tháng 4', 'Tháng 12'],
@@ -236,7 +236,7 @@ export const chapter6 = [
       `${hour} - 12 = ${hour - 12}, nên ${hour} giờ là ${hour - 12} giờ chiều.`,
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     '6 giờ 30 phút còn gọi là:',
     '6 giờ rưỡi',
     ['6 giờ 15 phút', '7 giờ', '5 giờ 30 phút'],
@@ -261,7 +261,7 @@ export const chapter6 = [
       `Thứ tự các ngày trong tuần: ${days.join(', ')}.`,
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Trước thứ Hai là ngày nào?',
     'Chủ nhật',
     ['Thứ Ba', 'Thứ Bảy', 'Thứ Sáu'],

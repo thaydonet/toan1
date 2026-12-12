@@ -308,13 +308,13 @@ export const chapter3 = [
       `Đổ thêm: ${a} + ${b} = ${a + b} l.`,
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Đơn vị nào dùng để đo lượng nước trong chai?',
     'lít',
     ['ki-lô-gam', 'xăng-ti-mét', 'giờ'],
     'Lượng chất lỏng được đo bằng lít (l).',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Đơn vị nào dùng để đo khối lượng của một bao gạo?',
     'ki-lô-gam',
     ['lít', 'mét', 'phút'],

@@ -535,7 +535,7 @@ export function eventCount() {
         [red, total],
       );
     },
-    (rng) => textSpec(
+    (_rng) => textSpec(
       'Xúc xắc có các mặt 1 đến 6. Ra mặt 6 là sự kiện:',
       'có thể',
       ['chắc chắn', 'không thể', 'luôn luôn'],

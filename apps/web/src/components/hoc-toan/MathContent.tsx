@@ -37,6 +37,8 @@ function renderInlineMarkdown(text: string): string {
   html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
   html = html.replace(/\n/g, '<br>');
   return html.replace(
+    // NUL bytes are internal sentinel delimiters for inline-code tokens, not user input.
+    // eslint-disable-next-line no-control-regex
     /\u0000CODE(\d+)\u0000/g,
     (_match, index: string) => code[Number(index)] ?? '',
   );

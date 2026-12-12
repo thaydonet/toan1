@@ -111,55 +111,55 @@ export const chapter8 = [
 
 /* Chủ đề 9 — Khối trụ, khối cầu */
 export const chapter9 = [
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Khối cầu lăn được theo mấy hướng?',
     'mọi hướng',
     ['một hướng', 'hai hướng', 'không lăn được'],
     'Khối cầu có mặt cong nên lăn được theo mọi hướng.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Khối trụ lăn được khi đặt như thế nào?',
     'nằm ngang',
     ['dựng đứng', 'úp xuống', 'nghiêng 45 độ'],
     'Khối trụ chỉ lăn được khi đặt nằm ngang.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Quả bóng có dạng:',
     'khối cầu',
     ['khối trụ', 'khối lập phương', 'hình chữ nhật'],
     'Quả bóng có dạng khối cầu.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Lon sữa có dạng:',
     'khối trụ',
     ['khối cầu', 'khối lập phương', 'hình tam giác'],
     'Lon sữa có dạng khối trụ.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Hai mặt đáy của khối trụ là:',
     'hai hình tròn bằng nhau',
     ['hai hình vuông', 'hai hình tam giác', 'một hình tròn'],
     'Khối trụ có hai mặt đáy là hai hình tròn bằng nhau.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Vật nào dưới đây không lăn được?',
     'Hộp sữa',
     ['Quả bóng', 'Viên bi', 'Quả địa cầu'],
     'Hộp sữa có các mặt phẳng nên không lăn được.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Bề mặt của khối cầu là:',
     'mặt cong khép kín',
     ['mặt phẳng', 'hai mặt tròn', 'sáu mặt vuông'],
     'Khối cầu có bề mặt cong khép kín.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Khối lập phương có mấy mặt?',
     '6 mặt',
     ['4 mặt', '5 mặt', '8 mặt'],
     'Khối lập phương có 6 mặt.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Vật nào có dạng khối trụ?',
     'Hộp cầu lông',
     ['Quả bóng', 'Viên bi', 'Quyển sách'],
@@ -217,19 +217,19 @@ export const chapter10 = [
       nums.filter((n) => n !== answer),
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     '10 trăm bằng:',
     '1 nghìn',
     ['1 chục', '1 trăm', '10 nghìn'],
     '10 trăm = 1 nghìn = 1 000.',
   ),
-  (rng) => numSpec(
+  (_rng) => numSpec(
     'Số liền sau của 999 là:',
     1000,
     'Thêm 1 vào 999 được 1 000.',
     [998, 1001],
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Số tròn trăm lớn nhất có ba chữ số là:',
     '900',
     ['800', '990', '1 000'],
@@ -272,10 +272,10 @@ export const chapter10 = [
 
 /* Chủ đề 11 — Độ dài (dm, m, km) và tiền Việt Nam */
 export const chapter11 = [
-  (rng) => textSpec('1 m bằng bao nhiêu đề-xi-mét?', '10 dm', ['10 cm', '100 dm', '1 000 dm'], '1 m = 10 dm.'),
-  (rng) => textSpec('1 m bằng bao nhiêu xăng-ti-mét?', '100 cm', ['10 cm', '1 000 cm', '10 dm'], '1 m = 100 cm.'),
-  (rng) => textSpec('1 km bằng bao nhiêu mét?', '1 000 m', ['100 m', '10 m', '10 000 m'], '1 km = 1 000 m.'),
-  (rng) => textSpec('1 dm bằng bao nhiêu xăng-ti-mét?', '10 cm', ['100 cm', '1 cm', '1 000 cm'], '1 dm = 10 cm.'),
+  (_rng) => textSpec('1 m bằng bao nhiêu đề-xi-mét?', '10 dm', ['10 cm', '100 dm', '1 000 dm'], '1 m = 10 dm.'),
+  (_rng) => textSpec('1 m bằng bao nhiêu xăng-ti-mét?', '100 cm', ['10 cm', '1 000 cm', '10 dm'], '1 m = 100 cm.'),
+  (_rng) => textSpec('1 km bằng bao nhiêu mét?', '1 000 m', ['100 m', '10 m', '10 000 m'], '1 km = 1 000 m.'),
+  (_rng) => textSpec('1 dm bằng bao nhiêu xăng-ti-mét?', '10 cm', ['100 cm', '1 cm', '1 000 cm'], '1 dm = 10 cm.'),
   (rng) => {
     const n = int(rng, 2, 9);
     return textSpec(
@@ -307,25 +307,25 @@ export const chapter11 = [
       `Tiền trả lại: ${formatThousands(pay)} - ${formatThousands(price)} = ${formatThousands(pay - price)} đồng.`,
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Tờ 5 000 đồng đổi được mấy tờ 1 000 đồng?',
     '5 tờ',
     ['2 tờ', '4 tờ', '10 tờ'],
     '5 000 : 1 000 = 5, nên đổi được 5 tờ.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Chiều dài lớp học thường được đo bằng đơn vị nào?',
     'mét',
     ['mi-li-mét', 'ki-lô-mét', 'ki-lô-gam'],
     'Chiều dài lớp học thường đo bằng mét (m).',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Quãng đường giữa hai tỉnh thường được đo bằng đơn vị nào?',
     'ki-lô-mét',
     ['xăng-ti-mét', 'đề-xi-mét', 'mét'],
     'Quãng đường dài thường đo bằng ki-lô-mét (km).',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'So sánh: 1 m ... 10 dm',
     'bằng nhau',
     ['lớn hơn', 'bé hơn', 'không so sánh được'],
@@ -505,19 +505,19 @@ export const chapter13 = [
       [n, n * 2 + 2],
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Trong túi chỉ có bóng đỏ. Lấy ra một quả, khả năng là:',
     'chắc chắn là bóng đỏ',
     ['có thể là bóng xanh', 'không thể là bóng đỏ', 'chắc chắn là bóng xanh'],
     'Trong túi chỉ có bóng đỏ nên lấy ra chắc chắn là bóng đỏ.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Trong túi có bóng đỏ và bóng xanh. Lấy ra một quả, khả năng là:',
     'có thể là bóng đỏ hoặc bóng xanh',
     ['chắc chắn là bóng đỏ', 'chắc chắn là bóng xanh', 'không thể là bóng đỏ'],
     'Có cả hai màu nên có thể lấy được bóng đỏ hoặc bóng xanh.',
   ),
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Trong túi chỉ có bóng xanh, lấy ra một quả bóng đỏ là sự kiện:',
     'không thể',
     ['chắc chắn', 'có thể', 'luôn luôn'],
@@ -532,7 +532,7 @@ export const chapter13 = [
       [n + 1, n - 1],
     );
   },
-  (rng) => textSpec(
+  (_rng) => textSpec(
     'Bảng kiểm đếm dùng để:',
     'ghi lại số lượng',
     ['đo độ dài', 'đo khối lượng', 'xem giờ'],

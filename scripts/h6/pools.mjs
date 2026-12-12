@@ -95,16 +95,16 @@ export const chapter1 = [
   sumDiff(),
   threeStepProblem(),
   divisible,
-  (rng) => numSpec('Số lớn nhất có năm chữ số là:', 99999, 'Năm chữ số đều là 9.', [99990, 100000]),
-  (rng) => numSpec('Số nhỏ nhất có năm chữ số là:', 10000, 'Chữ số đầu là 1, còn lại là 0.', [10001, 9999]),
+  (_rng) => numSpec('Số lớn nhất có năm chữ số là:', 99999, 'Năm chữ số đều là 9.', [99990, 100000]),
+  (_rng) => numSpec('Số nhỏ nhất có năm chữ số là:', 10000, 'Chữ số đầu là 1, còn lại là 0.', [10001, 9999]),
 ];
 
 /* Chủ đề 2 — Góc và đơn vị đo góc */
 export const chapter2 = [
   angleType(),
   angleType(),
-  (rng) => textSpec('Đơn vị đo góc là:', 'độ (°)', ['xăng-ti-mét', 'ki-lô-gam', 'giây'], 'Góc được đo bằng độ, kí hiệu °.'),
-  (rng) => textSpec('Một đường thẳng tạo với tia một góc:', '180° (góc bẹt)', ['90° (góc vuông)', '45° (góc nhọn)', '0°'], 'Góc bẹt có số đo 180°.'),
+  (_rng) => textSpec('Đơn vị đo góc là:', 'độ (°)', ['xăng-ti-mét', 'ki-lô-gam', 'giây'], 'Góc được đo bằng độ, kí hiệu °.'),
+  (_rng) => textSpec('Một đường thẳng tạo với tia một góc:', '180° (góc bẹt)', ['90° (góc vuông)', '45° (góc nhọn)', '0°'], 'Góc bẹt có số đo 180°.'),
   (rng) => {
     const angle = int(rng, 95, 175);
     return textSpec(`Góc ${angle}° lớn hơn góc vuông nên là:`, 'góc tù', ['góc nhọn', 'góc vuông', 'góc bẹt'], 'Góc lớn hơn 90° và nhỏ hơn 180° là góc tù.');
@@ -122,8 +122,8 @@ export const chapter3 = [
   naturalSequence(),
   addWithin(100000, 999999),
   subWithin(999999),
-  (rng) => numSpec('Số liền sau của 1 000 000 là:', 1000001, 'Thêm 1 vào 1 000 000 được 1 000 001.', [999999, 1000010]),
-  (rng) => textSpec('Lớp triệu gồm các hàng:', 'triệu, chục triệu, trăm triệu', ['nghìn, chục nghìn, trăm nghìn', 'đơn vị, chục, trăm', 'chỉ có hàng triệu'], 'Lớp triệu gồm triệu, chục triệu, trăm triệu.'),
+  (_rng) => numSpec('Số liền sau của 1 000 000 là:', 1000001, 'Thêm 1 vào 1 000 000 được 1 000 001.', [999999, 1000010]),
+  (_rng) => textSpec('Lớp triệu gồm các hàng:', 'triệu, chục triệu, trăm triệu', ['nghìn, chục nghìn, trăm nghìn', 'đơn vị, chục, trăm', 'chỉ có hàng triệu'], 'Lớp triệu gồm triệu, chục triệu, trăm triệu.'),
   (rng) => {
     const a = int(rng, 100000, 999999);
     let b = int(rng, 100000, 999999);
@@ -138,9 +138,9 @@ export const chapter4 = [
   convertMass,
   convertArea,
   convertTime,
-  (rng) => textSpec('1 tấn bằng bao nhiêu tạ?', '10 tạ', ['100 tạ', '1 000 tạ', '1 tạ'], '1 tấn = 10 tạ = 1 000 kg.'),
-  (rng) => textSpec('1 m² bằng bao nhiêu dm²?', '100 dm²', ['10 dm²', '1 000 dm²', '1 dm²'], '1 m² = 100 dm².'),
-  (rng) => textSpec('1 thế kỉ bằng bao nhiêu năm?', '100 năm', ['10 năm', '1 000 năm', '60 năm'], 'Một thế kỉ có 100 năm.'),
+  (_rng) => textSpec('1 tấn bằng bao nhiêu tạ?', '10 tạ', ['100 tạ', '1 000 tạ', '1 tạ'], '1 tấn = 10 tạ = 1 000 kg.'),
+  (_rng) => textSpec('1 m² bằng bao nhiêu dm²?', '100 dm²', ['10 dm²', '1 000 dm²', '1 dm²'], '1 m² = 100 dm².'),
+  (_rng) => textSpec('1 thế kỉ bằng bao nhiêu năm?', '100 năm', ['10 năm', '1 000 năm', '60 năm'], 'Một thế kỉ có 100 năm.'),
   (rng) => {
     const minutes = int(rng, 2, 9);
     return numSpec(`${minutes} phút bằng bao nhiêu giây?`, minutes * 60, `1 phút = 60 giây nên ${minutes} phút = ${minutes * 60} giây.`, [minutes * 60 + 60, minutes * 10]);
@@ -175,10 +175,10 @@ export const chapter5 = [
 export const chapter6 = [
   lineFact,
   lineFact,
-  (rng) => textSpec('Hình bình hành có các cạnh đối:', 'bằng nhau', ['không bằng nhau', 'vuông góc', 'gặp nhau'], 'Cạnh đối của hình bình hành bằng nhau và song song.'),
-  (rng) => textSpec('Hình thoi có các cạnh:', '4 cạnh bằng nhau', ['2 cạnh bằng nhau', '3 cạnh bằng nhau', 'không cạnh nào bằng nhau'], 'Cả bốn cạnh của hình thoi đều bằng nhau.'),
+  (_rng) => textSpec('Hình bình hành có các cạnh đối:', 'bằng nhau', ['không bằng nhau', 'vuông góc', 'gặp nhau'], 'Cạnh đối của hình bình hành bằng nhau và song song.'),
+  (_rng) => textSpec('Hình thoi có các cạnh:', '4 cạnh bằng nhau', ['2 cạnh bằng nhau', '3 cạnh bằng nhau', 'không cạnh nào bằng nhau'], 'Cả bốn cạnh của hình thoi đều bằng nhau.'),
   angleType(),
-  (rng) => textSpec('Đường thẳng a vuông góc với đường thẳng b thì góc tạo thành là:', '90°', ['45°', '180°', '30°'], 'Vuông góc tạo góc 90°.'),
+  (_rng) => textSpec('Đường thẳng a vuông góc với đường thẳng b thì góc tạo thành là:', '90°', ['45°', '180°', '30°'], 'Vuông góc tạo góc 90°.'),
   angleType(),
 ];
 
@@ -231,7 +231,7 @@ export const chapter10 = [
   fractionSimplify(),
   fractionCommonDenominator(),
   fractionCompare(),
-  (rng) => textSpec('Mẫu số của phân số không thể là:', '0', ['1', '2', '10'], 'Chia cho 0 là không xác định nên mẫu số khác 0.'),
+  (_rng) => textSpec('Mẫu số của phân số không thể là:', '0', ['1', '2', '10'], 'Chia cho 0 là không xác định nên mẫu số khác 0.'),
   (rng) => {
     const d = int(rng, 3, 12);
     const n = int(rng, 1, d - 1);
@@ -255,7 +255,7 @@ export const chapter12 = [
     const [n, d, total] = pick(rng, pairs);
     return numSpec(`Tìm ${fracText(n, d)} của ${total}:`, (total / d) * n, `${total} : ${d} = ${total / d}; nhân với ${n} được ${(total / d) * n}.`, [total / d, n * d]);
   },
-  (rng) => textSpec('Muốn chia cho một phân số, ta:', 'nhân với phân số đảo ngược', ['nhân tử với tử', 'cộng mẫu số', 'chia tử cho tử'], 'Phép chia phân số đổi thành nhân nghịch đảo.'),
+  (_rng) => textSpec('Muốn chia cho một phân số, ta:', 'nhân với phân số đảo ngược', ['nhân tử với tử', 'cộng mẫu số', 'chia tử cho tử'], 'Phép chia phân số đổi thành nhân nghịch đảo.'),
 ];
 
 /* Chủ đề 13 — Ôn tập cuối năm */
