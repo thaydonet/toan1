@@ -524,9 +524,9 @@ export function createMemoryRepository(
       return { ok: true, revision: nextRevision };
     },
 
-    async completeExamAttempt(id: string, completion: ExamAttemptComplete) {
+    async completeExamAttempt(id: string, completion: ExamAttemptComplete): Promise<void> {
       const existing = examAttempts.get(id);
-      if (!existing) return null;
+      if (!existing) return;
       const updated: ExamAttemptRow = {
         ...existing,
         answers_json: completion.answersJson,
@@ -551,7 +551,6 @@ export function createMemoryRepository(
         result_details_json: completion.resultDetailsJson,
       };
       examAttempts.set(id, updated);
-      return updated;
     },
 
     async listAdminSubmissions(

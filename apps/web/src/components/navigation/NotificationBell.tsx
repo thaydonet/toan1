@@ -8,6 +8,12 @@ import './notification-bell.css';
 
 export const NOTIFICATIONS_UPDATED_EVENT = 'toan1:notifications-updated';
 
+function isActiveExamPage(): boolean {
+  return (
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/thi-toan/lam-bai')
+  );
+}
+
 export function NotificationBell() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [open, setOpen] = useState(false);
@@ -41,6 +47,11 @@ export function NotificationBell() {
   }, []);
 
   useEffect(() => {
+    if (isActiveExamPage()) {
+      setLoggedIn(false);
+      return;
+    }
+
     void loadNotifications();
 
     const onSync = () => {

@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, BookOpenCheck, FilePlus2, LayoutDashboard, LogOut, Users } from 'lucide-react';
+import type { ExamQuestion } from '@toan1/shared';
+import {
+  BarChart3,
+  BookOpenCheck,
+  Database,
+  FilePlus2,
+  LayoutDashboard,
+  LogOut,
+  Users,
+} from 'lucide-react';
 import { useAuth } from '../../lib/auth';
 import { AdminLoginModal } from './AdminLoginModal';
 import { AdminOverviewTab } from './AdminOverviewTab';
@@ -9,15 +18,24 @@ import { ExamCreatorStudio } from './ExamCreatorStudio';
 import { ExamManagerTab } from './ExamManagerTab';
 import { TeacherResultsTab } from './TeacherResultsTab';
 import { UserManagerTab } from './UserManagerTab';
+import { QuizBankTab } from './quizbank/QuizBankTab';
 import './admin.css';
 
-type AdminTab = 'overview' | 'create' | 'exams' | 'results' | 'students' | 'users';
+type AdminTab = 'overview' | 'bank' | 'create' | 'exams' | 'results' | 'students' | 'users';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
+
+interface PendingBankImport {
+  questions: ExamQuestion[];
+  titleHint: string;
+  gradeHint: string;
+  nonce: number;
+}
 
 function readInitialTab(): AdminTab {
   if (typeof window === 'undefined') return 'overview';
   const param = new URLSearchParams(window.location.search).get('tab');
   if (
+    param === 'bank' ||
     param === 'create' ||
     param === 'exams' ||
     param === 'results' ||
@@ -33,6 +51,7 @@ export function AdminWorkspace() {
   const { user, loading, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>(readInitialTab);
   const [creatorSource, setCreatorSource] = useState<CreatorSourceId>('bank');
+  const [pendingBankImport, setPendingBankImport] = useState<PendingBankImport | null>(null);
 
   useEffect(() => {
     setActiveTab(readInitialTab());
@@ -75,12 +94,13 @@ export function AdminWorkspace() {
   const isAdmin = user.role === 'admin';
 
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell ${activeTab === 'bank' ? 'admin-shell--wide' : ''}`}>
       <header className="admin-header">
         <div>
           <h1>🛠️ Admin Studio — Tạo Đề, Chấm Thi &amp; Quản Lý D1</h1>
           <p>
-            Cổng quản trị hợp nhất: Ngân hàng · JSON · LaTeX · Word · PDF · AI · Teacher Results
+            Cổng quản trị hợp nhất: Ngân hàng (api.hoc.io.vn) · JSON · LaTeX · Word · PDF · AI ·
+            Teacher Results
           </p>
         </div>
         <div className="admin-header__user">
@@ -109,6 +129,15 @@ export function AdminWorkspace() {
           onClick={() => switchTab('overview')}
         >
           <LayoutDashboard size={16} /> Tổng quan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'bank'}
+          className={`admin-tab ${activeTab === 'bank' ? 'is-active' : ''}`}
+          onClick={() => switchTab('bank')}
+        >
+          <Database size={16} /> Ngân hàng
         </button>
         <button
           type="button"
@@ -170,10 +199,26 @@ export function AdminWorkspace() {
         />
       )}
 
+      {activeTab === 'bank' && (
+        <QuizBankTab
+          onSendToExamCreator={(questions, titleHint, gradeHint) => {
+            setPendingBankImport({
+              questions,
+              titleHint,
+              gradeHint,
+              nonce: Date.now(),
+            });
+            setCreatorSource('bank');
+            switchTab('create');
+          }}
+        />
+      )}
+
       {activeTab === 'create' && (
         <ExamCreatorStudio
-          key={creatorSource}
           initialSource={creatorSource}
+          incomingBankImport={pendingBankImport}
+          onOpenFullBank={() => switchTab('bank')}
           onExamSaved={() => {
             /* keep user on studio so they can copy link or continue editing */
           }}

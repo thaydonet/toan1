@@ -443,7 +443,7 @@ export interface Toan1Repository {
     tabSwitchCount?: number,
     expectedRevision?: number,
   ): Promise<{ ok: boolean; revision: number }>;
-  completeExamAttempt(id: string, completion: ExamAttemptComplete): Promise<ExamAttemptRow | null>;
+  completeExamAttempt(id: string, completion: ExamAttemptComplete): Promise<void>;
   listAdminSubmissions(
     creatorId?: string,
     examId?: string,

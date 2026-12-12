@@ -5,9 +5,22 @@ import type {
   SubmissionAttempt,
   SubmissionResult,
 } from '@toan1/shared';
-import { apiRequest } from '../../lib/api-client';
+import { ApiError, apiRequest } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
 import ExamWorkspace from './ExamWorkspace';
+
+const DRAFT_DEBOUNCE_MS = 10_000;
+const DRAFT_SYNC_INTERVAL_MS = 45_000;
+const AUTO_SUBMIT_MAX_JITTER_MS = 3_500;
+const SUBMIT_RETRY_DELAYS_MS = [800, 1_800, 3_200] as const;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function isTransientSubmitError(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 0 || err.status === 429 || err.status >= 500);
+}
 
 function emptyDraft(): ExamDraft {
   return { answers: {}, studentName: '', studentEmail: '', studentClass: '', studentCode: '' };
@@ -37,6 +50,7 @@ export function OnlineExamRunner() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const flushingRef = useRef(false);
   const [error, setError] = useState('');
   const [saveStatus, setSaveStatus] = useState('Chưa bắt đầu');
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -193,7 +207,17 @@ export function OnlineExamRunner() {
   ]);
 
   const flushDraft = useCallback(async () => {
-    if (!attempt || attempt.practiceMode || result || !dirtyRef.current || busyRef.current) return;
+    if (
+      !attempt ||
+      attempt.practiceMode ||
+      result ||
+      !dirtyRef.current ||
+      busyRef.current ||
+      flushingRef.current
+    ) {
+      return;
+    }
+    flushingRef.current = true;
     try {
       const res = await apiRequest<{ revision: number }>(
         `/api/v1/exam-attempts/${attempt.attemptId}/draft`,
@@ -217,20 +241,29 @@ export function OnlineExamRunner() {
       setSaveStatus('Đã lưu trên máy chủ D1');
     } catch (err) {
       setSaveStatus(`Chưa đồng bộ: ${err instanceof Error ? err.message : 'Lỗi mạng'}`);
+    } finally {
+      flushingRef.current = false;
     }
   }, [attempt, result]);
 
   useEffect(() => {
     if (!attempt || attempt.practiceMode || result || conflict) return;
-    const debounce = window.setTimeout(() => void flushDraft(), 600);
-    const interval = window.setInterval(() => void flushDraft(), 6000);
-    window.addEventListener('online', flushDraft);
+    const debounce = window.setTimeout(() => void flushDraft(), DRAFT_DEBOUNCE_MS);
     return () => {
       window.clearTimeout(debounce);
-      window.clearInterval(interval);
-      window.removeEventListener('online', flushDraft);
     };
   }, [attempt, draft, result, conflict, flushDraft]);
+
+  useEffect(() => {
+    if (!attempt || attempt.practiceMode || result || conflict) return;
+    const onOnline = () => void flushDraft();
+    const interval = window.setInterval(() => void flushDraft(), DRAFT_SYNC_INTERVAL_MS);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [attempt, result, conflict, flushDraft]);
 
   useEffect(() => {
     if (!attempt || attempt.practiceMode || result) return;
@@ -253,17 +286,41 @@ export function OnlineExamRunner() {
       setError('');
       setPending(true);
       try {
+        if (automatic) {
+          setSaveStatus('Hết giờ — đang đồng bộ và nộp bài...');
+          const jitterMs = Math.floor(Math.random() * AUTO_SUBMIT_MAX_JITTER_MS);
+          if (jitterMs > 0) {
+            await sleep(jitterMs);
+          }
+        }
+
+        const runWithRetry = async <T,>(action: () => Promise<T>): Promise<T> => {
+          const totalTries = SUBMIT_RETRY_DELAYS_MS.length + 1;
+          for (let idx = 0; idx < totalTries; idx += 1) {
+            try {
+              return await action();
+            } catch (err) {
+              const baseDelay = SUBMIT_RETRY_DELAYS_MS[idx];
+              if (baseDelay === undefined || !isTransientSubmitError(err)) {
+                throw err;
+              }
+              setSaveStatus(`Máy chủ đang bận, tự động gửi lại (${idx + 2}/${totalTries})...`);
+              await sleep(baseDelay + Math.floor(Math.random() * 400));
+            }
+          }
+          throw new Error('Không nộp được bài.');
+        };
+
         if (attempt.practiceMode && exam) {
-          const res = await apiRequest<{ result: SubmissionResult }>(
-            `/api/v1/exams/${exam.id}/practice-grade`,
-            {
+          const res = await runWithRetry(() =>
+            apiRequest<{ result: SubmissionResult }>(`/api/v1/exams/${exam.id}/practice-grade`, {
               method: 'POST',
               body: {
                 answers: draftRef.current.answers,
                 practiceMeta: attempt.practiceMeta ?? [],
                 startedAt: attempt.startedAt,
               },
-            },
+            }),
           );
           setResult(res.result);
           setPending(false);
@@ -271,20 +328,22 @@ export function OnlineExamRunner() {
           return;
         }
 
-        const res = await apiRequest<{ result: SubmissionResult }>(
-          `/api/v1/exam-attempts/${attempt.attemptId}/submit`,
-          {
-            method: 'POST',
-            body: {
-              attemptToken: attempt.attemptToken,
-              answers: draftRef.current.answers,
-              studentName: draftRef.current.studentName,
-              studentEmail: draftRef.current.studentEmail,
-              studentClass: draftRef.current.studentClass,
-              studentCode: draftRef.current.studentCode,
-              tabSwitchCount: tabSwitchRef.current,
+        const res = await runWithRetry(() =>
+          apiRequest<{ result: SubmissionResult }>(
+            `/api/v1/exam-attempts/${attempt.attemptId}/submit`,
+            {
+              method: 'POST',
+              body: {
+                attemptToken: attempt.attemptToken,
+                answers: draftRef.current.answers,
+                studentName: draftRef.current.studentName,
+                studentEmail: draftRef.current.studentEmail,
+                studentClass: draftRef.current.studentClass,
+                studentCode: draftRef.current.studentCode,
+                tabSwitchCount: tabSwitchRef.current,
+              },
             },
-          },
+          ),
         );
         setResult(res.result);
         setPending(false);

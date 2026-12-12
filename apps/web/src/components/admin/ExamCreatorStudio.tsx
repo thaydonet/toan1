@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AdminExamDetail, ExamQuestion, ExamSourceType } from '@toan1/shared';
 import { ExamDraftEditor, type ExamEditorDraft } from './ExamDraftEditor';
 import { AiSourcePanel } from './sources/AiSourcePanel';
@@ -11,7 +11,7 @@ import { WordSourcePanel } from './sources/WordSourcePanel';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 
 const SOURCES: readonly { id: CreatorSourceId; icon: string; title: string; sub: string }[] = [
-  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'Lớp 1–5, 10–12 & D1' },
+  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'api.hoc.io.vn · Lớp 1–5 · D1' },
   { id: 'json', icon: '📋', title: 'File JSON', sub: 'Nhập & phục hồi lỗi' },
   { id: 'latex', icon: '📐', title: 'File LaTeX', sub: 'Ex_TeX & TikZ SVG' },
   { id: 'word', icon: '📝', title: 'File Word', sub: '.docx + MathType' },
@@ -19,14 +19,30 @@ const SOURCES: readonly { id: CreatorSourceId; icon: string; title: string; sub:
   { id: 'ai', icon: '🤖', title: 'Tạo bằng AI', sub: 'Ma trận Lớp 1–12' },
 ];
 
+interface IncomingBankImport {
+  questions: ExamQuestion[];
+  titleHint: string;
+  gradeHint: string;
+  nonce: number;
+}
+
 interface ExamCreatorStudioProps {
   initialSource?: CreatorSourceId;
+  incomingBankImport?: IncomingBankImport | null;
+  onOpenFullBank?: () => void;
   onExamSaved: (exam: AdminExamDetail) => void;
 }
 
-export function ExamCreatorStudio({ initialSource = 'bank', onExamSaved }: ExamCreatorStudioProps) {
+export function ExamCreatorStudio({
+  initialSource = 'bank',
+  incomingBankImport = null,
+  onOpenFullBank,
+  onExamSaved,
+}: ExamCreatorStudioProps) {
   const [activeSource, setActiveSource] = useState<CreatorSourceId>(initialSource);
   const [importMode, setImportMode] = useState<'replace' | 'append'>('replace');
+  const [incomingBanner, setIncomingBanner] = useState('');
+  const lastImportNonceRef = useRef<number | null>(null);
   const [draft, setDraft] = useState<ExamEditorDraft>({
     title: '',
     description: '',
@@ -51,6 +67,10 @@ export function ExamCreatorStudio({ initialSource = 'bank', onExamSaved }: ExamC
     questions: [],
   });
 
+  useEffect(() => {
+    setActiveSource(initialSource);
+  }, [initialSource]);
+
   const handleImport = (
     sourceType: ExamSourceType,
     questions: ExamQuestion[],
@@ -68,6 +88,22 @@ export function ExamCreatorStudio({ initialSource = 'bank', onExamSaved }: ExamC
       };
     });
   };
+
+  useEffect(() => {
+    if (!incomingBankImport || incomingBankImport.questions.length === 0) return;
+    if (lastImportNonceRef.current === incomingBankImport.nonce) return;
+    lastImportNonceRef.current = incomingBankImport.nonce;
+    setActiveSource('bank');
+    handleImport(
+      'bank',
+      incomingBankImport.questions,
+      incomingBankImport.titleHint,
+      incomingBankImport.gradeHint,
+    );
+    setIncomingBanner(
+      `✅ Đã nạp ${incomingBankImport.questions.length} câu hỏi từ Ngân hàng api.hoc.io.vn vào trình soạn đề bên dưới.`,
+    );
+  }, [incomingBankImport]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -124,8 +160,15 @@ export function ExamCreatorStudio({ initialSource = 'bank', onExamSaved }: ExamC
         </div>
       </div>
 
+      {incomingBanner && (
+        <div className="admin-alert is-success" style={{ marginBottom: 0 }}>
+          {incomingBanner}
+        </div>
+      )}
+
       {activeSource === 'bank' && (
         <BankSourcePanel
+          onOpenFullBank={onOpenFullBank}
           onImportQuestions={(qs, title, grade) => handleImport('bank', qs, title, grade)}
         />
       )}

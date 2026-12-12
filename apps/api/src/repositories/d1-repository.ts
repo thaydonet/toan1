@@ -783,9 +783,35 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         )
         .run();
 
-      const row = await this.getExamAttemptById(attempt.id);
-      if (!row) throw new Error('Failed to load inserted attempt.');
-      return row;
+      return {
+        id: attempt.id,
+        exam_id: attempt.examId,
+        user_id: attempt.userId,
+        attempt_token_hash: attempt.attemptTokenHash,
+        student_name: attempt.studentName,
+        student_email: attempt.studentEmail,
+        student_class: attempt.studentClass,
+        student_code: attempt.studentCode,
+        tab_switch_count: 0,
+        snapshot_questions_json: attempt.snapshotQuestionsJson,
+        answers_json: attempt.answersJson,
+        draft_revision: 0,
+        started_at: attempt.startedAt,
+        deadline_at: attempt.deadlineAt,
+        submitted_at: null,
+        time_spent_seconds: 0,
+        status: 'in_progress',
+        grading_status: 'graded',
+        score: 0,
+        total_points: attempt.totalPoints,
+        percentage: 0,
+        correct_count: 0,
+        wrong_count: 0,
+        unanswered_count: 0,
+        result_details_json: '[]',
+        attempt_number: attempt.attemptNumber,
+        created_at: now,
+      };
     },
 
     async getExamAttemptById(id: string): Promise<ExamAttemptRow | null> {
@@ -806,23 +832,15 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       tabSwitchCount?: number,
       expectedRevision?: number,
     ): Promise<{ ok: boolean; revision: number }> {
-      const existing = await this.getExamAttemptById(id);
-      if (!existing || existing.status !== 'in_progress') {
-        return { ok: false, revision: existing?.draft_revision ?? 0 };
-      }
-      if (expectedRevision !== undefined && expectedRevision !== existing.draft_revision) {
-        return { ok: false, revision: existing.draft_revision };
-      }
-      const nextRevision = existing.draft_revision + 1;
-      const nextTabSwitch =
-        tabSwitchCount !== undefined
-          ? Math.max(existing.tab_switch_count ?? 0, tabSwitchCount)
-          : (existing.tab_switch_count ?? 0);
-      await db
+      const incomingTabSwitch = tabSwitchCount ?? 0;
+      const expectedRev = expectedRevision ?? null;
+      const res = await db
         .prepare(
           `UPDATE exam_attempts
-           SET answers_json = ?, student_name = ?, student_email = ?, student_class = ?, student_code = ?, tab_switch_count = ?, draft_revision = ?
-           WHERE id = ?`,
+           SET answers_json = ?, student_name = ?, student_email = ?, student_class = ?, student_code = ?,
+               tab_switch_count = CASE WHEN ? > COALESCE(tab_switch_count, 0) THEN ? ELSE COALESCE(tab_switch_count, 0) END,
+               draft_revision = draft_revision + 1
+           WHERE id = ? AND status = 'in_progress' AND (? IS NULL OR draft_revision = ?)`,
         )
         .bind(
           answersJson,
@@ -830,28 +848,40 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           studentEmail,
           studentClass,
           studentCode,
-          nextTabSwitch,
-          nextRevision,
+          incomingTabSwitch,
+          incomingTabSwitch,
           id,
+          expectedRev,
+          expectedRev,
         )
         .run();
-      return { ok: true, revision: nextRevision };
+
+      if ((res.meta.changes ?? 0) > 0) {
+        if (expectedRevision !== undefined) {
+          return { ok: true, revision: expectedRevision + 1 };
+        }
+        const row = await db
+          .prepare(`SELECT draft_revision FROM exam_attempts WHERE id = ? LIMIT 1`)
+          .bind(id)
+          .first<{ draft_revision: number }>();
+        return { ok: true, revision: Number(row?.draft_revision ?? 0) };
+      }
+
+      const row = await db
+        .prepare(`SELECT draft_revision FROM exam_attempts WHERE id = ? LIMIT 1`)
+        .bind(id)
+        .first<{ draft_revision: number }>();
+      return { ok: false, revision: Number(row?.draft_revision ?? 0) };
     },
 
-    async completeExamAttempt(
-      id: string,
-      completion: ExamAttemptComplete,
-    ): Promise<ExamAttemptRow | null> {
-      const existing = await this.getExamAttemptById(id);
-      const nextTabSwitch =
-        completion.tabSwitchCount !== undefined
-          ? Math.max(existing?.tab_switch_count ?? 0, completion.tabSwitchCount)
-          : (existing?.tab_switch_count ?? 0);
+    async completeExamAttempt(id: string, completion: ExamAttemptComplete): Promise<void> {
+      const incomingTabSwitch = completion.tabSwitchCount ?? 0;
       await db
         .prepare(
           `UPDATE exam_attempts SET
              answers_json = ?, student_name = ?, student_email = ?, student_class = ?, student_code = ?,
-             tab_switch_count = ?, submitted_at = ?, time_spent_seconds = ?, status = 'submitted',
+             tab_switch_count = CASE WHEN ? > COALESCE(tab_switch_count, 0) THEN ? ELSE COALESCE(tab_switch_count, 0) END,
+             submitted_at = ?, time_spent_seconds = ?, status = 'submitted',
              grading_status = ?, score = ?, total_points = ?, percentage = ?,
              correct_count = ?, wrong_count = ?, unanswered_count = ?, result_details_json = ?
            WHERE id = ?`,
@@ -862,7 +892,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           completion.studentEmail,
           completion.studentClass,
           completion.studentCode,
-          nextTabSwitch,
+          incomingTabSwitch,
+          incomingTabSwitch,
           completion.submittedAt,
           completion.timeSpentSeconds,
           completion.gradingStatus,
@@ -876,8 +907,6 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           id,
         )
         .run();
-
-      return this.getExamAttemptById(id);
     },
 
     async listAdminSubmissions(

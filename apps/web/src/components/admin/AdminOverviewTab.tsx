@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import type { AdminOverviewStats, AdminSubmissionSummary } from '@toan1/shared';
 import { RefreshCw } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
+import { fetchQuizBankStats } from '../../lib/exam/quizbankApi';
 
 interface AdminOverviewTabProps {
   onOpenCreate: (source: 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai') => void;
-  onOpenTab: (tab: 'exams' | 'results' | 'users') => void;
+  onOpenTab: (tab: 'bank' | 'exams' | 'results' | 'users') => void;
   isAdmin: boolean;
 }
 
 const QUICK_SOURCES = [
-  { id: 'bank' as const, icon: '🏦', title: 'Từ Ngân hàng', desc: 'Lớp 1–5, 10–12 & D1' },
+  { id: 'bank' as const, icon: '🏦', title: 'Từ Ngân hàng', desc: 'api.hoc.io.vn · Lớp 1–5 · D1' },
   { id: 'json' as const, icon: '📋', title: 'Từ File JSON', desc: 'Nhập nhanh & sửa lỗi' },
   { id: 'latex' as const, icon: '📐', title: 'Từ File LaTeX', desc: 'Ex_TeX & TikZ SVG' },
   { id: 'word' as const, icon: '📝', title: 'Từ File Word', desc: '.docx + MathType' },
@@ -21,6 +22,7 @@ const QUICK_SOURCES = [
 export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOverviewTabProps) {
   const [stats, setStats] = useState<AdminOverviewStats | null>(null);
   const [recent, setRecent] = useState<AdminSubmissionSummary[]>([]);
+  const [mysqlBankTotal, setMysqlBankTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -36,6 +38,13 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
       /* ignore transient */
     } finally {
       setLoading(false);
+    }
+
+    try {
+      const qbStats = await fetchQuizBankStats();
+      setMysqlBankTotal(qbStats.total_questions);
+    } catch {
+      /* ignore if upstream is unreachable */
     }
   };
 
@@ -78,6 +87,10 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
             <span>Điểm trung bình (%)</span>
             <strong>{loading ? '...' : `${stats?.averageScorePercent ?? 0}%`}</strong>
           </div>
+          <div className="admin-kpi">
+            <span>Ngân hàng (api.hoc.io.vn)</span>
+            <strong>{mysqlBankTotal !== null ? mysqlBankTotal.toLocaleString('vi-VN') : '...'}</strong>
+          </div>
           {isAdmin && (
             <div className="admin-kpi">
               <span>Tổng tài khoản D1</span>
@@ -86,7 +99,16 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
           )}
         </div>
 
-        <h3 style={{ margin: '0 0 0.6rem', fontSize: '0.98rem' }}>🚀 Tạo đề thi mới từ 6 nguồn</h3>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.6rem' }}>
+          <h3 style={{ margin: 0, fontSize: '0.98rem' }}>🚀 Tạo đề thi mới từ 6 nguồn</h3>
+          <button
+            type="button"
+            className="admin-btn admin-btn-secondary"
+            onClick={() => onOpenTab('bank')}
+          >
+            🏦 Mở Ngân hàng câu hỏi
+          </button>
+        </div>
         <div className="admin-source-grid">
           {QUICK_SOURCES.map((src) => (
             <button

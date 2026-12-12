@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DynamicQuestionEngine,
+  isDynamicQuestionTemplate,
+  processDynamicQuestion,
+} from './dynamicQuestionEngine';
+
+describe('DynamicQuestionEngine', () => {
+  it('detects explicit and implicit dynamic templates', () => {
+    expect(isDynamicQuestionTemplate({ question: 'Tính $2 + 3$' })).toBe(false);
+    expect(isDynamicQuestionTemplate({ question: 'Tính $2 + 3$', isDynamic: true })).toBe(true);
+    expect(isDynamicQuestionTemplate({ question: 'Cho $a = !a:1:5!$' })).toBe(true);
+    expect(isDynamicQuestionTemplate({ question: 'Kết quả ${tinh: 2 + 3}$' })).toBe(true);
+    expect(
+      isDynamicQuestionTemplate({ question: 'Dấu iff(!a! > 0, dương, âm)' }),
+    ).toBe(true);
+  });
+
+  it('evaluates range, choice, exclusion, and HTML table dynamic questions from api.hoc.io.vn', () => {
+    const template = {
+      question:
+        'Bảng thống kê sau ghi lại chiều cao:<table style="width:100%"><tr><th>$[!a:10:14!; {tinh: !a:10:14! + !d(2,3,4)!})$</th></tr></table>',
+      option_a: '${tinh: 4*!d(2,3,4)!}$.',
+      option_b: '${tinh: 5*!d(2,3,4)!}$.',
+      option_c: '${tinh: 1.8*!d(4,6)!}$.',
+      option_d: '${tinh: 6*!d(2,3,4)!}$.',
+      correct_option: 'B',
+      explanation:
+        'Khoảng biến thiên là $R = {tinh: !a:10:14! + 5*!d(2,3,4)!} - !a:10:14! = {tinh: 5*!d(2,3,4)!}$.',
+      isDynamic: true,
+    };
+
+    const result = processDynamicQuestion(template);
+    const a = Number(result.variables.a);
+    const d = Number(result.variables.d);
+
+    expect(a).toBeGreaterThanOrEqual(10);
+    expect(a).toBeLessThanOrEqual(14);
+    expect([2, 3, 4]).toContain(d);
+    expect(result.question).toContain(`$[${a}; ${a + d})$`);
+    expect(result.question).toContain('<table style="width:100%">');
+    expect(result.option_a).toBe(`$${4 * d}$.`);
+    expect(result.option_b).toBe(`$${5 * d}$.`);
+    expect(result.correct_option).toBe('B');
+    expect(result.explanation).toContain(`= ${5 * d}$.`);
+    expect(result.option_c).not.toContain('999999');
+  });
+
+  it('evaluates exclusions, frac(), latex(), iff(), and hidden assignments', () => {
+    const engine = new DynamicQuestionEngine();
+    const processed = engine.processQuestion({
+      question:
+        '!m={tinh: !a:2:4! + !b:2:5#!a!!}!Cho $!a:2:4!x + !b:2:5#!a!! = 0$. Nghiệm là $x = {tinh: latex(-!b!, !a!)}$, dạng iff(!m! > 4, lớn, nhỏ).',
+      correct_option: '{tinh: frac(-!b!, !a!)}',
+      explanation: 'Tổng $a+b = !m!$.',
+    });
+
+    const a = Number(processed.variables.a);
+    const b = Number(processed.variables.b);
+    const m = Number(processed.variables.m);
+
+    expect(a).not.toBe(b);
+    expect(m).toBe(a + b);
+    expect(processed.question).not.toContain('!m=');
+    expect(processed.question).toContain('\\frac');
+    expect(processed.question).toContain(m > 4 ? 'lớn' : 'nhỏ');
+    expect(processed.explanation).toContain(`= ${m}$.`);
+  });
+});

@@ -6,6 +6,7 @@ import type {
   UserRole,
 } from '@toan1/shared';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
+import { resolveAttemptSnapshot } from '../services/exam-grader.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
 import {
   generateOpaqueToken,
@@ -522,7 +523,7 @@ export async function handleAuthRoutes(
       return jsonResponse(payload);
     }
 
-    const rawQuestions = parseJsonSafe<ExamQuestion[]>(attempt.snapshot_questions_json, []);
+    const rawQuestions = resolveAttemptSnapshot(attempt.snapshot_questions_json, exam.questions_json);
     const rawAnswers = parseJsonSafe<Record<string, string>>(attempt.answers_json, {});
     const rawResults = parseJsonSafe<SubmissionQuestionGrade[]>(attempt.result_details_json, []);
 

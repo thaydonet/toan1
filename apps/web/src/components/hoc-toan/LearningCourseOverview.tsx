@@ -18,6 +18,7 @@ import {
 } from '../../lib/hoc-toan/service';
 import { useLearningProgress } from '../../lib/hoc-toan/useLearningProgress';
 import { ArrowRight, CheckCircle2, ExternalLink, Layers3 } from './LearningIcons';
+import { ThptBankPracticePanel } from './ThptBankPracticePanel';
 import './hoc-toan.css';
 
 const EMPTY_SUMMARY: LearningSummary = {
@@ -342,6 +343,12 @@ export function LearningCourseOverview() {
                   ) : null,
                 )}
               </div>
+              {level === 'thpt' &&
+                (externalCatalog.grade === 10 ||
+                  externalCatalog.grade === 11 ||
+                  externalCatalog.grade === 12) && (
+                  <ThptBankPracticePanel grade={externalCatalog.grade} />
+                )}
             </div>
           ) : (
             catalog && (

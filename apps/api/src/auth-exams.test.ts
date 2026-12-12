@@ -15,6 +15,7 @@ import type {
 import { createApiHandler, type Env } from './index.js';
 import { InMemoryRateLimiter } from './middleware/rate-limit.js';
 import { createMemoryRepository } from './repositories/memory-repository.js';
+import { sha256Hex } from './services/auth-service.js';
 import type { EmailMessage } from './services/email-service.js';
 
 function makeApp() {
@@ -1056,5 +1057,253 @@ describe('Auth, Exams, Results & Bank API', () => {
       { method: 'DELETE', token: teacherToken },
     );
     expect(delStudent.status).toBe(200);
+  });
+
+  it('stores compact v2 snapshots, keeps v1 compatibility, skips viewCount write on official exams, and allows >30 starts per IP', async () => {
+    const { repo, fetch, env } = makeApp();
+
+    const adminReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin@toan1.com',
+        password: 'password123',
+        fullName: 'Admin',
+        studentClass: '',
+      },
+    });
+    const adminToken = ((await adminReg.json()) as { token: string }).token;
+
+    const stuReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'hs-compact@toan1.com',
+        password: 'password123',
+        fullName: 'Học Sinh A',
+        studentClass: '12A1',
+      },
+    });
+    const studentToken = ((await stuReg.json()) as { token: string }).token;
+
+    const longExplanation = 'Giải thích chi tiết '.repeat(25);
+    const officialQuestions = Array.from({ length: 10 }, (_, idx) => ({
+      type: 'mcq' as const,
+      question: `Câu hỏi trắc nghiệm số ${idx + 1}: Tính giá trị biểu thức ${idx + 1} + ${idx + 2}.`,
+      option_a: `${idx + 1}`,
+      option_b: `${idx + 3}`,
+      option_c: `${idx + 5}`,
+      option_d: `${idx + 7}`,
+      correct_option: 'B',
+      explanation: longExplanation,
+    }));
+
+    const officialRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề thi chính thức Toán 12',
+        grade: 'Lớp 12',
+        isOfficialExam: true,
+        shuffleQuestions: true,
+        shuffleOptions: true,
+        maxAttempts: 0,
+        questions: officialQuestions,
+      },
+    });
+    expect(officialRes.status).toBe(201);
+    const officialExam = ((await officialRes.json()) as { exam: AdminExamDetail }).exam;
+
+    const practiceRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề luyện tập Toán 12',
+        grade: 'Lớp 12',
+        isOfficialExam: false,
+        questions: officialQuestions.slice(0, 2),
+      },
+    });
+    expect(practiceRes.status).toBe(201);
+    const practiceExam = ((await practiceRes.json()) as { exam: AdminExamDetail }).exam;
+
+    // Official exam GET does not increment viewCount, practice exam GET does
+    const getOfficial1 = await req(fetch, env, `/api/v1/exams/${officialExam.slug}`);
+    const getOfficial2 = await req(fetch, env, `/api/v1/exams/${officialExam.slug}`);
+    expect(((await getOfficial1.json()) as { exam: PublicExamSummary }).exam.viewCount).toBe(0);
+    expect(((await getOfficial2.json()) as { exam: PublicExamSummary }).exam.viewCount).toBe(0);
+
+    const getPractice1 = await req(fetch, env, `/api/v1/exams/${practiceExam.slug}`);
+    expect(((await getPractice1.json()) as { exam: PublicExamSummary }).exam.viewCount).toBe(1);
+
+    // Start official attempt -> stored snapshot is compact v2 and much smaller than full questions
+    const startRes = await req(fetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
+      method: 'POST',
+      token: studentToken,
+      body: {
+        studentName: 'Học Sinh A',
+        studentClass: '12A1',
+        studentCode: '001',
+      },
+    });
+    expect(startRes.status).toBe(201);
+    const { attempt } = (await startRes.json()) as { attempt: SubmissionAttempt };
+    expect(attempt.questions).toHaveLength(10);
+
+    const storedAttempt = await repo.getExamAttemptById(attempt.attemptId);
+    const storedExam = await repo.getExamBySlugOrId(officialExam.id);
+    expect(storedAttempt).not.toBeNull();
+    expect(storedExam).not.toBeNull();
+    const parsedSnapshot = JSON.parse(storedAttempt!.snapshot_questions_json) as {
+      v: number;
+      meta: unknown[];
+      types: Record<string, string>;
+    };
+    expect(parsedSnapshot.v).toBe(2);
+    expect(parsedSnapshot.meta).toHaveLength(10);
+    expect(Object.keys(parsedSnapshot.types)).toHaveLength(10);
+    expect(storedAttempt!.snapshot_questions_json.length).toBeLessThan(
+      storedExam!.questions_json.length / 2,
+    );
+
+    // Resume compact attempt returns all 10 stripped questions
+    const resumeRes = await req(fetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
+      method: 'POST',
+      token: studentToken,
+      body: {
+        attemptId: attempt.attemptId,
+        attemptToken: attempt.attemptToken,
+        studentName: 'Học Sinh A',
+        studentClass: '12A1',
+        studentCode: '001',
+        fresh: false,
+      },
+    });
+    expect(resumeRes.status).toBe(200);
+    const resumed = ((await resumeRes.json()) as { attempt: SubmissionAttempt }).attempt;
+    expect(resumed.questions).toHaveLength(10);
+
+    // Draft validates directly against compact v2 types
+    const badDraft = await req(fetch, env, `/api/v1/exam-attempts/${attempt.attemptId}/draft`, {
+      method: 'POST',
+      body: {
+        attemptToken: attempt.attemptToken,
+        studentName: 'Học Sinh A',
+        studentClass: '12A1',
+        studentCode: '001',
+        revision: 0,
+        answers: { q1: 'Z' },
+      },
+    });
+    expect(badDraft.status).toBe(400);
+
+    const goodDraft = await req(fetch, env, `/api/v1/exam-attempts/${attempt.attemptId}/draft`, {
+      method: 'POST',
+      body: {
+        attemptToken: attempt.attemptToken,
+        studentName: 'Học Sinh A',
+        studentClass: '12A1',
+        studentCode: '001',
+        revision: 0,
+        answers: { q1: 'A' },
+      },
+    });
+    expect(goodDraft.status).toBe(200);
+    expect(((await goodDraft.json()) as { revision: number }).revision).toBe(1);
+
+    // Submit compact attempt and verify admin & student detail resolution
+    const submitRes = await req(fetch, env, `/api/v1/exam-attempts/${attempt.attemptId}/submit`, {
+      method: 'POST',
+      body: {
+        attemptToken: attempt.attemptToken,
+        studentName: 'Học Sinh A',
+        studentClass: '12A1',
+        studentCode: '001',
+        answers: { q1: 'A' },
+      },
+    });
+    expect(submitRes.status).toBe(201);
+
+    const adminDetailRes = await req(fetch, env, `/api/v1/admin/results/${attempt.attemptId}`, {
+      token: adminToken,
+    });
+    expect(adminDetailRes.status).toBe(200);
+    const adminDetail = ((await adminDetailRes.json()) as { detail: AdminSubmissionDetail }).detail;
+    expect(adminDetail.questions).toHaveLength(10);
+
+    const myDetailRes = await req(fetch, env, `/api/v1/auth/my-results/${attempt.attemptId}`, {
+      token: studentToken,
+    });
+    expect(myDetailRes.status).toBe(200);
+    const myDetail = (await myDetailRes.json()) as StudentSubmissionReviewResponse;
+    expect(myDetail.detail?.questions).toHaveLength(10);
+
+    // Legacy v1 full-array snapshot compatibility
+    const legacyToken = 'legacy-secret-token';
+    const legacyRow = await repo.insertExamAttempt({
+      id: 'legacy-attempt-1',
+      examId: officialExam.id,
+      userId: null,
+      attemptTokenHash: await sha256Hex(legacyToken),
+      studentName: 'Legacy HS',
+      studentEmail: 'legacy@toan1.local',
+      studentClass: '12A2',
+      studentCode: '099',
+      snapshotQuestionsJson: JSON.stringify([
+        {
+          id: 'q1',
+          type: 'mcq',
+          question: '1 + 1 = ?',
+          option_a: '1',
+          option_b: '2',
+          option_c: '3',
+          option_d: '4',
+          correct_option: 'B',
+        },
+      ]),
+      answersJson: '{}',
+      startedAt: Math.floor(Date.now() / 1000),
+      deadlineAt: null,
+      totalPoints: 0,
+      attemptNumber: 1,
+    });
+
+    const legacyDraft = await req(fetch, env, `/api/v1/exam-attempts/${legacyRow.id}/draft`, {
+      method: 'POST',
+      body: {
+        attemptToken: legacyToken,
+        studentName: 'Legacy HS',
+        studentClass: '12A2',
+        studentCode: '099',
+        revision: 0,
+        answers: { q1: 'B' },
+      },
+    });
+    expect(legacyDraft.status).toBe(200);
+
+    const legacySubmit = await req(fetch, env, `/api/v1/exam-attempts/${legacyRow.id}/submit`, {
+      method: 'POST',
+      body: {
+        attemptToken: legacyToken,
+        studentName: 'Legacy HS',
+        studentClass: '12A2',
+        studentCode: '099',
+        answers: { q1: 'B' },
+      },
+    });
+    expect(legacySubmit.status).toBe(201);
+    const legacyResult = ((await legacySubmit.json()) as { result: SubmissionResult }).result;
+    expect(legacyResult.correctCount).toBe(1);
+
+    // School lab concurrency: >30 students (45 consecutive starts) from same IP succeed without 429
+    for (let i = 1; i <= 45; i += 1) {
+      const res = await req(fetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
+        method: 'POST',
+        body: {
+          studentName: `Thí sinh ${i}`,
+          studentClass: '12A3',
+          studentCode: String(i).padStart(3, '0'),
+        },
+      });
+      expect(res.status).toBe(201);
+    }
   });
 });

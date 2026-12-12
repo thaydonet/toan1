@@ -7,8 +7,11 @@ import {
   formatPublicResults,
   gradeExamSubmission,
   reconstructPracticeSnapshot,
+  resolveAttemptSnapshot,
+  serializeCompactAttemptSnapshot,
   stripQuestionAnswers,
   validateExamAnswers,
+  validateExamAnswersFromSnapshotJson,
 } from '../services/exam-grader.js';
 import {
   validateDraftOrSubmitPayload,
@@ -89,15 +92,20 @@ export async function handleExamRoutes(
     if (!exam || exam.status !== 'published') {
       return jsonResponse({ error: 'Không tìm thấy đề thi.' }, 404);
     }
-    await ctx.repo.incrementExamViewCount(exam.id);
+    if (exam.is_official_exam === 0) {
+      await ctx.repo.incrementExamViewCount(exam.id);
+      return jsonResponse({
+        exam: toPublicExamSummary({ ...exam, view_count: exam.view_count + 1 }),
+      });
+    }
     return jsonResponse({
-      exam: toPublicExamSummary({ ...exam, view_count: exam.view_count + 1 }),
+      exam: toPublicExamSummary(exam),
     });
   }
 
   const startAttemptMatch = /^\/api\/v1\/exams\/([a-zA-Z0-9_-]{1,100})\/attempts$/.exec(path);
   if (method === 'POST' && startAttemptMatch) {
-    const rate = ctx.rateLimiter.check(getClientRateKey(request, 'exam-start'), 30, 60_000);
+    const rate = ctx.rateLimiter.check(getClientRateKey(request, 'exam-start'), 300, 60_000);
     if (!rate.allowed) {
       return jsonResponse({ error: 'Quá nhiều lượt mở đề. Vui lòng thử lại sau.' }, 429, {
         'retry-after': String(rate.retryAfterSeconds),
@@ -130,7 +138,10 @@ export async function handleExamRoutes(
       const existing = await ctx.repo.getExamAttemptById(data.attemptId);
       const tokenHash = await sha256Hex(data.attemptToken);
       if (existing && existing.exam_id === exam.id && existing.attempt_token_hash === tokenHash) {
-        const snapshot = parseJsonSafe<ExamQuestion[]>(existing.snapshot_questions_json, []);
+        const snapshot = resolveAttemptSnapshot(
+          existing.snapshot_questions_json,
+          exam.questions_json,
+        );
         const answers = parseJsonSafe<Record<string, string>>(existing.answers_json, {});
         const draft: ExamDraft = {
           answers,
@@ -268,7 +279,7 @@ export async function handleExamRoutes(
       );
     }
 
-    const { snapshot } = createAttemptSnapshotWithMeta(
+    const { snapshot, meta } = createAttemptSnapshotWithMeta(
       baseQuestions,
       exam.shuffle_questions === 1,
       exam.shuffle_options === 1,
@@ -292,7 +303,7 @@ export async function handleExamRoutes(
       studentEmail,
       studentClass,
       studentCode,
-      snapshotQuestionsJson: JSON.stringify(snapshot),
+      snapshotQuestionsJson: serializeCompactAttemptSnapshot(meta, snapshot),
       answersJson: '{}',
       startedAt: nowSec,
       deadlineAt,
@@ -422,8 +433,10 @@ export async function handleExamRoutes(
       return jsonResponse({ error: 'Bài thi đã được nộp.' }, 409);
     }
 
-    const snapshot = parseJsonSafe<ExamQuestion[]>(attempt.snapshot_questions_json, []);
-    const ansError = validateExamAnswers(snapshot, validation.data.answers);
+    const ansError = validateExamAnswersFromSnapshotJson(
+      attempt.snapshot_questions_json,
+      validation.data.answers,
+    );
     if (ansError) {
       return jsonResponse({ error: ansError }, 400);
     }
@@ -509,7 +522,10 @@ export async function handleExamRoutes(
       return jsonResponse({ result: existingResult }, 200);
     }
 
-    const snapshot = parseJsonSafe<ExamQuestion[]>(attempt.snapshot_questions_json, []);
+    const snapshot = resolveAttemptSnapshot(
+      attempt.snapshot_questions_json,
+      exam.questions_json,
+    );
     const ansError = validateExamAnswers(snapshot, validation.data.answers);
     if (ansError) {
       return jsonResponse({ error: ansError }, 400);

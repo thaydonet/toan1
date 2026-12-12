@@ -14,6 +14,7 @@ export interface Env {
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;
   PUBLIC_SITE_URL?: string;
+  QUIZBANK_API_URL?: string;
   DB?: D1Database;
 }
 
@@ -21,6 +22,7 @@ export interface ApiHandlerOptions {
   repo?: Toan1Repository;
   rateLimiter?: RateLimiter;
   emailSender?: EmailSender;
+  fetchFn?: typeof fetch;
 }
 
 const defaultRateLimiter = new InMemoryRateLimiter();
@@ -47,6 +49,8 @@ export function createApiHandler(options: ApiHandlerOptions = {}) {
       aiModel: env.AI_MODEL,
       publicSiteUrl: env.PUBLIC_SITE_URL,
       emailSender,
+      quizBankApiUrl: env.QUIZBANK_API_URL,
+      fetchFn: options.fetchFn,
     });
   };
 }

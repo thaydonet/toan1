@@ -15,6 +15,7 @@ import {
   applyEssayGrades,
   countQuestionTypes,
   detectExamGrade,
+  resolveAttemptSnapshot,
   slugifyExamTitle,
 } from '../services/exam-grader.js';
 import {
@@ -464,7 +465,7 @@ export async function handleAdminRoutes(
           submittedAt: attempt.submitted_at,
           createdAt: attempt.created_at,
         },
-        questions: parseJsonSafe<ExamQuestion[]>(attempt.snapshot_questions_json, []),
+        questions: resolveAttemptSnapshot(attempt.snapshot_questions_json, exam.questions_json),
         answers: parseJsonSafe<Record<string, string>>(attempt.answers_json, {}),
         results: parseJsonSafe<SubmissionQuestionGrade[]>(attempt.result_details_json, []),
       };

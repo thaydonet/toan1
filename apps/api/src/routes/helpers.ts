@@ -16,6 +16,8 @@ export interface RouterContext {
   aiModel?: string;
   publicSiteUrl?: string;
   emailSender?: EmailSender;
+  quizBankApiUrl?: string;
+  fetchFn?: typeof fetch;
 }
 
 export function jsonResponse(

@@ -172,6 +172,149 @@ export function stripQuestionAnswers(questions: readonly ExamQuestion[]): Public
   return questions.map(({ correct_option: _c, explanation: _e, ...rest }) => rest);
 }
 
+export interface CompactAttemptSnapshotV2 {
+  v: 2;
+  meta: PracticeQuestionMeta[];
+  types: Record<string, ExamQuestionType>;
+}
+
+/**
+ * Serializes an attempt's question order/option permutation and question types
+ * into a compact JSON payload (~1-2 KB instead of duplicating full questions).
+ */
+export function serializeCompactAttemptSnapshot(
+  meta: readonly PracticeQuestionMeta[],
+  snapshot: readonly ExamQuestion[],
+): string {
+  const types: Record<string, ExamQuestionType> = {};
+  for (const q of snapshot) {
+    types[q.id] = q.type;
+  }
+  const payload: CompactAttemptSnapshotV2 = {
+    v: 2,
+    meta: [...meta],
+    types,
+  };
+  return JSON.stringify(payload);
+}
+
+/**
+ * Resolves either a legacy v1 full-question array or a v2 compact snapshot back
+ * into the ordered list of ExamQuestions for this attempt.
+ */
+export function resolveAttemptSnapshot(
+  rawSnapshotJson: string,
+  examQuestionsJson?: string | null,
+): ExamQuestion[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawSnapshotJson);
+  } catch {
+    return [];
+  }
+
+  if (Array.isArray(parsed)) {
+    return parsed as ExamQuestion[];
+  }
+
+  if (
+    parsed &&
+    typeof parsed === 'object' &&
+    (parsed as { v?: unknown }).v === 2 &&
+    Array.isArray((parsed as { meta?: unknown }).meta)
+  ) {
+    let baseQuestions: ExamQuestion[] = [];
+    if (examQuestionsJson) {
+      try {
+        const parsedBase = JSON.parse(examQuestionsJson);
+        if (Array.isArray(parsedBase)) {
+          baseQuestions = parsedBase as ExamQuestion[];
+        }
+      } catch {
+        return [];
+      }
+    }
+    return reconstructPracticeSnapshot(
+      baseQuestions,
+      (parsed as CompactAttemptSnapshotV2).meta,
+    ) ?? [];
+  }
+
+  return [];
+}
+
+function validateSingleExamAnswer(
+  questionType: ExamQuestionType | undefined,
+  id: string,
+  answer: unknown,
+): string | null {
+  if (!questionType) {
+    return `Câu trả lời "${id}" không thuộc lượt thi này.`;
+  }
+  if (typeof answer !== 'string' || answer.length > 10_000) {
+    return `Đáp án câu ${id} không hợp lệ hoặc quá dài.`;
+  }
+  if (answer === '') return null;
+
+  if (questionType === 'mcq' && !/^[ABCD]$/.test(answer)) {
+    return `Đáp án trắc nghiệm câu ${id} phải là A, B, C hoặc D.`;
+  }
+
+  if (questionType === 'msq') {
+    const seen = new Set<string>();
+    for (const part of answer.split(',')) {
+      const match = /^([a-d]):(true|false)$/.exec(part);
+      if (!match || !match[1] || seen.has(match[1])) {
+        return `Đáp án Đúng/Sai câu ${id} không hợp lệ.`;
+      }
+      seen.add(match[1]);
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Validates answers directly from a stored v1 or v2 snapshot_questions_json
+ * without needing to load or reconstruct the full exam questions.
+ */
+export function validateExamAnswersFromSnapshotJson(
+  rawSnapshotJson: string,
+  answers: Record<string, string>,
+): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawSnapshotJson);
+  } catch {
+    return 'Dữ liệu lượt thi không hợp lệ.';
+  }
+
+  if (Array.isArray(parsed)) {
+    return validateExamAnswers(parsed as ExamQuestion[], answers);
+  }
+
+  if (
+    parsed &&
+    typeof parsed === 'object' &&
+    (parsed as { v?: unknown }).v === 2 &&
+    (parsed as { types?: unknown }).types &&
+    typeof (parsed as { types?: unknown }).types === 'object'
+  ) {
+    const typeMap = (parsed as CompactAttemptSnapshotV2).types;
+    for (const [id, answer] of Object.entries(answers)) {
+      const err = validateSingleExamAnswer(
+        Object.prototype.hasOwnProperty.call(typeMap, id) ? typeMap[id] : undefined,
+        id,
+        answer,
+      );
+      if (err) return err;
+    }
+    return null;
+  }
+
+  return 'Dữ liệu lượt thi không hợp lệ.';
+}
+
 export function validateExamAnswers(
   questions: readonly ExamQuestion[],
   answers: Record<string, string>,
@@ -179,29 +322,8 @@ export function validateExamAnswers(
   const byId = new Map<string, ExamQuestion>(questions.map((q) => [q.id, q]));
 
   for (const [id, answer] of Object.entries(answers)) {
-    const question = byId.get(id);
-    if (!question) {
-      return `Câu trả lời "${id}" không thuộc lượt thi này.`;
-    }
-    if (typeof answer !== 'string' || answer.length > 10_000) {
-      return `Đáp án câu ${id} không hợp lệ hoặc quá dài.`;
-    }
-    if (answer === '') continue;
-
-    if (question.type === 'mcq' && !/^[ABCD]$/.test(answer)) {
-      return `Đáp án trắc nghiệm câu ${id} phải là A, B, C hoặc D.`;
-    }
-
-    if (question.type === 'msq') {
-      const seen = new Set<string>();
-      for (const part of answer.split(',')) {
-        const match = /^([a-d]):(true|false)$/.exec(part);
-        if (!match || !match[1] || seen.has(match[1])) {
-          return `Đáp án Đúng/Sai câu ${id} không hợp lệ.`;
-        }
-        seen.add(match[1]);
-      }
-    }
+    const err = validateSingleExamAnswer(byId.get(id)?.type, id, answer);
+    if (err) return err;
   }
 
   return null;
