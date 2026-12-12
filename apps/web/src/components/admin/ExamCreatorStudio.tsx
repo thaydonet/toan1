@@ -11,7 +11,7 @@ import { WordSourcePanel } from './sources/WordSourcePanel';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 
 const SOURCES: readonly { id: CreatorSourceId; icon: string; title: string; sub: string }[] = [
-  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'api.hoc.io.vn · Lớp 1–5 · D1' },
+  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'api.hoc.io.vn (10–12) · D1 (Toán 1–9)' },
   { id: 'json', icon: '📋', title: 'File JSON', sub: 'Nhập & phục hồi lỗi' },
   { id: 'latex', icon: '📐', title: 'File LaTeX', sub: 'Ex_TeX & TikZ SVG' },
   { id: 'word', icon: '📝', title: 'File Word', sub: '.docx + MathType' },

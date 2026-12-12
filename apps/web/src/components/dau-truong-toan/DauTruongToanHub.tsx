@@ -17,7 +17,7 @@ import {
   type ArenaBankQuestion,
   type ArenaLevelFilter,
 } from '../../data/dau-truong-toan/arena-bank';
-import { loadBuiltInBankForGrade } from '../../lib/exam/questionBankCatalog';
+import { getLearningCatalog } from '../../lib/hoc-toan/service';
 import {
   fetchQuizBankChapters,
   fetchQuizBankQuestionsByGrade,
@@ -320,9 +320,11 @@ export function DauTruongToanHub() {
           return;
         }
       } else if (gradeNumber >= 1 && gradeNumber <= 5) {
-        const builtIn = await loadBuiltInBankForGrade(gradeNumber);
-        if (builtIn.length > 0) {
-          const pool = [...builtIn];
+        const catalog = getLearningCatalog(gradeNumber);
+        const primaryQuestions =
+          catalog?.chapters.flatMap((c) => c.lessons.flatMap((l) => l.questions)) ?? [];
+        if (primaryQuestions.length > 0) {
+          const pool = [...primaryQuestions];
           for (let i = pool.length - 1; i > 0; i -= 1) {
             const j = Math.floor(Math.random() * (i + 1));
             const a = pool[i]!;
@@ -330,7 +332,15 @@ export function DauTruongToanHub() {
             pool[i] = b;
             pool[j] = a;
           }
-          setRoomQuestions(pool.slice(0, 10).map((item) => examQuestionToArenaQuestion(item.question)));
+          setRoomQuestions(
+            pool.slice(0, 10).map((q) => ({
+              id: q.id,
+              prompt: q.prompt,
+              options: q.options,
+              answerIndex: Number.isInteger(q.correct) ? q.correct : 0,
+              ...(q.explanation ? { explanation: q.explanation } : {}),
+            })),
+          );
           setRoomSourceLabel(`Kho Toán ${gradeNumber} Kết nối tri thức`);
           return;
         }

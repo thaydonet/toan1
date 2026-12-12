@@ -56,15 +56,6 @@ const { currentPath } = Astro.props;
       >
         Đăng nhập
       </a>
-      <a
-        class="header-admin-pill"
-        href="/admin/"
-        data-header-admin
-        hidden
-        aria-label="Trang quản trị tạo đề"
-      >
-        ⚙️ Admin
-      </a>
     </div>
   </div>
 </header>
@@ -88,14 +79,12 @@ const { currentPath } = Astro.props;
     const labelEl = document.querySelector<HTMLElement>('[data-footer-auth-label]');
     const headerAuthEl = document.querySelector<HTMLElement>('[data-header-auth]');
     const registerEl = document.querySelector<HTMLElement>('[data-footer-register]');
-    const adminEl = document.querySelector<HTMLElement>('[data-header-admin]');
     try {
       const raw = localStorage.getItem(AUTH_USER_KEY);
       if (!raw) {
         if (labelEl) labelEl.textContent = 'Đăng nhập';
         if (headerAuthEl) headerAuthEl.textContent = 'Đăng nhập';
         if (registerEl) registerEl.hidden = false;
-        if (adminEl) adminEl.hidden = true;
         return;
       }
       const user = JSON.parse(raw) as { fullName?: string; role?: string };
@@ -104,12 +93,10 @@ const { currentPath } = Astro.props;
       if (labelEl) labelEl.textContent = `👤 ${firstName}`;
       if (headerAuthEl) headerAuthEl.textContent = `👤 ${firstName}`;
       if (registerEl) registerEl.hidden = true;
-      if (adminEl) adminEl.hidden = user.role !== 'teacher' && user.role !== 'admin';
     } catch {
       if (labelEl) labelEl.textContent = 'Đăng nhập';
       if (headerAuthEl) headerAuthEl.textContent = 'Đăng nhập';
       if (registerEl) registerEl.hidden = false;
-      if (adminEl) adminEl.hidden = true;
     }
   };
 

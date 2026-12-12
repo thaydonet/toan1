@@ -50,7 +50,7 @@ describe('DynamicQuestionEngine', () => {
     const engine = new DynamicQuestionEngine();
     const processed = engine.processQuestion({
       question:
-        '!m={tinh: !a:2:4! + !b:2:5#!a!!}!Cho $!a:2:4!x + !b:2:5#!a!! = 0$. Nghiệm là $x = {tinh: latex(-!b!, !a!)}$, dạng iff(!m! > 4, lớn, nhỏ).',
+        '!m={tinh: !a:2:4! + !b:2:5#!a!!}!Cho $!a:2:4!x + !b:2:5#!a!! = 0$. Tổng cố định ${tinh: latex(-3, 2)}$ và ${tinh: frac(-4, 2)}$, dạng iff(!m! > 4, lớn, nhỏ).',
       correct_option: '{tinh: frac(-!b!, !a!)}',
       explanation: 'Tổng $a+b = !m!$.',
     });
@@ -62,7 +62,8 @@ describe('DynamicQuestionEngine', () => {
     expect(a).not.toBe(b);
     expect(m).toBe(a + b);
     expect(processed.question).not.toContain('!m=');
-    expect(processed.question).toContain('\\frac');
+    expect(processed.question).toContain('-\\frac{3}{2}');
+    expect(processed.question).toContain('-2');
     expect(processed.question).toContain(m > 4 ? 'lớn' : 'nhỏ');
     expect(processed.explanation).toContain(`= ${m}$.`);
   });

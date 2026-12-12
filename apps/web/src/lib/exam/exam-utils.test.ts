@@ -4,7 +4,6 @@ import { answerState, groupExamQuestions } from './examPresentation';
 import { parseLenientQuizJson, validateQuestionIssues } from './lenientQuizParser';
 import { buildMatrixPrompt, defaultMatrix, MATH_GRADES } from './aiMatrix';
 import { parseAIQuiz, stripOptionLabel } from './aiQuiz';
-import { loadBuiltInBankForGrade } from './questionBankCatalog';
 
 describe('exam utilities', () => {
   it('groups exam questions into MOET sections and computes answer states', () => {
@@ -106,13 +105,5 @@ describe('exam utilities', () => {
       }),
     );
     expect(aiQuiz.questions[0]?.option_a).toBe('1');
-  });
-
-  it('loads built-in question banks for primary (1-5) and THPT (10-12)', async () => {
-    const grade1 = await loadBuiltInBankForGrade(1);
-    const grade12 = await loadBuiltInBankForGrade(12);
-    expect(grade1.length).toBeGreaterThan(20);
-    expect(grade12.length).toBeGreaterThan(20);
-    expect(grade1[0]?.question.type).toBe('mcq');
   });
 });

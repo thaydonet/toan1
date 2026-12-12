@@ -1,18 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import type {
   BankQuestionRecord,
   ExamDifficulty,
   ExamQuestion,
   ExamQuestionType,
 } from '@toan1/shared';
-import { CheckSquare, ExternalLink, Plus, Shuffle, Square } from 'lucide-react';
+import { CheckSquare, ExternalLink, Plus, Shuffle, Square, Trash2, Upload } from 'lucide-react';
 import { apiRequest } from '../../../lib/api-client';
 import { processDynamicQuestion } from '../../../lib/exam/dynamicQuestionEngine';
-import {
-  BUILT_IN_BANK_GRADES,
-  loadBuiltInBankForGrade,
-  type BuiltInBankQuestion,
-} from '../../../lib/exam/questionBankCatalog';
+import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
 import {
   detectGradeFromSubjectName,
   fetchQuizBankChapters,
@@ -21,6 +17,7 @@ import {
   fetchQuizBankQuestionTypes,
   fetchQuizBankSubjects,
   fetchRandomQuizBankQuestions,
+  normalizeMsqCorrectOption,
   searchQuizBankQuestions,
   toExamQuestion,
   type QuizBankChapter,
@@ -38,16 +35,57 @@ interface BankSourcePanelProps {
 
 const MYSQL_PAGE_SIZE = 20;
 
+const D1_GRADES = [
+  'Toán 1',
+  'Toán 2',
+  'Toán 3',
+  'Toán 4',
+  'Toán 5',
+  'Toán 6',
+  'Toán 7',
+  'Toán 8',
+  'Toán 9',
+] as const;
+
+const D1_EXAM_TERMS = [
+  'Học kỳ 1',
+  'Học kỳ 2',
+  'Giữa học kỳ 1',
+  'Giữa học kỳ 2',
+  'Ôn tập / Chuyên đề',
+] as const;
+
+const TYPE_LABELS: Record<ExamQuestionType, string> = {
+  mcq: 'Trắc nghiệm',
+  msq: 'Đúng / Sai',
+  sa: 'Trả lời ngắn',
+  tl: 'Tự luận',
+};
+
+const DIFF_LABELS: Record<ExamDifficulty, string> = {
+  easy: 'Dễ',
+  medium: 'TB',
+  hard: 'Khó',
+};
+
+function resolveD1GradeHint(gradeLabel: string): string {
+  const match = /\b([1-9])\b/.exec(gradeLabel);
+  return match?.[1] ? `Lớp ${match[1]}` : 'Khác';
+}
+
 export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourcePanelProps) {
-  const [sourceMode, setSourceMode] = useState<'mysql' | 'builtin' | 'd1'>('mysql');
-  const [grade, setGrade] = useState<number>(12);
-  const [builtInItems, setBuiltInItems] = useState<BuiltInBankQuestion[]>([]);
+  const [sourceMode, setSourceMode] = useState<'mysql' | 'd1'>('mysql');
   const [d1Items, setD1Items] = useState<BankQuestionRecord[]>([]);
   const [loading, setLoading] = useState(false);
-  const [chapterFilter, setChapterFilter] = useState('all');
-  const [search, setSearch] = useState('');
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [randomCount, setRandomCount] = useState(10);
+
+  // D1 filters & selection
+  const [d1GradeFilter, setD1GradeFilter] = useState<string>('all');
+  const [d1TermFilter, setD1TermFilter] = useState<string>('all');
+  const [d1TypeFilter, setD1TypeFilter] = useState<'all' | ExamQuestionType>('all');
+  const [d1DiffFilter, setD1DiffFilter] = useState<'all' | ExamDifficulty>('all');
+  const [d1Search, setD1Search] = useState('');
+  const [d1SelectedIds, setD1SelectedIds] = useState<Set<string>>(new Set());
 
   // MySQL (api.hoc.io.vn) state
   const [mysqlSubjects, setMysqlSubjects] = useState<QuizBankSubject[]>([]);
@@ -67,16 +105,20 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
   const [mysqlPage, setMysqlPage] = useState(1);
   const [mysqlTotal, setMysqlTotal] = useState(0);
   const [mysqlItems, setMysqlItems] = useState<QuizBankQuestion[]>([]);
-  const [mysqlSelectedMap, setMysqlSelectedMap] = useState<Map<number, QuizBankQuestion>>(new Map());
+  const [mysqlSelectedMap, setMysqlSelectedMap] = useState<Map<number, QuizBankQuestion>>(
+    new Map(),
+  );
   const [mysqlError, setMysqlError] = useState('');
 
-  // Add to D1 bank form
+  // Add to D1 bank form (Toán 1–9 · Học kỳ 1, 2)
   const [showAddD1, setShowAddD1] = useState(false);
-  const [newGrade, setNewGrade] = useState('Toán 12');
-  const [newChapter, setNewChapter] = useState('');
+  const [addMode, setAddMode] = useState<'single' | 'json'>('single');
+  const [newGrade, setNewGrade] = useState<string>('Toán 1');
+  const [newTerm, setNewTerm] = useState<string>('Học kỳ 1');
   const [newLesson, setNewLesson] = useState('');
   const [newQuestionType, setNewQuestionType] = useState('');
   const [newType, setNewType] = useState<ExamQuestionType>('mcq');
+  const [newDifficulty, setNewDifficulty] = useState<ExamDifficulty>('medium');
   const [newQuestion, setNewQuestion] = useState('');
   const [newOptA, setNewOptA] = useState('');
   const [newOptB, setNewOptB] = useState('');
@@ -84,6 +126,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
   const [newOptD, setNewOptD] = useState('');
   const [newCorrect, setNewCorrect] = useState('A');
   const [newExpl, setNewExpl] = useState('');
+  const [bulkJsonText, setBulkJsonText] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
 
   // Load MySQL subjects once when switching to mysql mode
@@ -225,25 +268,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     }
   }, [sourceMode, loadMysqlQuestions]);
 
-  // Built-in bank loader
-  useEffect(() => {
-    if (sourceMode !== 'builtin') return;
-    let active = true;
-    setLoading(true);
-    setChapterFilter('all');
-    setSelectedIds(new Set());
-    void loadBuiltInBankForGrade(grade).then((items) => {
-      if (active) {
-        setBuiltInItems(items);
-        setLoading(false);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [sourceMode, grade]);
-
-  const loadD1Bank = async () => {
+  const loadD1Bank = useCallback(async () => {
     setLoading(true);
     try {
       const res = await apiRequest<{ items: BankQuestionRecord[] }>('/api/v1/admin/bank');
@@ -253,81 +278,67 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (sourceMode === 'd1') {
       void loadD1Bank();
     }
-  }, [sourceMode]);
-
-  const chapters = useMemo(() => {
-    const set = new Set<string>();
-    for (const item of builtInItems) set.add(item.chapterTitle);
-    return ['all', ...Array.from(set)];
-  }, [builtInItems]);
+  }, [sourceMode, loadD1Bank]);
 
   const filteredMysqlItems = useMemo(() => {
     if (mysqlTypeFilter === 'all') return mysqlItems;
     return mysqlItems.filter((item) => item.type === mysqlTypeFilter);
   }, [mysqlItems, mysqlTypeFilter]);
 
-  const normalizedList = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (sourceMode === 'builtin') {
-      return builtInItems
-        .filter((item) => {
-          if (chapterFilter !== 'all' && item.chapterTitle !== chapterFilter) return false;
-          if (!q) return true;
-          return (
-            item.question.question.toLowerCase().includes(q) ||
-            item.lessonTitle.toLowerCase().includes(q)
-          );
-        })
-        .map((item) => ({
+  const d1NormalizedList = useMemo(() => {
+    const q = d1Search.trim().toLowerCase();
+    return d1Items
+      .filter((item) => {
+        if (d1GradeFilter !== 'all' && item.grade !== d1GradeFilter) return false;
+        if (d1TermFilter !== 'all' && item.chapter !== d1TermFilter) return false;
+        if (d1TypeFilter !== 'all' && item.type !== d1TypeFilter) return false;
+        if (d1DiffFilter !== 'all' && item.difficulty !== d1DiffFilter) return false;
+        if (!q) return true;
+        return (
+          item.question.toLowerCase().includes(q) ||
+          item.grade.toLowerCase().includes(q) ||
+          item.chapter.toLowerCase().includes(q) ||
+          item.lesson.toLowerCase().includes(q) ||
+          (item.questionType ?? '').toLowerCase().includes(q)
+        );
+      })
+      .map((item) => ({
+        id: item.id,
+        record: item,
+        meta: [
+          item.grade,
+          item.chapter,
+          item.lesson,
+          item.questionType,
+          TYPE_LABELS[item.type],
+          DIFF_LABELS[item.difficulty],
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        question: {
           id: item.id,
-          meta: `${item.chapterTitle} · ${item.lessonTitle}`,
+          type: item.type,
           question: item.question,
-        }));
-    }
+          option_a: item.option_a,
+          option_b: item.option_b,
+          option_c: item.option_c,
+          option_d: item.option_d,
+          correct_option: item.correct_option,
+          explanation: item.explanation,
+          difficulty: item.difficulty,
+          source: [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || 'Ngân hàng D1',
+        } satisfies ExamQuestion,
+      }));
+  }, [d1Items, d1GradeFilter, d1TermFilter, d1TypeFilter, d1DiffFilter, d1Search]);
 
-    if (sourceMode === 'd1') {
-      return d1Items
-        .filter((item) => {
-          if (!q) return true;
-          return (
-            item.question.toLowerCase().includes(q) ||
-            item.grade.toLowerCase().includes(q) ||
-            item.chapter.toLowerCase().includes(q) ||
-            item.lesson.toLowerCase().includes(q) ||
-            (item.questionType ?? '').toLowerCase().includes(q)
-          );
-        })
-        .map((item) => ({
-          id: item.id,
-          meta: [item.grade, item.chapter, item.lesson, item.questionType]
-            .filter(Boolean)
-            .join(' · '),
-          question: {
-            id: item.id,
-            type: item.type,
-            question: item.question,
-            option_a: item.option_a,
-            option_b: item.option_b,
-            option_c: item.option_c,
-            option_d: item.option_d,
-            correct_option: item.correct_option,
-            explanation: item.explanation,
-            difficulty: item.difficulty,
-          } satisfies ExamQuestion,
-        }));
-    }
-
-    return [];
-  }, [sourceMode, builtInItems, d1Items, chapterFilter, search]);
-
-  const toggleSelect = (id: string) => {
-    setSelectedIds((prev) => {
+  const toggleD1Select = (id: string) => {
+    setD1SelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
@@ -347,6 +358,17 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
   const currentMysqlSubjectName =
     mysqlSubjects.find((s) => s.id === mysqlSubjectId)?.name ?? '';
 
+  const buildD1ImportMeta = (count: number) => {
+    const scopeParts = [
+      d1GradeFilter !== 'all' ? d1GradeFilter : 'Toán 1–9',
+      d1TermFilter !== 'all' ? d1TermFilter : '',
+    ].filter(Boolean);
+    const titleHint = `Đề ${scopeParts.join(' - ')} (${count} câu)`;
+    const gradeHint =
+      d1GradeFilter !== 'all' ? resolveD1GradeHint(d1GradeFilter) : 'Khác';
+    return { titleHint, gradeHint };
+  };
+
   const handleImportSelected = () => {
     if (sourceMode === 'mysql') {
       const chosen = Array.from(mysqlSelectedMap.values()).map((q) =>
@@ -358,12 +380,15 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       return;
     }
 
-    const chosen = normalizedList
-      .filter((item) => selectedIds.has(item.id))
-      .map((item) => ({ ...item.question }));
-    if (chosen.length === 0) return;
-    const gradeHint = sourceMode === 'builtin' ? `Lớp ${grade}` : 'Khác';
-    onImportQuestions(chosen, `Đề từ Ngân hàng (${chosen.length} câu)`, gradeHint);
+    const chosenEntries = d1NormalizedList.filter((item) => d1SelectedIds.has(item.id));
+    if (chosenEntries.length === 0) return;
+    const chosen = chosenEntries.map((item) => ({ ...item.question }));
+    const meta = buildD1ImportMeta(chosen.length);
+    const fallbackGrade =
+      meta.gradeHint !== 'Khác'
+        ? meta.gradeHint
+        : resolveD1GradeHint(chosenEntries[0]?.record.grade ?? '');
+    onImportQuestions(chosen, meta.titleHint, fallbackGrade);
   };
 
   const handleRandomPick = async () => {
@@ -426,8 +451,8 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       return;
     }
 
-    if (normalizedList.length === 0) return;
-    const pool = [...normalizedList];
+    if (d1NormalizedList.length === 0) return;
+    const pool = [...d1NormalizedList];
     for (let i = pool.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       const a = pool[i]!;
@@ -435,35 +460,103 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       pool[i] = b;
       pool[j] = a;
     }
-    const picked = pool.slice(0, Math.min(randomCount, pool.length)).map((item) => ({
-      ...item.question,
-    }));
-    const gradeHint = sourceMode === 'builtin' ? `Lớp ${grade}` : 'Khác';
-    onImportQuestions(
-      picked,
-      `Đề ngẫu nhiên ${sourceMode === 'builtin' ? `Toán ${grade}` : 'D1'} (${picked.length} câu)`,
-      gradeHint,
-    );
+    const pickedEntries = pool.slice(0, Math.min(randomCount, pool.length));
+    const picked = pickedEntries.map((item) => ({ ...item.question }));
+    const meta = buildD1ImportMeta(picked.length);
+    const fallbackGrade =
+      meta.gradeHint !== 'Khác'
+        ? meta.gradeHint
+        : resolveD1GradeHint(pickedEntries[0]?.record.grade ?? '');
+    onImportQuestions(picked, meta.titleHint, fallbackGrade);
   };
 
+  const handleBulkJsonFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const text = await file.text();
+    setBulkJsonText(text);
+    setStatusMsg('');
+  };
+
+  const parsedBulkPreview = useMemo(() => {
+    if (addMode !== 'json' || !bulkJsonText.trim()) return null;
+    return parseLenientQuizJson(bulkJsonText);
+  }, [addMode, bulkJsonText]);
+
   const handleSaveToD1Bank = async () => {
+    if (addMode === 'json') {
+      if (!bulkJsonText.trim()) {
+        setStatusMsg('Vui lòng dán nội dung JSON hoặc chọn file .json.');
+        return;
+      }
+      const recovered = parseLenientQuizJson(bulkJsonText);
+      if (recovered.questions.length === 0) {
+        setStatusMsg(`❌ ${recovered.warnings[0] || 'Không đọc được câu hỏi từ JSON.'}`);
+        return;
+      }
+
+      setStatusMsg(`Đang lưu ${recovered.questions.length} câu vào Ngân hàng D1...`);
+      try {
+        const res = await apiRequest<{ insertedCount: number }>('/api/v1/admin/bank', {
+          method: 'POST',
+          body: {
+            grade: newGrade,
+            chapter: newTerm,
+            lesson: newLesson.trim(),
+            ...(newQuestionType.trim() ? { questionType: newQuestionType.trim() } : {}),
+            questions: recovered.questions.map((q) => ({
+              type: q.type,
+              question: q.question,
+              ...(q.type === 'mcq' || q.type === 'msq'
+                ? {
+                    option_a: q.option_a ?? '',
+                    option_b: q.option_b ?? '',
+                    option_c: q.option_c ?? '',
+                    option_d: q.option_d ?? '',
+                  }
+                : {}),
+              correct_option:
+                q.type === 'msq'
+                  ? normalizeMsqCorrectOption(q.correct_option ?? '')
+                  : (q.correct_option ?? ''),
+              explanation: q.explanation ?? '',
+              difficulty: q.difficulty ?? newDifficulty,
+            })),
+          },
+        });
+        setStatusMsg(
+          `✅ Đã thêm ${res.insertedCount} câu hỏi (${newGrade} · ${newTerm}) vào Ngân hàng D1!`,
+        );
+        setBulkJsonText('');
+        setShowAddD1(false);
+        setSourceMode('d1');
+        await loadD1Bank();
+      } catch (err) {
+        setStatusMsg(`❌ ${err instanceof Error ? err.message : 'Lỗi lưu câu hỏi'}`);
+      }
+      return;
+    }
+
     if (!newQuestion.trim()) {
       setStatusMsg('Vui lòng nhập nội dung câu hỏi.');
       return;
     }
     setStatusMsg('Đang lưu vào D1...');
     try {
+      const normalizedCorrect =
+        newType === 'msq' ? normalizeMsqCorrectOption(newCorrect) : newCorrect.trim();
       await apiRequest('/api/v1/admin/bank', {
         method: 'POST',
         body: {
           grade: newGrade,
-          chapter: newChapter,
-          lesson: newLesson,
+          chapter: newTerm,
+          lesson: newLesson.trim(),
           ...(newQuestionType.trim() ? { questionType: newQuestionType.trim() } : {}),
           questions: [
             {
               type: newType,
-              question: newQuestion,
+              question: newQuestion.trim(),
               ...(newType === 'mcq' || newType === 'msq'
                 ? {
                     option_a: newOptA,
@@ -472,15 +565,20 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
                     option_d: newOptD,
                   }
                 : {}),
-              correct_option: newCorrect,
-              explanation: newExpl,
-              difficulty: 'medium',
+              correct_option: normalizedCorrect,
+              explanation: newExpl.trim(),
+              difficulty: newDifficulty,
             },
           ],
         },
       });
-      setStatusMsg('✅ Đã thêm câu hỏi vào Ngân hàng D1!');
+      setStatusMsg(`✅ Đã thêm câu hỏi (${newGrade} · ${newTerm}) vào Ngân hàng D1!`);
       setNewQuestion('');
+      setNewOptA('');
+      setNewOptB('');
+      setNewOptC('');
+      setNewOptD('');
+      setNewExpl('');
       setShowAddD1(false);
       setSourceMode('d1');
       await loadD1Bank();
@@ -489,7 +587,25 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     }
   };
 
-  const selectedCount = sourceMode === 'mysql' ? mysqlSelectedMap.size : selectedIds.size;
+  const handleDeleteD1Question = async (id: string) => {
+    if (typeof window !== 'undefined' && !window.confirm('Xóa câu hỏi này khỏi Ngân hàng D1?')) {
+      return;
+    }
+    try {
+      await apiRequest(`/api/v1/admin/bank/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      setD1Items((prev) => prev.filter((item) => item.id !== id));
+      setD1SelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      setStatusMsg('✅ Đã xóa câu hỏi khỏi Ngân hàng D1.');
+    } catch (err) {
+      setStatusMsg(`❌ ${err instanceof Error ? err.message : 'Không thể xóa câu hỏi.'}`);
+    }
+  };
+
+  const selectedCount = sourceMode === 'mysql' ? mysqlSelectedMap.size : d1SelectedIds.size;
   const mysqlTotalPages = Math.max(1, Math.ceil(mysqlTotal / MYSQL_PAGE_SIZE));
 
   return (
@@ -501,21 +617,14 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             className={`admin-btn ${sourceMode === 'mysql' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
             onClick={() => setSourceMode('mysql')}
           >
-            🌐 Ngân hàng api.hoc.io.vn (MySQL)
-          </button>
-          <button
-            type="button"
-            className={`admin-btn ${sourceMode === 'builtin' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
-            onClick={() => setSourceMode('builtin')}
-          >
-            📚 Kho tích hợp (Toán 1–5 &amp; 10–12)
+            🌐 Ngân hàng api.hoc.io.vn (Toán 10–12)
           </button>
           <button
             type="button"
             className={`admin-btn ${sourceMode === 'd1' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
             onClick={() => setSourceMode('d1')}
           >
-            ☁️ Ngân hàng riêng (D1)
+            ☁️ Ngân hàng D1 (Toán 1–9 · Học kỳ 1, 2)
           </button>
         </div>
 
@@ -534,7 +643,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             className="admin-btn admin-btn-secondary"
             onClick={() => setShowAddD1((v) => !v)}
           >
-            <Plus size={14} /> Thêm câu vào Ngân hàng D1
+            <Plus size={14} /> Thêm câu vào Ngân hàng D1 (Toán 1–9)
           </button>
         </div>
       </div>
@@ -552,87 +661,212 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             marginBottom: '0.9rem',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.6rem',
+            gap: '0.65rem',
           }}
         >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <strong style={{ fontSize: '0.92rem', color: '#13261f' }}>
+              ☁️ Tạo câu hỏi Ngân hàng D1 (Toán 1 – Toán 9 · Học kỳ 1, 2)
+            </strong>
+            <div style={{ display: 'flex', gap: '0.4rem' }}>
+              <button
+                type="button"
+                className={`admin-btn ${addMode === 'single' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+                style={{ padding: '0.35rem 0.7rem', fontSize: '0.8rem' }}
+                onClick={() => setAddMode('single')}
+              >
+                Nhập 1 câu
+              </button>
+              <button
+                type="button"
+                className={`admin-btn ${addMode === 'json' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+                style={{ padding: '0.35rem 0.7rem', fontSize: '0.8rem' }}
+                onClick={() => setAddMode('json')}
+              >
+                Nhập nhanh nhiều câu (JSON)
+              </button>
+            </div>
+          </div>
+
           <div className="admin-form-grid">
             <label className="admin-field">
-              Lớp
-              <input value={newGrade} onChange={(e) => setNewGrade(e.target.value)} />
-            </label>
-            <label className="admin-field">
-              Chuyên đề / Chương
-              <input value={newChapter} onChange={(e) => setNewChapter(e.target.value)} />
-            </label>
-            <label className="admin-field">
-              Bài học
-              <input
-                value={newLesson}
-                onChange={(e) => setNewLesson(e.target.value)}
-                placeholder="VD: Cực trị hàm số"
-              />
-            </label>
-            <label className="admin-field">
-              Dạng bài
-              <input
-                value={newQuestionType}
-                onChange={(e) => setNewQuestionType(e.target.value)}
-                placeholder="VD: Tìm cực trị hàm bậc ba"
-              />
-            </label>
-            <label className="admin-field">
-              Loại câu
-              <select
-                value={newType}
-                onChange={(e) => setNewType(e.target.value as ExamQuestionType)}
-              >
-                <option value="mcq">Trắc nghiệm (MCQ)</option>
-                <option value="msq">Đúng / Sai (MSQ)</option>
-                <option value="sa">Trả lời ngắn (SA)</option>
-                <option value="tl">Tự luận (TL)</option>
+              Lớp (Toán 1–9)
+              <select value={newGrade} onChange={(e) => setNewGrade(e.target.value)}>
+                {D1_GRADES.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="admin-field">
-              Đáp án đúng
-              <input value={newCorrect} onChange={(e) => setNewCorrect(e.target.value)} />
+              Kỳ thi
+              <select value={newTerm} onChange={(e) => setNewTerm(e.target.value)}>
+                {D1_EXAM_TERMS.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
             </label>
+            <label className="admin-field">
+              Chủ đề / Bài học
+              <input
+                value={newLesson}
+                onChange={(e) => setNewLesson(e.target.value)}
+                placeholder="VD: Phép cộng trong phạm vi 100 / Tam giác đồng dạng"
+              />
+            </label>
+            <label className="admin-field">
+              Dạng bài (tuỳ chọn)
+              <input
+                value={newQuestionType}
+                onChange={(e) => setNewQuestionType(e.target.value)}
+                placeholder="VD: Tìm x, Tính chu vi, Giải toán có lời văn"
+              />
+            </label>
+
+            {addMode === 'single' && (
+              <>
+                <label className="admin-field">
+                  Loại câu
+                  <select
+                    value={newType}
+                    onChange={(e) => {
+                      const next = e.target.value as ExamQuestionType;
+                      setNewType(next);
+                      if (next === 'mcq') setNewCorrect('A');
+                      else if (next === 'msq') setNewCorrect('a,b');
+                      else setNewCorrect('');
+                    }}
+                  >
+                    <option value="mcq">Trắc nghiệm (MCQ)</option>
+                    <option value="msq">Đúng / Sai (MSQ)</option>
+                    <option value="sa">Trả lời ngắn (SA)</option>
+                    <option value="tl">Tự luận (TL)</option>
+                  </select>
+                </label>
+                <label className="admin-field">
+                  Mức độ
+                  <select
+                    value={newDifficulty}
+                    onChange={(e) => setNewDifficulty(e.target.value as ExamDifficulty)}
+                  >
+                    <option value="easy">Dễ</option>
+                    <option value="medium">Trung bình</option>
+                    <option value="hard">Khó</option>
+                  </select>
+                </label>
+                <label className="admin-field">
+                  Đáp án đúng
+                  <input
+                    value={newCorrect}
+                    onChange={(e) => setNewCorrect(e.target.value)}
+                    placeholder={
+                      newType === 'mcq'
+                        ? 'A, B, C hoặc D'
+                        : newType === 'msq'
+                          ? 'VD: a,b hoặc a,c,d'
+                          : newType === 'sa'
+                            ? 'VD: 15 hoặc 3.5'
+                            : 'Gợi ý chấm tự luận (tuỳ chọn)'
+                    }
+                  />
+                </label>
+              </>
+            )}
           </div>
-          <label className="admin-field">
-            Nội dung câu hỏi
-            <textarea
-              rows={2}
-              value={newQuestion}
-              onChange={(e) => setNewQuestion(e.target.value)}
-              placeholder="Ví dụ: Tính $\\int_0^1 x^2 dx$"
-            />
-          </label>
-          {(newType === 'mcq' || newType === 'msq') && (
-            <div className="admin-form-grid">
+
+          {addMode === 'single' ? (
+            <>
               <label className="admin-field">
-                A <input value={newOptA} onChange={(e) => setNewOptA(e.target.value)} />
+                Nội dung câu hỏi
+                <textarea
+                  rows={2}
+                  value={newQuestion}
+                  onChange={(e) => setNewQuestion(e.target.value)}
+                  placeholder="Ví dụ: Tính $12 + 25 = ?$ hoặc Cho tam giác ABC..."
+                />
               </label>
+              {(newType === 'mcq' || newType === 'msq') && (
+                <div className="admin-form-grid">
+                  <label className="admin-field">
+                    {newType === 'msq' ? 'Ý a)' : 'A'}{' '}
+                    <input value={newOptA} onChange={(e) => setNewOptA(e.target.value)} />
+                  </label>
+                  <label className="admin-field">
+                    {newType === 'msq' ? 'Ý b)' : 'B'}{' '}
+                    <input value={newOptB} onChange={(e) => setNewOptB(e.target.value)} />
+                  </label>
+                  <label className="admin-field">
+                    {newType === 'msq' ? 'Ý c)' : 'C'}{' '}
+                    <input value={newOptC} onChange={(e) => setNewOptC(e.target.value)} />
+                  </label>
+                  <label className="admin-field">
+                    {newType === 'msq' ? 'Ý d)' : 'D'}{' '}
+                    <input value={newOptD} onChange={(e) => setNewOptD(e.target.value)} />
+                  </label>
+                </div>
+              )}
               <label className="admin-field">
-                B <input value={newOptB} onChange={(e) => setNewOptB(e.target.value)} />
+                Lời giải
+                <textarea rows={2} value={newExpl} onChange={(e) => setNewExpl(e.target.value)} />
               </label>
-              <label className="admin-field">
-                C <input value={newOptC} onChange={(e) => setNewOptC(e.target.value)} />
-              </label>
-              <label className="admin-field">
-                D <input value={newOptD} onChange={(e) => setNewOptD(e.target.value)} />
-              </label>
+            </>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <span style={{ fontSize: '0.82rem', color: '#374151' }}>
+                  Dán mảng JSON hoặc file đề JSON để nạp hàng loạt vào <strong>{newGrade} · {newTerm}</strong>.
+                </span>
+                <label className="admin-btn admin-btn-secondary" style={{ padding: '0.35rem 0.7rem', fontSize: '0.8rem' }}>
+                  <Upload size={13} /> Chọn file .json
+                  <input
+                    type="file"
+                    accept=".json,application/json"
+                    hidden
+                    onChange={(e) => void handleBulkJsonFile(e)}
+                  />
+                </label>
+              </div>
+              <textarea
+                rows={5}
+                value={bulkJsonText}
+                onChange={(e) => setBulkJsonText(e.target.value)}
+                placeholder='[{"type":"mcq","question":"$25 + 17 = ?$","option_a":"40","option_b":"42","option_c":"43","option_d":"44","correct_option":"B"}]'
+                style={{
+                  width: '100%',
+                  padding: '0.55rem 0.75rem',
+                  borderRadius: '0.65rem',
+                  border: '1.5px solid #c4dfcf',
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  fontSize: '0.8rem',
+                }}
+              />
+              {parsedBulkPreview && (
+                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: parsedBulkPreview.questions.length > 0 ? '#15803d' : '#b91c1c' }}>
+                  {parsedBulkPreview.questions.length > 0
+                    ? `Nhận diện được ${parsedBulkPreview.questions.length} câu hỏi hợp lệ.`
+                    : parsedBulkPreview.warnings[0] || 'Chưa nhận diện được câu hỏi.'}
+                </span>
+              )}
             </div>
           )}
-          <label className="admin-field">
-            Lời giải
-            <textarea rows={2} value={newExpl} onChange={(e) => setNewExpl(e.target.value)} />
-          </label>
-          <div>
+
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button
               type="button"
               className="admin-btn admin-btn-primary"
               onClick={() => void handleSaveToD1Bank()}
             >
-              Lưu vào D1
+              Lưu vào Ngân hàng D1
+            </button>
+            <button
+              type="button"
+              className="admin-btn admin-btn-secondary"
+              onClick={() => setShowAddD1(false)}
+            >
+              Đóng
             </button>
           </div>
         </div>
@@ -808,38 +1042,64 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
         </>
       ) : (
         <div className="admin-form-grid" style={{ marginBottom: '0.8rem' }}>
-          {sourceMode === 'builtin' && (
-            <>
-              <label className="admin-field">
-                Chọn lớp
-                <select value={grade} onChange={(e) => setGrade(Number(e.target.value))}>
-                  {BUILT_IN_BANK_GRADES.map((g) => (
-                    <option key={g} value={g}>
-                      Toán {g}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="admin-field">
-                Chủ đề / Chương
-                <select value={chapterFilter} onChange={(e) => setChapterFilter(e.target.value)}>
-                  {chapters.map((c) => (
-                    <option key={c} value={c}>
-                      {c === 'all' ? 'Tất cả chương' : c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </>
-          )}
+          <label className="admin-field">
+            Lớp (Toán 1–9)
+            <select value={d1GradeFilter} onChange={(e) => setD1GradeFilter(e.target.value)}>
+              <option value="all">Tất cả lớp (Toán 1–9)</option>
+              {D1_GRADES.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="admin-field">
+            Kỳ thi
+            <select value={d1TermFilter} onChange={(e) => setD1TermFilter(e.target.value)}>
+              <option value="all">Tất cả kỳ thi</option>
+              {D1_EXAM_TERMS.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="admin-field">
+            Loại câu
+            <select
+              value={d1TypeFilter}
+              onChange={(e) => setD1TypeFilter(e.target.value as 'all' | ExamQuestionType)}
+            >
+              <option value="all">Tất cả loại</option>
+              <option value="mcq">Trắc nghiệm (MCQ)</option>
+              <option value="msq">Đúng / Sai (MSQ)</option>
+              <option value="sa">Trả lời ngắn (SA)</option>
+              <option value="tl">Tự luận (TL)</option>
+            </select>
+          </label>
+
+          <label className="admin-field">
+            Mức độ
+            <select
+              value={d1DiffFilter}
+              onChange={(e) => setD1DiffFilter(e.target.value as 'all' | ExamDifficulty)}
+            >
+              <option value="all">Tất cả mức độ</option>
+              <option value="easy">Dễ</option>
+              <option value="medium">Trung bình</option>
+              <option value="hard">Khó</option>
+            </select>
+          </label>
 
           <label className="admin-field">
             Tìm câu hỏi
             <input
               type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Nhập từ khóa..."
+              value={d1Search}
+              onChange={(e) => setD1Search(e.target.value)}
+              placeholder="Nhập từ khóa, bài học, dạng bài..."
             />
           </label>
         </div>
@@ -861,7 +1121,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
         <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>
           {sourceMode === 'mysql'
             ? `Tìm thấy ${mysqlTotal.toLocaleString('vi-VN')} câu · Đang chọn ${selectedCount} câu`
-            : `Tìm thấy ${normalizedList.length} câu · Đang chọn ${selectedCount} câu`}
+            : `Tìm thấy ${d1NormalizedList.length} câu trong D1 · Đang chọn ${selectedCount} câu`}
         </span>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
           <input
@@ -882,7 +1142,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             type="button"
             className="admin-btn admin-btn-secondary"
             disabled={
-              loading || (sourceMode === 'mysql' ? mysqlTotal === 0 : normalizedList.length === 0)
+              loading || (sourceMode === 'mysql' ? mysqlTotal === 0 : d1NormalizedList.length === 0)
             }
             onClick={() => void handleRandomPick()}
           >
@@ -1000,19 +1260,19 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       ) : (
         <div
           style={{
-            maxHeight: 380,
+            maxHeight: 420,
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
             gap: '0.5rem',
           }}
         >
-          {normalizedList.slice(0, 80).map((item) => {
-            const checked = selectedIds.has(item.id);
+          {d1NormalizedList.slice(0, 80).map((item) => {
+            const checked = d1SelectedIds.has(item.id);
             return (
               <div
                 key={item.id}
-                onClick={() => toggleSelect(item.id)}
+                onClick={() => toggleD1Select(item.id)}
                 style={{
                   display: 'flex',
                   alignItems: 'flex-start',
@@ -1033,12 +1293,31 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
                   </div>
                   <ExamMathContent content={item.question.question} />
                 </div>
+                <button
+                  type="button"
+                  title="Xóa câu hỏi khỏi D1"
+                  aria-label="Xóa câu hỏi khỏi D1"
+                  className="admin-btn admin-btn-danger"
+                  style={{ padding: '0.3rem 0.45rem', flexShrink: 0 }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void handleDeleteD1Question(item.id);
+                  }}
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             );
           })}
-          {normalizedList.length > 80 && (
+          {d1NormalizedList.length === 0 && (
+            <p style={{ textAlign: 'center', color: '#64748b', padding: '1rem' }}>
+              Chưa có câu hỏi D1 cho bộ lọc hiện tại. Bấm{' '}
+              <strong>+ Thêm câu vào Ngân hàng D1 (Toán 1–9)</strong> để tạo câu hỏi cho Học kỳ 1, 2.
+            </p>
+          )}
+          {d1NormalizedList.length > 80 && (
             <p style={{ textAlign: 'center', fontSize: '0.8rem', color: '#5c756a' }}>
-              Đang hiển thị 80 câu đầu. Hãy lọc theo chương hoặc từ khóa để thu hẹp.
+              Đang hiển thị 80 câu đầu. Hãy lọc theo lớp, kỳ thi hoặc từ khóa để thu hẹp.
             </p>
           )}
         </div>

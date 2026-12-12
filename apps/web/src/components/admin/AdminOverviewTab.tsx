@@ -11,7 +11,7 @@ interface AdminOverviewTabProps {
 }
 
 const QUICK_SOURCES = [
-  { id: 'bank' as const, icon: '🏦', title: 'Từ Ngân hàng', desc: 'api.hoc.io.vn · Lớp 1–5 · D1' },
+  { id: 'bank' as const, icon: '🏦', title: 'Từ Ngân hàng', desc: 'api.hoc.io.vn (10–12) · D1 (Toán 1–9)' },
   { id: 'json' as const, icon: '📋', title: 'Từ File JSON', desc: 'Nhập nhanh & sửa lỗi' },
   { id: 'latex' as const, icon: '📐', title: 'Từ File LaTeX', desc: 'Ex_TeX & TikZ SVG' },
   { id: 'word' as const, icon: '📝', title: 'Từ File Word', desc: '.docx + MathType' },

@@ -825,7 +825,7 @@ export function validateCreateBankQuestionsPayload(
   if (!isPlainObject(input)) {
     return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
   }
-  const grade = asTrimmedString(input.grade) || 'Toán 12';
+  const grade = asTrimmedString(input.grade) || 'Toán 1';
   const chapter = asTrimmedString(input.chapter).slice(0, 160);
   const lesson = asTrimmedString(input.lesson).slice(0, 160);
   const questionType = asTrimmedString(input.questionType).slice(0, 160);
