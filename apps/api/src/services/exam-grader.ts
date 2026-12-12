@@ -1,11 +1,15 @@
-import type {
-  ExamQuestion,
-  ExamQuestionType,
-  ExamRandomPickConfig,
-  ExamScoringConfig,
-  PracticeQuestionMeta,
-  PublicExamQuestion,
-  SubmissionQuestionGrade,
+import {
+  generateDynamicSeed,
+  hasDynamicTemplateTokens,
+  normalizeMsqCorrectOption,
+  processDynamicQuestion,
+  type ExamQuestion,
+  type ExamQuestionType,
+  type ExamRandomPickConfig,
+  type ExamScoringConfig,
+  type PracticeQuestionMeta,
+  type PublicExamQuestion,
+  type SubmissionQuestionGrade,
 } from '@toan1/shared';
 
 function shuffleArray<T>(items: readonly T[]): T[] {
@@ -49,9 +53,48 @@ function applyMcqOptionOrder(
   return cloned;
 }
 
+export function materializeExamQuestion(q: ExamQuestion, seed: number): ExamQuestion {
+  const processed = processDynamicQuestion(
+    {
+      question: q.question,
+      option_a: q.option_a,
+      option_b: q.option_b,
+      option_c: q.option_c,
+      option_d: q.option_d,
+      correct_option: q.correct_option,
+      explanation: q.explanation,
+      isDynamic: q.is_dynamic ?? true,
+    },
+    { seed },
+  );
+
+  let correctOption = processed.correct_option.trim();
+  if (q.type === 'msq') {
+    correctOption = normalizeMsqCorrectOption(correctOption);
+  } else if (q.type === 'mcq') {
+    const upper = correctOption.toUpperCase();
+    correctOption = /^[ABCD]/.test(upper) ? upper.slice(0, 1) : 'A';
+  }
+
+  return {
+    ...q,
+    question: processed.question,
+    ...(q.type === 'mcq' || q.type === 'msq'
+      ? {
+          option_a: processed.option_a ?? q.option_a ?? '',
+          option_b: processed.option_b ?? q.option_b ?? '',
+          option_c: processed.option_c ?? q.option_c ?? '',
+          option_d: processed.option_d ?? q.option_d ?? '',
+        }
+      : {}),
+    correct_option: correctOption,
+    explanation: processed.explanation,
+  };
+}
+
 /**
- * Freezes attempt questions with stable IDs, optional per-type random K picking,
- * and optional question/option shuffling, returning stateless practice metadata.
+ * Freezes attempt questions with stable IDs, dynamic variable materialization,
+ * optional per-type random K picking, and optional question/option shuffling.
  */
 export function createAttemptSnapshotWithMeta(
   questions: readonly ExamQuestion[],
@@ -92,6 +135,12 @@ export function createAttemptSnapshotWithMeta(
       ...q,
       id,
     };
+    let dynamicSeed: number | undefined;
+    if (cloned.is_dynamic === true || hasDynamicTemplateTokens(cloned)) {
+      dynamicSeed = generateDynamicSeed();
+      cloned = materializeExamQuestion(cloned, dynamicSeed);
+    }
+
     let optionOrder: ('A' | 'B' | 'C' | 'D')[] | undefined;
 
     if (shuffleOptions && cloned.type === 'mcq') {
@@ -105,6 +154,7 @@ export function createAttemptSnapshotWithMeta(
         id,
         sourceIndex,
         ...(optionOrder ? { optionOrder } : {}),
+        ...(dynamicSeed !== undefined ? { dynamicSeed } : {}),
       } satisfies PracticeQuestionMeta,
     };
   });
@@ -152,6 +202,12 @@ export function reconstructPracticeSnapshot(
     if (!base) return null;
     seenIds.add(item.id);
     let cloned: ExamQuestion = { ...base, id: item.id };
+    if (
+      item.dynamicSeed !== undefined &&
+      (cloned.is_dynamic === true || hasDynamicTemplateTokens(cloned))
+    ) {
+      cloned = materializeExamQuestion(cloned, item.dynamicSeed);
+    }
     if (item.optionOrder && cloned.type === 'mcq') {
       const allowedLetters = new Set<string>(['A', 'B', 'C', 'D']);
       if (
@@ -176,24 +232,40 @@ export interface CompactAttemptSnapshotV2 {
   v: 2;
   meta: PracticeQuestionMeta[];
   types: Record<string, ExamQuestionType>;
+  overrides?: Record<string, ExamQuestion>;
 }
 
 /**
  * Serializes an attempt's question order/option permutation and question types
- * into a compact JSON payload (~1-2 KB instead of duplicating full questions).
+ * into a compact JSON payload (~1-2 KB instead of duplicating static questions),
+ * while storing exact materialized overrides for dynamic questions.
  */
 export function serializeCompactAttemptSnapshot(
   meta: readonly PracticeQuestionMeta[],
   snapshot: readonly ExamQuestion[],
 ): string {
   const types: Record<string, ExamQuestionType> = {};
+  const byId = new Map<string, ExamQuestion>();
   for (const q of snapshot) {
     types[q.id] = q.type;
+    byId.set(q.id, q);
+  }
+  const overrides: Record<string, ExamQuestion> = {};
+  let hasOverrides = false;
+  for (const item of meta) {
+    if (item.dynamicSeed !== undefined) {
+      const q = byId.get(item.id);
+      if (q) {
+        overrides[item.id] = q;
+        hasOverrides = true;
+      }
+    }
   }
   const payload: CompactAttemptSnapshotV2 = {
     v: 2,
     meta: [...meta],
     types,
+    ...(hasOverrides ? { overrides } : {}),
   };
   return JSON.stringify(payload);
 }
@@ -223,6 +295,7 @@ export function resolveAttemptSnapshot(
     (parsed as { v?: unknown }).v === 2 &&
     Array.isArray((parsed as { meta?: unknown }).meta)
   ) {
+    const v2 = parsed as CompactAttemptSnapshotV2;
     let baseQuestions: ExamQuestion[] = [];
     if (examQuestionsJson) {
       try {
@@ -234,10 +307,11 @@ export function resolveAttemptSnapshot(
         return [];
       }
     }
-    return reconstructPracticeSnapshot(
-      baseQuestions,
-      (parsed as CompactAttemptSnapshotV2).meta,
-    ) ?? [];
+    const reconstructed = reconstructPracticeSnapshot(baseQuestions, v2.meta) ?? [];
+    if (!v2.overrides || typeof v2.overrides !== 'object') {
+      return reconstructed;
+    }
+    return reconstructed.map((q) => v2.overrides?.[q.id] ?? q);
   }
 
   return [];

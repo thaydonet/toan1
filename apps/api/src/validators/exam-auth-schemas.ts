@@ -1,15 +1,16 @@
-import type {
-  AssignmentStatus,
-  AssignmentType,
-  ExamConfig,
-  ExamDifficulty,
-  ExamQuestion,
-  ExamQuestionType,
-  ExamShowResultsMode,
-  ExamSourceType,
-  ExamStatus,
-  PracticeQuestionMeta,
-  UserRole,
+import {
+  hasDynamicTemplateTokens,
+  type AssignmentStatus,
+  type AssignmentType,
+  type ExamConfig,
+  type ExamDifficulty,
+  type ExamQuestion,
+  type ExamQuestionType,
+  type ExamShowResultsMode,
+  type ExamSourceType,
+  type ExamStatus,
+  type PracticeQuestionMeta,
+  type UserRole,
 } from '@toan1/shared';
 import type { ValidationResult } from './schemas.js';
 
@@ -359,14 +360,47 @@ export function normalizeExamQuestions(
         ? raw.points
         : undefined;
 
+    const itemId = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `q${idx + 1}`;
+    const rawSourceStr = typeof raw.source === 'string' ? raw.source : '';
+    const explicitBankIdRaw = raw.bank_question_id ?? raw.bankQuestionId;
+    let bankQuestionId: number | undefined;
+    if (
+      typeof explicitBankIdRaw === 'number' &&
+      Number.isInteger(explicitBankIdRaw) &&
+      explicitBankIdRaw > 0
+    ) {
+      bankQuestionId = explicitBankIdRaw;
+    } else if (typeof explicitBankIdRaw === 'string' && /^\d+$/.test(explicitBankIdRaw.trim())) {
+      const parsedId = Number.parseInt(explicitBankIdRaw.trim(), 10);
+      if (Number.isInteger(parsedId) && parsedId > 0) bankQuestionId = parsedId;
+    } else {
+      const qbMatch = /^qb_(\d+)$/.exec(itemId);
+      if (
+        qbMatch?.[1] &&
+        (raw.source_bank === 'hoc_io_vn' || rawSourceStr.includes('api.hoc.io.vn'))
+      ) {
+        const parsedId = Number.parseInt(qbMatch[1], 10);
+        if (Number.isInteger(parsedId) && parsedId > 0) bankQuestionId = parsedId;
+      }
+    }
+
+    const sourceBank: 'hoc_io_vn' | 'd1' | undefined =
+      raw.source_bank === 'd1'
+        ? 'd1'
+        : raw.source_bank === 'hoc_io_vn' || bankQuestionId !== undefined
+          ? 'hoc_io_vn'
+          : undefined;
+
     const item: ExamQuestion = {
-      id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `q${idx + 1}`,
+      id: itemId,
       type: mappedType,
       question: questionText,
       difficulty,
       ...(points !== undefined ? { points } : {}),
       ...(typeof raw.explanation === 'string' ? { explanation: raw.explanation } : {}),
-      ...(typeof raw.source === 'string' ? { source: raw.source } : {}),
+      ...(rawSourceStr ? { source: rawSourceStr } : {}),
+      ...(sourceBank ? { source_bank: sourceBank } : {}),
+      ...(bankQuestionId !== undefined ? { bank_question_id: bankQuestionId } : {}),
       ...(typeof raw.needs_review === 'boolean' ? { needs_review: raw.needs_review } : {}),
       ...(typeof raw.review_notes === 'string' ? { review_notes: raw.review_notes } : {}),
     };
@@ -401,7 +435,39 @@ export function normalizeExamQuestions(
     const rawCorrect = raw.correct_option ?? raw.correct ?? '';
     const correctOption =
       typeof rawCorrect === 'string' ? rawCorrect.trim() : String(rawCorrect).trim();
-    if (mappedType === 'mcq' && !/^[ABCD]$/i.test(correctOption)) {
+    const rawIsDynamic = raw.is_dynamic ?? raw.isDynamic;
+    const isDynamicExplicitTrue =
+      rawIsDynamic === true ||
+      rawIsDynamic === 1 ||
+      rawIsDynamic === '1' ||
+      rawIsDynamic === 'true';
+    const isDynamicExplicitFalse =
+      rawIsDynamic === false ||
+      rawIsDynamic === 0 ||
+      rawIsDynamic === '0' ||
+      rawIsDynamic === 'false';
+    const hasDynTokens = hasDynamicTemplateTokens({
+      question: questionText,
+      option_a: item.option_a,
+      option_b: item.option_b,
+      option_c: item.option_c,
+      option_d: item.option_d,
+      correct_option: correctOption,
+      explanation: item.explanation,
+    });
+
+    if (isDynamicExplicitTrue || hasDynTokens) {
+      item.is_dynamic = true;
+    } else if (isDynamicExplicitFalse) {
+      item.is_dynamic = false;
+    }
+
+    const hasDynCorrectExpr = hasDynamicTemplateTokens({ correct_option: correctOption });
+    if (
+      mappedType === 'mcq' &&
+      !/^[ABCD]$/i.test(correctOption) &&
+      !(item.is_dynamic && hasDynCorrectExpr)
+    ) {
       errors.push(`Câu ${idx + 1} (MCQ): đáp án đúng phải là A, B, C hoặc D.`);
       return;
     }
@@ -409,7 +475,10 @@ export function normalizeExamQuestions(
       errors.push(`Câu ${idx + 1} (Trả lời ngắn): thiếu đáp án đúng.`);
       return;
     }
-    item.correct_option = mappedType === 'mcq' ? correctOption.toUpperCase() : correctOption;
+    item.correct_option =
+      mappedType === 'mcq' && /^[ABCD]$/i.test(correctOption)
+        ? correctOption.toUpperCase()
+        : correctOption;
     out.push(item);
   });
 
@@ -748,10 +817,18 @@ export function validatePracticeGradePayload(
             (v): v is 'A' | 'B' | 'C' | 'D' => v === 'A' || v === 'B' || v === 'C' || v === 'D',
           ) as ('A' | 'B' | 'C' | 'D')[])
         : undefined;
+      const dynamicSeed =
+        typeof raw.dynamicSeed === 'number' &&
+        Number.isInteger(raw.dynamicSeed) &&
+        raw.dynamicSeed >= 1 &&
+        raw.dynamicSeed <= 0xffffffff
+          ? raw.dynamicSeed
+          : undefined;
       practiceMeta.push({
         id: raw.id,
         sourceIndex: raw.sourceIndex,
         ...(optionOrder && optionOrder.length === 4 ? { optionOrder } : {}),
+        ...(dynamicSeed !== undefined ? { dynamicSeed } : {}),
       });
     }
   }

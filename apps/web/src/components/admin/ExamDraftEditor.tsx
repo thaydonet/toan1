@@ -19,10 +19,15 @@ import {
   Download,
   Edit3,
   Plus,
+  RefreshCw,
   Save,
   Trash2,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
+import {
+  hasDynamicTemplateTokens,
+  processDynamicQuestion,
+} from '../../lib/exam/dynamicQuestionEngine';
 import { fromVietnamDateTimeLocalInput } from '../../lib/exam/formatters';
 import { validateQuestionIssues } from '../../lib/exam/lenientQuizParser';
 import ExamMathContent from '../exam/ExamMathContent';
@@ -106,6 +111,7 @@ export function ExamDraftEditor({
   onCancel,
 }: ExamDraftEditorProps) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [previewSeedTick, setPreviewSeedTick] = useState(1);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [savedExam, setSavedExam] = useState<AdminExamDetail | null>(null);
@@ -728,6 +734,26 @@ export function ExamDraftEditor({
             const issues = validateQuestionIssues(q);
             const hasError = issues.some((i) => i.severity === 'error');
             const isEditing = editingIndex === index;
+            const isDyn = Boolean(q.is_dynamic || hasDynamicTemplateTokens(q));
+            const previewed =
+              !isEditing && isDyn && hasDynamicTemplateTokens(q)
+                ? processDynamicQuestion(
+                    {
+                      question: q.question,
+                      option_a: q.option_a,
+                      option_b: q.option_b,
+                      option_c: q.option_c,
+                      option_d: q.option_d,
+                      correct_option: q.correct_option,
+                      explanation: q.explanation,
+                      isDynamic: true,
+                    },
+                    { seed: previewSeedTick * 1009 + index + 17 },
+                  )
+                : null;
+            const shownQuestion = previewed?.question ?? q.question;
+            const shownCorrect = previewed?.correct_option ?? q.correct_option;
+            const shownExplanation = previewed?.explanation ?? q.explanation;
 
             return (
               <article
@@ -738,9 +764,11 @@ export function ExamDraftEditor({
                   <div className="admin-q-badges">
                     <span className="admin-badge">Câu {index + 1}</span>
                     <span className="admin-badge">{q.type.toUpperCase()}</span>
-                    {q.correct_option && (
-                      <span className="admin-badge">Đáp án: {q.correct_option}</span>
+                    {isDyn && <span className="admin-badge">✨ Động</span>}
+                    {q.bank_question_id && (
+                      <span className="admin-badge">Bank #{q.bank_question_id}</span>
                     )}
+                    {shownCorrect && <span className="admin-badge">Đáp án: {shownCorrect}</span>}
                     {issues.map((issue, idx) => (
                       <span
                         key={idx}
@@ -752,6 +780,16 @@ export function ExamDraftEditor({
                   </div>
 
                   <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                    {isDyn && !isEditing && (
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-secondary"
+                        onClick={() => setPreviewSeedTick((t) => t + 1)}
+                        title="Sinh biến số thử khác"
+                      >
+                        <RefreshCw size={13} /> Sinh biến mới
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="admin-btn admin-btn-secondary"
@@ -874,14 +912,15 @@ export function ExamDraftEditor({
                   </div>
                 ) : (
                   <div>
-                    <ExamMathContent content={q.question} />
+                    <ExamMathContent content={shownQuestion} />
                     {(q.type === 'mcq' || q.type === 'msq') && (
                       <div
                         className="admin-form-grid"
                         style={{ marginTop: '0.5rem', gap: '0.35rem' }}
                       >
                         {(['a', 'b', 'c', 'd'] as const).map((l) => {
-                          const text = q[`option_${l}`];
+                          const field = `option_${l}` as const;
+                          const text = previewed?.[field] ?? q[field];
                           if (!text) return null;
                           return (
                             <div
@@ -900,12 +939,12 @@ export function ExamDraftEditor({
                         })}
                       </div>
                     )}
-                    {q.explanation && (
+                    {shownExplanation && (
                       <details
                         style={{ marginTop: '0.45rem', fontSize: '0.84rem', color: '#435b50' }}
                       >
                         <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Lời giải</summary>
-                        <ExamMathContent content={q.explanation} />
+                        <ExamMathContent content={shownExplanation} />
                       </details>
                     )}
                   </div>

@@ -11,9 +11,7 @@ describe('DynamicQuestionEngine', () => {
     expect(isDynamicQuestionTemplate({ question: 'Tính $2 + 3$', isDynamic: true })).toBe(true);
     expect(isDynamicQuestionTemplate({ question: 'Cho $a = !a:1:5!$' })).toBe(true);
     expect(isDynamicQuestionTemplate({ question: 'Kết quả ${tinh: 2 + 3}$' })).toBe(true);
-    expect(
-      isDynamicQuestionTemplate({ question: 'Dấu iff(!a! > 0, dương, âm)' }),
-    ).toBe(true);
+    expect(isDynamicQuestionTemplate({ question: 'Dấu iff(!a! > 0, dương, âm)' })).toBe(true);
   });
 
   it('evaluates range, choice, exclusion, and HTML table dynamic questions from api.hoc.io.vn', () => {
@@ -66,5 +64,25 @@ describe('DynamicQuestionEngine', () => {
     expect(processed.question).toContain('-2');
     expect(processed.question).toContain(m > 4 ? 'lớn' : 'nhỏ');
     expect(processed.explanation).toContain(`= ${m}$.`);
+  });
+
+  it('produces identical output for identical seeds and varies across distinct seeds', () => {
+    const template = {
+      question:
+        'Mẫu số liệu có khoảng $[!a:10:50!; {tinh: !a:10:50! + !d(2,3,5,7)!})$, nhân với !k:1:20!.',
+      correct_option: '{tinh: !a! + !k!}',
+      explanation: 'Giá trị $a=!a!, d=!d!, k=!k!$.',
+      isDynamic: true,
+    };
+
+    const runA = processDynamicQuestion(template, { seed: 123456 });
+    const runB = processDynamicQuestion(template, { seed: 123456 });
+    expect(runA).toEqual(runB);
+
+    const distinctOutputs = new Set<string>();
+    for (let s = 1; s <= 10; s += 1) {
+      distinctOutputs.add(processDynamicQuestion(template, { seed: s * 9973 }).question);
+    }
+    expect(distinctOutputs.size).toBeGreaterThan(1);
   });
 });

@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { sanitizeQuestionHtml } from '../../lib/exam/sanitizeQuestionHtml';
+import './examMathContent.css';
 
 interface ExamMathContentProps {
   content: string;
@@ -77,16 +78,58 @@ export function renderRichMathHtml(rawText: string): string {
   return sanitized;
 }
 
+function wrapWideImageIfTable(img: HTMLImageElement): void {
+  if (img.dataset.responsiveChecked === '1') return;
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  if (!w || !h) return;
+  img.dataset.responsiveChecked = '1';
+
+  // Wide landscape variation tables / wide statistical strips benefit from horizontal scroll on mobile
+  if (w >= 360 && w / h >= 2.15 && !img.closest('.exam-table-scroll')) {
+    const cappedWidth = Math.min(Math.round(w), 720);
+    img.classList.add('exam-img-wide-table');
+    img.style.setProperty('--img-natural-w', `${cappedWidth}px`);
+    const wrapper = document.createElement('div');
+    wrapper.className = 'exam-table-scroll exam-table-scroll--img';
+    img.parentNode?.insertBefore(wrapper, img);
+    wrapper.appendChild(img);
+  }
+}
+
 export default function ExamMathContent({
   content,
   className = '',
   inline = false,
 }: ExamMathContentProps) {
   const html = useMemo(() => renderRichMathHtml(content || ''), [content]);
+  const containerRef = useRef<HTMLDivElement>(null);
   const cls = inline ? `inline-math ${className}`.trim() : `math-content ${className}`.trim();
+
+  useEffect(() => {
+    if (inline) return;
+    const root = containerRef.current;
+    if (!root) return;
+
+    const cleanups: Array<() => void> = [];
+    const imgs = Array.from(root.querySelectorAll('img'));
+    for (const img of imgs) {
+      if (img.complete && img.naturalWidth > 0) {
+        wrapWideImageIfTable(img);
+      } else {
+        const onLoad = () => wrapWideImageIfTable(img);
+        img.addEventListener('load', onLoad, { once: true });
+        cleanups.push(() => img.removeEventListener('load', onLoad));
+      }
+    }
+
+    return () => {
+      for (const cleanup of cleanups) cleanup();
+    };
+  }, [html, inline]);
 
   if (inline) {
     return <span className={cls} dangerouslySetInnerHTML={{ __html: html }} />;
   }
-  return <div className={cls} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div ref={containerRef} className={cls} dangerouslySetInnerHTML={{ __html: html }} />;
 }

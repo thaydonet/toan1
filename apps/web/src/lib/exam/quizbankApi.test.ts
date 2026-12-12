@@ -63,6 +63,16 @@ describe('quizbankApi helpers', () => {
     expect(examQ.question).not.toContain('{tinh:');
     expect(examQ.correct_option).toBe('B');
     expect(examQ.source).toContain('Toán 12');
+    expect(examQ.bank_question_id).toBe(9104);
+    expect(examQ.source_bank).toBe('hoc_io_vn');
+    expect(examQ.is_dynamic).toBe(true);
+
+    const rawTemplateQ = toExamQuestion(raw, { materializeDynamic: false });
+    expect(rawTemplateQ.question).toContain('!k(4,5,6)!');
+    expect(rawTemplateQ.question).toContain('{tinh: 2*!k(4,5,6)!}');
+    expect(rawTemplateQ.bank_question_id).toBe(9104);
+    expect(rawTemplateQ.source_bank).toBe('hoc_io_vn');
+    expect(rawTemplateQ.is_dynamic).toBe(true);
   });
 
   it('sorts subjects Toán 12 -> Toán 11 -> Toán 10 -> Đề Toán TN THPT and detects grade', () => {
@@ -73,12 +83,7 @@ describe('quizbankApi helpers', () => {
       { id: 2, name: 'Toán 11', slug: 'toan-11' },
     ]);
 
-    expect(sorted.map((s) => s.name)).toEqual([
-      'Toán 12',
-      'Toán 11',
-      'Toán 10',
-      'Đề Toán TN THPT',
-    ]);
+    expect(sorted.map((s) => s.name)).toEqual(['Toán 12', 'Toán 11', 'Toán 10', 'Đề Toán TN THPT']);
     expect(detectGradeFromSubjectName('Toán 11')).toBe('Lớp 11');
     expect(detectGradeFromSubjectName('Đề Toán TN THPT')).toBe('Lớp 12');
   });

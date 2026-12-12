@@ -1306,4 +1306,247 @@ describe('Auth, Exams, Results & Bank API', () => {
       expect(res.status).toBe(201);
     }
   });
+
+  it('stores api.hoc.io.vn bank IDs in D1, regenerates is_dynamic questions on every attempt, and hydrates legacy bank exams', async () => {
+    const repo = createMemoryRepository();
+    const rateLimiter = new InMemoryRateLimiter();
+    let fetchCalls = 0;
+    const mockFetch: typeof fetch = async (input) => {
+      fetchCalls += 1;
+      const url =
+        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.endsWith('/questions/9118')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              id: 9118,
+              type: 'sa',
+              question_text:
+                'Khoảng biến thiên với độ rộng $!d(2,4,5,7,10)!$ và khởi đầu $!a:10:40!$ là',
+              correct_option: '{tinh: 5*!d(2,4,5,7,10)!}',
+              explanation: '$R = {tinh: !a! + 5*!d!} - !a! = {tinh: 5*!d!}$.',
+              is_dynamic: 1,
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });
+    };
+
+    const appFetch = createApiHandler({ repo, rateLimiter, fetchFn: mockFetch });
+    const env: Env = {
+      APP_ENV: 'test',
+      ALLOWED_ORIGIN: 'http://localhost:4321',
+      ADMIN_EMAILS: 'admin@toan1.com',
+    };
+
+    const adminReg = await req(appFetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin@toan1.com',
+        password: 'password123',
+        fullName: 'Admin Bank',
+        studentClass: '',
+      },
+    });
+    const adminToken = ((await adminReg.json()) as { token: string }).token;
+
+    // 1. Official exam created with raw template from api.hoc.io.vn
+    const createRes = await req(appFetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề ngân hàng động 2 câu',
+        grade: 'Lớp 12',
+        sourceType: 'bank',
+        isOfficialExam: true,
+        maxAttempts: 0,
+        questions: [
+          {
+            id: 'qb_9106',
+            type: 'mcq',
+            source_bank: 'hoc_io_vn',
+            bank_question_id: 9106,
+            is_dynamic: true,
+            question: 'Biết $a = !a:10:80!$, chọn giá trị ${tinh: 2*!a!}$.',
+            option_a: '${tinh: 2*!a! + 1}$',
+            option_b: '${tinh: 2*!a!}$',
+            option_c: '${tinh: 2*!a! - 1}$',
+            option_d: '${tinh: 2*!a! + 2}$',
+            correct_option: 'B',
+            explanation: 'Đáp án là ${tinh: 2*!a!}$.',
+            source: 'api.hoc.io.vn · Toán 12',
+          },
+          {
+            id: 'qb_9117',
+            type: 'sa',
+            source_bank: 'hoc_io_vn',
+            bank_question_id: 9117,
+            is_dynamic: true,
+            question: 'Tính giá trị $3 \\cdot !k:10:90!$.',
+            correct_option: '{tinh: 3*!k!}',
+            explanation: 'Kết quả ${tinh: 3*!k!}$.',
+            source: 'api.hoc.io.vn · Toán 12',
+          },
+        ],
+      },
+    });
+    expect(createRes.status).toBe(201);
+    const createdExam = ((await createRes.json()) as { exam: AdminExamDetail }).exam;
+
+    // Relational D1 links recorded with bank_question_id & is_dynamic
+    const links = await repo.listExamBankQuestions(createdExam.id);
+    expect(links).toHaveLength(2);
+    expect(links[0]).toMatchObject({
+      bankQuestionId: 9106,
+      sourceBank: 'hoc_io_vn',
+      isDynamic: true,
+      questionOrder: 1,
+    });
+    expect(links[1]).toMatchObject({
+      bankQuestionId: 9117,
+      sourceBank: 'hoc_io_vn',
+      isDynamic: true,
+      questionOrder: 2,
+    });
+
+    // Two consecutive official attempts must produce materialized questions without raw tokens and vary across attempts
+    const seenPrompts = new Set<string>();
+    let lastAttempt: SubmissionAttempt | null = null;
+    for (let i = 1; i <= 5; i += 1) {
+      const startRes = await req(appFetch, env, `/api/v1/exams/${createdExam.id}/attempts`, {
+        method: 'POST',
+        body: {
+          studentName: `HS ${i}`,
+          studentClass: '12A1',
+          studentCode: `00${i}`,
+        },
+      });
+      expect(startRes.status).toBe(201);
+      const { attempt } = (await startRes.json()) as { attempt: SubmissionAttempt };
+      lastAttempt = attempt;
+      expect(attempt.questions[0]!.question).not.toContain('!a');
+      expect(attempt.questions[0]!.question).not.toContain('{tinh:');
+      expect(attempt.questions[1]!.question).not.toContain('!k');
+      seenPrompts.add(`${attempt.questions[0]!.question}|${attempt.questions[1]!.question}`);
+    }
+    expect(seenPrompts.size).toBeGreaterThan(1);
+
+    // Resume must return exact same materialized questions for that attempt
+    const resumeRes = await req(appFetch, env, `/api/v1/exams/${createdExam.id}/attempts`, {
+      method: 'POST',
+      body: {
+        attemptId: lastAttempt!.attemptId,
+        attemptToken: lastAttempt!.attemptToken,
+        studentName: 'HS 5',
+        studentClass: '12A1',
+        studentCode: '005',
+        fresh: false,
+      },
+    });
+    expect(resumeRes.status).toBe(200);
+    const resumed = ((await resumeRes.json()) as { attempt: SubmissionAttempt }).attempt;
+    expect(resumed.questions.map((q) => q.question)).toEqual(
+      lastAttempt!.questions.map((q) => q.question),
+    );
+
+    // Extract k from lastAttempt q2 (`Tính giá trị $3 \cdot <k>$.`) and verify grading matches that attempt's own value!
+    const kMatch = /3\s*\\cdot\s*(\d+)/.exec(lastAttempt!.questions[1]!.question);
+    expect(kMatch?.[1]).toBeTruthy();
+    const expectedSa = String(3 * Number(kMatch![1]));
+
+    const submitRes = await req(
+      appFetch,
+      env,
+      `/api/v1/exam-attempts/${lastAttempt!.attemptId}/submit`,
+      {
+        method: 'POST',
+        body: {
+          attemptToken: lastAttempt!.attemptToken,
+          studentName: 'HS 5',
+          studentClass: '12A1',
+          studentCode: '005',
+          answers: {
+            [lastAttempt!.questions[0]!.id]: 'B',
+            [lastAttempt!.questions[1]!.id]: expectedSa,
+          },
+        },
+      },
+    );
+    expect(submitRes.status).toBe(201);
+    const submitResult = ((await submitRes.json()) as { result: SubmissionResult }).result;
+    expect(submitResult.correctCount).toBe(2);
+
+    // 2. Legacy practice exam (without is_dynamic flag, like older D1 exams) hydrates automatically once via api.hoc.io.vn
+    const legacyCreateRes = await req(appFetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề cũ từ ngân hàng',
+        grade: 'Lớp 12',
+        sourceType: 'bank',
+        isOfficialExam: false,
+        questions: [
+          {
+            id: 'qb_9118',
+            type: 'sa',
+            question: 'Khoảng biến thiên cũ cố định là 10',
+            correct_option: '10',
+            source: 'api.hoc.io.vn · Toán 12',
+          },
+        ],
+      },
+    });
+    expect(legacyCreateRes.status).toBe(201);
+    const legacyExam = ((await legacyCreateRes.json()) as { exam: AdminExamDetail }).exam;
+
+    const legacyPrompts = new Set<string>();
+    let firstPracticeAttempt: SubmissionAttempt | null = null;
+    for (let i = 0; i < 6; i += 1) {
+      const startPractice = await req(appFetch, env, `/api/v1/exams/${legacyExam.id}/attempts`, {
+        method: 'POST',
+        body: {},
+      });
+      expect(startPractice.status).toBe(201);
+      const { attempt } = (await startPractice.json()) as { attempt: SubmissionAttempt };
+      if (!firstPracticeAttempt) firstPracticeAttempt = attempt;
+      expect(attempt.practiceMeta?.[0]?.dynamicSeed).toBeGreaterThan(0);
+      expect(attempt.questions[0]!.question).not.toContain('!d');
+      expect(attempt.questions[0]!.question).not.toContain('{tinh:');
+      legacyPrompts.add(attempt.questions[0]!.question);
+    }
+    expect(legacyPrompts.size).toBeGreaterThan(1);
+    // Hydrated upstream once and cached in D1
+    expect(fetchCalls).toBe(1);
+
+    const linksAfterHydrate = await repo.listExamBankQuestions(legacyExam.id);
+    expect(linksAfterHydrate).toHaveLength(1);
+    expect(linksAfterHydrate[0]).toMatchObject({
+      bankQuestionId: 9118,
+      isDynamic: true,
+    });
+
+    // Grade first practice attempt deterministically using its dynamicSeed
+    const dMatch = /độ rộng\s*\$(\d+)\$/.exec(firstPracticeAttempt!.questions[0]!.question);
+    expect(dMatch?.[1]).toBeTruthy();
+    const expectedPracticeAns = String(5 * Number(dMatch![1]));
+    const practiceGradeRes = await req(
+      appFetch,
+      env,
+      `/api/v1/exams/${legacyExam.id}/practice-grade`,
+      {
+        method: 'POST',
+        body: {
+          answers: { [firstPracticeAttempt!.questions[0]!.id]: expectedPracticeAns },
+          practiceMeta: firstPracticeAttempt!.practiceMeta,
+        },
+      },
+    );
+    expect(practiceGradeRes.status).toBe(200);
+    const practiceResult = ((await practiceGradeRes.json()) as { result: SubmissionResult }).result;
+    expect(practiceResult.correctCount).toBe(1);
+    expect(fetchCalls).toBe(1);
+  });
 });

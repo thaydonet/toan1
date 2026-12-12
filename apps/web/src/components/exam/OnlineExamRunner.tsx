@@ -69,7 +69,7 @@ export function OnlineExamRunner() {
     if (typeof window === 'undefined') return { slug: '', source: '' };
     const params = new URLSearchParams(window.location.search);
     return {
-      slug: params.get('slug')?.trim() ?? '',
+      slug: params.get('slug')?.trim() || params.get('de')?.trim() || '',
       source: params.get('source')?.trim() ?? '',
     };
   };

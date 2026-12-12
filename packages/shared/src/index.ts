@@ -64,6 +64,9 @@ export interface ExamQuestion {
   difficulty?: ExamDifficulty;
   points?: number;
   source?: string;
+  source_bank?: 'hoc_io_vn' | 'd1';
+  bank_question_id?: number;
+  is_dynamic?: boolean;
   needs_review?: boolean;
   review_notes?: string;
 }
@@ -92,6 +95,7 @@ export interface PracticeQuestionMeta {
   id: string;
   sourceIndex: number;
   optionOrder?: readonly ('A' | 'B' | 'C' | 'D')[];
+  dynamicSeed?: number;
 }
 
 export interface PublicExamSummary {
@@ -393,3 +397,5 @@ export interface LearningProgressSyncResponse extends LearningProgressResponse {
   syncedCount: number;
   totalEvents: number;
 }
+
+export * from './dynamic-question-engine.js';

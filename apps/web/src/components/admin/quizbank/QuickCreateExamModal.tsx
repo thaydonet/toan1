@@ -70,7 +70,9 @@ export function QuickCreateExamModal({
     setBusy(true);
     setError('');
     try {
-      const questions = selectedQuestions.map((q) => toExamQuestion(q, { materializeDynamic: true }));
+      const questions = selectedQuestions.map((q) =>
+        toExamQuestion(q, { materializeDynamic: false }),
+      );
       const payload: Record<string, unknown> = {
         title: title.trim(),
         description: `Tạo từ Ngân hàng api.hoc.io.vn (${questions.length} câu)`,
@@ -103,7 +105,7 @@ export function QuickCreateExamModal({
   };
 
   const examPath = createdExam
-    ? `/thi-toan/lam-bai/?de=${encodeURIComponent(createdExam.slug)}`
+    ? `/thi-toan/lam-bai/?slug=${encodeURIComponent(createdExam.slug)}`
     : '';
 
   const copyLink = async () => {
@@ -118,7 +120,12 @@ export function QuickCreateExamModal({
   };
 
   return (
-    <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-label="Xuất bản đề thi">
+    <div
+      className="admin-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Xuất bản đề thi"
+    >
       <div className="admin-modal" style={{ maxWidth: 620 }}>
         <div className="admin-modal__head">
           <div>
@@ -126,7 +133,8 @@ export function QuickCreateExamModal({
               ⚡ Tạo &amp; Xuất bản đề thi online ({selectedQuestions.length} câu)
             </h3>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#4f685d' }}>
-              Các câu hỏi động sẽ được sinh biến cố định cho đề thi này trước khi lưu lên Cloudflare D1.
+              ID câu hỏi từ api.hoc.io.vn được lưu vào D1; các câu hỏi động (<code>is_dynamic</code>
+              ) sẽ tự động sinh biến số mới mỗi lần học sinh làm bài.
             </p>
           </div>
           <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>
@@ -141,10 +149,19 @@ export function QuickCreateExamModal({
               Đã tạo đề thi <strong>{createdExam.title}</strong> ({createdExam.questionCount} câu)!
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => void copyLink()}>
+              <button
+                type="button"
+                className="admin-btn admin-btn-secondary"
+                onClick={() => void copyLink()}
+              >
                 <Copy size={14} /> {copied ? 'Đã chép link!' : 'Sao chép link làm bài'}
               </button>
-              <a href={examPath} target="_blank" rel="noreferrer" className="admin-btn admin-btn-primary">
+              <a
+                href={examPath}
+                target="_blank"
+                rel="noreferrer"
+                className="admin-btn admin-btn-primary"
+              >
                 <ExternalLink size={14} /> Mở trang làm bài
               </a>
               <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>
@@ -153,7 +170,10 @@ export function QuickCreateExamModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+          <form
+            onSubmit={(e) => void handleSubmit(e)}
+            style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}
+          >
             {error && <div className="admin-alert is-error">{error}</div>}
 
             <div className="admin-form-grid">

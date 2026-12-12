@@ -332,7 +332,8 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
           correct_option: item.correct_option,
           explanation: item.explanation,
           difficulty: item.difficulty,
-          source: [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || 'Ngân hàng D1',
+          source:
+            [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || 'Ngân hàng D1',
         } satisfies ExamQuestion,
       }));
   }, [d1Items, d1GradeFilter, d1TermFilter, d1TypeFilter, d1DiffFilter, d1Search]);
@@ -355,8 +356,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     });
   };
 
-  const currentMysqlSubjectName =
-    mysqlSubjects.find((s) => s.id === mysqlSubjectId)?.name ?? '';
+  const currentMysqlSubjectName = mysqlSubjects.find((s) => s.id === mysqlSubjectId)?.name ?? '';
 
   const buildD1ImportMeta = (count: number) => {
     const scopeParts = [
@@ -364,15 +364,14 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       d1TermFilter !== 'all' ? d1TermFilter : '',
     ].filter(Boolean);
     const titleHint = `Đề ${scopeParts.join(' - ')} (${count} câu)`;
-    const gradeHint =
-      d1GradeFilter !== 'all' ? resolveD1GradeHint(d1GradeFilter) : 'Khác';
+    const gradeHint = d1GradeFilter !== 'all' ? resolveD1GradeHint(d1GradeFilter) : 'Khác';
     return { titleHint, gradeHint };
   };
 
   const handleImportSelected = () => {
     if (sourceMode === 'mysql') {
       const chosen = Array.from(mysqlSelectedMap.values()).map((q) =>
-        toExamQuestion(q, { materializeDynamic: true }),
+        toExamQuestion(q, { materializeDynamic: false }),
       );
       if (chosen.length === 0) return;
       const gradeHint = detectGradeFromSubjectName(currentMysqlSubjectName);
@@ -433,7 +432,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
           return;
         }
         const examQuestions = pickedRaw.map((q) =>
-          toExamQuestion(q, { materializeDynamic: true }),
+          toExamQuestion(q, { materializeDynamic: false }),
         );
         const gradeHint = detectGradeFromSubjectName(currentMysqlSubjectName);
         onImportQuestions(
@@ -443,7 +442,9 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
         );
       } catch (err) {
         setMysqlError(
-          err instanceof Error ? err.message : 'Không bốc được câu hỏi ngẫu nhiên từ api.hoc.io.vn.',
+          err instanceof Error
+            ? err.message
+            : 'Không bốc được câu hỏi ngẫu nhiên từ api.hoc.io.vn.',
         );
       } finally {
         setLoading(false);
@@ -649,7 +650,9 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       </div>
 
       {statusMsg && <div className="admin-alert is-warning">{statusMsg}</div>}
-      {sourceMode === 'mysql' && mysqlError && <div className="admin-alert is-error">{mysqlError}</div>}
+      {sourceMode === 'mysql' && mysqlError && (
+        <div className="admin-alert is-error">{mysqlError}</div>
+      )}
 
       {showAddD1 && (
         <div
@@ -664,7 +667,15 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             gap: '0.65rem',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+            }}
+          >
             <strong style={{ fontSize: '0.92rem', color: '#13261f' }}>
               ☁️ Tạo câu hỏi Ngân hàng D1 (Toán 1 – Toán 9 · Học kỳ 1, 2)
             </strong>
@@ -815,11 +826,26 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             </>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                }}
+              >
                 <span style={{ fontSize: '0.82rem', color: '#374151' }}>
-                  Dán mảng JSON hoặc file đề JSON để nạp hàng loạt vào <strong>{newGrade} · {newTerm}</strong>.
+                  Dán mảng JSON hoặc file đề JSON để nạp hàng loạt vào{' '}
+                  <strong>
+                    {newGrade} · {newTerm}
+                  </strong>
+                  .
                 </span>
-                <label className="admin-btn admin-btn-secondary" style={{ padding: '0.35rem 0.7rem', fontSize: '0.8rem' }}>
+                <label
+                  className="admin-btn admin-btn-secondary"
+                  style={{ padding: '0.35rem 0.7rem', fontSize: '0.8rem' }}
+                >
                   <Upload size={13} /> Chọn file .json
                   <input
                     type="file"
@@ -844,7 +870,13 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
                 }}
               />
               {parsedBulkPreview && (
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: parsedBulkPreview.questions.length > 0 ? '#15803d' : '#b91c1c' }}>
+                <span
+                  style={{
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    color: parsedBulkPreview.questions.length > 0 ? '#15803d' : '#b91c1c',
+                  }}
+                >
                   {parsedBulkPreview.questions.length > 0
                     ? `Nhận diện được ${parsedBulkPreview.questions.length} câu hỏi hợp lệ.`
                     : parsedBulkPreview.warnings[0] || 'Chưa nhận diện được câu hỏi.'}
@@ -1312,7 +1344,8 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
           {d1NormalizedList.length === 0 && (
             <p style={{ textAlign: 'center', color: '#64748b', padding: '1rem' }}>
               Chưa có câu hỏi D1 cho bộ lọc hiện tại. Bấm{' '}
-              <strong>+ Thêm câu vào Ngân hàng D1 (Toán 1–9)</strong> để tạo câu hỏi cho Học kỳ 1, 2.
+              <strong>+ Thêm câu vào Ngân hàng D1 (Toán 1–9)</strong> để tạo câu hỏi cho Học kỳ 1,
+              2.
             </p>
           )}
           {d1NormalizedList.length > 80 && (

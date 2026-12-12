@@ -416,6 +416,16 @@ export interface LearningStreakRow {
   updated_at: string;
 }
 
+export interface ExamBankQuestionLink {
+  id?: string;
+  examId: string;
+  questionOrder: number;
+  questionUid: string;
+  sourceBank: 'hoc_io_vn' | 'd1';
+  bankQuestionId: number;
+  isDynamic: boolean;
+}
+
 export interface LearningStreakUpsert {
   userId: string;
   stars: number;
@@ -463,6 +473,9 @@ export interface Toan1Repository {
   listAdminExams(creatorId?: string): Promise<Array<ExamRow & { submission_count: number }>>;
   insertExam(exam: ExamInsert): Promise<ExamRow>;
   updateExam(id: string, patch: ExamUpdate): Promise<ExamRow | null>;
+  updateExamQuestionsJson(examId: string, questionsJson: string): Promise<void>;
+  syncExamBankQuestions(examId: string, links: readonly ExamBankQuestionLink[]): Promise<void>;
+  listExamBankQuestions(examId: string): Promise<ExamBankQuestionLink[]>;
   deleteExam(id: string): Promise<boolean>;
   examSlugExists(slug: string): Promise<boolean>;
 

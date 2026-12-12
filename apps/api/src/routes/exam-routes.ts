@@ -3,6 +3,10 @@ import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
 import { generateOpaqueToken, sha256Hex, verifyPassword } from '../services/auth-service.js';
 import {
+  extractExamBankLinks,
+  hydrateBankQuestionsIfNeeded,
+} from '../services/bank-dynamic-hydrator.js';
+import {
   createAttemptSnapshotWithMeta,
   formatPublicResults,
   gradeExamSubmission,
@@ -214,9 +218,20 @@ export async function handleExamRoutes(
       }
     }
 
-    const baseQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
-    if (baseQuestions.length === 0) {
+    const rawBaseQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
+    if (rawBaseQuestions.length === 0) {
       return jsonResponse({ error: 'Đề thi chưa có câu hỏi hợp lệ.' }, 400);
+    }
+
+    const hydrated = await hydrateBankQuestionsIfNeeded(rawBaseQuestions, ctx);
+    const baseQuestions = hydrated.questions;
+    if (hydrated.changed) {
+      try {
+        await ctx.repo.updateExamQuestionsJson(exam.id, JSON.stringify(baseQuestions));
+        await ctx.repo.syncExamBankQuestions(exam.id, extractExamBankLinks(exam.id, baseQuestions));
+      } catch {
+        /* non-fatal cache backfill failure */
+      }
     }
 
     const examConfig = parseExamConfigJson(exam.exam_config_json);
@@ -364,7 +379,12 @@ export async function handleExamRoutes(
       return jsonResponse({ error: 'Đề thi chính thức phải nộp bài theo lượt thi được cấp.' }, 400);
     }
 
-    const baseQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
+    const rawBaseQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
+    let baseQuestions = rawBaseQuestions;
+    if (validation.data.practiceMeta.some((m) => m.dynamicSeed !== undefined)) {
+      const hydrated = await hydrateBankQuestionsIfNeeded(rawBaseQuestions, ctx);
+      baseQuestions = hydrated.questions;
+    }
     const snapshot = reconstructPracticeSnapshot(baseQuestions, validation.data.practiceMeta);
     if (!snapshot) {
       return jsonResponse({ error: 'Danh sách câu hỏi thực hành không khớp với đề gốc.' }, 400);
@@ -522,10 +542,7 @@ export async function handleExamRoutes(
       return jsonResponse({ result: existingResult }, 200);
     }
 
-    const snapshot = resolveAttemptSnapshot(
-      attempt.snapshot_questions_json,
-      exam.questions_json,
-    );
+    const snapshot = resolveAttemptSnapshot(attempt.snapshot_questions_json, exam.questions_json);
     const ansError = validateExamAnswers(snapshot, validation.data.answers);
     if (ansError) {
       return jsonResponse({ error: ansError }, 400);

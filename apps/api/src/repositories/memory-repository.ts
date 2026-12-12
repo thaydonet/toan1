@@ -20,6 +20,7 @@ import type {
   ExamAttemptComplete,
   ExamAttemptInsert,
   ExamAttemptRow,
+  ExamBankQuestionLink,
   ExamInsert,
   ExamRow,
   ExamUpdate,
@@ -101,6 +102,7 @@ export function createMemoryRepository(
   const sessions = new Map<string, SessionInsert>();
   const authTokens = new Map<string, AuthTokenRow>();
   const exams = new Map<string, ExamRow>();
+  const examBankQuestions = new Map<string, ExamBankQuestionLink[]>();
   const examAttempts = new Map<string, ExamAttemptRow>();
   const bankQuestions = new Map<string, BankQuestionRow>();
   let nextBankQuestionId = 1;
@@ -423,9 +425,37 @@ export function createMemoryRepository(
       return updated;
     },
 
+    async updateExamQuestionsJson(examId: string, questionsJson: string) {
+      const existing = exams.get(examId);
+      if (!existing) return;
+      exams.set(examId, {
+        ...existing,
+        questions_json: questionsJson,
+        updated_at: new Date().toISOString(),
+      });
+    },
+
+    async syncExamBankQuestions(examId: string, links: readonly ExamBankQuestionLink[]) {
+      examBankQuestions.set(
+        examId,
+        links.map((link) => ({
+          ...link,
+          id: link.id || `${examId}:${link.questionOrder}:${link.bankQuestionId}`,
+          examId,
+        })),
+      );
+    },
+
+    async listExamBankQuestions(examId: string) {
+      return [...(examBankQuestions.get(examId) ?? [])].sort(
+        (a, b) => a.questionOrder - b.questionOrder,
+      );
+    },
+
     async deleteExam(id: string) {
       const deleted = exams.delete(id);
       if (deleted) {
+        examBankQuestions.delete(id);
         for (const [attemptId, attempt] of examAttempts.entries()) {
           if (attempt.exam_id === id) examAttempts.delete(attemptId);
         }
@@ -998,7 +1028,9 @@ export function createMemoryRepository(
         .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
     },
 
-    async upsertLearningEvents(items: readonly LearningEventInsert[]): Promise<{ inserted: number }> {
+    async upsertLearningEvents(
+      items: readonly LearningEventInsert[],
+    ): Promise<{ inserted: number }> {
       let inserted = 0;
       for (const item of items) {
         const key = `${item.userId}::${item.id}`;

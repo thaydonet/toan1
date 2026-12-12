@@ -1,4 +1,9 @@
-import type { ExamDifficulty, ExamQuestion, ExamQuestionType } from '@toan1/shared';
+import {
+  hasDynamicTemplateTokens,
+  type ExamDifficulty,
+  type ExamQuestion,
+  type ExamQuestionType,
+} from '@toan1/shared';
 
 export interface QuestionIssue {
   severity: 'error' | 'warning';
@@ -257,6 +262,7 @@ export function validateQuestionIssues(q: ExamQuestion): QuestionIssue[] {
   }
 
   const ans = (q.correct_option ?? '').trim();
+  const hasDynAnswer = Boolean(q.is_dynamic) && hasDynamicTemplateTokens({ correct_option: ans });
   if (q.type === 'mcq') {
     if (!q.option_a?.trim() || !q.option_b?.trim() || !q.option_c?.trim() || !q.option_d?.trim()) {
       issues.push({
@@ -265,7 +271,7 @@ export function validateQuestionIssues(q: ExamQuestion): QuestionIssue[] {
         field: 'option_a',
       });
     }
-    if (!/^[ABCD]$/i.test(ans)) {
+    if (!/^[ABCD]$/i.test(ans) && !hasDynAnswer) {
       issues.push({
         severity: 'error',
         message: 'Chưa có đáp án đúng hợp lệ (A, B, C hoặc D).',
@@ -273,7 +279,7 @@ export function validateQuestionIssues(q: ExamQuestion): QuestionIssue[] {
       });
     }
   } else if (q.type === 'msq') {
-    if (ans && !/^[A-Da-d](\s*,\s*[A-Da-d])*$/.test(ans)) {
+    if (ans && !/^[A-Da-d](\s*,\s*[A-Da-d])*$/.test(ans) && !hasDynAnswer) {
       issues.push({
         severity: 'error',
         message: 'Đáp án Đúng/Sai phải dạng A,C (hoặc để trống nếu cả 4 ý sai).',

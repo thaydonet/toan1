@@ -1,6 +1,13 @@
 import type { ExamDifficulty, ExamQuestion, ExamQuestionType } from '@toan1/shared';
 import { apiRequest } from '../api-client';
-import { isDynamicQuestionTemplate, processDynamicQuestion } from './dynamicQuestionEngine';
+import {
+  hasDynamicTemplateTokens,
+  isDynamicQuestionTemplate,
+  normalizeMsqCorrectOption,
+  processDynamicQuestion,
+} from './dynamicQuestionEngine';
+
+export { normalizeMsqCorrectOption };
 
 export interface QuizBankSubject {
   id: number;
@@ -159,29 +166,6 @@ function normalizeDifficulty(raw: unknown): ExamDifficulty {
   return 'medium';
 }
 
-export function normalizeMsqCorrectOption(raw: string): string {
-  const cleaned = raw.trim().toLowerCase();
-  if (!cleaned) return '';
-
-  const letters = new Set<string>();
-  if (cleaned.includes(',')) {
-    for (const part of cleaned.split(',')) {
-      const ch = part.trim().charAt(0);
-      if (ch === 'a' || ch === 'b' || ch === 'c' || ch === 'd') {
-        letters.add(ch);
-      }
-    }
-  } else {
-    for (const ch of cleaned) {
-      if (ch === 'a' || ch === 'b' || ch === 'c' || ch === 'd') {
-        letters.add(ch);
-      }
-    }
-  }
-
-  return ['a', 'b', 'c', 'd'].filter((l) => letters.has(l)).join(',');
-}
-
 export function mapApiQuestionToQuizBankQuestion(raw: ApiRawQuizBankQuestion): QuizBankQuestion {
   let type: ExamQuestionType;
   if (raw.type === 'tf' || raw.type === 'msq') {
@@ -270,10 +254,14 @@ export function toExamQuestion(
     explanation = processed.explanation;
   }
 
-  if (q.type === 'msq') {
-    correct_option = normalizeMsqCorrectOption(correct_option);
-  } else if (q.type === 'mcq') {
-    correct_option = correct_option.trim().toUpperCase().slice(0, 1) || 'A';
+  const hasDynAnswerExpr =
+    !materialize && q.isDynamic && hasDynamicTemplateTokens({ correct_option });
+  if (!hasDynAnswerExpr) {
+    if (q.type === 'msq') {
+      correct_option = normalizeMsqCorrectOption(correct_option);
+    } else if (q.type === 'mcq') {
+      correct_option = correct_option.trim().toUpperCase().slice(0, 1) || 'A';
+    }
   }
 
   const sourceParts = [q.subjectName, q.chapterName, q.lessonName].filter(Boolean);
@@ -293,6 +281,9 @@ export function toExamQuestion(
     correct_option,
     explanation,
     difficulty: q.difficulty,
+    source_bank: 'hoc_io_vn',
+    bank_question_id: q.id,
+    is_dynamic: q.isDynamic,
     source: sourceParts.length > 0 ? `api.hoc.io.vn · ${sourceParts.join(' › ')}` : 'api.hoc.io.vn',
   };
 }
@@ -528,7 +519,12 @@ export function exportQuizBankJson(questions: readonly QuizBankQuestion[], title
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${title.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'de-thi'}.json`;
+  a.download = `${
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-|-$/g, '') || 'de-thi'
+  }.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -719,7 +715,12 @@ export function exportQuizBankPrintableHtml(
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${options.examName.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'de-thi'}.html`;
+  a.download = `${
+    options.examName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gi, '-')
+      .replace(/^-|-$/g, '') || 'de-thi'
+  }.html`;
   a.click();
   URL.revokeObjectURL(url);
 }

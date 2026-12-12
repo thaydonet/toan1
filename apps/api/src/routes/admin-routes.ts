@@ -11,6 +11,7 @@ import type { BankQuestionRow, UserRow } from '../repositories/types.js';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { hashPassword, toPublicUser } from '../services/auth-service.js';
 import { buildLmsNotificationEmail } from '../services/email-service.js';
+import { extractExamBankLinks } from '../services/bank-dynamic-hydrator.js';
 import {
   applyEssayGrades,
   countQuestionTypes,
@@ -322,6 +323,11 @@ export async function handleAdminRoutes(
       createdByName: auth.user.full_name,
     });
 
+    await ctx.repo.syncExamBankQuestions(
+      created.id,
+      extractExamBankLinks(created.id, data.questions),
+    );
+
     const exam: AdminExamDetail = {
       ...toPublicExamSummary(created),
       submissionCount: 0,
@@ -402,6 +408,11 @@ export async function handleAdminRoutes(
       if (!updated) {
         return jsonResponse({ error: 'Không thể cập nhật đề thi.' }, 404);
       }
+
+      await ctx.repo.syncExamBankQuestions(
+        updated.id,
+        extractExamBankLinks(updated.id, data.questions),
+      );
 
       const detail: AdminExamDetail = {
         ...toPublicExamSummary(updated),

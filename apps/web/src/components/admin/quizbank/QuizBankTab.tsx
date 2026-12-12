@@ -217,7 +217,7 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
     setActiveName(name);
     setSearchScope(scope);
     const subj = scope.subject_id
-      ? subjects.find((s) => s.id === scope.subject_id)?.name ?? name.split('›')[0]?.trim() ?? ''
+      ? (subjects.find((s) => s.id === scope.subject_id)?.name ?? name.split('›')[0]?.trim() ?? '')
       : '';
     setActiveSubjectName(subj);
     setCurrentPage(1);
@@ -330,7 +330,7 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
 
   const handleSendToCreator = () => {
     if (selectedList.length === 0) return;
-    const examQuestions = selectedList.map((q) => toExamQuestion(q, { materializeDynamic: true }));
+    const examQuestions = selectedList.map((q) => toExamQuestion(q, { materializeDynamic: false }));
     onSendToExamCreator(examQuestions, resolvedTitleHint, resolvedGradeHint);
   };
 
@@ -362,7 +362,12 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
       </aside>
 
       {mobileDrawerOpen && (
-        <div className="qb-mobile-backdrop" role="dialog" aria-modal="true" aria-label="Menu dạng toán">
+        <div
+          className="qb-mobile-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu dạng toán"
+        >
           <div className="qb-mobile-panel">
             <button
               type="button"
@@ -412,8 +417,8 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
               {stats.by_type && (
                 <span style={{ color: '#475569', fontSize: '0.82rem' }}>
                   Trắc nghiệm (<strong>{stats.by_type.mcq}</strong>) · Đúng/Sai (
-                  <strong>{stats.by_type.msq}</strong>) · TLN (<strong>{stats.by_type.sa}</strong>
-                  ) · Tự luận (<strong>{stats.by_type.tl}</strong>)
+                  <strong>{stats.by_type.msq}</strong>) · TLN (<strong>{stats.by_type.sa}</strong>)
+                  · Tự luận (<strong>{stats.by_type.tl}</strong>)
                 </span>
               )}
             </div>
@@ -427,7 +432,9 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
                       key={subj.id}
                       type="button"
                       className="qb-subject-chip"
-                      onClick={() => handleSelectScope({ subject_id: subj.id }, `s-${subj.id}`, subj.name)}
+                      onClick={() =>
+                        handleSelectScope({ subject_id: subj.id }, `s-${subj.id}`, subj.name)
+                      }
                     >
                       {subj.name}
                       {statMatch ? ` (${statMatch.count.toLocaleString('vi-VN')})` : ''}
@@ -442,7 +449,8 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
         <section className="qb-filter-card">
           <h2 className="qb-title">{activeName || 'Ngân hàng câu hỏi Toán'}</h2>
           <p className="qb-subtitle">
-            Tìm trong: <strong>{activeName || 'Tất cả câu hỏi'}</strong>. Nhập nội dung hoặc ID câu hỏi.
+            Tìm trong: <strong>{activeName || 'Tất cả câu hỏi'}</strong>. Nhập nội dung hoặc ID câu
+            hỏi.
           </p>
 
           <form onSubmit={handleSearchSubmit} className="qb-search-bar">
@@ -583,7 +591,9 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
               min={1}
               max={50}
               value={randomCount}
-              onChange={(e) => setRandomCount(Math.max(1, Math.min(50, Number(e.target.value) || 10)))}
+              onChange={(e) =>
+                setRandomCount(Math.max(1, Math.min(50, Number(e.target.value) || 10)))
+              }
               className="qb-random-input"
               aria-label="Số câu chọn ngẫu nhiên trên trang"
             />
@@ -619,7 +629,15 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
             Đang tải câu hỏi từ api.hoc.io.vn...
           </div>
         ) : error ? (
-          <div className="admin-alert is-error" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+          <div
+            className="admin-alert is-error"
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '0.75rem',
+            }}
+          >
             <span>{error}</span>
             <button
               type="button"
@@ -630,7 +648,10 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
             </button>
           </div>
         ) : filteredQuestions.length === 0 ? (
-          <div className="admin-card" style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}>
+          <div
+            className="admin-card"
+            style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}
+          >
             <div style={{ fontSize: '2rem', marginBottom: '0.4rem' }}>📝</div>
             <strong>Không tìm thấy câu hỏi phù hợp</strong>
             <p style={{ margin: '0.35rem 0 0', fontSize: '0.86rem' }}>

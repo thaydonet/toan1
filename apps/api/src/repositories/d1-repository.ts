@@ -21,6 +21,7 @@ import type {
   ExamAttemptComplete,
   ExamAttemptInsert,
   ExamAttemptRow,
+  ExamBankQuestionLink,
   ExamInsert,
   ExamRow,
   ExamUpdate,
@@ -715,6 +716,71 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         .run();
 
       return this.getExamBySlugOrId(id);
+    },
+
+    async updateExamQuestionsJson(examId: string, questionsJson: string): Promise<void> {
+      const now = new Date().toISOString();
+      await db
+        .prepare(`UPDATE exams SET questions_json = ?, updated_at = ? WHERE id = ?`)
+        .bind(questionsJson, now, examId)
+        .run();
+    },
+
+    async syncExamBankQuestions(
+      examId: string,
+      links: readonly ExamBankQuestionLink[],
+    ): Promise<void> {
+      const statements = [
+        db.prepare(`DELETE FROM exam_bank_questions WHERE exam_id = ?`).bind(examId),
+        ...links.map((link) => {
+          const rowId = link.id || `${examId}:${link.questionOrder}:${link.bankQuestionId}`;
+          return db
+            .prepare(
+              `INSERT INTO exam_bank_questions (
+                 id, exam_id, question_order, question_uid, source_bank, bank_question_id, is_dynamic
+               ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            )
+            .bind(
+              rowId,
+              examId,
+              link.questionOrder,
+              link.questionUid,
+              link.sourceBank,
+              link.bankQuestionId,
+              link.isDynamic ? 1 : 0,
+            );
+        }),
+      ];
+      await db.batch(statements);
+    },
+
+    async listExamBankQuestions(examId: string): Promise<ExamBankQuestionLink[]> {
+      const result = await db
+        .prepare(
+          `SELECT id, exam_id, question_order, question_uid, source_bank, bank_question_id, is_dynamic
+           FROM exam_bank_questions
+           WHERE exam_id = ?
+           ORDER BY question_order ASC`,
+        )
+        .bind(examId)
+        .all<{
+          id: string;
+          exam_id: string;
+          question_order: number;
+          question_uid: string;
+          source_bank: string;
+          bank_question_id: number;
+          is_dynamic: number;
+        }>();
+      return (result.results ?? []).map((row) => ({
+        id: row.id,
+        examId: row.exam_id,
+        questionOrder: row.question_order,
+        questionUid: row.question_uid,
+        sourceBank: row.source_bank === 'd1' ? 'd1' : 'hoc_io_vn',
+        bankQuestionId: row.bank_question_id,
+        isDynamic: row.is_dynamic === 1,
+      }));
     },
 
     async deleteExam(id: string): Promise<boolean> {
@@ -1743,7 +1809,9 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       }));
     },
 
-    async upsertLearningEvents(items: readonly LearningEventInsert[]): Promise<{ inserted: number }> {
+    async upsertLearningEvents(
+      items: readonly LearningEventInsert[],
+    ): Promise<{ inserted: number }> {
       let inserted = 0;
       for (const item of items) {
         const res = await db

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   ExamDraft,
   PublicExamSummary,
@@ -82,6 +82,10 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
   } = props;
 
   const confirmRef = useRef<HTMLDialogElement>(null);
+  const mapRef = useRef<HTMLDetailsElement>(null);
+  const [mapOpen, setMapOpen] = useState(() =>
+    typeof window === 'undefined' ? true : window.innerWidth > 760,
+  );
   const groups = groupExamQuestions(attempt?.questions ?? []);
   const questions = groups.flatMap((g) => g.questions);
   const total = questions.length;
@@ -472,12 +476,29 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                     remaining !== null && remaining <= 300 ? 'exam-time is-urgent' : 'exam-time'
                   }
                 >
-                  <Clock3 size={17} />
+                  <Clock3 size={16} />
                   <strong>{time}</strong>
                 </div>
-                <span>
-                  {completed}/{total} câu
-                </span>
+                <button
+                  type="button"
+                  className="exam-mobile-map-btn"
+                  onClick={() => {
+                    setMapOpen((prev) => {
+                      const next = !prev;
+                      if (next) {
+                        requestAnimationFrame(() => {
+                          mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        });
+                      }
+                      return next;
+                    });
+                  }}
+                >
+                  <ListChecks size={15} />
+                  <span>
+                    {completed}/{total} câu
+                  </span>
+                </button>
                 <button
                   type="button"
                   className="exam-button primary"
@@ -856,7 +877,12 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                     </p>
                   </div>
 
-                  <details className="exam-question-map" open>
+                  <details
+                    ref={mapRef}
+                    className="exam-question-map"
+                    open={mapOpen}
+                    onToggle={(e) => setMapOpen(e.currentTarget.open)}
+                  >
                     <summary>
                       Danh sách câu hỏi <ChevronDown size={16} />
                     </summary>
