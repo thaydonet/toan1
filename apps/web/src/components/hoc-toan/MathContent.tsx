@@ -24,6 +24,24 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/** Formats the small Markdown subset used by lesson content after escaping it. */
+function renderInlineMarkdown(text: string): string {
+  let html = escapeHtml(text);
+  const code: string[] = [];
+  html = html.replace(/`([^`\n]+)`/g, (_match, value: string) => {
+    const token = `\u0000CODE${code.length}\u0000`;
+    code.push(`<code>${value}</code>`);
+    return token;
+  });
+  html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+  html = html.replace(/\n/g, '<br>');
+  return html.replace(
+    /\u0000CODE(\d+)\u0000/g,
+    (_match, index: string) => code[Number(index)] ?? '',
+  );
+}
+
 /**
  * Parses plain text with LaTeX delimiters ($$...$$, \[...\], \(...\), $...$)
  * into safe HTML with server/client-identical KaTeX markup.
@@ -47,11 +65,11 @@ export function renderMathHtml(text: string): string {
     }
 
     if (matchedDelim === null || earliestIndex === -1) {
-      result += escapeHtml(remaining);
+      result += renderInlineMarkdown(remaining);
       break;
     }
 
-    result += escapeHtml(remaining.slice(0, earliestIndex));
+    result += renderInlineMarkdown(remaining.slice(0, earliestIndex));
     remaining = remaining.slice(earliestIndex + matchedDelim.left.length);
 
     const closeIdx = remaining.indexOf(matchedDelim.right);

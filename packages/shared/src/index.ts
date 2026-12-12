@@ -346,3 +346,50 @@ export interface StudentSubmissionReviewResponse {
   submission: AdminSubmissionSummary;
   detail?: AdminSubmissionDetail;
 }
+
+export type LearningEventKind = 'read' | 'practice' | 'check';
+
+export interface SyncedLearningEvent {
+  id: string;
+  grade: number;
+  target: string;
+  kind: LearningEventKind;
+  scorePct?: number | null;
+  createdAt: string;
+  questionIds?: string[];
+  answers?: Record<string, unknown>;
+}
+
+export interface LearningStreakSummary {
+  stars: number;
+  currentStreak: number;
+  bestStreak: number;
+  lastActiveDate: string | null;
+  updatedAt: string;
+}
+
+export interface LearningProgressGradeSummary {
+  events: number;
+  reads: number;
+  passedChecks: number;
+}
+
+export interface LearningProgressSummary {
+  totalEvents: number;
+  readCount: number;
+  practiceCount: number;
+  checkCount: number;
+  passedChecks: number;
+  byGrade: Record<number, LearningProgressGradeSummary>;
+}
+
+export interface LearningProgressResponse {
+  events: SyncedLearningEvent[];
+  streak: LearningStreakSummary;
+  summary: LearningProgressSummary;
+}
+
+export interface LearningProgressSyncResponse extends LearningProgressResponse {
+  syncedCount: number;
+  totalEvents: number;
+}

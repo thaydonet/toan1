@@ -26,6 +26,10 @@ import type {
   ExamUpdate,
   ExperienceRow,
   FeedbackInsert,
+  LearningEventInsert,
+  LearningEventRow,
+  LearningStreakRow,
+  LearningStreakUpsert,
   NotificationInsert,
   ProjectInsert,
   ProjectRow,
@@ -1719,6 +1723,96 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         .bind(now, userId)
         .run();
       return Number(res.meta.changes ?? 0);
+    },
+
+    async listLearningEvents(userId: string, grade?: number): Promise<LearningEventRow[]> {
+      const hasGrade = typeof grade === 'number' && Number.isInteger(grade);
+      const sql = hasGrade
+        ? `SELECT * FROM learning_events
+           WHERE user_id = ? AND grade = ?
+           ORDER BY created_at ASC, id ASC`
+        : `SELECT * FROM learning_events
+           WHERE user_id = ?
+           ORDER BY created_at ASC, id ASC`;
+      const stmt = hasGrade ? db.prepare(sql).bind(userId, grade) : db.prepare(sql).bind(userId);
+      const { results } = await stmt.all<LearningEventRow>();
+      return results.map((r) => ({
+        ...r,
+        grade: Number(r.grade),
+        score_pct: r.score_pct === null || r.score_pct === undefined ? null : Number(r.score_pct),
+      }));
+    },
+
+    async upsertLearningEvents(items: readonly LearningEventInsert[]): Promise<{ inserted: number }> {
+      let inserted = 0;
+      for (const item of items) {
+        const res = await db
+          .prepare(
+            `INSERT OR IGNORE INTO learning_events (
+               id, user_id, grade, target, kind, score_pct, payload_json, created_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .bind(
+            item.id,
+            item.userId,
+            item.grade,
+            item.target,
+            item.kind,
+            item.scorePct,
+            item.payloadJson,
+            item.createdAt,
+          )
+          .run();
+        inserted += Number(res.meta.changes ?? 0);
+      }
+      return { inserted };
+    },
+
+    async getLearningStreak(userId: string): Promise<LearningStreakRow | null> {
+      const row = await db
+        .prepare(`SELECT * FROM learning_streaks WHERE user_id = ? LIMIT 1`)
+        .bind(userId)
+        .first<LearningStreakRow>();
+      if (!row) return null;
+      return {
+        ...row,
+        stars: Number(row.stars),
+        current_streak: Number(row.current_streak),
+        best_streak: Number(row.best_streak),
+      };
+    },
+
+    async upsertLearningStreak(streak: LearningStreakUpsert): Promise<LearningStreakRow> {
+      await db
+        .prepare(
+          `INSERT INTO learning_streaks (
+             user_id, stars, current_streak, best_streak, last_active_date, updated_at
+           ) VALUES (?, ?, ?, ?, ?, ?)
+           ON CONFLICT(user_id) DO UPDATE SET
+             stars = excluded.stars,
+             current_streak = excluded.current_streak,
+             best_streak = excluded.best_streak,
+             last_active_date = excluded.last_active_date,
+             updated_at = excluded.updated_at`,
+        )
+        .bind(
+          streak.userId,
+          streak.stars,
+          streak.currentStreak,
+          streak.bestStreak,
+          streak.lastActiveDate,
+          streak.updatedAt,
+        )
+        .run();
+
+      return {
+        user_id: streak.userId,
+        stars: streak.stars,
+        current_streak: streak.currentStreak,
+        best_streak: streak.bestStreak,
+        last_active_date: streak.lastActiveDate,
+        updated_at: streak.updatedAt,
+      };
     },
   };
 }

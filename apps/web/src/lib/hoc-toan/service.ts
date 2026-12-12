@@ -1,10 +1,12 @@
-import math1Raw from '../../data/hoc-toan/math1.json';
-import math2Raw from '../../data/hoc-toan/math2.json';
-import math3Raw from '../../data/hoc-toan/math3.json';
-import math4Raw from '../../data/hoc-toan/math4.json';
-import math5Raw from '../../data/hoc-toan/math5.json';
+import { grade1 } from './catalogs/grade-1';
+import { grade2 } from './catalogs/grade-2';
+import { grade3 } from './catalogs/grade-3';
+import { grade4 } from './catalogs/grade-4';
+import { grade5 } from './catalogs/grade-5';
 import thcsLinksRaw from '../../data/hoc-toan/thcs-links.json';
 import thptLinksRaw from '../../data/hoc-toan/thpt-links.json';
+import { createSeededRng } from '../games/edu-games-engine';
+import { getQuestionGenerator } from './generators/registry';
 
 export type EducationLevelId = 'tieu-hoc' | 'thcs' | 'thpt';
 
@@ -46,6 +48,15 @@ export interface ExternalGradeCatalog {
   chapters: ExternalChapterLink[];
 }
 
+export type QuestionAnswer =
+  | number
+  | string
+  | boolean
+  | number[]
+  | string[]
+  | Record<string, string | number>
+  | null;
+
 export interface LearningQuestion {
   id: string;
   skillId: string;
@@ -53,9 +64,70 @@ export interface LearningQuestion {
   options: string[];
   correct: number;
   explanation: string;
+  questionType?: PrimaryQuestionType;
+  difficulty?: QuestionDifficulty;
+  role?: QuestionRole;
+  visual?: LessonVisualSpec;
+  acceptedAnswers?: Array<string | number>;
+  pairs?: Array<{ left: string; right: string }>;
+  items?: string[];
+  steps?: Array<{ prompt: string; options: string[]; correct: number }>;
+}
+
+export type AgeBand = 'early' | 'middle' | 'upper';
+export type ManipulativeId =
+  | 'counting-board'
+  | 'number-line'
+  | 'base-ten-blocks'
+  | 'vertical-arithmetic'
+  | 'clock-calendar'
+  | 'measurement-scale'
+  | 'multiplication-array'
+  | 'fraction-visualizer'
+  | 'angle-lines'
+  | 'geometry-area'
+  | 'solid-3d-net'
+  | 'motion-chart'
+  | 'roman-numeral';
+export type PrimaryQuestionType =
+  | 'mcq'
+  | 'fill_number'
+  | 'compare'
+  | 'true_false'
+  | 'match_pairs'
+  | 'sort_order'
+  | 'visual_select'
+  | 'word_problem_steps';
+export type QuestionDifficulty = 'basic' | 'standard' | 'challenge';
+export type QuestionRole = 'practice' | 'check' | 'both';
+export interface LessonVisualSpec {
+  kind: 'svg-preset';
+  preset: string;
+  params: Record<string, unknown>;
+  caption?: string;
+  alt: string;
+}
+export interface LessonManipulativeSpec {
+  id: ManipulativeId;
+  title: string;
+  prompt: string;
+  initialConfig: Record<string, unknown>;
+  tasks: string[];
+}
+export interface CommonMistakeItem {
+  wrong: string;
+  why: string;
+  fix: string;
 }
 
 export interface LearningLesson {
+  ageBand?: AgeBand;
+  visual?: LessonVisualSpec;
+  manipulative?: LessonManipulativeSpec;
+  generatorIds?: string[];
+  summaryCard?: string[];
+  commonMistakes?: CommonMistakeItem[];
+  ttsSummary?: string;
   bankTabs?: boolean;
   bankNames?: string[];
   bankUseAllTypes?: boolean;
@@ -94,6 +166,15 @@ export interface LearningActivity {
   title: string;
   steps: string[];
   deliverable: string;
+  manipulative?: LessonManipulativeSpec;
+}
+
+export interface PeriodicExam {
+  slug: string;
+  title: string;
+  scope: string;
+  duration: number;
+  questionIds: string[];
 }
 
 export interface LearningCatalog {
@@ -105,6 +186,7 @@ export interface LearningCatalog {
   aliases: Record<string, string>;
   legacyQuestions: LearningQuestion[];
   activities: LearningActivity[];
+  periodicExams?: PeriodicExam[];
   chapters: LearningChapter[];
 }
 
@@ -114,7 +196,7 @@ export interface LearningEvent {
   kind: 'read' | 'practice' | 'check';
   createdAt: string;
   questionIds?: string[];
-  answers?: Record<string, number | null>;
+  answers?: Record<string, QuestionAnswer>;
 }
 
 export interface LearningSummary {
@@ -158,11 +240,11 @@ export const EDUCATION_LEVELS: readonly EducationLevelMeta[] = [
   },
 ];
 
-export const math1 = math1Raw as LearningCatalog;
-export const math2 = math2Raw as LearningCatalog;
-export const math3 = math3Raw as LearningCatalog;
-export const math4 = math4Raw as LearningCatalog;
-export const math5 = math5Raw as LearningCatalog;
+export const math1 = grade1;
+export const math2 = grade2;
+export const math3 = grade3;
+export const math4 = grade4;
+export const math5 = grade5;
 
 export const primaryLearningCatalogs: LearningCatalog[] = [math1, math2, math3, math4, math5];
 export const learningCatalogs: LearningCatalog[] = [...primaryLearningCatalogs];
@@ -271,11 +353,53 @@ export function questionsForTarget(target: string): LearningQuestion[] {
  * Returns the quiz question pool for a lesson, falling back to legacyQuestions
  * for Ch.1 bankTabs lessons when running fully offline.
  */
+function makeGeneratorQuestion(generatorId: string, lesson: LearningLesson, index: number): LearningQuestion | null {
+  const generator = getQuestionGenerator(generatorId);
+  if (!generator) return null;
+  return generator.generate(index % 3 === 0 ? 'basic' : index % 3 === 1 ? 'standard' : 'challenge', createSeededRng(`${lesson.slug}:${generatorId}:${index}`));
+}
+
+export function getGeneratedLessonQuestions(lesson: LearningLesson, count = 5): LearningQuestion[] {
+  return (lesson.generatorIds ?? []).flatMap((generatorId) => Array.from({ length: count }, (_, index) => makeGeneratorQuestion(generatorId, lesson, index)).filter((question): question is LearningQuestion => Boolean(question)));
+}
 export function getLessonQuizQuestions(lesson: LearningLesson): LearningQuestion[] {
-  if (lesson.questions.length > 0) {
-    return lesson.questions;
+  return lesson.questions.length > 0 ? lesson.questions : questionsForTarget(lesson.slug);
+}
+
+function normalizeSearchText(value: string): string {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi');
+}
+
+function questionTypeOf(question: LearningQuestion): PrimaryQuestionType {
+  return question.questionType ?? 'mcq';
+}
+
+function isQuestionCorrect(question: LearningQuestion, answer: QuestionAnswer): boolean {
+  if (answer === null || answer === undefined) return false;
+  switch (questionTypeOf(question)) {
+    case 'fill_number':
+      return question.acceptedAnswers?.some((accepted) => normalizeSearchText(String(accepted)) === normalizeSearchText(String(answer))) ?? false;
+    case 'compare':
+    case 'true_false':
+      return normalizeSearchText(String(answer)) === normalizeSearchText(String(question.options[question.correct]));
+    case 'sort_order':
+      return JSON.stringify(answer) === JSON.stringify(question.items ?? question.options);
+    case 'match_pairs':
+      return JSON.stringify(answer) === JSON.stringify(question.pairs ?? []);
+    case 'word_problem_steps':
+      return JSON.stringify(answer) === JSON.stringify(question.steps?.map((step) => step.correct) ?? []);
+    default:
+      return typeof answer === 'number' && answer === question.correct;
   }
-  return questionsForTarget(lesson.slug);
+}
+
+function validateQuestionAnswer(question: LearningQuestion, answer: QuestionAnswer): void {
+  if (answer === null || answer === undefined) return;
+  if (questionTypeOf(question) === 'mcq' || questionTypeOf(question) === 'visual_select') {
+    if (typeof answer !== 'number' || !Number.isInteger(answer) || answer < 0 || answer >= question.options.length) {
+      throw new Error('Đáp án không hợp lệ.');
+    }
+  }
 }
 
 export function gradeLearningEvent(event: LearningEvent) {
@@ -296,15 +420,9 @@ export function gradeLearningEvent(event: LearningEvent) {
     if (!question) {
       throw new Error('Câu hỏi không tồn tại.');
     }
-    const answer = event.answers?.[id];
-    if (
-      answer !== undefined &&
-      answer !== null &&
-      (!Number.isInteger(answer) || answer < 0 || answer >= question.options.length)
-    ) {
-      throw new Error('Đáp án không hợp lệ.');
-    }
-    return { question, answer, correct: answer === question.correct };
+    const answer = event.answers?.[id] ?? null;
+    validateQuestionAnswer(question, answer);
+    return { question, answer, correct: isQuestionCorrect(question, answer) };
   });
 
   const correct = results.filter((r) => r.correct).length;

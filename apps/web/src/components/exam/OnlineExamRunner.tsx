@@ -5,6 +5,7 @@ import type {
   SubmissionAttempt,
   SubmissionResult,
 } from '@toan1/shared';
+import type { PrimaryPeriodicExamEntry } from '../../lib/hoc-toan/periodic-exams';
 import { ApiError, apiRequest } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
 import ExamWorkspace from './ExamWorkspace';
@@ -62,10 +63,15 @@ export function OnlineExamRunner() {
   const [reloadNonce, setReloadNonce] = useState(0);
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const tabSwitchRef = useRef(0);
+  const localPeriodicEntryRef = useRef<PrimaryPeriodicExamEntry | null>(null);
 
   const readSlugFromUrl = () => {
-    if (typeof window === 'undefined') return '';
-    return new URLSearchParams(window.location.search).get('slug')?.trim() ?? '';
+    if (typeof window === 'undefined') return { slug: '', source: '' };
+    const params = new URLSearchParams(window.location.search);
+    return {
+      slug: params.get('slug')?.trim() ?? '',
+      source: params.get('source')?.trim() ?? '',
+    };
   };
 
   const persistLocalDraft = (
@@ -129,7 +135,7 @@ export function OnlineExamRunner() {
   useEffect(() => {
     if (authLoading) return;
     let active = true;
-    const slug = readSlugFromUrl();
+    const { slug, source } = readSlugFromUrl();
     if (!slug) {
       setError('Thiếu mã đề thi (?slug=...). Vui lòng quay lại danh sách đề.');
       setLoading(false);
@@ -139,7 +145,30 @@ export function OnlineExamRunner() {
     const load = async () => {
       setLoading(true);
       setError('');
+      localPeriodicEntryRef.current = null;
       try {
+        const looksPeriodic =
+          source === 'periodic' ||
+          /^lop-[1-5]-(giua-hoc-ki-[12]|cuoi-hoc-ki-1|cuoi-nam)$/.test(slug);
+        if (looksPeriodic) {
+          const periodicMod = await import('../../lib/hoc-toan/periodic-exams');
+          if (!active) return;
+          const entry = periodicMod.findPeriodicExamBySlug(slug);
+          if (entry) {
+            localPeriodicEntryRef.current = entry;
+            setExam(periodicMod.periodicExamToPublicSummary(entry));
+            const initial = emptyDraft();
+            setDraft(initial);
+            draftRef.current = initial;
+            setSaveStatus('Đề kiểm tra định kì Tiểu học (chấm điểm trực tiếp)');
+            return;
+          }
+          if (source === 'periodic') {
+            setError('Không tìm thấy đề kiểm tra định kì Tiểu học.');
+            return;
+          }
+        }
+
         const res = await apiRequest<{ exam: PublicExamSummary }>(
           `/api/v1/exams/${encodeURIComponent(slug)}`,
         );
@@ -311,6 +340,19 @@ export function OnlineExamRunner() {
           throw new Error('Không nộp được bài.');
         };
 
+        if (localPeriodicEntryRef.current) {
+          const periodicMod = await import('../../lib/hoc-toan/periodic-exams');
+          const graded = periodicMod.gradeLocalPeriodicAttempt(
+            localPeriodicEntryRef.current,
+            draftRef.current.answers,
+            attempt.startedAt,
+          );
+          setResult(graded);
+          setPending(false);
+          setSaveStatus('Đã chấm điểm đề định kì Tiểu học');
+          return;
+        }
+
         if (attempt.practiceMode && exam) {
           const res = await runWithRetry(() =>
             apiRequest<{ result: SubmissionResult }>(`/api/v1/exams/${exam.id}/practice-grade`, {
@@ -381,6 +423,21 @@ export function OnlineExamRunner() {
 
   const beginAttempt = async (fresh = false) => {
     if (!exam || busyRef.current) return;
+    if (localPeriodicEntryRef.current) {
+      busyRef.current = true;
+      setBusy(true);
+      setError('');
+      try {
+        const periodicMod = await import('../../lib/hoc-toan/periodic-exams');
+        const localAttempt = periodicMod.buildLocalPeriodicAttempt(localPeriodicEntryRef.current);
+        applyAttempt(localAttempt);
+        setSaveStatus('Đề định kì Tiểu học · Chấm điểm ngay khi nộp');
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
+      }
+      return;
+    }
     if (exam.isOfficialExam) {
       if (
         !draftRef.current.studentName.trim() ||

@@ -25,6 +25,10 @@ import type {
   ExamUpdate,
   ExperienceRow,
   FeedbackInsert,
+  LearningEventInsert,
+  LearningEventRow,
+  LearningStreakRow,
+  LearningStreakUpsert,
   NotificationInsert,
   ProjectInsert,
   ProjectRow,
@@ -124,6 +128,8 @@ export function createMemoryRepository(
     }
   >();
   const notifications = new Map<string, UserNotification>();
+  const learningEvents = new Map<string, LearningEventRow>();
+  const learningStreaks = new Map<string, LearningStreakRow>();
 
   return {
     attempts,
@@ -983,6 +989,50 @@ export function createMemoryRepository(
         }
       }
       return count;
+    },
+
+    async listLearningEvents(userId: string, grade?: number): Promise<LearningEventRow[]> {
+      const hasGrade = typeof grade === 'number' && Number.isInteger(grade);
+      return [...learningEvents.values()]
+        .filter((row) => row.user_id === userId && (!hasGrade || row.grade === grade))
+        .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+    },
+
+    async upsertLearningEvents(items: readonly LearningEventInsert[]): Promise<{ inserted: number }> {
+      let inserted = 0;
+      for (const item of items) {
+        const key = `${item.userId}::${item.id}`;
+        if (learningEvents.has(key)) continue;
+        learningEvents.set(key, {
+          id: item.id,
+          user_id: item.userId,
+          grade: item.grade,
+          target: item.target,
+          kind: item.kind,
+          score_pct: item.scorePct,
+          payload_json: item.payloadJson,
+          created_at: item.createdAt,
+        });
+        inserted += 1;
+      }
+      return { inserted };
+    },
+
+    async getLearningStreak(userId: string): Promise<LearningStreakRow | null> {
+      return learningStreaks.get(userId) ?? null;
+    },
+
+    async upsertLearningStreak(streak: LearningStreakUpsert): Promise<LearningStreakRow> {
+      const row: LearningStreakRow = {
+        user_id: streak.userId,
+        stars: streak.stars,
+        current_streak: streak.currentStreak,
+        best_streak: streak.bestStreak,
+        last_active_date: streak.lastActiveDate,
+        updated_at: streak.updatedAt,
+      };
+      learningStreaks.set(streak.userId, row);
+      return row;
     },
   };
 }

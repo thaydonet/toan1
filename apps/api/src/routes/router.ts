@@ -12,6 +12,7 @@ import {
 import { handleAdminRoutes } from './admin-routes.js';
 import { handleAuthRoutes } from './auth-routes.js';
 import { handleExamRoutes } from './exam-routes.js';
+import { handleLearningRoutes } from './learning-routes.js';
 import { handleQuizBankRoutes } from './quizbank-routes.js';
 import { createId, jsonResponse, type RouterContext } from './helpers.js';
 
@@ -41,6 +42,9 @@ export async function routeRequest(request: Request, deps: RouterDependencies): 
 
     const quizBankRes = await handleQuizBankRoutes(request, path, url, deps);
     if (quizBankRes) return respond(quizBankRes);
+
+    const learningRes = await handleLearningRoutes(request, path, url, deps);
+    if (learningRes) return respond(learningRes);
 
     if (method === 'GET' && path === '/api/v1/health') {
       return respond(

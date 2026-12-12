@@ -1,15 +1,15 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { MathLearningView } from '../../../components/hoc-toan/MathLearningView';
-import { learningCatalogs } from '../../../lib/hoc-toan/service';
+import { primaryGradeIndex } from '../../../lib/hoc-toan/primary-index';
 import { toAbsoluteUrl } from '../../../lib/seo';
 
 export function getStaticPaths() {
-  return learningCatalogs.map((catalog) => ({
+  return primaryGradeIndex.map((catalog) => ({
     params: { gradePath: `lop-${catalog.grade}` },
     props: {
       grade: catalog.grade,
-      lessonCount: catalog.chapters.flatMap((c) => c.lessons).length,
+      lessonCount: catalog.chapters.reduce((count, chapter) => count + chapter.lessons.length, 0),
       chapterCount: catalog.chapters.length,
     },
   }));

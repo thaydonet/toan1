@@ -8,6 +8,7 @@ import type {
   ExamShowResultsMode,
   ExamSourceType,
   ExamStatus,
+  LearningEventKind,
   NotificationType,
   StudentAssignmentItem,
   TeacherAssignment,
@@ -384,6 +385,46 @@ export interface NotificationInsert {
   linkUrl: string | null;
 }
 
+export interface LearningEventRow {
+  id: string;
+  user_id: string;
+  grade: number;
+  target: string;
+  kind: LearningEventKind;
+  score_pct: number | null;
+  payload_json: string;
+  created_at: string;
+}
+
+export interface LearningEventInsert {
+  id: string;
+  userId: string;
+  grade: number;
+  target: string;
+  kind: LearningEventKind;
+  scorePct: number | null;
+  payloadJson: string;
+  createdAt: string;
+}
+
+export interface LearningStreakRow {
+  user_id: string;
+  stars: number;
+  current_streak: number;
+  best_streak: number;
+  last_active_date: string | null;
+  updated_at: string;
+}
+
+export interface LearningStreakUpsert {
+  userId: string;
+  stars: number;
+  currentStreak: number;
+  bestStreak: number;
+  lastActiveDate: string | null;
+  updatedAt: string;
+}
+
 export interface Toan1Repository {
   listPublishedExperiences(typeFilter?: string): Promise<ExperienceRow[]>;
   experienceExists(id: string): Promise<boolean>;
@@ -497,4 +538,10 @@ export interface Toan1Repository {
   ): Promise<{ items: UserNotification[]; unreadCount: number }>;
   markNotificationRead(id: string, userId: string): Promise<boolean>;
   markAllNotificationsRead(userId: string): Promise<number>;
+
+  // Learning Progress & Streaks (/hoc-toan/)
+  listLearningEvents(userId: string, grade?: number): Promise<LearningEventRow[]>;
+  upsertLearningEvents(items: readonly LearningEventInsert[]): Promise<{ inserted: number }>;
+  getLearningStreak(userId: string): Promise<LearningStreakRow | null>;
+  upsertLearningStreak(streak: LearningStreakUpsert): Promise<LearningStreakRow>;
 }
