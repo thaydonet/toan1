@@ -9,32 +9,56 @@ import {
 import MathContent from '../hoc-toan/MathContent';
 import { VisualSvgArt, renderVisualSvgMarkup } from './VisualSvgArt';
 
+function triggerDownload(href: string, filename: string, revokeAfterMs?: number): void {
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = filename;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  if (revokeAfterMs !== undefined) {
+    window.setTimeout(() => URL.revokeObjectURL(href), revokeAfterMs);
+  }
+}
+
 function downloadVisual(item: VisualIllustrationItem, format: 'svg' | 'png'): void {
+  if (item.assetUrl) {
+    triggerDownload(item.assetUrl, `${item.slug}.${format}`);
+    return;
+  }
+
   const svg = renderVisualSvgMarkup(item, false);
   const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
   const blobUrl = URL.createObjectURL(svgBlob);
 
   if (format === 'svg') {
-    const link = document.createElement('a');
-    link.href = blobUrl;
-    link.download = `${item.slug}.svg`;
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    triggerDownload(blobUrl, `${item.slug}.svg`, 1500);
     return;
   }
 
   const image = new Image();
   image.onload = () => {
+    const scale = 2;
     const canvas = document.createElement('canvas');
-    canvas.width = item.width;
-    canvas.height = item.height;
+    canvas.width = item.width * scale;
+    canvas.height = item.height * scale;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.drawImage(image, 0, 0);
-      const link = document.createElement('a');
-      link.download = `${item.slug}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      ctx.scale(scale, scale);
+      ctx.drawImage(image, 0, 0, item.width, item.height);
+      if (canvas.toBlob) {
+        canvas.toBlob((pngBlob) => {
+          if (pngBlob) {
+            triggerDownload(URL.createObjectURL(pngBlob), `${item.slug}.png`, 1500);
+          } else {
+            triggerDownload(canvas.toDataURL('image/png'), `${item.slug}.png`);
+          }
+          URL.revokeObjectURL(blobUrl);
+        }, 'image/png');
+        return;
+      }
+      triggerDownload(canvas.toDataURL('image/png'), `${item.slug}.png`);
     }
     URL.revokeObjectURL(blobUrl);
   };
@@ -124,7 +148,7 @@ export function InteractiveHotspotImage({ item }: { item: VisualIllustrationItem
 
       <div className="mt-4 flex flex-wrap gap-2 items-start">
         <button
-          className="btn btn-outline-light kp-touch-btn"
+          className="btn btn-secondary kp-touch-btn"
           type="button"
           onClick={() => setHidden(!hidden)}
         >
@@ -133,14 +157,14 @@ export function InteractiveHotspotImage({ item }: { item: VisualIllustrationItem
         {item.downloadable && (
           <>
             <button
-              className="btn btn-outline-light kp-touch-btn"
+              className="btn btn-secondary kp-touch-btn"
               type="button"
               onClick={() => downloadVisual(item, 'png')}
             >
               ⬇️ Tải PNG
             </button>
             <button
-              className="btn btn-outline-light kp-touch-btn"
+              className="btn btn-secondary kp-touch-btn"
               type="button"
               onClick={() => downloadVisual(item, 'svg')}
             >

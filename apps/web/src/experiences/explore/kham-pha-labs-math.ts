@@ -110,9 +110,9 @@ export function checkTriangleCongruence(
   values: [number, number, number],
 ): TriangleCongruenceResult {
   const [v1, v2, v3] = values;
-  let a = 0;
-  let b = 0;
-  let c = 0;
+  let a: number;
+  let b: number;
+  let c: number;
 
   if (mode === 'ccc') {
     [a, b, c] = [v1, v2, v3];

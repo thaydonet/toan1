@@ -184,7 +184,7 @@ export function VideoFacadePlayer({ video }: { video: DiscoveryVideoItem }) {
           <button
             type="button"
             className={
-              idx === activeChapterIdx ? 'btn btn-primary kp-touch-btn' : 'btn btn-outline-light kp-touch-btn'
+              idx === activeChapterIdx ? 'btn btn-primary kp-touch-btn' : 'btn btn-secondary kp-touch-btn'
             }
             key={chapter.timeSec}
             onClick={() => seek(chapter.timeSec, idx)}

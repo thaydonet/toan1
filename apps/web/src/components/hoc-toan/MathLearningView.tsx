@@ -19,11 +19,10 @@ import {
   type LearningChapter,
   type LearningSummary,
 } from '../../lib/hoc-toan/catalog-helpers';
-import { primaryGradeIndex } from '../../lib/hoc-toan/primary-index';
 import { awardLearningAction } from '../../lib/hoc-toan/rewards-bridge';
 import { useLearningProgress } from '../../lib/hoc-toan/useLearningProgress';
 import { useVietnameseSpeech } from '../../lib/hoc-toan/useVietnameseSpeech';
-import { ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap } from './LearningIcons';
+import { ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap, Menu, X } from './LearningIcons';
 import LearningQuiz, { createEventId } from './LearningQuiz';
 import LearningTheory from './LearningTheory';
 import MathContent from './MathContent';
@@ -91,14 +90,49 @@ export function MathLearningView({
   const [tab, setTab] = useState<'explore' | 'theory' | 'practice' | 'check'>(
     hasExploreTab ? 'explore' : 'theory',
   );
-  const [viewMode, setViewMode] = useState<'journey' | 'detail'>('journey');
+  const [viewMode, setViewMode] = useState<'detail' | 'journey'>('detail');
   const [search, setSearch] = useState('');
   const [volume, setVolume] = useState(0);
   const [activityChecks, setActivityChecks] = useState<Record<string, boolean[]>>({});
+  const [tocOpen, setTocOpen] = useState(false);
 
   useEffect(() => {
     setTab(hasExploreTab ? 'explore' : 'theory');
+    setTocOpen(false);
   }, [slug, hasExploreTab]);
+
+  useEffect(() => {
+    if (!tocOpen || typeof window === 'undefined') return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setTocOpen(false);
+      }
+    };
+
+    const mobileMq = window.matchMedia('(max-width: 760px)');
+    const desktopMq = window.matchMedia('(min-width: 761px)');
+    const prevOverflow = document.body.style.overflow;
+
+    if (mobileMq.matches) {
+      document.body.style.overflow = 'hidden';
+    }
+
+    const handleDesktopChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setTocOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    desktopMq.addEventListener('change', handleDesktopChange);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      desktopMq.removeEventListener('change', handleDesktopChange);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [tocOpen]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -267,6 +301,98 @@ export function MathLearningView({
       ? learningLessons[lessonIndex + 1]
       : undefined;
 
+  const renderChapterSidebar = (
+    targetChapter: LearningChapter | undefined,
+    activeLessonSlug?: string,
+    duration?: number,
+  ) => {
+    const isChapterReviewPage = activeLessonSlug === undefined;
+    return (
+      <>
+        <div className="learn-toc-mobile-bar">
+          <button
+            type="button"
+            className="learn-toc-toggle"
+            aria-expanded={tocOpen}
+            aria-controls="learn-chapter-sidebar"
+            aria-label="Mở mục lục các bài học trong chương"
+            onClick={() => setTocOpen((prev) => !prev)}
+          >
+            <span className="learn-toc-toggle__icon" aria-hidden="true">
+              <Menu size={20} />
+            </span>
+            <span className="learn-toc-toggle__text">
+              <strong>Mục lục bài học</strong>
+              {targetChapter && <small>{targetChapter.title}</small>}
+            </span>
+            {targetChapter && (
+              <span className="learn-toc-toggle__count">{targetChapter.lessons.length} bài</span>
+            )}
+          </button>
+        </div>
+
+        <div
+          className={`learn-sidebar-backdrop ${tocOpen ? 'is-open' : ''}`}
+          aria-hidden="true"
+          onClick={() => setTocOpen(false)}
+        />
+
+        <aside
+          id="learn-chapter-sidebar"
+          className={`learn-panel learn-sidebar ${tocOpen ? 'is-open' : ''}`}
+          aria-label="Mục lục các bài học trong chương"
+        >
+          <div className="learn-sidebar-head">
+            <h2>{targetChapter?.title}</h2>
+            <button
+              type="button"
+              className="learn-sidebar-close"
+              onClick={() => setTocOpen(false)}
+              aria-label="Đóng mục lục"
+            >
+              <X size={20} />
+            </button>
+          </div>
+          {targetChapter?.lessons.map((item) => (
+            <a
+              key={item.slug}
+              className={item.slug === activeLessonSlug ? 'active' : ''}
+              href={lessonPathForGrade(resolvedGrade, item.slug)}
+              onClick={() => setTocOpen(false)}
+            >
+              <span>{learningTitle(item)}</span>
+              {summaryOf(item.slug).completed && <CheckCircle2 size={16} />}
+            </a>
+          ))}
+          {isChapterReviewPage
+            ? targetChapter && (
+                <a
+                  className="active"
+                  href={lessonPathForGrade(resolvedGrade, `chuong-${targetChapter.slug}`)}
+                  onClick={() => setTocOpen(false)}
+                >
+                  {reviewLabel}
+                </a>
+              )
+            : targetChapter &&
+              (!targetChapter.theoryOnly || targetChapter.review) && (
+                <a
+                  href={lessonPathForGrade(resolvedGrade, `chuong-${targetChapter.slug}`)}
+                  onClick={() => setTocOpen(false)}
+                >
+                  {reviewLabel} →
+                </a>
+              )}
+          {duration !== undefined && (
+            <p>
+              <Clock3 size={15} /> Khoảng {duration} phút
+            </p>
+          )}
+        </aside>
+      </>
+    );
+  };
+
   const activeStars = progress.streak?.stars ?? progress.localSummary.stars;
   const activeStreak = progress.streak?.currentStreak ?? progress.localSummary.currentStreak;
   const isOverviewPage = !lesson && !chapter && !isProgress;
@@ -351,17 +477,17 @@ export function MathLearningView({
                   <div className="learn-actions learn-view-switcher">
                     <button
                       type="button"
+                      className={`learn-button secondary ${viewMode === 'detail' ? 'active' : ''}`}
+                      onClick={() => setViewMode('detail')}
+                    >
+                      ☷ Mục lục bài học
+                    </button>
+                    <button
+                      type="button"
                       className={`learn-button secondary ${viewMode === 'journey' ? 'active' : ''}`}
                       onClick={() => setViewMode('journey')}
                     >
                       🗺️ Bản đồ hành trình
-                    </button>
-                    <button
-                      type="button"
-                      className={`learn-button secondary ${viewMode === 'detail' ? 'active' : ''}`}
-                      onClick={() => setViewMode('detail')}
-                    >
-                      ☷ Mục lục chi tiết
                     </button>
                   </div>
                 )}
@@ -431,31 +557,6 @@ export function MathLearningView({
               </div>
             )}
 
-            {isOverviewPage && (
-              <div className="learn-grades" style={{ marginBottom: 20 }}>
-                {primaryGradeIndex.map((course) => (
-                  <a
-                    key={course.grade}
-                    href={gradeRoute(course.grade)}
-                    className={`learn-panel grade-theme ${
-                      course.grade === resolvedGrade ? 'is-current' : ''
-                    }`}
-                    data-grade={course.grade}
-                  >
-                    <h2>Toán {course.grade}</h2>
-                    <p>
-                      Kết nối tri thức · {course.chapters.length}{' '}
-                      {chapterUnitLabel(course.grade).toLocaleLowerCase('vi')} ·{' '}
-                      {course.chapters.flatMap((c) => c.lessons).length} bài
-                    </p>
-                    <span>
-                      {course.grade === resolvedGrade ? 'Đang xem lộ trình' : 'Vào học →'}
-                    </span>
-                  </a>
-                ))}
-              </div>
-            )}
-
             {isOverviewPage && viewMode === 'journey' && search.trim() === '' && (
               <section className="learn-journey" aria-label="Bản đồ hành trình học tập">
                 {catalog.chapters.map((item, index) => {
@@ -484,27 +585,7 @@ export function MathLearningView({
 
             {lesson ? (
               <div className="learn-layout">
-                <aside className="learn-panel learn-sidebar">
-                  <h2>{currentChapter?.title}</h2>
-                  {currentChapter?.lessons.map((item) => (
-                    <a
-                      key={item.slug}
-                      className={item.slug === lesson.slug ? 'active' : ''}
-                      href={lessonPathForGrade(resolvedGrade, item.slug)}
-                    >
-                      <span>{learningTitle(item)}</span>
-                      {summaryOf(item.slug).completed && <CheckCircle2 size={16} />}
-                    </a>
-                  ))}
-                  {currentChapter && (!currentChapter.theoryOnly || currentChapter.review) && (
-                    <a href={lessonPathForGrade(resolvedGrade, `chuong-${currentChapter.slug}`)}>
-                      {reviewLabel} →
-                    </a>
-                  )}
-                  <p>
-                    <Clock3 size={15} /> Khoảng {lesson.duration} phút
-                  </p>
-                </aside>
+                {renderChapterSidebar(currentChapter, lesson.slug, lesson.duration)}
 
                 <div className="learn-content">
                   {lesson.bankTabs ? (
@@ -804,21 +885,7 @@ export function MathLearningView({
             ) : chapter ? (
               chapter.review ? (
                 <div className="learn-layout">
-                  <aside className="learn-panel learn-sidebar">
-                    <h2>{chapter.title}</h2>
-                    {chapter.lessons.map((item) => (
-                      <a key={item.slug} href={lessonPathForGrade(resolvedGrade, item.slug)}>
-                        <span>{learningTitle(item)}</span>
-                        {summaryOf(item.slug).completed && <CheckCircle2 size={16} />}
-                      </a>
-                    ))}
-                    <a
-                      className="active"
-                      href={lessonPathForGrade(resolvedGrade, `chuong-${chapter.slug}`)}
-                    >
-                      {reviewLabel}
-                    </a>
-                  </aside>
+                  {renderChapterSidebar(chapter, undefined, undefined)}
 
                   <div className="learn-content">
                     <section className="learn-panel">

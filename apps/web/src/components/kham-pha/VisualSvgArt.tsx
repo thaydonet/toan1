@@ -295,7 +295,7 @@ function buildPresetBodyMarkup(
 export function renderVisualSvgMarkup(item: VisualIllustrationItem, hideLabels = false): string {
   const pal = getPalette(item.grade);
   const body = buildPresetBodyMarkup(item, hideLabels);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${item.width} ${item.height}" width="${item.width}" height="${item.height}"><rect width="100%" height="100%" fill="${pal.bg}"/><rect x="18" y="18" width="${item.width - 36}" height="${item.height - 36}" rx="18" fill="#ffffff" fill-opacity="0.72" stroke="${pal.secondary}" stroke-opacity="0.35" stroke-width="2"/>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${item.width} ${item.height}" width="${item.width}" height="${item.height}" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"><rect width="100%" height="100%" fill="${pal.bg}"/><rect x="18" y="18" width="${item.width - 36}" height="${item.height - 36}" rx="18" fill="#ffffff" fill-opacity="0.72" stroke="${pal.secondary}" stroke-opacity="0.35" stroke-width="2"/>${body}</svg>`;
 }
 
 export function VisualSvgArt({

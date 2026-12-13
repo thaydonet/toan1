@@ -46,7 +46,7 @@ export function VisualGallery({
               />
               <button
                 type="button"
-                className="btn btn-outline-light kp-touch-btn"
+                className="btn btn-secondary kp-touch-btn"
                 onClick={() => setLightboxItem(item)}
               >
                 🔍 Xem nhanh &amp; Chạm Hotspot

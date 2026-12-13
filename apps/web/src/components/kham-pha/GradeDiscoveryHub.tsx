@@ -196,7 +196,7 @@ export function GradeDiscoveryHub({
           <button
             type="button"
             className={
-              tab === value ? 'btn btn-accent kp-touch-btn' : 'btn btn-outline-light kp-touch-btn'
+              tab === value ? 'btn btn-accent kp-touch-btn' : 'btn btn-secondary kp-touch-btn'
             }
             onClick={() => setTab(value)}
             aria-selected={tab === value}

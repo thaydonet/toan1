@@ -116,7 +116,7 @@ export function KhamPhaPortal({
             className={
               selectedGrade === 'all'
                 ? 'btn btn-accent kp-touch-btn'
-                : 'btn btn-outline-light kp-touch-btn'
+                : 'btn btn-secondary kp-touch-btn'
             }
             onClick={() => {
               setSelectedGrade('all');
@@ -132,7 +132,7 @@ export function KhamPhaPortal({
               className={
                 selectedGrade === grade
                   ? 'btn btn-accent kp-touch-btn'
-                  : 'btn btn-outline-light kp-touch-btn'
+                  : 'btn btn-secondary kp-touch-btn'
               }
               onClick={() => {
                 setSelectedGrade(grade);
@@ -231,7 +231,7 @@ export function KhamPhaPortal({
               <div className="mt-5 text-center">
                 <button
                   type="button"
-                  className="btn btn-outline-light kp-touch-btn"
+                  className="btn btn-secondary kp-touch-btn"
                   onClick={() => setLimit((prev) => prev + 12)}
                 >
                   Xem thêm ({filtered.length - visibleItems.length} nội dung còn lại)
