@@ -36,10 +36,7 @@ import {
   type ArenaDifficultyFilter,
   type ArenaTopicOption,
 } from '../../lib/dau-truong/question-provider';
-import {
-  buildArenaChallengeUrl,
-  parseArenaRouteState,
-} from '../../lib/dau-truong/route-state';
+import { buildArenaChallengeUrl, parseArenaRouteState } from '../../lib/dau-truong/route-state';
 import { type ArenaClassGrade } from '../../lib/math-arena';
 import {
   GAMES_REWARDS_EVENT,
@@ -114,11 +111,7 @@ function examQuestionToArenaQuestion(q: ExamQuestion): ArenaBankQuestion {
   const correctLetter = (q.correct_option ?? 'A').trim().toUpperCase();
   const idx = letters.indexOf(correctLetter as (typeof letters)[number]);
   const difficulty =
-    q.difficulty === 'easy'
-      ? 'co-ban'
-      : q.difficulty === 'hard'
-        ? 'nang-cao'
-        : 'trung-binh';
+    q.difficulty === 'easy' ? 'co-ban' : q.difficulty === 'hard' ? 'nang-cao' : 'trung-binh';
   return {
     id: q.id,
     prompt: q.question,
@@ -257,7 +250,8 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
       void fetchQuizBankSubjects()
         .then((subjects) => {
           const match = subjects.find(
-            (s) => s.grade === gradeNumber || new RegExp(`toán\\s*${gradeNumber}\\b`, 'i').test(s.name),
+            (s) =>
+              s.grade === gradeNumber || new RegExp(`toán\\s*${gradeNumber}\\b`, 'i').test(s.name),
           );
           if (!match) return [];
           return fetchQuizBankChapters(match.id);
@@ -290,9 +284,7 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
       return;
     }
 
-    const neededCount = getNeededQuestionCount(
-      playChannel === 'nhom' ? 'classroom' : activeFormat,
-    );
+    const neededCount = getNeededQuestionCount(playChannel === 'nhom' ? 'classroom' : activeFormat);
 
     setRoomLoading(true);
     try {
@@ -388,8 +380,7 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
   };
 
   const shareUrl = useMemo(() => {
-    const origin =
-      typeof window !== 'undefined' ? window.location.origin : 'https://toan1.com';
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://toan1.com';
     const gradeId = selectedGrade?.id ?? 'lop-1';
     return buildArenaChallengeUrl(origin, {
       grade: gradeId,
@@ -725,7 +716,13 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
                 const liveCount = getThptLiveCount(gNum);
                 const isSelected = selectedGradeId === item.id;
                 const formatsPlayed = (
-                  ['millionaire', 'golden-bell', 'speed60', 'olympia', 'classroom'] as ArenaShowFormat[]
+                  [
+                    'millionaire',
+                    'golden-bell',
+                    'speed60',
+                    'olympia',
+                    'classroom',
+                  ] as ArenaShowFormat[]
                 ).reduce((best, fmt) => {
                   const rec = records[`${item.id}:${fmt}`];
                   return rec ? Math.max(best, rec.bestScore) : best;

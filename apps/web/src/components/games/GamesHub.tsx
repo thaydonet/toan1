@@ -192,8 +192,8 @@ export function GamesHub() {
             <div>
               <strong>🏆 Vào Đấu trường Toán Game Show (Lớp 1–12)</strong>
               <span>
-                5 Format thi đấu kịch tính: Ai là Triệu phú, Rung Chuông Vàng, Tăng tốc 60s,
-                Olympia 4 vòng &amp; Đấu lớp Máy chiếu 2–6 đội.
+                5 Format thi đấu kịch tính: Ai là Triệu phú, Rung Chuông Vàng, Tăng tốc 60s, Olympia
+                4 vòng &amp; Đấu lớp Máy chiếu 2–6 đội.
               </span>
             </div>
             <a className="btn btn-primary" href="/dau-truong-toan/">

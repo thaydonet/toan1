@@ -22,7 +22,10 @@ export default function RiemannIntegralLab({ manifest }: ExperienceComponentProp
   const [rewarded, setRewarded] = useState(false);
 
   const cfg = FUNCTIONS[fnId];
-  const riemann = useMemo(() => computeRiemannSum(fnId, cfg.a, cfg.b, n, method), [fnId, cfg, n, method]);
+  const riemann = useMemo(
+    () => computeRiemannSum(fnId, cfg.a, cfg.b, n, method),
+    [fnId, cfg, n, method],
+  );
   const volume = useMemo(() => computeRevolutionVolume(fnId, cfg.a, cfg.b), [fnId, cfg]);
 
   const padL = 50;
@@ -76,7 +79,14 @@ export default function RiemannIntegralLab({ manifest }: ExperienceComponentProp
       <div className="grid gap-4 sm:grid-cols-2 items-center">
         <label className="block">
           <span className="font-semibold">Số hình chữ nhật chia nhỏ n = {n}</span>
-          <input type="range" min={2} max={60} value={n} onChange={(e) => setN(Number(e.target.value))} className="w-full" />
+          <input
+            type="range"
+            min={2}
+            max={60}
+            value={n}
+            onChange={(e) => setN(Number(e.target.value))}
+            className="w-full"
+          />
         </label>
         <div className="flex flex-wrap gap-2">
           {(
@@ -133,10 +143,18 @@ export default function RiemannIntegralLab({ manifest }: ExperienceComponentProp
       </svg>
 
       <div className="grid gap-3 sm:grid-cols-4">
-        <div className="panel p-3"><strong>Tổng Riemann:</strong> {riemann.approx.toFixed(4)}</div>
-        <div className="panel p-3"><strong>Tích phân đúng:</strong> {riemann.exact.toFixed(4)}</div>
-        <div className="panel p-3"><strong>Sai số:</strong> {riemann.error.toFixed(4)}</div>
-        <div className="panel p-3"><strong>Thể tích tròn xoay V:</strong> {volume.toFixed(3)}</div>
+        <div className="panel p-3">
+          <strong>Tổng Riemann:</strong> {riemann.approx.toFixed(4)}
+        </div>
+        <div className="panel p-3">
+          <strong>Tích phân đúng:</strong> {riemann.exact.toFixed(4)}
+        </div>
+        <div className="panel p-3">
+          <strong>Sai số:</strong> {riemann.error.toFixed(4)}
+        </div>
+        <div className="panel p-3">
+          <strong>Thể tích tròn xoay V:</strong> {volume.toFixed(3)}
+        </div>
       </div>
     </div>
   );

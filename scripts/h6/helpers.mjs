@@ -37,8 +37,13 @@ export function fractionSpec(prompt, n, d, explanation, extraCandidates = []) {
   const [rn, rd] = reduceFrac(n, d);
   const candidates = [
     ...extraCandidates,
-    [rn + 1, rd], [rn, rd + 1], [rn + 1, rd + 1], [Math.max(1, rn - 1), rd],
-    [rn, Math.max(1, rd - 1)], [rd, rn], [rn + 2, rd + 1],
+    [rn + 1, rd],
+    [rn, rd + 1],
+    [rn + 1, rd + 1],
+    [Math.max(1, rn - 1), rd],
+    [rn, Math.max(1, rd - 1)],
+    [rd, rn],
+    [rn + 2, rd + 1],
   ];
   const wrong = [];
   for (const [wn, wd] of candidates) {
@@ -55,7 +60,12 @@ export function addWithin(min, max) {
   return (rng) => {
     const a = int(rng, min, Math.max(min, Math.floor(max / 2)));
     const b = int(rng, min, Math.max(min, max - a));
-    return numSpec(`${formatThousands(a)} + ${formatThousands(b)} = ?`, a + b, `${formatThousands(a)} + ${formatThousands(b)} = ${formatThousands(a + b)}.`, [a + b + 1000, a + b + 1]);
+    return numSpec(
+      `${formatThousands(a)} + ${formatThousands(b)} = ?`,
+      a + b,
+      `${formatThousands(a)} + ${formatThousands(b)} = ${formatThousands(a + b)}.`,
+      [a + b + 1000, a + b + 1],
+    );
   };
 }
 
@@ -63,7 +73,12 @@ export function subWithin(max) {
   return (rng) => {
     const a = int(rng, Math.max(2, Math.floor(max / 3)), max);
     const b = int(rng, 1, a);
-    return numSpec(`${formatThousands(a)} - ${formatThousands(b)} = ?`, a - b, `${formatThousands(a)} - ${formatThousands(b)} = ${formatThousands(a - b)}.`, [a - b + 1000, a - b + 1]);
+    return numSpec(
+      `${formatThousands(a)} - ${formatThousands(b)} = ?`,
+      a - b,
+      `${formatThousands(a)} - ${formatThousands(b)} = ${formatThousands(a - b)}.`,
+      [a - b + 1000, a - b + 1],
+    );
   };
 }
 
@@ -120,9 +135,21 @@ export function expressionLetters() {
     const c = int(rng, 2, 40);
     const value = a + b - c;
     const variants = [
-      { prompt: `Tính giá trị biểu thức a + b - c với a = ${a}, b = ${b}, c = ${c}:`, answer: value, explanation: `${a} + ${b} - ${c} = ${value}.` },
-      { prompt: `Tính giá trị biểu thức (a + b) × 2 với a = ${a}, b = ${b}:`, answer: (a + b) * 2, explanation: `(${a} + ${b}) × 2 = ${(a + b) * 2}.` },
-      { prompt: `Tính giá trị biểu thức a × 3 + b với a = ${c}, b = ${b}:`, answer: c * 3 + b, explanation: `${c} × 3 + ${b} = ${c * 3 + b}.` },
+      {
+        prompt: `Tính giá trị biểu thức a + b - c với a = ${a}, b = ${b}, c = ${c}:`,
+        answer: value,
+        explanation: `${a} + ${b} - ${c} = ${value}.`,
+      },
+      {
+        prompt: `Tính giá trị biểu thức (a + b) × 2 với a = ${a}, b = ${b}:`,
+        answer: (a + b) * 2,
+        explanation: `(${a} + ${b}) × 2 = ${(a + b) * 2}.`,
+      },
+      {
+        prompt: `Tính giá trị biểu thức a × 3 + b với a = ${c}, b = ${b}:`,
+        answer: c * 3 + b,
+        explanation: `${c} × 3 + ${b} = ${c * 3 + b}.`,
+      },
     ];
     const item = variants[int(rng, 0, variants.length - 1)];
     return numSpec(item.prompt, item.answer, item.explanation, [item.answer + 1, item.answer + 10]);
@@ -153,20 +180,37 @@ export function angleType() {
     if (rng() < 0.25) {
       const angle = pick(rng, [90, 180]);
       const label = angle === 90 ? 'góc vuông' : 'góc bẹt';
-      return textSpec(`Góc có số đo ${angle}° là:`, label, ['góc nhọn', 'góc tù', 'góc vuông', 'góc bẹt'].filter((item) => item !== label).slice(0, 3), `${angle}° tương ứng với ${label}.`);
+      return textSpec(
+        `Góc có số đo ${angle}° là:`,
+        label,
+        ['góc nhọn', 'góc tù', 'góc vuông', 'góc bẹt'].filter((item) => item !== label).slice(0, 3),
+        `${angle}° tương ứng với ${label}.`,
+      );
     }
     const range = pick(rng, ranges);
     const angle = int(rng, range.min, range.max);
     return textSpec(
       `Góc có số đo ${angle}° là:`,
       range.label,
-      ['góc nhọn', 'góc vuông', 'góc tù', 'góc bẹt'].filter((item) => item !== range.label).slice(0, 3),
+      ['góc nhọn', 'góc vuông', 'góc tù', 'góc bẹt']
+        .filter((item) => item !== range.label)
+        .slice(0, 3),
       `Số đo ${angle}° ${angle < 90 ? 'nhỏ hơn' : 'lớn hơn'} 90° nên là ${range.label}.`,
     );
   };
 }
 
-const PLACE_NAMES = ['đơn vị', 'chục', 'trăm', 'nghìn', 'chục nghìn', 'trăm nghìn', 'triệu', 'chục triệu', 'trăm triệu'];
+const PLACE_NAMES = [
+  'đơn vị',
+  'chục',
+  'trăm',
+  'nghìn',
+  'chục nghìn',
+  'trăm nghìn',
+  'triệu',
+  'chục triệu',
+  'trăm triệu',
+];
 
 export function digitValue() {
   return (rng) => {
@@ -188,7 +232,14 @@ export function roundLarge(place, min, max) {
   return (rng) => {
     const n = int(rng, min, max);
     const answer = Math.round(n / place) * place;
-    const unit = place >= 100000 ? 'trăm nghìn' : place >= 10000 ? 'chục nghìn' : place >= 1000 ? 'nghìn' : 'trăm';
+    const unit =
+      place >= 100000
+        ? 'trăm nghìn'
+        : place >= 10000
+          ? 'chục nghìn'
+          : place >= 1000
+            ? 'nghìn'
+            : 'trăm';
     return numSpec(
       `Làm tròn số ${formatThousands(n)} đến hàng ${unit}:`,
       answer,
@@ -212,18 +263,39 @@ export function naturalSequence() {
   };
 }
 
-const MASS = [['tấn', 'ki-lô-gam', 1000], ['tạ', 'ki-lô-gam', 100], ['yến', 'ki-lô-gam', 10], ['ki-lô-gam', 'gam', 1000]];
-const AREA = [['mét vuông', 'đề-xi-mét vuông', 100], ['đề-xi-mét vuông', 'xăng-ti-mét vuông', 100], ['mét vuông', 'xăng-ti-mét vuông', 10000]];
-const TIME = [['phút', 'giây', 60], ['giờ', 'phút', 60], ['thế kỉ', 'năm', 100]];
+const MASS = [
+  ['tấn', 'ki-lô-gam', 1000],
+  ['tạ', 'ki-lô-gam', 100],
+  ['yến', 'ki-lô-gam', 10],
+  ['ki-lô-gam', 'gam', 1000],
+];
+const AREA = [
+  ['mét vuông', 'đề-xi-mét vuông', 100],
+  ['đề-xi-mét vuông', 'xăng-ti-mét vuông', 100],
+  ['mét vuông', 'xăng-ti-mét vuông', 10000],
+];
+const TIME = [
+  ['phút', 'giây', 60],
+  ['giờ', 'phút', 60],
+  ['thế kỉ', 'năm', 100],
+];
 
 function convertFrom(table, minN = 2, maxN = 9) {
   return (rng) => {
     const [from, to, factor] = pick(rng, table);
-    const n = int(rng, minN, Math.min(maxN, from === 'mét vuông' && to === 'xăng-ti-mét vuông' ? 5 : maxN));
+    const n = int(
+      rng,
+      minN,
+      Math.min(maxN, from === 'mét vuông' && to === 'xăng-ti-mét vuông' ? 5 : maxN),
+    );
     return textSpec(
       `${n} ${from} bằng bao nhiêu ${to}?`,
       `${formatThousands(n * factor)} ${to}`,
-      [`${formatThousands(n)} ${to}`, `${formatThousands(n * factor + factor)} ${to}`, `${formatThousands(Math.max(factor, n * factor - factor))} ${to}`],
+      [
+        `${formatThousands(n)} ${to}`,
+        `${formatThousands(n * factor + factor)} ${to}`,
+        `${formatThousands(Math.max(factor, n * factor - factor))} ${to}`,
+      ],
       `1 ${from} = ${formatThousands(factor)} ${to} nên ${n} ${from} = ${formatThousands(n * factor)} ${to}.`,
     );
   };
@@ -237,7 +309,12 @@ export function mulBy10_100_1000() {
   return (rng) => {
     const factor = pick(rng, [10, 100, 1000]);
     const a = int(rng, 12, 999);
-    return numSpec(`${formatThousands(a)} × ${factor} = ?`, a * factor, `Nhân với ${factor} được ${formatThousands(a * factor)}.`, [a * factor + factor, a * factor + 1]);
+    return numSpec(
+      `${formatThousands(a)} × ${factor} = ?`,
+      a * factor,
+      `Nhân với ${factor} được ${formatThousands(a * factor)}.`,
+      [a * factor + factor, a * factor + 1],
+    );
   };
 }
 
@@ -246,7 +323,12 @@ export function divBy10_100_1000() {
     const factor = pick(rng, [10, 100, 1000]);
     const q = int(rng, 12, 999);
     const a = q * factor;
-    return numSpec(`${formatThousands(a)} : ${factor} = ?`, q, `Vì ${formatThousands(q)} × ${factor} = ${formatThousands(a)} nên ${formatThousands(a)} : ${factor} = ${q}.`, [q + 1, q + 10]);
+    return numSpec(
+      `${formatThousands(a)} : ${factor} = ?`,
+      q,
+      `Vì ${formatThousands(q)} × ${factor} = ${formatThousands(a)} nên ${formatThousands(a)} : ${factor} = ${q}.`,
+      [q + 1, q + 10],
+    );
   };
 }
 
@@ -254,7 +336,12 @@ export function mulTwoDigitLarge() {
   return (rng) => {
     const a = int(rng, 101, 9999);
     const b = int(rng, 11, 99);
-    return numSpec(`${formatThousands(a)} × ${b} = ?`, a * b, `Đặt tính nhân: ${formatThousands(a)} × ${b} = ${formatThousands(a * b)}.`, [a * b + b, a * b - b]);
+    return numSpec(
+      `${formatThousands(a)} × ${b} = ?`,
+      a * b,
+      `Đặt tính nhân: ${formatThousands(a)} × ${b} = ${formatThousands(a * b)}.`,
+      [a * b + b, a * b - b],
+    );
   };
 }
 
@@ -263,7 +350,12 @@ export function divTwoDigit() {
     const divisor = int(rng, 11, 99);
     const quotient = int(rng, 12, 999);
     const value = divisor * quotient;
-    return numSpec(`${formatThousands(value)} : ${divisor} = ?`, quotient, `Ước lượng và kiểm tra: ${divisor} × ${quotient} = ${formatThousands(value)} nên thương là ${quotient}.`, [quotient + 1, quotient - 1]);
+    return numSpec(
+      `${formatThousands(value)} : ${divisor} = ?`,
+      quotient,
+      `Ước lượng và kiểm tra: ${divisor} × ${quotient} = ${formatThousands(value)} nên thương là ${quotient}.`,
+      [quotient + 1, quotient - 1],
+    );
   };
 }
 
@@ -340,9 +432,13 @@ export function fractionConcept() {
     const numerator = int(rng, 1, denominator - 1);
     return fractionSpec(
       `Chia một hình thành ${denominator} phần bằng nhau, tô màu ${numerator} phần. Phân số chỉ phần đã tô là:`,
-      numerator, denominator,
+      numerator,
+      denominator,
       `Đã tô ${numerator} phần trong tổng số ${denominator} phần bằng nhau.`,
-      [[denominator, numerator], [numerator + 1, denominator]],
+      [
+        [denominator, numerator],
+        [numerator + 1, denominator],
+      ],
     );
   };
 }
@@ -376,16 +472,28 @@ export function fractionSimplify() {
     const k = int(rng, 2, 6);
     return fractionSpec(
       `Rút gọn phân số ${fracText(a * k, b * k)}:`,
-      a * k, b * k,
+      a * k,
+      b * k,
       `Cùng chia tử và mẫu cho ${k}: ${fracText(a * k, b * k)} = ${fracText(a, b)}.`,
-      [[a * k, b], [a, b * k], [a + 1, b]],
+      [
+        [a * k, b],
+        [a, b * k],
+        [a + 1, b],
+      ],
     );
   };
 }
 
 export function fractionCommonDenominator() {
   return (rng) => {
-    const pairs = [[2, 3], [3, 4], [2, 5], [4, 6], [3, 5], [4, 5]];
+    const pairs = [
+      [2, 3],
+      [3, 4],
+      [2, 5],
+      [4, 6],
+      [3, 5],
+      [4, 5],
+    ];
     const [b, d] = pick(rng, pairs);
     const lcm = (b * d) / gcd(b, d);
     return numSpec(
@@ -422,31 +530,52 @@ export function fractionAddSub() {
     if (rng() < 0.5) {
       return fractionSpec(
         `Tính: ${fracText(a, d)} + ${fracText(b, d)} = ?`,
-        a + b, d,
+        a + b,
+        d,
         `Cùng mẫu số nên cộng tử số: (${a} + ${b})/${d} = ${fracText(a + b, d)}.`,
-        [[a + b + 1, d], [a, d], [a + b, d + 1]],
+        [
+          [a + b + 1, d],
+          [a, d],
+          [a + b, d + 1],
+        ],
       );
     }
     return fractionSpec(
       `Tính: ${fracText(a + b, d)} - ${fracText(b, d)} = ?`,
-      a, d,
+      a,
+      d,
       `Cùng mẫu số nên trừ tử số: (${a + b} - ${b})/${d} = ${fracText(a, d)}.`,
-      [[a + 1, d], [b, d], [a, d + 1]],
+      [
+        [a + 1, d],
+        [b, d],
+        [a, d + 1],
+      ],
     );
   };
 }
 
 export function fractionAddDifferentDenominators() {
   return (rng) => {
-    const pairs = [[1, 2, 1, 3], [1, 3, 1, 4], [2, 3, 1, 6], [1, 4, 1, 2], [3, 4, 1, 4]];
+    const pairs = [
+      [1, 2, 1, 3],
+      [1, 3, 1, 4],
+      [2, 3, 1, 6],
+      [1, 4, 1, 2],
+      [3, 4, 1, 4],
+    ];
     const [a, b, c, d] = pick(rng, pairs);
     const num = a * d + c * b;
     const den = b * d;
     return fractionSpec(
       `Tính: ${fracText(a, b)} + ${fracText(c, d)} = ?`,
-      num, den,
+      num,
+      den,
       `Quy đồng mẫu: ${fracText(a * d, den)} + ${fracText(c * b, den)} = ${fracText(num, den)}.`,
-      [[num + 1, den], [a + c, b + d], [num, den + 1]],
+      [
+        [num + 1, den],
+        [a + c, b + d],
+        [num, den + 1],
+      ],
     );
   };
 }
@@ -460,16 +589,26 @@ export function fractionMulDiv() {
     if (rng() < 0.5) {
       return fractionSpec(
         `Tính: ${fracText(a, b)} × ${fracText(c, d)} = ?`,
-        a * c, b * d,
+        a * c,
+        b * d,
         `Nhân tử với tử, mẫu với mẫu: ${fracText(a * c, b * d)}.`,
-        [[a * c + 1, b * d], [a + c, b + d], [a * c, b * d + 1]],
+        [
+          [a * c + 1, b * d],
+          [a + c, b + d],
+          [a * c, b * d + 1],
+        ],
       );
     }
     return fractionSpec(
       `Tính: ${fracText(a, b)} : ${fracText(c, d)} = ?`,
-      a * d, b * c,
+      a * d,
+      b * c,
       `Chia phân số: nhân với phân số đảo ngược: ${fracText(a * d, b * c)}.`,
-      [[a * c, b * d], [a * d + 1, b * c], [a, b]],
+      [
+        [a * c, b * d],
+        [a * d + 1, b * c],
+        [a, b],
+      ],
     );
   };
 }
@@ -535,12 +674,13 @@ export function eventCount() {
         [red, total],
       );
     },
-    (_rng) => textSpec(
-      'Xúc xắc có các mặt 1 đến 6. Ra mặt 6 là sự kiện:',
-      'có thể',
-      ['chắc chắn', 'không thể', 'luôn luôn'],
-      'Mặt 6 có thể xuất hiện nhưng không chắc chắn.',
-    ),
+    (_rng) =>
+      textSpec(
+        'Xúc xắc có các mặt 1 đến 6. Ra mặt 6 là sự kiện:',
+        'có thể',
+        ['chắc chắn', 'không thể', 'luôn luôn'],
+        'Mặt 6 có thể xuất hiện nhưng không chắc chắn.',
+      ),
   ];
   return (rng) => builders[int(rng, 0, builders.length - 1)](rng);
 }

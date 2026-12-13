@@ -135,7 +135,9 @@ for (const grade of gradeFiles) {
         }
       }
       if (!lesson.skills || lesson.skills.length < 2) {
-        issues.push(`Lớp ${grade} ${where}: cần tối thiểu 2 skills (hiện có ${lesson.skills?.length ?? 0})`);
+        issues.push(
+          `Lớp ${grade} ${where}: cần tối thiểu 2 skills (hiện có ${lesson.skills?.length ?? 0})`,
+        );
       }
       if (!lesson.summaryCard?.length) {
         issues.push(`Lớp ${grade} ${where}: thiếu summaryCard`);
@@ -144,11 +146,15 @@ for (const grade of gradeFiles) {
         issues.push(`Lớp ${grade} ${where}: thiếu commonMistakes`);
       }
       if (!lesson.questions?.length || lesson.questions.length < 10) {
-        issues.push(`Lớp ${grade} ${where}: phải có >= 10 câu hỏi (hiện có ${lesson.questions?.length ?? 0})`);
+        issues.push(
+          `Lớp ${grade} ${where}: phải có >= 10 câu hỏi (hiện có ${lesson.questions?.length ?? 0})`,
+        );
       }
       const checkQs = (lesson.questions ?? []).filter((q) => (q.role ?? 'both') !== 'practice');
       if (checkQs.length < 5) {
-        issues.push(`Lớp ${grade} ${where}: phải có >= 5 câu role check (hiện có ${checkQs.length})`);
+        issues.push(
+          `Lớp ${grade} ${where}: phải có >= 5 câu role check (hiện có ${checkQs.length})`,
+        );
       }
       checkRawMarkdown(lesson, `Lớp ${grade} ${where}`);
       for (const q of lesson.questions ?? []) checkQuestion(q, where);
@@ -176,7 +182,9 @@ for (const grade of gradeFiles) {
   }
 
   if ((catalog.activities?.length ?? 0) < 3) {
-    issues.push(`Lớp ${grade}: thiếu hoạt động thực hành (hiện có ${catalog.activities?.length ?? 0})`);
+    issues.push(
+      `Lớp ${grade}: thiếu hoạt động thực hành (hiện có ${catalog.activities?.length ?? 0})`,
+    );
   } else {
     for (const act of catalog.activities) {
       if (!act.manipulative) {
@@ -197,7 +205,9 @@ for (const grade of gradeFiles) {
     examSlugs.add(exam.slug);
     for (const qid of exam.questionIds ?? []) {
       if (!questionIds.has(qid)) {
-        issues.push(`Lớp ${grade}: đề định kì ${exam.slug} tham chiếu câu hỏi không tồn tại (${qid})`);
+        issues.push(
+          `Lớp ${grade}: đề định kì ${exam.slug} tham chiếu câu hỏi không tồn tại (${qid})`,
+        );
       }
     }
   }

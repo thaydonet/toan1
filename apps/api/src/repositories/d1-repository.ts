@@ -1931,11 +1931,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       };
     },
 
-    async listArenaLeaderboard(
-      grade: string,
-      format: string,
-      limit = 20,
-    ): Promise<ArenaRunRow[]> {
+    async listArenaLeaderboard(grade: string, format: string, limit = 20): Promise<ArenaRunRow[]> {
       const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
       const { results } = await db
         .prepare(
@@ -2013,7 +2009,9 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       const nextStatus = patch.status ?? current.status;
       const nextIdx = patch.currentIndex ?? current.current_index;
       const nextStarted =
-        patch.questionStartedAt !== undefined ? patch.questionStartedAt : current.question_started_at;
+        patch.questionStartedAt !== undefined
+          ? patch.questionStartedAt
+          : current.question_started_at;
       await db
         .prepare(
           `UPDATE arena_rooms

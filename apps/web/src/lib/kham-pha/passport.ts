@@ -181,7 +181,14 @@ export function markHotspot(
   save(progress, storage);
   if (total > 0 && seen.length >= total) {
     const normalizedId = normalizeDiscoveryKey('visual', itemId);
-    return applyCompletion(progress, normalizedId, { stars: 1, coins: 5 }, grade, 'visual', storage);
+    return applyCompletion(
+      progress,
+      normalizedId,
+      { stars: 1, coins: 5 },
+      grade,
+      'visual',
+      storage,
+    );
   }
   return progress;
 }

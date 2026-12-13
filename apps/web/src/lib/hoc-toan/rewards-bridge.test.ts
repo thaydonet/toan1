@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readGamesRewards } from '../games/rewards';
 import { readKidsProgress } from '../math-arena';
-import {
-  awardLearningAction,
-  computeLocalLearningSummary,
-} from './rewards-bridge';
+import { awardLearningAction, computeLocalLearningSummary } from './rewards-bridge';
 import { mathTextToVietnamese } from './useVietnameseSpeech';
 
 function createMemoryStorage(): Storage {

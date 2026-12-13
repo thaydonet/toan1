@@ -10,7 +10,10 @@ export default function TrigUnitCircleLab({ manifest }: ExperienceComponentProps
 
   useEffect(() => {
     if (!playing) return undefined;
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       setPlaying(false);
       return undefined;
     }
@@ -126,9 +129,15 @@ export default function TrigUnitCircleLab({ manifest }: ExperienceComponentProps
       </svg>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="panel p-3"><strong className="text-red-600">sin α =</strong> {unit.sin.toFixed(3)}</div>
-        <div className="panel p-3"><strong className="text-blue-600">cos α =</strong> {unit.cos.toFixed(3)}</div>
-        <div className="panel p-3"><strong>tan α =</strong> {unit.tan === null ? 'Không xác định' : unit.tan.toFixed(3)}</div>
+        <div className="panel p-3">
+          <strong className="text-red-600">sin α =</strong> {unit.sin.toFixed(3)}
+        </div>
+        <div className="panel p-3">
+          <strong className="text-blue-600">cos α =</strong> {unit.cos.toFixed(3)}
+        </div>
+        <div className="panel p-3">
+          <strong>tan α =</strong> {unit.tan === null ? 'Không xác định' : unit.tan.toFixed(3)}
+        </div>
       </div>
     </div>
   );

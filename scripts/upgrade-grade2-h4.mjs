@@ -8,7 +8,8 @@ const file = resolve(root, 'apps/web/src/data/hoc-toan/math2.json');
 const catalog = deepClean(JSON.parse(await readFile(file, 'utf8')));
 
 if (catalog.grade !== 2) throw new Error('File không phải Toán Lớp 2');
-if (catalog.chapters.length !== 14) throw new Error(`Số chủ đề không khớp: ${catalog.chapters.length}`);
+if (catalog.chapters.length !== 14)
+  throw new Error(`Số chủ đề không khớp: ${catalog.chapters.length}`);
 if (chapterContent.length !== 14) throw new Error('Thiếu cấu hình chủ đề');
 
 const genericObjective = /^(?:Nắm vững|Hiểu rõ) kiến thức trọng tâm bài/;
@@ -40,7 +41,12 @@ catalog.chapters.forEach((chapter, chapterIndex) => {
 
     const firstSkillId = lesson.skills[0]?.id ?? lesson.slug;
     if (!lesson.skills.length) {
-      lesson.skills.push({ id: lesson.slug, title: lesson.title, method: content.skill.method, examples: [] });
+      lesson.skills.push({
+        id: lesson.slug,
+        title: lesson.title,
+        method: content.skill.method,
+        examples: [],
+      });
     }
     const secondSkillId = `${lesson.slug}-skill-2`;
     if (!lesson.skills.some((skill) => skill.id === secondSkillId)) {
@@ -94,7 +100,8 @@ catalog.chapters.forEach((chapter, chapterIndex) => {
     if (!added) break;
     round += 1;
   }
-  if (candidates.length < 10) throw new Error(`Chủ đề ${chapter.slug} không đủ câu cho phần ôn tập`);
+  if (candidates.length < 10)
+    throw new Error(`Chủ đề ${chapter.slug} không đủ câu cho phần ôn tập`);
 
   chapter.review = {
     ageBand: 'early',
@@ -147,7 +154,8 @@ const activityUpgrades = [
       'Dùng ca đong 1 lít để đong nước vào chai, bình và ghi lại số lít.',
       'So sánh hai số đo: vật nào nặng hơn, bình nào chứa nhiều nước hơn.',
     ],
-    deliverable: 'Bảng ghi số đo kg và l của 4 đồ vật, kèm câu so sánh nặng hơn – nhẹ hơn, nhiều hơn – ít hơn.',
+    deliverable:
+      'Bảng ghi số đo kg và l của 4 đồ vật, kèm câu so sánh nặng hơn – nhẹ hơn, nhiều hơn – ít hơn.',
     manipulative: {
       id: 'measurement-scale',
       title: 'Cân và ca đong tương tác',
@@ -264,32 +272,42 @@ const ids = new Set();
 const allQuestions = [];
 for (const chapter of catalog.chapters) {
   for (const lesson of chapter.lessons) {
-    if (lesson.questions.length < 10) throw new Error(`${lesson.slug} chỉ có ${lesson.questions.length} câu`);
+    if (lesson.questions.length < 10)
+      throw new Error(`${lesson.slug} chỉ có ${lesson.questions.length} câu`);
     if (lesson.skills.length < 2) throw new Error(`${lesson.slug} thiếu kỹ năng thứ hai`);
-    if (!lesson.visual || !lesson.manipulative) throw new Error(`${lesson.slug} thiếu visual/manipulative`);
+    if (!lesson.visual || !lesson.manipulative)
+      throw new Error(`${lesson.slug} thiếu visual/manipulative`);
     if (lesson.objectives.some((objective) => genericObjective.test(objective.trim()))) {
       throw new Error(`${lesson.slug} còn mục tiêu chung chung`);
     }
     allQuestions.push(...lesson.questions);
   }
   if (!chapter.review) throw new Error(`${chapter.slug} thiếu phần ôn tập`);
-  if (chapter.review.questions.length !== 10) throw new Error(`${chapter.slug} review không đủ 10 câu`);
+  if (chapter.review.questions.length !== 10)
+    throw new Error(`${chapter.slug} review không đủ 10 câu`);
   allQuestions.push(...chapter.review.questions);
 }
 
 for (const question of allQuestions) {
   if (ids.has(question.id)) throw new Error(`Trùng ID câu hỏi: ${question.id}`);
   ids.add(question.id);
-  if (!Array.isArray(question.options) || question.options.length < 2) throw new Error(`Câu ${question.id} thiếu lựa chọn`);
-  if (new Set(question.options).size !== question.options.length) throw new Error(`Câu ${question.id} có lựa chọn trùng`);
-  if (!Number.isInteger(question.correct) || question.correct < 0 || question.correct >= question.options.length) {
+  if (!Array.isArray(question.options) || question.options.length < 2)
+    throw new Error(`Câu ${question.id} thiếu lựa chọn`);
+  if (new Set(question.options).size !== question.options.length)
+    throw new Error(`Câu ${question.id} có lựa chọn trùng`);
+  if (
+    !Number.isInteger(question.correct) ||
+    question.correct < 0 ||
+    question.correct >= question.options.length
+  ) {
     throw new Error(`Câu ${question.id} có chỉ số đáp án sai`);
   }
 }
 
 function assertCleanStrings(node, path = '') {
   if (typeof node === 'string') {
-    if (node.includes('**') || node.includes('`')) throw new Error(`Còn ký tự Markdown thô tại ${path}`);
+    if (node.includes('**') || node.includes('`'))
+      throw new Error(`Còn ký tự Markdown thô tại ${path}`);
     return;
   }
   if (Array.isArray(node)) {
@@ -310,14 +328,20 @@ for (const id of examIds) {
 await writeFile(file, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
 
 const lessonQuestionCount = catalog.chapters.reduce(
-  (total, chapter) => total + chapter.lessons.reduce((sum, lesson) => sum + lesson.questions.length, 0),
+  (total, chapter) =>
+    total + chapter.lessons.reduce((sum, lesson) => sum + lesson.questions.length, 0),
   0,
 );
-const reviewQuestionCount = catalog.chapters.reduce((total, chapter) => total + chapter.review.questions.length, 0);
+const reviewQuestionCount = catalog.chapters.reduce(
+  (total, chapter) => total + chapter.review.questions.length,
+  0,
+);
 
 console.log('Đã nâng cấp Toán Lớp 2 (Sprint H4).');
 console.log(`- Chủ đề: ${catalog.chapters.length}`);
-console.log(`- Bài học: ${catalog.chapters.reduce((total, chapter) => total + chapter.lessons.length, 0)}`);
+console.log(
+  `- Bài học: ${catalog.chapters.reduce((total, chapter) => total + chapter.lessons.length, 0)}`,
+);
 console.log(`- Câu hỏi bài học: ${lessonQuestionCount}`);
 console.log(`- Câu hỏi ôn tập: ${reviewQuestionCount}`);
 console.log(`- Tổng câu hỏi: ${lessonQuestionCount + reviewQuestionCount}`);

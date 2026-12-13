@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { LearningCatalog } from '../../lib/hoc-toan/catalog-helpers';
-import {
-  buildPrintableWorksheet,
-  type WorksheetDifficulty,
-} from '../../lib/hoc-toan/worksheet';
+import { buildPrintableWorksheet, type WorksheetDifficulty } from '../../lib/hoc-toan/worksheet';
 import MathContent from './MathContent';
 
 interface PrintableWorksheetProps {
@@ -66,10 +63,7 @@ export default function PrintableWorksheet({ catalog }: PrintableWorksheetProps)
         <div className="worksheet-controls__grid">
           <label>
             Phạm vi kiến thức
-            <select
-              value={chapterSlug}
-              onChange={(e) => setChapterSlug(e.target.value)}
-            >
+            <select value={chapterSlug} onChange={(e) => setChapterSlug(e.target.value)}>
               <option value="">Cả năm — Toán {catalog.grade}</option>
               {catalog.chapters.map((chapter, index) => (
                 <option key={chapter.slug} value={chapter.slug}>
@@ -81,10 +75,7 @@ export default function PrintableWorksheet({ catalog }: PrintableWorksheetProps)
 
           <label>
             Số câu hỏi
-            <select
-              value={count}
-              onChange={(e) => setCount(Number(e.target.value))}
-            >
+            <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
               <option value={10}>10 câu</option>
               <option value={12}>12 câu</option>
               <option value={15}>15 câu</option>
@@ -117,7 +108,9 @@ export default function PrintableWorksheet({ catalog }: PrintableWorksheetProps)
 
       <article className="printable-worksheet-sheet" aria-label="Bản xem trước phiếu bài tập A4">
         <header className="worksheet-header">
-          <div className="worksheet-header__brand">TOAN1.COM — PHIẾU BÀI TẬP TOÁN LỚP {catalog.grade}</div>
+          <div className="worksheet-header__brand">
+            TOAN1.COM — PHIẾU BÀI TẬP TOÁN LỚP {catalog.grade}
+          </div>
           <p className="worksheet-header__meta">
             <strong>Phạm vi:</strong> {worksheet.scopeTitle} · <strong>Mức độ:</strong>{' '}
             {worksheet.difficultyLabel} · <strong>Số câu:</strong> {worksheet.items.length} ·{' '}
@@ -161,7 +154,9 @@ export default function PrintableWorksheet({ catalog }: PrintableWorksheetProps)
 
         {includeAnswerKey && (
           <section className="worksheet-answer-key" aria-label="Đáp án và hướng dẫn chấm">
-            <h3>ĐÁP ÁN &amp; HƯỚNG DẪN CHẤM (PHIẾU LỚP {catalog.grade} · MÃ ĐỀ #{seedNonce})</h3>
+            <h3>
+              ĐÁP ÁN &amp; HƯỚNG DẪN CHẤM (PHIẾU LỚP {catalog.grade} · MÃ ĐỀ #{seedNonce})
+            </h3>
             <ol className="worksheet-answers-list">
               {worksheet.items.map((item) => (
                 <li key={`${item.id}-ans`} className="worksheet-answer-item">

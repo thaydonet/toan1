@@ -27,7 +27,9 @@ export default function SieveIntegersLab({ manifest }: ExperienceComponentProps)
   }, [activePrimes, sieve]);
 
   const togglePrimeStep = (p: number) => {
-    setActivePrimes((prev) => (prev.includes(p) ? prev.filter((item) => item !== p) : [...prev, p]));
+    setActivePrimes((prev) =>
+      prev.includes(p) ? prev.filter((item) => item !== p) : [...prev, p],
+    );
   };
 
   const finishMission = () => {
@@ -189,18 +191,35 @@ export default function SieveIntegersLab({ manifest }: ExperienceComponentProps)
             </label>
           </div>
 
-          <svg viewBox="0 0 640 160" className="w-full rounded-lg bg-slate-50 border border-slate-200">
+          <svg
+            viewBox="0 0 640 160"
+            className="w-full rounded-lg bg-slate-50 border border-slate-200"
+          >
             <line x1="25" y1="95" x2="615" y2="95" stroke="#334155" strokeWidth="2.5" />
             {Array.from({ length: 17 }, (_, i) => -16 + i * 2).map((tick) => (
               <g key={tick}>
-                <line x1={xFor(tick)} y1="88" x2={xFor(tick)} y2="102" stroke="#64748b" strokeWidth="1.5" />
+                <line
+                  x1={xFor(tick)}
+                  y1="88"
+                  x2={xFor(tick)}
+                  y2="102"
+                  stroke="#64748b"
+                  strokeWidth="1.5"
+                />
                 <text x={xFor(tick)} y="124" textAnchor="middle" fontSize="12" fill="#334155">
                   {tick}
                 </text>
               </g>
             ))}
             <circle cx={xFor(a)} cy="95" r="7" fill="#2563eb" />
-            <text x={xFor(a)} y="76" textAnchor="middle" fontSize="13" fontWeight="700" fill="#1d4ed8">
+            <text
+              x={xFor(a)}
+              y="76"
+              textAnchor="middle"
+              fontSize="13"
+              fontWeight="700"
+              fill="#1d4ed8"
+            >
               a={a}
             </text>
             <circle cx={xFor(integerView.result)} cy="95" r="8" fill="#10b981" />

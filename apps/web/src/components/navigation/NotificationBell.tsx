@@ -9,9 +9,7 @@ import './notification-bell.css';
 export const NOTIFICATIONS_UPDATED_EVENT = 'toan1:notifications-updated';
 
 function isActiveExamPage(): boolean {
-  return (
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/thi-toan/lam-bai')
-  );
+  return typeof window !== 'undefined' && window.location.pathname.startsWith('/thi-toan/lam-bai');
 }
 
 export function NotificationBell() {

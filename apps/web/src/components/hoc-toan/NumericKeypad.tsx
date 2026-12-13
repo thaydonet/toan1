@@ -26,20 +26,10 @@ export default function NumericKeypad({
           {key}
         </button>
       ))}
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onBackspace}
-        aria-label="Xóa một ký tự"
-      >
+      <button type="button" disabled={disabled} onClick={onBackspace} aria-label="Xóa một ký tự">
         ⌫
       </button>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={onClear}
-        aria-label="Xóa toàn bộ"
-      >
+      <button type="button" disabled={disabled} onClick={onClear} aria-label="Xóa toàn bộ">
         Xóa
       </button>
     </div>

@@ -56,11 +56,21 @@ export default function BaseTenBlocks({ spec }: ManipulativeProps) {
         </div>
       </div>
       <div className="operation-picker" role="group" aria-label="Thêm hoặc bớt khối">
-        <button type="button" onClick={() => adjust(100)}>+100</button>
-        <button type="button" onClick={() => adjust(10)}>+10</button>
-        <button type="button" onClick={() => adjust(1)}>+1</button>
-        <button type="button" onClick={() => adjust(-1)}>-1</button>
-        <button type="button" onClick={() => adjust(-10)}>-10</button>
+        <button type="button" onClick={() => adjust(100)}>
+          +100
+        </button>
+        <button type="button" onClick={() => adjust(10)}>
+          +10
+        </button>
+        <button type="button" onClick={() => adjust(1)}>
+          +1
+        </button>
+        <button type="button" onClick={() => adjust(-1)}>
+          -1
+        </button>
+        <button type="button" onClick={() => adjust(-10)}>
+          -10
+        </button>
       </div>
       <div className="learn-actions">
         <input

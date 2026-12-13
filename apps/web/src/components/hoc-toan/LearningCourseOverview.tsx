@@ -74,7 +74,9 @@ export function LearningCourseOverview() {
 
     if (window.location.hash === '#de-dinh-ki') {
       requestAnimationFrame(() => {
-        document.getElementById('de-dinh-ki')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document
+          .getElementById('de-dinh-ki')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
   }, []);
@@ -117,8 +119,7 @@ export function LearningCourseOverview() {
     [activeGradeIndex],
   );
   const volumeOneCount = useMemo(
-    () =>
-      activeGradeIndex.chapters.filter((c) => c.volume === 1).flatMap((c) => c.lessons).length,
+    () => activeGradeIndex.chapters.filter((c) => c.volume === 1).flatMap((c) => c.lessons).length,
     [activeGradeIndex],
   );
 
@@ -402,10 +403,11 @@ export function LearningCourseOverview() {
               </div>
 
               {globalSearch.trim() !== '' && (
-                <section className="home-search-results" aria-label="Kết quả tìm kiếm toàn cấp Tiểu học">
-                  <h3>
-                    Kết quả tìm kiếm ({globalSearchMatches.length} bài phù hợp)
-                  </h3>
+                <section
+                  className="home-search-results"
+                  aria-label="Kết quả tìm kiếm toàn cấp Tiểu học"
+                >
+                  <h3>Kết quả tìm kiếm ({globalSearchMatches.length} bài phù hợp)</h3>
                   {globalSearchMatches.length === 0 ? (
                     <p className="learn-muted">Không tìm thấy bài học nào khớp từ khóa.</p>
                   ) : (
@@ -445,7 +447,9 @@ export function LearningCourseOverview() {
                     target={`lop-${catalog.grade}-quick`}
                     questions={quickQuestions}
                     mode="practice"
-                    ageBand={catalog.grade <= 2 ? 'early' : catalog.grade === 3 ? 'middle' : 'upper'}
+                    ageBand={
+                      catalog.grade <= 2 ? 'early' : catalog.grade === 3 ? 'middle' : 'upper'
+                    }
                     onComplete={() => {
                       awardLearningAction({
                         kind: 'practice',
@@ -696,10 +700,7 @@ export function LearningCourseOverview() {
                       </div>
                       <a
                         className="home-chapter-check"
-                        href={lessonPathForGrade(
-                          activeGradeIndex.grade,
-                          `chuong-${chapter.slug}`,
-                        )}
+                        href={lessonPathForGrade(activeGradeIndex.grade, `chuong-${chapter.slug}`)}
                       >
                         {chapterReviewLabel(activeGradeIndex.grade)} <ArrowRight size={15} />
                       </a>
@@ -737,11 +738,7 @@ export function LearningCourseOverview() {
 
                   <div className="home-periodic-grid">
                     {gradePeriodicExams.map((exam) => (
-                      <article
-                        key={exam.slug}
-                        className="home-periodic-card"
-                        data-term={exam.term}
-                      >
+                      <article key={exam.slug} className="home-periodic-card" data-term={exam.term}>
                         <div className="home-periodic-card__top">
                           <span className="home-periodic-term">{exam.termLabel}</span>
                           <span className="home-periodic-meta">

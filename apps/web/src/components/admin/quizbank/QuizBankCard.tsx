@@ -27,12 +27,7 @@ const DIFF_LABEL: Record<QuizBankQuestion['difficulty'], string> = {
   hard: 'Khó',
 };
 
-export function QuizBankCard({
-  question,
-  index,
-  isSelected,
-  onToggleSelect,
-}: QuizBankCardProps) {
+export function QuizBankCard({ question, index, isSelected, onToggleSelect }: QuizBankCardProps) {
   const [showAnswer, setShowAnswer] = useState(false);
   const [regenTick, setRegenTick] = useState(0);
 
@@ -141,9 +136,7 @@ export function QuizBankCard({
           <span className={`qb-pill qb-pill--${question.difficulty}`}>
             {DIFF_LABEL[question.difficulty]}
           </span>
-          <span className={`qb-pill qb-pill--${question.type}`}>
-            {TYPE_LABEL[question.type]}
-          </span>
+          <span className={`qb-pill qb-pill--${question.type}`}>{TYPE_LABEL[question.type]}</span>
           <span className="qb-pill qb-pill--id">ID: {question.id}</span>
         </div>
       </div>
@@ -155,7 +148,10 @@ export function QuizBankCard({
               showAnswer &&
               (question.type === 'msq'
                 ? correctLetters.has(opt.key.toLowerCase()) ||
-                  displayCorrect.toLowerCase().replace(/[^a-d]/g, '').includes(opt.key.toLowerCase())
+                  displayCorrect
+                    .toLowerCase()
+                    .replace(/[^a-d]/g, '')
+                    .includes(opt.key.toLowerCase())
                 : displayCorrect.trim().toLowerCase() === opt.key.toLowerCase());
             return (
               <div key={opt.key} className={`qb-option ${isCorrect ? 'is-correct' : ''}`}>
@@ -215,7 +211,14 @@ export function QuizBankCard({
           )}
 
           <div>
-            <strong style={{ display: 'block', fontSize: '0.84rem', color: '#374151', marginBottom: '0.25rem' }}>
+            <strong
+              style={{
+                display: 'block',
+                fontSize: '0.84rem',
+                color: '#374151',
+                marginBottom: '0.25rem',
+              }}
+            >
               Lời giải chi tiết:
             </strong>
             <div style={{ fontSize: '0.9rem', color: '#374151', lineHeight: 1.55 }}>

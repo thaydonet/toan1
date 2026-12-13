@@ -12,11 +12,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
-import {
-  getAuthorToneKey,
-  getCardThemeKey,
-  getGradeToneKey,
-} from '../../lib/exam/exam-card-theme';
+import { getAuthorToneKey, getCardThemeKey, getGradeToneKey } from '../../lib/exam/exam-card-theme';
 import { DEFAULT_RECENT_EXAMS_LIMIT, selectRecentExams } from '../../lib/exam/recent-exams';
 
 const SOURCE_LABELS: Record<string, string> = {

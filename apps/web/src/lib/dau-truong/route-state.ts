@@ -83,8 +83,7 @@ export function buildArenaRedirectUrl(search: string | URLSearchParams): string 
 
   const shouldRedirect =
     tab === 'hoc-tap' ||
-    (tab !== 'giai-tri' &&
-      Boolean(lop || cap || challenge || mode === 'don' || mode === 'nhom'));
+    (tab !== 'giai-tri' && Boolean(lop || cap || challenge || mode === 'don' || mode === 'nhom'));
 
   if (!shouldRedirect) {
     return null;

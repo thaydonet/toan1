@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react';
 import type { PublicExamSummary } from '@toan1/shared';
 import { ArrowRight, Clock3, ListChecks, UserRound } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
-import {
-  getAuthorToneKey,
-  getCardThemeKey,
-  getGradeToneKey,
-} from '../../lib/exam/exam-card-theme';
+import { getAuthorToneKey, getCardThemeKey, getGradeToneKey } from '../../lib/exam/exam-card-theme';
 import { selectRecentExams } from '../../lib/exam/recent-exams';
 import {
   HISTORY_UPDATED_EVENT,

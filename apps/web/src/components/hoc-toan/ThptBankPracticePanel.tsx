@@ -301,7 +301,9 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
                     }}
                   >
                     <strong>
-                      {picked === correctLetter ? '✅ Chính xác!' : `❌ Chưa đúng. Đáp án ${correctLetter}.`}
+                      {picked === correctLetter
+                        ? '✅ Chính xác!'
+                        : `❌ Chưa đúng. Đáp án ${correctLetter}.`}
                     </strong>
                     {q.explanation && (
                       <div style={{ marginTop: '0.3rem' }}>

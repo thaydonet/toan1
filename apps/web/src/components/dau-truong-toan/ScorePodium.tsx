@@ -116,9 +116,7 @@ export function ScorePodium(props: ScorePodiumProps) {
       <ConfettiBurst active={Boolean(props.celebrate)} />
       <div className="dt-podium-head">
         <div className="dt-podium-hero-icon">{props.icon}</div>
-        {props.isNewBest && (
-          <span className="dt-stage-pill is-gold">✨ Kỷ lục cá nhân mới!</span>
-        )}
+        {props.isNewBest && <span className="dt-stage-pill is-gold">✨ Kỷ lục cá nhân mới!</span>}
         <h3>{props.title}</h3>
         <p>{props.subtitle}</p>
       </div>

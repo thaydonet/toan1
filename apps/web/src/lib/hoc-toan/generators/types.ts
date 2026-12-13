@@ -34,7 +34,12 @@ export function arithmeticGenerator(
     grade,
     skillId,
     generate(difficulty, rng) {
-      const limit = difficulty === 'basic' ? Math.max(10, Math.floor(max / 3)) : difficulty === 'challenge' ? max : Math.floor((max * 2) / 3);
+      const limit =
+        difficulty === 'basic'
+          ? Math.max(10, Math.floor(max / 3))
+          : difficulty === 'challenge'
+            ? max
+            : Math.floor((max * 2) / 3);
       let a = randomInt(rng, 1, limit);
       let b = randomInt(rng, 1, limit);
       if (operation === '-' && b > a) [a, b] = [b, a];

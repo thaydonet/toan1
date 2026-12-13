@@ -26,10 +26,15 @@ export default function MeasurementScaleLab({ spec }: ManipulativeProps) {
         onChange={(event) => setValue(Number(event.target.value))}
         aria-label={label}
       />
-      <strong className="measure-result" aria-live="polite">{format(value)} {unit}</strong>
+      <strong className="measure-result" aria-live="polite">
+        {format(value)} {unit}
+      </strong>
 
       {mode === 'ladder' && Array.isArray(spec.initialConfig.chain) && (
-        <div className="unit-ladder" aria-label={`Thang quy đổi: ${(spec.initialConfig.chain as string[]).join(' đến ')}`}>
+        <div
+          className="unit-ladder"
+          aria-label={`Thang quy đổi: ${(spec.initialConfig.chain as string[]).join(' đến ')}`}
+        >
           {(spec.initialConfig.chain as string[]).map((unitName, index, chain) => (
             <span key={unitName}>
               <span className="unit-step">{unitName}</span>
@@ -41,7 +46,9 @@ export default function MeasurementScaleLab({ spec }: ManipulativeProps) {
 
       {mode === 'thermometer' && (
         <div className="thermometer" aria-hidden="true">
-          <div className="thermometer-column"><div className="thermometer-mercury" style={{ height: `${percent}%` }} /></div>
+          <div className="thermometer-column">
+            <div className="thermometer-mercury" style={{ height: `${percent}%` }} />
+          </div>
           <div className="thermometer-scale">
             <span>{max} °C</span>
             <span>0 °C</span>
@@ -75,7 +82,9 @@ export default function MeasurementScaleLab({ spec }: ManipulativeProps) {
           <span key={index}>{format(Math.round(min + ((max - min) / 10) * index))}</span>
         ))}
       </div>
-      <button type="button" onClick={() => setValue(initial)}>Đặt lại</button>
+      <button type="button" onClick={() => setValue(initial)}>
+        Đặt lại
+      </button>
     </section>
   );
 }

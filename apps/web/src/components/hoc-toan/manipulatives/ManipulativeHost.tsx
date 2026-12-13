@@ -48,9 +48,7 @@ export default function ManipulativeHost({ spec }: { spec: LessonManipulativeSpe
                     type="checkbox"
                     checked={Boolean(checkedTasks[idx])}
                     onChange={() =>
-                      setCheckedTasks((prev) =>
-                        prev.map((val, i) => (i === idx ? !val : val)),
-                      )
+                      setCheckedTasks((prev) => prev.map((val, i) => (i === idx ? !val : val)))
                     }
                   />
                   <span>{task}</span>

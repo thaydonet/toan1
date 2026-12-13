@@ -26,11 +26,7 @@ export default function CountingBoard({ spec }: ManipulativeProps) {
         >
           Khung 10 ô
         </button>
-        <button
-          type="button"
-          className={max === 20 ? 'active' : ''}
-          onClick={() => setMax(20)}
-        >
+        <button type="button" className={max === 20 ? 'active' : ''} onClick={() => setMax(20)}>
           Khung 20 ô (qua 10)
         </button>
       </div>

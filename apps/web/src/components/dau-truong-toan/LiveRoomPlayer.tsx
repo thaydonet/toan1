@@ -89,13 +89,10 @@ export function LiveRoomPlayer({ initialPin }: { initialPin?: string }) {
     setBusy(true);
     setError('');
     try {
-      const res = await apiRequest<{ playerId: string }>(
-        `/api/v1/arena/rooms/${cleanPin}/join`,
-        {
-          method: 'POST',
-          body: { nickname: nickname.trim(), avatar },
-        },
-      );
+      const res = await apiRequest<{ playerId: string }>(`/api/v1/arena/rooms/${cleanPin}/join`, {
+        method: 'POST',
+        body: { nickname: nickname.trim(), avatar },
+      });
       setPlayerId(res.playerId);
       setActivePin(cleanPin);
     } catch (err) {

@@ -42,10 +42,7 @@ function normalizePrompt(prompt: string): string {
   return prompt.trim().replace(/\s+/g, ' ').toLocaleLowerCase('vi');
 }
 
-function resolveDifficultyForIndex(
-  mode: WorksheetDifficulty,
-  index: number,
-): QuestionDifficulty {
+function resolveDifficultyForIndex(mode: WorksheetDifficulty, index: number): QuestionDifficulty {
   if (mode !== 'mixed') return mode;
   return (['basic', 'standard', 'challenge'] as const)[index % 3]!;
 }
@@ -63,9 +60,7 @@ function toWorksheetItem(question: LearningQuestion, number: number): WorksheetI
   const qType: PrimaryQuestionType = question.questionType ?? 'mcq';
   const options = [...question.options];
   const safeCorrect =
-    Number.isInteger(question.correct) &&
-    question.correct >= 0 &&
-    question.correct < options.length
+    Number.isInteger(question.correct) && question.correct >= 0 && question.correct < options.length
       ? question.correct
       : 0;
 
@@ -105,10 +100,12 @@ export function buildPrintableWorksheet(
   const chapters = selectedChapters.length > 0 ? selectedChapters : catalog.chapters;
 
   const scopeTitle = options.chapterSlug
-    ? chapters[0]?.title ?? `Toán Lớp ${catalog.grade}`
+    ? (chapters[0]?.title ?? `Toán Lớp ${catalog.grade}`)
     : `Cả năm — Toán ${catalog.grade} (${catalog.textbook})`;
 
-  const rng = createSeededRng(`${catalog.grade}:${options.chapterSlug ?? 'all'}:${options.difficulty}:${options.seed}`);
+  const rng = createSeededRng(
+    `${catalog.grade}:${options.chapterSlug ?? 'all'}:${options.difficulty}:${options.seed}`,
+  );
 
   const generatorIds: string[] = [];
   const seenGen = new Set<string>();

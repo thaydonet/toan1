@@ -14,7 +14,10 @@ export interface DiscoveryCardData {
   visualItem?: VisualIllustrationItem;
 }
 
-const FORMAT_META: Record<DiscoveryFormat, { label: string; icon: string; color: string; bg: string }> = {
+const FORMAT_META: Record<
+  DiscoveryFormat,
+  { label: string; icon: string; color: string; bg: string }
+> = {
   visual: { label: 'Hình minh họa', icon: '🖼️', color: '#0f766e', bg: '#ecfdf5' },
   video: { label: 'Video khám phá', icon: '🎬', color: '#be123c', bg: '#fff1f2' },
   lab: { label: 'Phòng thí nghiệm', icon: '🧪', color: '#1d4ed8', bg: '#eff6ff' },
@@ -81,11 +84,7 @@ export function DiscoveryRichCard({
             {item.rewardStars ? ` · +${item.rewardStars} ⭐` : ''}
           </span>
           {onActionClick ? (
-            <button
-              type="button"
-              className="btn btn-primary kp-touch-btn"
-              onClick={onActionClick}
-            >
+            <button type="button" className="btn btn-primary kp-touch-btn" onClick={onActionClick}>
               {actionLabel}
             </button>
           ) : (

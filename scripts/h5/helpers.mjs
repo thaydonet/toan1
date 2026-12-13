@@ -36,14 +36,22 @@ export function addMissingTerm(max) {
     const b = int(rng, 2, Math.floor(max / 2));
     const total = int(rng, Math.floor(max / 2), max);
     const x = total - b;
-    return numSpec(`Tìm x: x + ${b} = ${total}`, x, `Lấy tổng trừ số hạng đã biết: ${total} - ${b} = ${x}.`, [total + b, x + 1]);
+    return numSpec(
+      `Tìm x: x + ${b} = ${total}`,
+      x,
+      `Lấy tổng trừ số hạng đã biết: ${total} - ${b} = ${x}.`,
+      [total + b, x + 1],
+    );
   };
 }
 
 export function mulTable(factor) {
   return (rng) => {
     const a = int(rng, 2, 10);
-    return numSpec(`${a} × ${factor} = ?`, a * factor, `${a} × ${factor} = ${a * factor}.`, [a * factor + factor, a + factor]);
+    return numSpec(`${a} × ${factor} = ?`, a * factor, `${a} × ${factor} = ${a * factor}.`, [
+      a * factor + factor,
+      a + factor,
+    ]);
   };
 }
 
@@ -51,7 +59,12 @@ export function divTable(factor) {
   return (rng) => {
     const quotient = int(rng, 2, 10);
     const value = factor * quotient;
-    return numSpec(`${value} : ${factor} = ?`, quotient, `Vì ${quotient} × ${factor} = ${value} nên ${value} : ${factor} = ${quotient}.`, [quotient + 1, quotient + 2]);
+    return numSpec(
+      `${value} : ${factor} = ?`,
+      quotient,
+      `Vì ${quotient} × ${factor} = ${value} nên ${value} : ${factor} = ${quotient}.`,
+      [quotient + 1, quotient + 2],
+    );
   };
 }
 
@@ -59,7 +72,10 @@ export function mulTwoDigit() {
   return (rng) => {
     const a = int(rng, 11, 99);
     const b = int(rng, 2, 9);
-    return numSpec(`${a} × ${b} = ?`, a * b, `Nhân ${a} với ${b}: ${a} × ${b} = ${a * b}.`, [a * b + b, a * b - b]);
+    return numSpec(`${a} × ${b} = ?`, a * b, `Nhân ${a} với ${b}: ${a} × ${b} = ${a * b}.`, [
+      a * b + b,
+      a * b - b,
+    ]);
   };
 }
 
@@ -73,7 +89,11 @@ export function divRemainder() {
     return textSpec(
       `${dividend} : ${divisor} = ? (ghi thương và số dư)`,
       answer,
-      [`${quotient + 1} dư ${remainder}`, `${quotient} dư ${remainder + 1}`, `${quotient - 1} dư ${remainder}`],
+      [
+        `${quotient + 1} dư ${remainder}`,
+        `${quotient} dư ${remainder + 1}`,
+        `${quotient - 1} dư ${remainder}`,
+      ],
       `${dividend} = ${divisor} × ${quotient} + ${remainder}, số dư ${remainder} bé hơn số chia ${divisor}.`,
     );
   };
@@ -123,10 +143,26 @@ export function compareTemperatures() {
 }
 
 const ROMAN = [
-  ['I', 1], ['II', 2], ['III', 3], ['IV', 4], ['V', 5], ['VI', 6],
-  ['VII', 7], ['VIII', 8], ['IX', 9], ['X', 10], ['XI', 11], ['XII', 12],
-  ['XIII', 13], ['XIV', 14], ['XV', 15], ['XVI', 16], ['XVII', 17],
-  ['XVIII', 18], ['XIX', 19], ['XX', 20],
+  ['I', 1],
+  ['II', 2],
+  ['III', 3],
+  ['IV', 4],
+  ['V', 5],
+  ['VI', 6],
+  ['VII', 7],
+  ['VIII', 8],
+  ['IX', 9],
+  ['X', 10],
+  ['XI', 11],
+  ['XII', 12],
+  ['XIII', 13],
+  ['XIV', 14],
+  ['XV', 15],
+  ['XVI', 16],
+  ['XVII', 17],
+  ['XVIII', 18],
+  ['XIX', 19],
+  ['XX', 20],
 ];
 
 export function romanMatch() {
@@ -147,9 +183,14 @@ export function roundTo(place, min, max) {
   return (rng) => {
     const n = int(rng, min, max);
     const answer = Math.round(n / place) * place;
-    const unit = place >= 10000 ? `${place / 1000} nghìn`
-      : place >= 1000 ? 'nghìn'
-        : place >= 100 ? 'trăm' : 'chục';
+    const unit =
+      place >= 10000
+        ? `${place / 1000} nghìn`
+        : place >= 1000
+          ? 'nghìn'
+          : place >= 100
+            ? 'trăm'
+            : 'chục';
     return numSpec(
       `Làm tròn số ${formatThousands(n)} đến hàng ${unit}:`,
       answer,
@@ -271,14 +312,22 @@ export function moneyCalculate() {
       return textSpec(
         `Mua hai món đồ giá ${formatThousands(a)} đồng và ${formatThousands(b)} đồng. Có tất cả bao nhiêu tiền?`,
         `${formatThousands(a + b)} đồng`,
-        [`${formatThousands(Math.abs(a - b))} đồng`, `${formatThousands(a + b + 1000)} đồng`, `${formatThousands(pay)} đồng`],
+        [
+          `${formatThousands(Math.abs(a - b))} đồng`,
+          `${formatThousands(a + b + 1000)} đồng`,
+          `${formatThousands(pay)} đồng`,
+        ],
         `Cộng giá hai món: ${formatThousands(a)} + ${formatThousands(b)} = ${formatThousands(a + b)} đồng.`,
       );
     }
     return textSpec(
       `Mua đồ giá ${formatThousands(a + b)} đồng, đưa ${formatThousands(pay)} đồng. Trả lại bao nhiêu?`,
       `${formatThousands(pay - a - b)} đồng`,
-      [`${formatThousands(pay - a)} đồng`, `${formatThousands(a + b)} đồng`, `${formatThousands(pay - a - b + 1000)} đồng`],
+      [
+        `${formatThousands(pay - a)} đồng`,
+        `${formatThousands(a + b)} đồng`,
+        `${formatThousands(pay - a - b + 1000)} đồng`,
+      ],
       `Tiền trả lại: ${formatThousands(pay)} - ${formatThousands(a + b)} = ${formatThousands(pay - a - b)} đồng.`,
     );
   };
@@ -308,9 +357,27 @@ export function statisticsRead() {
 
 export function eventChance(rng) {
   const variants = [
-    () => textSpec('Tung đồng xu, mặt sấp hoặc mặt ngửa xuất hiện là sự kiện:', 'có thể', ['chắc chắn sấp', 'không thể', 'chắc chắn ngửa'], 'Mặt nào cũng có thể xuất hiện.'),
-    () => textSpec('Túi chỉ có bóng đỏ. Lấy ra một quả bóng xanh là sự kiện:', 'không thể', ['chắc chắn', 'có thể', 'luôn luôn'], 'Túi không có bóng xanh nên sự kiện không thể xảy ra.'),
-    () => textSpec('Xúc xắc có các mặt 1 đến 6. Lấy ra mặt 7 là sự kiện:', 'không thể', ['chắc chắn', 'có thể', 'luôn luôn'], 'Xúc xắc không có mặt 7.'),
+    () =>
+      textSpec(
+        'Tung đồng xu, mặt sấp hoặc mặt ngửa xuất hiện là sự kiện:',
+        'có thể',
+        ['chắc chắn sấp', 'không thể', 'chắc chắn ngửa'],
+        'Mặt nào cũng có thể xuất hiện.',
+      ),
+    () =>
+      textSpec(
+        'Túi chỉ có bóng đỏ. Lấy ra một quả bóng xanh là sự kiện:',
+        'không thể',
+        ['chắc chắn', 'có thể', 'luôn luôn'],
+        'Túi không có bóng xanh nên sự kiện không thể xảy ra.',
+      ),
+    () =>
+      textSpec(
+        'Xúc xắc có các mặt 1 đến 6. Lấy ra mặt 7 là sự kiện:',
+        'không thể',
+        ['chắc chắn', 'có thể', 'luôn luôn'],
+        'Xúc xắc không có mặt 7.',
+      ),
   ];
   const index = Math.floor(rng() * variants.length);
   return variants[index]();

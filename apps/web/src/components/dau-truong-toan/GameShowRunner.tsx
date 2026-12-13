@@ -47,11 +47,7 @@ import {
   setSoundEnabled,
 } from '../../lib/dau-truong/sound-fx';
 import { createSeededRng } from '../../lib/games/edu-games-engine';
-import {
-  awardGameReward,
-  consumeBooster,
-  type GamesRewardState,
-} from '../../lib/games/rewards';
+import { awardGameReward, consumeBooster, type GamesRewardState } from '../../lib/games/rewards';
 import type { ArenaGradeInfo } from '../../lib/math-arena';
 import ExamMathContent from '../exam/ExamMathContent';
 import { LifelinesBar } from './LifelinesBar';
@@ -150,7 +146,8 @@ export function GameShowRunner({
   const [pickedExprId, setPickedExprId] = useState<string | null>(null);
   const [wrongMatchId, setWrongMatchId] = useState<string | null>(null);
   const shuffledMatchAnswers = useMemo(
-    () => shuffleWithSeed(olympia.obstaclePairs, `oly-match:${seed}:${olympia.obstaclePairs.length}`),
+    () =>
+      shuffleWithSeed(olympia.obstaclePairs, `oly-match:${seed}:${olympia.obstaclePairs.length}`),
     [olympia.obstaclePairs, seed],
   );
 
@@ -728,9 +725,9 @@ export function GameShowRunner({
         <div className="dt-gb-intro">
           <h3>Chọn chế độ Rung Chuông Vàng (20 câu liên tiếp)</h3>
           <p>
-            Thời gian mỗi câu rút ngắn dần: <strong>20s</strong> (câu 1–5) →{' '}
-            <strong>15s</strong> (câu 6–12) → <strong>12s</strong> (câu 13–20). Đúng liên tiếp nhân
-            điểm đến <strong>×3</strong>!
+            Thời gian mỗi câu rút ngắn dần: <strong>20s</strong> (câu 1–5) → <strong>15s</strong>{' '}
+            (câu 6–12) → <strong>12s</strong> (câu 13–20). Đúng liên tiếp nhân điểm đến{' '}
+            <strong>×3</strong>!
           </p>
           <div className="dt-variant-grid">
             <button
@@ -1069,7 +1066,9 @@ export function GameShowRunner({
             type="button"
             className="dt-cta-btn"
             onClick={() => {
-              setOlympia((prev) => selectOlympiaFinishPack(prev, selectedFinishPack, useHopeStarNext));
+              setOlympia((prev) =>
+                selectOlympiaFinishPack(prev, selectedFinishPack, useHopeStarNext),
+              );
               setUseHopeStarNext(false);
             }}
           >
@@ -1211,19 +1210,21 @@ export function GameShowRunner({
                 </button>
               )}
 
-              {locked && format !== 'speed60' && !(format === 'olympia' && olympia.round === 'khoi-dong') && (
-                <div className="dt-answer-reveal">
-                  {currentQuestion?.explanation && (
-                    <div className="dt-explanation-box">
-                      <strong>Giải thích:</strong>{' '}
-                      <ExamMathContent content={currentQuestion.explanation} />
-                    </div>
-                  )}
-                  <button type="button" className="dt-cta-btn" onClick={handleAdvanceManual}>
-                    Câu tiếp theo (Space) →
-                  </button>
-                </div>
-              )}
+              {locked &&
+                format !== 'speed60' &&
+                !(format === 'olympia' && olympia.round === 'khoi-dong') && (
+                  <div className="dt-answer-reveal">
+                    {currentQuestion?.explanation && (
+                      <div className="dt-explanation-box">
+                        <strong>Giải thích:</strong>{' '}
+                        <ExamMathContent content={currentQuestion.explanation} />
+                      </div>
+                    )}
+                    <button type="button" className="dt-cta-btn" onClick={handleAdvanceManual}>
+                      Câu tiếp theo (Space) →
+                    </button>
+                  </div>
+                )}
             </div>
           </div>
 

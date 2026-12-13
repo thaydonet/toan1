@@ -43,10 +43,7 @@ async function forwardQuizBankRequest(
     try {
       payload = await upstreamRes.json();
     } catch {
-      return jsonResponse(
-        { error: 'Máy chủ Ngân hàng câu hỏi trả về dữ liệu không hợp lệ.' },
-        502,
-      );
+      return jsonResponse({ error: 'Máy chủ Ngân hàng câu hỏi trả về dữ liệu không hợp lệ.' }, 502);
     }
 
     return jsonResponse(payload, upstreamRes.status, {
@@ -59,10 +56,7 @@ async function forwardQuizBankRequest(
         504,
       );
     }
-    return jsonResponse(
-      { error: 'Không thể kết nối tới Ngân hàng câu hỏi (api.hoc.io.vn).' },
-      502,
-    );
+    return jsonResponse({ error: 'Không thể kết nối tới Ngân hàng câu hỏi (api.hoc.io.vn).' }, 502);
   } finally {
     clearTimeout(timer);
   }

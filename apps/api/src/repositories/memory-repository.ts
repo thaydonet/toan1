@@ -1097,11 +1097,7 @@ export function createMemoryRepository(
       return row;
     },
 
-    async listArenaLeaderboard(
-      grade: string,
-      format: string,
-      limit = 20,
-    ): Promise<ArenaRunRow[]> {
+    async listArenaLeaderboard(grade: string, format: string, limit = 20): Promise<ArenaRunRow[]> {
       const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
       return arenaRuns
         .filter((r) => r.grade === grade && r.format === format)

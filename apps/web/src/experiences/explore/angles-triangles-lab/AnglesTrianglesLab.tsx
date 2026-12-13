@@ -101,7 +101,10 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
               className="w-full"
             />
           </label>
-          <svg viewBox="0 0 600 240" className="w-full rounded-lg bg-slate-50 border border-slate-200">
+          <svg
+            viewBox="0 0 600 240"
+            className="w-full rounded-lg bg-slate-50 border border-slate-200"
+          >
             <line x1="50" y1="75" x2="550" y2="75" stroke="#1d4ed8" strokeWidth="3" />
             <line x1="50" y1="165" x2="550" y2="165" stroke="#1d4ed8" strokeWidth="3" />
             <line
@@ -112,7 +115,9 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
               stroke="#dc2626"
               strokeWidth="3"
             />
-            <text x="65" y="65" fontSize="14" fontWeight="700" fill="#1d4ed8">a ∥ b</text>
+            <text x="65" y="65" fontSize="14" fontWeight="700" fill="#1d4ed8">
+              a ∥ b
+            </text>
             <text x={320} y="65" fontSize="14" fontWeight="700" fill="#047857">
               Đồng vị: {parallel.correspondingDeg}°
             </text>
@@ -124,9 +129,15 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
             </text>
           </svg>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="panel p-3"><strong>So le trong:</strong> {parallel.alternateInteriorDeg}°</div>
-            <div className="panel p-3"><strong>Đồng vị:</strong> {parallel.correspondingDeg}°</div>
-            <div className="panel p-3"><strong>Tổng trong cùng phía:</strong> {parallel.coInteriorSumDeg}°</div>
+            <div className="panel p-3">
+              <strong>So le trong:</strong> {parallel.alternateInteriorDeg}°
+            </div>
+            <div className="panel p-3">
+              <strong>Đồng vị:</strong> {parallel.correspondingDeg}°
+            </div>
+            <div className="panel p-3">
+              <strong>Tổng trong cùng phía:</strong> {parallel.coInteriorSumDeg}°
+            </div>
           </div>
         </div>
       ) : (
@@ -189,13 +200,11 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
 
           {tri.valid ? (
             <div className="space-y-3">
-              <svg viewBox="0 0 600 250" className="w-full rounded-lg bg-slate-50 border border-slate-200">
-                <polygon
-                  points={scaledTriangle}
-                  fill="#dbeafe"
-                  stroke="#1d4ed8"
-                  strokeWidth="3"
-                />
+              <svg
+                viewBox="0 0 600 250"
+                className="w-full rounded-lg bg-slate-50 border border-slate-200"
+              >
+                <polygon points={scaledTriangle} fill="#dbeafe" stroke="#1d4ed8" strokeWidth="3" />
               </svg>
               <div className="panel p-3 text-sm">
                 <strong>3 cạnh:</strong> {tri.sides.map((s) => s.toFixed(2)).join(' · ')} |{' '}

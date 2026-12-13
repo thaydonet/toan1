@@ -522,7 +522,10 @@ export async function handleAuthRoutes(
       return jsonResponse(payload);
     }
 
-    const rawQuestions = resolveAttemptSnapshot(attempt.snapshot_questions_json, exam.questions_json);
+    const rawQuestions = resolveAttemptSnapshot(
+      attempt.snapshot_questions_json,
+      exam.questions_json,
+    );
     const rawAnswers = parseJsonSafe<Record<string, string>>(attempt.answers_json, {});
     const rawResults = parseJsonSafe<SubmissionQuestionGrade[]>(attempt.result_details_json, []);
 

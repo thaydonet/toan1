@@ -62,7 +62,15 @@ function makeText(
 }
 
 const COUNT_ITEMS = ['🍎', '⭐', '🌸', '🐥', '🎈', '✏️'] as const;
-const WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'] as const;
+const WEEKDAYS = [
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+  'Chủ nhật',
+] as const;
 
 export const grade1Generators: QuestionGenerator[] = [
   {
@@ -155,10 +163,22 @@ export const grade1Generators: QuestionGenerator[] = [
     skillId: 'grade1-geometry',
     generate(difficulty, rng) {
       const items = [
-        { name: 'hình vuông', clue: '4 cạnh bằng nhau và 4 góc vuông', object: 'mặt đồng hồ treo tường hình vuông' },
+        {
+          name: 'hình vuông',
+          clue: '4 cạnh bằng nhau và 4 góc vuông',
+          object: 'mặt đồng hồ treo tường hình vuông',
+        },
         { name: 'hình tròn', clue: 'đường viền cong khép kín, lăn được', object: 'chiếc đĩa tròn' },
-        { name: 'hình tam giác', clue: 'có đúng 3 cạnh và 3 đỉnh', object: 'biển báo giao thông tam giác' },
-        { name: 'hình chữ nhật', clue: 'có 2 cạnh dài bằng nhau và 2 cạnh ngắn bằng nhau', object: 'trang vở học sinh' },
+        {
+          name: 'hình tam giác',
+          clue: 'có đúng 3 cạnh và 3 đỉnh',
+          object: 'biển báo giao thông tam giác',
+        },
+        {
+          name: 'hình chữ nhật',
+          clue: 'có 2 cạnh dài bằng nhau và 2 cạnh ngắn bằng nhau',
+          object: 'trang vở học sinh',
+        },
       ];
       const target = items[randomInt(rng, 0, items.length - 1)]!;
       const wrong = items.filter((item) => item.name !== target.name).map((item) => item.name);
@@ -207,10 +227,26 @@ export const grade1Generators: QuestionGenerator[] = [
     skillId: 'grade1-geometry',
     generate(difficulty, rng) {
       const items = [
-        { object: 'viên xúc xắc', shape: 'Khối lập phương', wrong: ['Khối hộp chữ nhật', 'Hình tròn', 'Hình tam giác'] },
-        { object: 'hộp sữa tươi chữ nhật', shape: 'Khối hộp chữ nhật', wrong: ['Khối lập phương', 'Hình vuông', 'Hình tròn'] },
-        { object: 'hộp quà 6 mặt đều là hình vuông', shape: 'Khối lập phương', wrong: ['Khối hộp chữ nhật', 'Hình chữ nhật', 'Hình vuông'] },
-        { object: 'quyển sách Toán 1', shape: 'Khối hộp chữ nhật', wrong: ['Khối lập phương', 'Hình tam giác', 'Hình tròn'] },
+        {
+          object: 'viên xúc xắc',
+          shape: 'Khối lập phương',
+          wrong: ['Khối hộp chữ nhật', 'Hình tròn', 'Hình tam giác'],
+        },
+        {
+          object: 'hộp sữa tươi chữ nhật',
+          shape: 'Khối hộp chữ nhật',
+          wrong: ['Khối lập phương', 'Hình vuông', 'Hình tròn'],
+        },
+        {
+          object: 'hộp quà 6 mặt đều là hình vuông',
+          shape: 'Khối lập phương',
+          wrong: ['Khối hộp chữ nhật', 'Hình chữ nhật', 'Hình vuông'],
+        },
+        {
+          object: 'quyển sách Toán 1',
+          shape: 'Khối hộp chữ nhật',
+          wrong: ['Khối lập phương', 'Hình tam giác', 'Hình tròn'],
+        },
       ];
       const item = items[randomInt(rng, 0, items.length - 1)]!;
       return makeText(
@@ -285,7 +321,10 @@ export const grade1Generators: QuestionGenerator[] = [
     skillId: 'grade1-numbers-100',
     generate(difficulty, rng) {
       const a = randomInt(rng, 10, 99);
-      const b = difficulty === 'challenge' ? Math.floor(a / 10) * 10 + randomInt(rng, 0, 9) : randomInt(rng, 10, 99);
+      const b =
+        difficulty === 'challenge'
+          ? Math.floor(a / 10) * 10 + randomInt(rng, 0, 9)
+          : randomInt(rng, 10, 99);
       const sign = a > b ? '>' : a < b ? '<' : '=';
       return makeText(
         'g1-compare-100',

@@ -135,7 +135,13 @@ export const GRADE_MANIPULATIVES: readonly GradeManipulativeEntry[] = [
       id: 'fraction-visualizer',
       title: 'Băng giấy & Hình tròn Phân số',
       prompt: 'Chỉnh tử số, mẫu số để thấy hai phân số bằng nhau và cách quy đồng mẫu số.',
-      initialConfig: { mode: 'compare', numerator: 1, denominator: 2, numerator2: 2, denominator2: 4 },
+      initialConfig: {
+        mode: 'compare',
+        numerator: 1,
+        denominator: 2,
+        numerator2: 2,
+        denominator2: 4,
+      },
       tasks: ['Kiểm chứng 1/2 = 2/4'],
     },
   },
@@ -145,7 +151,8 @@ export const GRADE_MANIPULATIVES: readonly GradeManipulativeEntry[] = [
     spec: {
       id: 'angle-lines',
       title: 'Thước đo góc & Đường song song',
-      prompt: 'Xoay hai tia để nhận biết góc nhọn (< 90°), góc vuông (90°), góc tù (> 90°) và góc bẹt (180°).',
+      prompt:
+        'Xoay hai tia để nhận biết góc nhọn (< 90°), góc vuông (90°), góc tù (> 90°) và góc bẹt (180°).',
       initialConfig: { angle: 60 },
       tasks: ['Tạo góc nhọn 60° và góc tù 120°'],
     },

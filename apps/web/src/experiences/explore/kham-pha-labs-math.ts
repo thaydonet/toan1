@@ -122,7 +122,11 @@ export function checkTriangleCongruence(
         reason: 'Vi phạm bất đẳng thức tam giác: tổng hai cạnh phải lớn hơn cạnh còn lại.',
         sides: [a, b, c],
         anglesDeg: [0, 0, 0],
-        vertices: [[0, 0], [0, 0], [0, 0]],
+        vertices: [
+          [0, 0],
+          [0, 0],
+          [0, 0],
+        ],
       };
     }
   } else if (mode === 'cgc') {
@@ -136,7 +140,11 @@ export function checkTriangleCongruence(
         reason: 'Góc xen giữa phải nằm trong khoảng (5°, 175°) và hai cạnh dương.',
         sides: [0, b, c],
         anglesDeg: [angleA, 0, 0],
-        vertices: [[0, 0], [0, 0], [0, 0]],
+        vertices: [
+          [0, 0],
+          [0, 0],
+          [0, 0],
+        ],
       };
     }
     const radA = (angleA * Math.PI) / 180;
@@ -152,7 +160,11 @@ export function checkTriangleCongruence(
         reason: 'Tổng hai góc kề cạnh phải nhỏ hơn 180°.',
         sides: [a, 0, 0],
         anglesDeg: [0, angleB, angleC],
-        vertices: [[0, 0], [0, 0], [0, 0]],
+        vertices: [
+          [0, 0],
+          [0, 0],
+          [0, 0],
+        ],
       };
     }
     const angleA = 180 - angleB - angleC;
@@ -372,8 +384,11 @@ export function computeConicMetrics(
       b: minor,
       c,
       eccentricity: c / major,
-      foci: [[-c, 0], [c, 0]],
-      directrixDesc: `x = ±${(major * major / (c || 1)).toFixed(2)}`,
+      foci: [
+        [-c, 0],
+        [c, 0],
+      ],
+      directrixDesc: `x = ±${((major * major) / (c || 1)).toFixed(2)}`,
     };
   }
   if (kind === 'hyperbola') {
@@ -386,7 +401,10 @@ export function computeConicMetrics(
       b: safeB,
       c,
       eccentricity: c / safeA,
-      foci: [[-c, 0], [c, 0]],
+      foci: [
+        [-c, 0],
+        [c, 0],
+      ],
       directrixDesc: `Tiệm cận y = ±(${(safeB / safeA).toFixed(2)})x`,
     };
   }
@@ -443,13 +461,13 @@ export function exactDefiniteIntegral(fnId: RiemannFnId, a: number, b: number): 
     case 'x2':
       return (b ** 3 - a ** 3) / 3;
     case 'sin2':
-      return (-Math.cos(b) + 1.5 * b) - (-Math.cos(a) + 1.5 * a);
+      return -Math.cos(b) + 1.5 * b - (-Math.cos(a) + 1.5 * a);
     case 'parabola': {
       // For y = max(0, 4 - x^2), integrate numerically with fine Simpson if crossing +-2
       const left = Math.max(a, -2);
       const right = Math.min(b, 2);
       if (right <= left) return 0;
-      return (4 * right - right ** 3 / 3) - (4 * left - left ** 3 / 3);
+      return 4 * right - right ** 3 / 3 - (4 * left - left ** 3 / 3);
     }
     case 'exp':
       return (Math.exp(0.4 * b) - Math.exp(0.4 * a)) / 0.4;
@@ -495,7 +513,12 @@ export function computeRiemannSum(
   return { approx, exact, error: Math.abs(approx - exact), rects };
 }
 
-export function computeRevolutionVolume(fnId: RiemannFnId, a: number, b: number, steps = 200): number {
+export function computeRevolutionVolume(
+  fnId: RiemannFnId,
+  a: number,
+  b: number,
+  steps = 200,
+): number {
   const n = steps % 2 === 0 ? steps : steps + 1;
   const h = (b - a) / n;
   let sum = 0;
@@ -536,11 +559,7 @@ export function crossProduct3D(
   u: readonly [number, number, number],
   v: readonly [number, number, number],
 ): [number, number, number] {
-  return [
-    u[1] * v[2] - u[2] * v[1],
-    u[2] * v[0] - u[0] * v[2],
-    u[0] * v[1] - u[1] * v[0],
-  ];
+  return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
 }
 
 export function pointToPlaneDistance(

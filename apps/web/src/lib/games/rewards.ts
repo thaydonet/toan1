@@ -4,12 +4,7 @@ export const GAMES_REWARDS_KEY = 'toan1:games-rewards:v1';
 export const GAMES_REWARDS_EVENT = 'toan1:games-rewards-updated';
 
 export type BoosterId =
-  | 'extraTime'
-  | 'fiftyFifty'
-  | 'doubleScore'
-  | 'sudokuHint'
-  | 'skipQuestion'
-  | 'owlHint';
+  'extraTime' | 'fiftyFifty' | 'doubleScore' | 'sudokuHint' | 'skipQuestion' | 'owlHint';
 
 export interface GameRank {
   id: string;

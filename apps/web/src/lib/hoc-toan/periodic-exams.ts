@@ -13,8 +13,7 @@ import {
 } from './catalog-helpers';
 import { primaryLearningCatalogs } from './service';
 
-export const PERIODIC_EXAM_SLUG_RE =
-  /^lop-[1-5]-(giua-hoc-ki-[12]|cuoi-hoc-ki-1|cuoi-nam)$/;
+export const PERIODIC_EXAM_SLUG_RE = /^lop-[1-5]-(giua-hoc-ki-[12]|cuoi-hoc-ki-1|cuoi-nam)$/;
 
 export type { PeriodicExamTerm, PrimaryPeriodicExamEntry };
 export { periodicExamRunnerUrl };

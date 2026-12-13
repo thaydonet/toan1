@@ -1,5 +1,11 @@
 import type { LearningQuestion, QuestionDifficulty } from '../service';
-import { arithmeticGenerator, randomInt, shuffled, type GeneratorRng, type QuestionGenerator } from './types';
+import {
+  arithmeticGenerator,
+  randomInt,
+  shuffled,
+  type GeneratorRng,
+  type QuestionGenerator,
+} from './types';
 
 function build(
   id: string,
@@ -55,14 +61,22 @@ function buildText(
   };
 }
 
-function mixGenerators(id: string, first: QuestionGenerator, second: QuestionGenerator): QuestionGenerator {
+function mixGenerators(
+  id: string,
+  first: QuestionGenerator,
+  second: QuestionGenerator,
+): QuestionGenerator {
   return {
     id,
     grade: 2,
     skillId: first.skillId,
     generate(difficulty, rng) {
       const source = rng() < 0.5 ? first : second;
-      return { ...source.generate(difficulty, rng), id: `${id}-${Math.floor(rng() * 1_000_000)}`, skillId: source.skillId };
+      return {
+        ...source.generate(difficulty, rng),
+        id: `${id}-${Math.floor(rng() * 1_000_000)}`,
+        skillId: source.skillId,
+      };
     },
   };
 }
@@ -78,7 +92,16 @@ function addWithin20(): QuestionGenerator {
       const minB = Math.max(2, 11 - a);
       const maxB = Math.max(minB, Math.min(9, max - a));
       const b = randomInt(rng, minB, maxB);
-      return build('g2-add-20', 'grade2-add-sub-20', difficulty, `${a} + ${b} = ?`, a + b, [a + b + 1, a + b - 1, a + b + 2], `${a} + ${b} = ${a + b}.`, rng);
+      return build(
+        'g2-add-20',
+        'grade2-add-sub-20',
+        difficulty,
+        `${a} + ${b} = ?`,
+        a + b,
+        [a + b + 1, a + b - 1, a + b + 2],
+        `${a} + ${b} = ${a + b}.`,
+        rng,
+      );
     },
   };
 }
@@ -92,7 +115,16 @@ function subWithin20(): QuestionGenerator {
       const max = difficulty === 'basic' ? 14 : difficulty === 'standard' ? 17 : 20;
       const a = randomInt(rng, 11, max);
       const b = randomInt(rng, Math.max(2, a - 9), 9);
-      return build('g2-sub-20', 'grade2-add-sub-20', difficulty, `${a} - ${b} = ?`, a - b, [a - b + 1, a - b - 1, a - b + 2], `${a} - ${b} = ${a - b}.`, rng);
+      return build(
+        'g2-sub-20',
+        'grade2-add-sub-20',
+        difficulty,
+        `${a} - ${b} = ?`,
+        a - b,
+        [a - b + 1, a - b - 1, a - b + 2],
+        `${a} - ${b} = ${a - b}.`,
+        rng,
+      );
     },
   };
 }
@@ -108,7 +140,16 @@ function addCarry100(): QuestionGenerator {
       const ones = randomInt(rng, 5, 9);
       const a = tens * 10 + ones;
       const b = randomInt(rng, 10 - ones, 9);
-      return build('g2-add-carry-100', 'grade2-add-sub-100', difficulty, `${a} + ${b} = ?`, a + b, [a + b + 10, a + b - 10, a + b + 1], `${a} + ${b} = ${a + b}.`, rng);
+      return build(
+        'g2-add-carry-100',
+        'grade2-add-sub-100',
+        difficulty,
+        `${a} + ${b} = ?`,
+        a + b,
+        [a + b + 10, a + b - 10, a + b + 1],
+        `${a} + ${b} = ${a + b}.`,
+        rng,
+      );
     },
   };
 }
@@ -124,7 +165,16 @@ function subCarry100(): QuestionGenerator {
       const ones = randomInt(rng, 0, 4);
       const a = tens * 10 + ones;
       const b = randomInt(rng, ones + 1, 9);
-      return build('g2-sub-carry-100', 'grade2-add-sub-100', difficulty, `${a} - ${b} = ?`, a - b, [a - b + 10, a - b - 10, a - b + 1], `${a} - ${b} = ${a - b}.`, rng);
+      return build(
+        'g2-sub-carry-100',
+        'grade2-add-sub-100',
+        difficulty,
+        `${a} - ${b} = ?`,
+        a - b,
+        [a - b + 10, a - b - 10, a - b + 1],
+        `${a} - ${b} = ${a - b}.`,
+        rng,
+      );
     },
   };
 }
@@ -137,7 +187,16 @@ function mulBy(factor: number): QuestionGenerator {
     generate(difficulty, rng) {
       const limit = difficulty === 'basic' ? 5 : difficulty === 'standard' ? 8 : 10;
       const a = randomInt(rng, 1, limit);
-      return build(`g2-mul-${factor}`, 'grade2-multiplication', difficulty, `${a} × ${factor} = ?`, a * factor, [a * factor + factor, a * factor - factor, a * factor + 1], `${a} × ${factor} = ${a * factor}.`, rng);
+      return build(
+        `g2-mul-${factor}`,
+        'grade2-multiplication',
+        difficulty,
+        `${a} × ${factor} = ?`,
+        a * factor,
+        [a * factor + factor, a * factor - factor, a * factor + 1],
+        `${a} × ${factor} = ${a * factor}.`,
+        rng,
+      );
     },
   };
 }
@@ -151,7 +210,16 @@ function divBy(divisor: number): QuestionGenerator {
       const limit = difficulty === 'basic' ? 5 : difficulty === 'standard' ? 8 : 10;
       const q = randomInt(rng, 2, limit);
       const a = divisor * q;
-      return build(`g2-div-${divisor}`, 'grade2-division', difficulty, `${a} : ${divisor} = ?`, q, [q + 1, q - 1, q + 2], `${a} : ${divisor} = ${q}.`, rng);
+      return build(
+        `g2-div-${divisor}`,
+        'grade2-division',
+        difficulty,
+        `${a} : ${divisor} = ?`,
+        q,
+        [q + 1, q - 1, q + 2],
+        `${a} : ${divisor} = ${q}.`,
+        rng,
+      );
     },
   };
 }
@@ -167,7 +235,16 @@ function numbersTo1000(): QuestionGenerator {
       const tens = randomInt(rng, 0, 9);
       const units = randomInt(rng, 0, 9);
       const value = hundreds * 100 + tens * 10 + units;
-      return build('g2-numbers-1000', 'grade2-numbers-1000', difficulty, `Số gồm ${hundreds} trăm, ${tens} chục và ${units} đơn vị là:`, value, [value + 10, value - 10, value + 100], `${hundreds} trăm, ${tens} chục, ${units} đơn vị viết là ${value}.`, rng);
+      return build(
+        'g2-numbers-1000',
+        'grade2-numbers-1000',
+        difficulty,
+        `Số gồm ${hundreds} trăm, ${tens} chục và ${units} đơn vị là:`,
+        value,
+        [value + 10, value - 10, value + 100],
+        `${hundreds} trăm, ${tens} chục, ${units} đơn vị viết là ${value}.`,
+        rng,
+      );
     },
   };
 }
@@ -181,7 +258,16 @@ function addWithin1000(): QuestionGenerator {
       const min = difficulty === 'basic' ? 100 : 150;
       const a = randomInt(rng, min, 480);
       const b = randomInt(rng, min, Math.max(min, 980 - a));
-      return build('g2-add-1000', 'grade2-add-sub-1000', difficulty, `${a} + ${b} = ?`, a + b, [a + b + 10, a + b - 10, a + b + 100], `${a} + ${b} = ${a + b}.`, rng);
+      return build(
+        'g2-add-1000',
+        'grade2-add-sub-1000',
+        difficulty,
+        `${a} + ${b} = ?`,
+        a + b,
+        [a + b + 10, a + b - 10, a + b + 100],
+        `${a} + ${b} = ${a + b}.`,
+        rng,
+      );
     },
   };
 }
@@ -194,7 +280,16 @@ function subWithin1000(): QuestionGenerator {
     generate(difficulty, rng) {
       const a = randomInt(rng, 320, 900);
       const b = randomInt(rng, 100, Math.max(100, a - 120));
-      return build('g2-sub-1000', 'grade2-add-sub-1000', difficulty, `${a} - ${b} = ?`, a - b, [a - b + 10, a - b - 10, a - b + 100], `${a} - ${b} = ${a - b}.`, rng);
+      return build(
+        'g2-sub-1000',
+        'grade2-add-sub-1000',
+        difficulty,
+        `${a} - ${b} = ?`,
+        a - b,
+        [a - b + 10, a - b - 10, a - b + 100],
+        `${a} - ${b} = ${a - b}.`,
+        rng,
+      );
     },
   };
 }
@@ -208,8 +303,18 @@ function compareNumbers(id: string, skillId: string, min: number, max: number): 
       const a = randomInt(rng, min, max);
       const b = randomInt(rng, min, max);
       const answer = a > b ? '>' : a < b ? '<' : '=';
-      const others = a === b ? ['>', '<', 'không so sánh được'] : ['=', a > b ? '<' : '>', 'không so sánh được'];
-      return buildText(id, skillId, difficulty, `Điền dấu thích hợp: ${a} ... ${b}`, answer, others, `So sánh ${a} và ${b}: ${a} ${answer} ${b}.`, rng);
+      const others =
+        a === b ? ['>', '<', 'không so sánh được'] : ['=', a > b ? '<' : '>', 'không so sánh được'];
+      return buildText(
+        id,
+        skillId,
+        difficulty,
+        `Điền dấu thích hợp: ${a} ... ${b}`,
+        answer,
+        others,
+        `So sánh ${a} và ${b}: ${a} ${answer} ${b}.`,
+        rng,
+      );
     },
   };
 }
@@ -254,7 +359,11 @@ function readThreeDigitNumber(): QuestionGenerator {
         difficulty,
         `Viết ${value} thành tổng các trăm, chục, đơn vị:`,
         total,
-        [`${hundreds * 100} + ${tens * 10}`, `${hundreds * 100} + ${units}`, `${hundreds} + ${tens * 10} + ${units}`],
+        [
+          `${hundreds * 100} + ${tens * 10}`,
+          `${hundreds * 100} + ${units}`,
+          `${hundreds} + ${tens * 10} + ${units}`,
+        ],
         `${value} = ${total}.`,
         rng,
       );
@@ -270,7 +379,16 @@ function addCarry1000(): QuestionGenerator {
     generate(difficulty, rng) {
       const a = randomInt(rng, 120, 480);
       const b = randomInt(rng, 120, Math.max(120, 990 - a));
-      return build('g2-add-carry-1000', 'grade2-add-sub-1000', difficulty, `${a} + ${b} = ?`, a + b, [a + b + 10, a + b - 10, a + b + 100], `${a} + ${b} = ${a + b}.`, rng);
+      return build(
+        'g2-add-carry-1000',
+        'grade2-add-sub-1000',
+        difficulty,
+        `${a} + ${b} = ?`,
+        a + b,
+        [a + b + 10, a + b - 10, a + b + 100],
+        `${a} + ${b} = ${a + b}.`,
+        rng,
+      );
     },
   };
 }
@@ -283,7 +401,16 @@ function subCarry1000(): QuestionGenerator {
     generate(difficulty, rng) {
       const a = randomInt(rng, 320, 900);
       const b = randomInt(rng, 100, Math.max(100, a - 50));
-      return build('g2-sub-carry-1000', 'grade2-add-sub-1000', difficulty, `${a} - ${b} = ?`, a - b, [a - b + 10, a - b - 10, a - b + 100], `${a} - ${b} = ${a - b}.`, rng);
+      return build(
+        'g2-sub-carry-1000',
+        'grade2-add-sub-1000',
+        difficulty,
+        `${a} - ${b} = ?`,
+        a - b,
+        [a - b + 10, a - b - 10, a - b + 100],
+        `${a} - ${b} = ${a - b}.`,
+        rng,
+      );
     },
   };
 }
@@ -297,7 +424,16 @@ function mulMixed(): QuestionGenerator {
       const factor = rng() < 0.5 ? 2 : 5;
       const limit = difficulty === 'basic' ? 5 : difficulty === 'standard' ? 8 : 10;
       const a = randomInt(rng, 1, limit);
-      return build('g2-mul-mixed', 'grade2-multiplication', difficulty, `${a} × ${factor} = ?`, a * factor, [a * factor + factor, a * factor - factor, a + factor], `${a} × ${factor} = ${a * factor}.`, rng);
+      return build(
+        'g2-mul-mixed',
+        'grade2-multiplication',
+        difficulty,
+        `${a} × ${factor} = ?`,
+        a * factor,
+        [a * factor + factor, a * factor - factor, a + factor],
+        `${a} × ${factor} = ${a * factor}.`,
+        rng,
+      );
     },
   };
 }
@@ -312,7 +448,16 @@ function divMixed(): QuestionGenerator {
       const limit = difficulty === 'basic' ? 5 : difficulty === 'standard' ? 8 : 10;
       const quotient = randomInt(rng, 2, limit);
       const value = divisor * quotient;
-      return build('g2-div-mixed', 'grade2-division', difficulty, `${value} : ${divisor} = ?`, quotient, [quotient + 1, quotient - 1, quotient + 2], `${value} : ${divisor} = ${quotient}.`, rng);
+      return build(
+        'g2-div-mixed',
+        'grade2-division',
+        difficulty,
+        `${value} : ${divisor} = ?`,
+        quotient,
+        [quotient + 1, quotient - 1, quotient + 2],
+        `${value} : ${divisor} = ${quotient}.`,
+        rng,
+      );
     },
   };
 }
@@ -326,12 +471,36 @@ function lengthConversion(): QuestionGenerator {
       const n = randomInt(rng, 2, 9);
       const variant = randomInt(rng, 0, 2);
       const pairs = [
-        { prompt: `${n} m bằng bao nhiêu đề-xi-mét?`, answer: `${n * 10} dm`, wrong: [`${n} dm`, `${n * 100} dm`, `${n * 10} cm`], explanation: `1 m = 10 dm nên ${n} m = ${n * 10} dm.` },
-        { prompt: `${n} dm bằng bao nhiêu xăng-ti-mét?`, answer: `${n * 10} cm`, wrong: [`${n} cm`, `${n * 100} cm`, `${n * 10} dm`], explanation: `1 dm = 10 cm nên ${n} dm = ${n * 10} cm.` },
-        { prompt: `${n} m bằng bao nhiêu xăng-ti-mét?`, answer: `${n * 100} cm`, wrong: [`${n * 10} cm`, `${n} cm`, `${n * 100} dm`], explanation: `1 m = 100 cm nên ${n} m = ${n * 100} cm.` },
+        {
+          prompt: `${n} m bằng bao nhiêu đề-xi-mét?`,
+          answer: `${n * 10} dm`,
+          wrong: [`${n} dm`, `${n * 100} dm`, `${n * 10} cm`],
+          explanation: `1 m = 10 dm nên ${n} m = ${n * 10} dm.`,
+        },
+        {
+          prompt: `${n} dm bằng bao nhiêu xăng-ti-mét?`,
+          answer: `${n * 10} cm`,
+          wrong: [`${n} cm`, `${n * 100} cm`, `${n * 10} dm`],
+          explanation: `1 dm = 10 cm nên ${n} dm = ${n * 10} cm.`,
+        },
+        {
+          prompt: `${n} m bằng bao nhiêu xăng-ti-mét?`,
+          answer: `${n * 100} cm`,
+          wrong: [`${n * 10} cm`, `${n} cm`, `${n * 100} dm`],
+          explanation: `1 m = 100 cm nên ${n} m = ${n * 100} cm.`,
+        },
       ];
       const item = pairs[variant]!;
-      return buildText('g2-length-convert', 'grade2-length-money', difficulty, item.prompt, item.answer, item.wrong, item.explanation, rng);
+      return buildText(
+        'g2-length-convert',
+        'grade2-length-money',
+        difficulty,
+        item.prompt,
+        item.answer,
+        item.wrong,
+        item.explanation,
+        rng,
+      );
     },
   };
 }
@@ -342,7 +511,8 @@ function moneyTotal(): QuestionGenerator {
     grade: 2,
     skillId: 'grade2-length-money',
     generate(difficulty, rng) {
-      const format = (value: number) => `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} đồng`;
+      const format = (value: number) =>
+        `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} đồng`;
       const notes = [1000, 2000, 5000];
       const a = notes[randomInt(rng, 0, notes.length - 1)]!;
       const b = notes[randomInt(rng, 0, notes.length - 1)]!;

@@ -19,9 +19,7 @@ interface RoomQuestionItem {
   explanation?: string;
 }
 
-const VALID_GRADES = new Set(
-  Array.from({ length: 12 }, (_, i) => `lop-${i + 1}`),
-);
+const VALID_GRADES = new Set(Array.from({ length: 12 }, (_, i) => `lop-${i + 1}`));
 const VALID_FORMATS = new Set([
   'millionaire',
   'golden-bell',
@@ -216,7 +214,10 @@ export async function handleArenaRoutes(
       return jsonResponse({ error: 'Vui lòng đăng nhập tài khoản giáo viên.' }, 401);
     }
     if (!hasRole(auth.user, ['teacher', 'admin'])) {
-      return jsonResponse({ error: 'Chỉ giáo viên hoặc quản trị viên mới được mở phòng thi.' }, 403);
+      return jsonResponse(
+        { error: 'Chỉ giáo viên hoặc quản trị viên mới được mở phòng thi.' },
+        403,
+      );
     }
 
     const parsedBody = await readJsonBodyWithLimit(request, LARGE_JSON_BODY_BYTES);
@@ -259,10 +260,7 @@ export async function handleArenaRoutes(
       grade = 'lop-1';
     }
     if (questions.length === 0) {
-      return jsonResponse(
-        { error: 'Phòng thi cần ít nhất 1 câu hỏi trắc nghiệm hợp lệ.' },
-        400,
-      );
+      return jsonResponse({ error: 'Phòng thi cần ít nhất 1 câu hỏi trắc nghiệm hợp lệ.' }, 400);
     }
 
     const now = new Date();
@@ -301,9 +299,7 @@ export async function handleArenaRoutes(
     );
   }
 
-  const roomActionMatch = /^\/api\/v1\/arena\/rooms\/(\d{6})\/(join|state|next|answer)$/.exec(
-    path,
-  );
+  const roomActionMatch = /^\/api\/v1\/arena\/rooms\/(\d{6})\/(join|state|next|answer)$/.exec(path);
   if (!roomActionMatch) {
     return null;
   }
@@ -339,12 +335,9 @@ export async function handleArenaRoutes(
       return jsonResponse({ error: parsedBody.error }, parsedBody.status);
     }
     const body = isPlainObject(parsedBody.data) ? parsedBody.data : {};
-    const nickname =
-      typeof body.nickname === 'string' ? body.nickname.trim().slice(0, 32) : '';
+    const nickname = typeof body.nickname === 'string' ? body.nickname.trim().slice(0, 32) : '';
     const avatar =
-      typeof body.avatar === 'string' && body.avatar.trim()
-        ? body.avatar.trim().slice(0, 8)
-        : '🌟';
+      typeof body.avatar === 'string' && body.avatar.trim() ? body.avatar.trim().slice(0, 8) : '🌟';
 
     if (!nickname) {
       return jsonResponse({ error: 'Vui lòng nhập tên hiển thị.' }, 400);

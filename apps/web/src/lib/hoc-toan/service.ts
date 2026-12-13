@@ -125,13 +125,11 @@ function makeGeneratorQuestion(
   );
 }
 
-export function getGeneratedLessonQuestions(
-  lesson: LearningLesson,
-  count = 5,
-): LearningQuestion[] {
+export function getGeneratedLessonQuestions(lesson: LearningLesson, count = 5): LearningQuestion[] {
   return (lesson.generatorIds ?? []).flatMap((generatorId) =>
-    Array.from({ length: count }, (_, index) => makeGeneratorQuestion(generatorId, lesson, index))
-      .filter((question): question is LearningQuestion => Boolean(question)),
+    Array.from({ length: count }, (_, index) =>
+      makeGeneratorQuestion(generatorId, lesson, index),
+    ).filter((question): question is LearningQuestion => Boolean(question)),
   );
 }
 

@@ -58,46 +58,112 @@ for (let chapterIndex = 0; chapterIndex < catalog.chapters.length; chapterIndex 
   const [preset, visualParams, caption] = visualByChapter[chapterIndex];
   for (const lesson of chapter.lessons) {
     lesson.ageBand = 'early';
-    lesson.visual = { kind: 'svg-preset', preset, params: visualParams, caption, alt: `${lesson.title}: hình minh họa trực quan` };
+    lesson.visual = {
+      kind: 'svg-preset',
+      preset,
+      params: visualParams,
+      caption,
+      alt: `${lesson.title}: hình minh họa trực quan`,
+    };
     lesson.manipulative = {
       id: manipulativeId,
       title: manipulativeTitle,
       prompt: `Hãy thao tác để khám phá bài ${lesson.title}.`,
       initialConfig,
-      tasks: ['Quan sát hình minh họa.', 'Thử thay đổi số lượng hoặc vị trí.', 'Nói lại điều em phát hiện.'],
+      tasks: [
+        'Quan sát hình minh họa.',
+        'Thử thay đổi số lượng hoặc vị trí.',
+        'Nói lại điều em phát hiện.',
+      ],
     };
-    lesson.generatorIds = chapterIndex === 2 || chapterIndex === 7 ? ['g1-add-10', 'g1-sub-10'] : ['g1-add-10'];
+    lesson.generatorIds =
+      chapterIndex === 2 || chapterIndex === 7 ? ['g1-add-10', 'g1-sub-10'] : ['g1-add-10'];
     lesson.summaryCard = lesson.objectives.slice(0, 3);
     lesson.ttsSummary = `${lesson.title}. ${lesson.objectives.join(' ')}`;
     const skillId = `${lesson.slug}-skill-2`;
     const skillPair = skillTitles[chapterIndex];
     if (!lesson.skills.some((skill) => skill.id === skillId)) {
-      lesson.skills.push({ id: skillId, title: skillPair[0], method: skillPair[1], examples: [{ question: 'Em hãy giải thích cách làm bằng hình hoặc lời nói.', solution: 'Quan sát, thao tác từng bước và kiểm tra lại kết quả.' }] });
+      lesson.skills.push({
+        id: skillId,
+        title: skillPair[0],
+        method: skillPair[1],
+        examples: [
+          {
+            question: 'Em hãy giải thích cách làm bằng hình hoặc lời nói.',
+            solution: 'Quan sát, thao tác từng bước và kiểm tra lại kết quả.',
+          },
+        ],
+      });
     }
     const original = lesson.questions.map((question) => ({ ...question }));
-    lesson.questions = original.map((question, index) => questionFrom(question, lesson, index, index < 3 ? 'practice' : 'check'));
+    lesson.questions = original.map((question, index) =>
+      questionFrom(question, lesson, index, index < 3 ? 'practice' : 'check'),
+    );
     let next = lesson.questions.length;
     while (lesson.questions.length < 10) {
       const source = original[next % original.length];
-      lesson.questions.push(questionFrom({ ...source, prompt: `${source.prompt} Hãy chọn lại đáp án đúng.`, explanation: `${source.explanation} Em hãy kiểm tra bằng cách đếm hoặc thao tác trực quan.` }, lesson, next, next < 5 ? 'practice' : 'check'));
+      lesson.questions.push(
+        questionFrom(
+          {
+            ...source,
+            prompt: `${source.prompt} Hãy chọn lại đáp án đúng.`,
+            explanation: `${source.explanation} Em hãy kiểm tra bằng cách đếm hoặc thao tác trực quan.`,
+          },
+          lesson,
+          next,
+          next < 5 ? 'practice' : 'check',
+        ),
+      );
       next += 1;
     }
   }
   const reviewLessons = chapter.lessons;
-  const reviewQuestions = reviewLessons.flatMap((lesson) => lesson.questions.slice(0, 2)).slice(0, 12).map((question, index) => ({ ...question, id: `${chapter.slug}-review-q${index + 1}`, role: 'check' }));
+  const reviewQuestions = reviewLessons
+    .flatMap((lesson) => lesson.questions.slice(0, 2))
+    .slice(0, 12)
+    .map((question, index) => ({
+      ...question,
+      id: `${chapter.slug}-review-q${index + 1}`,
+      role: 'check',
+    }));
   chapter.review = {
     ageBand: 'early',
     slug: `${chapter.slug}-review`,
     title: `Ôn tập ${chapter.title}`,
     number: 0,
     prerequisites: `Em đã học các bài trong chủ đề ${chapter.title}.`,
-    objectives: [`Hệ thống hóa kiến thức ${chapter.title}.`, 'Vận dụng kiến thức để trả lời câu hỏi tổng hợp.'],
+    objectives: [
+      `Hệ thống hóa kiến thức ${chapter.title}.`,
+      'Vận dụng kiến thức để trả lời câu hỏi tổng hợp.',
+    ],
     duration: 15,
-    theory: [`Ghi nhớ các ý chính của chủ đề ${chapter.title}.`, 'Đọc kĩ đề, thao tác bằng hình ảnh rồi chọn đáp án.'],
-    skills: [{ id: `${chapter.slug}-review-skill`, title: 'Ôn tập tổng hợp', method: 'Làm từng câu, giải thích vì sao chọn đáp án.', examples: [] }],
+    theory: [
+      `Ghi nhớ các ý chính của chủ đề ${chapter.title}.`,
+      'Đọc kĩ đề, thao tác bằng hình ảnh rồi chọn đáp án.',
+    ],
+    skills: [
+      {
+        id: `${chapter.slug}-review-skill`,
+        title: 'Ôn tập tổng hợp',
+        method: 'Làm từng câu, giải thích vì sao chọn đáp án.',
+        examples: [],
+      },
+    ],
     questions: reviewQuestions,
-    visual: { kind: 'svg-preset', preset, params: visualParams, caption: `Sơ đồ ôn tập ${chapter.title}.`, alt: `Hình ôn tập ${chapter.title}` },
-    manipulative: { id: manipulativeId, title: manipulativeTitle, prompt: 'Hãy dùng học cụ để ôn lại chủ đề.', initialConfig, tasks: ['Ôn lại một kiến thức.', 'Tự tạo một ví dụ.', 'Kiểm tra đáp án.'] },
+    visual: {
+      kind: 'svg-preset',
+      preset,
+      params: visualParams,
+      caption: `Sơ đồ ôn tập ${chapter.title}.`,
+      alt: `Hình ôn tập ${chapter.title}`,
+    },
+    manipulative: {
+      id: manipulativeId,
+      title: manipulativeTitle,
+      prompt: 'Hãy dùng học cụ để ôn lại chủ đề.',
+      initialConfig,
+      tasks: ['Ôn lại một kiến thức.', 'Tự tạo một ví dụ.', 'Kiểm tra đáp án.'],
+    },
     summaryCard: [`Nắm các ý chính của ${chapter.title}.`],
     ttsSummary: `Ôn tập ${chapter.title}.`,
   };
@@ -134,7 +200,8 @@ catalog.periodicExams = [
   {
     slug: 'lop-1-cuoi-hoc-ki-1',
     title: 'Đề ôn Cuối học kì 1',
-    scope: 'Chủ đề 1 – 5: Số đến 10, phép cộng trừ phạm vi 10, hình phẳng, hình khối và ôn tập học kì 1',
+    scope:
+      'Chủ đề 1 – 5: Số đến 10, phép cộng trừ phạm vi 10, hình phẳng, hình khối và ôn tập học kì 1',
     duration: 35,
     questionIds: pickExamQuestionIds([0, 1, 2, 3, 4]),
   },
@@ -156,4 +223,6 @@ catalog.periodicExams = [
 
 catalog.version = 2;
 await writeFile(file, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
-console.log(`Đã nâng cấp Lớp 1: ${catalog.chapters.flatMap((chapter) => chapter.lessons).length} bài, ${catalog.chapters.length} review.`);
+console.log(
+  `Đã nâng cấp Lớp 1: ${catalog.chapters.flatMap((chapter) => chapter.lessons).length} bài, ${catalog.chapters.length} review.`,
+);

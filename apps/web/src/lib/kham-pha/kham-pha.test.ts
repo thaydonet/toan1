@@ -83,7 +83,9 @@ describe('kham-pha discovery catalog', () => {
 
       if (catalog.grade <= 5) {
         const primary = learningCatalogs.find((l) => l.grade === catalog.grade);
-        const lessonSlugs = new Set(primary?.chapters.flatMap((ch) => ch.lessons.map((l) => l.slug)) ?? []);
+        const lessonSlugs = new Set(
+          primary?.chapters.flatMap((ch) => ch.lessons.map((l) => l.slug)) ?? [],
+        );
         for (const v of catalog.visuals) {
           expect(v.relatedLessonSlug).toBeTruthy();
           expect(lessonSlugs.has(v.relatedLessonSlug!)).toBe(true);

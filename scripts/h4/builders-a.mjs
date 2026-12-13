@@ -16,21 +16,17 @@ export const chapter1 = [
   },
   (rng) => {
     const n = int(rng, 10, 99);
-    return numSpec(
-      `Số liền trước của ${n} là:`,
-      n - 1,
-      `Số liền trước của ${n} là ${n - 1}.`,
-      [n + 1, n - 2],
-    );
+    return numSpec(`Số liền trước của ${n} là:`, n - 1, `Số liền trước của ${n} là ${n - 1}.`, [
+      n + 1,
+      n - 2,
+    ]);
   },
   (rng) => {
     const n = int(rng, 10, 98);
-    return numSpec(
-      `Số liền sau của ${n} là:`,
-      n + 1,
-      `Số liền sau của ${n} là ${n + 1}.`,
-      [n - 1, n + 2],
-    );
+    return numSpec(`Số liền sau của ${n} là:`, n + 1, `Số liền sau của ${n} là ${n + 1}.`, [
+      n - 1,
+      n + 2,
+    ]);
   },
   (rng) => {
     const set = new Set();
@@ -308,16 +304,18 @@ export const chapter3 = [
       `Đổ thêm: ${a} + ${b} = ${a + b} l.`,
     );
   },
-  (_rng) => textSpec(
-    'Đơn vị nào dùng để đo lượng nước trong chai?',
-    'lít',
-    ['ki-lô-gam', 'xăng-ti-mét', 'giờ'],
-    'Lượng chất lỏng được đo bằng lít (l).',
-  ),
-  (_rng) => textSpec(
-    'Đơn vị nào dùng để đo khối lượng của một bao gạo?',
-    'ki-lô-gam',
-    ['lít', 'mét', 'phút'],
-    'Khối lượng được đo bằng ki-lô-gam (kg).',
-  ),
+  (_rng) =>
+    textSpec(
+      'Đơn vị nào dùng để đo lượng nước trong chai?',
+      'lít',
+      ['ki-lô-gam', 'xăng-ti-mét', 'giờ'],
+      'Lượng chất lỏng được đo bằng lít (l).',
+    ),
+  (_rng) =>
+    textSpec(
+      'Đơn vị nào dùng để đo khối lượng của một bao gạo?',
+      'ki-lô-gam',
+      ['lít', 'mét', 'phút'],
+      'Khối lượng được đo bằng ki-lô-gam (kg).',
+    ),
 ];

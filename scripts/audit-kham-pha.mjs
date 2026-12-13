@@ -117,8 +117,13 @@ for (const file of files) {
       }
     }
     if (catalog.grade <= 5) {
-      if (!item.relatedLessonSlug || !primaryLessonSlugs.get(catalog.grade)?.has(item.relatedLessonSlug)) {
-        errors.push(`${file}: relatedLessonSlug không hợp lệ ở visual ${item.id}: ${item.relatedLessonSlug}`);
+      if (
+        !item.relatedLessonSlug ||
+        !primaryLessonSlugs.get(catalog.grade)?.has(item.relatedLessonSlug)
+      ) {
+        errors.push(
+          `${file}: relatedLessonSlug không hợp lệ ở visual ${item.id}: ${item.relatedLessonSlug}`,
+        );
       }
     }
   }
@@ -150,8 +155,13 @@ for (const file of files) {
       errors.push(`${file}: relatedLabSlug không tồn tại (${item.relatedLabSlug})`);
     }
     if (catalog.grade <= 5) {
-      if (!item.relatedLessonSlug || !primaryLessonSlugs.get(catalog.grade)?.has(item.relatedLessonSlug)) {
-        errors.push(`${file}: relatedLessonSlug không hợp lệ ở video ${item.id}: ${item.relatedLessonSlug}`);
+      if (
+        !item.relatedLessonSlug ||
+        !primaryLessonSlugs.get(catalog.grade)?.has(item.relatedLessonSlug)
+      ) {
+        errors.push(
+          `${file}: relatedLessonSlug không hợp lệ ở video ${item.id}: ${item.relatedLessonSlug}`,
+        );
       }
     }
   }

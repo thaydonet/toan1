@@ -11,7 +11,12 @@ interface AdminOverviewTabProps {
 }
 
 const QUICK_SOURCES = [
-  { id: 'bank' as const, icon: '🏦', title: 'Từ Ngân hàng', desc: 'api.hoc.io.vn (10–12) · D1 (Toán 1–9)' },
+  {
+    id: 'bank' as const,
+    icon: '🏦',
+    title: 'Từ Ngân hàng',
+    desc: 'api.hoc.io.vn (10–12) · D1 (Toán 1–9)',
+  },
   { id: 'json' as const, icon: '📋', title: 'Từ File JSON', desc: 'Nhập nhanh & sửa lỗi' },
   { id: 'latex' as const, icon: '📐', title: 'Từ File LaTeX', desc: 'Ex_TeX & TikZ SVG' },
   { id: 'word' as const, icon: '📝', title: 'Từ File Word', desc: '.docx + MathType' },
@@ -89,7 +94,9 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
           </div>
           <div className="admin-kpi">
             <span>Ngân hàng (api.hoc.io.vn)</span>
-            <strong>{mysqlBankTotal !== null ? mysqlBankTotal.toLocaleString('vi-VN') : '...'}</strong>
+            <strong>
+              {mysqlBankTotal !== null ? mysqlBankTotal.toLocaleString('vi-VN') : '...'}
+            </strong>
           </div>
           {isAdmin && (
             <div className="admin-kpi">
@@ -99,7 +106,16 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
           )}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.6rem' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.5rem',
+            marginBottom: '0.6rem',
+          }}
+        >
           <h3 style={{ margin: 0, fontSize: '0.98rem' }}>🚀 Tạo đề thi mới từ 6 nguồn</h3>
           <button
             type="button"

@@ -106,16 +106,13 @@ export function VideoFacadePlayer({ video }: { video: DiscoveryVideoItem }) {
           <div className="w-full h-full flex flex-col justify-between p-5 text-white bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="badge badge--accent">
-                🎬 Bài giảng trực quan · {formatTime(currentSec)} / {formatTime(video.durationSeconds)}
+                🎬 Bài giảng trực quan · {formatTime(currentSec)} /{' '}
+                {formatTime(video.durationSeconds)}
               </span>
-              <span className="text-xs text-slate-300">
-                {activeChapter?.label ?? video.title}
-              </span>
+              <span className="text-xs text-slate-300">{activeChapter?.label ?? video.title}</span>
             </div>
             <div className="my-auto rounded-xl bg-slate-800/80 border border-slate-700 p-5 text-center space-y-2">
-              <div className="text-sm font-semibold text-amber-300">
-                {activeChapter?.label}
-              </div>
+              <div className="text-sm font-semibold text-amber-300">{activeChapter?.label}</div>
               <MathContent content={takeawayText} className="text-base sm:text-lg text-white" />
             </div>
             <div className="flex items-center justify-between gap-3">
@@ -184,7 +181,9 @@ export function VideoFacadePlayer({ video }: { video: DiscoveryVideoItem }) {
           <button
             type="button"
             className={
-              idx === activeChapterIdx ? 'btn btn-primary kp-touch-btn' : 'btn btn-secondary kp-touch-btn'
+              idx === activeChapterIdx
+                ? 'btn btn-primary kp-touch-btn'
+                : 'btn btn-secondary kp-touch-btn'
             }
             key={chapter.timeSec}
             onClick={() => seek(chapter.timeSec, idx)}

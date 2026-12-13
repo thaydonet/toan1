@@ -3,10 +3,7 @@ import {
   type ArenaBankQuestion,
 } from '../../data/dau-truong-toan/arena-bank.js';
 import { createSeededRng } from '../games/edu-games-engine.js';
-import {
-  generateArenaQuestion,
-  type ArenaClassGrade,
-} from '../math-arena.js';
+import { generateArenaQuestion, type ArenaClassGrade } from '../math-arena.js';
 
 export type ArenaQuestionSource = 'bank' | 'learning-catalog' | 'thcs-bank' | 'procedural';
 export type ArenaDifficultyFilter = 'all' | 'co-ban' | 'trung-binh' | 'nang-cao';
@@ -75,10 +72,7 @@ function normalizeDifficulty(raw?: string): 'co-ban' | 'trung-binh' | 'nang-cao'
   return 'trung-binh';
 }
 
-function shuffleQuestionOptions(
-  q: ArenaBankQuestion,
-  rng: () => number,
-): ArenaBankQuestion {
+function shuffleQuestionOptions(q: ArenaBankQuestion, rng: () => number): ArenaBankQuestion {
   if (q.options.length !== 4 || q.answerIndex < 0 || q.answerIndex >= q.options.length) {
     return q;
   }
@@ -144,8 +138,10 @@ async function loadPrimaryCatalogJson(grade: number): Promise<RawPrimaryCatalog 
 }
 
 async function loadThcsBankJson(): Promise<Record<string, ArenaBankQuestion[]>> {
-  return (await import('../../data/dau-truong-toan/thcs-bank.json'))
-    .default as Record<string, ArenaBankQuestion[]>;
+  return (await import('../../data/dau-truong-toan/thcs-bank.json')).default as Record<
+    string,
+    ArenaBankQuestion[]
+  >;
 }
 
 function extractValidPrimaryQuestions(
@@ -154,7 +150,12 @@ function extractValidPrimaryQuestions(
 ): ArenaBankQuestion[] {
   const out: ArenaBankQuestion[] = [];
   for (const chapter of catalog.chapters) {
-    if (topicFilter && topicFilter !== 'all' && chapter.title !== topicFilter && chapter.slug !== topicFilter) {
+    if (
+      topicFilter &&
+      topicFilter !== 'all' &&
+      chapter.title !== topicFilter &&
+      chapter.slug !== topicFilter
+    ) {
       continue;
     }
     for (const lesson of chapter.lessons) {
@@ -162,7 +163,8 @@ function extractValidPrimaryQuestions(
         if (!Array.isArray(q.options) || q.options.length !== 4) continue;
         const stringOpts = q.options.map(String);
         if (new Set(stringOpts).size !== 4) continue;
-        const correctIdx = typeof q.correct === 'number' && Number.isInteger(q.correct) ? q.correct : -1;
+        const correctIdx =
+          typeof q.correct === 'number' && Number.isInteger(q.correct) ? q.correct : -1;
         if (correctIdx < 0 || correctIdx >= 4) continue;
 
         out.push({
@@ -189,9 +191,7 @@ const FALLBACK_TOPICS_BY_GRADE: Partial<Record<ArenaClassGrade, readonly string[
 /**
  * Lazily loads curriculum topics for any grade (1-12) without bloating the initial bundle.
  */
-export async function loadArenaTopicsForGrade(
-  grade: ArenaClassGrade,
-): Promise<ArenaTopicOption[]> {
+export async function loadArenaTopicsForGrade(grade: ArenaClassGrade): Promise<ArenaTopicOption[]> {
   const num = gradeNumber(grade);
   if (num >= 1 && num <= 5) {
     const catalog = await loadPrimaryCatalogJson(num);

@@ -174,10 +174,7 @@ export function GradeDiscoveryHub({
         <div className="flex flex-wrap items-center gap-2">
           <strong>🧭 Hộ chiếu Khám phá Lớp {catalog.grade}:</strong>
           {(['visual', 'video', 'lab', 'game'] as const).map((fmt) => (
-            <span
-              key={fmt}
-              className={formatStatus[fmt] ? 'badge badge--accent' : 'badge'}
-            >
+            <span key={fmt} className={formatStatus[fmt] ? 'badge badge--accent' : 'badge'}>
               {formatStatus[fmt] ? '✓ ' : ''}
               {FORMAT_LABELS[fmt]}
             </span>
@@ -211,8 +208,12 @@ export function GradeDiscoveryHub({
       {tab === 'chapters' && (
         <div className="space-y-6">
           {catalog.chapters.map((chapterTitle, chapterIdx) => {
-            const chapterVisuals = allVisualCards.filter((item) => item.chapterTitle === chapterTitle);
-            const chapterVideos = allVideoCards.filter((item) => item.chapterTitle === chapterTitle);
+            const chapterVisuals = allVisualCards.filter(
+              (item) => item.chapterTitle === chapterTitle,
+            );
+            const chapterVideos = allVideoCards.filter(
+              (item) => item.chapterTitle === chapterTitle,
+            );
             const chapterGames = allGames.filter((item) => item.chapterTitle === chapterTitle);
             const chapterLabs = chapterIdx === 0 ? allLabCards : [];
             const combined = [...chapterVisuals, ...chapterVideos, ...chapterLabs, ...chapterGames];

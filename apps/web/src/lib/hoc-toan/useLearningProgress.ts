@@ -75,7 +75,10 @@ function validateAgainstCatalog(event: LearningEvent, catalog?: LearningCatalog)
   }
 }
 
-export function toSyncedEvent(event: LearningEvent, catalog?: LearningCatalog): SyncedLearningEvent {
+export function toSyncedEvent(
+  event: LearningEvent,
+  catalog?: LearningCatalog,
+): SyncedLearningEvent {
   const grade = resolveGradeFromTarget(event.target, catalog);
   let scorePct: number | null = null;
   if (event.kind !== 'read' && catalog && catalogContainsTarget(catalog, event.target)) {
@@ -104,9 +107,7 @@ export function fromSyncedEvent(remote: SyncedLearningEvent): LearningEvent {
     kind: remote.kind,
     createdAt: remote.createdAt,
     ...(remote.questionIds ? { questionIds: remote.questionIds } : {}),
-    ...(remote.answers
-      ? { answers: remote.answers as Record<string, QuestionAnswer> }
-      : {}),
+    ...(remote.answers ? { answers: remote.answers as Record<string, QuestionAnswer> } : {}),
   };
 }
 
@@ -151,9 +152,7 @@ export function useLearningProgress(catalog?: LearningCatalog) {
       setSyncState('syncing');
       try {
         const source = localSubset ?? eventsRef.current;
-        const payloadEvents = source
-          .slice(-500)
-          .map((ev) => toSyncedEvent(ev, catalogRef.current));
+        const payloadEvents = source.slice(-500).map((ev) => toSyncedEvent(ev, catalogRef.current));
         const res = await apiRequest<LearningProgressSyncResponse>(
           '/api/v1/learning/progress/sync',
           {
@@ -206,7 +205,11 @@ export function useLearningProgress(catalog?: LearningCatalog) {
       setEvents(merged);
 
       let scorePct: number | null = null;
-      if (event.kind !== 'read' && activeCatalog && catalogContainsTarget(activeCatalog, event.target)) {
+      if (
+        event.kind !== 'read' &&
+        activeCatalog &&
+        catalogContainsTarget(activeCatalog, event.target)
+      ) {
         try {
           scorePct = gradeLearningEventInCatalog(activeCatalog, event).percentage;
         } catch {
@@ -219,8 +222,7 @@ export function useLearningProgress(catalog?: LearningCatalog) {
       if (activeCatalog) {
         const chapter = activeCatalog.chapters.find(
           (ch) =>
-            `chuong-${ch.slug}` === event.target ||
-            ch.lessons.some((l) => l.slug === event.target),
+            `chuong-${ch.slug}` === event.target || ch.lessons.some((l) => l.slug === event.target),
         );
         if (chapter) {
           chapterSlug = chapter.slug;

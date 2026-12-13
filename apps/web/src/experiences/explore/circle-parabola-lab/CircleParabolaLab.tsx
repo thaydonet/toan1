@@ -100,10 +100,27 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
             </label>
           </div>
 
-          <svg viewBox="0 0 600 270" className="w-full rounded-lg bg-slate-50 border border-slate-200">
+          <svg
+            viewBox="0 0 600 270"
+            className="w-full rounded-lg bg-slate-50 border border-slate-200"
+          >
             <circle cx={cx} cy={cy} r={90} fill="#ffffff" stroke="#1d4ed8" strokeWidth="2.5" />
-            <line x1={cx} y1={cy} x2={cx + circle.aPos[0]} y2={cy + circle.aPos[1]} stroke="#dc2626" strokeWidth="2.5" />
-            <line x1={cx} y1={cy} x2={cx + circle.bPos[0]} y2={cy + circle.bPos[1]} stroke="#dc2626" strokeWidth="2.5" />
+            <line
+              x1={cx}
+              y1={cy}
+              x2={cx + circle.aPos[0]}
+              y2={cy + circle.aPos[1]}
+              stroke="#dc2626"
+              strokeWidth="2.5"
+            />
+            <line
+              x1={cx}
+              y1={cy}
+              x2={cx + circle.bPos[0]}
+              y2={cy + circle.bPos[1]}
+              stroke="#dc2626"
+              strokeWidth="2.5"
+            />
             <line
               x1={cx + circle.cPos[0]}
               y1={cy + circle.cPos[1]}
@@ -124,13 +141,28 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
             <circle cx={cx + circle.aPos[0]} cy={cy + circle.aPos[1]} r="5" fill="#1d4ed8" />
             <circle cx={cx + circle.bPos[0]} cy={cy + circle.bPos[1]} r="5" fill="#1d4ed8" />
             <circle cx={cx + circle.cPos[0]} cy={cy + circle.cPos[1]} r="6" fill="#059669" />
-            <text x={cx + 6} y={cy + 4} fontWeight="700">O</text>
-            <text x={cx + circle.aPos[0] - 16} y={cy + circle.aPos[1] - 6} fontWeight="700">A</text>
-            <text x={cx + circle.bPos[0] + 8} y={cy + circle.bPos[1] - 6} fontWeight="700">B</text>
-            <text x={cx + circle.cPos[0] + 8} y={cy + circle.cPos[1] + 14} fontWeight="700" fill="#059669">C</text>
+            <text x={cx + 6} y={cy + 4} fontWeight="700">
+              O
+            </text>
+            <text x={cx + circle.aPos[0] - 16} y={cy + circle.aPos[1] - 6} fontWeight="700">
+              A
+            </text>
+            <text x={cx + circle.bPos[0] + 8} y={cy + circle.bPos[1] - 6} fontWeight="700">
+              B
+            </text>
+            <text
+              x={cx + circle.cPos[0] + 8}
+              y={cy + circle.cPos[1] + 14}
+              fontWeight="700"
+              fill="#059669"
+            >
+              C
+            </text>
           </svg>
           <div className="panel p-4">
-            <strong>∠AOB = {circle.centralDeg}°</strong> → <strong>∠ACB = {circle.inscribedDeg}°</strong> (luôn bằng nửa góc ở tâm khi C chạy trên cung lớn AB).
+            <strong>∠AOB = {circle.centralDeg}°</strong> →{' '}
+            <strong>∠ACB = {circle.inscribedDeg}°</strong> (luôn bằng nửa góc ở tâm khi C chạy trên
+            cung lớn AB).
           </div>
         </div>
       ) : (
@@ -138,18 +170,45 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
           <div className="grid gap-4 sm:grid-cols-3">
             <label className="block">
               <span className="font-semibold">a = {a}</span>
-              <input type="range" min={-2} max={2} step={0.25} value={a} onChange={(e) => setA(Number(e.target.value))} className="w-full" />
+              <input
+                type="range"
+                min={-2}
+                max={2}
+                step={0.25}
+                value={a}
+                onChange={(e) => setA(Number(e.target.value))}
+                className="w-full"
+              />
             </label>
             <label className="block">
               <span className="font-semibold">b = {b}</span>
-              <input type="range" min={-6} max={6} step={0.5} value={b} onChange={(e) => setB(Number(e.target.value))} className="w-full" />
+              <input
+                type="range"
+                min={-6}
+                max={6}
+                step={0.5}
+                value={b}
+                onChange={(e) => setB(Number(e.target.value))}
+                className="w-full"
+              />
             </label>
             <label className="block">
               <span className="font-semibold">c = {c}</span>
-              <input type="range" min={-5} max={5} step={0.5} value={c} onChange={(e) => setC(Number(e.target.value))} className="w-full" />
+              <input
+                type="range"
+                min={-5}
+                max={5}
+                step={0.5}
+                value={c}
+                onChange={(e) => setC(Number(e.target.value))}
+                className="w-full"
+              />
             </label>
           </div>
-          <svg viewBox="0 0 600 260" className="w-full rounded-lg bg-slate-50 border border-slate-200">
+          <svg
+            viewBox="0 0 600 260"
+            className="w-full rounded-lg bg-slate-50 border border-slate-200"
+          >
             <line x1="20" y1="140" x2="580" y2="140" stroke="#94a3b8" strokeWidth="1.5" />
             <line x1="300" y1="10" x2="300" y2="250" stroke="#94a3b8" strokeWidth="1.5" />
             <path d={parabolaPath} fill="none" stroke="#2563eb" strokeWidth="3" />
@@ -159,7 +218,8 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
           </svg>
           <div className="panel p-4 text-sm space-y-1">
             <div>
-              <strong>Δ = b² − 4ac = {quad.delta.toFixed(2)}</strong> | Đỉnh I({quad.vertexX.toFixed(2)}; {quad.vertexY.toFixed(2)})
+              <strong>Δ = b² − 4ac = {quad.delta.toFixed(2)}</strong> | Đỉnh I(
+              {quad.vertexX.toFixed(2)}; {quad.vertexY.toFixed(2)})
             </div>
             <div>
               {quad.roots.length === 0

@@ -97,7 +97,9 @@ export function KhamPhaPortal({
             <button
               key={b.id}
               type="button"
-              className={band === b.id ? 'btn btn-primary kp-touch-btn' : 'btn btn-ghost kp-touch-btn'}
+              className={
+                band === b.id ? 'btn btn-primary kp-touch-btn' : 'btn btn-ghost kp-touch-btn'
+              }
               onClick={() => {
                 setBand(b.id);
                 setSelectedGrade('all');
@@ -198,7 +200,11 @@ export function KhamPhaPortal({
               <DiscoveryRichCard
                 key={`feat-${item.type}-${item.id}`}
                 item={item}
-                completed={isDiscoveryCompleted({ completed, visualHotspots: {}, gradeFormats: {}, badges: [] }, item.type, item.id)}
+                completed={isDiscoveryCompleted(
+                  { completed, visualHotspots: {}, gradeFormats: {}, badges: [] },
+                  item.type,
+                  item.id,
+                )}
               />
             ))}
           </div>
@@ -208,9 +214,7 @@ export function KhamPhaPortal({
       {/* Danh sách kết quả lọc */}
       <div className="panel p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 className="m-0 text-xl font-extrabold">
-            Kho Khám phá ({filtered.length} nội dung)
-          </h2>
+          <h2 className="m-0 text-xl font-extrabold">Kho Khám phá ({filtered.length} nội dung)</h2>
         </div>
         {visibleItems.length > 0 ? (
           <>

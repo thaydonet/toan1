@@ -100,9 +100,7 @@ export function InteractiveHotspotImage({ item }: { item: VisualIllustrationItem
         <span className="badge badge--success">
           Đã mở {Math.min(seenIds.length, item.hotspots.length)}/{item.hotspots.length} điểm chạm
         </span>
-        {completed && (
-          <span className="badge badge--accent">✓ Đã nhận thưởng +1 ⭐ · +5 xu</span>
-        )}
+        {completed && <span className="badge badge--accent">✓ Đã nhận thưởng +1 ⭐ · +5 xu</span>}
       </div>
 
       <div
@@ -136,7 +134,11 @@ export function InteractiveHotspotImage({ item }: { item: VisualIllustrationItem
                   left: `${point.xPct}%`,
                   top: `${point.yPct}%`,
                   transform: 'translate(-50%, -50%)',
-                  background: isActive ? '#dc2626' : isSeen ? '#059669' : 'var(--kp-accent, #1d4ed8)',
+                  background: isActive
+                    ? '#dc2626'
+                    : isSeen
+                      ? '#059669'
+                      : 'var(--kp-accent, #1d4ed8)',
                 }}
                 onClick={() => handleSelectHotspot(point.id)}
               >

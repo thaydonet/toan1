@@ -172,7 +172,11 @@ export function validateExperienceManifest(input: unknown): ManifestValidationRe
     }
   }
 
-  if (input.grades !== undefined && (!Array.isArray(input.grades) || !input.grades.every((grade) => Number.isInteger(grade) && grade >= 1 && grade <= 12))) {
+  if (
+    input.grades !== undefined &&
+    (!Array.isArray(input.grades) ||
+      !input.grades.every((grade) => Number.isInteger(grade) && grade >= 1 && grade <= 12))
+  ) {
     errors.push('Field "grades" must contain integer grades from 1 to 12 when provided.');
   }
   for (const field of ['relatedLessonSlugs', 'relatedVideoIds', 'relatedGameIds'] as const) {

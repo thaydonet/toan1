@@ -17,8 +17,14 @@ function Bar({ n, d, label }: { n: number; d: number; label: string }) {
   return (
     <div>
       <span className="fraction-label">{label}</span>
-      <div className="fraction-bar fraction-bar-lg" role="img" aria-label={`${label}: ${n} phần ${d}`}>
-        {Array.from({ length: d }, (_, index) => <span key={index} className={index < n ? 'filled' : ''} />)}
+      <div
+        className="fraction-bar fraction-bar-lg"
+        role="img"
+        aria-label={`${label}: ${n} phần ${d}`}
+      >
+        {Array.from({ length: d }, (_, index) => (
+          <span key={index} className={index < n ? 'filled' : ''} />
+        ))}
       </div>
     </div>
   );
@@ -52,10 +58,21 @@ export default function FractionVisualizer({ spec }: ManipulativeProps) {
         <Bar n={n * k} d={d * k} label={`${n * k}/${d * k}`} />
         <label>
           Nhân tử và mẫu với
-          <input type="range" min="1" max="5" value={k} onChange={(event) => setK(Number(event.target.value))} aria-label="Số nhân" />
+          <input
+            type="range"
+            min="1"
+            max="5"
+            value={k}
+            onChange={(event) => setK(Number(event.target.value))}
+            aria-label="Số nhân"
+          />
         </label>
-        <strong aria-live="polite">{n}/{d} = {n * k}/{d * k}</strong>
-        <button type="button" onClick={reset}>Đặt lại</button>
+        <strong aria-live="polite">
+          {n}/{d} = {n * k}/{d * k}
+        </strong>
+        <button type="button" onClick={reset}>
+          Đặt lại
+        </button>
       </section>
     );
   }
@@ -72,13 +89,53 @@ export default function FractionVisualizer({ spec }: ManipulativeProps) {
         <Bar n={n} d={d} label={`${n}/${d}`} />
         <Bar n={n2} d={d2} label={`${n2}/${d2}`} />
         <div className="fraction-controls">
-          <label>Tử số 1 <input type="number" min="0" max="12" value={n} onChange={(event) => setN(Math.max(0, Number(event.target.value) || 0))} /></label>
-          <label>Mẫu số 1 <input type="number" min="1" max="12" value={d} onChange={(event) => setD(Math.max(1, Number(event.target.value) || 1))} /></label>
-          <label>Tử số 2 <input type="number" min="0" max="12" value={n2} onChange={(event) => setN2(Math.max(0, Number(event.target.value) || 0))} /></label>
-          <label>Mẫu số 2 <input type="number" min="1" max="12" value={d2} onChange={(event) => setD2(Math.max(1, Number(event.target.value) || 1))} /></label>
+          <label>
+            Tử số 1{' '}
+            <input
+              type="number"
+              min="0"
+              max="12"
+              value={n}
+              onChange={(event) => setN(Math.max(0, Number(event.target.value) || 0))}
+            />
+          </label>
+          <label>
+            Mẫu số 1{' '}
+            <input
+              type="number"
+              min="1"
+              max="12"
+              value={d}
+              onChange={(event) => setD(Math.max(1, Number(event.target.value) || 1))}
+            />
+          </label>
+          <label>
+            Tử số 2{' '}
+            <input
+              type="number"
+              min="0"
+              max="12"
+              value={n2}
+              onChange={(event) => setN2(Math.max(0, Number(event.target.value) || 0))}
+            />
+          </label>
+          <label>
+            Mẫu số 2{' '}
+            <input
+              type="number"
+              min="1"
+              max="12"
+              value={d2}
+              onChange={(event) => setD2(Math.max(1, Number(event.target.value) || 1))}
+            />
+          </label>
         </div>
-        <strong aria-live="polite">{n}/{d} {sign} {n2}/{d2} · Mẫu chung: {lcm}</strong>
-        <button type="button" onClick={reset}>Đặt lại</button>
+        <strong aria-live="polite">
+          {n}/{d} {sign} {n2}/{d2} · Mẫu chung: {lcm}
+        </strong>
+        <button type="button" onClick={reset}>
+          Đặt lại
+        </button>
       </section>
     );
   }
@@ -91,7 +148,11 @@ export default function FractionVisualizer({ spec }: ManipulativeProps) {
       <section className="learn-manipulative" aria-label={spec.title}>
         <h3>{spec.title}</h3>
         <p>{spec.prompt}</p>
-        <div className="fraction-grid" role="img" aria-label={`Lưới nhân ${n}/${d} với ${n2}/${d2}`}>
+        <div
+          className="fraction-grid"
+          role="img"
+          aria-label={`Lưới nhân ${n}/${d} với ${n2}/${d2}`}
+        >
           {Array.from({ length: d2 }, (_, row) => (
             <div className="fraction-grid-row" key={row}>
               {Array.from({ length: d }, (_, col) => (
@@ -101,11 +162,49 @@ export default function FractionVisualizer({ spec }: ManipulativeProps) {
           ))}
         </div>
         <div className="fraction-controls">
-          <label>Phân số 1: <input type="number" min="1" max="9" value={n} onChange={(event) => setN(Math.max(1, Number(event.target.value) || 1))} />/<input type="number" min="1" max="9" value={d} onChange={(event) => setD(Math.max(1, Number(event.target.value) || 1))} /></label>
-          <label>Phân số 2: <input type="number" min="1" max="9" value={n2} onChange={(event) => setN2(Math.max(1, Number(event.target.value) || 1))} />/<input type="number" min="1" max="9" value={d2} onChange={(event) => setD2(Math.max(1, Number(event.target.value) || 1))} /></label>
+          <label>
+            Phân số 1:{' '}
+            <input
+              type="number"
+              min="1"
+              max="9"
+              value={n}
+              onChange={(event) => setN(Math.max(1, Number(event.target.value) || 1))}
+            />
+            /
+            <input
+              type="number"
+              min="1"
+              max="9"
+              value={d}
+              onChange={(event) => setD(Math.max(1, Number(event.target.value) || 1))}
+            />
+          </label>
+          <label>
+            Phân số 2:{' '}
+            <input
+              type="number"
+              min="1"
+              max="9"
+              value={n2}
+              onChange={(event) => setN2(Math.max(1, Number(event.target.value) || 1))}
+            />
+            /
+            <input
+              type="number"
+              min="1"
+              max="9"
+              value={d2}
+              onChange={(event) => setD2(Math.max(1, Number(event.target.value) || 1))}
+            />
+          </label>
         </div>
-        <strong aria-live="polite">{n}/{d} × {n2}/{d2} = {productN}/{productD} = {pn}/{pd}</strong>
-        <button type="button" onClick={reset}>Đặt lại</button>
+        <strong aria-live="polite">
+          {n}/{d} × {n2}/{d2} = {productN}/{productD} = {pn}/{pd}
+        </strong>
+        <button type="button" onClick={reset}>
+          Đặt lại
+        </button>
       </section>
     );
   }
@@ -119,20 +218,53 @@ export default function FractionVisualizer({ spec }: ManipulativeProps) {
         <p>{spec.prompt}</p>
         <Bar n={n} d={d} label={`${n}/${d} của ${total}`} />
         <div className="fraction-controls">
-          <label>Tử số <input type="number" min="1" max="12" value={n} onChange={(event) => setN(Math.max(1, Number(event.target.value) || 1))} /></label>
-          <label>Mẫu số <input type="number" min="1" max="12" value={d} onChange={(event) => setD(Math.max(1, Number(event.target.value) || 1))} /></label>
-          <label>Tổng <input type="number" min="1" max="200" value={total} onChange={(event) => setTotal(Math.max(1, Number(event.target.value) || 1))} /></label>
+          <label>
+            Tử số{' '}
+            <input
+              type="number"
+              min="1"
+              max="12"
+              value={n}
+              onChange={(event) => setN(Math.max(1, Number(event.target.value) || 1))}
+            />
+          </label>
+          <label>
+            Mẫu số{' '}
+            <input
+              type="number"
+              min="1"
+              max="12"
+              value={d}
+              onChange={(event) => setD(Math.max(1, Number(event.target.value) || 1))}
+            />
+          </label>
+          <label>
+            Tổng{' '}
+            <input
+              type="number"
+              min="1"
+              max="200"
+              value={total}
+              onChange={(event) => setTotal(Math.max(1, Number(event.target.value) || 1))}
+            />
+          </label>
         </div>
         <strong aria-live="polite">
-          {Number.isInteger(unit) ? `${total} : ${d} = ${unit}; ${n} × ${unit} = ${answer}` : `${total} không chia hết cho ${d}`}
+          {Number.isInteger(unit)
+            ? `${total} : ${d} = ${unit}; ${n} × ${unit} = ${answer}`
+            : `${total} không chia hết cho ${d}`}
         </strong>
-        <button type="button" onClick={reset}>Đặt lại</button>
+        <button type="button" onClick={reset}>
+          Đặt lại
+        </button>
       </section>
     );
   }
 
   if (mode === 'percent') {
-    const [percent, setPercent] = useState(Math.max(0, Math.min(100, Number(spec.initialConfig.percent ?? 25))));
+    const [percent, setPercent] = useState(
+      Math.max(0, Math.min(100, Number(spec.initialConfig.percent ?? 25))),
+    );
     return (
       <section className="learn-manipulative" aria-label={spec.title}>
         <h3>{spec.title}</h3>
@@ -144,10 +276,27 @@ export default function FractionVisualizer({ spec }: ManipulativeProps) {
         </div>
         <label>
           Tỉ số phần trăm
-          <input type="range" min="0" max="100" value={percent} onChange={(event) => setPercent(Number(event.target.value))} aria-label="Phần trăm" />
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={percent}
+            onChange={(event) => setPercent(Number(event.target.value))}
+            aria-label="Phần trăm"
+          />
         </label>
-        <strong aria-live="polite">{percent}% = {percent}/100 = {(percent / 100).toFixed(2).replace('.', ',').replace(/,?0+$/, '')}</strong>
-        <button type="button" onClick={() => setPercent(Math.max(0, Math.min(100, Number(spec.initialConfig.percent ?? 25))))}>Đặt lại</button>
+        <strong aria-live="polite">
+          {percent}% = {percent}/100 ={' '}
+          {(percent / 100).toFixed(2).replace('.', ',').replace(/,?0+$/, '')}
+        </strong>
+        <button
+          type="button"
+          onClick={() =>
+            setPercent(Math.max(0, Math.min(100, Number(spec.initialConfig.percent ?? 25))))
+          }
+        >
+          Đặt lại
+        </button>
       </section>
     );
   }
@@ -159,14 +308,37 @@ export default function FractionVisualizer({ spec }: ManipulativeProps) {
       <Bar n={n} d={d} label={`${n}/${d}`} />
       <label>
         Tử số
-        <input type="range" min="0" max={d} value={n} onChange={(event) => setN(Number(event.target.value))} aria-label="Tử số" />
+        <input
+          type="range"
+          min="0"
+          max={d}
+          value={n}
+          onChange={(event) => setN(Number(event.target.value))}
+          aria-label="Tử số"
+        />
       </label>
       <label>
         Mẫu số
-        <input type="number" min="1" max="16" value={d} onChange={(event) => { const next = Math.max(1, Number(event.target.value) || 1); setD(next); setN(Math.min(n, next)); }} aria-label="Mẫu số" />
+        <input
+          type="number"
+          min="1"
+          max="16"
+          value={d}
+          onChange={(event) => {
+            const next = Math.max(1, Number(event.target.value) || 1);
+            setD(next);
+            setN(Math.min(n, next));
+          }}
+          aria-label="Mẫu số"
+        />
       </label>
-      <strong aria-live="polite">{n}/{d}{rn !== n || rd !== d ? ` = ${rn}/${rd}` : ''}</strong>
-      <button type="button" onClick={reset}>Đặt lại</button>
+      <strong aria-live="polite">
+        {n}/{d}
+        {rn !== n || rd !== d ? ` = ${rn}/${rd}` : ''}
+      </strong>
+      <button type="button" onClick={reset}>
+        Đặt lại
+      </button>
     </section>
   );
 }

@@ -13,7 +13,9 @@ export const questionGenerators: readonly QuestionGenerator[] = [
   ...grade5Generators,
 ];
 
-export const generatorRegistry = new Map(questionGenerators.map((generator) => [generator.id, generator]));
+export const generatorRegistry = new Map(
+  questionGenerators.map((generator) => [generator.id, generator]),
+);
 
 export function getQuestionGenerator(id: string): QuestionGenerator | undefined {
   return generatorRegistry.get(id);

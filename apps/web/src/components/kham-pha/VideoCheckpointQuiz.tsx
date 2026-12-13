@@ -40,7 +40,9 @@ export function VideoCheckpointQuiz({ video }: { video: DiscoveryVideoItem }) {
     <div className="panel p-5 mt-5" data-grade={video.grade}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-bold m-0">Kiểm tra hiểu bài (Nhận +3 ⭐ sao)</h2>
-        {completed && <span className="badge badge--accent">✓ Đã vượt checkpoint (+3 ⭐ · +15 xu)</span>}
+        {completed && (
+          <span className="badge badge--accent">✓ Đã vượt checkpoint (+3 ⭐ · +15 xu)</span>
+        )}
       </div>
 
       {video.checkpoints.map((question: VideoCheckpointQuestion, index) => (
@@ -78,11 +80,7 @@ export function VideoCheckpointQuiz({ video }: { video: DiscoveryVideoItem }) {
           </div>
           {submitted && (
             <p className="mt-2 text-sm">
-              {answers[question.id] === question.correct ? (
-                '✅ Chính xác! '
-              ) : (
-                '💡 Gợi ý: '
-              )}
+              {answers[question.id] === question.correct ? '✅ Chính xác! ' : '💡 Gợi ý: '}
               <MathContent content={question.explanation} inline />
             </p>
           )}

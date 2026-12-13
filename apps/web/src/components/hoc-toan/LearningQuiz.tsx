@@ -200,8 +200,7 @@ export default function LearningQuiz({
     if (!generatorIds.length) return;
     const nextSeed = genSeedCount + 1;
     const rng = createSeededRng(`${target}:gen:${nextSeed}:${Date.now()}`);
-    const diff: QuestionDifficulty =
-      targetDiff === 'all' ? 'standard' : targetDiff;
+    const diff: QuestionDifficulty = targetDiff === 'all' ? 'standard' : targetDiff;
     const built: LearningQuestion[] = [];
     const seenPrompts = new Set<string>();
 
@@ -210,9 +209,7 @@ export default function LearningQuiz({
       const generator = getQuestionGenerator(genId);
       if (!generator) continue;
       const pickedDiff: QuestionDifficulty =
-        targetDiff === 'all'
-          ? (['basic', 'standard', 'challenge'] as const)[attempt % 3]!
-          : diff;
+        targetDiff === 'all' ? (['basic', 'standard', 'challenge'] as const)[attempt % 3]! : diff;
       const q = generator.generate(pickedDiff, rng);
       if (!seenPrompts.has(q.prompt)) {
         seenPrompts.add(q.prompt);
@@ -236,7 +233,12 @@ export default function LearningQuiz({
 
   const answeredCount = selected.filter((q) => {
     const qType = questionTypeOf(q);
-    if (qType === 'fill_number' || qType === 'match_pairs' || qType === 'sort_order' || qType === 'word_problem_steps') {
+    if (
+      qType === 'fill_number' ||
+      qType === 'match_pairs' ||
+      qType === 'sort_order' ||
+      qType === 'word_problem_steps'
+    ) {
       return isMultiStepReady(q, answers[q.id]);
     }
     return answers[q.id] !== undefined;
@@ -290,8 +292,7 @@ export default function LearningQuiz({
   };
 
   const heading = titleOverride ?? (mode === 'check' ? 'Kiểm tra kiến thức' : 'Luyện từng dạng');
-  const nextDifficulty: QuestionDifficulty =
-    difficulty === 'basic' ? 'standard' : 'challenge';
+  const nextDifficulty: QuestionDifficulty = difficulty === 'basic' ? 'standard' : 'challenge';
 
   return (
     <section className="learn-panel" aria-label={heading}>
@@ -401,9 +402,11 @@ export default function LearningQuiz({
         const isOneTap =
           type === 'mcq' || type === 'visual_select' || type === 'compare' || type === 'true_false';
         const reveal =
+          Boolean(gradeResult) || (mode === 'practice' && Boolean(revealedIds[question.id]));
+        const locked =
           Boolean(gradeResult) ||
-          (mode === 'practice' && Boolean(revealedIds[question.id]));
-        const locked = Boolean(gradeResult) || (mode === 'practice' && Boolean(revealedIds[question.id])) || disabled;
+          (mode === 'practice' && Boolean(revealedIds[question.id])) ||
+          disabled;
         const textAnswer = typeof answer === 'string' ? answer : '';
         const speechId = `${round}-${question.id}`;
 
@@ -587,7 +590,9 @@ export default function LearningQuiz({
                 })}
               </div>
             ) : (
-              <div className={`learn-options ${type === 'visual_select' ? 'learn-options--visual' : ''}`}>
+              <div
+                className={`learn-options ${type === 'visual_select' ? 'learn-options--visual' : ''}`}
+              >
                 {question.options.map((option, index) => (
                   <label
                     key={index}

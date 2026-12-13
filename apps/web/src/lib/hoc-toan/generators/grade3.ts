@@ -1,5 +1,11 @@
 import type { LearningQuestion, QuestionDifficulty } from '../service';
-import { arithmeticGenerator, randomInt, shuffled, type GeneratorRng, type QuestionGenerator } from './types';
+import {
+  arithmeticGenerator,
+  randomInt,
+  shuffled,
+  type GeneratorRng,
+  type QuestionGenerator,
+} from './types';
 
 const thousands = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -69,8 +75,20 @@ function table(factor: number, operation: '×' | ':'): QuestionGenerator {
       const value = randomInt(rng, 2, limit);
       const answer = operation === '×' ? value * factor : value;
       const a = operation === '×' ? value : value * factor;
-      const wrong = operation === '×' ? [answer + factor, answer - factor, answer + 1] : [answer + 1, answer + 2, answer - 1];
-      return numeric(id, skillId, difficulty, `${a} ${operation} ${factor} = ?`, answer, wrong, `${a} ${operation} ${factor} = ${answer}.`, rng);
+      const wrong =
+        operation === '×'
+          ? [answer + factor, answer - factor, answer + 1]
+          : [answer + 1, answer + 2, answer - 1];
+      return numeric(
+        id,
+        skillId,
+        difficulty,
+        `${a} ${operation} ${factor} = ?`,
+        answer,
+        wrong,
+        `${a} ${operation} ${factor} = ${answer}.`,
+        rng,
+      );
     },
   };
 }
@@ -84,7 +102,16 @@ function multiplication(id: string, min: number, max: number): QuestionGenerator
       const limit = difficulty === 'basic' ? Math.floor((min + max) / 2) : max;
       const a = randomInt(rng, min, limit);
       const b = randomInt(rng, 2, 9);
-      return numeric(id, 'grade3-multiplication', difficulty, `${a} × ${b} = ?`, a * b, [a * b + b, a * b - b, a * b + 1], `${a} × ${b} = ${a * b}.`, rng);
+      return numeric(
+        id,
+        'grade3-multiplication',
+        difficulty,
+        `${a} × ${b} = ?`,
+        a * b,
+        [a * b + b, a * b - b, a * b + 1],
+        `${a} × ${b} = ${a * b}.`,
+        rng,
+      );
     },
   };
 }
@@ -99,12 +126,26 @@ function division(id: string, min: number, max: number): QuestionGenerator {
       const limit = difficulty === 'basic' ? Math.floor((min + max) / 2) : max;
       const quotient = randomInt(rng, min, limit);
       const value = divisor * quotient;
-      return numeric(id, 'grade3-division', difficulty, `${thousands(value)} : ${divisor} = ?`, quotient, [quotient + 1, quotient - 1, quotient + 2], `${thousands(value)} : ${divisor} = ${quotient}.`, rng);
+      return numeric(
+        id,
+        'grade3-division',
+        difficulty,
+        `${thousands(value)} : ${divisor} = ?`,
+        quotient,
+        [quotient + 1, quotient - 1, quotient + 2],
+        `${thousands(value)} : ${divisor} = ${quotient}.`,
+        rng,
+      );
     },
   };
 }
 
-function numbersWithDigits(id: string, digits: number, min: number, max: number): QuestionGenerator {
+function numbersWithDigits(
+  id: string,
+  digits: number,
+  min: number,
+  max: number,
+): QuestionGenerator {
   return {
     id,
     grade: 3,
@@ -115,7 +156,9 @@ function numbersWithDigits(id: string, digits: number, min: number, max: number)
       const nonZeroTerms = digitParts
         .map((digit, index) => ({ digit, place: 10 ** (digitParts.length - 1 - index) }))
         .filter((item) => item.digit > 0);
-      const answer = nonZeroTerms.map((item) => `${item.digit} × ${thousands(item.place)}`).join(' + ');
+      const answer = nonZeroTerms
+        .map((item) => `${item.digit} × ${thousands(item.place)}`)
+        .join(' + ');
       const shiftedWrong = nonZeroTerms
         .map((item) => `${item.digit} × ${thousands(item.place * 10)}`)
         .join(' + ');
@@ -133,10 +176,26 @@ function numbersWithDigits(id: string, digits: number, min: number, max: number)
           : `${digitParts[0]} × ${thousands(10 ** Math.max(0, digitParts.length - 2))}`;
       const droppedWrong =
         nonZeroTerms.length > 1
-          ? nonZeroTerms.slice(0, -1).map((item) => `${item.digit} × ${thousands(item.place)}`).join(' + ')
+          ? nonZeroTerms
+              .slice(0, -1)
+              .map((item) => `${item.digit} × ${thousands(item.place)}`)
+              .join(' + ')
           : `${value + 10}`;
-      const wrong = [shiftedWrong, swappedWrong !== answer ? swappedWrong : `${value + 10}`, droppedWrong !== answer ? droppedWrong : `${value + 100}`];
-      return textQuestion(id, 'grade3-numbers', difficulty, `Viết ${thousands(value)} thành tổng theo các hàng:`, answer, wrong, `${thousands(value)} = ${answer}.`, rng);
+      const wrong = [
+        shiftedWrong,
+        swappedWrong !== answer ? swappedWrong : `${value + 10}`,
+        droppedWrong !== answer ? droppedWrong : `${value + 100}`,
+      ];
+      return textQuestion(
+        id,
+        'grade3-numbers',
+        difficulty,
+        `Viết ${thousands(value)} thành tổng theo các hàng:`,
+        answer,
+        wrong,
+        `${thousands(value)} = ${answer}.`,
+        rng,
+      );
     },
   };
 }
@@ -149,14 +208,45 @@ function rounding(id: string, place: number, min: number, max: number): Question
     generate(difficulty, rng) {
       const value = randomInt(rng, min, max);
       const answer = Math.round(value / place) * place;
-      const unit = place >= 10000 ? 'chục nghìn' : place >= 1000 ? 'nghìn' : place >= 100 ? 'trăm' : 'chục';
-      return numeric(id, 'grade3-rounding', difficulty, `Làm tròn ${thousands(value)} đến hàng ${unit}:`, answer, [answer + place, answer - place, answer + place * 2], `Làm tròn ${thousands(value)} đến hàng ${unit} được ${thousands(answer)}.`, rng);
+      const unit =
+        place >= 10000 ? 'chục nghìn' : place >= 1000 ? 'nghìn' : place >= 100 ? 'trăm' : 'chục';
+      return numeric(
+        id,
+        'grade3-rounding',
+        difficulty,
+        `Làm tròn ${thousands(value)} đến hàng ${unit}:`,
+        answer,
+        [answer + place, answer - place, answer + place * 2],
+        `Làm tròn ${thousands(value)} đến hàng ${unit} được ${thousands(answer)}.`,
+        rng,
+      );
     },
   };
 }
 
 const romanValues = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-const romanText = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+const romanText = [
+  'I',
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
+  'X',
+  'XI',
+  'XII',
+  'XIII',
+  'XIV',
+  'XV',
+  'XVI',
+  'XVII',
+  'XVIII',
+  'XIX',
+  'XX',
+];
 
 function romanGenerator(): QuestionGenerator {
   return {
@@ -166,7 +256,16 @@ function romanGenerator(): QuestionGenerator {
     generate(difficulty, rng) {
       const index = randomInt(rng, 0, romanValues.length - 1);
       const others = romanValues.filter((_, i) => i !== index);
-      return textQuestion('g3-roman', 'grade3-roman', difficulty, `Chữ số La Mã ${romanText[index]} có giá trị là:`, String(romanValues[index]), others.slice(0, 3).map(String), `${romanText[index]} = ${romanValues[index]}.`, rng);
+      return textQuestion(
+        'g3-roman',
+        'grade3-roman',
+        difficulty,
+        `Chữ số La Mã ${romanText[index]} có giá trị là:`,
+        String(romanValues[index]),
+        others.slice(0, 3).map(String),
+        `${romanText[index]} = ${romanValues[index]}.`,
+        rng,
+      );
     },
   };
 }
@@ -195,7 +294,20 @@ export const grade3Generators: QuestionGenerator[] = [
       const quotient = randomInt(rng, 2, 20);
       const remainder = randomInt(rng, 1, divisor - 1);
       const value = divisor * quotient + remainder;
-      return textQuestion('g3-div-remainder', 'grade3-division', difficulty, `${value} : ${divisor} = ? (thương và số dư)`, `${quotient} dư ${remainder}`, [`${quotient + 1} dư ${remainder}`, `${quotient} dư ${remainder + 1}`, `${quotient - 1} dư ${remainder}`], `${value} = ${divisor} × ${quotient} + ${remainder}, số dư nhỏ hơn số chia.`, rng);
+      return textQuestion(
+        'g3-div-remainder',
+        'grade3-division',
+        difficulty,
+        `${value} : ${divisor} = ? (thương và số dư)`,
+        `${quotient} dư ${remainder}`,
+        [
+          `${quotient + 1} dư ${remainder}`,
+          `${quotient} dư ${remainder + 1}`,
+          `${quotient - 1} dư ${remainder}`,
+        ],
+        `${value} = ${divisor} × ${quotient} + ${remainder}, số dư nhỏ hơn số chia.`,
+        rng,
+      );
     },
   },
   {
@@ -206,7 +318,16 @@ export const grade3Generators: QuestionGenerator[] = [
       const a = randomInt(rng, 2, 9);
       const b = randomInt(rng, 2, 9);
       const c = randomInt(rng, 2, 6);
-      return numeric('g3-expression', 'grade3-expression', difficulty, `Tính: ${a} + ${b} × ${c}`, a + b * c, [(a + b) * c, a + b * c + 1], `Nhân trước: ${b} × ${c} = ${b * c}, rồi ${a} + ${b * c} = ${a + b * c}.`, rng);
+      return numeric(
+        'g3-expression',
+        'grade3-expression',
+        difficulty,
+        `Tính: ${a} + ${b} × ${c}`,
+        a + b * c,
+        [(a + b) * c, a + b * c + 1],
+        `Nhân trước: ${b} × ${c} = ${b * c}, rồi ${a} + ${b * c} = ${a + b * c}.`,
+        rng,
+      );
     },
   },
   {
@@ -215,7 +336,16 @@ export const grade3Generators: QuestionGenerator[] = [
     skillId: 'grade3-geometry',
     generate(difficulty, rng) {
       const side = randomInt(rng, 3, 20);
-      return numeric('g3-missing-side', 'grade3-geometry', difficulty, `Hình vuông có chu vi ${side * 4} cm. Một cạnh dài:`, side, [side * 2, side + 1], `Cạnh = chu vi : 4 = ${side * 4} : 4 = ${side} cm.`, rng);
+      return numeric(
+        'g3-missing-side',
+        'grade3-geometry',
+        difficulty,
+        `Hình vuông có chu vi ${side * 4} cm. Một cạnh dài:`,
+        side,
+        [side * 2, side + 1],
+        `Cạnh = chu vi : 4 = ${side * 4} : 4 = ${side} cm.`,
+        rng,
+      );
     },
   },
   {
@@ -231,7 +361,20 @@ export const grade3Generators: QuestionGenerator[] = [
       ];
       const item = options[randomInt(rng, 0, options.length - 1)]!;
       const n = randomInt(rng, 2, 9);
-      return textQuestion('g3-convert-unit', 'grade3-measurement', difficulty, `${n} ${item.from} bằng bao nhiêu ${item.to}?`, `${n * item.factor} ${item.to}`, [`${n} ${item.to}`, `${n * item.factor + item.factor} ${item.to}`, `${Math.max(1, n * item.factor - item.factor)} ${item.to}`], `1 ${item.from} = ${item.factor} ${item.to} nên ${n} ${item.from} = ${n * item.factor} ${item.to}.`, rng);
+      return textQuestion(
+        'g3-convert-unit',
+        'grade3-measurement',
+        difficulty,
+        `${n} ${item.from} bằng bao nhiêu ${item.to}?`,
+        `${n * item.factor} ${item.to}`,
+        [
+          `${n} ${item.to}`,
+          `${n * item.factor + item.factor} ${item.to}`,
+          `${Math.max(1, n * item.factor - item.factor)} ${item.to}`,
+        ],
+        `1 ${item.from} = ${item.factor} ${item.to} nên ${n} ${item.from} = ${n * item.factor} ${item.to}.`,
+        rng,
+      );
     },
   },
   {
@@ -241,7 +384,16 @@ export const grade3Generators: QuestionGenerator[] = [
     generate(difficulty, rng) {
       const high = randomInt(rng, 5, 39);
       const low = randomInt(rng, -5, high - 1);
-      return numeric('g3-temperature', 'grade3-measurement', difficulty, `Nhiệt độ ${high} °C cao hơn ${low} °C bao nhiêu độ?`, high - low, [high + Math.abs(low), high - low + 1], `${high} - (${low}) = ${high - low} °C.`, rng);
+      return numeric(
+        'g3-temperature',
+        'grade3-measurement',
+        difficulty,
+        `Nhiệt độ ${high} °C cao hơn ${low} °C bao nhiêu độ?`,
+        high - low,
+        [high + Math.abs(low), high - low + 1],
+        `${high} - (${low}) = ${high - low} °C.`,
+        rng,
+      );
     },
   },
   numbersWithDigits('g3-numbers-10000', 4, 1000, 9999),
@@ -257,9 +409,27 @@ export const grade3Generators: QuestionGenerator[] = [
       const length = randomInt(rng, 4, 20);
       const width = randomInt(rng, 2, Math.min(length - 1, 12));
       if (rng() < 0.5) {
-        return numeric('g3-perimeter-area', 'grade3-geometry', difficulty, `Hình chữ nhật dài ${length} cm, rộng ${width} cm. Diện tích:`, length * width, [(length + width) * 2, length * width + 1], `Diện tích = ${length} × ${width} = ${length * width} cm².`, rng);
+        return numeric(
+          'g3-perimeter-area',
+          'grade3-geometry',
+          difficulty,
+          `Hình chữ nhật dài ${length} cm, rộng ${width} cm. Diện tích:`,
+          length * width,
+          [(length + width) * 2, length * width + 1],
+          `Diện tích = ${length} × ${width} = ${length * width} cm².`,
+          rng,
+        );
       }
-      return numeric('g3-perimeter-area', 'grade3-geometry', difficulty, `Hình chữ nhật dài ${length} cm, rộng ${width} cm. Chu vi:`, (length + width) * 2, [length * width, (length + width) * 2 + 2], `Chu vi = (${length} + ${width}) × 2 = ${(length + width) * 2} cm.`, rng);
+      return numeric(
+        'g3-perimeter-area',
+        'grade3-geometry',
+        difficulty,
+        `Hình chữ nhật dài ${length} cm, rộng ${width} cm. Chu vi:`,
+        (length + width) * 2,
+        [length * width, (length + width) * 2 + 2],
+        `Chu vi = (${length} + ${width}) × 2 = ${(length + width) * 2} cm.`,
+        rng,
+      );
     },
   },
   {
@@ -269,7 +439,16 @@ export const grade3Generators: QuestionGenerator[] = [
     generate(difficulty, rng) {
       const hour = randomInt(rng, 1, 11);
       const minute = randomInt(rng, 1, 59);
-      return textQuestion('g3-clock', 'grade3-time', difficulty, `${hour} giờ ${minute} phút. Còn mấy phút đến ${hour + 1} giờ?`, `${60 - minute} phút`, [`${minute} phút`, `${61 - minute} phút`, `${minute + 1} phút`], `60 - ${minute} = ${60 - minute} phút.`, rng);
+      return textQuestion(
+        'g3-clock',
+        'grade3-time',
+        difficulty,
+        `${hour} giờ ${minute} phút. Còn mấy phút đến ${hour + 1} giờ?`,
+        `${60 - minute} phút`,
+        [`${minute} phút`, `${61 - minute} phút`, `${minute + 1} phút`],
+        `60 - ${minute} = ${60 - minute} phút.`,
+        rng,
+      );
     },
   },
   {
@@ -279,7 +458,16 @@ export const grade3Generators: QuestionGenerator[] = [
     generate(difficulty, rng) {
       const year = randomInt(rng, 2020, 2030);
       const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-      return numeric('g3-calendar', 'grade3-time', difficulty, `Năm ${year} có bao nhiêu ngày?`, leap ? 366 : 365, [leap ? 365 : 366, 360], leap ? `${year} là năm nhuận nên có 366 ngày.` : `${year} là năm thường nên có 365 ngày.`, rng);
+      return numeric(
+        'g3-calendar',
+        'grade3-time',
+        difficulty,
+        `Năm ${year} có bao nhiêu ngày?`,
+        leap ? 366 : 365,
+        [leap ? 365 : 366, 360],
+        leap ? `${year} là năm nhuận nên có 366 ngày.` : `${year} là năm thường nên có 365 ngày.`,
+        rng,
+      );
     },
   },
   {
@@ -290,7 +478,20 @@ export const grade3Generators: QuestionGenerator[] = [
       const notes = [1000, 2000, 5000, 10000, 20000, 50000];
       const a = notes[randomInt(rng, 0, notes.length - 1)]!;
       const b = notes[randomInt(rng, 0, notes.length - 1)]!;
-      return textQuestion('g3-money', 'grade3-money', difficulty, `${thousands(a)} đồng + ${thousands(b)} đồng = ?`, `${thousands(a + b)} đồng`, [`${thousands(a)} đồng`, `${thousands(a + b + 1000)} đồng`, `${thousands(Math.abs(a - b))} đồng`], `${thousands(a)} + ${thousands(b)} = ${thousands(a + b)} đồng.`, rng);
+      return textQuestion(
+        'g3-money',
+        'grade3-money',
+        difficulty,
+        `${thousands(a)} đồng + ${thousands(b)} đồng = ?`,
+        `${thousands(a + b)} đồng`,
+        [
+          `${thousands(a)} đồng`,
+          `${thousands(a + b + 1000)} đồng`,
+          `${thousands(Math.abs(a - b))} đồng`,
+        ],
+        `${thousands(a)} + ${thousands(b)} = ${thousands(a + b)} đồng.`,
+        rng,
+      );
     },
   },
   {
@@ -301,9 +502,27 @@ export const grade3Generators: QuestionGenerator[] = [
       const a = randomInt(rng, 3, 12);
       const b = randomInt(rng, 2, a - 1);
       if (rng() < 0.5) {
-        return numeric('g3-statistics', 'grade3-statistics', difficulty, `Bảng số liệu: xoài ${a} quả, táo ${b} quả. Xoài nhiều hơn mấy quả?`, a - b, [a + b, a - b + 1], `${a} - ${b} = ${a - b} quả.`, rng);
+        return numeric(
+          'g3-statistics',
+          'grade3-statistics',
+          difficulty,
+          `Bảng số liệu: xoài ${a} quả, táo ${b} quả. Xoài nhiều hơn mấy quả?`,
+          a - b,
+          [a + b, a - b + 1],
+          `${a} - ${b} = ${a - b} quả.`,
+          rng,
+        );
       }
-      return numeric('g3-statistics', 'grade3-statistics', difficulty, `Bảng số liệu: xoài ${a} quả, táo ${b} quả. Tổng số quả là:`, a + b, [a - b, a + b + 1], `${a} + ${b} = ${a + b} quả.`, rng);
+      return numeric(
+        'g3-statistics',
+        'grade3-statistics',
+        difficulty,
+        `Bảng số liệu: xoài ${a} quả, táo ${b} quả. Tổng số quả là:`,
+        a + b,
+        [a - b, a + b + 1],
+        `${a} + ${b} = ${a + b} quả.`,
+        rng,
+      );
     },
   },
   {
@@ -312,8 +531,28 @@ export const grade3Generators: QuestionGenerator[] = [
     skillId: 'grade3-statistics',
     generate(difficulty, rng) {
       const variants = [
-        () => textQuestion('g3-probability', 'grade3-statistics', difficulty, 'Tung đồng xu, mặt sấp hoặc mặt ngửa xuất hiện là sự kiện:', 'có thể', ['chắc chắn sấp', 'không thể', 'chắc chắn ngửa'], 'Mặt nào cũng có thể xuất hiện.', rng),
-        () => textQuestion('g3-probability', 'grade3-statistics', difficulty, 'Xúc xắc có các mặt 1 đến 6. Ra mặt 7 là sự kiện:', 'không thể', ['chắc chắn', 'có thể', 'luôn luôn'], 'Không có mặt 7 trên xúc xắc.', rng),
+        () =>
+          textQuestion(
+            'g3-probability',
+            'grade3-statistics',
+            difficulty,
+            'Tung đồng xu, mặt sấp hoặc mặt ngửa xuất hiện là sự kiện:',
+            'có thể',
+            ['chắc chắn sấp', 'không thể', 'chắc chắn ngửa'],
+            'Mặt nào cũng có thể xuất hiện.',
+            rng,
+          ),
+        () =>
+          textQuestion(
+            'g3-probability',
+            'grade3-statistics',
+            difficulty,
+            'Xúc xắc có các mặt 1 đến 6. Ra mặt 7 là sự kiện:',
+            'không thể',
+            ['chắc chắn', 'có thể', 'luôn luôn'],
+            'Không có mặt 7 trên xúc xắc.',
+            rng,
+          ),
       ];
       return variants[randomInt(rng, 0, variants.length - 1)]!();
     },

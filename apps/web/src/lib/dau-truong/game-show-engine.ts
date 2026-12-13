@@ -50,13 +50,11 @@ export function createMillionaireState(
   questions: readonly ArenaBankQuestion[],
   reserveQuestions: readonly ArenaBankQuestion[] = [],
 ): MillionaireState {
-  const ordered = [...questions]
-    .slice(0, 15)
-    .sort((a, b) => {
-      const ra = DIFFICULTY_RANK[a.difficulty ?? 'co-ban'] ?? 0;
-      const rb = DIFFICULTY_RANK[b.difficulty ?? 'co-ban'] ?? 0;
-      return ra - rb;
-    });
+  const ordered = [...questions].slice(0, 15).sort((a, b) => {
+    const ra = DIFFICULTY_RANK[a.difficulty ?? 'co-ban'] ?? 0;
+    const rb = DIFFICULTY_RANK[b.difficulty ?? 'co-ban'] ?? 0;
+    return ra - rb;
+  });
 
   const extraReserve =
     reserveQuestions.length > 0 ? [...reserveQuestions] : [...questions.slice(15)];
@@ -244,7 +242,10 @@ export function answerMillionaire(
 
   const isCorrect = optionIndex !== null && optionIndex === current.answerIndex;
   const stepNumber = state.currentIndex + 1;
-  const tierValue = MILLIONAIRE_LADDER[state.currentIndex] ?? MILLIONAIRE_LADDER[MILLIONAIRE_LADDER.length - 1] ?? 100;
+  const tierValue =
+    MILLIONAIRE_LADDER[state.currentIndex] ??
+    MILLIONAIRE_LADDER[MILLIONAIRE_LADDER.length - 1] ??
+    100;
 
   if (isCorrect) {
     const isSafe = MILLIONAIRE_SAFE_LEVELS.includes(stepNumber);
@@ -426,8 +427,7 @@ export function answerGoldenBell(
       hearts: nextHearts,
       combo: 0,
       needsRescueChoice: canRescue,
-      currentIndex:
-        canRescue || knockedOut || isLast ? state.currentIndex : state.currentIndex + 1,
+      currentIndex: canRescue || knockedOut || isLast ? state.currentIndex : state.currentIndex + 1,
       finished: knockedOut || (!canRescue && isLast),
       wonBell: false,
     },
@@ -435,7 +435,12 @@ export function answerGoldenBell(
 }
 
 export function useGoldenBellRescue(state: GoldenBellState): GoldenBellState {
-  if (state.finished || !state.rescueAvailable || state.rescueUsed || state.variant === 'hardcore') {
+  if (
+    state.finished ||
+    !state.rescueAvailable ||
+    state.rescueUsed ||
+    state.variant === 'hardcore'
+  ) {
     return state;
   }
   const isLast = state.currentIndex + 1 >= state.questions.length;
@@ -553,9 +558,7 @@ export function applySpeed60FiftyFifty(
   if (state.finished || state.eliminatedOptions.length > 0) return state;
   const current = state.questions[state.currentIndex];
   if (!current) return state;
-  const wrong = current.options
-    .map((_, idx) => idx)
-    .filter((idx) => idx !== current.answerIndex);
+  const wrong = current.options.map((_, idx) => idx).filter((idx) => idx !== current.answerIndex);
   for (let i = wrong.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rng() * (i + 1));
     const a = wrong[i];
@@ -578,11 +581,7 @@ export function applySpeed60Double(state: Speed60State): Speed60State {
 // ============================================================================
 
 export type OlympiaRound =
-  | 'khoi-dong'
-  | 'vuot-chuong-ngai-vat'
-  | 'tang-toc'
-  | 've-dich'
-  | 'finished';
+  'khoi-dong' | 'vuot-chuong-ngai-vat' | 'tang-toc' | 've-dich' | 'finished';
 
 export type OlympiaPackValue = 10 | 20 | 30;
 
@@ -964,10 +963,7 @@ export function answerClassroomTurn(
   const nextQIdx = state.questionIndex + 1;
   const finished = nextCompleted >= state.totalTurns || nextQIdx >= state.questions.length;
   const nextTeamIndex = (state.currentTeamIndex + 1) % nextTeams.length;
-  const nextRound = Math.min(
-    state.roundsPerTeam,
-    Math.floor(nextCompleted / nextTeams.length) + 1,
-  );
+  const nextRound = Math.min(state.roundsPerTeam, Math.floor(nextCompleted / nextTeams.length) + 1);
 
   return {
     isCorrect,

@@ -19,7 +19,12 @@ function escapeXml(value: string): string {
   });
 }
 
-function getPalette(grade: number): { bg: string; primary: string; secondary: string; accent: string } {
+function getPalette(grade: number): {
+  bg: string;
+  primary: string;
+  secondary: string;
+  accent: string;
+} {
   if (grade <= 5) {
     return { bg: '#ecfdf5', primary: '#0f766e', secondary: '#14b8a6', accent: '#f59e0b' };
   }
@@ -29,10 +34,7 @@ function getPalette(grade: number): { bg: string; primary: string; secondary: st
   return { bg: '#f5f3ff', primary: '#6d28d9', secondary: '#8b5cf6', accent: '#ec4899' };
 }
 
-function buildPresetBodyMarkup(
-  item: VisualIllustrationItem,
-  hideLabels: boolean,
-): string {
+function buildPresetBodyMarkup(item: VisualIllustrationItem, hideLabels: boolean): string {
   const pal = getPalette(item.grade);
   const preset = item.svgPreset ?? 'infographic';
   const params = item.svgParams ?? {};
@@ -42,7 +44,12 @@ function buildPresetBodyMarkup(
   switch (preset) {
     case 'number-bonds': {
       const whole = Number(params.whole ?? 10);
-      const pairs = Array.isArray(params.pairs) ? (params.pairs as number[][]) : [[4, 6], [5, 5]];
+      const pairs = Array.isArray(params.pairs)
+        ? (params.pairs as number[][])
+        : [
+            [4, 6],
+            [5, 5],
+          ];
       const p0 = pairs[0] ?? [4, 6];
       const p1 = pairs[1] ?? [5, 5];
       return `
@@ -85,8 +92,16 @@ function buildPresetBodyMarkup(
     case 'place-value': {
       const tens = Math.min(9, Number(params.tens ?? 3));
       const ones = Math.min(9, Number(params.ones ?? 5));
-      const bars = Array.from({ length: tens }, (_, i) => `<rect x="${90 + i * 32}" y="130" width="22" height="170" rx="4" fill="${pal.primary}" opacity="0.85"/>`).join('');
-      const cubes = Array.from({ length: ones }, (_, i) => `<rect x="${450 + (i % 3) * 44}" y="${150 + Math.floor(i / 3) * 44}" width="32" height="32" rx="6" fill="${pal.accent}"/>`).join('');
+      const bars = Array.from(
+        { length: tens },
+        (_, i) =>
+          `<rect x="${90 + i * 32}" y="130" width="22" height="170" rx="4" fill="${pal.primary}" opacity="0.85"/>`,
+      ).join('');
+      const cubes = Array.from(
+        { length: ones },
+        (_, i) =>
+          `<rect x="${450 + (i % 3) * 44}" y="${150 + Math.floor(i / 3) * 44}" width="32" height="32" rx="6" fill="${pal.accent}"/>`,
+      ).join('');
       return `${bars}${cubes}<text x="400" y="385" text-anchor="middle" font-size="24" font-weight="800" fill="#1e293b">${label(caption)}</text>`;
     }
     case 'shapes-2d-3d':
@@ -139,14 +154,24 @@ function buildPresetBodyMarkup(
       return `${cells}<text x="400" y="415" text-anchor="middle" font-size="22" font-weight="800" fill="#1e293b">${label(caption)}</text>`;
     }
     case 'fraction-bars': {
-      const pairs = Array.isArray(params.pairs) ? (params.pairs as number[][]) : [[1, 2], [2, 4], [3, 6]];
+      const pairs = Array.isArray(params.pairs)
+        ? (params.pairs as number[][])
+        : [
+            [1, 2],
+            [2, 4],
+            [3, 6],
+          ];
       const bars = pairs
         .slice(0, 3)
         .map(([n, d], idx) => {
           const y = 105 + idx * 88;
           const totalW = 520;
           const segW = totalW / Math.max(1, d ?? 1);
-          const segs = Array.from({ length: d ?? 1 }, (_, k) => `<rect x="${140 + k * segW}" y="${y}" width="${segW}" height="52" fill="${k < (n ?? 0) ? pal.primary : '#ffffff'}" stroke="#334155" stroke-width="2"/>`).join('');
+          const segs = Array.from(
+            { length: d ?? 1 },
+            (_, k) =>
+              `<rect x="${140 + k * segW}" y="${y}" width="${segW}" height="52" fill="${k < (n ?? 0) ? pal.primary : '#ffffff'}" stroke="#334155" stroke-width="2"/>`,
+          ).join('');
           return `${segs}<text x="115" y="${y + 34}" text-anchor="end" font-size="22" font-weight="700" fill="#0f172a">${label(`${n}/${d}`)}</text>`;
         })
         .join('');
@@ -166,7 +191,9 @@ function buildPresetBodyMarkup(
     }
     case 'chart-motion': {
       const values = Array.isArray(params.values) ? (params.values as number[]) : [20, 35, 28, 42];
-      const labels = Array.isArray(params.labels) ? (params.labels as string[]) : ['A', 'B', 'C', 'D'];
+      const labels = Array.isArray(params.labels)
+        ? (params.labels as string[])
+        : ['A', 'B', 'C', 'D'];
       const maxVal = Math.max(1, ...values);
       const bars = values
         .slice(0, 4)

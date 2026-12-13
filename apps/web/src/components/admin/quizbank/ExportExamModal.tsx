@@ -53,7 +53,12 @@ export function ExportExamModal({
   };
 
   return (
-    <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-label="Tải hoặc in đề thi">
+    <div
+      className="admin-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Tải hoặc in đề thi"
+    >
       <div className="admin-modal" style={{ maxWidth: 640 }}>
         <div className="admin-modal__head">
           <div>

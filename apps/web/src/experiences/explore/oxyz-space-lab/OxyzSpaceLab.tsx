@@ -1,10 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ExperienceComponentProps } from '../../types';
-import {
-  crossProduct3D,
-  pointToPlaneDistance,
-  projectPoint3D,
-} from '../kham-pha-labs-math';
+import { crossProduct3D, pointToPlaneDistance, projectPoint3D } from '../kham-pha-labs-math';
 import { completeDiscoveryFormat } from '../../../lib/kham-pha/passport';
 
 export default function OxyzSpaceLab({ manifest }: ExperienceComponentProps) {
@@ -47,7 +43,8 @@ export default function OxyzSpaceLab({ manifest }: ExperienceComponentProps) {
     <div className="space-y-5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-muted">
-          Xoay không gian 3D để quan sát u, v, tích có hướng u × v và khoảng cách từ M(x; 2; z) tới (P): x + y + z − 3 = 0.
+          Xoay không gian 3D để quan sát u, v, tích có hướng u × v và khoảng cách từ M(x; 2; z) tới
+          (P): x + y + z − 3 = 0.
         </div>
         <button
           type="button"
@@ -62,49 +59,130 @@ export default function OxyzSpaceLab({ manifest }: ExperienceComponentProps) {
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block">
           <span className="font-semibold">Xoay ngang (Yaw): {yaw}°</span>
-          <input type="range" min={-180} max={180} value={yaw} onChange={(e) => setYaw(Number(e.target.value))} className="w-full" />
+          <input
+            type="range"
+            min={-180}
+            max={180}
+            value={yaw}
+            onChange={(e) => setYaw(Number(e.target.value))}
+            className="w-full"
+          />
         </label>
         <label className="block">
           <span className="font-semibold">Nghiêng (Pitch): {pitch}°</span>
-          <input type="range" min={5} max={75} value={pitch} onChange={(e) => setPitch(Number(e.target.value))} className="w-full" />
+          <input
+            type="range"
+            min={5}
+            max={75}
+            value={pitch}
+            onChange={(e) => setPitch(Number(e.target.value))}
+            className="w-full"
+          />
         </label>
         <label className="block">
           <span className="font-semibold">Tọa độ x của u: {ux}</span>
-          <input type="range" min={-3} max={4} step={0.5} value={ux} onChange={(e) => setUx(Number(e.target.value))} className="w-full" />
+          <input
+            type="range"
+            min={-3}
+            max={4}
+            step={0.5}
+            value={ux}
+            onChange={(e) => setUx(Number(e.target.value))}
+            className="w-full"
+          />
         </label>
         <label className="block">
           <span className="font-semibold">Tọa độ y của u: {uy}</span>
-          <input type="range" min={-3} max={4} step={0.5} value={uy} onChange={(e) => setUy(Number(e.target.value))} className="w-full" />
+          <input
+            type="range"
+            min={-3}
+            max={4}
+            step={0.5}
+            value={uy}
+            onChange={(e) => setUy(Number(e.target.value))}
+            className="w-full"
+          />
         </label>
         <label className="block">
           <span className="font-semibold">Tọa độ z của v: {vz}</span>
-          <input type="range" min={-3} max={4} step={0.5} value={vz} onChange={(e) => setVz(Number(e.target.value))} className="w-full" />
+          <input
+            type="range"
+            min={-3}
+            max={4}
+            step={0.5}
+            value={vz}
+            onChange={(e) => setVz(Number(e.target.value))}
+            className="w-full"
+          />
         </label>
         <label className="block">
-          <span className="font-semibold">Điểm M({mx}; 2; {mz})</span>
+          <span className="font-semibold">
+            Điểm M({mx}; 2; {mz})
+          </span>
           <div className="flex gap-2">
-            <input type="range" min={0} max={4} step={0.5} value={mx} onChange={(e) => setMx(Number(e.target.value))} className="w-full" />
-            <input type="range" min={0} max={4} step={0.5} value={mz} onChange={(e) => setMz(Number(e.target.value))} className="w-full" />
+            <input
+              type="range"
+              min={0}
+              max={4}
+              step={0.5}
+              value={mx}
+              onChange={(e) => setMx(Number(e.target.value))}
+              className="w-full"
+            />
+            <input
+              type="range"
+              min={0}
+              max={4}
+              step={0.5}
+              value={mz}
+              onChange={(e) => setMz(Number(e.target.value))}
+              className="w-full"
+            />
           </div>
         </label>
       </div>
 
-      <svg viewBox="0 0 600 300" className="w-full rounded-lg bg-slate-950 text-white border border-slate-700">
+      <svg
+        viewBox="0 0 600 300"
+        className="w-full rounded-lg bg-slate-950 text-white border border-slate-700"
+      >
         <line x1={ox} y1={oy} x2={ax} y2={ay} stroke="#f87171" strokeWidth="2" />
         <line x1={ox} y1={oy} x2={bx} y2={by} stroke="#4ade80" strokeWidth="2" />
         <line x1={ox} y1={oy} x2={zx} y2={zy} stroke="#60a5fa" strokeWidth="2" />
-        <text x={ax + 6} y={ay} fill="#f87171" fontWeight="700">x</text>
-        <text x={bx + 6} y={by} fill="#4ade80" fontWeight="700">y</text>
-        <text x={zx + 6} y={zy} fill="#60a5fa" fontWeight="700">z</text>
+        <text x={ax + 6} y={ay} fill="#f87171" fontWeight="700">
+          x
+        </text>
+        <text x={bx + 6} y={by} fill="#4ade80" fontWeight="700">
+          y
+        </text>
+        <text x={zx + 6} y={zy} fill="#60a5fa" fontWeight="700">
+          z
+        </text>
 
         <line x1={ox} y1={oy} x2={pux} y2={puy} stroke="#fbbf24" strokeWidth="3" />
         <line x1={ox} y1={oy} x2={pvx} y2={pvy} stroke="#c084fc" strokeWidth="3" />
-        <line x1={ox} y1={oy} x2={pcx} y2={pcy} stroke="#2dd4bf" strokeWidth="3" strokeDasharray="5 3" />
+        <line
+          x1={ox}
+          y1={oy}
+          x2={pcx}
+          y2={pcy}
+          stroke="#2dd4bf"
+          strokeWidth="3"
+          strokeDasharray="5 3"
+        />
         <circle cx={pmx} cy={pmy} r="6" fill="#f43f5e" />
-        <text x={pux + 6} y={puy} fill="#fbbf24" fontSize="13">u</text>
-        <text x={pvx + 6} y={pvy} fill="#c084fc" fontSize="13">v</text>
-        <text x={pcx + 6} y={pcy} fill="#2dd4bf" fontSize="13">u × v</text>
-        <text x={pmx + 8} y={pmy} fill="#fb7185" fontSize="13">M</text>
+        <text x={pux + 6} y={puy} fill="#fbbf24" fontSize="13">
+          u
+        </text>
+        <text x={pvx + 6} y={pvy} fill="#c084fc" fontSize="13">
+          v
+        </text>
+        <text x={pcx + 6} y={pcy} fill="#2dd4bf" fontSize="13">
+          u × v
+        </text>
+        <text x={pmx + 8} y={pmy} fill="#fb7185" fontSize="13">
+          M
+        </text>
       </svg>
 
       <div className="grid gap-3 sm:grid-cols-2">

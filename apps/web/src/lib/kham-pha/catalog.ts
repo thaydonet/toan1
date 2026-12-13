@@ -12,5 +12,20 @@ import grade10 from '../../data/kham-pha/lop-10.json';
 import grade11 from '../../data/kham-pha/lop-11.json';
 import grade12 from '../../data/kham-pha/lop-12.json';
 
-export const gradeCatalogs: readonly GradeDiscoveryCatalog[] = [grade1, grade2, grade3, grade4, grade5, grade6, grade7, grade8, grade9, grade10, grade11, grade12] as GradeDiscoveryCatalog[];
-export function getGradeCatalog(grade: number) { return gradeCatalogs.find((catalog) => catalog.grade === grade); }
+export const gradeCatalogs: readonly GradeDiscoveryCatalog[] = [
+  grade1,
+  grade2,
+  grade3,
+  grade4,
+  grade5,
+  grade6,
+  grade7,
+  grade8,
+  grade9,
+  grade10,
+  grade11,
+  grade12,
+] as GradeDiscoveryCatalog[];
+export function getGradeCatalog(grade: number) {
+  return gradeCatalogs.find((catalog) => catalog.grade === grade);
+}

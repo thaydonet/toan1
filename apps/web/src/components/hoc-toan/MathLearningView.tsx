@@ -22,7 +22,15 @@ import {
 import { awardLearningAction } from '../../lib/hoc-toan/rewards-bridge';
 import { useLearningProgress } from '../../lib/hoc-toan/useLearningProgress';
 import { useVietnameseSpeech } from '../../lib/hoc-toan/useVietnameseSpeech';
-import { ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap, Menu, X } from './LearningIcons';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Clock3,
+  GraduationCap,
+  Menu,
+  X,
+} from './LearningIcons';
 import LearningQuiz, { createEventId } from './LearningQuiz';
 import LearningTheory from './LearningTheory';
 import MathContent from './MathContent';
@@ -65,14 +73,10 @@ export function MathLearningView({
     () => catalog.chapters.flatMap((chapter) => chapter.lessons),
     [catalog],
   );
-  const gradePeriodicExams = useMemo(
-    () => extractPeriodicExamsForCatalog(catalog),
-    [catalog],
-  );
+  const gradePeriodicExams = useMemo(() => extractPeriodicExamsForCatalog(catalog), [catalog]);
   const coursePath = gradeRoute(resolvedGrade);
   const volumeOneCount = useMemo(
-    () =>
-      catalog.chapters.filter((c) => c.volume === 1).flatMap((c) => c.lessons).length,
+    () => catalog.chapters.filter((c) => c.volume === 1).flatMap((c) => c.lessons).length,
     [catalog],
   );
   const volumeTwoCount = learningLessons.length - volumeOneCount;
@@ -154,7 +158,10 @@ export function MathLearningView({
   const summaries = useMemo(
     () =>
       Object.fromEntries(
-        learningLessons.map((l) => [l.slug, summarizeLearningInCatalog(catalog, progress.events, l.slug)]),
+        learningLessons.map((l) => [
+          l.slug,
+          summarizeLearningInCatalog(catalog, progress.events, l.slug),
+        ]),
       ),
     [catalog, progress.events, learningLessons],
   );
@@ -220,8 +227,7 @@ export function MathLearningView({
         const matchedLesson = catalog.chapters
           .flatMap((c) => c.lessons)
           .find((l) => l.skills.some((sk) => sk.id === skillId));
-        const skillTitle =
-          matchedLesson?.skills.find((sk) => sk.id === skillId)?.title ?? skillId;
+        const skillTitle = matchedLesson?.skills.find((sk) => sk.id === skillId)?.title ?? skillId;
         return {
           skillId,
           skillTitle,
@@ -396,8 +402,7 @@ export function MathLearningView({
   const activeStars = progress.streak?.stars ?? progress.localSummary.stars;
   const activeStreak = progress.streak?.currentStreak ?? progress.localSummary.currentStreak;
   const isOverviewPage = !lesson && !chapter && !isProgress;
-  const showDetailSections =
-    isProgress || viewMode === 'detail' || search.trim().length > 0;
+  const showDetailSections = isProgress || viewMode === 'detail' || search.trim().length > 0;
 
   return (
     <div className="learn-shell grade-theme" data-grade={resolvedGrade} data-age-band={ageBand}>
@@ -442,7 +447,9 @@ export function MathLearningView({
                   {lesson
                     ? learningTitle(lesson)
                     : (chapter?.title ??
-                      (isProgress ? `Tiến độ Toán ${resolvedGrade}` : 'Hiểu kiến thức. Luyện vững từng dạng.'))}
+                      (isProgress
+                        ? `Tiến độ Toán ${resolvedGrade}`
+                        : 'Hiểu kiến thức. Luyện vững từng dạng.'))}
                 </h1>
                 <p>
                   {lesson
@@ -560,7 +567,9 @@ export function MathLearningView({
             {isOverviewPage && viewMode === 'journey' && search.trim() === '' && (
               <section className="learn-journey" aria-label="Bản đồ hành trình học tập">
                 {catalog.chapters.map((item, index) => {
-                  const done = item.lessons.filter((entry) => summaryOf(entry.slug).completed).length;
+                  const done = item.lessons.filter(
+                    (entry) => summaryOf(entry.slug).completed,
+                  ).length;
                   const firstTarget =
                     item.lessons.find((entry) => !summaryOf(entry.slug).completed)?.slug ??
                     item.lessons[0]?.slug ??
@@ -849,10 +858,7 @@ export function MathLearningView({
                         <a className="learn-button secondary" href="/games/">
                           🎮 Chơi game luyện toán
                         </a>
-                        <a
-                          className="learn-button secondary"
-                          href={`${coursePath}#de-dinh-ki`}
-                        >
+                        <a className="learn-button secondary" href={`${coursePath}#de-dinh-ki`}>
                           📘 Đề kiểm tra học kì
                         </a>
                         <a className="learn-button secondary" href="/thi-toan/">
@@ -934,11 +940,7 @@ export function MathLearningView({
                       aria-labelledby={`learn-tab-${tab}`}
                     >
                       {tab === 'theory' || tab === 'explore' ? (
-                        <LearningTheory
-                          lesson={chapter.review}
-                          read={false}
-                          disabled={false}
-                        />
+                        <LearningTheory lesson={chapter.review} read={false} disabled={false} />
                       ) : (
                         <LearningQuiz
                           key={`${chapter.review.slug}-${tab}`}
@@ -1058,8 +1060,8 @@ export function MathLearningView({
                       {weakSkills.length === 0 &&
                         !learningLessons.some((l) => summaryOf(l.slug).needsReview) && (
                           <p>
-                            Chưa có kỹ năng hay bài cần ôn lại. Hãy làm kiểm tra cuối bài để xác định
-                            mức độ thành thạo.
+                            Chưa có kỹ năng hay bài cần ôn lại. Hãy làm kiểm tra cuối bài để xác
+                            định mức độ thành thạo.
                           </p>
                         )}
                     </section>
@@ -1204,15 +1206,14 @@ export function MathLearningView({
                   <section className="learn-panel">
                     <h2>Hoạt động thực hành trải nghiệm</h2>
                     <p className="learn-muted">
-                      Đánh dấu từng bước đã thực hiện để hoàn thành hoạt động và nhận +2 ⭐ sao · +10
-                      xu.
+                      Đánh dấu từng bước đã thực hiện để hoàn thành hoạt động và nhận +2 ⭐ sao ·
+                      +10 xu.
                     </p>
                     {catalog.activities
                       .filter((activity) => !volume || activity.volume === volume)
                       .map((activity) => {
                         const checked =
-                          activityChecks[activity.slug] ??
-                          activity.steps.map(() => false);
+                          activityChecks[activity.slug] ?? activity.steps.map(() => false);
                         const doneCount = checked.filter(Boolean).length;
                         const allDone =
                           activity.steps.length > 0 && doneCount === activity.steps.length;

@@ -26,10 +26,13 @@ describe('QuizBank MySQL-PHP proxy routes', () => {
         });
       }
       if (url.endsWith('/subjects/3/chapters')) {
-        return new Response(JSON.stringify({ success: true, data: [{ id: 10, name: 'Chương 1' }] }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
+        return new Response(
+          JSON.stringify({ success: true, data: [{ id: 10, name: 'Chương 1' }] }),
+          {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          },
+        );
       }
       if (url.endsWith('/chapters/10/lessons')) {
         return new Response(JSON.stringify({ success: true, data: [{ id: 20, name: 'Bài 1' }] }), {
@@ -63,7 +66,9 @@ describe('QuizBank MySQL-PHP proxy routes', () => {
     expect(subjRes.status).toBe(200);
     expect(subjRes.headers.get('access-control-allow-origin')).toBe('http://localhost:4321');
     expect(subjRes.headers.get('cache-control')).toBe('public, max-age=120');
-    expect(((await subjRes.json()) as { data: Array<{ name: string }> }).data[0]?.name).toBe('Toán 12');
+    expect(((await subjRes.json()) as { data: Array<{ name: string }> }).data[0]?.name).toBe(
+      'Toán 12',
+    );
 
     const chapRes = await handler(
       new Request('https://example.local/api/v1/quizbank/subjects/3/chapters'),
@@ -101,10 +106,10 @@ describe('QuizBank MySQL-PHP proxy routes', () => {
       if (init?.method === 'POST') {
         randomPostBody = String(init.body ?? '');
       }
-      return new Response(
-        JSON.stringify({ success: true, data: [], pagination: { total: 0 } }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      );
+      return new Response(JSON.stringify({ success: true, data: [], pagination: { total: 0 } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
     });
 
     const { handler, env } = makeQuizBankTestApp(fetchMock as unknown as typeof fetch);
@@ -126,7 +131,9 @@ describe('QuizBank MySQL-PHP proxy routes', () => {
     expect(requestedUrls[0]).not.toContain('evil=');
 
     const qtQuestionsRes = await handler(
-      new Request('https://example.local/api/v1/quizbank/question-types/194/questions?page=1&per_page=250'),
+      new Request(
+        'https://example.local/api/v1/quizbank/question-types/194/questions?page=1&per_page=250',
+      ),
       env,
     );
     expect(qtQuestionsRes.status).toBe(200);

@@ -6,7 +6,9 @@ let total = 0;
 let problems = 0;
 for (const f of data) {
   const rngMsgs = f.messages.filter(
-    (m) => m.ruleId === '@typescript-eslint/no-unused-vars' && m.message.startsWith("'rng' is defined but never used"),
+    (m) =>
+      m.ruleId === '@typescript-eslint/no-unused-vars' &&
+      m.message.startsWith("'rng' is defined but never used"),
   );
   if (!rngMsgs.length) continue;
   const content = fs.readFileSync(f.filePath, 'utf8');

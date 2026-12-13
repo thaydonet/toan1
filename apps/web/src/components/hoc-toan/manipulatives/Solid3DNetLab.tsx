@@ -53,22 +53,34 @@ export default function Solid3DNetLab({ spec }: ManipulativeProps) {
             <>
               {/* Mặt nắp trên */}
               <rect x="130" y="8" width="76" height="40" className="visual-accent" />
-              <text x="168" y="32" textAnchor="middle" className="visual-text">Nắp</text>
+              <text x="168" y="32" textAnchor="middle" className="visual-text">
+                Nắp
+              </text>
               {/* Mặt trái */}
               <rect x="74" y="48" width="56" height="54" className="visual-empty" />
-              <text x="102" y="78" textAnchor="middle" className="visual-text">Trái</text>
+              <text x="102" y="78" textAnchor="middle" className="visual-text">
+                Trái
+              </text>
               {/* Mặt trước */}
               <rect x="130" y="48" width="76" height="54" className="visual-filled" />
-              <text x="168" y="78" textAnchor="middle" className="visual-text-light">Trước</text>
+              <text x="168" y="78" textAnchor="middle" className="visual-text-light">
+                Trước
+              </text>
               {/* Mặt phải */}
               <rect x="206" y="48" width="56" height="54" className="visual-empty" />
-              <text x="234" y="78" textAnchor="middle" className="visual-text">Phải</text>
+              <text x="234" y="78" textAnchor="middle" className="visual-text">
+                Phải
+              </text>
               {/* Mặt sau */}
               <rect x="262" y="48" width="76" height="54" className="visual-filled" />
-              <text x="300" y="78" textAnchor="middle" className="visual-text-light">Sau</text>
+              <text x="300" y="78" textAnchor="middle" className="visual-text-light">
+                Sau
+              </text>
               {/* Mặt đáy dưới */}
               <rect x="130" y="102" width="76" height="40" className="visual-accent" />
-              <text x="168" y="126" textAnchor="middle" className="visual-text">Đáy</text>
+              <text x="168" y="126" textAnchor="middle" className="visual-text">
+                Đáy
+              </text>
               <text x="180" y="172" textAnchor="middle" className="visual-emphasis">
                 Hình khai triển đủ 6 mặt
               </text>

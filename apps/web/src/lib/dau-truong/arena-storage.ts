@@ -3,12 +3,7 @@ import type { ArenaClassGrade } from '../math-arena.js';
 export const ARENA_RECORDS_KEY = 'toan1:arena-records:v1';
 
 export type ArenaShowFormat =
-  | 'millionaire'
-  | 'golden-bell'
-  | 'speed60'
-  | 'olympia'
-  | 'classroom'
-  | 'exam10';
+  'millionaire' | 'golden-bell' | 'speed60' | 'olympia' | 'classroom' | 'exam10';
 
 export interface ArenaRecordEntry {
   bestScore: number;

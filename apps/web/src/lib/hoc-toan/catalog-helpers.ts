@@ -41,13 +41,7 @@ export interface ExternalGradeCatalog {
 }
 
 export type QuestionAnswer =
-  | number
-  | string
-  | boolean
-  | number[]
-  | string[]
-  | Record<string, string | number>
-  | null;
+  number | string | boolean | number[] | string[] | Record<string, string | number> | null;
 
 export type AgeBand = 'early' | 'middle' | 'upper';
 
@@ -370,7 +364,9 @@ export function getLessonQuizQuestionsInCatalog(
   return questionsForTargetInCatalog(catalog, lesson.slug);
 }
 
-export function getCheckQuestionsForLesson(questions: readonly LearningQuestion[]): LearningQuestion[] {
+export function getCheckQuestionsForLesson(
+  questions: readonly LearningQuestion[],
+): LearningQuestion[] {
   const checkOnly = questions.filter((q) => (q.role ?? 'both') !== 'practice');
   return checkOnly.length > 0 ? checkOnly : [...questions];
 }
@@ -668,11 +664,7 @@ function toPeriodicExamQuestion(q: LearningQuestion): ExamQuestion {
     correct_option: OPTION_LETTERS[safeCorrect] ?? 'A',
     explanation: q.explanation,
     difficulty:
-      q.difficulty === 'basic'
-        ? 'easy'
-        : q.difficulty === 'challenge'
-          ? 'hard'
-          : 'medium',
+      q.difficulty === 'basic' ? 'easy' : q.difficulty === 'challenge' ? 'hard' : 'medium',
     points: 1,
     source: 'hoc-toan-periodic',
   };

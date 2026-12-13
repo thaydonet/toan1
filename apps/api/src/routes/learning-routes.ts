@@ -9,7 +9,11 @@ import type {
 } from '@toan1/shared';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
-import type { LearningEventInsert, LearningEventRow, LearningStreakRow } from '../repositories/types.js';
+import type {
+  LearningEventInsert,
+  LearningEventRow,
+  LearningStreakRow,
+} from '../repositories/types.js';
 import {
   LARGE_JSON_BODY_BYTES,
   authenticateRequest,

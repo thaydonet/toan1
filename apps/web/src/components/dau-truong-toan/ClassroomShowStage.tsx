@@ -296,7 +296,9 @@ export function ClassroomShowStage({
       <div className="dt-classroom-lobby">
         <div className="dt-stage__bar">
           <div>
-            <span className="dt-stage-pill">🎙️ Sân khấu Lớp học &amp; Máy chiếu · {grade.label}</span>
+            <span className="dt-stage-pill">
+              🎙️ Sân khấu Lớp học &amp; Máy chiếu · {grade.label}
+            </span>
             <h3 className="mt-2 mb-0 text-lg font-extrabold">
               Thiết lập 2–6 Đội &amp; Luật Game Show
             </h3>
@@ -446,7 +448,10 @@ export function ClassroomShowStage({
   if (show.finished) {
     const ranked = rankClassroomTeams(show.teams);
     return (
-      <div ref={stageRef} className={`dt-stage dt-stage--studio ${fullscreen ? 'is-fullscreen' : ''}`}>
+      <div
+        ref={stageRef}
+        className={`dt-stage dt-stage--studio ${fullscreen ? 'is-fullscreen' : ''}`}
+      >
         <ScorePodium
           kind="classroom"
           gradeLabel={grade.label}
@@ -480,7 +485,10 @@ export function ClassroomShowStage({
       <div className="dt-stage__bar">
         <div className="dt-stage__meta">
           <span className="dt-stage-pill">
-            🎙️ {grade.label} · {show.ruleMode === 'buzzer' ? 'Buzzer' : `Vòng ${show.currentRound}/${show.roundsPerTeam}`}
+            🎙️ {grade.label} ·{' '}
+            {show.ruleMode === 'buzzer'
+              ? 'Buzzer'
+              : `Vòng ${show.currentRound}/${show.roundsPerTeam}`}
           </span>
           <span className="dt-stage-pill">
             Câu {show.questionIndex + 1}/{show.questions.length}
@@ -531,7 +539,10 @@ export function ClassroomShowStage({
       {show.ruleMode === 'turn' && !turnFeedback && activeTeam && (
         <div className="dt-classroom-turnbar">
           <div>
-            🎯 Lượt của: <strong>{activeTeam.avatar} {activeTeam.name}</strong>
+            🎯 Lượt của:{' '}
+            <strong>
+              {activeTeam.avatar} {activeTeam.name}
+            </strong>
           </div>
           <div className="dt-pack-row">
             {([10, 20, 30] as const).map((p) => (
@@ -603,7 +614,10 @@ export function ClassroomShowStage({
           ) : (
             <div className="dt-classroom-turnbar">
               <span>
-                🔔 Quyền trả lời: <strong>{activeTeam?.avatar} {activeTeam?.name}</strong>
+                🔔 Quyền trả lời:{' '}
+                <strong>
+                  {activeTeam?.avatar} {activeTeam?.name}
+                </strong>
               </span>
               <span className={`dt-timer-pill ${timeLeft <= 4 ? 'is-danger' : 'is-warn'}`}>
                 ⏱️ {timeLeft}s

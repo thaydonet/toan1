@@ -12,13 +12,7 @@ export {
   toQuestion,
 } from '../h4/helpers.mjs';
 
-export {
-  fracLatex,
-  fracText,
-  gcd,
-  reduceFrac,
-  sameFracValue,
-} from '../h6/helpers.mjs';
+export { fracLatex, fracText, gcd, reduceFrac, sameFracValue } from '../h6/helpers.mjs';
 
 import { formatThousands, int, numSpec, pick, textSpec } from '../h4/helpers.mjs';
 import { fracText, gcd } from '../h6/helpers.mjs';
@@ -58,7 +52,13 @@ export function decAdd() {
   return (rng) => {
     const a = int(rng, 12, 999);
     const b = int(rng, 12, 999);
-    return decSpec(`${fmtDecUnits(a, 2)} + ${fmtDecUnits(b, 2)} = ?`, a + b, 2, `${fmtDecUnits(a, 2)} + ${fmtDecUnits(b, 2)} = ${fmtDecUnits(a + b, 2)}.`, [100, 10, -100]);
+    return decSpec(
+      `${fmtDecUnits(a, 2)} + ${fmtDecUnits(b, 2)} = ?`,
+      a + b,
+      2,
+      `${fmtDecUnits(a, 2)} + ${fmtDecUnits(b, 2)} = ${fmtDecUnits(a + b, 2)}.`,
+      [100, 10, -100],
+    );
   };
 }
 
@@ -66,7 +66,13 @@ export function decSub() {
   return (rng) => {
     const a = int(rng, 200, 999);
     const b = int(rng, 12, a - 12);
-    return decSpec(`${fmtDecUnits(a, 2)} - ${fmtDecUnits(b, 2)} = ?`, a - b, 2, `${fmtDecUnits(a, 2)} - ${fmtDecUnits(b, 2)} = ${fmtDecUnits(a - b, 2)}.`, [100, 1, -10]);
+    return decSpec(
+      `${fmtDecUnits(a, 2)} - ${fmtDecUnits(b, 2)} = ?`,
+      a - b,
+      2,
+      `${fmtDecUnits(a, 2)} - ${fmtDecUnits(b, 2)} = ${fmtDecUnits(a - b, 2)}.`,
+      [100, 1, -10],
+    );
   };
 }
 
@@ -74,7 +80,13 @@ export function decMulByInt() {
   return (rng) => {
     const a = int(rng, 12, 999);
     const b = int(rng, 2, 9);
-    return decSpec(`${fmtDecUnits(a, 2)} × ${b} = ?`, a * b, 2, `${fmtDecUnits(a, 2)} × ${b} = ${fmtDecUnits(a * b, 2)}.`, [a, b * 10, -a]);
+    return decSpec(
+      `${fmtDecUnits(a, 2)} × ${b} = ?`,
+      a * b,
+      2,
+      `${fmtDecUnits(a, 2)} × ${b} = ${fmtDecUnits(a * b, 2)}.`,
+      [a, b * 10, -a],
+    );
   };
 }
 
@@ -83,7 +95,13 @@ export function decDivByInt() {
     const b = int(rng, 2, 9);
     const q = int(rng, 15, 300);
     const a = b * q;
-    return decSpec(`${fmtDecUnits(a, 2)} : ${b} = ?`, q, 2, `${fmtDecUnits(a, 2)} : ${b} = ${fmtDecUnits(q, 2)}.`, [10, 100, -10]);
+    return decSpec(
+      `${fmtDecUnits(a, 2)} : ${b} = ?`,
+      q,
+      2,
+      `${fmtDecUnits(a, 2)} : ${b} = ${fmtDecUnits(q, 2)}.`,
+      [10, 100, -10],
+    );
   };
 }
 
@@ -109,7 +127,8 @@ export function decRoundTenths() {
     const units = roundedTenths * 10;
     return decSpec(
       `Làm tròn số ${fmtDecUnits(n, 2)} đến hàng phần mười:`,
-      units, 2,
+      units,
+      2,
       `Chữ số hàng phần trăm là ${n % 10} nên làm tròn được ${fmtDecUnits(units, 2)}.`,
       [100, -100, 10],
     );
@@ -123,7 +142,8 @@ export function fractionToDecimal() {
     const numerator = int(rng, 1, denominator - 1);
     return decSpec(
       `Viết phân số ${fracText(numerator, denominator)} dưới dạng số thập phân:`,
-      numerator, digits,
+      numerator,
+      digits,
       `${fracText(numerator, denominator)} = ${fmtDecUnits(numerator, digits)}.`,
       [10 ** digits, 1, Math.max(1, numerator - 1)],
     );
@@ -139,7 +159,13 @@ export function mixedNumber() {
     return textSpec(
       `Hỗn số gồm ${whole} và phân số ${fracText(n, d)} viết là:`,
       answer,
-      [`${whole} ${fracText(d, n)}`, `${n} ${fracText(whole, d)}`, fracText(whole * d + n, d), `${whole + 1} ${fracText(n, d)}`, `${whole} ${fracText(n + 1, d)}`],
+      [
+        `${whole} ${fracText(d, n)}`,
+        `${n} ${fracText(whole, d)}`,
+        fracText(whole * d + n, d),
+        `${whole + 1} ${fracText(n, d)}`,
+        `${whole} ${fracText(n + 1, d)}`,
+      ],
       `Hỗn số ${answer} tương ứng với phân số ${fracText(whole * d + n, d)}.`,
     );
   };
@@ -237,7 +263,8 @@ export function triangleArea() {
     const units = base * height * 50;
     return decSpec(
       `Hình tam giác có đáy ${base} cm, chiều cao ${height} cm. Diện tích là:`,
-      units, 2,
+      units,
+      2,
       `Diện tích = đáy × chiều cao : 2 = ${base} × ${height} : 2 = ${fmtDecUnits(units, 2)} cm².`,
       [base * height * 100, 100],
     );
@@ -249,10 +276,11 @@ export function trapezoidArea() {
     const a = int(rng, 4, 24);
     const b = int(rng, 4, 24);
     const h = int(rng, 2, 16) * 2;
-    const units = ((a + b) * h * 50);
+    const units = (a + b) * h * 50;
     return decSpec(
       `Hình thang có hai đáy ${a} cm và ${b} cm, chiều cao ${h} cm. Diện tích là:`,
-      units, 2,
+      units,
+      2,
       `Diện tích = (${a} + ${b}) × ${h} : 2 = ${fmtDecUnits(units, 2)} cm².`,
       [(a + b) * h * 100, 100],
     );
@@ -265,14 +293,16 @@ export function circleMeasure() {
     if (rng() < 0.5) {
       return decSpec(
         `Hình tròn có bán kính ${r} cm. Chu vi hình tròn là (lấy π = 3,14):`,
-        628 * r, 2,
+        628 * r,
+        2,
         `Chu vi = 2 × 3,14 × ${r} = ${fmtDecUnits(628 * r, 2)} cm.`,
         [314 * r, 100],
       );
     }
     return decSpec(
       `Hình tròn có bán kính ${r} cm. Diện tích hình tròn là (lấy π = 3,14):`,
-      314 * r * r, 2,
+      314 * r * r,
+      2,
       `Diện tích = 3,14 × ${r} × ${r} = ${fmtDecUnits(314 * r * r, 2)} cm².`,
       [628 * r, 100],
     );
@@ -286,12 +316,27 @@ export function cuboidMeasure() {
     const c = int(rng, 3, 12);
     const mode = int(rng, 0, 2);
     if (mode === 0) {
-      return numSpec(`Hình hộp chữ nhật ${a} cm × ${b} cm × ${c} cm có thể tích:`, a * b * c, `Thể tích = ${a} × ${b} × ${c} = ${a * b * c} cm³.`, [2 * (a * b + b * c + c * a), a * b * c + a]);
+      return numSpec(
+        `Hình hộp chữ nhật ${a} cm × ${b} cm × ${c} cm có thể tích:`,
+        a * b * c,
+        `Thể tích = ${a} × ${b} × ${c} = ${a * b * c} cm³.`,
+        [2 * (a * b + b * c + c * a), a * b * c + a],
+      );
     }
     if (mode === 1) {
-      return numSpec(`Hình hộp chữ nhật ${a} cm × ${b} cm × ${c} cm có diện tích toàn phần:`, 2 * (a * b + b * c + c * a), `Toàn phần = 2 × (${a}×${b} + ${b}×${c} + ${c}×${a}) = ${2 * (a * b + b * c + c * a)} cm².`, [a * b * c, 2 * (a * b + b * c)]);
+      return numSpec(
+        `Hình hộp chữ nhật ${a} cm × ${b} cm × ${c} cm có diện tích toàn phần:`,
+        2 * (a * b + b * c + c * a),
+        `Toàn phần = 2 × (${a}×${b} + ${b}×${c} + ${c}×${a}) = ${2 * (a * b + b * c + c * a)} cm².`,
+        [a * b * c, 2 * (a * b + b * c)],
+      );
     }
-    return numSpec(`Hình hộp chữ nhật ${a} cm × ${b} cm × ${c} cm có diện tích xung quanh:`, 2 * c * (a + b), `Xung quanh = 2 × chiều cao × (dài + rộng) = 2 × ${c} × (${a} + ${b}) = ${2 * c * (a + b)} cm².`, [2 * (a * b + b * c + c * a), a * b * c]);
+    return numSpec(
+      `Hình hộp chữ nhật ${a} cm × ${b} cm × ${c} cm có diện tích xung quanh:`,
+      2 * c * (a + b),
+      `Xung quanh = 2 × chiều cao × (dài + rộng) = 2 × ${c} × (${a} + ${b}) = ${2 * c * (a + b)} cm².`,
+      [2 * (a * b + b * c + c * a), a * b * c],
+    );
   };
 }
 
@@ -299,9 +344,19 @@ export function cubeMeasure() {
   return (rng) => {
     const a = int(rng, 3, 15);
     if (rng() < 0.5) {
-      return numSpec(`Hình lập phương cạnh ${a} cm có thể tích:`, a * a * a, `Thể tích = ${a} × ${a} × ${a} = ${a * a * a} cm³.`, [a * a * 6, a * a * a + a]);
+      return numSpec(
+        `Hình lập phương cạnh ${a} cm có thể tích:`,
+        a * a * a,
+        `Thể tích = ${a} × ${a} × ${a} = ${a * a * a} cm³.`,
+        [a * a * 6, a * a * a + a],
+      );
     }
-    return numSpec(`Hình lập phương cạnh ${a} cm có diện tích toàn phần:`, a * a * 6, `Toàn phần = 6 × ${a} × ${a} = ${a * a * 6} cm².`, [a * a * a, a * 4 * 6]);
+    return numSpec(
+      `Hình lập phương cạnh ${a} cm có diện tích toàn phần:`,
+      a * a * 6,
+      `Toàn phần = 6 × ${a} × ${a} = ${a * a * 6} cm².`,
+      [a * a * a, a * 4 * 6],
+    );
   };
 }
 
@@ -329,7 +384,11 @@ export function timeAddSub() {
     return textSpec(
       `Tính: ${formatDuration(start)} - ${formatDuration(b)} = ?`,
       formatDuration(start - b),
-      [formatDuration(start + b), formatDuration(start - b + 15), formatDuration(start - b - 10 > 0 ? start - b - 10 : start - b + 5)],
+      [
+        formatDuration(start + b),
+        formatDuration(start - b + 15),
+        formatDuration(start - b - 10 > 0 ? start - b - 10 : start - b + 5),
+      ],
       `${start} phút - ${b} phút = ${start - b} phút = ${formatDuration(start - b)}.`,
     );
   };
@@ -342,12 +401,27 @@ export function speedProblem() {
     const t = int(rng, 2, 9);
     const s = v * t;
     if (mode === 0) {
-      return numSpec(`Một xe đi với vận tốc ${v} km/giờ trong ${t} giờ. Quãng đường là:`, s, `Quãng đường = ${v} × ${t} = ${s} km.`, [v + t, s + v]);
+      return numSpec(
+        `Một xe đi với vận tốc ${v} km/giờ trong ${t} giờ. Quãng đường là:`,
+        s,
+        `Quãng đường = ${v} × ${t} = ${s} km.`,
+        [v + t, s + v],
+      );
     }
     if (mode === 1) {
-      return numSpec(`Đi quãng đường ${s} km trong ${t} giờ. Vận tốc là:`, v, `Vận tốc = ${s} : ${t} = ${v} km/giờ.`, [v + 5, s]);
+      return numSpec(
+        `Đi quãng đường ${s} km trong ${t} giờ. Vận tốc là:`,
+        v,
+        `Vận tốc = ${s} : ${t} = ${v} km/giờ.`,
+        [v + 5, s],
+      );
     }
-    return numSpec(`Đi vận tốc ${v} km/giờ trên quãng đường ${s} km. Thời gian là:`, t, `Thời gian = ${s} : ${v} = ${t} giờ.`, [t + 1, s]);
+    return numSpec(
+      `Đi vận tốc ${v} km/giờ trên quãng đường ${s} km. Thời gian là:`,
+      t,
+      `Thời gian = ${s} : ${v} = ${t} giờ.`,
+      [t + 1, s],
+    );
   };
 }
 
@@ -382,13 +456,21 @@ export function pieRead() {
 
 export function areaUnitConvert() {
   return (rng) => {
-    const table = [['ki-lô-mét vuông', 'héc-ta', 100], ['héc-ta', 'mét vuông', 10000], ['mét vuông', 'đề-xi-mét vuông', 100]];
+    const table = [
+      ['ki-lô-mét vuông', 'héc-ta', 100],
+      ['héc-ta', 'mét vuông', 10000],
+      ['mét vuông', 'đề-xi-mét vuông', 100],
+    ];
     const [from, to, factor] = pick(rng, table);
     const n = int(rng, 2, factor === 10000 ? 5 : 9);
     return textSpec(
       `${n} ${from} bằng bao nhiêu ${to}?`,
       `${formatThousands(n * factor)} ${to}`,
-      [`${formatThousands(n)} ${to}`, `${formatThousands(n * factor + factor)} ${to}`, `${formatThousands(Math.max(factor, n * factor - factor))} ${to}`],
+      [
+        `${formatThousands(n)} ${to}`,
+        `${formatThousands(n * factor + factor)} ${to}`,
+        `${formatThousands(Math.max(factor, n * factor - factor))} ${to}`,
+      ],
       `1 ${from} = ${formatThousands(factor)} ${to}.`,
     );
   };
@@ -396,13 +478,20 @@ export function areaUnitConvert() {
 
 export function volumeUnitConvert() {
   return (rng) => {
-    const table = [['đề-xi-mét khối', 'xăng-ti-mét khối', 1000], ['mét khối', 'đề-xi-mét khối', 1000]];
+    const table = [
+      ['đề-xi-mét khối', 'xăng-ti-mét khối', 1000],
+      ['mét khối', 'đề-xi-mét khối', 1000],
+    ];
     const [from, to, factor] = pick(rng, table);
     const n = int(rng, 2, 9);
     return textSpec(
       `${n} ${from} bằng bao nhiêu ${to}?`,
       `${formatThousands(n * factor)} ${to}`,
-      [`${formatThousands(n)} ${to}`, `${formatThousands(n * factor + factor)} ${to}`, `${formatThousands(n * factor - factor)} ${to}`],
+      [
+        `${formatThousands(n)} ${to}`,
+        `${formatThousands(n * factor + factor)} ${to}`,
+        `${formatThousands(n * factor - factor)} ${to}`,
+      ],
       `1 ${from} = ${formatThousands(factor)} ${to}.`,
     );
   };
