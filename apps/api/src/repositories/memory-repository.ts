@@ -1,12 +1,13 @@
-import type {
-  AdminOverviewStats,
-  AdminSubmissionSummary,
-  AssignmentRecipientSummary,
-  AssignmentStatus,
-  AssignmentType,
-  StudentAssignmentItem,
-  TeacherAssignment,
-  UserNotification,
+import {
+  TEACHER_PRIVATE_BANK_SOURCE,
+  type AdminOverviewStats,
+  type AdminSubmissionSummary,
+  type AssignmentRecipientSummary,
+  type AssignmentStatus,
+  type AssignmentType,
+  type StudentAssignmentItem,
+  type TeacherAssignment,
+  type UserNotification,
 } from '@toan1/shared';
 import type {
   ArenaRoomInsert,
@@ -38,6 +39,7 @@ import type {
   LearningEventRow,
   LearningStreakRow,
   LearningStreakUpsert,
+  ListBankQuestionsOptions,
   NotificationInsert,
   ProjectInsert,
   ProjectRow,
@@ -677,14 +679,30 @@ export function createMemoryRepository(
       return examAttempts.delete(id);
     },
 
-    async listBankQuestions(gradeFilter?: string, typeFilter?: string) {
+    async listBankQuestions(options: ListBankQuestionsOptions = {}) {
+      const { grade: gradeFilter, type: typeFilter, scope = 'd1', ownerId } = options;
       return [...bankQuestions.values()]
-        .filter(
-          (q) =>
-            (!gradeFilter || gradeFilter === 'all' || q.grade === gradeFilter) &&
-            (!typeFilter || typeFilter === 'all' || q.type === typeFilter),
-        )
+        .filter((q) => {
+          if (scope === 'teacher') {
+            if (!ownerId || q.source !== TEACHER_PRIVATE_BANK_SOURCE || q.created_by !== ownerId) {
+              return false;
+            }
+          } else if (q.source === TEACHER_PRIVATE_BANK_SOURCE) {
+            return false;
+          }
+          if (gradeFilter && gradeFilter !== 'all' && q.grade !== gradeFilter) {
+            return false;
+          }
+          if (typeFilter && typeFilter !== 'all' && q.type !== typeFilter) {
+            return false;
+          }
+          return true;
+        })
         .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+
+    async getBankQuestionById(id: string) {
+      return bankQuestions.get(id) ?? null;
     },
 
     async insertBankQuestions(items: readonly BankQuestionInsert[]) {
@@ -788,13 +806,17 @@ export function createMemoryRepository(
           ? submissions.reduce((sum, s) => sum + s.percentage, 0) / submissions.length
           : 0;
 
+      const sharedBankCount = [...bankQuestions.values()].filter(
+        (q) => q.source !== TEACHER_PRIVATE_BANK_SOURCE,
+      ).length;
+
       return {
         totalUsers: users.size,
         totalExams: examList.length,
         publishedExams: examList.filter((e) => e.status === 'published').length,
         totalSubmissions: submissions.length,
         pendingEssays: submissions.filter((s) => s.grading_status === 'pending').length,
-        totalBankQuestions: bankQuestions.size,
+        totalBankQuestions: sharedBankCount,
         averageScorePercent: Math.round((avg + Number.EPSILON) * 10) / 10,
       };
     },

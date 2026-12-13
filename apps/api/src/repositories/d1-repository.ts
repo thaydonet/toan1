@@ -1,13 +1,14 @@
-import type {
-  AdminOverviewStats,
-  AdminSubmissionSummary,
-  AssignmentRecipientSummary,
-  AssignmentStatus,
-  AssignmentType,
-  NotificationType,
-  StudentAssignmentItem,
-  TeacherAssignment,
-  UserNotification,
+import {
+  TEACHER_PRIVATE_BANK_SOURCE,
+  type AdminOverviewStats,
+  type AdminSubmissionSummary,
+  type AssignmentRecipientSummary,
+  type AssignmentStatus,
+  type AssignmentType,
+  type NotificationType,
+  type StudentAssignmentItem,
+  type TeacherAssignment,
+  type UserNotification,
 } from '@toan1/shared';
 import type {
   ArenaRoomInsert,
@@ -39,6 +40,7 @@ import type {
   LearningEventRow,
   LearningStreakRow,
   LearningStreakUpsert,
+  ListBankQuestionsOptions,
   NotificationInsert,
   ProjectInsert,
   ProjectRow,
@@ -1088,9 +1090,21 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       return (res.meta.changes ?? 0) > 0;
     },
 
-    async listBankQuestions(gradeFilter?: string, typeFilter?: string): Promise<BankQuestionRow[]> {
+    async listBankQuestions(options: ListBankQuestionsOptions = {}): Promise<BankQuestionRow[]> {
+      const { grade: gradeFilter, type: typeFilter, scope = 'd1', ownerId } = options;
       const conditions: string[] = [`q.is_active = 1`];
       const bindings: unknown[] = [];
+
+      if (scope === 'teacher') {
+        if (!ownerId) return [];
+        conditions.push(`q.source = ?`);
+        bindings.push(TEACHER_PRIVATE_BANK_SOURCE);
+        conditions.push(`q.created_by = ?`);
+        bindings.push(ownerId);
+      } else {
+        conditions.push(`COALESCE(q.source, '') <> ?`);
+        bindings.push(TEACHER_PRIVATE_BANK_SOURCE);
+      }
 
       if (gradeFilter && gradeFilter !== 'all') {
         conditions.push(
@@ -1143,6 +1157,48 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         bindings.length > 0 ? stmt.bind(...bindings) : stmt
       ).all<BankQuestionRow>();
       return res.results;
+    },
+
+    async getBankQuestionById(id: string): Promise<BankQuestionRow | null> {
+      const numId = Number(id);
+      if (!Number.isInteger(numId) || numId <= 0) {
+        return null;
+      }
+
+      const row = await db
+        .prepare(
+          `SELECT
+             CAST(q.id AS TEXT) AS id,
+             COALESCE(s.name, 'Khác') AS grade,
+             COALESCE(c.name, '') AS chapter,
+             COALESCE(l.name, '') AS lesson,
+             COALESCE(qt.name, '') AS question_type,
+             q.question_type_id,
+             CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
+             q.question_text AS question,
+             q.option_a,
+             q.option_b,
+             q.option_c,
+             q.option_d,
+             q.correct_option,
+             COALESCE(q.explanation, '') AS explanation,
+             COALESCE(q.difficulty, 'medium') AS difficulty,
+             q.is_dynamic,
+             q.source,
+             q.created_by,
+             q.created_at,
+             q.updated_at
+           FROM questions q
+           LEFT JOIN question_types qt ON qt.id = q.question_type_id
+           LEFT JOIN lessons l ON l.id = qt.lesson_id
+           LEFT JOIN chapters c ON c.id = l.chapter_id
+           LEFT JOIN subjects s ON s.id = c.subject_id
+           WHERE q.id = ? AND q.is_active = 1
+           LIMIT 1`,
+        )
+        .bind(numId)
+        .first<BankQuestionRow>();
+      return row ?? null;
     },
 
     async insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]> {
@@ -1345,7 +1401,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     async getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats> {
       const totalUsers = await this.countUsers();
       const bankCountRow = await db
-        .prepare(`SELECT COUNT(*) AS cnt FROM questions WHERE is_active = 1`)
+        .prepare(
+          `SELECT COUNT(*) AS cnt FROM questions WHERE is_active = 1 AND COALESCE(source, '') <> ?`,
+        )
+        .bind(TEACHER_PRIVATE_BANK_SOURCE)
         .first<{ cnt: number }>();
 
       const examsQuery = creatorId

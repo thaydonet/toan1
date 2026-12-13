@@ -541,6 +541,239 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(missingUpdate.status).toBe(404);
   });
 
+  it('enforces Admin-only write on shared D1 bank and strict per-teacher isolation on Ngân hàng GV', async () => {
+    const { fetch, env } = makeApp();
+
+    // 1. Bootstrap Admin
+    const adminReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin-bank@toan1.com',
+        password: 'password123',
+        fullName: 'Quản trị viên',
+        studentClass: '',
+      },
+    });
+    expect(adminReg.status).toBe(201);
+    const { token: adminToken } = (await adminReg.json()) as { token: string };
+
+    // 2. Create two teachers
+    const t1Res = await req(fetch, env, '/api/v1/admin/users', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        email: 'gv1-bank@toan1.com',
+        password: 'password123',
+        fullName: 'Giáo viên 1',
+        role: 'teacher',
+      },
+    });
+    expect(t1Res.status).toBe(201);
+
+    const t2Res = await req(fetch, env, '/api/v1/admin/users', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        email: 'gv2-bank@toan1.com',
+        password: 'password123',
+        fullName: 'Giáo viên 2',
+        role: 'teacher',
+      },
+    });
+    expect(t2Res.status).toBe(201);
+
+    const t1Login = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'gv1-bank@toan1.com', password: 'password123' },
+    });
+    const { token: t1Token } = (await t1Login.json()) as { token: string };
+
+    const t2Login = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'gv2-bank@toan1.com', password: 'password123' },
+    });
+    const { token: t2Token } = (await t2Login.json()) as { token: string };
+
+    // 3. Admin adds a shared D1 question
+    const adminAdd = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        scope: 'd1',
+        grade: 'Toán 8',
+        chapter: 'Học kỳ 1',
+        lesson: 'Hằng đẳng thức',
+        questions: [
+          {
+            type: 'sa',
+            question: '$(x+1)^2 = ?$ khi $x=2$',
+            correct_option: '9',
+          },
+        ],
+      },
+    });
+    expect(adminAdd.status).toBe(201);
+    const adminAddBody = (await adminAdd.json()) as {
+      items: Array<{ id: string; bankScope?: string }>;
+    };
+    const sharedQuestionId = adminAddBody.items[0]!.id;
+    expect(adminAddBody.items[0]?.bankScope).toBe('d1');
+
+    // 4. Teacher can read shared D1 bank, but gets 403 trying to POST/PUT/DELETE shared D1 questions
+    const t1ReadD1 = await req(fetch, env, '/api/v1/admin/bank?scope=d1', { token: t1Token });
+    expect(t1ReadD1.status).toBe(200);
+    const t1ReadD1Body = (await t1ReadD1.json()) as { items: Array<{ id: string }> };
+    expect(t1ReadD1Body.items.map((i) => i.id)).toContain(sharedQuestionId);
+
+    const t1AddD1 = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        scope: 'd1',
+        grade: 'Toán 8',
+        chapter: 'Học kỳ 1',
+        lesson: 'Test',
+        questions: [{ type: 'sa', question: '1+1=?', correct_option: '2' }],
+      },
+    });
+    expect(t1AddD1.status).toBe(403);
+
+    // Even if teacher tries spoofing source: 'teacher_private' inside scope='d1', still 403
+    const t1SpoofD1 = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        grade: 'Toán 8',
+        chapter: 'Học kỳ 1',
+        lesson: 'Test',
+        questions: [
+          { type: 'sa', question: '1+1=?', correct_option: '2', source: 'teacher_private' },
+        ],
+      },
+    });
+    expect(t1SpoofD1.status).toBe(403);
+
+    const t1EditShared = await req(fetch, env, `/api/v1/admin/bank/${sharedQuestionId}`, {
+      method: 'PUT',
+      token: t1Token,
+      body: {
+        grade: 'Toán 8',
+        chapter: 'Học kỳ 1',
+        lesson: 'Hằng đẳng thức',
+        type: 'sa',
+        question: 'Sửa trái phép',
+        correct_option: '0',
+      },
+    });
+    expect(t1EditShared.status).toBe(403);
+
+    const t1DelShared = await req(fetch, env, `/api/v1/admin/bank/${sharedQuestionId}`, {
+      method: 'DELETE',
+      token: t1Token,
+    });
+    expect(t1DelShared.status).toBe(403);
+
+    // 5. Teacher 1 creates a question in their private "Ngân hàng GV"
+    const t1AddPrivate = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        scope: 'teacher',
+        grade: 'Toán 10',
+        chapter: 'Học kỳ 1',
+        lesson: 'Mệnh đề',
+        questions: [
+          {
+            type: 'sa',
+            question: 'Câu hỏi riêng của GV1: $2+3=?$',
+            correct_option: '5',
+          },
+        ],
+      },
+    });
+    expect(t1AddPrivate.status).toBe(201);
+    const t1AddPrivateBody = (await t1AddPrivate.json()) as {
+      items: Array<{ id: string; bankScope?: string; source?: string }>;
+    };
+    const t1PrivateId = t1AddPrivateBody.items[0]!.id;
+    expect(t1AddPrivateBody.items[0]?.bankScope).toBe('teacher');
+    expect(t1AddPrivateBody.items[0]?.source).toBe('teacher_private');
+
+    // 6. Verify strict isolation:
+    // - GV1 sees it in ?scope=teacher
+    const t1PrivateList = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t1Token,
+    });
+    expect(t1PrivateList.status).toBe(200);
+    const t1PrivateBody = (await t1PrivateList.json()) as { items: Array<{ id: string }> };
+    expect(t1PrivateBody.items.map((i) => i.id)).toEqual([t1PrivateId]);
+
+    // - Does NOT leak into shared ?scope=d1
+    const sharedList = await req(fetch, env, '/api/v1/admin/bank?scope=d1', { token: adminToken });
+    const sharedBody = (await sharedList.json()) as { items: Array<{ id: string }> };
+    expect(sharedBody.items.map((i) => i.id)).not.toContain(t1PrivateId);
+
+    // - GV2 and Admin do NOT see GV1's private questions in ?scope=teacher
+    const t2PrivateList = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t2Token,
+    });
+    expect(((await t2PrivateList.json()) as { items: unknown[] }).items).toHaveLength(0);
+
+    const adminPrivateList = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: adminToken,
+    });
+    expect(((await adminPrivateList.json()) as { items: unknown[] }).items).toHaveLength(0);
+
+    // - GV2 and Admin CANNOT edit or delete GV1's private question (403)
+    const t2EditT1 = await req(fetch, env, `/api/v1/admin/bank/${t1PrivateId}`, {
+      method: 'PUT',
+      token: t2Token,
+      body: {
+        grade: 'Toán 10',
+        chapter: 'Học kỳ 1',
+        lesson: 'Mệnh đề',
+        type: 'sa',
+        question: 'Sửa trộm',
+        correct_option: '9',
+      },
+    });
+    expect(t2EditT1.status).toBe(403);
+
+    const adminDelT1 = await req(fetch, env, `/api/v1/admin/bank/${t1PrivateId}`, {
+      method: 'DELETE',
+      token: adminToken,
+    });
+    expect(adminDelT1.status).toBe(403);
+
+    // 7. GV1 can edit and delete their own private question
+    const t1EditOwn = await req(fetch, env, `/api/v1/admin/bank/${t1PrivateId}`, {
+      method: 'PUT',
+      token: t1Token,
+      body: {
+        grade: 'Toán 10',
+        chapter: 'Học kỳ 1',
+        lesson: 'Mệnh đề',
+        type: 'sa',
+        question: 'Câu hỏi riêng GV1 (đã sửa): $3+4=?$',
+        correct_option: '7',
+      },
+    });
+    expect(t1EditOwn.status).toBe(200);
+    const t1EditOwnBody = (await t1EditOwn.json()) as { item: { correct_option?: string } };
+    expect(t1EditOwnBody.item.correct_option).toBe('7');
+
+    const t1DelOwn = await req(fetch, env, `/api/v1/admin/bank/${t1PrivateId}`, {
+      method: 'DELETE',
+      token: t1Token,
+    });
+    expect(t1DelOwn.status).toBe(200);
+
+    const t1PrivateAfter = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t1Token,
+    });
+    expect(((await t1PrivateAfter.json()) as { items: unknown[] }).items).toHaveLength(0);
+  });
+
   it('persists studentCode (SBD) and tabSwitchCount on official exams, and skips D1 storage in practice mode', async () => {
     const { fetch, env } = makeApp();
 

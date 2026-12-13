@@ -106,7 +106,7 @@ export interface QuizBankQuestion {
   chapterName?: string;
   lessonName?: string;
   questionTypeName?: string;
-  sourceBank?: 'hoc_io_vn' | 'd1';
+  sourceBank?: 'hoc_io_vn' | 'd1' | 'teacher';
   rawId?: string;
   createdAt?: string;
 }
@@ -272,7 +272,9 @@ export function toExamQuestion(
   }
 
   const sourceParts = [q.subjectName, q.chapterName, q.lessonName].filter(Boolean);
-  const isD1 = q.sourceBank === 'd1';
+  const isTeacherBank = q.sourceBank === 'teacher';
+  const isD1 = q.sourceBank === 'd1' || isTeacherBank;
+  const localBankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
 
   return {
     id: isD1 ? q.rawId || `d1_${q.id}` : `qb_${q.id}`,
@@ -294,8 +296,8 @@ export function toExamQuestion(
     is_dynamic: q.isDynamic,
     source: isD1
       ? sourceParts.length > 0
-        ? `Ngân hàng D1 · ${sourceParts.join(' › ')}`
-        : 'Ngân hàng D1'
+        ? `${localBankLabel} · ${sourceParts.join(' › ')}`
+        : localBankLabel
       : sourceParts.length > 0
         ? `api.hoc.io.vn · ${sourceParts.join(' › ')}`
         : 'api.hoc.io.vn',

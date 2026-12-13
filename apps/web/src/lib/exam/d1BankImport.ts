@@ -1,4 +1,9 @@
-import type { BankQuestionRecord, ExamDifficulty, ExamQuestionType } from '@toan1/shared';
+import {
+  TEACHER_PRIVATE_BANK_SOURCE,
+  type BankQuestionRecord,
+  type ExamDifficulty,
+  type ExamQuestionType,
+} from '@toan1/shared';
 import { isDynamicQuestionTemplate } from './dynamicQuestionEngine';
 import { parseLenientQuizJson } from './lenientQuizParser';
 import { normalizeMsqCorrectOption, type QuizBankQuestion } from './quizbankApi';
@@ -465,10 +470,15 @@ export function d1RecordToQuizBankQuestion(
       is_dynamic: record.isDynamic,
     });
 
+  const sourceBank: 'd1' | 'teacher' =
+    record.bankScope === 'teacher' || record.source === TEACHER_PRIVATE_BANK_SOURCE
+      ? 'teacher'
+      : 'd1';
+
   return {
     id: numericId,
     rawId: record.id,
-    sourceBank: 'd1',
+    sourceBank,
     question_type_id: record.questionTypeId ?? 0,
     type: record.type,
     question: record.question,

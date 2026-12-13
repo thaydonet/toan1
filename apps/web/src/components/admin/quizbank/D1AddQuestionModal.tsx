@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type SyntheticEvent } from 'react';
-import type { BankQuestionRecord, ExamDifficulty, ExamQuestionType } from '@toan1/shared';
+import type {
+  BankQuestionRecord,
+  BankScope,
+  ExamDifficulty,
+  ExamQuestionType,
+} from '@toan1/shared';
 import { FileJson, Pencil, Plus, RefreshCw, Sparkles, Upload, X } from 'lucide-react';
 import { apiRequest } from '../../../lib/api-client';
 import {
@@ -19,6 +24,7 @@ import ExamMathContent from '../../exam/ExamMathContent';
 interface D1AddQuestionModalProps {
   isOpen: boolean;
   initialTab: 'single' | 'json';
+  bankScope?: BankScope;
   editingRecord?: BankQuestionRecord | null;
   defaultGrade?: string;
   defaultChapter?: string;
@@ -34,6 +40,7 @@ interface D1AddQuestionModalProps {
 export function D1AddQuestionModal({
   isOpen,
   initialTab,
+  bankScope = 'd1',
   editingRecord = null,
   defaultGrade = 'Toán 9',
   defaultChapter = 'Học kỳ 1',
@@ -46,6 +53,9 @@ export function D1AddQuestionModal({
   onUpdated,
 }: D1AddQuestionModalProps) {
   const isEditing = Boolean(editingRecord);
+  const isTeacherBank =
+    bankScope === 'teacher' || editingRecord?.bankScope === 'teacher';
+  const bankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
   const [activeTab, setActiveTab] = useState<'single' | 'json'>(initialTab);
 
   // Tab 1: Single / Edit question state
@@ -271,6 +281,7 @@ export function D1AddQuestionModal({
       const res = await apiRequest<{ insertedCount: number }>('/api/v1/admin/bank', {
         method: 'POST',
         body: {
+          scope: bankScope,
           grade: grade.trim() || 'Toán 9',
           chapter: chapter.trim(),
           lesson: lesson.trim(),
@@ -310,8 +321,8 @@ export function D1AddQuestionModal({
         err instanceof Error
           ? err.message
           : editingRecord
-            ? 'Không thể cập nhật câu hỏi D1.'
-            : 'Không thể lưu câu hỏi vào D1.',
+            ? `Không thể cập nhật câu hỏi trong ${bankLabel}.`
+            : `Không thể lưu câu hỏi vào ${bankLabel}.`,
       );
     } finally {
       setBusy(false);
@@ -333,13 +344,16 @@ export function D1AddQuestionModal({
       return;
     }
 
-    const payload = buildD1BankImportPayload(parsed, {
-      grade: importGrade,
-      chapter: importChapter,
-      lesson: importLesson,
-      questionType: importQuestionType,
-      forceDynamicAll,
-    });
+    const payload = {
+      ...buildD1BankImportPayload(parsed, {
+        grade: importGrade,
+        chapter: importChapter,
+        lesson: importLesson,
+        questionType: importQuestionType,
+        forceDynamicAll,
+      }),
+      scope: bankScope,
+    };
 
     setBusy(true);
     try {
@@ -351,7 +365,9 @@ export function D1AddQuestionModal({
       onSaved({ insertedCount: res.insertedCount, targetGrade: payload.grade });
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể import câu hỏi JSON vào D1.');
+      setError(
+        err instanceof Error ? err.message : `Không thể import câu hỏi JSON vào ${bankLabel}.`,
+      );
     } finally {
       setBusy(false);
     }
@@ -364,8 +380,8 @@ export function D1AddQuestionModal({
       aria-modal="true"
       aria-label={
         isEditing
-          ? 'Sửa câu hỏi Ngân hàng D1'
-          : 'Thêm câu hỏi hoặc Import JSON vào Ngân hàng D1'
+          ? `Sửa câu hỏi ${bankLabel}`
+          : `Thêm câu hỏi hoặc Import JSON vào ${bankLabel}`
       }
     >
       <div className="admin-modal" style={{ maxWidth: 820 }}>
@@ -373,8 +389,10 @@ export function D1AddQuestionModal({
           <div>
             <h3 style={{ margin: 0, fontSize: '1.15rem' }}>
               {isEditing
-                ? `✏️ Sửa câu hỏi Ngân hàng D1 (ID: ${editingRecord?.id})`
-                : '☁️ Thêm câu hỏi vào Ngân hàng D1'}
+                ? `✏️ Sửa câu hỏi ${bankLabel} (ID: ${editingRecord?.id})`
+                : isTeacherBank
+                  ? `👩‍🏫 Thêm câu hỏi vào ${bankLabel}`
+                  : `☁️ Thêm câu hỏi vào ${bankLabel}`}
             </h3>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#4f685d' }}>
               Hỗ trợ câu hỏi tĩnh, <strong>Câu động</strong> (<code>!a:1:9!</code>,{' '}
@@ -678,7 +696,7 @@ export function D1AddQuestionModal({
                   ? 'Đang lưu...'
                   : isEditing
                     ? 'Lưu thay đổi'
-                    : 'Lưu vào Ngân hàng D1'}
+                    : `Lưu vào ${bankLabel}`}
               </button>
             </div>
           </form>
@@ -883,7 +901,7 @@ export function D1AddQuestionModal({
                 <Upload size={15} />{' '}
                 {busy
                   ? 'Đang import...'
-                  : `Import ${parsedJson?.questions.length ?? 0} câu vào Ngân hàng D1`}
+                  : `Import ${parsedJson?.questions.length ?? 0} câu vào ${bankLabel}`}
               </button>
             </div>
           </form>

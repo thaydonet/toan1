@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { BankQuestionRecord } from '@toan1/shared';
+import type { BankQuestionRecord, BankScope } from '@toan1/shared';
 import { BookOpen, ChevronDown, Database, Layers } from 'lucide-react';
 import { buildD1SidebarTree, type D1BankScope } from '../../../lib/exam/d1BankImport';
 
@@ -7,6 +7,8 @@ interface D1QuizBankSidebarProps {
   items: readonly BankQuestionRecord[];
   loading: boolean;
   activePath: string;
+  bankScope?: BankScope;
+  canManage?: boolean;
   onSelectScope: (scope: D1BankScope, path: string, name: string, gradeName: string) => void;
 }
 
@@ -14,8 +16,13 @@ export function D1QuizBankSidebar({
   items,
   loading,
   activePath,
+  bankScope = 'd1',
+  canManage = true,
   onSelectScope,
 }: D1QuizBankSidebarProps) {
+  const isTeacherBank = bankScope === 'teacher';
+  const bankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
+  const allLabel = isTeacherBank ? 'Tất cả câu hỏi GV' : 'Tất cả câu hỏi D1';
   const tree = useMemo(() => buildD1SidebarTree(items), [items]);
   const [openGrades, setOpenGrades] = useState<string[]>([]);
   const [openChapters, setOpenChapters] = useState<string[]>([]);
@@ -36,15 +43,17 @@ export function D1QuizBankSidebar({
     <div className="qb-sidebar-inner">
       <div className="qb-sidebar-head">
         <h2>
-          <BookOpen size={18} /> Ngân hàng câu hỏi
+          <BookOpen size={18} /> {bankLabel}
         </h2>
-        <span className="qb-sidebar-pill">Cloudflare D1 · Toán 1–12</span>
+        <span className="qb-sidebar-pill">
+          {isTeacherBank ? 'Ngân hàng GV · Riêng tư' : 'Cloudflare D1 · Toán 1–12'}
+        </span>
       </div>
 
       <button
         type="button"
         className={`qb-tree-all-btn ${activePath === '' ? 'is-active' : ''}`}
-        onClick={() => onSelectScope({}, '', 'Tất cả câu hỏi D1', '')}
+        onClick={() => onSelectScope({}, '', allLabel, '')}
       >
         <Database size={16} />
         <span>Tất cả câu hỏi ({items.length})</span>
@@ -52,12 +61,18 @@ export function D1QuizBankSidebar({
 
       {loading ? (
         <div style={{ padding: '0.75rem', fontSize: '0.84rem', color: '#64748b' }}>
-          Đang tải cây chuyên đề từ Cloudflare D1...
+          Đang tải cây chuyên đề từ {bankLabel}...
         </div>
       ) : tree.length === 0 ? (
         <div style={{ padding: '0.75rem', fontSize: '0.84rem', color: '#64748b' }}>
-          Chưa có câu hỏi D1. Bấm <strong>+ Thêm câu hỏi</strong> hoặc <strong>Import JSON</strong>{' '}
-          để nạp câu hỏi.
+          {canManage ? (
+            <>
+              Chưa có câu hỏi trong {bankLabel}. Bấm <strong>+ Thêm câu hỏi</strong> hoặc{' '}
+              <strong>Import JSON</strong> để nạp câu hỏi.
+            </>
+          ) : (
+            <>Chưa có câu hỏi nào trong {bankLabel}.</>
+          )}
         </div>
       ) : (
         <div>

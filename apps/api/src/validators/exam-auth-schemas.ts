@@ -2,6 +2,7 @@ import {
   hasDynamicTemplateTokens,
   type AssignmentStatus,
   type AssignmentType,
+  type BankScope,
   type ExamConfig,
   type ExamDifficulty,
   type ExamQuestion,
@@ -895,6 +896,7 @@ export interface BankQuestionCreateItem extends ExamQuestion {
 }
 
 export interface CreateBankQuestionsPayload {
+  scope: BankScope;
   grade: string;
   chapter: string;
   lesson: string;
@@ -909,6 +911,7 @@ export function validateCreateBankQuestionsPayload(
   if (!isPlainObject(input)) {
     return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
   }
+  const scope: BankScope = input.scope === 'teacher' ? 'teacher' : 'd1';
   const grade = asTrimmedString(input.grade) || 'Toán 1';
   const chapter = asTrimmedString(input.chapter).slice(0, 160);
   const lesson = asTrimmedString(input.lesson).slice(0, 160);
@@ -947,6 +950,7 @@ export function validateCreateBankQuestionsPayload(
   return {
     ok: true,
     data: {
+      scope,
       grade,
       chapter,
       lesson,

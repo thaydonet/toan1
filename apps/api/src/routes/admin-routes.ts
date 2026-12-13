@@ -1,11 +1,13 @@
-import type {
-  AdminExamDetail,
-  AdminSubmissionDetail,
-  AdminSubmissionSummary,
-  BankQuestionRecord,
-  ExamQuestion,
-  SubmissionQuestionGrade,
-  TeacherStudentRecord,
+import {
+  TEACHER_PRIVATE_BANK_SOURCE,
+  type AdminExamDetail,
+  type AdminSubmissionDetail,
+  type AdminSubmissionSummary,
+  type BankQuestionRecord,
+  type BankScope,
+  type ExamQuestion,
+  type SubmissionQuestionGrade,
+  type TeacherStudentRecord,
 } from '@toan1/shared';
 import type { BankQuestionRow, UserRow } from '../repositories/types.js';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
@@ -68,6 +70,7 @@ function toBankQuestionRecord(r: BankQuestionRow): BankQuestionRecord {
     difficulty: r.difficulty,
     isDynamic: r.is_dynamic === 1 ? true : undefined,
     source: r.source || undefined,
+    bankScope: r.source === TEACHER_PRIVATE_BANK_SOURCE ? 'teacher' : 'd1',
     createdBy: r.created_by,
     createdAt: r.created_at,
   };
@@ -544,11 +547,17 @@ export async function handleAdminRoutes(
     });
   }
 
-  // Custom D1 Question Bank
+  // Custom D1 Question Bank & Private Teacher Bank
   if (method === 'GET' && path === '/api/v1/admin/bank') {
     const grade = url.searchParams.get('grade') ?? undefined;
     const type = url.searchParams.get('type') ?? undefined;
-    const rows = await ctx.repo.listBankQuestions(grade, type);
+    const scope: BankScope = url.searchParams.get('scope') === 'teacher' ? 'teacher' : 'd1';
+    const rows = await ctx.repo.listBankQuestions({
+      grade,
+      type,
+      scope,
+      ...(scope === 'teacher' ? { ownerId: auth.user.id } : {}),
+    });
     const items: BankQuestionRecord[] = rows.map(toBankQuestionRecord);
     return jsonResponse({ items });
   }
@@ -564,6 +573,21 @@ export async function handleAdminRoutes(
       return jsonResponse(
         { error: 'Câu hỏi ngân hàng không hợp lệ.', details: validation.errors },
         400,
+      );
+    }
+
+    const scope: BankScope =
+      url.searchParams.get('scope') === 'teacher' || validation.data.scope === 'teacher'
+        ? 'teacher'
+        : 'd1';
+
+    if (scope === 'd1' && auth.user.role !== 'admin') {
+      return jsonResponse(
+        {
+          error:
+            'Chỉ Admin mới có quyền thêm câu hỏi vào Ngân hàng D1 chung. Vui lòng lưu vào Ngân hàng GV của bạn.',
+        },
+        403,
       );
     }
 
@@ -584,7 +608,12 @@ export async function handleAdminRoutes(
         explanation: q.explanation ?? '',
         difficulty: q.difficulty ?? 'medium',
         isDynamic: q.is_dynamic,
-        source: q.source,
+        source:
+          scope === 'teacher'
+            ? TEACHER_PRIVATE_BANK_SOURCE
+            : q.source === TEACHER_PRIVATE_BANK_SOURCE
+              ? undefined
+              : q.source,
         createdBy: auth.user.id,
       })),
     );
@@ -598,6 +627,27 @@ export async function handleAdminRoutes(
   const bankItemMatch = /^\/api\/v1\/admin\/bank\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
   if (bankItemMatch) {
     const questionId = bankItemMatch[1]!;
+
+    if (method === 'PUT' || method === 'DELETE') {
+      const existing = await ctx.repo.getBankQuestionById(questionId);
+      if (!existing) {
+        return jsonResponse({ error: 'Không tìm thấy câu hỏi.' }, 404);
+      }
+      const isTeacherPrivate = existing.source === TEACHER_PRIVATE_BANK_SOURCE;
+      if (isTeacherPrivate) {
+        if (existing.created_by !== auth.user.id) {
+          return jsonResponse(
+            { error: 'Bạn không có quyền chỉnh sửa hoặc xóa câu hỏi trong Ngân hàng GV của người khác.' },
+            403,
+          );
+        }
+      } else if (auth.user.role !== 'admin') {
+        return jsonResponse(
+          { error: 'Chỉ Admin mới có quyền chỉnh sửa hoặc xóa câu hỏi trong Ngân hàng D1 chung.' },
+          403,
+        );
+      }
+    }
 
     if (method === 'PUT') {
       const parsedBody = await readJsonBodyWithLimit(request, LARGE_JSON_BODY_BYTES);

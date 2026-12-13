@@ -238,6 +238,10 @@ export interface AdminOverviewStats {
   averageScorePercent: number;
 }
 
+export type BankScope = 'd1' | 'teacher';
+
+export const TEACHER_PRIVATE_BANK_SOURCE = 'teacher_private';
+
 export interface BankQuestionRecord {
   id: string;
   grade: string;
@@ -256,6 +260,7 @@ export interface BankQuestionRecord {
   difficulty: ExamDifficulty;
   isDynamic?: boolean;
   source?: string;
+  bankScope?: BankScope;
   createdBy?: string | null;
   createdAt: string;
 }

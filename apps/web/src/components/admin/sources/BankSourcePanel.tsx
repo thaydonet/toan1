@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import type {
   BankQuestionRecord,
+  BankScope,
   ExamDifficulty,
   ExamQuestion,
   ExamQuestionType,
@@ -19,6 +20,7 @@ import {
   type QuestionMode,
   type SelectionState,
 } from '../../../lib/exam/bankRandomBuilder';
+import { D1_BANK_GRADES } from '../../../lib/exam/d1BankImport';
 import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
 import {
   detectGradeFromSubjectName,
@@ -37,6 +39,8 @@ import {
 } from '../../../lib/exam/quizbankApi';
 
 interface BankSourcePanelProps {
+  isAdmin?: boolean;
+  currentUserName?: string;
   onImportQuestions: (questions: ExamQuestion[], titleHint: string, gradeHint: string) => void;
   onOpenFullBank?: () => void;
 }
@@ -76,11 +80,11 @@ const MODE_SHORT_LABELS: Record<QuestionMode, string> = {
 };
 
 function resolveD1GradeHint(gradeLabel: string): string {
-  const match = /\b([1-9])\b/.exec(gradeLabel);
+  const match = /\b(1[0-2]|[1-9])\b/.exec(gradeLabel);
   return match?.[1] ? `Lớp ${match[1]}` : 'Khác';
 }
 
-function toD1ExamQuestion(item: BankQuestionRecord): ExamQuestion {
+function toD1ExamQuestion(item: BankQuestionRecord, bankLabel: string): ExamQuestion {
   return {
     id: item.id,
     type: item.type,
@@ -92,7 +96,9 @@ function toD1ExamQuestion(item: BankQuestionRecord): ExamQuestion {
     correct_option: item.correct_option,
     explanation: item.explanation,
     difficulty: item.difficulty,
-    source: [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || 'Ngân hàng D1',
+    source_bank: 'd1',
+    ...(item.isDynamic ? { is_dynamic: true } : {}),
+    source: [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || bankLabel,
   };
 }
 
@@ -146,10 +152,20 @@ function ModeInput({ mode, label, value, max, onChange }: ModeInputProps) {
   );
 }
 
-export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourcePanelProps) {
-  const [sourceMode, setSourceMode] = useState<'mysql' | 'd1'>('mysql');
+export function BankSourcePanel({
+  isAdmin = false,
+  currentUserName = '',
+  onImportQuestions,
+  onOpenFullBank,
+}: BankSourcePanelProps) {
+  const [sourceMode, setSourceMode] = useState<'mysql' | 'd1' | 'teacher'>('mysql');
   const [quizTitle, setQuizTitle] = useState('Đề thi ngẫu nhiên');
   const [statusMsg, setStatusMsg] = useState('');
+
+  const isTeacherBank = sourceMode === 'teacher';
+  const localBankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
+  const canManageLocalBank = isTeacherBank || (sourceMode === 'd1' && isAdmin);
+  const localGradeList = isTeacherBank ? D1_BANK_GRADES : D1_GRADES;
 
   // ---------------- MySQL (api.hoc.io.vn) state ----------------
   const [mysqlSubjects, setMysqlSubjects] = useState<QuizBankSubject[]>([]);
@@ -357,24 +373,37 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     };
   }, [mysqlLessonId, currentMysqlSubjectName, currentMysqlChapterName, currentMysqlLessonName]);
 
-  // Load D1 bank items
-  const loadD1Bank = useCallback(async () => {
+  // Load D1 / Ngân hàng GV items
+  const loadD1Bank = useCallback(async (scope: BankScope) => {
     setLoadingD1(true);
     setD1Error('');
     try {
-      const res = await apiRequest<{ items: BankQuestionRecord[] }>('/api/v1/admin/bank');
+      const res = await apiRequest<{ items: BankQuestionRecord[] }>(
+        `/api/v1/admin/bank?scope=${scope}`,
+      );
       setD1Items(res.items ?? []);
     } catch (err) {
       setD1Items([]);
-      setD1Error(err instanceof Error ? err.message : 'Không tải được Ngân hàng D1.');
+      setD1Error(
+        err instanceof Error
+          ? err.message
+          : `Không tải được ${scope === 'teacher' ? 'Ngân hàng GV' : 'Ngân hàng D1'}.`,
+      );
     } finally {
       setLoadingD1(false);
     }
   }, []);
 
   useEffect(() => {
-    if (sourceMode === 'd1') {
-      void loadD1Bank();
+    if (sourceMode === 'd1' || sourceMode === 'teacher') {
+      setD1GradeFilter('all');
+      setD1TermFilter('all');
+      setD1SelectionConfig({});
+      setD1Success('');
+      setShowAddD1(false);
+      void loadD1Bank(sourceMode);
+    } else {
+      setShowAddD1(false);
     }
   }, [sourceMode, loadD1Bank]);
 
@@ -595,22 +624,24 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
         }
         const chosenRaw = pickRandomQuestionsByMode(group.items, state);
         for (const q of chosenRaw) {
-          pickedQuestions.push(toD1ExamQuestion(q));
+          pickedQuestions.push(toD1ExamQuestion(q, localBankLabel));
         }
       }
 
       if (pickedQuestions.length === 0) {
-        throw new Error('Không tìm thấy câu hỏi D1 phù hợp với lựa chọn của bạn.');
+        throw new Error(`Không tìm thấy câu hỏi ${localBankLabel} phù hợp với lựa chọn của bạn.`);
       }
 
       const ordered = sortByModeOrder(pickedQuestions);
       onImportQuestions(ordered, resolvedTitle, detectedGrade);
       setD1Success(
-        `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ Ngân hàng D1 và nạp vào trình soạn đề bên dưới.`,
+        `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ ${localBankLabel} và nạp vào trình soạn đề bên dưới.`,
       );
     } catch (err) {
       setD1Error(
-        err instanceof Error ? err.message : 'Có lỗi xảy ra khi bốc câu hỏi ngẫu nhiên từ D1.',
+        err instanceof Error
+          ? err.message
+          : `Có lỗi xảy ra khi bốc câu hỏi ngẫu nhiên từ ${localBankLabel}.`,
       );
     } finally {
       setIsGeneratingD1(false);
@@ -633,6 +664,10 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
   }, [addMode, bulkJsonText]);
 
   const handleSaveToD1Bank = async () => {
+    if (!canManageLocalBank) return;
+    const targetScope: BankScope = sourceMode === 'teacher' ? 'teacher' : 'd1';
+    const targetLabel = targetScope === 'teacher' ? 'Ngân hàng GV' : 'Ngân hàng D1';
+
     if (addMode === 'json') {
       if (!bulkJsonText.trim()) {
         setStatusMsg('Vui lòng dán nội dung JSON hoặc chọn file .json.');
@@ -644,11 +679,12 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
         return;
       }
 
-      setStatusMsg(`Đang lưu ${recovered.questions.length} câu vào Ngân hàng D1...`);
+      setStatusMsg(`Đang lưu ${recovered.questions.length} câu vào ${targetLabel}...`);
       try {
         const res = await apiRequest<{ insertedCount: number }>('/api/v1/admin/bank', {
           method: 'POST',
           body: {
+            scope: targetScope,
             grade: newGrade,
             chapter: newTerm.trim(),
             lesson: newLesson.trim(),
@@ -674,12 +710,11 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
           },
         });
         setStatusMsg(
-          `✅ Đã thêm ${res.insertedCount} câu hỏi (${newGrade} · ${newTerm}) vào Ngân hàng D1!`,
+          `✅ Đã thêm ${res.insertedCount} câu hỏi (${newGrade} · ${newTerm}) vào ${targetLabel}!`,
         );
         setBulkJsonText('');
         setShowAddD1(false);
-        setSourceMode('d1');
-        await loadD1Bank();
+        await loadD1Bank(targetScope);
       } catch (err) {
         setStatusMsg(`❌ ${err instanceof Error ? err.message : 'Lỗi lưu câu hỏi'}`);
       }
@@ -690,13 +725,14 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       setStatusMsg('Vui lòng nhập nội dung câu hỏi.');
       return;
     }
-    setStatusMsg('Đang lưu vào D1...');
+    setStatusMsg(`Đang lưu vào ${targetLabel}...`);
     try {
       const normalizedCorrect =
         newType === 'msq' ? normalizeMsqCorrectOption(newCorrect) : newCorrect.trim();
       await apiRequest('/api/v1/admin/bank', {
         method: 'POST',
         body: {
+          scope: targetScope,
           grade: newGrade,
           chapter: newTerm,
           lesson: newLesson.trim(),
@@ -720,7 +756,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
           ],
         },
       });
-      setStatusMsg(`✅ Đã thêm câu hỏi (${newGrade} · ${newTerm}) vào Ngân hàng D1!`);
+      setStatusMsg(`✅ Đã thêm câu hỏi (${newGrade} · ${newTerm}) vào ${targetLabel}!`);
       setNewQuestion('');
       setNewOptA('');
       setNewOptB('');
@@ -728,8 +764,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       setNewOptD('');
       setNewExpl('');
       setShowAddD1(false);
-      setSourceMode('d1');
-      await loadD1Bank();
+      await loadD1Bank(targetScope);
     } catch (err) {
       setStatusMsg(`❌ ${err instanceof Error ? err.message : 'Lỗi lưu câu hỏi'}`);
     }
@@ -753,6 +788,13 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
           >
             ☁️ Ngân hàng D1 (Toán 1–9 · Học kỳ 1, 2)
           </button>
+          <button
+            type="button"
+            className={`admin-btn ${sourceMode === 'teacher' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+            onClick={() => setSourceMode('teacher')}
+          >
+            👩‍🏫 Ngân hàng GV
+          </button>
         </div>
 
         <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
@@ -765,19 +807,24 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
               <ExternalLink size={14} /> Mở toàn màn hình Ngân hàng →
             </button>
           )}
-          <button
-            type="button"
-            className="admin-btn admin-btn-secondary"
-            onClick={() => setShowAddD1((v) => !v)}
-          >
-            <Plus size={14} /> Thêm câu vào Ngân hàng D1 (Toán 1–9)
-          </button>
+          {canManageLocalBank && (
+            <button
+              type="button"
+              className="admin-btn admin-btn-secondary"
+              onClick={() => setShowAddD1((v) => !v)}
+            >
+              <Plus size={14} />{' '}
+              {isTeacherBank
+                ? 'Thêm câu vào Ngân hàng GV'
+                : 'Thêm câu vào Ngân hàng D1 (Toán 1–9)'}
+            </button>
+          )}
         </div>
       </div>
 
       {statusMsg && <div className="admin-alert is-warning">{statusMsg}</div>}
 
-      {showAddD1 && (
+      {showAddD1 && canManageLocalBank && (
         <div
           style={{
             padding: '0.9rem',
@@ -800,7 +847,9 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             }}
           >
             <strong style={{ fontSize: '0.92rem', color: '#13261f' }}>
-              ☁️ Tạo câu hỏi Ngân hàng D1 (Toán 1 – Toán 9 · Học kỳ 1, 2)
+              {isTeacherBank
+                ? '👩‍🏫 Tạo câu hỏi Ngân hàng GV (Riêng tư)'
+                : '☁️ Tạo câu hỏi Ngân hàng D1 (Toán 1 – Toán 9 · Học kỳ 1, 2)'}
             </strong>
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <button
@@ -824,9 +873,9 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
 
           <div className="admin-form-grid">
             <label className="admin-field">
-              Lớp (Toán 1–9)
+              {isTeacherBank ? 'Lớp (Toán 1–12)' : 'Lớp (Toán 1–9)'}
               <select value={newGrade} onChange={(e) => setNewGrade(e.target.value)}>
-                {D1_GRADES.map((g) => (
+                {localGradeList.map((g) => (
                   <option key={g} value={g}>
                     {g}
                   </option>
@@ -1019,7 +1068,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
               className="admin-btn admin-btn-primary"
               onClick={() => void handleSaveToD1Bank()}
             >
-              Lưu vào Ngân hàng D1
+              Lưu vào {localBankLabel}
             </button>
             <button
               type="button"
@@ -1288,21 +1337,33 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
         </div>
       ) : (
         <div className="admin-bank-builder-grid">
-          {/* Column 1: Step 1 - D1 Grade & Term */}
+          {/* Column 1: Step 1 - D1 / Teacher Grade & Term */}
           <div className="admin-bank-col-card is-sticky">
             <h3 className="admin-bank-step-title">
               <span className="admin-bank-step-num is-step1">1</span>
-              Chọn Nội dung (D1)
+              Chọn Nội dung ({isTeacherBank ? 'Ngân hàng GV' : 'D1'})
             </h3>
 
+            {isTeacherBank ? (
+              <p style={{ margin: '0 0 0.6rem', fontSize: '0.78rem', color: '#166534', fontWeight: 600 }}>
+                🔒 Ngân hàng riêng của {currentUserName || 'bạn'}
+              </p>
+            ) : (
+              !isAdmin && (
+                <p style={{ margin: '0 0 0.6rem', fontSize: '0.78rem', color: '#475569', fontWeight: 600 }}>
+                  👁️ Chỉ xem &amp; chọn câu hỏi tạo đề
+                </p>
+              )
+            )}
+
             <label className="admin-field">
-              Lớp (Toán 1–9)
+              {isTeacherBank ? 'Lớp (Toán 1–12)' : 'Lớp (Toán 1–9)'}
               <select
                 value={d1GradeFilter}
                 onChange={(e) => setD1GradeFilter(e.target.value)}
               >
                 <option value="all">Tất cả lớp ({d1Items.length} câu)</option>
-                {D1_GRADES.map((g) => (
+                {localGradeList.map((g) => (
                   <option key={g} value={g}>
                     {g} ({d1GradeCounts[g] ?? 0} câu)
                   </option>
@@ -1333,7 +1394,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
                 <div className="admin-bank-selected-head">
                   <h4>
                     <span className="admin-bank-selected-dot" />
-                    Các dạng toán D1 đã chọn ({d1SelectedList.length})
+                    Các dạng toán {isTeacherBank ? 'GV' : 'D1'} đã chọn ({d1SelectedList.length})
                   </h4>
                   <button
                     type="button"
@@ -1354,7 +1415,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
                       <div key={key} className="admin-bank-selected-row">
                         <div className="admin-bank-selected-info">
                           <span className="admin-bank-selected-name">
-                            {group?.title ?? 'Nhóm câu hỏi D1'}
+                            {group?.title ?? `Nhóm câu hỏi ${isTeacherBank ? 'GV' : 'D1'}`}
                           </span>
                           {group?.subtitle && (
                             <span className="admin-bank-selected-sub">{group.subtitle}</span>
@@ -1393,14 +1454,23 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
 
               {loadingD1 ? (
                 <div className="admin-bank-empty">
-                  <strong>Đang tải thống kê Ngân hàng D1...</strong>
+                  <strong>Đang tải thống kê {localBankLabel}...</strong>
                 </div>
               ) : d1VisibleGroups.length === 0 ? (
                 <div className="admin-bank-empty">
-                  <strong>Chưa có câu hỏi D1 cho bộ lọc hiện tại.</strong>
+                  <strong>Chưa có câu hỏi {isTeacherBank ? 'GV' : 'D1'} cho bộ lọc hiện tại.</strong>
                   <p>
-                    Bấm <strong>+ Thêm câu vào Ngân hàng D1 (Toán 1–9)</strong> ở trên để thêm câu
-                    hỏi mới.
+                    {canManageLocalBank ? (
+                      <>
+                        Bấm{' '}
+                        <strong>
+                          + {isTeacherBank ? 'Thêm câu vào Ngân hàng GV' : 'Thêm câu vào Ngân hàng D1 (Toán 1–9)'}
+                        </strong>{' '}
+                        ở trên để thêm câu hỏi mới.
+                      </>
+                    ) : (
+                      'Chưa có câu hỏi nào trong Ngân hàng D1 cho bộ lọc này.'
+                    )}
                   </p>
                 </div>
               ) : (

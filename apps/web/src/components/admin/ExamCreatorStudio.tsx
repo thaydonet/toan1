@@ -11,7 +11,7 @@ import { WordSourcePanel } from './sources/WordSourcePanel';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 
 const SOURCES: readonly { id: CreatorSourceId; icon: string; title: string; sub: string }[] = [
-  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'api.hoc.io.vn (10–12) · D1 (Toán 1–9)' },
+  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'api.hoc.io.vn · D1 · GV' },
   { id: 'json', icon: '📋', title: 'File JSON', sub: 'Nhập & phục hồi lỗi' },
   { id: 'latex', icon: '📐', title: 'File LaTeX', sub: 'Ex_TeX & TikZ SVG' },
   { id: 'word', icon: '📝', title: 'File Word', sub: '.docx + MathType' },
@@ -27,6 +27,8 @@ interface IncomingBankImport {
 }
 
 interface ExamCreatorStudioProps {
+  isAdmin?: boolean;
+  currentUserName?: string;
   initialSource?: CreatorSourceId;
   incomingBankImport?: IncomingBankImport | null;
   onOpenFullBank?: () => void;
@@ -34,6 +36,8 @@ interface ExamCreatorStudioProps {
 }
 
 export function ExamCreatorStudio({
+  isAdmin = false,
+  currentUserName = '',
   initialSource = 'bank',
   incomingBankImport = null,
   onOpenFullBank,
@@ -101,7 +105,7 @@ export function ExamCreatorStudio({
       incomingBankImport.gradeHint,
     );
     setIncomingBanner(
-      `✅ Đã nạp ${incomingBankImport.questions.length} câu hỏi từ Ngân hàng api.hoc.io.vn vào trình soạn đề bên dưới.`,
+      `✅ Đã nạp ${incomingBankImport.questions.length} câu hỏi từ Ngân hàng câu hỏi vào trình soạn đề bên dưới.`,
     );
   }, [incomingBankImport]);
 
@@ -168,6 +172,8 @@ export function ExamCreatorStudio({
 
       {activeSource === 'bank' && (
         <BankSourcePanel
+          isAdmin={isAdmin}
+          currentUserName={currentUserName}
           onOpenFullBank={onOpenFullBank}
           onImportQuestions={(qs, title, grade) => handleImport('bank', qs, title, grade)}
         />

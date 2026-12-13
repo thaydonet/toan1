@@ -152,4 +152,29 @@ describe('d1BankImport helpers', () => {
     expect(tree.map((g) => g.name)).toEqual(['Toán 2', 'Toán 9']);
     expect(tree[1]?.chapters[0]?.lessons[0]?.questionTypes[0]?.name).toBe('toan-9-hk1-duong-tron');
   });
+
+  it('maps private teacher bank records to sourceBank=teacher and Ngân hàng GV source label', () => {
+    const teacherRecord: BankQuestionRecord = {
+      id: '202',
+      grade: 'Toán 10',
+      chapter: 'Học kỳ 1',
+      lesson: 'Mệnh đề',
+      type: 'sa',
+      question: 'Số tự nhiên nhỏ nhất là?',
+      correct_option: '0',
+      difficulty: 'easy',
+      source: 'teacher_private',
+      bankScope: 'teacher',
+      createdBy: 'gv1',
+      createdAt: '2026-01-01',
+    };
+
+    const mapped = d1RecordToQuizBankQuestion(teacherRecord, 0);
+    expect(mapped.sourceBank).toBe('teacher');
+
+    const examQ = toExamQuestion(mapped, { materializeDynamic: false });
+    expect(examQ.id).toBe('202');
+    expect(examQ.source_bank).toBe('d1');
+    expect(examQ.source).toContain('Ngân hàng GV');
+  });
 });

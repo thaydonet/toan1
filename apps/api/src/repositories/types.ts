@@ -3,6 +3,7 @@ import type {
   AdminSubmissionSummary,
   AssignmentStatus,
   AssignmentType,
+  BankScope,
   ExamDifficulty,
   ExamQuestionType,
   ExamShowResultsMode,
@@ -347,6 +348,13 @@ export interface BankQuestionInsert {
   createdBy: string | null;
 }
 
+export interface ListBankQuestionsOptions {
+  grade?: string;
+  type?: string;
+  scope?: BankScope;
+  ownerId?: string;
+}
+
 export interface BankQuestionUpdate {
   grade: string;
   chapter: string;
@@ -620,7 +628,8 @@ export interface Toan1Repository {
   deleteExamAttempt(id: string): Promise<boolean>;
 
   // Custom Question Bank & Overview
-  listBankQuestions(gradeFilter?: string, typeFilter?: string): Promise<BankQuestionRow[]>;
+  listBankQuestions(options?: ListBankQuestionsOptions): Promise<BankQuestionRow[]>;
+  getBankQuestionById(id: string): Promise<BankQuestionRow | null>;
   insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]>;
   updateBankQuestion(id: string, patch: BankQuestionUpdate): Promise<BankQuestionRow | null>;
   deleteBankQuestion(id: string): Promise<boolean>;

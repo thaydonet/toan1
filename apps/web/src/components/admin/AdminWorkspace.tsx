@@ -201,6 +201,8 @@ export function AdminWorkspace() {
 
       {activeTab === 'bank' && (
         <QuizBankTab
+          isAdmin={isAdmin}
+          currentUserName={user.fullName}
           onSendToExamCreator={(questions, titleHint, gradeHint) => {
             setPendingBankImport({
               questions,
@@ -216,6 +218,8 @@ export function AdminWorkspace() {
 
       {activeTab === 'create' && (
         <ExamCreatorStudio
+          isAdmin={isAdmin}
+          currentUserName={user.fullName}
           initialSource={creatorSource}
           incomingBankImport={pendingBankImport}
           onOpenFullBank={() => switchTab('bank')}
