@@ -1,37 +1,350 @@
-import { useMemo, useState } from 'react';
-import type { GradeDiscoveryCatalog } from '../../lib/kham-pha/schema';
+import { useEffect, useMemo, useState } from 'react';
+import type { DiscoveryFormat, GradeDiscoveryCatalog } from '../../lib/kham-pha/schema';
 import { getGradeGameRoutes } from '../../lib/kham-pha/grade-games';
+import type { GradeManipulativeEntry } from '../../lib/kham-pha/manipulatives';
+import {
+  DISCOVERY_PROGRESS_EVENT,
+  completeDiscoveryFormat,
+  getGradeFormatStatus,
+  isDiscoveryCompleted,
+  readDiscoveryProgress,
+  type DiscoveryProgress,
+} from '../../lib/kham-pha/passport';
+import ManipulativeHost from '../hoc-toan/manipulatives/ManipulativeHost';
+import '../hoc-toan/hoc-toan-h1.css';
+import { DiscoveryRichCard, type DiscoveryCardData } from './DiscoveryRichCard';
+import { VisualGallery } from './VisualGallery';
 
-type Filter = 'all' | 'visual' | 'video' | 'lab' | 'game';
-const labels: Record<Filter, string> = { all: 'Tất cả', visual: '🖼️ Hình', video: '🎬 Video', lab: '🧪 Lab', game: '🎮 Game' };
-const labHrefs: Record<string, string> = {
-  'geometry-studio': '/kham-pha/ve-hinh-hoc-2d/',
-  'probability-lab': '/kham-pha/phong-thi-nghiem-xac-suat/',
-  'graph-studio': '/kham-pha/ve-do-thi-ham-so/',
-  'function-explorer': '/kham-pha/kham-pha-ham-so/',
-  'vector-playground': '/kham-pha/kham-pha-vector-2d/',
-  'tangent-derivative': '/kham-pha/tiep-tuyen-va-dao-ham/',
+export interface GradeLabMeta {
+  id: string;
+  title: string;
+  summary: string;
+  href: string;
+  estimatedMinutes?: number;
+}
+
+type HubTab = 'chapters' | 'visual' | 'video' | 'lab' | 'game';
+
+const TAB_LABELS: Record<HubTab, string> = {
+  chapters: '📚 Theo chủ đề SGK',
+  visual: '🖼️ Hình minh họa',
+  video: '🎬 Video',
+  lab: '🧪 Mô phỏng & Học cụ',
+  game: '🎮 Games',
 };
 
-export function GradeDiscoveryHub({ catalog }: { catalog: GradeDiscoveryCatalog }) {
-  const [filter, setFilter] = useState<Filter>('all');
-  const items = useMemo(() => [
-    ...catalog.visuals.map((item) => ({ id: item.id, type: 'visual' as const, title: item.title, summary: item.summary, href: `/kham-pha/hinh-minh-hoa/${item.slug}/` })),
-    ...catalog.videos.map((item) => ({ id: item.id, type: 'video' as const, title: item.title, summary: item.summary, href: `/kham-pha/video/${item.slug}/` })),
-    ...catalog.labIds.map((id) => ({ id, type: 'lab' as const, title: `Phòng thí nghiệm ${id.replaceAll('-', ' ')}`, summary: 'Thao tác trực tiếp để nhìn thấy ý tưởng Toán học.', href: labHrefs[id] ?? '/kham-pha/' })),
-    ...catalog.games.map((item) => ({ id: item.id, type: 'game' as const, title: item.title, summary: item.summary, href: item.href })),
-    ...getGradeGameRoutes(catalog.grade).filter((game) => !catalog.games.some((item) => item.href === game.href)).map((game) => ({ id: `route-${game.grade}-${game.kind}`, type: 'game' as const, title: game.title, summary: 'Chơi ngay theo nội dung Toán của lớp.', href: game.href })),
-  ].filter((item) => filter === 'all' || item.type === filter), [catalog, filter]);
+const FORMAT_LABELS: Record<DiscoveryFormat, string> = {
+  visual: '🖼️ Hình',
+  video: '🎬 Video',
+  lab: '🧪 Lab',
+  game: '🎮 Game',
+};
 
-  return <div className="container" data-grade={catalog.grade}>
-    <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Lọc định dạng khám phá">
-      {(Object.keys(labels) as Filter[]).map((value) => <button type="button" className={filter === value ? 'btn btn-accent' : 'btn btn-outline-light'} onClick={() => setFilter(value)} aria-selected={filter === value} role="tab" key={value}>{labels[value]}</button>)}
+export function GradeDiscoveryHub({
+  catalog,
+  labs,
+  manipulatives = [],
+}: {
+  catalog: GradeDiscoveryCatalog;
+  labs: readonly GradeLabMeta[];
+  manipulatives?: readonly GradeManipulativeEntry[];
+}) {
+  const [tab, setTab] = useState<HubTab>('chapters');
+  const [activeManipIdx, setActiveManipIdx] = useState<number | null>(
+    manipulatives.length > 0 ? 0 : null,
+  );
+  const [progress, setProgress] = useState<DiscoveryProgress>({
+    completed: [],
+    visualHotspots: {},
+    gradeFormats: {},
+    badges: [],
+  });
+
+  useEffect(() => {
+    const sync = () => setProgress(readDiscoveryProgress());
+    sync();
+    window.addEventListener(DISCOVERY_PROGRESS_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(DISCOVERY_PROGRESS_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const formatStatus = useMemo(
+    () => getGradeFormatStatus(progress, catalog.grade),
+    [progress, catalog.grade],
+  );
+  const hasExplorerBadge = progress.badges.includes(`kham-pha-lop-${catalog.grade}`);
+
+  const allGames = useMemo(() => {
+    const fromCatalog: DiscoveryCardData[] = catalog.games.map((game) => ({
+      id: game.id,
+      grade: catalog.grade,
+      type: 'game',
+      chapterTitle: game.chapterTitle,
+      title: game.title,
+      summary: game.summary,
+      href: game.href,
+      estimatedMinutes: game.estimatedMinutes,
+      rewardStars: game.rewardStars,
+    }));
+    const extraRoutes: DiscoveryCardData[] = getGradeGameRoutes(catalog.grade)
+      .filter((route) => !catalog.games.some((g) => g.href === route.href))
+      .map((route, idx) => ({
+        id: `route-${catalog.grade}-${idx}`,
+        grade: catalog.grade,
+        type: 'game',
+        chapterTitle: catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
+        title: route.title,
+        summary: 'Chơi ngay theo đúng nội dung chương trình Toán của lớp.',
+        href: route.href,
+        estimatedMinutes: 5,
+        rewardStars: 3,
+      }));
+    return [...fromCatalog, ...extraRoutes];
+  }, [catalog]);
+
+  const allLabCards = useMemo<DiscoveryCardData[]>(
+    () =>
+      labs.map((lab) => ({
+        id: lab.id,
+        grade: catalog.grade,
+        type: 'lab',
+        chapterTitle: catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
+        title: lab.title,
+        summary: lab.summary,
+        href: lab.href,
+        estimatedMinutes: lab.estimatedMinutes,
+        rewardStars: 3,
+      })),
+    [labs, catalog],
+  );
+
+  const allVideoCards = useMemo<DiscoveryCardData[]>(
+    () =>
+      catalog.videos.map((video) => ({
+        id: video.id,
+        grade: catalog.grade,
+        type: 'video',
+        chapterTitle: video.chapterTitle,
+        title: video.title,
+        summary: video.summary,
+        href: `/kham-pha/video/${video.slug}/`,
+        estimatedMinutes: Math.max(1, Math.ceil(video.durationSeconds / 60)),
+        rewardStars: 3,
+      })),
+    [catalog],
+  );
+
+  const allVisualCards = useMemo<DiscoveryCardData[]>(
+    () =>
+      catalog.visuals.map((visual) => ({
+        id: visual.id,
+        grade: catalog.grade,
+        type: 'visual',
+        chapterTitle: visual.chapterTitle,
+        title: visual.title,
+        summary: visual.summary,
+        href: `/kham-pha/hinh-minh-hoa/${visual.slug}/`,
+        visualItem: visual,
+        rewardStars: 1,
+      })),
+    [catalog],
+  );
+
+  const recordGameVisit = (game: DiscoveryCardData) => {
+    completeDiscoveryFormat(catalog.grade, 'game', game.id, {
+      stars: game.rewardStars ?? 2,
+      coins: 20,
+    });
+  };
+
+  const recordManipulativePractice = (specId: string) => {
+    completeDiscoveryFormat(catalog.grade, 'lab', `manip-${catalog.grade}-${specId}`, {
+      stars: 3,
+      coins: 15,
+    });
+  };
+
+  return (
+    <div className="container space-y-6" data-grade={catalog.grade}>
+      {/* Thanh Hộ chiếu Khám phá Lớp N */}
+      <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <strong>🧭 Hộ chiếu Khám phá Lớp {catalog.grade}:</strong>
+          {(['visual', 'video', 'lab', 'game'] as const).map((fmt) => (
+            <span
+              key={fmt}
+              className={formatStatus[fmt] ? 'badge badge--accent' : 'badge'}
+            >
+              {formatStatus[fmt] ? '✓ ' : ''}
+              {FORMAT_LABELS[fmt]}
+            </span>
+          ))}
+        </div>
+        <span className={hasExplorerBadge ? 'badge badge--accent' : 'badge badge--success'}>
+          {hasExplorerBadge
+            ? `🏅 Đã mở khóa: Nhà Thám Hiểm Lớp ${catalog.grade}`
+            : `Khám phá đủ 4 định dạng để nhận huy hiệu Lớp ${catalog.grade}`}
+        </span>
+      </div>
+
+      {/* 5 Tab chuẩn cảm ứng */}
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Chế độ xem khám phá lớp">
+        {(Object.keys(TAB_LABELS) as HubTab[]).map((value) => (
+          <button
+            type="button"
+            className={
+              tab === value ? 'btn btn-accent kp-touch-btn' : 'btn btn-outline-light kp-touch-btn'
+            }
+            onClick={() => setTab(value)}
+            aria-selected={tab === value}
+            role="tab"
+            key={value}
+          >
+            {TAB_LABELS[value]}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'chapters' && (
+        <div className="space-y-6">
+          {catalog.chapters.map((chapterTitle, chapterIdx) => {
+            const chapterVisuals = allVisualCards.filter((item) => item.chapterTitle === chapterTitle);
+            const chapterVideos = allVideoCards.filter((item) => item.chapterTitle === chapterTitle);
+            const chapterGames = allGames.filter((item) => item.chapterTitle === chapterTitle);
+            const chapterLabs = chapterIdx === 0 ? allLabCards : [];
+            const combined = [...chapterVisuals, ...chapterVideos, ...chapterLabs, ...chapterGames];
+
+            return (
+              <section key={chapterTitle} className="panel p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="m-0 text-lg sm:text-xl font-extrabold">
+                    Chủ đề {chapterIdx + 1}: {chapterTitle}
+                  </h2>
+                  <span className="badge badge--success">{combined.length} hoạt động</span>
+                </div>
+                <div className="discoveries-grid">
+                  {combined.map((item) => (
+                    <DiscoveryRichCard
+                      key={`${item.type}-${item.id}`}
+                      item={item}
+                      completed={isDiscoveryCompleted(progress, item.type, item.id)}
+                      onActionClick={
+                        item.type === 'game'
+                          ? () => {
+                              recordGameVisit(item);
+                              window.location.href = item.href;
+                            }
+                          : undefined
+                      }
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      {tab === 'visual' && (
+        <VisualGallery visuals={catalog.visuals} completedIds={progress.completed} />
+      )}
+
+      {tab === 'video' && (
+        <div className="discoveries-grid">
+          {allVideoCards.map((item) => (
+            <DiscoveryRichCard
+              key={item.id}
+              item={item}
+              completed={isDiscoveryCompleted(progress, 'video', item.id)}
+              actionLabel="Xem video & Quiz →"
+            />
+          ))}
+        </div>
+      )}
+
+      {tab === 'lab' && (
+        <div className="space-y-6">
+          <div className="discoveries-grid">
+            {allLabCards.map((item) => (
+              <DiscoveryRichCard
+                key={item.id}
+                item={item}
+                completed={isDiscoveryCompleted(progress, 'lab', item.id)}
+                actionLabel="Mở Phòng thí nghiệm →"
+              />
+            ))}
+          </div>
+
+          {manipulatives.length > 0 && (
+            <div className="panel p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="m-0 text-lg font-extrabold">
+                  🧰 Học cụ tương tác nhanh (Lớp {catalog.grade})
+                </h2>
+                <span className="badge badge--success">{manipulatives.length} học cụ</span>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {manipulatives.map((entry, idx) => (
+                  <button
+                    key={`${entry.spec.id}-${idx}`}
+                    type="button"
+                    className={
+                      activeManipIdx === idx
+                        ? 'btn btn-primary kp-touch-btn'
+                        : 'btn btn-ghost kp-touch-btn'
+                    }
+                    onClick={() => setActiveManipIdx(idx)}
+                  >
+                    {entry.spec.title}
+                  </button>
+                ))}
+              </div>
+
+              {activeManipIdx !== null && manipulatives[activeManipIdx] && (
+                <div className="learn-shell space-y-3" data-grade={catalog.grade}>
+                  <ManipulativeHost spec={manipulatives[activeManipIdx].spec} />
+                  <button
+                    type="button"
+                    className="btn btn-accent kp-touch-btn"
+                    onClick={() =>
+                      recordManipulativePractice(manipulatives[activeManipIdx]!.spec.id)
+                    }
+                  >
+                    {isDiscoveryCompleted(
+                      progress,
+                      'lab',
+                      `manip-${catalog.grade}-${manipulatives[activeManipIdx]!.spec.id}`,
+                    )
+                      ? '✓ Đã hoàn thành học cụ (+3 ⭐)'
+                      : '⭐ Xác nhận thực hành học cụ (+3 ⭐ · +15 xu)'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'game' && (
+        <div className="discoveries-grid">
+          {allGames.map((item) => (
+            <DiscoveryRichCard
+              key={item.id}
+              item={item}
+              completed={isDiscoveryCompleted(progress, 'game', item.id)}
+              actionLabel="Chơi ngay →"
+              onActionClick={() => {
+                recordGameVisit(item);
+                window.location.href = item.href;
+              }}
+            />
+          ))}
+        </div>
+      )}
     </div>
-    <div className="discoveries-grid">
-      {items.map((item) => <a className="discovery-card" href={item.href} key={`${item.type}:${item.id}`}>
-        <div><span className="badge badge--success">{labels[item.type]}</span><h3 className="discovery-card__title">{item.title}</h3><p className="discovery-card__summary">{item.summary}</p></div><span className="portal-card__cta">Khám phá →</span>
-      </a>)}
-    </div>
-    {items.length === 0 && <p className="text-on-brand-muted">Nội dung đang được biên soạn. Hãy thử định dạng khác.</p>}
-  </div>;
+  );
 }

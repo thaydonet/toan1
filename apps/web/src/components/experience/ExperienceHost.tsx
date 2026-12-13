@@ -2,6 +2,12 @@ import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { getExperiencePath, type ExperienceManifest } from '@toan1/experience-sdk';
 import { getExperienceLoader } from '../../experiences/registry';
 import { getExperienceTypeLabel } from '../../lib/catalog';
+import {
+  DISCOVERY_PROGRESS_EVENT,
+  completeDiscoveryFormat,
+  isDiscoveryCompleted,
+  readDiscoveryProgress,
+} from '../../lib/kham-pha/passport';
 import { recordActivity } from '../../lib/local-history';
 import { ExperienceErrorBoundary } from './ExperienceErrorBoundary';
 import { checkBrowserSupport, type BrowserSupportResult } from './support';
@@ -13,6 +19,11 @@ interface Props {
 export function ExperienceHost({ manifest }: Props) {
   const [resetKey, setResetKey] = useState(0);
   const [support, setSupport] = useState<BrowserSupportResult>({ supported: true, missing: [] });
+  const [explored, setExplored] = useState(false);
+
+  const isDiscoveryLab =
+    (manifest.type === 'explore' || manifest.type === 'studio') &&
+    !manifest.id.endsWith('-fixture');
 
   useEffect(() => {
     setSupport(checkBrowserSupport(manifest.requirements));
@@ -21,7 +32,28 @@ export function ExperienceHost({ manifest }: Props) {
       title: manifest.title,
       href: getExperiencePath(manifest),
     });
-  }, [manifest]);
+
+    if (!isDiscoveryLab) return;
+    const sync = () => {
+      const progress = readDiscoveryProgress();
+      setExplored(isDiscoveryCompleted(progress, 'lab', manifest.id));
+    };
+    sync();
+    window.addEventListener(DISCOVERY_PROGRESS_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(DISCOVERY_PROGRESS_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, [manifest, isDiscoveryLab]);
+
+  const handleMarkExplored = () => {
+    const grades = manifest.grades?.length ? manifest.grades : [1];
+    for (const grade of grades) {
+      completeDiscoveryFormat(grade, 'lab', manifest.id, { stars: 3, coins: 15 });
+    }
+    setExplored(true);
+  };
 
   const loader = getExperienceLoader(manifest.component);
   const LazyExperience = useMemo(() => (loader ? lazy(loader) : null), [loader]);
@@ -36,13 +68,25 @@ export function ExperienceHost({ manifest }: Props) {
           </span>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => setResetKey((prev) => prev + 1)}
-        >
-          Đặt lại trạng thái
-        </button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+          {isDiscoveryLab && (
+            <button
+              type="button"
+              className={explored ? 'btn btn-secondary' : 'btn btn-accent'}
+              style={{ minHeight: 44 }}
+              onClick={handleMarkExplored}
+            >
+              {explored ? '✓ Đã khám phá' : '⭐ Đánh dấu đã khám phá (+3 ⭐ · +15 xu)'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setResetKey((prev) => prev + 1)}
+          >
+            Đặt lại trạng thái
+          </button>
+        </div>
       </div>
 
       {!support.supported ? (

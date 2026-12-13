@@ -844,6 +844,31 @@ function PieChart({ params }: { params: LessonVisualSpec['params'] }) {
   );
 }
 
+function RatioBars({ params }: { params: LessonVisualSpec['params'] }) {
+  const rawParts = Array.isArray(params.parts) ? (params.parts as number[]).map(Number) : [1, 2];
+  const p1 = Math.max(1, Math.min(8, Math.round(rawParts[0] || 1)));
+  const p2 = Math.max(1, Math.min(8, Math.round(rawParts[1] || 2)));
+  const total = params.total !== undefined ? Number(params.total) : undefined;
+  const diff = params.diff !== undefined ? Number(params.diff) : undefined;
+  const unitW = Math.min(26, 200 / Math.max(p1, p2));
+  return (
+    <>
+      <text x="16" y="42" className="visual-text">Số thứ nhất</text>
+      {Array.from({ length: p1 }, (_, i) => (
+        <rect key={`p1-${i}`} x={96 + i * unitW} y="26" width={unitW - 2} height="22" rx="3" className="visual-filled" />
+      ))}
+      <text x="16" y="84" className="visual-text">Số thứ hai</text>
+      {Array.from({ length: p2 }, (_, i) => (
+        <rect key={`p2-${i}`} x={96 + i * unitW} y="68" width={unitW - 2} height="22" rx="3" className="visual-accent" />
+      ))}
+      <text x="160" y="122" textAnchor="middle" className="visual-emphasis">
+        Tỉ số {p1} : {p2}
+        {total !== undefined ? ` · Tổng ${total}` : diff !== undefined ? ` · Hiệu ${diff}` : ''}
+      </text>
+    </>
+  );
+}
+
 function MotionDiagram({ params }: { params: LessonVisualSpec['params'] }) {
   const distance = Math.max(1, Number(params.distance ?? 120));
   const v1 = Math.max(1, Number(params.v1 ?? 40));
@@ -982,6 +1007,9 @@ export default function MathVisualSvg({ visual }: { visual: LessonVisualSpec }) 
       break;
     case 'motion-diagram':
       body = <MotionDiagram params={params} />;
+      break;
+    case 'ratio-bars':
+      body = <RatioBars params={params} />;
       break;
     case 'vertical':
       body = <Vertical params={params} />;

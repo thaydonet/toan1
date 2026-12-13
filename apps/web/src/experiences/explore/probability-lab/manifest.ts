@@ -27,4 +27,11 @@ export const probabilityLabManifest: ExperienceManifest = {
   accessibleDescription:
     'Biểu đồ cột SVG hiển thị tần suất phần trăm của từng mặt đồng xu hoặc xúc xắc qua các phép thử ngẫu nhiên, kèm đường chuẩn xác suất lý thuyết và lịch sử 12 lần tung gần nhất.',
   requirements: ['svg'],
+  grades: [2, 3, 5, 6, 7, 12],
+  relatedLessonSlugs: [
+    'lop-3-bai-74-kha-nang-xay-ra-cua-mot-su-kien',
+    'lop-5-bai-65-ti-so-cua-so-lan-lap-lai-mot-su-kien-so-voi-tong',
+  ],
+  relatedVideoIds: ['g2-vid-5', 'g6-vid-5', 'g12-vid-5'],
+  relatedGameIds: ['g2-luck', 'g6-dice'],
 };

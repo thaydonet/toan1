@@ -25,8 +25,15 @@ export const KHAM_PHA_GROUPS: readonly KhamPhaGroup[] = [
     gradeRange: 'Lớp 6–9',
     title: 'Tiện ích Toán THCS (Lớp 6–9)',
     description:
-      'Vẽ nhiều đồ thị hàm số bậc nhất, bậc hai, khám phá tham số a, b, c và xuất ảnh SVG trực tuyến.',
-    experienceIds: ['graph-studio', 'function-explorer'],
+      'Sàng Eratosthenes, trục số nguyên, góc song song & tam giác, hằng đẳng thức bằng diện tích, định lí Thales, đường tròn, Parabol và vẽ đồ thị hàm số.',
+    experienceIds: [
+      'graph-studio',
+      'function-explorer',
+      'sieve-integers-lab',
+      'angles-triangles-lab',
+      'identities-thales-lab',
+      'circle-parabola-lab',
+    ],
   },
   {
     id: 'thpt',
@@ -34,8 +41,15 @@ export const KHAM_PHA_GROUPS: readonly KhamPhaGroup[] = [
     gradeRange: 'Lớp 10–12',
     title: 'Tiện ích Toán THPT (Lớp 10–12)',
     description:
-      'Trực quan hóa phép toán Vector 2D, tích vô hướng, tiếp tuyến đường cong và đồ thị đạo hàm giải tích.',
-    experienceIds: ['vector-playground', 'tangent-derivative'],
+      'Trực quan hóa Vector 2D, ba đường Conic, vòng tròn lượng giác, tiếp tuyến đạo hàm, tích phân Riemann và không gian 3D Oxyz.',
+    experienceIds: [
+      'vector-playground',
+      'tangent-derivative',
+      'conic-sections-lab',
+      'trig-unit-circle-lab',
+      'riemann-integral-lab',
+      'oxyz-space-lab',
+    ],
   },
 ];
 

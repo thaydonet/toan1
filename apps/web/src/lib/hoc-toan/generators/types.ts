@@ -1,4 +1,4 @@
-import type { LearningQuestion, QuestionDifficulty } from '../service';
+import type { LearningQuestion, QuestionDifficulty } from '../catalog-helpers';
 
 export type GeneratorRng = () => number;
 

@@ -1,20 +1,122 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { InteractiveHotspotImage } from '../../../components/kham-pha/InteractiveHotspotImage';
+import '../../../components/kham-pha/kham-pha.css';
 import { gradeCatalogs } from '../../../lib/kham-pha/catalog';
 import type { VisualIllustrationItem, GradeDiscoveryCatalog } from '../../../lib/kham-pha/schema';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
+
 export function getStaticPaths() {
   return gradeCatalogs.flatMap((catalog: GradeDiscoveryCatalog) =>
     catalog.visuals.map((item: VisualIllustrationItem) => ({
       params: { slug: item.slug },
-      props: { item },
+      props: { item, catalog },
     })),
   );
 }
-const { item } = Astro.props;
+
+const { item, catalog } = Astro.props;
 const canonicalPath = `/kham-pha/hinh-minh-hoa/${item.slug}/`;
-const jsonLd = { '@context': 'https://schema.org', '@type': 'ImageObject', name: item.title, description: item.summary, contentUrl: item.assetUrl, width: item.width, height: item.height, caption: item.alt, inLanguage: 'vi' };
+const lessonHref =
+  item.grade <= 5 && item.relatedLessonSlug
+    ? `/hoc-toan/lop-${item.grade}/${item.relatedLessonSlug}/`
+    : item.grade <= 5
+      ? `/hoc-toan/lop-${item.grade}/`
+      : `/hoc-toan/?lop=${item.grade}`;
+const firstLabId = catalog.labIds[0];
+const siblingVisuals = catalog.visuals.filter((v) => v.id !== item.id).slice(0, 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Khám phá Toán học', path: '/kham-pha/' },
+      { name: `Lớp ${item.grade}`, path: `/kham-pha/lop-${item.grade}/` },
+      { name: item.title, path: canonicalPath },
+    ]),
+    {
+      '@type': 'ImageObject',
+      name: item.title,
+      description: item.summary,
+      url: toAbsoluteUrl(canonicalPath),
+      ...(item.assetUrl ? { contentUrl: item.assetUrl } : {}),
+      width: item.width,
+      height: item.height,
+      caption: item.alt,
+      inLanguage: 'vi',
+    },
+    {
+      '@type': 'LearningResource',
+      name: item.title,
+      description: item.summary,
+      learningResourceType: 'Infographic',
+      educationalLevel: `Lớp ${item.grade}`,
+      inLanguage: 'vi',
+      url: toAbsoluteUrl(canonicalPath),
+    },
+  ],
+};
 ---
-<BaseLayout title={`${item.title} | Khám phá Toán | TOAN1.COM`} description={item.summary} canonicalPath={canonicalPath} jsonLd={jsonLd}>
-  <section class="section"><div class="container"><a href={`/kham-pha/lop-${item.grade}/`} class="text-on-brand-muted">← Khám phá lớp {item.grade}</a><h1 class="section-title mt-4">{item.title}</h1><p class="section-subtitle">{item.summary}</p><InteractiveHotspotImage client:load item={item} /></div></section>
+
+<BaseLayout
+  title={`${item.title} — Hình minh họa Lớp ${item.grade} | TOAN1.COM`}
+  description={item.summary}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <section class="section" data-grade={item.grade}>
+    <div class="container space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href={`/kham-pha/lop-${item.grade}/`} class="text-on-brand-muted font-semibold">
+          ← Khám phá Toán Lớp {item.grade}
+        </a>
+        <span class="badge badge--success">{item.chapterTitle}</span>
+      </div>
+
+      <div>
+        <h1 class="section-title mt-1">{item.title}</h1>
+        <p class="section-subtitle">{item.summary}</p>
+      </div>
+
+      <InteractiveHotspotImage client:load item={item} />
+
+      <div class="panel p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="m-0 text-lg font-bold">Thực hành &amp; Học tiếp</h2>
+          <p class="mb-0 text-sm text-muted">
+            Kết nối trực tiếp hình minh họa này với bài học SGK và phòng thí nghiệm Lớp {item.grade}.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-primary kp-touch-btn" href={lessonHref}>
+            📚 Xem bài học liên quan
+          </a>
+          <a class="btn btn-accent kp-touch-btn" href={`/kham-pha/lop-${item.grade}/`}>
+            🧪 Mở Lab Lớp {item.grade}{firstLabId ? '' : ''}
+          </a>
+        </div>
+      </div>
+
+      {
+        siblingVisuals.length > 0 && (
+          <div class="panel p-5">
+            <h2 class="text-lg font-bold mb-4">Hình minh họa khác của Lớp {item.grade}</h2>
+            <div class="discoveries-grid">
+              {siblingVisuals.map((v) => (
+                <a class="discovery-card" href={`/kham-pha/hinh-minh-hoa/${v.slug}/`}>
+                  <div>
+                    <span class="badge badge--success">{v.chapterTitle}</span>
+                    <h3 class="discovery-card__title">{v.title}</h3>
+                    <p class="discovery-card__summary">{v.summary}</p>
+                  </div>
+                  <span class="portal-card__cta">Xem hình minh họa →</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
 </BaseLayout>

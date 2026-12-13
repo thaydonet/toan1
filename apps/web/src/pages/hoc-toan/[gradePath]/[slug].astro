@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { MathLearningView } from '../../../components/hoc-toan/MathLearningView';
-import { learningCatalogs, learningTitle } from '../../../lib/hoc-toan/service';
+import { learningCatalogs, learningTitle, type LearningCatalog } from '../../../lib/hoc-toan/service';
 import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
 
 export function getStaticPaths() {
@@ -9,6 +9,7 @@ export function getStaticPaths() {
     params: { gradePath: string; slug: string };
     props: {
       grade: number;
+      catalog: LearningCatalog;
       slug: string;
       shortTitle: string;
       pageTitle: string;
@@ -24,6 +25,7 @@ export function getStaticPaths() {
         params: { gradePath, slug: chapterSlug },
         props: {
           grade: catalog.grade,
+          catalog,
           slug: chapterSlug,
           shortTitle: chapter.title,
           pageTitle: `${chapter.title} — Toán ${catalog.grade} | TOAN1.COM`,
@@ -36,6 +38,7 @@ export function getStaticPaths() {
           params: { gradePath, slug: lesson.slug },
           props: {
             grade: catalog.grade,
+            catalog,
             slug: lesson.slug,
             shortTitle: learningTitle(lesson),
             pageTitle: `${learningTitle(lesson)} — Toán ${catalog.grade} | TOAN1.COM`,
@@ -53,13 +56,14 @@ export function getStaticPaths() {
 
 interface Props {
   grade: number;
+  catalog: LearningCatalog;
   slug: string;
   shortTitle: string;
   pageTitle: string;
   pageDescription: string;
 }
 
-const { grade, slug, shortTitle, pageTitle, pageDescription } = Astro.props;
+const { grade, catalog, slug, shortTitle, pageTitle, pageDescription } = Astro.props;
 const canonicalPath = `/hoc-toan/lop-${grade}/${slug}/`;
 
 const jsonLd = {
@@ -92,5 +96,5 @@ const jsonLd = {
   ogType="article"
   jsonLd={jsonLd}
 >
-  <MathLearningView client:load grade={grade} slug={slug} />
+  <MathLearningView client:load grade={grade} catalog={catalog} slug={slug} />
 </BaseLayout>

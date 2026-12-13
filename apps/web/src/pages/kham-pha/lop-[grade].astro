@@ -1,16 +1,92 @@
 ---
+import { getExperiencePath } from '@toan1/experience-sdk';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { GradeDiscoveryHub } from '../../components/kham-pha/GradeDiscoveryHub';
+import { GradeDiscoveryHub, type GradeLabMeta } from '../../components/kham-pha/GradeDiscoveryHub';
+import '../../components/kham-pha/kham-pha.css';
+import { experienceRegistry } from '../../experiences/registry';
 import { gradeCatalogs } from '../../lib/kham-pha/catalog';
+import { getGradeManipulatives } from '../../lib/kham-pha/manipulatives';
 import type { GradeDiscoveryCatalog } from '../../lib/kham-pha/schema';
-import { toAbsoluteUrl } from '../../lib/seo';
-export function getStaticPaths() { return gradeCatalogs.map((catalog: GradeDiscoveryCatalog) => ({ params: { grade: String(catalog.grade) }, props: { catalog } })); }
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return gradeCatalogs.map((catalog: GradeDiscoveryCatalog) => ({
+    params: { grade: String(catalog.grade) },
+    props: { catalog },
+  }));
+}
+
 const { catalog } = Astro.props;
 const path = `/kham-pha/lop-${catalog.grade}/`;
-const learningHref = catalog.grade <= 5 ? `/hoc-toan/lop-${catalog.grade}/` : `/hoc-toan/?lop=${catalog.grade}`;
-const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `Khám phá Toán lớp ${catalog.grade}`, description: catalog.description, url: toAbsoluteUrl(path), inLanguage: 'vi', numberOfItems: catalog.visuals.length + catalog.videos.length + catalog.labIds.length + catalog.games.length };
+const learningHref =
+  catalog.grade <= 5 ? `/hoc-toan/lop-${catalog.grade}/` : `/hoc-toan/?lop=${catalog.grade}`;
+const arenaHref = `/dau-truong-toan/lop-${catalog.grade}/`;
+
+const labs: GradeLabMeta[] = catalog.labIds
+  .map((id) => experienceRegistry.getById(id))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item && item.status === 'published'))
+  .map((item) => ({
+    id: item.id,
+    title: item.title,
+    summary: item.summary,
+    href: getExperiencePath(item),
+    estimatedMinutes: item.estimatedMinutes,
+  }));
+
+const manipulatives = [...getGradeManipulatives(catalog.grade)];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Khám phá Toán học', path: '/kham-pha/' },
+      { name: `Toán Lớp ${catalog.grade}`, path },
+    ]),
+    {
+      '@type': 'CollectionPage',
+      name: `Khám phá Toán lớp ${catalog.grade} | TOAN1.COM`,
+      description: catalog.description,
+      url: toAbsoluteUrl(path),
+      inLanguage: 'vi',
+      numberOfItems:
+        catalog.visuals.length +
+        catalog.videos.length +
+        labs.length +
+        catalog.games.length,
+    },
+  ],
+};
 ---
-<BaseLayout title={`Khám phá Toán lớp ${catalog.grade} | TOAN1.COM`} description={catalog.description} canonicalPath={path} jsonLd={jsonLd}>
-  <section class="pillar-hero"><div class="container"><div class="pillar-panel"><span class="badge badge--accent">Khám phá · Lớp {catalog.grade}</span><h1 class="section-title" style="margin-top:.75rem">{catalog.headline}</h1><p class="section-subtitle">{catalog.description}</p><div class="mt-5 flex flex-wrap gap-3"><a class="btn btn-accent" href={learningHref}>📚 Học bài bản</a><a class="btn btn-outline-light" href={`/games/?tab=hoc-tap&lop=${catalog.grade}`}>🏆 Thi &amp; chơi</a></div></div></div></section>
-  <section class="section"><GradeDiscoveryHub client:load catalog={catalog} /></section>
+
+<BaseLayout
+  title={`Khám phá Toán lớp ${catalog.grade} — Hình, Video, Labs & Games | TOAN1.COM`}
+  description={catalog.description}
+  canonicalPath={path}
+  jsonLd={jsonLd}
+>
+  <section class="pillar-hero" data-grade={catalog.grade}>
+    <div class="container">
+      <div class="pillar-panel">
+        <span class="badge badge--accent">Khám phá · Lớp {catalog.grade}</span>
+        <h1 class="section-title" style="margin-top:.75rem">{catalog.headline}</h1>
+        <p class="section-subtitle">{catalog.description}</p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a class="btn btn-accent kp-touch-btn" href={learningHref}>
+            📚 Học bài bản Lớp {catalog.grade}
+          </a>
+          <a class="btn btn-outline-light kp-touch-btn" href={arenaHref}>
+            🏆 Thi &amp; Đấu trường Lớp {catalog.grade}
+          </a>
+          <a class="btn btn-outline-light kp-touch-btn" href="/kham-pha/">
+            ← Tất cả 12 lớp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" data-grade={catalog.grade}>
+    <GradeDiscoveryHub client:load catalog={catalog} labs={labs} manipulatives={manipulatives} />
+  </section>
 </BaseLayout>

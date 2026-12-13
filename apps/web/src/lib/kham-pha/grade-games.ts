@@ -6,18 +6,54 @@ export interface GradeGameRoute {
 }
 
 export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
-  { grade: 1, title: 'Ghép cặp số vui', href: '/games/?tab=hoc-tap&lop=1', kind: 'edu-game' },
-  { grade: 2, title: 'Đua xe làm tròn 10', href: '/games/?tab=hoc-tap&lop=2', kind: 'edu-game' },
-  { grade: 3, title: 'Đấu trường cửu chương', href: '/games/?tab=hoc-tap&lop=3', kind: 'edu-game' },
-  { grade: 4, title: 'Đầu bếp cắt bánh phân số', href: '/games/?tab=hoc-tap&lop=4', kind: 'edu-game' },
-  { grade: 5, title: 'Nhảy cầu dấu phẩy', href: '/games/?tab=hoc-tap&lop=5', kind: 'edu-game' },
-  { grade: 6, title: 'Săn số nguyên tố', href: '/play/logic-puzzle/', kind: 'play-experience' },
-  { grade: 7, title: 'Khóa chặt tam giác', href: '/games/?tab=hoc-tap&lop=7', kind: 'edu-game' },
-  { grade: 8, title: 'Lái tàu qua cổng tọa độ', href: '/games/?tab=hoc-tap&lop=8', kind: 'edu-game' },
-  { grade: 9, title: 'Bắn bóng parabol', href: '/play/daily-challenge/', kind: 'play-experience' },
-  { grade: 10, title: 'Chiến thuật vector', href: '/games/?tab=hoc-tap&lop=10', kind: 'edu-game' },
-  { grade: 11, title: 'Săn hệ số góc tiếp tuyến', href: '/games/?tab=hoc-tap&lop=11', kind: 'edu-game' },
-  { grade: 12, title: 'Tính nhanh diện tích cong', href: '/play/daily-challenge/', kind: 'play-experience' },
+  // Lớp 1
+  { grade: 1, title: 'Bắt táo vào giỏ · Đếm & tách gộp', href: '/dau-truong-toan/lop-1/?format=exam10', kind: 'edu-game' },
+  { grade: 1, title: 'Đoàn tàu phép tính 60 giây', href: '/dau-truong-toan/lop-1/?format=speed60', kind: 'edu-game' },
+  { grade: 1, title: 'Thử thách Hình học 2D', href: '/games/geometry-challenge/', kind: 'play-experience' },
+  // Lớp 2
+  { grade: 2, title: 'Đua xe làm tròn 10', href: '/dau-truong-toan/lop-2/?format=speed60', kind: 'edu-game' },
+  { grade: 2, title: 'Xếp kẹo vào hộp (Phép nhân)', href: '/dau-truong-toan/lop-2/?format=exam10', kind: 'edu-game' },
+  { grade: 2, title: 'Câu đố Tư duy Logic', href: '/games/logic-puzzle/', kind: 'play-experience' },
+  // Lớp 3
+  { grade: 3, title: 'Đấu trường Cửu chương 60s', href: '/dau-truong-toan/lop-3/?format=speed60', kind: 'edu-game' },
+  { grade: 3, title: 'Đấu nhóm Bảng nhân chia', href: '/dau-truong-toan/lop-3/?mode=nhom', kind: 'edu-game' },
+  { grade: 3, title: 'Sudoku 9×9 & 2048 bội số', href: '/games/?tab=giai-tri&game=sudoku', kind: 'board-game' },
+  // Lớp 4
+  { grade: 4, title: 'Đầu bếp cắt bánh phân số', href: '/dau-truong-toan/lop-4/?format=exam10', kind: 'edu-game' },
+  { grade: 4, title: 'Tăng tốc 4 phép tính Lớp 4', href: '/dau-truong-toan/lop-4/?format=speed60', kind: 'edu-game' },
+  { grade: 4, title: 'Thử thách Góc & Tọa độ 2D', href: '/games/geometry-challenge/', kind: 'play-experience' },
+  // Lớp 5
+  { grade: 5, title: 'Nhảy cầu dấu phẩy (Thập phân)', href: '/dau-truong-toan/lop-5/?format=speed60', kind: 'edu-game' },
+  { grade: 5, title: 'Săn hàng giảm giá % & Chuyển động', href: '/dau-truong-toan/lop-5/?format=exam10', kind: 'edu-game' },
+  { grade: 5, title: 'Cờ Caro 10×10 & Cờ Vua', href: '/games/?tab=giai-tri&game=caro', kind: 'board-game' },
+  // Lớp 6
+  { grade: 6, title: 'Săn số nguyên tố & Chia hết', href: '/games/logic-puzzle/', kind: 'play-experience' },
+  { grade: 6, title: 'Đấu trường Số nguyên Lớp 6', href: '/dau-truong-toan/lop-6/?format=speed60', kind: 'edu-game' },
+  { grade: 6, title: 'Vẽ gương đối xứng & Hình học 2D', href: '/games/geometry-challenge/', kind: 'play-experience' },
+  // Lớp 7
+  { grade: 7, title: 'Khóa chặt Tam giác & Tỉ lệ thức', href: '/dau-truong-toan/lop-7/?format=exam10', kind: 'edu-game' },
+  { grade: 7, title: 'Đấu nhóm Số hữu tỉ Lớp 7', href: '/dau-truong-toan/lop-7/?mode=nhom', kind: 'edu-game' },
+  { grade: 7, title: 'Cờ thế Tư duy Logic', href: '/games/co-tuong/co-the/', kind: 'board-game' },
+  // Lớp 8
+  { grade: 8, title: 'Lái tàu qua cổng tọa độ y = ax + b', href: '/dau-truong-toan/lop-8/?format=speed60', kind: 'edu-game' },
+  { grade: 8, title: 'Đấu nhóm Hằng đẳng thức Lớp 8', href: '/dau-truong-toan/lop-8/?mode=nhom', kind: 'edu-game' },
+  { grade: 8, title: 'Đo chiều cao Kim tự tháp (Thales)', href: '/games/geometry-challenge/', kind: 'play-experience' },
+  // Lớp 9
+  { grade: 9, title: 'Bắn bóng Parabol trúng rổ', href: '/games/daily-challenge/', kind: 'play-experience' },
+  { grade: 9, title: 'Tìm giao điểm Hệ phương trình', href: '/dau-truong-toan/lop-9/?format=exam10', kind: 'edu-game' },
+  { grade: 9, title: 'Đấu trường Cờ Tướng 9×10', href: '/games/co-tuong/', kind: 'board-game' },
+  // Lớp 10
+  { grade: 10, title: 'Chiến thuật Vector', href: '/dau-truong-toan/lop-10/?format=speed60', kind: 'edu-game' },
+  { grade: 10, title: 'Nhà hoạch định Tối ưu (BPT 2 ẩn)', href: '/games/logic-puzzle/', kind: 'play-experience' },
+  { grade: 10, title: 'Đoán Hàm bậc hai & Conic', href: '/games/daily-challenge/', kind: 'play-experience' },
+  // Lớp 11
+  { grade: 11, title: 'Săn hệ số góc Tiếp tuyến', href: '/dau-truong-toan/lop-11/?format=speed60', kind: 'edu-game' },
+  { grade: 11, title: 'Đấu nhóm Lượng giác & Giới hạn', href: '/dau-truong-toan/lop-11/?mode=nhom', kind: 'edu-game' },
+  { grade: 11, title: 'Cờ Vua chiến lược 8×8', href: '/games/?tab=giai-tri&game=chess', kind: 'board-game' },
+  // Lớp 12
+  { grade: 12, title: 'Tính nhanh Diện tích Cong', href: '/games/daily-challenge/', kind: 'play-experience' },
+  { grade: 12, title: 'Thử thách Đọc nhanh Đồ thị', href: '/dau-truong-toan/lop-12/?format=speed60', kind: 'edu-game' },
+  { grade: 12, title: 'Đấu trường Oxyz & Xác suất Bayes', href: '/dau-truong-toan/lop-12/?mode=nhom', kind: 'edu-game' },
 ];
 
 export function getGradeGameRoutes(grade: number): readonly GradeGameRoute[] {

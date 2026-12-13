@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildLocalPeriodicAttempt,
   findPeriodicExamBySlug,
+  getPeriodicExamsByGrade,
   gradeLocalPeriodicAttempt,
+  hocToanPeriodicUrl,
   isPeriodicExamSlug,
   listAllPeriodicExams,
   periodicExamRunnerUrl,
@@ -86,6 +88,10 @@ describe('periodic-exams bridge', () => {
     expect(periodicExamRunnerUrl('lop-5-cuoi-nam')).toBe(
       '/thi-toan/lam-bai/?slug=lop-5-cuoi-nam&source=periodic',
     );
-    expect(thiToanPeriodicUrl(5)).toBe('/thi-toan/?tab=periodic&grade=5');
+    expect(getPeriodicExamsByGrade(5)).toHaveLength(4);
+    expect(getPeriodicExamsByGrade(6)).toHaveLength(0);
+    expect(hocToanPeriodicUrl(5)).toBe('/hoc-toan/?lop=5#de-dinh-ki');
+    expect(hocToanPeriodicUrl()).toBe('/hoc-toan/#de-dinh-ki');
+    expect(thiToanPeriodicUrl(5)).toBe('/hoc-toan/?lop=5#de-dinh-ki');
   });
 });

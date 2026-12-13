@@ -165,6 +165,15 @@ export const GAME_BADGES: readonly GameBadge[] = [
     description: 'Hoàn thành một trận Đấu nhóm 2–6 đội.',
     icon: '🎙️',
   },
+  ...Array.from({ length: 12 }, (_, index) => {
+    const grade = index + 1;
+    return {
+      id: `kham-pha-lop-${grade}`,
+      title: `Nhà Thám Hiểm Lớp ${grade}`,
+      description: `Khám phá đủ 4 định dạng (Hình, Video, Lab, Game) của Toán Lớp ${grade}.`,
+      icon: '🧭',
+    };
+  }),
 ];
 
 export const REWARD_SHOP_ITEMS: readonly ShopItem[] = [

@@ -122,6 +122,13 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
   const isPracticeMode = Boolean(
     attempt?.practiceMode || result?.practiceMode || exam?.isOfficialExam === false,
   );
+  const periodicGradeMatch = exam?.id?.match(/^periodic-lop-([1-5])-/);
+  const backHref = periodicGradeMatch
+    ? `/hoc-toan/?lop=${periodicGradeMatch[1]}#de-dinh-ki`
+    : '/thi-toan/';
+  const backLabel = periodicGradeMatch
+    ? `Đề học kì Toán ${periodicGradeMatch[1]}`
+    : 'Danh sách đề thi';
   const tabSwitchCount = props.tabSwitchCount ?? 0;
 
   const submitLabel = busy ? 'Đang nộp bài…' : pending ? 'Gửi lại bài' : 'Nộp bài';
@@ -204,8 +211,8 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
     <div className="exam-workspace">
       <div className="exam-shell">
         <div className="exam-breadcrumb">
-          <a href="/thi-toan/">
-            <ArrowLeft size={16} /> Danh sách đề thi
+          <a href={backHref}>
+            <ArrowLeft size={16} /> {backLabel}
           </a>
           <span>
             <ShieldCheck size={15} />{' '}
@@ -468,8 +475,8 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
               >
                 <RotateCcw size={16} /> {busy ? 'Đang chuẩn bị…' : 'Làm lượt mới'}
               </button>
-              <a href="/thi-toan/" className="exam-button secondary">
-                <ArrowLeft size={16} /> Về danh sách đề thi
+              <a href={backHref} className="exam-button secondary">
+                <ArrowLeft size={16} /> Về {backLabel.toLowerCase()}
               </a>
             </div>
           </>

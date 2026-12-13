@@ -1,27 +1,28 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   EDUCATION_LEVELS,
   chapterReviewLabel,
   chapterUnitLabel,
-  findLearningLesson,
-  getCatalogsForLevel,
-  getLearningCatalog,
-  getLessonQuizQuestions,
+  extractPeriodicExamsForCatalog,
+  findLessonInCatalog,
+  getLessonQuizQuestionsInCatalog,
+  gradeLearningEventInCatalog,
   gradeRoute,
-  learningCatalogs,
   learningTitle,
-  lessonPath,
+  lessonPathForGrade,
+  normalizeVietnameseText,
+  periodicExamRunnerUrl,
   progressRoute,
-  questionsForTarget,
-  summarizeLearning,
+  questionsForTargetInCatalog,
+  summarizeLearningInCatalog,
+  type LearningCatalog,
   type LearningChapter,
   type LearningSummary,
-} from '../../lib/hoc-toan/service';
-import {
-  periodicExamRunnerUrl,
-  thiToanPeriodicUrl,
-} from '../../lib/hoc-toan/periodic-exams';
+} from '../../lib/hoc-toan/catalog-helpers';
+import { primaryGradeIndex } from '../../lib/hoc-toan/primary-index';
+import { awardLearningAction } from '../../lib/hoc-toan/rewards-bridge';
 import { useLearningProgress } from '../../lib/hoc-toan/useLearningProgress';
+import { useVietnameseSpeech } from '../../lib/hoc-toan/useVietnameseSpeech';
 import { ArrowRight, BookOpen, CheckCircle2, Clock3, GraduationCap } from './LearningIcons';
 import LearningQuiz, { createEventId } from './LearningQuiz';
 import LearningTheory from './LearningTheory';
@@ -40,56 +41,103 @@ const EMPTY_SUMMARY: LearningSummary = {
   completed: false,
   needsReview: false,
 };
-function normalizeSearchText(value: string): string {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi');
-}
+
+const ACTIVITY_STORAGE_KEY = 'toan1:hoc-toan-activities:v1';
 
 interface MathLearningViewProps {
   grade: number;
+  catalog: LearningCatalog;
   slug?: string;
   isProgress?: boolean;
 }
 
-export function MathLearningView({ grade, slug, isProgress = false }: MathLearningViewProps) {
-  const catalog = getLearningCatalog(grade) ?? getLearningCatalog(1) ?? learningCatalogs[0]!;
-  const resolvedGrade = catalog.grade;
+export function MathLearningView({
+  grade,
+  catalog,
+  slug,
+  isProgress = false,
+}: MathLearningViewProps) {
+  const resolvedGrade = catalog.grade || grade;
   const levelId = 'tieu-hoc' as const;
   const levelMeta = EDUCATION_LEVELS.find((item) => item.id === levelId) ?? EDUCATION_LEVELS[0]!;
-  const levelCatalogs = getCatalogsForLevel(levelId);
   const unitLabel = chapterUnitLabel(resolvedGrade);
   const reviewLabel = chapterReviewLabel(resolvedGrade);
   const learningLessons = useMemo(
     () => catalog.chapters.flatMap((chapter) => chapter.lessons),
     [catalog],
   );
+  const gradePeriodicExams = useMemo(
+    () => extractPeriodicExamsForCatalog(catalog),
+    [catalog],
+  );
   const coursePath = gradeRoute(resolvedGrade);
-  const volumeOneCount = catalog.chapters
-    .filter((c) => c.volume === 1)
-    .flatMap((c) => c.lessons).length;
+  const volumeOneCount = useMemo(
+    () =>
+      catalog.chapters.filter((c) => c.volume === 1).flatMap((c) => c.lessons).length,
+    [catalog],
+  );
+  const volumeTwoCount = learningLessons.length - volumeOneCount;
 
-  const progress = useLearningProgress();
-  const [tab, setTab] = useState<'theory' | 'practice' | 'check'>('theory');
-  const [viewMode, setViewMode] = useState<'journey' | 'detail'>('journey');
-  const [search, setSearch] = useState('');
-  const [volume, setVolume] = useState(0);
-
-  const candidate = slug ? findLearningLesson(slug) : undefined;
+  const candidate = slug ? findLessonInCatalog(catalog, slug) : undefined;
   const lesson =
     candidate && learningLessons.some((l) => l.slug === candidate.slug) ? candidate : undefined;
   const chapter: LearningChapter | undefined = slug
     ? catalog.chapters.find((c) => `chuong-${c.slug}` === slug)
     : undefined;
 
+  const hasExploreTab = Boolean(lesson?.manipulative && !lesson.theoryOnly && !lesson.bankTabs);
+
+  const progress = useLearningProgress(catalog);
+  const [tab, setTab] = useState<'explore' | 'theory' | 'practice' | 'check'>(
+    hasExploreTab ? 'explore' : 'theory',
+  );
+  const [viewMode, setViewMode] = useState<'journey' | 'detail'>('journey');
+  const [search, setSearch] = useState('');
+  const [volume, setVolume] = useState(0);
+  const [activityChecks, setActivityChecks] = useState<Record<string, boolean[]>>({});
+
+  useEffect(() => {
+    setTab(hasExploreTab ? 'explore' : 'theory');
+  }, [slug, hasExploreTab]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem(ACTIVITY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, boolean[]>;
+        if (parsed && typeof parsed === 'object') setActivityChecks(parsed);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const ageBand =
+    lesson?.ageBand ?? (resolvedGrade <= 2 ? 'early' : resolvedGrade === 3 ? 'middle' : 'upper');
+  const speech = useVietnameseSpeech(ageBand);
+
   const summaries = useMemo(
     () =>
       Object.fromEntries(
-        learningLessons.map((l) => [l.slug, summarizeLearning(progress.events, l.slug)]),
+        learningLessons.map((l) => [l.slug, summarizeLearningInCatalog(catalog, progress.events, l.slug)]),
       ),
-    [progress.events, learningLessons],
+    [catalog, progress.events, learningLessons],
   );
   const summaryOf = (itemSlug: string): LearningSummary => summaries[itemSlug] ?? EMPTY_SUMMARY;
 
   const completeCount = Object.values(summaries).filter((s) => s.completed).length;
+  const vol1Completed = catalog.chapters
+    .filter((c) => c.volume === 1)
+    .flatMap((c) => c.lessons)
+    .filter((l) => summaryOf(l.slug).completed).length;
+  const vol2Completed = catalog.chapters
+    .filter((c) => c.volume === 2)
+    .flatMap((c) => c.lessons)
+    .filter((l) => summaryOf(l.slug).completed).length;
+  const vol1Pct = volumeOneCount > 0 ? Math.round((vol1Completed / volumeOneCount) * 100) : 0;
+  const vol2Pct = volumeTwoCount > 0 ? Math.round((vol2Completed / volumeTwoCount) * 100) : 0;
+
   const nextLesson =
     learningLessons.find((l) => summaryOf(l.slug).needsReview) ??
     learningLessons.find((l) => !summaryOf(l.slug).completed) ??
@@ -100,18 +148,82 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
     : chapter;
   const displayLessons = currentChapter?.theoryOnly ? currentChapter.lessons : learningLessons;
   const displayCompleted = displayLessons.filter((item) => summaryOf(item.slug).completed).length;
-  const ageBand = resolvedGrade <= 2 ? 'early' : resolvedGrade === 3 ? 'middle' : 'upper';
 
   const chapterQuestions = useMemo(() => {
     if (!chapter || !slug) return [];
     try {
-      return questionsForTarget(slug);
+      return questionsForTargetInCatalog(catalog, slug);
     } catch {
       return [];
     }
-  }, [chapter, slug]);
+  }, [catalog, chapter, slug]);
 
-  const lessonQuestions = useMemo(() => (lesson ? getLessonQuizQuestions(lesson) : []), [lesson]);
+  const lessonQuestions = useMemo(
+    () => (lesson ? getLessonQuizQuestionsInCatalog(catalog, lesson) : []),
+    [catalog, lesson],
+  );
+
+  // Aggregate weak skills (< 80%) across recorded check events in this grade for /tien-do/
+  const weakSkills = useMemo(() => {
+    if (!isProgress) return [];
+    const stats: Record<string, { correct: number; total: number }> = {};
+    for (const ev of progress.events) {
+      if (ev.kind !== 'check') continue;
+      try {
+        const graded = gradeLearningEventInCatalog(catalog, ev);
+        for (const [skillId, part] of Object.entries(graded.skills)) {
+          const entry = (stats[skillId] ??= { correct: 0, total: 0 });
+          entry.correct += part.correct;
+          entry.total += part.total;
+        }
+      } catch {
+        // Ignore events from other grades
+      }
+    }
+    return Object.entries(stats)
+      .filter(([, s]) => s.total > 0 && s.correct / s.total < 0.8)
+      .map(([skillId, s]) => {
+        const matchedLesson = catalog.chapters
+          .flatMap((c) => c.lessons)
+          .find((l) => l.skills.some((sk) => sk.id === skillId));
+        const skillTitle =
+          matchedLesson?.skills.find((sk) => sk.id === skillId)?.title ?? skillId;
+        return {
+          skillId,
+          skillTitle,
+          lessonSlug: matchedLesson?.slug,
+          lessonTitle: matchedLesson ? learningTitle(matchedLesson) : undefined,
+          pct: Math.round((s.correct / s.total) * 100),
+          correct: s.correct,
+          total: s.total,
+        };
+      });
+  }, [catalog, isProgress, progress.events]);
+
+  const toggleActivityStep = (actSlug: string, totalSteps: number, stepIndex: number) => {
+    setActivityChecks((prev) => {
+      const current = prev[actSlug] ?? Array.from({ length: totalSteps }, () => false);
+      const nextSteps = Array.from({ length: totalSteps }, (_, idx) =>
+        idx === stepIndex ? !current[idx] : Boolean(current[idx]),
+      );
+      const next = { ...prev, [actSlug]: nextSteps };
+      if (typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage error
+        }
+      }
+      if (nextSteps.every(Boolean)) {
+        awardLearningAction({
+          kind: 'activity',
+          target: `activity-${resolvedGrade}-${actSlug}`,
+          grade: resolvedGrade,
+        });
+      }
+      return next;
+    });
+  };
 
   const renderProgressBadge = (itemSlug: string) => {
     const item = summaryOf(itemSlug);
@@ -140,12 +252,26 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
     });
   };
 
+  const handlePracticeReward = (targetSlug: string) => {
+    awardLearningAction({
+      kind: 'practice',
+      target: targetSlug,
+      grade: resolvedGrade,
+    });
+  };
+
   const lessonIndex = lesson ? learningLessons.findIndex((item) => item.slug === lesson.slug) : -1;
   const prevLesson = lessonIndex > 0 ? learningLessons[lessonIndex - 1] : undefined;
   const nextSeqLesson =
     lessonIndex >= 0 && lessonIndex < learningLessons.length - 1
       ? learningLessons[lessonIndex + 1]
       : undefined;
+
+  const activeStars = progress.streak?.stars ?? progress.localSummary.stars;
+  const activeStreak = progress.streak?.currentStreak ?? progress.localSummary.currentStreak;
+  const isOverviewPage = !lesson && !chapter && !isProgress;
+  const showDetailSections =
+    isProgress || viewMode === 'detail' || search.trim().length > 0;
 
   return (
     <div className="learn-shell grade-theme" data-grade={resolvedGrade} data-age-band={ageBand}>
@@ -159,7 +285,9 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
           {lesson && currentChapter && (
             <>
               <span>/</span>
-              <a href={lessonPath(`chuong-${currentChapter.slug}`)}>{currentChapter.title}</a>
+              <a href={lessonPathForGrade(resolvedGrade, `chuong-${currentChapter.slug}`)}>
+                {currentChapter.title}
+              </a>
             </>
           )}
           {(lesson || chapter || isProgress) && (
@@ -188,7 +316,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                   {lesson
                     ? learningTitle(lesson)
                     : (chapter?.title ??
-                      (isProgress ? 'Tiến độ của tôi' : 'Hiểu kiến thức. Luyện vững từng dạng.'))}
+                      (isProgress ? `Tiến độ Toán ${resolvedGrade}` : 'Hiểu kiến thức. Luyện vững từng dạng.'))}
                 </h1>
                 <p>
                   {lesson
@@ -197,11 +325,14 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                       ? chapter.theoryOnly
                         ? chapter.lessons.map((item) => item.title).join(' · ')
                         : `Kiểm tra kiến thức của ${unitLabel.toLocaleLowerCase('vi')} và xác định bài cần ôn lại.`
-                      : `Tập 1 & Tập 2 · Học theo ${learningLessons.length} bài, luyện từng dạng và kiểm tra cuối ${unitLabel.toLocaleLowerCase('vi')}.`}
+                      : `Tập 1 & Tập 2 · Học theo ${learningLessons.length} bài, khám phá học cụ tương tác, luyện từng dạng và kiểm tra cuối ${unitLabel.toLocaleLowerCase('vi')}.`}
                 </p>
                 <div className="learn-actions">
                   {nextLesson && (
-                    <a className="learn-button" href={lessonPath(nextLesson.slug)}>
+                    <a
+                      className="learn-button"
+                      href={lessonPathForGrade(resolvedGrade, nextLesson.slug)}
+                    >
                       {completeCount === 0 ? 'Bắt đầu học' : 'Tiếp tục học'}{' '}
                       <ArrowRight size={17} />
                     </a>
@@ -216,10 +347,24 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                     🖨️ In phiếu A4
                   </a>
                 </div>
-                <div className="learn-actions learn-view-switcher">
-                  <button type="button" className={`learn-button secondary ${viewMode === 'journey' ? 'active' : ''}`} onClick={() => setViewMode('journey')}>🗺️ Bản đồ hành trình</button>
-                  <button type="button" className={`learn-button secondary ${viewMode === 'detail' ? 'active' : ''}`} onClick={() => setViewMode('detail')}>☷ Mục lục chi tiết</button>
-                </div>
+                {isOverviewPage && (
+                  <div className="learn-actions learn-view-switcher">
+                    <button
+                      type="button"
+                      className={`learn-button secondary ${viewMode === 'journey' ? 'active' : ''}`}
+                      onClick={() => setViewMode('journey')}
+                    >
+                      🗺️ Bản đồ hành trình
+                    </button>
+                    <button
+                      type="button"
+                      className={`learn-button secondary ${viewMode === 'detail' ? 'active' : ''}`}
+                      onClick={() => setViewMode('detail')}
+                    >
+                      ☷ Mục lục chi tiết
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="learn-hero-stats">
@@ -243,14 +388,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
 
             <div className="learn-save" role="status">
               <span>
-                {progress.status}
-                {progress.streak ? (
-                  <>
-                    {' '}
-                    · ⭐ {progress.streak.stars} sao · 🔥 {progress.streak.currentStreak} ngày liên
-                    tiếp
-                  </>
-                ) : null}
+                {progress.status} · ⭐ {activeStars} sao · 🔥 {activeStreak} ngày liên tiếp
               </span>
               {progress.isSignedIn ? (
                 <button
@@ -276,9 +414,26 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
               )}
             </div>
 
-            {!lesson && !chapter && !isProgress && (
+            {progress.lastReward && (
+              <div className="learn-reward-toast" role="status">
+                <span>
+                  🎉 <strong>+{progress.lastReward.stars} ⭐ sao</strong> ·{' '}
+                  <strong>+{progress.lastReward.coins} xu</strong> ({progress.lastReward.reason})
+                </span>
+                <button
+                  type="button"
+                  className="learn-text-link"
+                  onClick={progress.clearRewardNotification}
+                  aria-label="Đóng thông báo thưởng"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {isOverviewPage && (
               <div className="learn-grades" style={{ marginBottom: 20 }}>
-                {levelCatalogs.map((course) => (
+                {primaryGradeIndex.map((course) => (
                   <a
                     key={course.grade}
                     href={gradeRoute(course.grade)}
@@ -301,16 +456,33 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
               </div>
             )}
 
-                         {!lesson && !chapter && !isProgress && viewMode === 'journey' && (
-               <section className="learn-journey" aria-label="Bản đồ hành trình học tập">
-                 {catalog.chapters.map((item, index) => {
-                   const done = item.lessons.filter((entry) => summaryOf(entry.slug).completed).length;
-                   return <a className="learn-journey-step" href={lessonPath(item.lessons[0]?.slug ?? '')} key={item.slug}><span>{index + 1}</span><strong>{item.title}</strong><small>{done}/{item.lessons.length} bài hoàn thành</small></a>;
-                 })}
-               </section>
-             )}
+            {isOverviewPage && viewMode === 'journey' && search.trim() === '' && (
+              <section className="learn-journey" aria-label="Bản đồ hành trình học tập">
+                {catalog.chapters.map((item, index) => {
+                  const done = item.lessons.filter((entry) => summaryOf(entry.slug).completed).length;
+                  const firstTarget =
+                    item.lessons.find((entry) => !summaryOf(entry.slug).completed)?.slug ??
+                    item.lessons[0]?.slug ??
+                    '';
+                  const isDoneAll = item.lessons.length > 0 && done === item.lessons.length;
+                  return (
+                    <a
+                      className={`learn-journey-step ${isDoneAll ? 'is-complete' : ''}`}
+                      href={lessonPathForGrade(resolvedGrade, firstTarget)}
+                      key={item.slug}
+                    >
+                      <span>{isDoneAll ? '★' : index + 1}</span>
+                      <strong>{item.title}</strong>
+                      <small>
+                        Tập {item.volume} · {done}/{item.lessons.length} bài hoàn thành
+                      </small>
+                    </a>
+                  );
+                })}
+              </section>
+            )}
 
-             {lesson ? (
+            {lesson ? (
               <div className="learn-layout">
                 <aside className="learn-panel learn-sidebar">
                   <h2>{currentChapter?.title}</h2>
@@ -318,14 +490,16 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                     <a
                       key={item.slug}
                       className={item.slug === lesson.slug ? 'active' : ''}
-                      href={lessonPath(item.slug)}
+                      href={lessonPathForGrade(resolvedGrade, item.slug)}
                     >
                       <span>{learningTitle(item)}</span>
                       {summaryOf(item.slug).completed && <CheckCircle2 size={16} />}
                     </a>
                   ))}
                   {currentChapter && (!currentChapter.theoryOnly || currentChapter.review) && (
-                    <a href={lessonPath(`chuong-${currentChapter.slug}`)}>{reviewLabel} →</a>
+                    <a href={lessonPathForGrade(resolvedGrade, `chuong-${currentChapter.slug}`)}>
+                      {reviewLabel} →
+                    </a>
                   )}
                   <p>
                     <Clock3 size={15} /> Khoảng {lesson.duration} phút
@@ -360,7 +534,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                         id={`learn-section-${tab}`}
                         aria-labelledby={`learn-tab-${tab}`}
                       >
-                        {tab === 'theory' ? (
+                        {tab === 'theory' || tab === 'explore' ? (
                           <LearningTheory
                             lesson={lesson}
                             read={summaryOf(lesson.slug).read}
@@ -370,12 +544,16 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                         ) : (
                           <LearningQuiz
                             key={`${lesson.slug}-${tab}`}
+                            catalog={catalog}
                             target={lesson.slug}
                             questions={lessonQuestions}
                             mode={tab}
+                            generatorIds={lesson.generatorIds}
+                            ageBand={ageBand}
                             onComplete={progress.record}
+                            onPracticeReward={() => handlePracticeReward(lesson.slug)}
                             disabled={false}
-                            showScratchpad={lesson.ageBand === 'middle' || lesson.ageBand === 'upper'}
+                            showScratchpad={ageBand === 'middle' || ageBand === 'upper'}
                             titleOverride={
                               tab === 'practice' ? 'Luyện tập nhanh' : 'Kiểm tra bài học'
                             }
@@ -394,7 +572,10 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                   ) : (
                     <>
                       <div className="learn-tabs" role="tablist" aria-label="Nội dung bài học">
-                        {(['theory', 'practice', 'check'] as const).map((value) => (
+                        {(hasExploreTab
+                          ? (['explore', 'theory', 'practice', 'check'] as const)
+                          : (['theory', 'practice', 'check'] as const)
+                        ).map((value) => (
                           <button
                             key={value}
                             type="button"
@@ -403,13 +584,18 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                             aria-controls={`learn-section-${value}`}
                             aria-selected={tab === value}
                             className={tab === value ? 'active' : ''}
-                            onClick={() => setTab(value)}
+                            onClick={() => {
+                              speech.stop();
+                              setTab(value);
+                            }}
                           >
-                            {value === 'theory'
-                              ? 'Lý thuyết & ví dụ'
-                              : value === 'practice'
-                                ? 'Luyện tập'
-                                : 'Kiểm tra cuối bài'}
+                            {value === 'explore'
+                              ? '1. Khám phá'
+                              : value === 'theory'
+                                ? `${hasExploreTab ? '2. ' : ''}Lý thuyết & ví dụ`
+                                : value === 'practice'
+                                  ? `${hasExploreTab ? '3. ' : ''}Luyện tập`
+                                  : `${hasExploreTab ? '4. ' : ''}Kiểm tra cuối bài`}
                           </button>
                         ))}
                       </div>
@@ -419,13 +605,61 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                         id={`learn-section-${tab}`}
                         aria-labelledby={`learn-tab-${tab}`}
                       >
-                        {tab === 'theory' ? (
+                        {tab === 'explore' && lesson.manipulative ? (
+                          <section className="learn-panel">
+                            <h2>Khám phá trực quan</h2>
+                            <p className="learn-muted">
+                              Thao tác trực tiếp trên học cụ và hoàn thành các nhiệm vụ trước khi
+                              xem quy tắc toán học.
+                            </p>
+                            <ManipulativeHost spec={lesson.manipulative} />
+                            <div className="learn-actions" style={{ marginTop: 16 }}>
+                              <button
+                                type="button"
+                                className="learn-button"
+                                onClick={() => {
+                                  recordRead(lesson.slug);
+                                  setTab('theory');
+                                }}
+                              >
+                                Tôi đã hiểu · Xem lý thuyết <ArrowRight size={17} />
+                              </button>
+                              {renderProgressBadge(lesson.slug)}
+                            </div>
+                          </section>
+                        ) : tab === 'theory' ? (
                           <>
                             {lesson.visual && <MathVisualSvg visual={lesson.visual} />}
-                            {lesson.manipulative && <ManipulativeHost spec={lesson.manipulative} />}
+                            {!hasExploreTab && lesson.manipulative && (
+                              <ManipulativeHost spec={lesson.manipulative} />
+                            )}
                             <section className="learn-panel">
-                              <h2>Trước khi học</h2>
-                              <p>{lesson.prerequisites}</p>
+                              <div className="learn-row">
+                                <div>
+                                  <h2>Trước khi học</h2>
+                                  <p>{lesson.prerequisites}</p>
+                                </div>
+                                {speech.supported && (
+                                  <button
+                                    type="button"
+                                    className="learn-speech-button"
+                                    onClick={() =>
+                                      speech.speak(
+                                        [
+                                          lesson.title,
+                                          lesson.ttsSummary ?? lesson.theory.join(' '),
+                                          ...(lesson.summaryCard ?? []),
+                                        ].join('. '),
+                                        `lesson-theory-${lesson.slug}`,
+                                      )
+                                    }
+                                  >
+                                    {speech.speakingId === `lesson-theory-${lesson.slug}`
+                                      ? '⏹️ Dừng đọc'
+                                      : '🔊 Nghe đọc bài'}
+                                  </button>
+                                )}
+                              </div>
                               <h2>Kiến thức cần nhớ</h2>
                               {lesson.theory.map((text, i) => (
                                 <MathContent key={i} content={text} className="learn-paragraph" />
@@ -437,7 +671,9 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                                 <h2>Tóm tắt nhanh</h2>
                                 <ul>
                                   {lesson.summaryCard.map((item, index) => (
-                                    <li key={index}>{item}</li>
+                                    <li key={index}>
+                                      <MathContent content={item} inline />
+                                    </li>
                                   ))}
                                 </ul>
                               </section>
@@ -448,9 +684,18 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                                 <h2>Lỗi thường gặp</h2>
                                 {lesson.commonMistakes.map((mistake, index) => (
                                   <div className="learn-mistake" key={index}>
-                                    <p><strong>Dễ sai:</strong> {mistake.wrong}</p>
-                                    <p><strong>Vì sao:</strong> {mistake.why}</p>
-                                    <p><strong>Cách sửa:</strong> {mistake.fix}</p>
+                                    <p>
+                                      <strong>Dễ sai:</strong>{' '}
+                                      <MathContent content={mistake.wrong} inline />
+                                    </p>
+                                    <p>
+                                      <strong>Vì sao:</strong>{' '}
+                                      <MathContent content={mistake.why} inline />
+                                    </p>
+                                    <p>
+                                      <strong>Cách sửa:</strong>{' '}
+                                      <MathContent content={mistake.fix} inline />
+                                    </p>
                                   </div>
                                 ))}
                               </section>
@@ -495,26 +740,61 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                         ) : (
                           <LearningQuiz
                             key={`${lesson.slug}-${tab}`}
+                            catalog={catalog}
                             target={lesson.slug}
                             questions={lessonQuestions}
-                            mode={tab}
+                            mode={tab === 'check' ? 'check' : 'practice'}
+                            generatorIds={lesson.generatorIds}
+                            ageBand={ageBand}
                             onComplete={progress.record}
+                            onPracticeReward={() => handlePracticeReward(lesson.slug)}
                             disabled={false}
-                            showScratchpad={lesson.ageBand === 'middle' || lesson.ageBand === 'upper'}
+                            showScratchpad={ageBand === 'middle' || ageBand === 'upper'}
                           />
                         )}
                       </div>
                     </>
                   )}
 
+                  <section className="learn-panel learn-cross-links">
+                    <div className="learn-row">
+                      <div>
+                        <h3>Luyện thêm &amp; Ôn thi Toán {resolvedGrade}</h3>
+                        <p className="learn-muted">
+                          Thử thách phản xạ qua trò chơi hoặc làm đề kiểm tra định kì bám sát SGK.
+                        </p>
+                      </div>
+                      <div className="learn-actions">
+                        <a className="learn-button secondary" href="/games/">
+                          🎮 Chơi game luyện toán
+                        </a>
+                        <a
+                          className="learn-button secondary"
+                          href={`${coursePath}#de-dinh-ki`}
+                        >
+                          📘 Đề kiểm tra học kì
+                        </a>
+                        <a className="learn-button secondary" href="/thi-toan/">
+                          🏆 Thi tính nhẩm
+                        </a>
+                      </div>
+                    </div>
+                  </section>
+
                   <div className="learn-actions">
                     {prevLesson && (
-                      <a className="learn-button secondary" href={lessonPath(prevLesson.slug)}>
+                      <a
+                        className="learn-button secondary"
+                        href={lessonPathForGrade(resolvedGrade, prevLesson.slug)}
+                      >
                         ← Bài trước
                       </a>
                     )}
                     {nextSeqLesson && (
-                      <a className="learn-button secondary" href={lessonPath(nextSeqLesson.slug)}>
+                      <a
+                        className="learn-button secondary"
+                        href={lessonPathForGrade(resolvedGrade, nextSeqLesson.slug)}
+                      >
                         Bài tiếp theo →
                       </a>
                     )}
@@ -527,12 +807,15 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                   <aside className="learn-panel learn-sidebar">
                     <h2>{chapter.title}</h2>
                     {chapter.lessons.map((item) => (
-                      <a key={item.slug} href={lessonPath(item.slug)}>
+                      <a key={item.slug} href={lessonPathForGrade(resolvedGrade, item.slug)}>
                         <span>{learningTitle(item)}</span>
                         {summaryOf(item.slug).completed && <CheckCircle2 size={16} />}
                       </a>
                     ))}
-                    <a className="active" href={lessonPath(`chuong-${chapter.slug}`)}>
+                    <a
+                      className="active"
+                      href={lessonPathForGrade(resolvedGrade, `chuong-${chapter.slug}`)}
+                    >
                       {reviewLabel}
                     </a>
                   </aside>
@@ -542,14 +825,14 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                       <h2>{chapter.review.title}</h2>
                       <p>
                         Ôn lại các bài trong {unitLabel.toLocaleLowerCase('vi')} trước khi luyện tập
-                        và kiểm tra.
+                        và kiểm tra tổng hợp.
                       </p>
                       <div className="learn-lesson-list">
                         {chapter.lessons.map((item) => (
                           <a
                             className="learn-lesson-card"
                             key={item.slug}
-                            href={lessonPath(item.slug)}
+                            href={lessonPathForGrade(resolvedGrade, item.slug)}
                           >
                             {learningTitle(item)}
                           </a>
@@ -570,7 +853,7 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                           onClick={() => setTab(value)}
                         >
                           {value === 'theory'
-                            ? 'Lý thuyết'
+                            ? 'Thẻ ghi nhớ & Lý thuyết'
                             : value === 'practice'
                               ? 'Luyện tập nhanh'
                               : `Kiểm tra cuối ${unitLabel.toLocaleLowerCase('vi')}`}
@@ -583,16 +866,25 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                       id={`learn-section-${tab}`}
                       aria-labelledby={`learn-tab-${tab}`}
                     >
-                      {tab === 'theory' ? (
-                        <LearningTheory lesson={chapter.review} read={false} disabled={false} />
+                      {tab === 'theory' || tab === 'explore' ? (
+                        <LearningTheory
+                          lesson={chapter.review}
+                          read={false}
+                          disabled={false}
+                        />
                       ) : (
                         <LearningQuiz
                           key={`${chapter.review.slug}-${tab}`}
+                          catalog={catalog}
                           target={slug!}
                           questions={chapterQuestions}
                           mode={tab}
+                          generatorIds={chapter.review.generatorIds}
+                          ageBand={ageBand}
                           onComplete={progress.record}
+                          onPracticeReward={() => handlePracticeReward(slug!)}
                           disabled={false}
+                          showScratchpad={ageBand === 'middle' || ageBand === 'upper'}
                           titleOverride={
                             tab === 'practice'
                               ? 'Luyện tập nhanh'
@@ -608,7 +900,11 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                   <h2>{chapter.title}</h2>
                   <div className="learn-lesson-list">
                     {chapter.lessons.map((item) => (
-                      <a className="learn-lesson-card" key={item.slug} href={lessonPath(item.slug)}>
+                      <a
+                        className="learn-lesson-card"
+                        key={item.slug}
+                        href={lessonPathForGrade(resolvedGrade, item.slug)}
+                      >
                         {learningTitle(item)}
                         <ArrowRight size={18} />
                       </a>
@@ -618,9 +914,11 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
               ) : (
                 <LearningQuiz
                   key={slug}
+                  catalog={catalog}
                   target={slug!}
                   questions={chapterQuestions}
                   mode="check"
+                  ageBand={ageBand}
                   onComplete={progress.record}
                   disabled={false}
                 />
@@ -629,32 +927,76 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
               <>
                 {isProgress && (
                   <>
+                    <section className="learn-panel learn-progress-summary">
+                      <h2>Tổng quan tiến độ Toán {resolvedGrade}</h2>
+                      <div className="learn-progress-metrics">
+                        <div className="learn-metric-card">
+                          <span>Tập 1</span>
+                          <strong>{vol1Pct}%</strong>
+                          <small>
+                            {vol1Completed}/{volumeOneCount} bài hoàn thành
+                          </small>
+                        </div>
+                        <div className="learn-metric-card">
+                          <span>Tập 2</span>
+                          <strong>{vol2Pct}%</strong>
+                          <small>
+                            {vol2Completed}/{volumeTwoCount} bài hoàn thành
+                          </small>
+                        </div>
+                        <div className="learn-metric-card">
+                          <span>Sao thưởng</span>
+                          <strong>⭐ {activeStars}</strong>
+                          <small>Chuỗi học: 🔥 {activeStreak} ngày</small>
+                        </div>
+                      </div>
+                    </section>
+
                     <section className="learn-panel">
-                      <h2>Ưu tiên ôn lại</h2>
+                      <h2>Bản đồ kỹ năng &amp; bài cần ôn lại (&lt; 80%)</h2>
                       <p>
-                        Kết quả kiểm tra gần nhất giúp chọn bài cần củng cố. Dữ liệu tiến độ được lưu
-                        trực tiếp trên thiết bị của bạn.
+                        Kết quả kiểm tra gần nhất giúp chọn đúng kỹ năng và bài cần củng cố. Dữ liệu
+                        tiến độ được lưu trực tiếp trên thiết bị của bạn.
                       </p>
+                      {weakSkills.length > 0 && (
+                        <div className="learn-actions" style={{ marginBottom: 12 }}>
+                          {weakSkills.map((sk) => (
+                            <a
+                              key={sk.skillId}
+                              href={
+                                sk.lessonSlug
+                                  ? lessonPathForGrade(resolvedGrade, sk.lessonSlug)
+                                  : coursePath
+                              }
+                              className="learn-button secondary"
+                            >
+                              Luyện ngay: {sk.skillTitle} ({sk.pct}% · {sk.correct}/{sk.total})
+                            </a>
+                          ))}
+                        </div>
+                      )}
                       <div className="learn-actions">
                         {learningLessons
                           .filter((l) => summaryOf(l.slug).needsReview)
                           .map((l) => (
                             <a
                               key={l.slug}
-                              href={lessonPath(l.slug)}
+                              href={lessonPathForGrade(resolvedGrade, l.slug)}
                               className="learn-button secondary"
                             >
                               {l.title} · {summaryOf(l.slug).latest}%
                             </a>
                           ))}
                       </div>
-                      {!learningLessons.some((l) => summaryOf(l.slug).needsReview) && (
-                        <p>
-                          Chưa có bài cần ôn lại. Hãy làm kiểm tra sau khi học để xác định mức độ hiểu
-                          bài.
-                        </p>
-                      )}
+                      {weakSkills.length === 0 &&
+                        !learningLessons.some((l) => summaryOf(l.slug).needsReview) && (
+                          <p>
+                            Chưa có kỹ năng hay bài cần ôn lại. Hãy làm kiểm tra cuối bài để xác định
+                            mức độ thành thạo.
+                          </p>
+                        )}
                     </section>
+
                     <section className="learn-panel printable-worksheet-panel" id="in-phieu">
                       <PrintableWorksheet catalog={catalog} />
                     </section>
@@ -662,138 +1004,190 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
                 )}
 
                 <label className="learn-search">
-                  Tìm bài học
+                  Tìm bài học (có dấu hoặc không dấu)
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Ví dụ: cộng, trừ, nhân, chia, phân số, diện tích…"
+                    placeholder="Ví dụ: cong, tru, nhan, chia, phan so, dien tich…"
                   />
                 </label>
 
-                <div className="learn-volume-filter" aria-label="Chọn tập sách">
-                  {[
-                    { value: 0, label: 'Cả hai tập' },
-                    { value: 1, label: `Tập 1 · Bài 1–${volumeOneCount}` },
-                    {
-                      value: 2,
-                      label: `Tập 2 · Bài ${volumeOneCount + 1}–${learningLessons.length}`,
-                    },
-                  ].map((item) => (
-                    <button
-                      key={item.value}
-                      type="button"
-                      aria-pressed={volume === item.value}
-                      className={volume === item.value ? 'active' : ''}
-                      onClick={() => setVolume(item.value)}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+                {showDetailSections && (
+                  <>
+                    <div className="learn-volume-filter" aria-label="Chọn tập sách">
+                      {[
+                        { value: 0, label: 'Cả hai tập' },
+                        { value: 1, label: `Tập 1 · Bài 1–${volumeOneCount}` },
+                        {
+                          value: 2,
+                          label: `Tập 2 · Bài ${volumeOneCount + 1}–${learningLessons.length}`,
+                        },
+                      ].map((item) => (
+                        <button
+                          key={item.value}
+                          type="button"
+                          aria-pressed={volume === item.value}
+                          className={volume === item.value ? 'active' : ''}
+                          onClick={() => setVolume(item.value)}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
 
-                {catalog.chapters.map((item, index) => {
-                  if (volume && item.volume !== volume) return null;
-                  const items = item.lessons.filter((l) =>
-                    normalizeSearchText(l.title).includes(normalizeSearchText(search)),
-                  );
-                  if (!items.length) return null;
-                  return (
-                    <section className="learn-panel" key={item.slug}>
-                      <span className="learn-muted">
-                        Tập {item.volume} · {unitLabel} {index + 1}
-                      </span>
-                      <div className="learn-row">
+                    {catalog.chapters.map((item, index) => {
+                      if (volume && item.volume !== volume) return null;
+                      const items = item.lessons.filter((l) =>
+                        normalizeVietnameseText(l.title).includes(normalizeVietnameseText(search)),
+                      );
+                      if (!items.length) return null;
+                      return (
+                        <section className="learn-panel" key={item.slug}>
+                          <span className="learn-muted">
+                            Tập {item.volume} · {unitLabel} {index + 1}
+                          </span>
+                          <div className="learn-row">
+                            <h2>
+                              <span className="learn-chapter-number">{index + 1}</span>
+                              {item.title}
+                            </h2>
+                            {(!item.theoryOnly || item.review) && (
+                              <a
+                                className="learn-text-link"
+                                href={lessonPathForGrade(resolvedGrade, `chuong-${item.slug}`)}
+                              >
+                                {reviewLabel} →
+                              </a>
+                            )}
+                          </div>
+                          <div className="learn-lesson-list">
+                            {items.map((l) => {
+                              const qTotal = getLessonQuizQuestionsInCatalog(catalog, l).length;
+                              return (
+                                <a
+                                  key={l.slug}
+                                  href={lessonPathForGrade(resolvedGrade, l.slug)}
+                                  className="learn-lesson-card"
+                                >
+                                  <BookOpen size={20} />
+                                  <div>
+                                    <h3>{learningTitle(l)}</h3>
+                                    <span className="learn-muted">
+                                      {l.duration} phút
+                                      {qTotal > 0 && <> · {qTotal} câu tự luyện</>}
+                                    </span>
+                                  </div>
+                                  {renderProgressBadge(l.slug)}
+                                  <ArrowRight size={18} />
+                                </a>
+                              );
+                            })}
+                          </div>
+                        </section>
+                      );
+                    })}
+
+                    {!catalog.chapters
+                      .filter((c) => !volume || c.volume === volume)
+                      .flatMap((c) => c.lessons)
+                      .some((l) =>
+                        normalizeVietnameseText(l.title).includes(normalizeVietnameseText(search)),
+                      ) && <p>Không tìm thấy bài phù hợp trong tập đã chọn.</p>}
+                  </>
+                )}
+
+                {!isProgress && gradePeriodicExams.length > 0 && (
+                  <section className="learn-panel learn-periodic-panel" id="de-dinh-ki">
+                    <div className="learn-row">
+                      <div>
                         <h2>
-                          <span className="learn-chapter-number">{index + 1}</span>
-                          {item.title}
+                          Đề ôn thi học kì Toán {resolvedGrade} ({gradePeriodicExams.length} đề định
+                          kì)
                         </h2>
-                        {(!item.theoryOnly || item.review) && (
-                          <a className="learn-text-link" href={lessonPath(`chuong-${item.slug}`)}>
-                            {reviewLabel} →
+                        <p className="learn-muted">
+                          Đủ 4 kì (Giữa HK1, Cuối HK1, Giữa HK2, Cuối năm) bám sát SGK Kết nối tri
+                          thức · Làm trực tuyến và xem đáp án ngay.
+                        </p>
+                      </div>
+                      <a className="learn-text-link" href="/hoc-toan/?cap=tieu-hoc#de-dinh-ki">
+                        Xem đề các lớp khác tại /hoc-toan/ →
+                      </a>
+                    </div>
+                    <div className="learn-exam-grid">
+                      {gradePeriodicExams.map((exam) => (
+                        <article className="learn-exam-card" key={exam.slug} data-term={exam.term}>
+                          <div className="learn-exam-card__meta">
+                            <span className="learn-exam-term">{exam.termLabel}</span>
+                            <span className="learn-muted">
+                              {exam.duration} phút · {exam.questions.length} câu hỏi
+                            </span>
+                          </div>
+                          <h4>{exam.title}</h4>
+                          <p className="learn-muted">{exam.scope}</p>
+                          <a className="learn-button" href={periodicExamRunnerUrl(exam.slug)}>
+                            Làm bài ngay <ArrowRight size={16} />
                           </a>
-                        )}
-                      </div>
-                      <div className="learn-lesson-list">
-                        {items.map((l) => {
-                          const qTotal = getLessonQuizQuestions(l).length;
-                          return (
-                            <a key={l.slug} href={lessonPath(l.slug)} className="learn-lesson-card">
-                              <BookOpen size={20} />
-                              <div>
-                                <h3>{learningTitle(l)}</h3>
-                                <span className="learn-muted">
-                                  {l.duration} phút
-                                  {qTotal > 0 && <> · {qTotal} câu tự luyện</>}
-                                </span>
-                              </div>
-                              {renderProgressBadge(l.slug)}
-                              <ArrowRight size={18} />
-                            </a>
-                          );
-                        })}
-                      </div>
-                    </section>
-                  );
-                })}
-
-                {!catalog.chapters
-                  .filter((c) => !volume || c.volume === volume)
-                  .flatMap((c) => c.lessons)
-                  .some((l) =>
-                    normalizeSearchText(l.title).includes(normalizeSearchText(search)),
-                  ) && <p>Không tìm thấy bài phù hợp trong tập đã chọn.</p>}
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
 
                 {!isProgress && (
                   <section className="learn-panel">
                     <h2>Hoạt động thực hành trải nghiệm</h2>
                     <p className="learn-muted">
-                      Thực hành thêm sau mỗi tập với các nhiệm vụ dưới đây.
+                      Đánh dấu từng bước đã thực hiện để hoàn thành hoạt động và nhận +2 ⭐ sao · +10
+                      xu.
                     </p>
                     {catalog.activities
                       .filter((activity) => !volume || activity.volume === volume)
-                      .map((activity) => (
-                        <details className="learn-activity" key={activity.slug}>
-                          <summary>
-                            <span>Tập {activity.volume}</span> {activity.title}
-                          </summary>
-                          <ol>
-                            {activity.steps.map((step) => (
-                              <li key={step}>{step}</li>
-                            ))}
-                          </ol>
-                          <p>
-                            <strong>Sản phẩm:</strong> {activity.deliverable}
-                          </p>
-                          {activity.manipulative && <ManipulativeHost spec={activity.manipulative} />}
-                        </details>
-                      ))}
-                    {catalog.periodicExams?.length ? (
-                      <div className="learn-exam-list">
-                        <div className="learn-row">
-                          <h3>Khối Ôn thi Định kì — 4 đề kiểm tra</h3>
-                          <a className="learn-text-link" href={thiToanPeriodicUrl(resolvedGrade)}>
-                            Xem đủ 20 đề tại /thi-toan/ ↗
-                          </a>
-                        </div>
-                        <div className="learn-exam-grid">
-                          {catalog.periodicExams.map((exam) => (
-                            <article className="learn-exam-card" key={exam.slug}>
-                              <div className="learn-exam-card__meta">
-                                <span className="learn-badge">{exam.duration} phút</span>
-                                <span className="learn-muted">
-                                  {exam.questionIds.length} câu hỏi
-                                </span>
-                              </div>
-                              <h4>{exam.title}</h4>
-                              <p className="learn-muted">{exam.scope}</p>
-                              <a className="learn-button" href={periodicExamRunnerUrl(exam.slug)}>
-                                Làm bài trên /thi-toan/ <ArrowRight size={16} />
-                              </a>
-                            </article>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
+                      .map((activity) => {
+                        const checked =
+                          activityChecks[activity.slug] ??
+                          activity.steps.map(() => false);
+                        const doneCount = checked.filter(Boolean).length;
+                        const allDone =
+                          activity.steps.length > 0 && doneCount === activity.steps.length;
+                        return (
+                          <details className="learn-activity" key={activity.slug}>
+                            <summary>
+                              <span>Tập {activity.volume}</span> {activity.title}{' '}
+                              <small className={`learn-badge ${allDone ? 'done' : ''}`}>
+                                {allDone
+                                  ? 'Đã hoàn thành (+2 ⭐)'
+                                  : `${doneCount}/${activity.steps.length} bước`}
+                              </small>
+                            </summary>
+                            <ul className="learn-activity-checklist">
+                              {activity.steps.map((step, sIdx) => (
+                                <li key={step}>
+                                  <label>
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(checked[sIdx])}
+                                      onChange={() =>
+                                        toggleActivityStep(
+                                          activity.slug,
+                                          activity.steps.length,
+                                          sIdx,
+                                        )
+                                      }
+                                    />
+                                    <span>{step}</span>
+                                  </label>
+                                </li>
+                              ))}
+                            </ul>
+                            <p>
+                              <strong>Sản phẩm:</strong> {activity.deliverable}
+                            </p>
+                            {activity.manipulative && (
+                              <ManipulativeHost spec={activity.manipulative} />
+                            )}
+                          </details>
+                        );
+                      })}
                     <p className="learn-reference">
                       Danh mục đối chiếu:{' '}
                       <a href={catalog.referenceUrl} target="_blank" rel="noopener noreferrer">
@@ -813,4 +1207,3 @@ export function MathLearningView({ grade, slug, isProgress = false }: MathLearni
     </div>
   );
 }
-

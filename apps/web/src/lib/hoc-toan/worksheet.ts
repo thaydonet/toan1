@@ -5,7 +5,7 @@ import type {
   LearningQuestion,
   PrimaryQuestionType,
   QuestionDifficulty,
-} from './service';
+} from './catalog-helpers';
 
 export type WorksheetDifficulty = 'basic' | 'standard' | 'challenge' | 'mixed';
 

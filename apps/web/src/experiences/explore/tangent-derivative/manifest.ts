@@ -27,4 +27,7 @@ export const tangentDerivativeManifest: ExperienceManifest = {
   accessibleDescription:
     "Hệ trục tọa độ SVG hiển thị đường cong f(x), tiếp tuyến nét đứt màu tím tại (x₀, f(x₀)) và tùy chọn đường cong đạo hàm f'(x), kèm hệ số góc và trạng thái đồng biến/nghịch biến.",
   requirements: ['svg'],
+  grades: [11, 12],
+  relatedVideoIds: ['g11-vid-3', 'g12-vid-1'],
+  relatedGameIds: ['g11-edu', 'g12-edu'],
 };

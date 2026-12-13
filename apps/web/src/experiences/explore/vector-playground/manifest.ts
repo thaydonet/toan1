@@ -27,4 +27,7 @@ export const vectorPlaygroundManifest: ExperienceManifest = {
   accessibleDescription:
     'Mặt phẳng tọa độ SVG biểu diễn hai vector xuất phát từ gốc O là u và v, kèm vector tổng u + v hoặc hiệu u - v, bảng độ dài, tích vô hướng và góc giữa hai vector.',
   requirements: ['svg'],
+  grades: [10, 11, 12],
+  relatedVideoIds: ['g10-vid-2'],
+  relatedGameIds: ['g10-edu'],
 };

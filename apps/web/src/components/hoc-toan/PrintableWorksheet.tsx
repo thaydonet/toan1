@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { LearningCatalog } from '../../lib/hoc-toan/service';
+import type { LearningCatalog } from '../../lib/hoc-toan/catalog-helpers';
 import {
   buildPrintableWorksheet,
   type WorksheetDifficulty,

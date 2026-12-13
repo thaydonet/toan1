@@ -1,27 +1,33 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { MathLearningView } from '../../../components/hoc-toan/MathLearningView';
+import { getLearningCatalog, type LearningCatalog } from '../../../lib/hoc-toan/service';
 import { primaryGradeIndex } from '../../../lib/hoc-toan/primary-index';
 import { toAbsoluteUrl } from '../../../lib/seo';
 
 export function getStaticPaths() {
-  return primaryGradeIndex.map((catalog) => ({
-    params: { gradePath: `lop-${catalog.grade}` },
-    props: {
-      grade: catalog.grade,
-      lessonCount: catalog.chapters.reduce((count, chapter) => count + chapter.lessons.length, 0),
-      chapterCount: catalog.chapters.length,
-    },
-  }));
+  return primaryGradeIndex.map((entry) => {
+    const catalog = getLearningCatalog(entry.grade)!;
+    return {
+      params: { gradePath: `lop-${entry.grade}` },
+      props: {
+        grade: entry.grade,
+        catalog,
+        lessonCount: entry.chapters.reduce((count, chapter) => count + chapter.lessons.length, 0),
+        chapterCount: entry.chapters.length,
+      },
+    };
+  });
 }
 
 interface Props {
   grade: number;
+  catalog: LearningCatalog;
   lessonCount: number;
   chapterCount: number;
 }
 
-const { grade, lessonCount, chapterCount } = Astro.props;
+const { grade, catalog, lessonCount, chapterCount } = Astro.props;
 const canonicalPath = `/hoc-toan/lop-${grade}/`;
 const unitLabel = grade <= 5 ? 'chủ đề' : 'chương';
 
@@ -43,5 +49,5 @@ const jsonLd = {
   canonicalPath={canonicalPath}
   jsonLd={jsonLd}
 >
-  <MathLearningView client:load grade={grade} />
+  <MathLearningView client:load grade={grade} catalog={catalog} />
 </BaseLayout>

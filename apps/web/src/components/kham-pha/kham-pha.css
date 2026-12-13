@@ -1,0 +1,115 @@
+[data-grade='1'],
+[data-grade='2'],
+[data-grade='3'],
+[data-grade='4'],
+[data-grade='5'] {
+  --kp-accent: #0f766e;
+  --kp-soft: #ecfdf5;
+}
+
+[data-grade='6'],
+[data-grade='7'],
+[data-grade='8'],
+[data-grade='9'] {
+  --kp-accent: #1d4ed8;
+  --kp-soft: #eff6ff;
+}
+
+[data-grade='10'],
+[data-grade='11'],
+[data-grade='12'] {
+  --kp-accent: #6d28d9;
+  --kp-soft: #f5f3ff;
+}
+
+.kp-tab-btn,
+.kp-touch-btn {
+  min-height: 48px;
+  min-width: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.kp-rich-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border, #dbe3ec);
+  background: var(--surface, #ffffff);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.kp-rich-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--kp-accent, var(--brand, #1d4ed8));
+  box-shadow: var(--shadow-lift, 0 12px 24px rgba(15, 23, 42, 0.08));
+}
+
+.kp-rich-card__preview {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  background: #f8fafc;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+.kp-rich-card__body {
+  padding: 1rem 1.1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.kp-hotspot-dot {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 9999px;
+  border: 3px solid #ffffff;
+  font-weight: 800;
+  font-size: 1rem;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+  transition: transform 0.15s ease;
+  cursor: pointer;
+}
+
+.kp-hotspot-dot:hover,
+.kp-hotspot-dot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.kp-lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.kp-lightbox-dialog {
+  width: min(960px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-rich-card,
+  .kp-hotspot-dot {
+    transition: none;
+  }
+  .kp-rich-card:hover,
+  .kp-hotspot-dot:hover {
+    transform: none;
+  }
+}

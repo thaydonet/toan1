@@ -27,4 +27,14 @@ export const geometryStudioManifest: ExperienceManifest = {
   accessibleDescription:
     'Bảng dựng hình học SVG 2D chứa các điểm A, B, C, đoạn thẳng, đường tròn, vector cùng bảng đo độ dài cạnh, bán kính, công cụ xoay/tịnh tiến, Undo/Redo và xuất SVG.',
   requirements: ['svg'],
+  grades: [1, 2, 3, 4, 5, 6, 7, 8, 11],
+  relatedLessonSlugs: [
+    'lop-1-bai-7-hinh-vuong-hinh-tron-hinh-tam-giac-hinh-chu-nhat',
+    'lop-2-bai-25-diem-doan-thang-duong-thang-duong-cong-ba-diem-t',
+    'lop-3-bai-17-hinh-tron-tam-ban-kinh-duong-kinh-cua-hinh-tron',
+    'lop-4-bai-27-hai-duong-thang-vuong-goc',
+    'lop-5-bai-25-hinh-tam-giac-dien-tich-hinh-tam-giac',
+  ],
+  relatedVideoIds: ['g1-vid-4', 'g4-vid-3', 'g6-vid-3'],
+  relatedGameIds: ['g1-tangram', 'g4-angles'],
 };

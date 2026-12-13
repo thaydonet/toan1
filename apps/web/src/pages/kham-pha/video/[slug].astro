@@ -2,8 +2,13 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { VideoFacadePlayer } from '../../../components/kham-pha/VideoFacadePlayer';
 import { VideoCheckpointQuiz } from '../../../components/kham-pha/VideoCheckpointQuiz';
+import { renderMathHtml } from '../../../components/hoc-toan/MathContent';
+import '../../../components/kham-pha/kham-pha.css';
+import 'katex/dist/katex.min.css';
 import { gradeCatalogs } from '../../../lib/kham-pha/catalog';
 import type { DiscoveryVideoItem, GradeDiscoveryCatalog } from '../../../lib/kham-pha/schema';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
+
 export function getStaticPaths() {
   return gradeCatalogs.flatMap((catalog: GradeDiscoveryCatalog) =>
     catalog.videos.map((item: DiscoveryVideoItem) => ({
@@ -12,10 +17,106 @@ export function getStaticPaths() {
     })),
   );
 }
+
 const { item } = Astro.props;
 const canonicalPath = `/kham-pha/video/${item.slug}/`;
-const jsonLd = { '@context': 'https://schema.org', '@type': 'VideoObject', name: item.title, description: item.summary, thumbnailUrl: item.posterUrl, duration: `PT${item.durationSeconds}S`, embedUrl: item.provider === 'youtube-nocookie' ? `https://www.youtube-nocookie.com/embed/${item.sourceId}` : undefined, inLanguage: 'vi' };
+const lessonHref =
+  item.grade <= 5 && item.relatedLessonSlug
+    ? `/hoc-toan/lop-${item.grade}/${item.relatedLessonSlug}/`
+    : item.grade <= 5
+      ? `/hoc-toan/lop-${item.grade}/`
+      : `/hoc-toan/?lop=${item.grade}`;
+const labHref = item.relatedLabSlug
+  ? `/kham-pha/${item.relatedLabSlug}/`
+  : `/kham-pha/lop-${item.grade}/`;
+
+const r2ContentUrl =
+  item.provider === 'r2-mp4'
+    ? /^https?:\/\//i.test(item.sourceId)
+      ? item.sourceId
+      : `https://media.toan1.com/${item.sourceId.replace(/^\/+/, '')}`
+    : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Khám phá Toán học', path: '/kham-pha/' },
+      { name: `Lớp ${item.grade}`, path: `/kham-pha/lop-${item.grade}/` },
+      { name: item.title, path: canonicalPath },
+    ]),
+    {
+      '@type': 'VideoObject',
+      name: item.title,
+      description: item.summary,
+      url: toAbsoluteUrl(canonicalPath),
+      thumbnailUrl: item.posterUrl || toAbsoluteUrl('/og-image.svg'),
+      duration: `PT${item.durationSeconds}S`,
+      ...(item.provider === 'youtube-nocookie'
+        ? { embedUrl: `https://www.youtube-nocookie.com/embed/${item.sourceId}` }
+        : {}),
+      ...(r2ContentUrl ? { contentUrl: r2ContentUrl } : {}),
+      inLanguage: 'vi',
+    },
+  ],
+};
 ---
-<BaseLayout title={`${item.title} | Video khám phá | TOAN1.COM`} description={item.summary} canonicalPath={canonicalPath} jsonLd={jsonLd}>
-  <section class="section"><div class="container"><a href={`/kham-pha/lop-${item.grade}/`} class="text-on-brand-muted">← Khám phá lớp {item.grade}</a><h1 class="section-title mt-4">{item.title}</h1><p class="section-subtitle">{item.summary}</p><VideoFacadePlayer client:load video={item} /><div class="panel p-5 mt-5"><h2 class="text-xl font-bold">Tóm tắt cần nhớ</h2><ul>{item.keyTakeaways.map((takeaway: string) => <li>{takeaway}</li>)}</ul></div><VideoCheckpointQuiz client:load video={item} /></div></section>
+
+<BaseLayout
+  title={`${item.title} — Video khám phá Lớp ${item.grade} | TOAN1.COM`}
+  description={item.summary}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <section class="section" data-grade={item.grade}>
+    <div class="container space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href={`/kham-pha/lop-${item.grade}/`} class="text-on-brand-muted font-semibold">
+          ← Khám phá Toán Lớp {item.grade}
+        </a>
+        <span class="badge badge--success">{item.chapterTitle}</span>
+      </div>
+
+      <div>
+        <h1 class="section-title mt-1">{item.title}</h1>
+        <p class="section-subtitle">{item.summary}</p>
+      </div>
+
+      <VideoFacadePlayer client:load video={item} />
+
+      <div class="panel p-5">
+        <h2 class="text-xl font-bold mb-3">Tóm tắt cần nhớ</h2>
+        <ul class="space-y-2 mb-0">
+          {
+            item.keyTakeaways.map((takeaway: string) => (
+              <li set:html={renderMathHtml(takeaway)} />
+            ))
+          }
+        </ul>
+      </div>
+
+      <VideoCheckpointQuiz client:load video={item} />
+
+      <div class="panel p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="m-0 text-lg font-bold">Khám phá tiếp ngay</h2>
+          <p class="mb-0 text-sm text-muted">
+            Thực hành trực tiếp trên Phòng thí nghiệm hoặc thử sức Đấu trường Lớp {item.grade}.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-primary kp-touch-btn" href={labHref}>
+            🧪 Mở Lab mô phỏng
+          </a>
+          <a class="btn btn-outline-light kp-touch-btn" href={lessonHref}>
+            📚 Học bài SGK
+          </a>
+          <a class="btn btn-accent kp-touch-btn" href={`/dau-truong-toan/lop-${item.grade}/`}>
+            🎮 Thi &amp; Chơi Lớp {item.grade}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

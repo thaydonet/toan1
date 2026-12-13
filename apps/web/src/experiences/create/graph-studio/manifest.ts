@@ -27,4 +27,7 @@ export const graphStudioManifest: ExperienceManifest = {
   accessibleDescription:
     'Studio đồ thị 2D hiển thị tối đa 6 đường cong hàm số với màu sắc phân biệt, hệ trục tọa độ đánh số, thanh điều khiển zoom, tham số a, b, c và công cụ xuất SVG.',
   requirements: ['svg'],
+  grades: [8, 9, 10, 11, 12],
+  relatedVideoIds: ['g8-vid-4', 'g9-vid-1', 'g10-vid-1'],
+  relatedGameIds: ['g8-edu', 'g9-line'],
 };

@@ -27,4 +27,7 @@ export const functionExplorerManifest: ExperienceManifest = {
   accessibleDescription:
     'Hệ trục tọa độ SVG vẽ đồ thị hàm số f(x) theo biểu thức an toàn, tự động tách đoạn qua tiệm cận đứng hoặc khoảng ngoài miền xác định, kèm bảng tọa độ điểm dò.',
   requirements: ['svg'],
+  grades: [8, 9, 10],
+  relatedVideoIds: ['g8-vid-4', 'g9-vid-4'],
+  relatedGameIds: ['g8-edu', 'g9-daily'],
 };

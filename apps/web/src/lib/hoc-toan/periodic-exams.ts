@@ -1,5 +1,4 @@
 import type {
-  ExamQuestion,
   PublicExamQuestion,
   PublicExamSummary,
   SubmissionAttempt,
@@ -7,127 +6,29 @@ import type {
   SubmissionResult,
 } from '@toan1/shared';
 import {
-  primaryLearningCatalogs,
-  type LearningCatalog,
-  type LearningQuestion,
-} from './service';
+  extractPeriodicExamsForCatalog,
+  periodicExamRunnerUrl,
+  type PeriodicExamTerm,
+  type PrimaryPeriodicExamEntry,
+} from './catalog-helpers';
+import { primaryLearningCatalogs } from './service';
 
 export const PERIODIC_EXAM_SLUG_RE =
   /^lop-[1-5]-(giua-hoc-ki-[12]|cuoi-hoc-ki-1|cuoi-nam)$/;
 
-export type PeriodicExamTerm = 'giua-hk1' | 'cuoi-hk1' | 'giua-hk2' | 'cuoi-nam';
-
-export interface PrimaryPeriodicExamEntry {
-  slug: string;
-  grade: 1 | 2 | 3 | 4 | 5;
-  term: PeriodicExamTerm;
-  termLabel: string;
-  title: string;
-  fullTitle: string;
-  scope: string;
-  duration: number;
-  questionIds: string[];
-  questions: ExamQuestion[];
-}
-
-const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
+export type { PeriodicExamTerm, PrimaryPeriodicExamEntry };
+export { periodicExamRunnerUrl };
 
 export function isPeriodicExamSlug(slug: string): boolean {
   return PERIODIC_EXAM_SLUG_RE.test(slug.trim());
-}
-
-function resolveTermMeta(slug: string): { term: PeriodicExamTerm; termLabel: string } {
-  if (slug.endsWith('-giua-hoc-ki-1')) {
-    return { term: 'giua-hk1', termLabel: 'Giữa HK1' };
-  }
-  if (slug.endsWith('-cuoi-hoc-ki-1')) {
-    return { term: 'cuoi-hk1', termLabel: 'Cuối HK1' };
-  }
-  if (slug.endsWith('-giua-hoc-ki-2')) {
-    return { term: 'giua-hk2', termLabel: 'Giữa HK2' };
-  }
-  return { term: 'cuoi-nam', termLabel: 'Cuối năm' };
-}
-
-function buildQuestionIndex(catalog: LearningCatalog): Map<string, LearningQuestion> {
-  const map = new Map<string, LearningQuestion>();
-  for (const chapter of catalog.chapters) {
-    for (const lesson of chapter.lessons) {
-      for (const q of lesson.questions) {
-        map.set(q.id, q);
-      }
-    }
-    for (const q of chapter.review?.questions ?? []) {
-      map.set(q.id, q);
-    }
-  }
-  for (const q of catalog.legacyQuestions ?? []) {
-    if (!map.has(q.id)) {
-      map.set(q.id, q);
-    }
-  }
-  return map;
-}
-
-function toExamQuestion(q: LearningQuestion): ExamQuestion {
-  const safeCorrect =
-    Number.isInteger(q.correct) && q.correct >= 0 && q.correct < OPTION_LETTERS.length
-      ? q.correct
-      : 0;
-  return {
-    id: q.id,
-    type: 'mcq',
-    question: q.prompt,
-    option_a: q.options[0] ?? '',
-    option_b: q.options[1] ?? '',
-    option_c: q.options[2] ?? '',
-    option_d: q.options[3] ?? '',
-    correct_option: OPTION_LETTERS[safeCorrect] ?? 'A',
-    explanation: q.explanation,
-    difficulty:
-      q.difficulty === 'basic'
-        ? 'easy'
-        : q.difficulty === 'challenge'
-          ? 'hard'
-          : 'medium',
-    points: 1,
-    source: 'hoc-toan-periodic',
-  };
 }
 
 let cachedEntries: PrimaryPeriodicExamEntry[] | null = null;
 
 export function listAllPeriodicExams(): PrimaryPeriodicExamEntry[] {
   if (cachedEntries) return cachedEntries;
-
-  const entries: PrimaryPeriodicExamEntry[] = [];
-  for (const catalog of primaryLearningCatalogs) {
-    const qMap = buildQuestionIndex(catalog);
-    const grade = catalog.grade as 1 | 2 | 3 | 4 | 5;
-    for (const rawExam of catalog.periodicExams ?? []) {
-      const { term, termLabel } = resolveTermMeta(rawExam.slug);
-      const questions = rawExam.questionIds
-        .map((id) => qMap.get(id))
-        .filter((q): q is LearningQuestion => Boolean(q))
-        .map(toExamQuestion);
-
-      entries.push({
-        slug: rawExam.slug,
-        grade,
-        term,
-        termLabel,
-        title: rawExam.title,
-        fullTitle: `Toán ${grade} — ${rawExam.title}`,
-        scope: rawExam.scope,
-        duration: rawExam.duration,
-        questionIds: [...rawExam.questionIds],
-        questions,
-      });
-    }
-  }
-
-  cachedEntries = entries;
-  return entries;
+  cachedEntries = primaryLearningCatalogs.flatMap(extractPeriodicExamsForCatalog);
+  return cachedEntries;
 }
 
 export function findPeriodicExamBySlug(slug: string): PrimaryPeriodicExamEntry | undefined {
@@ -274,10 +175,17 @@ export function gradeLocalPeriodicAttempt(
   };
 }
 
-export function periodicExamRunnerUrl(slug: string): string {
-  return `/thi-toan/lam-bai/?slug=${encodeURIComponent(slug)}&source=periodic`;
+export function getPeriodicExamsByGrade(grade: number): PrimaryPeriodicExamEntry[] {
+  return listAllPeriodicExams().filter((entry) => entry.grade === grade);
+}
+
+export function hocToanPeriodicUrl(grade?: number): string {
+  if (typeof grade === 'number' && Number.isInteger(grade) && grade >= 1 && grade <= 5) {
+    return `/hoc-toan/?lop=${grade}#de-dinh-ki`;
+  }
+  return '/hoc-toan/#de-dinh-ki';
 }
 
 export function thiToanPeriodicUrl(grade?: number): string {
-  return `/thi-toan/?tab=periodic${grade ? `&grade=${grade}` : ''}`;
+  return hocToanPeriodicUrl(grade);
 }

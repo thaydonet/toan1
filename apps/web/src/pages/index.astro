@@ -70,8 +70,7 @@ const GRADE_CARDS = primaryLearningCatalogs.map((catalog) => {
     href: gradeRoute(catalog.grade),
     chapterCount: catalog.chapters.length,
     lessonCount: totalLessons,
-    previewChapters: catalog.chapters.slice(0, 6),
-    extraCount: Math.max(0, catalog.chapters.length - 6),
+    periodicCount: catalog.periodicExams?.length ?? 0,
   };
 });
 
@@ -171,7 +170,7 @@ const homeJsonLd = {
   <KidsHero />
 
   <div class="container flex flex-col gap-8 py-6 pb-10">
-    <ContinueExploring client:idle />
+    <ContinueExploring client:load />
 
     <!-- Học từ gốc, vững từng bài: Lộ trình Tiểu học Lớp 1-5 (tương tự hoc.io.vn mở rộng cho trẻ em) -->
     <section aria-labelledby="hoc-toan-tieu-hoc-title" class="panel" id="hoc-toan-tieu-hoc">
@@ -202,92 +201,62 @@ const homeJsonLd = {
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {
             GRADE_CARDS.map((card) => (
-              <article class="flex flex-col justify-between rounded-xl border border-line-panel bg-white p-4 shadow-xs transition-colors hover:border-brand">
-                <div>
-                  <div class="mb-2 flex items-center justify-between gap-2">
-                    <span class="badge badge--accent">Toán {card.grade}</span>
-                    <span class="text-xs font-semibold text-muted">Kết nối tri thức</span>
+              <a class={`home-grade-card home-grade-card--g${card.grade}`} href={card.href}>
+                <span class="home-grade-card__bg-num" aria-hidden="true">
+                  {card.grade}
+                </span>
+                <div class="home-grade-card__body">
+                  <div class="home-grade-card__top">
+                    <span class="home-grade-card__emblem">
+                      {card.grade}
+                      <small>TOÁN</small>
+                    </span>
+                    <div>
+                      <span class="home-grade-card__pill">Kết nối tri thức</span>
+                      <h3>Toán Lớp {card.grade}</h3>
+                    </div>
                   </div>
-                  <p class="mt-0 mb-3 text-xs font-bold text-ink-2">
-                    {card.chapterCount} chủ đề · {card.lessonCount} bài học · Tập 1 &amp; Tập 2
+                  <p class="home-grade-card__stats">
+                    {card.chapterCount} chủ đề · {card.lessonCount} bài học
+                    {card.periodicCount > 0 ? ` · ${card.periodicCount} đề học kì` : ''}
                   </p>
-                  <ul class="mt-0 mb-4 space-y-1.5 pl-4 text-xs leading-snug text-ink-2">
-                    {card.previewChapters.map((ch) => (
-                      <li>
-                        <a
-                          class="hover:text-brand hover:underline"
-                          href={`/hoc-toan/lop-${card.grade}/chuong-${ch.slug}/`}
-                        >
-                          {ch.title}
-                        </a>
-                      </li>
-                    ))}
-                    {card.extraCount > 0 && (
-                      <li class="list-none -ml-4 pt-0.5 text-[11px] font-semibold text-muted">
-                        + {card.extraCount} chủ đề khác trong chương trình Lớp {card.grade}
-                      </li>
-                    )}
-                  </ul>
                 </div>
-
-                <a
-                  class="inline-flex items-center justify-center rounded-lg bg-brand px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700"
-                  href={card.href}
-                >
-                  Học Toán {card.grade} theo từng bài →
-                </a>
-              </article>
+                <span class="home-grade-card__cta">Vào học Toán {card.grade} →</span>
+              </a>
             ))
           }
 
-          <article
-            class="flex flex-col justify-between rounded-xl border border-dashed border-line-panel bg-emerald-50/50 p-4"
-          >
-            <div>
-              <div class="mb-2 flex items-center justify-between gap-2">
-                <span class="badge badge--success">Liên thông 6–12</span>
-                <span class="text-xs font-semibold text-muted">THCS &amp; THPT</span>
+          <article class="home-grade-card home-grade-card--ext">
+            <span class="home-grade-card__bg-num home-grade-card__bg-num--sm" aria-hidden="true">
+              6–12
+            </span>
+            <div class="home-grade-card__body">
+              <div class="home-grade-card__top">
+                <span class="home-grade-card__emblem">
+                  6–12
+                  <small>CẤP 2–3</small>
+                </span>
+                <div>
+                  <span class="home-grade-card__pill">THCS &amp; THPT</span>
+                  <h3>Liên thông 6–12</h3>
+                </div>
               </div>
-              <h3 class="mt-0 mb-2 text-base font-bold text-ink">
-                Mở rộng lên THCS &amp; Luyện thi THPT
-              </h3>
-              <p class="mt-0 mb-3 text-xs leading-relaxed text-ink-2">
-                Khi bé lớn hơn hoặc cần tài liệu cho anh chị lớp trên, hệ thống kết nối thẳng sang
-                kho bài giảng THCS và THPT (cùng hệ sinh thái{' '}
-                <a
-                  class="font-bold text-brand hover:underline"
-                  href="https://hoc.io.vn/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  hoc.io.vn ↗
-                </a>
-                ).
-              </p>
-              <ul class="mt-0 mb-4 space-y-2 pl-0 list-none text-xs">
+              <ul class="home-grade-card__ext-links">
                 {
                   EXTERNAL_LEVELS.map((lvl) => (
-                    <li class="rounded-lg border border-emerald-200 bg-white px-3 py-2">
-                      <a
-                        class="flex items-center justify-between font-bold text-ink hover:text-brand"
-                        href={lvl.externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
+                    <li>
+                      <a href={lvl.externalUrl} target="_blank" rel="noopener noreferrer">
                         <span>
                           {lvl.label} ({lvl.gradeRangeLabel})
                         </span>
-                        <span class="text-brand">↗</span>
+                        <span>↗</span>
                       </a>
                     </li>
                   ))
                 }
               </ul>
             </div>
-            <a
-              class="inline-flex items-center justify-center rounded-lg border border-emerald-600 bg-white px-3.5 py-2 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-50"
-              href="/hoc-toan/"
-            >
+            <a class="home-grade-card__cta" href="/hoc-toan/">
               Khám phá lộ trình 3 cấp →
             </a>
           </article>
@@ -353,26 +322,6 @@ const homeJsonLd = {
             </details>
           ))
         }
-      </div>
-    </section>
-
-    <!-- Bottom CTA banner (tương tự hoc.io.vn) -->
-    <section class="panel band p-6 sm:p-8" aria-label="Bắt đầu học và thi Toán">
-      <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div class="max-w-2xl">
-          <h2 class="mt-0 mb-2 text-xl font-extrabold text-white sm:text-2xl">
-            Sẵn sàng cùng bé học vui &amp; vững Toán mỗi ngày?
-          </h2>
-          <p class="m-0 text-sm leading-relaxed text-on-brand">
-            Học lý thuyết theo sách Kết nối tri thức, chơi game tư duy gom sao và thử sức với Đấu
-            trường Thi Toán online hoàn toàn miễn phí ngay hôm nay.
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-          <a class="btn btn-accent" href="/hoc-toan/">📚 Học Toán theo bài</a>
-          <a class="btn btn-outline-light" href="/thi-toan/">🏆 Thi Toán online</a>
-          <a class="btn btn-outline-light" href="/huong-dan/">📖 Hướng dẫn</a>
-        </div>
       </div>
     </section>
   </div>

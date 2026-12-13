@@ -205,4 +205,43 @@ describe('hoc-toan service', () => {
     expect(passSummary.needsReview).toBe(false);
     expect(passSummary.best).toBe(100);
   });
+
+  it('allows completing a lesson by submitting only role=check questions and grading practice', () => {
+    const lesson = allLearningLessons[0]!;
+    const pool = getLessonQuizQuestions(lesson);
+    const practiceQs = pool.filter((q) => q.role === 'practice');
+    const checkQs = pool.filter((q) => (q.role ?? 'both') !== 'practice');
+
+    expect(practiceQs.length).toBeGreaterThanOrEqual(1);
+    expect(checkQs.length).toBeGreaterThanOrEqual(5);
+
+    const practiceEvent: LearningEvent = {
+      id: 'evt-prac-1',
+      target: lesson.slug,
+      kind: 'practice',
+      createdAt: '2026-12-13T08:00:00.000Z',
+      questionIds: practiceQs.map((q) => q.id),
+      answers: Object.fromEntries(practiceQs.map((q) => [q.id, q.correct])),
+    };
+    expect(gradeLearningEvent(practiceEvent).percentage).toBe(100);
+
+    const readEvent: LearningEvent = {
+      id: 'evt-read-1',
+      target: lesson.slug,
+      kind: 'read',
+      createdAt: '2026-12-13T08:01:00.000Z',
+    };
+    const checkEvent: LearningEvent = {
+      id: 'evt-check-1',
+      target: lesson.slug,
+      kind: 'check',
+      createdAt: '2026-12-13T08:02:00.000Z',
+      questionIds: checkQs.map((q) => q.id),
+      answers: Object.fromEntries(checkQs.map((q) => [q.id, q.correct])),
+    };
+
+    const summary = summarizeLearning([readEvent, practiceEvent, checkEvent], lesson.slug);
+    expect(summary.completed).toBe(true);
+    expect(summary.best).toBe(100);
+  });
 });

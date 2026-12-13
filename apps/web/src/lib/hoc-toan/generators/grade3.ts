@@ -111,13 +111,31 @@ function numbersWithDigits(id: string, digits: number, min: number, max: number)
     skillId: 'grade3-numbers',
     generate(difficulty, rng) {
       const value = randomInt(rng, min, max);
-      const parts = thousands(value).split(' ').map(Number);
-      const answer = parts.map((part, index) => `${part} × ${10 ** (parts.length - 1 - index)}`).join(' + ');
-      const wrong = [
-        parts.map((part, index) => `${part} × ${10 ** (parts.length - index)}`).join(' + '),
-        parts.slice(0, -1).map((part, index) => `${part} × ${10 ** (parts.length - 2 - index)}`).join(' + '),
-        `${value + 10}`,
-      ];
+      const digitParts = String(value).padStart(digits, '0').split('').map(Number);
+      const nonZeroTerms = digitParts
+        .map((digit, index) => ({ digit, place: 10 ** (digitParts.length - 1 - index) }))
+        .filter((item) => item.digit > 0);
+      const answer = nonZeroTerms.map((item) => `${item.digit} × ${thousands(item.place)}`).join(' + ');
+      const shiftedWrong = nonZeroTerms
+        .map((item) => `${item.digit} × ${thousands(item.place * 10)}`)
+        .join(' + ');
+      const swappedWrong =
+        nonZeroTerms.length > 1
+          ? nonZeroTerms
+              .map((item, idx) =>
+                idx === 0
+                  ? `${nonZeroTerms[1]!.digit} × ${thousands(item.place)}`
+                  : idx === 1
+                    ? `${nonZeroTerms[0]!.digit} × ${thousands(item.place)}`
+                    : `${item.digit} × ${thousands(item.place)}`,
+              )
+              .join(' + ')
+          : `${digitParts[0]} × ${thousands(10 ** Math.max(0, digitParts.length - 2))}`;
+      const droppedWrong =
+        nonZeroTerms.length > 1
+          ? nonZeroTerms.slice(0, -1).map((item) => `${item.digit} × ${thousands(item.place)}`).join(' + ')
+          : `${value + 10}`;
+      const wrong = [shiftedWrong, swappedWrong !== answer ? swappedWrong : `${value + 10}`, droppedWrong !== answer ? droppedWrong : `${value + 100}`];
       return textQuestion(id, 'grade3-numbers', difficulty, `Viết ${thousands(value)} thành tổng theo các hàng:`, answer, wrong, `${thousands(value)} = ${answer}.`, rng);
     },
   };
@@ -260,7 +278,7 @@ export const grade3Generators: QuestionGenerator[] = [
     skillId: 'grade3-time',
     generate(difficulty, rng) {
       const year = randomInt(rng, 2020, 2030);
-      const leap = year % 4 === 0;
+      const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
       return numeric('g3-calendar', 'grade3-time', difficulty, `Năm ${year} có bao nhiêu ngày?`, leap ? 366 : 365, [leap ? 365 : 366, 360], leap ? `${year} là năm nhuận nên có 366 ngày.` : `${year} là năm thường nên có 365 ngày.`, rng);
     },
   },
