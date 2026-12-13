@@ -237,14 +237,14 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
   },
   {
     id: 'game-hoc-tap',
-    title: 'Trò chơi Học tập 3 cấp (Lớp 1–12)',
+    title: 'Đấu trường Toán Game Show (Lớp 1–12)',
     pillar: 'play',
     level: 'Phổ thông',
-    formatLabel: 'Chơi đơn & Chơi nhóm',
+    formatLabel: '5 Format · Chơi đơn & Đấu lớp',
     summary:
-      'Đấu trường học Toán chia 3 cấp, chơi đơn hoặc chơi nhóm 2–6 đội, tích điểm và đổi thưởng.',
-    tags: ['học tập', 'chơi nhóm', 'chơi đơn', 'tích điểm', 'thưởng'],
-    href: '/games/?tab=hoc-tap',
+      'Sân khấu Game Show Toán học Lớp 1–12: Ai là Triệu phú, Rung Chuông Vàng, Tăng tốc 60s, Olympia 4 vòng và Đấu lớp 2–6 đội.',
+    tags: ['đấu trường toán', 'học tập', 'chơi nhóm', 'chơi đơn', 'tích điểm', 'thưởng'],
+    href: '/dau-truong-toan/',
   },
   {
     id: 'probability-lab',

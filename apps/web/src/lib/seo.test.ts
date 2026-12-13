@@ -20,12 +20,12 @@ describe('seo, sitemap, and rss helpers', () => {
     );
   });
 
-  it('generates deduplicated sitemap entries for Primary excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
+  it('generates deduplicated sitemap entries for Primary plus the 12 discovery grade pages, excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(437);
+    expect(entries).toHaveLength(463);
 
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(437);
+    expect(new Set(locs).size).toBe(463);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
@@ -33,9 +33,13 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/cong-cu/');
     expect(locs).toContain('https://toan1.com/thi-toan/');
     expect(locs).toContain('https://toan1.com/dau-truong-toan/');
+    expect(locs).toContain('https://toan1.com/dau-truong-toan/lop-1/');
+    expect(locs).toContain('https://toan1.com/dau-truong-toan/lop-12/');
     expect(locs).toContain('https://toan1.com/games/');
     expect(locs).not.toContain('https://toan1.com/play/');
     expect(locs).toContain('https://toan1.com/kham-pha/');
+    expect(locs).toContain('https://toan1.com/kham-pha/lop-1/');
+    expect(locs).toContain('https://toan1.com/kham-pha/lop-12/');
     expect(locs).toContain('https://toan1.com/giai-toan/');
     expect(locs).toContain('https://toan1.com/kham-pha/kham-pha-ham-so/');
     expect(locs).toContain('https://toan1.com/kham-pha/ve-do-thi-ham-so/');

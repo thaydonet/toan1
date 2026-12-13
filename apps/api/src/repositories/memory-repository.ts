@@ -9,6 +9,13 @@ import type {
   UserNotification,
 } from '@toan1/shared';
 import type {
+  ArenaRoomInsert,
+  ArenaRoomPlayerInsert,
+  ArenaRoomPlayerRow,
+  ArenaRoomRow,
+  ArenaRoomStatus,
+  ArenaRunInsert,
+  ArenaRunRow,
   AssignmentInsert,
   AttemptInsert,
   AuthTokenInsert,
@@ -132,6 +139,9 @@ export function createMemoryRepository(
   const notifications = new Map<string, UserNotification>();
   const learningEvents = new Map<string, LearningEventRow>();
   const learningStreaks = new Map<string, LearningStreakRow>();
+  const arenaRuns: ArenaRunRow[] = [];
+  const arenaRooms = new Map<string, ArenaRoomRow>();
+  const arenaRoomPlayers = new Map<string, ArenaRoomPlayerRow>();
 
   return {
     attempts,
@@ -1065,6 +1075,130 @@ export function createMemoryRepository(
       };
       learningStreaks.set(streak.userId, row);
       return row;
+    },
+
+    async insertArenaRun(run: ArenaRunInsert): Promise<ArenaRunRow> {
+      const row: ArenaRunRow = {
+        id: run.id,
+        user_id: run.userId,
+        nickname: run.nickname,
+        grade: run.grade,
+        format: run.format,
+        mode: run.mode,
+        seed: run.seed,
+        score: run.score,
+        correct_count: run.correctCount,
+        total_count: run.totalCount,
+        best_combo: run.bestCombo,
+        duration_seconds: run.durationSeconds,
+        created_at: run.createdAt,
+      };
+      arenaRuns.push(row);
+      return row;
+    },
+
+    async listArenaLeaderboard(
+      grade: string,
+      format: string,
+      limit = 20,
+    ): Promise<ArenaRunRow[]> {
+      const safeLimit = Math.max(1, Math.min(50, Math.floor(limit)));
+      return arenaRuns
+        .filter((r) => r.grade === grade && r.format === format)
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            b.correct_count - a.correct_count ||
+            a.duration_seconds - b.duration_seconds,
+        )
+        .slice(0, safeLimit);
+    },
+
+    async createArenaRoom(room: ArenaRoomInsert): Promise<ArenaRoomRow> {
+      const row: ArenaRoomRow = {
+        id: room.id,
+        pin_code: room.pinCode,
+        host_user_id: room.hostUserId,
+        title: room.title,
+        grade: room.grade,
+        format: room.format,
+        questions_json: room.questionsJson,
+        status: room.status,
+        current_index: room.currentIndex,
+        question_started_at: room.questionStartedAt,
+        created_at: room.createdAt,
+        expires_at: room.expiresAt,
+      };
+      arenaRooms.set(room.pinCode, row);
+      return row;
+    },
+
+    async getArenaRoomByPin(pinCode: string): Promise<ArenaRoomRow | null> {
+      return arenaRooms.get(pinCode) ?? null;
+    },
+
+    async updateArenaRoomState(
+      pinCode: string,
+      patch: { status?: ArenaRoomStatus; currentIndex?: number; questionStartedAt?: string | null },
+    ): Promise<ArenaRoomRow | null> {
+      const current = arenaRooms.get(pinCode);
+      if (!current) return null;
+      const updated: ArenaRoomRow = {
+        ...current,
+        status: patch.status ?? current.status,
+        current_index: patch.currentIndex ?? current.current_index,
+        question_started_at:
+          patch.questionStartedAt !== undefined
+            ? patch.questionStartedAt
+            : current.question_started_at,
+      };
+      arenaRooms.set(pinCode, updated);
+      return updated;
+    },
+
+    async insertArenaRoomPlayer(player: ArenaRoomPlayerInsert): Promise<ArenaRoomPlayerRow> {
+      const row: ArenaRoomPlayerRow = {
+        id: player.id,
+        room_id: player.roomId,
+        nickname: player.nickname,
+        avatar: player.avatar,
+        score: 0,
+        combo: 0,
+        last_answered_idx: -1,
+        joined_at: player.joinedAt,
+      };
+      arenaRoomPlayers.set(player.id, row);
+      return row;
+    },
+
+    async listArenaRoomPlayers(roomId: string): Promise<ArenaRoomPlayerRow[]> {
+      return [...arenaRoomPlayers.values()]
+        .filter((p) => p.room_id === roomId)
+        .sort((a, b) => b.score - a.score || a.joined_at.localeCompare(b.joined_at));
+    },
+
+    async getArenaRoomPlayerById(playerId: string): Promise<ArenaRoomPlayerRow | null> {
+      return arenaRoomPlayers.get(playerId) ?? null;
+    },
+
+    async recordArenaPlayerAnswer(
+      playerId: string,
+      questionIdx: number,
+      pointsDelta: number,
+      isCorrect: boolean,
+    ): Promise<{ ok: boolean; player: ArenaRoomPlayerRow | null }> {
+      const existing = arenaRoomPlayers.get(playerId);
+      if (!existing || existing.last_answered_idx >= questionIdx) {
+        return { ok: false, player: existing ?? null };
+      }
+      const updated: ArenaRoomPlayerRow = {
+        ...existing,
+        score: existing.score + pointsDelta,
+        combo: isCorrect ? existing.combo + 1 : 0,
+        last_answered_idx: questionIdx,
+      };
+      arenaRoomPlayers.set(playerId, updated);
+      return { ok: true, player: updated };
     },
   };
 }

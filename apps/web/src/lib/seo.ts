@@ -2,6 +2,8 @@ import { getExperiencePath } from '@toan1/experience-sdk';
 import { experienceRegistry } from '../experiences/registry.js';
 import { getExperienceTypeLabel } from './catalog.js';
 import { learningCatalogs, learningTitle } from './hoc-toan/service.js';
+import { gradeCatalogs } from './kham-pha/catalog.js';
+import { discoveryIndex } from './kham-pha/discovery-index.js';
 
 export const SITE_ORIGIN = 'https://toan1.com';
 export const SITE_NAME = 'TOAN1.COM';
@@ -99,6 +101,23 @@ export function getSitemapEntries(
       for (const lesson of chapter.lessons) {
         push(`/hoc-toan/lop-${catalog.grade}/${lesson.slug}/`, 'monthly', '0.75');
       }
+    }
+  }
+
+  for (let grade = 1; grade <= 12; grade += 1) {
+    push(`/dau-truong-toan/lop-${grade}/`, 'weekly', '0.85');
+  }
+
+  for (const entry of discoveryIndex) {
+    push(`/kham-pha/lop-${entry.grade}/`, 'weekly', '0.85');
+  }
+
+  for (const catalog of gradeCatalogs) {
+    for (const visual of catalog.visuals) {
+      push(`/kham-pha/hinh-minh-hoa/${visual.slug}/`, 'monthly', '0.75');
+    }
+    for (const video of catalog.videos) {
+      push(`/kham-pha/video/${video.slug}/`, 'monthly', '0.75');
     }
   }
 

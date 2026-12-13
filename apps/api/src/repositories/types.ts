@@ -435,6 +435,89 @@ export interface LearningStreakUpsert {
   updatedAt: string;
 }
 
+export type ArenaRoomStatus = 'waiting' | 'playing' | 'finished';
+
+export interface ArenaRunRow {
+  id: string;
+  user_id: string | null;
+  nickname: string;
+  grade: string;
+  format: string;
+  mode: string;
+  seed: string | null;
+  score: number;
+  correct_count: number;
+  total_count: number;
+  best_combo: number;
+  duration_seconds: number;
+  created_at: string;
+}
+
+export interface ArenaRunInsert {
+  id: string;
+  userId: string | null;
+  nickname: string;
+  grade: string;
+  format: string;
+  mode: string;
+  seed: string | null;
+  score: number;
+  correctCount: number;
+  totalCount: number;
+  bestCombo: number;
+  durationSeconds: number;
+  createdAt: string;
+}
+
+export interface ArenaRoomRow {
+  id: string;
+  pin_code: string;
+  host_user_id: string;
+  title: string;
+  grade: string;
+  format: string;
+  questions_json: string;
+  status: ArenaRoomStatus;
+  current_index: number;
+  question_started_at: string | null;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface ArenaRoomInsert {
+  id: string;
+  pinCode: string;
+  hostUserId: string;
+  title: string;
+  grade: string;
+  format: string;
+  questionsJson: string;
+  status: ArenaRoomStatus;
+  currentIndex: number;
+  questionStartedAt: string | null;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface ArenaRoomPlayerRow {
+  id: string;
+  room_id: string;
+  nickname: string;
+  avatar: string;
+  score: number;
+  combo: number;
+  last_answered_idx: number;
+  joined_at: string;
+}
+
+export interface ArenaRoomPlayerInsert {
+  id: string;
+  roomId: string;
+  nickname: string;
+  avatar: string;
+  joinedAt: string;
+}
+
 export interface Toan1Repository {
   listPublishedExperiences(typeFilter?: string): Promise<ExperienceRow[]>;
   experienceExists(id: string): Promise<boolean>;
@@ -557,4 +640,23 @@ export interface Toan1Repository {
   upsertLearningEvents(items: readonly LearningEventInsert[]): Promise<{ inserted: number }>;
   getLearningStreak(userId: string): Promise<LearningStreakRow | null>;
   upsertLearningStreak(streak: LearningStreakUpsert): Promise<LearningStreakRow>;
+
+  // Arena Game Show (/dau-truong-toan/)
+  insertArenaRun(run: ArenaRunInsert): Promise<ArenaRunRow>;
+  listArenaLeaderboard(grade: string, format: string, limit?: number): Promise<ArenaRunRow[]>;
+  createArenaRoom(room: ArenaRoomInsert): Promise<ArenaRoomRow>;
+  getArenaRoomByPin(pinCode: string): Promise<ArenaRoomRow | null>;
+  updateArenaRoomState(
+    pinCode: string,
+    patch: { status?: ArenaRoomStatus; currentIndex?: number; questionStartedAt?: string | null },
+  ): Promise<ArenaRoomRow | null>;
+  insertArenaRoomPlayer(player: ArenaRoomPlayerInsert): Promise<ArenaRoomPlayerRow>;
+  listArenaRoomPlayers(roomId: string): Promise<ArenaRoomPlayerRow[]>;
+  getArenaRoomPlayerById(playerId: string): Promise<ArenaRoomPlayerRow | null>;
+  recordArenaPlayerAnswer(
+    playerId: string,
+    questionIdx: number,
+    pointsDelta: number,
+    isCorrect: boolean,
+  ): Promise<{ ok: boolean; player: ArenaRoomPlayerRow | null }>;
 }

@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { experienceRegistry } from '../../experiences/registry';
 import { KHAM_PHA_GROUPS, LEVEL_VI_LABELS } from '../../lib/kham-pha';
 import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../lib/seo';
+import { discoveryIndex } from '../../lib/kham-pha/discovery-index';
 
 const resolvedGroups = KHAM_PHA_GROUPS.map((group) => {
   const items = group.experienceIds
@@ -68,8 +69,7 @@ const khamPhaJsonLd = {
         <span class="badge badge--accent">Cổng · Khám phá tiện ích Toán</span>
         <h1 class="section-title" style="margin-top: 0.75rem;">Khám phá tiện ích Toán</h1>
         <p class="section-subtitle">
-          Mỗi tiện ích và mô phỏng Toán học là một trang tương tác độc lập chuẩn SEO, được sắp xếp
-          rõ ràng theo 3 cấp học: Tiểu học (Lớp 1–5), THCS (Lớp 6–9) và THPT (Lớp 10–12).
+           Chọn đúng lớp để khám phá Hình minh họa, Video, Phòng thí nghiệm và Games theo từng chủ đề.
         </p>
         <div class="mt-5 flex flex-wrap gap-3">
           <a class="btn btn-accent" href="#tieu-hoc">Tiểu học · Lớp 1–5 ↓</a>
@@ -80,6 +80,8 @@ const khamPhaJsonLd = {
       </div>
     </div>
   </section>
+
+  <section class="section" style="padding-bottom: 0;"><div class="container"><div class="panel p-5"><h2 class="section-title" style="font-size:1.5rem">Khám phá theo lớp</h2><div class="discoveries-grid">{discoveryIndex.map((grade) => <a class="discovery-card" href={`/kham-pha/lop-${grade.grade}/`}><div><span class="badge badge--success">Lớp {grade.grade}</span><h3 class="discovery-card__title">{grade.headline}</h3><p class="discovery-card__summary">{grade.counts.visual} hình · {grade.counts.video} video · {grade.counts.lab} lab · {grade.counts.game} game</p></div><span class="portal-card__cta">Mở trang lớp →</span></a>)}</div></div></div></section>
 
   {
     resolvedGroups.map((group) => (

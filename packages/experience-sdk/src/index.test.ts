@@ -47,6 +47,23 @@ describe('@toan1/experience-sdk', () => {
     }
   });
 
+  it('accepts and validates optional discovery links', () => {
+    const result = validateExperienceManifest(
+      makeValidManifest({
+        grades: [1, 5],
+        previewSvg: '<svg />',
+        relatedLessonSlugs: ['lesson-one'],
+        relatedVideoIds: ['video-one'],
+        relatedGameIds: ['game-one'],
+      }),
+    );
+    expect(result.ok).toBe(true);
+  });
+
+  it('rejects discovery grades outside 1-12', () => {
+    const result = validateExperienceManifest(makeValidManifest({ grades: [0, 13] }));
+    expect(result.ok).toBe(false);
+  });
   it('rejects invalid manifest fields clearly', () => {
     const result = validateExperienceManifest({
       id: 'Invalid ID!',

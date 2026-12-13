@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DauTruongToanHub } from '../../components/dau-truong-toan/DauTruongToanHub';
+import { ARENA_CLASS_GRADES } from '../../lib/math-arena';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../lib/seo';
+
+import type { ArenaGradeInfo } from '../../lib/math-arena';
+
+export function getStaticPaths() {
+  return ARENA_CLASS_GRADES.map((gradeInfo: ArenaGradeInfo) => ({
+    params: { grade: gradeInfo.id.replace('lop-', '') },
+    props: { gradeInfo },
+  }));
+}
+
+const { gradeInfo } = Astro.props;
+const canonicalPath = `/dau-truong-toan/${gradeInfo.id}/`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Đấu trường Toán', path: '/dau-truong-toan/' },
+      { name: gradeInfo.label, path: canonicalPath },
+    ]),
+    {
+      '@type': 'WebPage',
+      name: `Đấu trường Toán ${gradeInfo.label} | TOAN1.COM`,
+      description: `Game show thi đấu Toán ${gradeInfo.label}: ${gradeInfo.sub}.`,
+      url: toAbsoluteUrl(canonicalPath),
+      inLanguage: 'vi',
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Đấu trường Toán ${gradeInfo.label} — Game Show Thi Đấu | TOAN1.COM`}
+  description={`Chơi 5 format Game Show Toán ${gradeInfo.label}: ${gradeInfo.sub}. Ai là Triệu phú, Rung Chuông Vàng, Tăng tốc 60s, Olympia 4 vòng và Đấu lớp 2–6 đội.`}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <div class="container py-4 pb-8 sm:py-6">
+    <DauTruongToanHub client:load initialGrade={gradeInfo.id} />
+  </div>
+</BaseLayout>

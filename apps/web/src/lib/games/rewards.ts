@@ -3,7 +3,13 @@ import { addKidsStars } from '../math-arena.js';
 export const GAMES_REWARDS_KEY = 'toan1:games-rewards:v1';
 export const GAMES_REWARDS_EVENT = 'toan1:games-rewards-updated';
 
-export type BoosterId = 'extraTime' | 'fiftyFifty' | 'doubleScore' | 'sudokuHint';
+export type BoosterId =
+  | 'extraTime'
+  | 'fiftyFifty'
+  | 'doubleScore'
+  | 'sudokuHint'
+  | 'skipQuestion'
+  | 'owlHint';
 
 export interface GameRank {
   id: string;
@@ -59,6 +65,7 @@ export interface RewardAwardInput {
   won?: boolean;
   isGroup?: boolean;
   combo?: number;
+  badgeTriggers?: readonly string[];
 }
 
 export interface RewardAwardResult {
@@ -128,6 +135,36 @@ export const GAME_BADGES: readonly GameBadge[] = [
     description: 'Nhận Rương thưởng mỗi ngày.',
     icon: '🎁',
   },
+  {
+    id: 'millionaire-master',
+    title: 'Triệu phú Toán học',
+    description: 'Vượt mốc 15/15 câu Ai là Triệu phú Toán.',
+    icon: '💎',
+  },
+  {
+    id: 'golden-bell',
+    title: 'Rung Chuông Vàng',
+    description: 'Vượt qua 20 câu chế độ Rung Chuông Vàng.',
+    icon: '🔔',
+  },
+  {
+    id: 'speed-king',
+    title: 'Vua Tốc Độ',
+    description: 'Đạt từ 15 câu đúng trở lên trong Tăng tốc 60 giây.',
+    icon: '⚡',
+  },
+  {
+    id: 'olympia-laurel',
+    title: 'Vòng Nguyệt Quế',
+    description: 'Đạt từ 180 điểm trở lên ở Đường lên Đỉnh Toán Học.',
+    icon: '🏔️',
+  },
+  {
+    id: 'classroom-champion',
+    title: 'Quán quân Lớp học',
+    description: 'Hoàn thành một trận Đấu nhóm 2–6 đội.',
+    icon: '🎙️',
+  },
 ];
 
 export const REWARD_SHOP_ITEMS: readonly ShopItem[] = [
@@ -172,6 +209,26 @@ export const REWARD_SHOP_ITEMS: readonly ShopItem[] = [
     boosterAmount: 1,
   },
   {
+    id: 'booster-skip-question',
+    kind: 'booster',
+    title: 'Đổi câu hỏi',
+    description: 'Đổi sang một câu hỏi khác cùng mức độ trong Game Show.',
+    icon: '🔄',
+    costCoins: 25,
+    boosterId: 'skipQuestion',
+    boosterAmount: 1,
+  },
+  {
+    id: 'booster-owl-hint',
+    kind: 'booster',
+    title: 'Gợi ý Cú Toán 1',
+    description: 'Nhận gợi ý công thức hoặc bước đầu tiên từ Cú Toán 1.',
+    icon: '🦉',
+    costCoins: 20,
+    boosterId: 'owlHint',
+    boosterAmount: 1,
+  },
+  {
     id: 'frame-emerald',
     kind: 'cosmetic',
     title: 'Khung Ngọc Lục Bảo',
@@ -213,6 +270,8 @@ export function createDefaultRewardsState(now: Date = new Date()): GamesRewardSt
       fiftyFifty: 1,
       doubleScore: 1,
       sudokuHint: 2,
+      skipQuestion: 1,
+      owlHint: 1,
     },
     dailyDateKey: getTodayKey(now),
     dailyEntertainmentPlayed: 0,
@@ -313,6 +372,8 @@ export function getNextRank(points: number): GameRank | null {
   return null;
 }
 
+const VALID_BADGE_IDS = new Set(GAME_BADGES.map((b) => b.id));
+
 function evaluateUnlockedBadges(state: GamesRewardState, lastInput?: RewardAwardInput): string[] {
   const unlocked = new Set(state.unlockedBadges);
   if (state.entertainmentPlayed + state.eduPlayed >= 1) unlocked.add('first-play');
@@ -329,9 +390,19 @@ function evaluateUnlockedBadges(state: GamesRewardState, lastInput?: RewardAward
   }
   if (state.eduPlayed >= 3) unlocked.add('edu-explorer');
   if (state.groupPlayed >= 1) unlocked.add('team-captain');
+  if (state.groupPlayed >= 1 && lastInput?.gameId === 'classroom-show') {
+    unlocked.add('classroom-champion');
+  }
   if (state.bestEduCombo >= 5) unlocked.add('combo-fire');
   if (state.points >= 500) unlocked.add('point-collector');
   if (state.dailyChestClaimed) unlocked.add('daily-duo');
+  if (lastInput?.badgeTriggers) {
+    for (const badgeId of lastInput.badgeTriggers) {
+      if (VALID_BADGE_IDS.has(badgeId)) {
+        unlocked.add(badgeId);
+      }
+    }
+  }
   return [...unlocked];
 }
 

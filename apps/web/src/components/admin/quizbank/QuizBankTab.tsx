@@ -447,7 +447,15 @@ export function QuizBankTab({ onSendToExamCreator }: QuizBankTabProps) {
         )}
 
         <section className="qb-filter-card">
-          <h2 className="qb-title">{activeName || 'Ngân hàng câu hỏi Toán'}</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+            <h2 className="qb-title" style={{ margin: 0 }}>{activeName || 'Ngân hàng câu hỏi Toán'}</h2>
+            <a
+              href="/dau-truong-toan/phong/?host=1"
+              className="admin-btn admin-btn-secondary"
+            >
+              🎮 Mở Game Show PIN 6 số
+            </a>
+          </div>
           <p className="qb-subtitle">
             Tìm trong: <strong>{activeName || 'Tất cả câu hỏi'}</strong>. Nhập nội dung hoặc ID câu
             hỏi.

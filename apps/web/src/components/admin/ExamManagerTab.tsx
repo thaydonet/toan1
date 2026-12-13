@@ -191,6 +191,13 @@ export function ExamManagerTab() {
                         >
                           <ExternalLink size={13} />
                         </a>
+                        <a
+                          href={`/dau-truong-toan/phong/?host=1&examId=${encodeURIComponent(exam.id)}`}
+                          className="admin-btn admin-btn-secondary"
+                          title="Mở phòng Game Show PIN 6 số từ đề này"
+                        >
+                          🎮 Game Show PIN
+                        </a>
                         <button
                           type="button"
                           className="admin-btn admin-btn-secondary"

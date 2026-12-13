@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { VideoFacadePlayer } from '../../../components/kham-pha/VideoFacadePlayer';
+import { VideoCheckpointQuiz } from '../../../components/kham-pha/VideoCheckpointQuiz';
+import { gradeCatalogs } from '../../../lib/kham-pha/catalog';
+import type { DiscoveryVideoItem, GradeDiscoveryCatalog } from '../../../lib/kham-pha/schema';
+export function getStaticPaths() {
+  return gradeCatalogs.flatMap((catalog: GradeDiscoveryCatalog) =>
+    catalog.videos.map((item: DiscoveryVideoItem) => ({
+      params: { slug: item.slug },
+      props: { item },
+    })),
+  );
+}
+const { item } = Astro.props;
+const canonicalPath = `/kham-pha/video/${item.slug}/`;
+const jsonLd = { '@context': 'https://schema.org', '@type': 'VideoObject', name: item.title, description: item.summary, thumbnailUrl: item.posterUrl, duration: `PT${item.durationSeconds}S`, embedUrl: item.provider === 'youtube-nocookie' ? `https://www.youtube-nocookie.com/embed/${item.sourceId}` : undefined, inLanguage: 'vi' };
+---
+<BaseLayout title={`${item.title} | Video khám phá | TOAN1.COM`} description={item.summary} canonicalPath={canonicalPath} jsonLd={jsonLd}>
+  <section class="section"><div class="container"><a href={`/kham-pha/lop-${item.grade}/`} class="text-on-brand-muted">← Khám phá lớp {item.grade}</a><h1 class="section-title mt-4">{item.title}</h1><p class="section-subtitle">{item.summary}</p><VideoFacadePlayer client:load video={item} /><div class="panel p-5 mt-5"><h2 class="text-xl font-bold">Tóm tắt cần nhớ</h2><ul>{item.keyTakeaways.map((takeaway: string) => <li>{takeaway}</li>)}</ul></div><VideoCheckpointQuiz client:load video={item} /></div></section>
+</BaseLayout>

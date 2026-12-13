@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GradeDiscoveryHub } from '../../components/kham-pha/GradeDiscoveryHub';
+import { gradeCatalogs } from '../../lib/kham-pha/catalog';
+import type { GradeDiscoveryCatalog } from '../../lib/kham-pha/schema';
+import { toAbsoluteUrl } from '../../lib/seo';
+export function getStaticPaths() { return gradeCatalogs.map((catalog: GradeDiscoveryCatalog) => ({ params: { grade: String(catalog.grade) }, props: { catalog } })); }
+const { catalog } = Astro.props;
+const path = `/kham-pha/lop-${catalog.grade}/`;
+const learningHref = catalog.grade <= 5 ? `/hoc-toan/lop-${catalog.grade}/` : `/hoc-toan/?lop=${catalog.grade}`;
+const jsonLd = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `Khám phá Toán lớp ${catalog.grade}`, description: catalog.description, url: toAbsoluteUrl(path), inLanguage: 'vi', numberOfItems: catalog.visuals.length + catalog.videos.length + catalog.labIds.length + catalog.games.length };
+---
+<BaseLayout title={`Khám phá Toán lớp ${catalog.grade} | TOAN1.COM`} description={catalog.description} canonicalPath={path} jsonLd={jsonLd}>
+  <section class="pillar-hero"><div class="container"><div class="pillar-panel"><span class="badge badge--accent">Khám phá · Lớp {catalog.grade}</span><h1 class="section-title" style="margin-top:.75rem">{catalog.headline}</h1><p class="section-subtitle">{catalog.description}</p><div class="mt-5 flex flex-wrap gap-3"><a class="btn btn-accent" href={learningHref}>📚 Học bài bản</a><a class="btn btn-outline-light" href={`/games/?tab=hoc-tap&lop=${catalog.grade}`}>🏆 Thi &amp; chơi</a></div></div></div></section>
+  <section class="section"><GradeDiscoveryHub client:load catalog={catalog} /></section>
+</BaseLayout>

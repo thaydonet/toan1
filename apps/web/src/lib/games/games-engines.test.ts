@@ -124,6 +124,39 @@ describe('games engines', () => {
     const used = consumeBooster('extraTime', store, today);
     expect(used.ok).toBe(true);
     expect(used.state.boosters.extraTime).toBe(1);
+
+    // Purchase & consume new Game Show boosters + badge triggers
+    const buySkip = purchaseShopItem('booster-skip-question', store, today);
+    expect(buySkip.ok).toBe(true);
+    expect(buySkip.state.boosters.skipQuestion).toBe(2);
+    const usedSkip = consumeBooster('skipQuestion', store, today);
+    expect(usedSkip.ok).toBe(true);
+    expect(usedSkip.state.boosters.skipQuestion).toBe(1);
+
+    const buyOwl = purchaseShopItem('booster-owl-hint', store, today);
+    expect(buyOwl.ok).toBe(true);
+    expect(buyOwl.state.boosters.owlHint).toBe(2);
+    const usedOwl = consumeBooster('owlHint', store, today);
+    expect(usedOwl.ok).toBe(true);
+    expect(usedOwl.state.boosters.owlHint).toBe(1);
+
+    const r3 = awardGameReward(
+      {
+        category: 'edu',
+        gameId: 'classroom-show',
+        points: 120,
+        coins: 30,
+        stars: 5,
+        isGroup: true,
+        combo: 6,
+        badgeTriggers: ['millionaire-master', 'golden-bell'],
+      },
+      store,
+      today,
+    );
+    expect(r3.state.unlockedBadges).toContain('classroom-champion');
+    expect(r3.state.unlockedBadges).toContain('millionaire-master');
+    expect(r3.state.unlockedBadges).toContain('golden-bell');
   });
 
   it('detects 5-in-a-row Caro wins on all axes and AI blocks 4-in-a-row', () => {

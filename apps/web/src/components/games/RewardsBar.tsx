@@ -222,6 +222,8 @@ export function RewardsBar({
             <span className="badge">⏱️ +15s: {rewards.boosters.extraTime}</span>
             <span className="badge">✂️ 50/50: {rewards.boosters.fiftyFifty}</span>
             <span className="badge">⚡ x2 Điểm: {rewards.boosters.doubleScore}</span>
+            <span className="badge">🔄 Đổi câu: {rewards.boosters.skipQuestion}</span>
+            <span className="badge">🦉 Cú Toán 1: {rewards.boosters.owlHint}</span>
             <span className="badge">💡 Gợi ý Sudoku: {rewards.boosters.sudokuHint}</span>
           </div>
 

@@ -10,6 +10,7 @@ import {
   validateProjectPayload,
 } from '../validators/schemas.js';
 import { handleAdminRoutes } from './admin-routes.js';
+import { handleArenaRoutes } from './arena-routes.js';
 import { handleAuthRoutes } from './auth-routes.js';
 import { handleExamRoutes } from './exam-routes.js';
 import { handleLearningRoutes } from './learning-routes.js';
@@ -45,6 +46,9 @@ export async function routeRequest(request: Request, deps: RouterDependencies): 
 
     const learningRes = await handleLearningRoutes(request, path, url, deps);
     if (learningRes) return respond(learningRes);
+
+    const arenaRes = await handleArenaRoutes(request, path, url, deps);
+    if (arenaRes) return respond(arenaRes);
 
     if (method === 'GET' && path === '/api/v1/health') {
       return respond(
