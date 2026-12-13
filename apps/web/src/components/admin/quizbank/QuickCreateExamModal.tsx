@@ -10,6 +10,7 @@ interface QuickCreateExamModalProps {
   selectedQuestions: QuizBankQuestion[];
   defaultTitle: string;
   defaultGrade: string;
+  sourceLabel?: string;
 }
 
 const GRADE_OPTIONS = [
@@ -34,6 +35,7 @@ export function QuickCreateExamModal({
   selectedQuestions,
   defaultTitle,
   defaultGrade,
+  sourceLabel = 'api.hoc.io.vn',
 }: QuickCreateExamModalProps) {
   const [title, setTitle] = useState(
     defaultTitle || `Đề từ Ngân hàng (${selectedQuestions.length} câu)`,
@@ -75,7 +77,7 @@ export function QuickCreateExamModal({
       );
       const payload: Record<string, unknown> = {
         title: title.trim(),
-        description: `Tạo từ Ngân hàng api.hoc.io.vn (${questions.length} câu)`,
+        description: `Tạo từ Ngân hàng ${sourceLabel} (${questions.length} câu)`,
         grade,
         subject: 'Toán',
         sourceType: 'bank',

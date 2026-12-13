@@ -5,35 +5,41 @@ import type {
   ExamQuestion,
   ExamQuestionType,
 } from '@toan1/shared';
-import { CheckSquare, ExternalLink, Plus, Shuffle, Square, Trash2, Upload } from 'lucide-react';
+import { ExternalLink, Plus, Shuffle, Sparkles, Upload } from 'lucide-react';
 import { apiRequest } from '../../../lib/api-client';
-import { processDynamicQuestion } from '../../../lib/exam/dynamicQuestionEngine';
+import {
+  computeTotalStats,
+  createEmptySelection,
+  groupD1BankQuestions,
+  hasSelection,
+  pickRandomQuestionsByMode,
+  QUESTION_MODES,
+  sumSelection,
+  validateSelectionConfig,
+  type QuestionMode,
+  type SelectionState,
+} from '../../../lib/exam/bankRandomBuilder';
 import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
 import {
   detectGradeFromSubjectName,
+  fetchAllQuizBankQuestionsByType,
   fetchQuizBankChapters,
   fetchQuizBankLessons,
-  fetchQuizBankQuestionsByType,
   fetchQuizBankQuestionTypes,
   fetchQuizBankSubjects,
-  fetchRandomQuizBankQuestions,
+  fetchQuizBankTypeCounts,
   normalizeMsqCorrectOption,
-  searchQuizBankQuestions,
   toExamQuestion,
   type QuizBankChapter,
   type QuizBankLesson,
-  type QuizBankQuestion,
   type QuizBankQuestionType,
   type QuizBankSubject,
 } from '../../../lib/exam/quizbankApi';
-import ExamMathContent from '../../exam/ExamMathContent';
 
 interface BankSourcePanelProps {
   onImportQuestions: (questions: ExamQuestion[], titleHint: string, gradeHint: string) => void;
   onOpenFullBank?: () => void;
 }
-
-const MYSQL_PAGE_SIZE = 20;
 
 const D1_GRADES = [
   'Toán 1',
@@ -55,17 +61,18 @@ const D1_EXAM_TERMS = [
   'Ôn tập / Chuyên đề',
 ] as const;
 
-const TYPE_LABELS: Record<ExamQuestionType, string> = {
+const MODE_LABELS: Record<QuestionMode, string> = {
   mcq: 'Trắc nghiệm',
-  msq: 'Đúng / Sai',
+  msq: 'Đúng - Sai',
   sa: 'Trả lời ngắn',
   tl: 'Tự luận',
 };
 
-const DIFF_LABELS: Record<ExamDifficulty, string> = {
-  easy: 'Dễ',
-  medium: 'TB',
-  hard: 'Khó',
+const MODE_SHORT_LABELS: Record<QuestionMode, string> = {
+  mcq: 'TN',
+  msq: 'Đ-S',
+  sa: 'TLN',
+  tl: 'TL',
 };
 
 function resolveD1GradeHint(gradeLabel: string): string {
@@ -73,44 +80,113 @@ function resolveD1GradeHint(gradeLabel: string): string {
   return match?.[1] ? `Lớp ${match[1]}` : 'Khác';
 }
 
+function toD1ExamQuestion(item: BankQuestionRecord): ExamQuestion {
+  return {
+    id: item.id,
+    type: item.type,
+    question: item.question,
+    option_a: item.option_a,
+    option_b: item.option_b,
+    option_c: item.option_c,
+    option_d: item.option_d,
+    correct_option: item.correct_option,
+    explanation: item.explanation,
+    difficulty: item.difficulty,
+    source: [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || 'Ngân hàng D1',
+  };
+}
+
+function sortByModeOrder(questions: readonly ExamQuestion[]): ExamQuestion[] {
+  const buckets: Record<QuestionMode, ExamQuestion[]> = { mcq: [], msq: [], sa: [], tl: [] };
+  for (const q of questions) {
+    buckets[q.type].push(q);
+  }
+  return [...buckets.mcq, ...buckets.msq, ...buckets.sa, ...buckets.tl];
+}
+
+interface ModeInputProps {
+  mode: QuestionMode;
+  label: string;
+  value: number;
+  max: number;
+  onChange: (val: string) => void;
+}
+
+function ModeInput({ mode, label, value, max, onChange }: ModeInputProps) {
+  const isError = value > max;
+  const inputClasses = [
+    isError ? 'is-error' : '',
+    !isError && value > 0 ? `is-active is-${mode}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div className="admin-bank-mode-input">
+      <span className="admin-bank-mode-label">{label}</span>
+      <input
+        type="number"
+        min={0}
+        className={inputClasses || undefined}
+        value={value > 0 ? value : ''}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="-"
+        disabled={max === 0 && value === 0}
+        title={`Có sẵn: ${max}`}
+        aria-label={`${label} (có sẵn ${max})`}
+      />
+      <span
+        className={`admin-bank-mode-max ${
+          isError ? 'is-error' : max === 0 ? 'is-zero' : ''
+        }`}
+      >
+        /{max}
+      </span>
+    </div>
+  );
+}
+
 export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourcePanelProps) {
   const [sourceMode, setSourceMode] = useState<'mysql' | 'd1'>('mysql');
-  const [d1Items, setD1Items] = useState<BankQuestionRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [randomCount, setRandomCount] = useState(10);
+  const [quizTitle, setQuizTitle] = useState('Đề thi ngẫu nhiên');
+  const [statusMsg, setStatusMsg] = useState('');
 
-  // D1 filters & selection
-  const [d1GradeFilter, setD1GradeFilter] = useState<string>('all');
-  const [d1TermFilter, setD1TermFilter] = useState<string>('all');
-  const [d1TypeFilter, setD1TypeFilter] = useState<'all' | ExamQuestionType>('all');
-  const [d1DiffFilter, setD1DiffFilter] = useState<'all' | ExamDifficulty>('all');
-  const [d1Search, setD1Search] = useState('');
-  const [d1SelectedIds, setD1SelectedIds] = useState<Set<string>>(new Set());
-
-  // MySQL (api.hoc.io.vn) state
+  // ---------------- MySQL (api.hoc.io.vn) state ----------------
   const [mysqlSubjects, setMysqlSubjects] = useState<QuizBankSubject[]>([]);
   const [mysqlChapters, setMysqlChapters] = useState<QuizBankChapter[]>([]);
   const [mysqlLessons, setMysqlLessons] = useState<QuizBankLesson[]>([]);
-  const [mysqlTypes, setMysqlTypes] = useState<QuizBankQuestionType[]>([]);
+  const [mysqlAvailableTypes, setMysqlAvailableTypes] = useState<QuizBankQuestionType[]>([]);
 
   const [mysqlSubjectId, setMysqlSubjectId] = useState<number>(0);
   const [mysqlChapterId, setMysqlChapterId] = useState<number>(0);
   const [mysqlLessonId, setMysqlLessonId] = useState<number>(0);
-  const [mysqlQuestionTypeId, setMysqlQuestionTypeId] = useState<number>(0);
-  const [mysqlDifficulty, setMysqlDifficulty] = useState<'all' | ExamDifficulty>('all');
-  const [mysqlTypeFilter, setMysqlTypeFilter] = useState<'all' | ExamQuestionType>('all');
-  const [mysqlDynamicOnly, setMysqlDynamicOnly] = useState(false);
-  const [mysqlSearchInput, setMysqlSearchInput] = useState('');
-  const [mysqlSubmittedSearch, setMysqlSubmittedSearch] = useState('');
-  const [mysqlPage, setMysqlPage] = useState(1);
-  const [mysqlTotal, setMysqlTotal] = useState(0);
-  const [mysqlItems, setMysqlItems] = useState<QuizBankQuestion[]>([]);
-  const [mysqlSelectedMap, setMysqlSelectedMap] = useState<Map<number, QuizBankQuestion>>(
-    new Map(),
-  );
-  const [mysqlError, setMysqlError] = useState('');
 
-  // Add to D1 bank form (Toán 1–9 · Học kỳ 1, 2)
+  const [mysqlSelectionConfig, setMysqlSelectionConfig] = useState<Record<string, SelectionState>>(
+    {},
+  );
+  const [mysqlDetailedCounts, setMysqlDetailedCounts] = useState<Record<string, SelectionState>>(
+    {},
+  );
+  const [mysqlTypeDetailsCache, setMysqlTypeDetailsCache] = useState<
+    Record<string, { name: string; subtitle: string; subjectName: string }>
+  >({});
+
+  const [isLoadingMysqlFilters, setIsLoadingMysqlFilters] = useState(false);
+  const [isGeneratingMysql, setIsGeneratingMysql] = useState(false);
+  const [mysqlError, setMysqlError] = useState('');
+  const [mysqlSuccess, setMysqlSuccess] = useState('');
+
+  // ---------------- D1 (Toán 1–9) state ----------------
+  const [d1Items, setD1Items] = useState<BankQuestionRecord[]>([]);
+  const [loadingD1, setLoadingD1] = useState(false);
+  const [d1GradeFilter, setD1GradeFilter] = useState<string>('all');
+  const [d1TermFilter, setD1TermFilter] = useState<string>('all');
+  const [d1SelectionConfig, setD1SelectionConfig] = useState<Record<string, SelectionState>>({});
+  const [isGeneratingD1, setIsGeneratingD1] = useState(false);
+  const [d1Error, setD1Error] = useState('');
+  const [d1Success, setD1Success] = useState('');
+
+  // ---------------- Add to D1 bank form (Toán 1–9 · Học kỳ 1, 2) ----------------
   const [showAddD1, setShowAddD1] = useState(false);
   const [addMode, setAddMode] = useState<'single' | 'json'>('single');
   const [newGrade, setNewGrade] = useState<string>('Toán 1');
@@ -127,9 +203,8 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
   const [newCorrect, setNewCorrect] = useState('A');
   const [newExpl, setNewExpl] = useState('');
   const [bulkJsonText, setBulkJsonText] = useState('');
-  const [statusMsg, setStatusMsg] = useState('');
 
-  // Load MySQL subjects once when switching to mysql mode
+  // 1. Load MySQL subjects when in mysql mode
   useEffect(() => {
     if (sourceMode !== 'mysql' || mysqlSubjects.length > 0) return;
     let active = true;
@@ -140,7 +215,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       .catch((err) => {
         if (active) {
           setMysqlError(
-            err instanceof Error ? err.message : 'Không tải được môn học từ api.hoc.io.vn.',
+            err instanceof Error ? err.message : 'Không tải được danh sách môn học từ api.hoc.io.vn.',
           );
         }
       });
@@ -149,134 +224,151 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     };
   }, [sourceMode, mysqlSubjects.length]);
 
-  // Cascading hierarchy loaders for MySQL mode
+  // 2. Load MySQL chapters when subject changes
   useEffect(() => {
     setMysqlChapterId(0);
     setMysqlLessonId(0);
-    setMysqlQuestionTypeId(0);
     setMysqlLessons([]);
-    setMysqlTypes([]);
+    setMysqlAvailableTypes([]);
     if (!mysqlSubjectId) {
       setMysqlChapters([]);
       return;
     }
     let active = true;
+    setIsLoadingMysqlFilters(true);
+    setMysqlError('');
     void fetchQuizBankChapters(mysqlSubjectId)
       .then((list) => {
         if (active) setMysqlChapters(list);
       })
-      .catch(() => {
-        if (active) setMysqlChapters([]);
+      .catch((err) => {
+        if (active) {
+          setMysqlChapters([]);
+          setMysqlError(err instanceof Error ? err.message : 'Không tải được danh sách chương.');
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingMysqlFilters(false);
       });
     return () => {
       active = false;
     };
   }, [mysqlSubjectId]);
 
+  // 3. Load MySQL lessons when chapter changes
   useEffect(() => {
     setMysqlLessonId(0);
-    setMysqlQuestionTypeId(0);
-    setMysqlTypes([]);
+    setMysqlAvailableTypes([]);
     if (!mysqlChapterId) {
       setMysqlLessons([]);
       return;
     }
     let active = true;
+    setIsLoadingMysqlFilters(true);
+    setMysqlError('');
     void fetchQuizBankLessons(mysqlChapterId)
       .then((list) => {
         if (active) setMysqlLessons(list);
       })
-      .catch(() => {
-        if (active) setMysqlLessons([]);
+      .catch((err) => {
+        if (active) {
+          setMysqlLessons([]);
+          setMysqlError(err instanceof Error ? err.message : 'Không tải được danh sách bài học.');
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingMysqlFilters(false);
       });
     return () => {
       active = false;
     };
   }, [mysqlChapterId]);
 
+  const currentMysqlSubjectName =
+    mysqlSubjects.find((s) => s.id === mysqlSubjectId)?.name ?? '';
+  const currentMysqlChapterName =
+    mysqlChapters.find((c) => c.id === mysqlChapterId)?.name ?? '';
+  const currentMysqlLessonName =
+    mysqlLessons.find((l) => l.id === mysqlLessonId)?.name ?? '';
+
+  // 4. Load MySQL question types & counts when lesson changes
   useEffect(() => {
-    setMysqlQuestionTypeId(0);
     if (!mysqlLessonId) {
-      setMysqlTypes([]);
+      setMysqlAvailableTypes([]);
       return;
     }
     let active = true;
-    void fetchQuizBankQuestionTypes(mysqlLessonId)
-      .then((list) => {
-        if (active) setMysqlTypes(list);
-      })
-      .catch(() => {
-        if (active) setMysqlTypes([]);
-      });
+    setIsLoadingMysqlFilters(true);
+    setMysqlError('');
+
+    const loadTypesAndCounts = async () => {
+      try {
+        const types = await fetchQuizBankQuestionTypes(mysqlLessonId);
+        if (!active) return;
+        setMysqlAvailableTypes(types);
+
+        const subtitle = [currentMysqlSubjectName, currentMysqlChapterName, currentMysqlLessonName]
+          .filter(Boolean)
+          .join(' › ');
+        setMysqlTypeDetailsCache((prev) => {
+          const next = { ...prev };
+          for (const t of types) {
+            next[String(t.id)] = {
+              name: t.name,
+              subtitle,
+              subjectName: currentMysqlSubjectName,
+            };
+          }
+          return next;
+        });
+
+        const countEntries = await Promise.all(
+          types.map(async (t) => {
+            try {
+              const counts = await fetchQuizBankTypeCounts(t.id);
+              return [String(t.id), counts] as const;
+            } catch {
+              return [String(t.id), createEmptySelection()] as const;
+            }
+          }),
+        );
+        if (!active) return;
+
+        setMysqlDetailedCounts((prev) => {
+          const next = { ...prev };
+          for (const [idStr, counts] of countEntries) {
+            next[idStr] = counts;
+          }
+          return next;
+        });
+      } catch (err) {
+        if (active) {
+          setMysqlAvailableTypes([]);
+          setMysqlError(err instanceof Error ? err.message : 'Không tải được dạng toán.');
+        }
+      } finally {
+        if (active) setIsLoadingMysqlFilters(false);
+      }
+    };
+
+    void loadTypesAndCounts();
     return () => {
       active = false;
     };
-  }, [mysqlLessonId]);
+  }, [mysqlLessonId, currentMysqlSubjectName, currentMysqlChapterName, currentMysqlLessonName]);
 
-  const loadMysqlQuestions = useCallback(async () => {
-    setLoading(true);
-    setMysqlError('');
-    try {
-      const hasSearchOrFilter =
-        Boolean(mysqlSubmittedSearch.trim()) ||
-        mysqlDifficulty !== 'all' ||
-        mysqlDynamicOnly ||
-        !mysqlQuestionTypeId;
-
-      const res = hasSearchOrFilter
-        ? await searchQuizBankQuestions({
-            q: mysqlSubmittedSearch.trim(),
-            subjectId: mysqlSubjectId || undefined,
-            chapterId: mysqlChapterId || undefined,
-            lessonId: mysqlLessonId || undefined,
-            questionTypeId: mysqlQuestionTypeId || undefined,
-            difficulty: mysqlDifficulty !== 'all' ? mysqlDifficulty : undefined,
-            isDynamic: mysqlDynamicOnly ? true : undefined,
-            page: mysqlPage,
-            perPage: MYSQL_PAGE_SIZE,
-          })
-        : await fetchQuizBankQuestionsByType(mysqlQuestionTypeId, {
-            page: mysqlPage,
-            perPage: MYSQL_PAGE_SIZE,
-          });
-
-      setMysqlItems(res.data);
-      setMysqlTotal(res.total);
-    } catch (err) {
-      setMysqlError(
-        err instanceof Error ? err.message : 'Không tải được câu hỏi từ api.hoc.io.vn.',
-      );
-      setMysqlItems([]);
-      setMysqlTotal(0);
-    } finally {
-      setLoading(false);
-    }
-  }, [
-    mysqlSubmittedSearch,
-    mysqlSubjectId,
-    mysqlChapterId,
-    mysqlLessonId,
-    mysqlQuestionTypeId,
-    mysqlDifficulty,
-    mysqlDynamicOnly,
-    mysqlPage,
-  ]);
-
-  useEffect(() => {
-    if (sourceMode === 'mysql') {
-      void loadMysqlQuestions();
-    }
-  }, [sourceMode, loadMysqlQuestions]);
-
+  // Load D1 bank items
   const loadD1Bank = useCallback(async () => {
-    setLoading(true);
+    setLoadingD1(true);
+    setD1Error('');
     try {
       const res = await apiRequest<{ items: BankQuestionRecord[] }>('/api/v1/admin/bank');
       setD1Items(res.items ?? []);
-    } catch {
+    } catch (err) {
       setD1Items([]);
+      setD1Error(err instanceof Error ? err.message : 'Không tải được Ngân hàng D1.');
     } finally {
-      setLoading(false);
+      setLoadingD1(false);
     }
   }, []);
 
@@ -286,191 +378,246 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     }
   }, [sourceMode, loadD1Bank]);
 
-  const filteredMysqlItems = useMemo(() => {
-    if (mysqlTypeFilter === 'all') return mysqlItems;
-    return mysqlItems.filter((item) => item.type === mysqlTypeFilter);
-  }, [mysqlItems, mysqlTypeFilter]);
+  // ---------------- MySQL Selection Helpers ----------------
+  const handleMysqlQuantityChange = (typeId: number, mode: QuestionMode, rawVal: string) => {
+    const num = Number.parseInt(rawVal, 10);
+    const safeNum = Number.isNaN(num) || num < 0 ? 0 : num;
+    const key = String(typeId);
+    setMysqlError('');
+    setMysqlSuccess('');
+    setMysqlSelectionConfig((prev) => {
+      const current = prev[key] ?? createEmptySelection();
+      return {
+        ...prev,
+        [key]: { ...current, [mode]: safeNum },
+      };
+    });
+  };
 
-  const d1NormalizedList = useMemo(() => {
-    const q = d1Search.trim().toLowerCase();
-    return d1Items
-      .filter((item) => {
-        if (d1GradeFilter !== 'all' && item.grade !== d1GradeFilter) return false;
-        if (d1TermFilter !== 'all' && item.chapter !== d1TermFilter) return false;
-        if (d1TypeFilter !== 'all' && item.type !== d1TypeFilter) return false;
-        if (d1DiffFilter !== 'all' && item.difficulty !== d1DiffFilter) return false;
-        if (!q) return true;
-        return (
-          item.question.toLowerCase().includes(q) ||
-          item.grade.toLowerCase().includes(q) ||
-          item.chapter.toLowerCase().includes(q) ||
-          item.lesson.toLowerCase().includes(q) ||
-          (item.questionType ?? '').toLowerCase().includes(q)
-        );
-      })
-      .map((item) => ({
-        id: item.id,
-        record: item,
-        meta: [
-          item.grade,
-          item.chapter,
-          item.lesson,
-          item.questionType,
-          TYPE_LABELS[item.type],
-          DIFF_LABELS[item.difficulty],
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        question: {
-          id: item.id,
-          type: item.type,
-          question: item.question,
-          option_a: item.option_a,
-          option_b: item.option_b,
-          option_c: item.option_c,
-          option_d: item.option_d,
-          correct_option: item.correct_option,
-          explanation: item.explanation,
-          difficulty: item.difficulty,
-          source:
-            [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || 'Ngân hàng D1',
-        } satisfies ExamQuestion,
-      }));
-  }, [d1Items, d1GradeFilter, d1TermFilter, d1TypeFilter, d1DiffFilter, d1Search]);
-
-  const toggleD1Select = (id: string) => {
-    setD1SelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+  const clearMysqlSelectionItem = (key: string) => {
+    setMysqlError('');
+    setMysqlSuccess('');
+    setMysqlSelectionConfig((prev) => {
+      const next = { ...prev };
+      delete next[key];
       return next;
     });
   };
 
-  const toggleMysqlSelect = (item: QuizBankQuestion) => {
-    setMysqlSelectedMap((prev) => {
-      const next = new Map(prev);
-      if (next.has(item.id)) next.delete(item.id);
-      else next.set(item.id, item);
-      return next;
-    });
-  };
+  const mysqlSelectedList = useMemo(
+    () =>
+      Object.entries(mysqlSelectionConfig)
+        .filter(([, state]) => hasSelection(state))
+        .map(([key, state]) => ({ key, state })),
+    [mysqlSelectionConfig],
+  );
 
-  const currentMysqlSubjectName = mysqlSubjects.find((s) => s.id === mysqlSubjectId)?.name ?? '';
+  const mysqlStats = useMemo(
+    () => computeTotalStats(mysqlSelectionConfig),
+    [mysqlSelectionConfig],
+  );
 
-  const buildD1ImportMeta = (count: number) => {
-    const scopeParts = [
-      d1GradeFilter !== 'all' ? d1GradeFilter : 'Toán 1–9',
-      d1TermFilter !== 'all' ? d1TermFilter : '',
-    ].filter(Boolean);
-    const titleHint = `Đề ${scopeParts.join(' - ')} (${count} câu)`;
-    const gradeHint = d1GradeFilter !== 'all' ? resolveD1GradeHint(d1GradeFilter) : 'Khác';
-    return { titleHint, gradeHint };
-  };
-
-  const handleImportSelected = () => {
-    if (sourceMode === 'mysql') {
-      const chosen = Array.from(mysqlSelectedMap.values()).map((q) =>
-        toExamQuestion(q, { materializeDynamic: false }),
-      );
-      if (chosen.length === 0) return;
-      const gradeHint = detectGradeFromSubjectName(currentMysqlSubjectName);
-      onImportQuestions(chosen, `Đề từ api.hoc.io.vn (${chosen.length} câu)`, gradeHint);
+  const handleCreateMysqlQuiz = async () => {
+    if (mysqlStats.total === 0) {
+      setMysqlError('Vui lòng chọn ít nhất 1 câu hỏi.');
       return;
     }
 
-    const chosenEntries = d1NormalizedList.filter((item) => d1SelectedIds.has(item.id));
-    if (chosenEntries.length === 0) return;
-    const chosen = chosenEntries.map((item) => ({ ...item.question }));
-    const meta = buildD1ImportMeta(chosen.length);
-    const fallbackGrade =
-      meta.gradeHint !== 'Khác'
-        ? meta.gradeHint
-        : resolveD1GradeHint(chosenEntries[0]?.record.grade ?? '');
-    onImportQuestions(chosen, meta.titleHint, fallbackGrade);
-  };
+    const nameMap: Record<string, string> = {};
+    for (const [key, detail] of Object.entries(mysqlTypeDetailsCache)) {
+      nameMap[key] = detail.name;
+    }
+    const validationErr = validateSelectionConfig(
+      mysqlSelectionConfig,
+      mysqlDetailedCounts,
+      nameMap,
+    );
+    if (validationErr) {
+      setMysqlError(validationErr);
+      return;
+    }
 
-  const handleRandomPick = async () => {
-    if (sourceMode === 'mysql') {
-      setLoading(true);
-      setMysqlError('');
-      try {
-        let pickedRaw: QuizBankQuestion[] = [];
-        if (mysqlQuestionTypeId > 0) {
-          pickedRaw = await fetchRandomQuizBankQuestions({
-            questionTypeIds: [mysqlQuestionTypeId],
-            difficulty: mysqlDifficulty !== 'all' ? mysqlDifficulty : undefined,
-            count: randomCount,
-          });
-        } else {
-          const poolRes = await searchQuizBankQuestions({
-            q: mysqlSubmittedSearch.trim(),
-            subjectId: mysqlSubjectId || undefined,
-            chapterId: mysqlChapterId || undefined,
-            lessonId: mysqlLessonId || undefined,
-            difficulty: mysqlDifficulty !== 'all' ? mysqlDifficulty : undefined,
-            isDynamic: mysqlDynamicOnly ? true : undefined,
-            page: 1,
-            perPage: Math.min(100, Math.max(40, randomCount * 3)),
-          });
-          const pool =
-            mysqlTypeFilter === 'all'
-              ? [...poolRes.data]
-              : poolRes.data.filter((q) => q.type === mysqlTypeFilter);
-          for (let i = pool.length - 1; i > 0; i -= 1) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const a = pool[i]!;
-            const b = pool[j]!;
-            pool[i] = b;
-            pool[j] = a;
-          }
-          pickedRaw = pool.slice(0, Math.min(randomCount, pool.length));
-        }
+    const resolvedTitle = quizTitle.trim();
+    if (!resolvedTitle) {
+      setMysqlError('Vui lòng đặt tên cho đề thi.');
+      return;
+    }
 
-        if (pickedRaw.length === 0) {
-          setMysqlError('Không tìm thấy câu hỏi phù hợp để bốc ngẫu nhiên.');
-          return;
+    setIsGeneratingMysql(true);
+    setMysqlError('');
+    setMysqlSuccess('');
+
+    try {
+      const pickedQuestions: ExamQuestion[] = [];
+      let detectedSubject = currentMysqlSubjectName;
+
+      for (const { key, state } of mysqlSelectedList) {
+        if (sumSelection(state) <= 0) continue;
+        const typeId = Number(key);
+        const pool = await fetchAllQuizBankQuestionsByType(typeId, 500);
+        const chosenRaw = pickRandomQuestionsByMode(pool, state);
+        if (!detectedSubject) {
+          detectedSubject =
+            mysqlTypeDetailsCache[key]?.subjectName || chosenRaw[0]?.subjectName || '';
         }
-        const examQuestions = pickedRaw.map((q) =>
-          toExamQuestion(q, { materializeDynamic: false }),
-        );
-        const gradeHint = detectGradeFromSubjectName(currentMysqlSubjectName);
-        onImportQuestions(
-          examQuestions,
-          `Đề ngẫu nhiên ${currentMysqlSubjectName || 'Ngân hàng'} (${examQuestions.length} câu)`,
-          gradeHint,
-        );
-      } catch (err) {
-        setMysqlError(
-          err instanceof Error
-            ? err.message
-            : 'Không bốc được câu hỏi ngẫu nhiên từ api.hoc.io.vn.',
-        );
-      } finally {
-        setLoading(false);
+        for (const q of chosenRaw) {
+          pickedQuestions.push(toExamQuestion(q, { materializeDynamic: false }));
+        }
       }
+
+      if (pickedQuestions.length === 0) {
+        throw new Error('Không tìm thấy câu hỏi nào phù hợp với lựa chọn của bạn.');
+      }
+
+      const ordered = sortByModeOrder(pickedQuestions);
+      const gradeHint = detectGradeFromSubjectName(detectedSubject);
+      onImportQuestions(ordered, resolvedTitle, gradeHint);
+      setMysqlSuccess(
+        `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ Ngân hàng api.hoc.io.vn và nạp vào trình soạn đề bên dưới.`,
+      );
+    } catch (err) {
+      setMysqlError(
+        err instanceof Error ? err.message : 'Có lỗi xảy ra khi bốc câu hỏi ngẫu nhiên.',
+      );
+    } finally {
+      setIsGeneratingMysql(false);
+    }
+  };
+
+  // ---------------- D1 Selection Helpers ----------------
+  const d1AllGroups = useMemo(
+    () => groupD1BankQuestions(d1Items, { grade: 'all', term: 'all' }),
+    [d1Items],
+  );
+
+  const d1VisibleGroups = useMemo(
+    () => groupD1BankQuestions(d1Items, { grade: d1GradeFilter, term: d1TermFilter }),
+    [d1Items, d1GradeFilter, d1TermFilter],
+  );
+
+  const d1GroupMap = useMemo(() => {
+    const map: Record<string, (typeof d1AllGroups)[number]> = {};
+    for (const g of d1AllGroups) {
+      map[g.key] = g;
+    }
+    return map;
+  }, [d1AllGroups]);
+
+  const d1GradeCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of d1Items) {
+      counts[item.grade] = (counts[item.grade] ?? 0) + 1;
+    }
+    return counts;
+  }, [d1Items]);
+
+  const d1ChapterOptions = useMemo(() => {
+    const set = new Set<string>([...D1_EXAM_TERMS]);
+    for (const item of d1Items) {
+      const ch = item.chapter.trim();
+      if (ch) set.add(ch);
+    }
+    return [...set];
+  }, [d1Items]);
+
+  const handleD1QuantityChange = (groupKey: string, mode: QuestionMode, rawVal: string) => {
+    const num = Number.parseInt(rawVal, 10);
+    const safeNum = Number.isNaN(num) || num < 0 ? 0 : num;
+    setD1Error('');
+    setD1Success('');
+    setD1SelectionConfig((prev) => {
+      const current = prev[groupKey] ?? createEmptySelection();
+      return {
+        ...prev,
+        [groupKey]: { ...current, [mode]: safeNum },
+      };
+    });
+  };
+
+  const clearD1SelectionItem = (key: string) => {
+    setD1Error('');
+    setD1Success('');
+    setD1SelectionConfig((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const d1SelectedList = useMemo(
+    () =>
+      Object.entries(d1SelectionConfig)
+        .filter(([, state]) => hasSelection(state))
+        .map(([key, state]) => ({ key, state })),
+    [d1SelectionConfig],
+  );
+
+  const d1Stats = useMemo(() => computeTotalStats(d1SelectionConfig), [d1SelectionConfig]);
+
+  const handleCreateD1Quiz = () => {
+    if (d1Stats.total === 0) {
+      setD1Error('Vui lòng chọn ít nhất 1 câu hỏi.');
       return;
     }
 
-    if (d1NormalizedList.length === 0) return;
-    const pool = [...d1NormalizedList];
-    for (let i = pool.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const a = pool[i]!;
-      const b = pool[j]!;
-      pool[i] = b;
-      pool[j] = a;
+    const availableCounts: Record<string, SelectionState> = {};
+    const nameMap: Record<string, string> = {};
+    for (const g of d1AllGroups) {
+      availableCounts[g.key] = g.counts;
+      nameMap[g.key] = g.title;
     }
-    const pickedEntries = pool.slice(0, Math.min(randomCount, pool.length));
-    const picked = pickedEntries.map((item) => ({ ...item.question }));
-    const meta = buildD1ImportMeta(picked.length);
-    const fallbackGrade =
-      meta.gradeHint !== 'Khác'
-        ? meta.gradeHint
-        : resolveD1GradeHint(pickedEntries[0]?.record.grade ?? '');
-    onImportQuestions(picked, meta.titleHint, fallbackGrade);
+
+    const validationErr = validateSelectionConfig(d1SelectionConfig, availableCounts, nameMap);
+    if (validationErr) {
+      setD1Error(validationErr);
+      return;
+    }
+
+    const resolvedTitle = quizTitle.trim();
+    if (!resolvedTitle) {
+      setD1Error('Vui lòng đặt tên cho đề thi.');
+      return;
+    }
+
+    setIsGeneratingD1(true);
+    setD1Error('');
+    setD1Success('');
+
+    try {
+      const pickedQuestions: ExamQuestion[] = [];
+      let detectedGrade = d1GradeFilter !== 'all' ? resolveD1GradeHint(d1GradeFilter) : 'Khác';
+
+      for (const { key, state } of d1SelectedList) {
+        const group = d1GroupMap[key];
+        if (!group) continue;
+        if (detectedGrade === 'Khác') {
+          detectedGrade = resolveD1GradeHint(group.grade);
+        }
+        const chosenRaw = pickRandomQuestionsByMode(group.items, state);
+        for (const q of chosenRaw) {
+          pickedQuestions.push(toD1ExamQuestion(q));
+        }
+      }
+
+      if (pickedQuestions.length === 0) {
+        throw new Error('Không tìm thấy câu hỏi D1 phù hợp với lựa chọn của bạn.');
+      }
+
+      const ordered = sortByModeOrder(pickedQuestions);
+      onImportQuestions(ordered, resolvedTitle, detectedGrade);
+      setD1Success(
+        `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ Ngân hàng D1 và nạp vào trình soạn đề bên dưới.`,
+      );
+    } catch (err) {
+      setD1Error(
+        err instanceof Error ? err.message : 'Có lỗi xảy ra khi bốc câu hỏi ngẫu nhiên từ D1.',
+      );
+    } finally {
+      setIsGeneratingD1(false);
+    }
   };
 
+  // ---------------- Add to D1 Handlers ----------------
   const handleBulkJsonFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -503,7 +650,7 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
           method: 'POST',
           body: {
             grade: newGrade,
-            chapter: newTerm,
+            chapter: newTerm.trim(),
             lesson: newLesson.trim(),
             ...(newQuestionType.trim() ? { questionType: newQuestionType.trim() } : {}),
             questions: recovered.questions.map((q) => ({
@@ -588,27 +735,6 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
     }
   };
 
-  const handleDeleteD1Question = async (id: string) => {
-    if (typeof window !== 'undefined' && !window.confirm('Xóa câu hỏi này khỏi Ngân hàng D1?')) {
-      return;
-    }
-    try {
-      await apiRequest(`/api/v1/admin/bank/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      setD1Items((prev) => prev.filter((item) => item.id !== id));
-      setD1SelectedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      setStatusMsg('✅ Đã xóa câu hỏi khỏi Ngân hàng D1.');
-    } catch (err) {
-      setStatusMsg(`❌ ${err instanceof Error ? err.message : 'Không thể xóa câu hỏi.'}`);
-    }
-  };
-
-  const selectedCount = sourceMode === 'mysql' ? mysqlSelectedMap.size : d1SelectedIds.size;
-  const mysqlTotalPages = Math.max(1, Math.ceil(mysqlTotal / MYSQL_PAGE_SIZE));
-
   return (
     <div className="admin-card">
       <div className="admin-q-head">
@@ -650,9 +776,6 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       </div>
 
       {statusMsg && <div className="admin-alert is-warning">{statusMsg}</div>}
-      {sourceMode === 'mysql' && mysqlError && (
-        <div className="admin-alert is-error">{mysqlError}</div>
-      )}
 
       {showAddD1 && (
         <div
@@ -711,14 +834,19 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
               </select>
             </label>
             <label className="admin-field">
-              Kỳ thi
-              <select value={newTerm} onChange={(e) => setNewTerm(e.target.value)}>
-                {D1_EXAM_TERMS.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
+              Chương / Kỳ thi
+              <input
+                type="text"
+                list="d1-panel-term-options"
+                value={newTerm}
+                onChange={(e) => setNewTerm(e.target.value)}
+                placeholder="VD: Học kỳ 1 hoặc Chương 1: Phương trình"
+              />
+              <datalist id="d1-panel-term-options">
+                {d1ChapterOptions.map((t) => (
+                  <option key={t} value={t} />
                 ))}
-              </select>
+              </datalist>
             </label>
             <label className="admin-field">
               Chủ đề / Bài học
@@ -905,18 +1033,21 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
       )}
 
       {sourceMode === 'mysql' ? (
-        <>
-          <div className="admin-form-grid" style={{ marginBottom: '0.75rem' }}>
+        <div className="admin-bank-builder-grid">
+          {/* Column 1: Step 1 - Choose Content */}
+          <div className="admin-bank-col-card is-sticky">
+            <h3 className="admin-bank-step-title">
+              <span className="admin-bank-step-num is-step1">1</span>
+              Chọn Nội dung
+            </h3>
+
             <label className="admin-field">
-              Môn học
+              Cấp lớp / Môn
               <select
-                value={mysqlSubjectId}
-                onChange={(e) => {
-                  setMysqlSubjectId(Number(e.target.value));
-                  setMysqlPage(1);
-                }}
+                value={mysqlSubjectId || ''}
+                onChange={(e) => setMysqlSubjectId(Number(e.target.value) || 0)}
               >
-                <option value={0}>Tất cả môn học</option>
+                <option value="">-- Chọn Môn --</option>
                 {mysqlSubjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -928,14 +1059,11 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             <label className="admin-field">
               Chương
               <select
-                value={mysqlChapterId}
+                value={mysqlChapterId || ''}
                 disabled={!mysqlSubjectId}
-                onChange={(e) => {
-                  setMysqlChapterId(Number(e.target.value));
-                  setMysqlPage(1);
-                }}
+                onChange={(e) => setMysqlChapterId(Number(e.target.value) || 0)}
               >
-                <option value={0}>Tất cả chương</option>
+                <option value="">-- Chọn Chương --</option>
                 {mysqlChapters.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -947,14 +1075,11 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
             <label className="admin-field">
               Bài học
               <select
-                value={mysqlLessonId}
+                value={mysqlLessonId || ''}
                 disabled={!mysqlChapterId}
-                onChange={(e) => {
-                  setMysqlLessonId(Number(e.target.value));
-                  setMysqlPage(1);
-                }}
+                onChange={(e) => setMysqlLessonId(Number(e.target.value) || 0)}
               >
-                <option value={0}>Tất cả bài học</option>
+                <option value="">-- Chọn Bài học --</option>
                 {mysqlLessons.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.name}
@@ -962,397 +1087,433 @@ export function BankSourcePanel({ onImportQuestions, onOpenFullBank }: BankSourc
                 ))}
               </select>
             </label>
+          </div>
+
+          {/* Column 2: Step 2 - Question Types & Random Counts */}
+          <div className="admin-bank-center-col">
+            {mysqlSelectedList.length > 0 && (
+              <div className="admin-bank-selected-box">
+                <div className="admin-bank-selected-head">
+                  <h4>
+                    <span className="admin-bank-selected-dot" />
+                    Các dạng toán đã chọn ({mysqlSelectedList.length})
+                  </h4>
+                  <button
+                    type="button"
+                    className="admin-link-btn"
+                    onClick={() => {
+                      setMysqlSelectionConfig({});
+                      setMysqlError('');
+                      setMysqlSuccess('');
+                    }}
+                  >
+                    Xóa tất cả
+                  </button>
+                </div>
+                <div className="admin-bank-selected-list">
+                  {mysqlSelectedList.map(({ key, state }) => {
+                    const detail = mysqlTypeDetailsCache[key];
+                    return (
+                      <div key={key} className="admin-bank-selected-row">
+                        <div className="admin-bank-selected-info">
+                          <span className="admin-bank-selected-name">
+                            {detail?.name ?? `Dạng #${key}`}
+                          </span>
+                          {detail?.subtitle && (
+                            <span className="admin-bank-selected-sub">{detail.subtitle}</span>
+                          )}
+                        </div>
+                        <div className="admin-bank-selected-pills">
+                          {QUESTION_MODES.map((mode) =>
+                            state[mode] > 0 ? (
+                              <span key={mode} className={`admin-bank-pill is-${mode}`}>
+                                {MODE_SHORT_LABELS[mode]}: {state[mode]}
+                              </span>
+                            ) : null,
+                          )}
+                          <button
+                            type="button"
+                            className="admin-bank-remove-btn"
+                            title="Bỏ dạng toán này"
+                            aria-label={`Bỏ ${detail?.name ?? `Dạng #${key}`}`}
+                            onClick={() => clearMysqlSelectionItem(key)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="admin-bank-col-card">
+              <h3 className="admin-bank-step-title">
+                <span className="admin-bank-step-num is-step2">2</span>
+                Chọn Dạng toán &amp; Số lượng ngẫu nhiên
+              </h3>
+
+              {!mysqlLessonId ? (
+                <div className="admin-bank-empty">
+                  <Sparkles size={30} style={{ color: '#00b06f', opacity: 0.7 }} />
+                  <strong>Vui lòng chọn Môn → Chương → Bài học để tiếp tục</strong>
+                  <p>
+                    Số lượng câu hỏi theo từng dạng sẽ hiển thị tại đây để bạn chọn số câu ngẫu
+                    nhiên (không hiển thị danh sách từng câu).
+                  </p>
+                </div>
+              ) : isLoadingMysqlFilters ? (
+                <div className="admin-bank-empty">
+                  <strong>Đang tải dạng toán và thống kê số lượng câu hỏi...</strong>
+                </div>
+              ) : mysqlAvailableTypes.length === 0 ? (
+                <div className="admin-bank-empty">
+                  <strong>Không có dạng toán nào trong bài học này.</strong>
+                  <p>Hãy chọn bài học khác ở cột bên trái.</p>
+                </div>
+              ) : (
+                <div className="admin-bank-type-list">
+                  {mysqlAvailableTypes.map((type) => {
+                    const key = String(type.id);
+                    const state = mysqlSelectionConfig[key] ?? createEmptySelection();
+                    const counts = mysqlDetailedCounts[key] ?? createEmptySelection();
+                    const totalAvail = sumSelection(counts);
+                    const isSelected = hasSelection(state);
+
+                    return (
+                      <div
+                        key={type.id}
+                        className={`admin-bank-type-card ${isSelected ? 'is-selected' : ''}`}
+                      >
+                        <div className="admin-bank-type-head">
+                          <div>
+                            <h4>{type.name}</h4>
+                            {type.description && <p>{type.description}</p>}
+                          </div>
+                          <span className="admin-bank-type-total">Có sẵn: {totalAvail} câu</span>
+                        </div>
+
+                        <div className="admin-bank-mode-row">
+                          {QUESTION_MODES.map((mode) => (
+                            <ModeInput
+                              key={mode}
+                              mode={mode}
+                              label={MODE_LABELS[mode]}
+                              value={state[mode]}
+                              max={counts[mode]}
+                              onChange={(val) => handleMysqlQuantityChange(type.id, mode, val)}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Column 3: Step 3 - Summary & Generate */}
+          <div className="admin-bank-col-card is-sticky">
+            <h3 className="admin-bank-step-title">
+              <span className="admin-bank-step-num is-step3">3</span>
+              Tổng kết
+            </h3>
+
+            <div className="admin-bank-summary-rows">
+              {QUESTION_MODES.map((mode) => (
+                <div key={mode} className={`admin-bank-summary-row is-${mode}`}>
+                  <span>{MODE_LABELS[mode]}</span>
+                  <span className="admin-bank-summary-badge">{mysqlStats[mode]}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="admin-bank-summary-total">
+              <span>TỔNG CỘNG</span>
+              <strong>{mysqlStats.total} câu</strong>
+            </div>
 
             <label className="admin-field">
-              Dạng toán
-              <select
-                value={mysqlQuestionTypeId}
-                disabled={!mysqlLessonId}
-                onChange={(e) => {
-                  setMysqlQuestionTypeId(Number(e.target.value));
-                  setMysqlPage(1);
+              Tên đề thi
+              <input
+                type="text"
+                value={quizTitle}
+                onChange={(e) => setQuizTitle(e.target.value)}
+                placeholder="Nhập tên đề thi..."
+              />
+            </label>
+
+            <button
+              type="button"
+              className="admin-btn admin-btn-primary"
+              disabled={isGeneratingMysql || mysqlStats.total === 0}
+              onClick={() => void handleCreateMysqlQuiz()}
+              style={{ width: '100%', padding: '0.72rem 1rem' }}
+            >
+              <Shuffle size={16} />
+              {isGeneratingMysql
+                ? 'Đang bốc câu hỏi ngẫu nhiên...'
+                : `Tạo đề ngẫu nhiên (${mysqlStats.total} câu)`}
+            </button>
+
+            {mysqlStats.total > 0 && (
+              <button
+                type="button"
+                className="admin-btn admin-btn-secondary"
+                disabled={isGeneratingMysql}
+                onClick={() => {
+                  setMysqlSelectionConfig({});
+                  setMysqlError('');
+                  setMysqlSuccess('');
                 }}
+                style={{ width: '100%' }}
               >
-                <option value={0}>Tất cả dạng toán</option>
-                {mysqlTypes.map((qt) => (
-                  <option key={qt.id} value={qt.id}>
-                    {qt.name}
+                Xóa tất cả lựa chọn
+              </button>
+            )}
+
+            {mysqlError && (
+              <div className="admin-alert is-error" style={{ marginBottom: 0 }}>
+                {mysqlError}
+              </div>
+            )}
+            {mysqlSuccess && (
+              <div className="admin-alert is-success" style={{ marginBottom: 0 }}>
+                {mysqlSuccess}
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="admin-bank-builder-grid">
+          {/* Column 1: Step 1 - D1 Grade & Term */}
+          <div className="admin-bank-col-card is-sticky">
+            <h3 className="admin-bank-step-title">
+              <span className="admin-bank-step-num is-step1">1</span>
+              Chọn Nội dung (D1)
+            </h3>
+
+            <label className="admin-field">
+              Lớp (Toán 1–9)
+              <select
+                value={d1GradeFilter}
+                onChange={(e) => setD1GradeFilter(e.target.value)}
+              >
+                <option value="all">Tất cả lớp ({d1Items.length} câu)</option>
+                {D1_GRADES.map((g) => (
+                  <option key={g} value={g}>
+                    {g} ({d1GradeCounts[g] ?? 0} câu)
                   </option>
                 ))}
               </select>
             </label>
 
             <label className="admin-field">
-              Mức độ
+              Chương / Kỳ thi
               <select
-                value={mysqlDifficulty}
-                onChange={(e) => {
-                  setMysqlDifficulty(e.target.value as 'all' | ExamDifficulty);
-                  setMysqlPage(1);
-                }}
+                value={d1TermFilter}
+                onChange={(e) => setD1TermFilter(e.target.value)}
               >
-                <option value="all">Tất cả mức độ</option>
-                <option value="easy">Dễ</option>
-                <option value="medium">Trung bình</option>
-                <option value="hard">Khó</option>
+                <option value="all">Tất cả chương / kỳ thi</option>
+                {d1ChapterOptions.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
               </select>
             </label>
+          </div>
+
+          {/* Column 2: Step 2 - D1 Groups & Counts */}
+          <div className="admin-bank-center-col">
+            {d1SelectedList.length > 0 && (
+              <div className="admin-bank-selected-box">
+                <div className="admin-bank-selected-head">
+                  <h4>
+                    <span className="admin-bank-selected-dot" />
+                    Các dạng toán D1 đã chọn ({d1SelectedList.length})
+                  </h4>
+                  <button
+                    type="button"
+                    className="admin-link-btn"
+                    onClick={() => {
+                      setD1SelectionConfig({});
+                      setD1Error('');
+                      setD1Success('');
+                    }}
+                  >
+                    Xóa tất cả
+                  </button>
+                </div>
+                <div className="admin-bank-selected-list">
+                  {d1SelectedList.map(({ key, state }) => {
+                    const group = d1GroupMap[key];
+                    return (
+                      <div key={key} className="admin-bank-selected-row">
+                        <div className="admin-bank-selected-info">
+                          <span className="admin-bank-selected-name">
+                            {group?.title ?? 'Nhóm câu hỏi D1'}
+                          </span>
+                          {group?.subtitle && (
+                            <span className="admin-bank-selected-sub">{group.subtitle}</span>
+                          )}
+                        </div>
+                        <div className="admin-bank-selected-pills">
+                          {QUESTION_MODES.map((mode) =>
+                            state[mode] > 0 ? (
+                              <span key={mode} className={`admin-bank-pill is-${mode}`}>
+                                {MODE_SHORT_LABELS[mode]}: {state[mode]}
+                              </span>
+                            ) : null,
+                          )}
+                          <button
+                            type="button"
+                            className="admin-bank-remove-btn"
+                            title="Bỏ nhóm này"
+                            aria-label={`Bỏ ${group?.title ?? 'nhóm câu hỏi'}`}
+                            onClick={() => clearD1SelectionItem(key)}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="admin-bank-col-card">
+              <h3 className="admin-bank-step-title">
+                <span className="admin-bank-step-num is-step2">2</span>
+                Chọn Dạng toán &amp; Số lượng ngẫu nhiên
+              </h3>
+
+              {loadingD1 ? (
+                <div className="admin-bank-empty">
+                  <strong>Đang tải thống kê Ngân hàng D1...</strong>
+                </div>
+              ) : d1VisibleGroups.length === 0 ? (
+                <div className="admin-bank-empty">
+                  <strong>Chưa có câu hỏi D1 cho bộ lọc hiện tại.</strong>
+                  <p>
+                    Bấm <strong>+ Thêm câu vào Ngân hàng D1 (Toán 1–9)</strong> ở trên để thêm câu
+                    hỏi mới.
+                  </p>
+                </div>
+              ) : (
+                <div className="admin-bank-type-list">
+                  {d1VisibleGroups.map((group) => {
+                    const state = d1SelectionConfig[group.key] ?? createEmptySelection();
+                    const totalAvail = sumSelection(group.counts);
+                    const isSelected = hasSelection(state);
+
+                    return (
+                      <div
+                        key={group.key}
+                        className={`admin-bank-type-card ${isSelected ? 'is-selected' : ''}`}
+                      >
+                        <div className="admin-bank-type-head">
+                          <div>
+                            <h4>{group.title}</h4>
+                            <p>{group.subtitle}</p>
+                          </div>
+                          <span className="admin-bank-type-total">Có sẵn: {totalAvail} câu</span>
+                        </div>
+
+                        <div className="admin-bank-mode-row">
+                          {QUESTION_MODES.map((mode) => (
+                            <ModeInput
+                              key={mode}
+                              mode={mode}
+                              label={MODE_LABELS[mode]}
+                              value={state[mode]}
+                              max={group.counts[mode]}
+                              onChange={(val) => handleD1QuantityChange(group.key, mode, val)}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Column 3: Step 3 - Summary & Generate */}
+          <div className="admin-bank-col-card is-sticky">
+            <h3 className="admin-bank-step-title">
+              <span className="admin-bank-step-num is-step3">3</span>
+              Tổng kết
+            </h3>
+
+            <div className="admin-bank-summary-rows">
+              {QUESTION_MODES.map((mode) => (
+                <div key={mode} className={`admin-bank-summary-row is-${mode}`}>
+                  <span>{MODE_LABELS[mode]}</span>
+                  <span className="admin-bank-summary-badge">{d1Stats[mode]}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="admin-bank-summary-total">
+              <span>TỔNG CỘNG</span>
+              <strong>{d1Stats.total} câu</strong>
+            </div>
 
             <label className="admin-field">
-              Loại câu
-              <select
-                value={mysqlTypeFilter}
-                onChange={(e) => setMysqlTypeFilter(e.target.value as 'all' | ExamQuestionType)}
-              >
-                <option value="all">Tất cả loại</option>
-                <option value="mcq">Trắc nghiệm (MCQ)</option>
-                <option value="msq">Đúng / Sai (MSQ)</option>
-                <option value="sa">Trả lời ngắn (SA)</option>
-                <option value="tl">Tự luận (TL)</option>
-              </select>
+              Tên đề thi
+              <input
+                type="text"
+                value={quizTitle}
+                onChange={(e) => setQuizTitle(e.target.value)}
+                placeholder="Nhập tên đề thi..."
+              />
             </label>
-          </div>
 
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.65rem',
-              alignItems: 'center',
-              marginBottom: '0.8rem',
-            }}
-          >
-            <input
-              type="search"
-              value={mysqlSearchInput}
-              onChange={(e) => setMysqlSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  setMysqlPage(1);
-                  setMysqlSubmittedSearch(mysqlSearchInput.trim());
-                }
-              }}
-              placeholder="Tìm nội dung hoặc ID câu hỏi..."
-              style={{
-                flex: '1 1 240px',
-                padding: '0.5rem 0.75rem',
-                borderRadius: '0.65rem',
-                border: '1.5px solid #c4dfcf',
-              }}
-            />
             <button
               type="button"
-              className="admin-btn admin-btn-secondary"
-              onClick={() => {
-                setMysqlPage(1);
-                setMysqlSubmittedSearch(mysqlSearchInput.trim());
-              }}
+              className="admin-btn admin-btn-primary"
+              disabled={isGeneratingD1 || d1Stats.total === 0}
+              onClick={handleCreateD1Quiz}
+              style={{ width: '100%', padding: '0.72rem 1rem' }}
             >
-              Tìm kiếm
+              <Shuffle size={16} />
+              {isGeneratingD1
+                ? 'Đang bốc câu hỏi ngẫu nhiên...'
+                : `Tạo đề ngẫu nhiên (${d1Stats.total} câu)`}
             </button>
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                fontSize: '0.84rem',
-                fontWeight: 600,
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={mysqlDynamicOnly}
-                onChange={(e) => {
-                  setMysqlDynamicOnly(e.target.checked);
-                  setMysqlPage(1);
+
+            {d1Stats.total > 0 && (
+              <button
+                type="button"
+                className="admin-btn admin-btn-secondary"
+                disabled={isGeneratingD1}
+                onClick={() => {
+                  setD1SelectionConfig({});
+                  setD1Error('');
+                  setD1Success('');
                 }}
-              />
-              Câu hỏi động
-            </label>
-          </div>
-        </>
-      ) : (
-        <div className="admin-form-grid" style={{ marginBottom: '0.8rem' }}>
-          <label className="admin-field">
-            Lớp (Toán 1–9)
-            <select value={d1GradeFilter} onChange={(e) => setD1GradeFilter(e.target.value)}>
-              <option value="all">Tất cả lớp (Toán 1–9)</option>
-              {D1_GRADES.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </label>
+                style={{ width: '100%' }}
+              >
+                Xóa tất cả lựa chọn
+              </button>
+            )}
 
-          <label className="admin-field">
-            Kỳ thi
-            <select value={d1TermFilter} onChange={(e) => setD1TermFilter(e.target.value)}>
-              <option value="all">Tất cả kỳ thi</option>
-              {D1_EXAM_TERMS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="admin-field">
-            Loại câu
-            <select
-              value={d1TypeFilter}
-              onChange={(e) => setD1TypeFilter(e.target.value as 'all' | ExamQuestionType)}
-            >
-              <option value="all">Tất cả loại</option>
-              <option value="mcq">Trắc nghiệm (MCQ)</option>
-              <option value="msq">Đúng / Sai (MSQ)</option>
-              <option value="sa">Trả lời ngắn (SA)</option>
-              <option value="tl">Tự luận (TL)</option>
-            </select>
-          </label>
-
-          <label className="admin-field">
-            Mức độ
-            <select
-              value={d1DiffFilter}
-              onChange={(e) => setD1DiffFilter(e.target.value as 'all' | ExamDifficulty)}
-            >
-              <option value="all">Tất cả mức độ</option>
-              <option value="easy">Dễ</option>
-              <option value="medium">Trung bình</option>
-              <option value="hard">Khó</option>
-            </select>
-          </label>
-
-          <label className="admin-field">
-            Tìm câu hỏi
-            <input
-              type="search"
-              value={d1Search}
-              onChange={(e) => setD1Search(e.target.value)}
-              placeholder="Nhập từ khóa, bài học, dạng bài..."
-            />
-          </label>
-        </div>
-      )}
-
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.65rem',
-          padding: '0.65rem 0.8rem',
-          background: '#f4faf6',
-          borderRadius: '0.75rem',
-          marginBottom: '0.85rem',
-        }}
-      >
-        <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-          {sourceMode === 'mysql'
-            ? `Tìm thấy ${mysqlTotal.toLocaleString('vi-VN')} câu · Đang chọn ${selectedCount} câu`
-            : `Tìm thấy ${d1NormalizedList.length} câu trong D1 · Đang chọn ${selectedCount} câu`}
-        </span>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
-          <input
-            type="number"
-            min={1}
-            max={100}
-            value={randomCount}
-            onChange={(e) => setRandomCount(Math.max(1, Number(e.target.value) || 10))}
-            style={{
-              width: 68,
-              padding: '0.35rem 0.5rem',
-              borderRadius: 8,
-              border: '1px solid #c4dfcf',
-            }}
-            aria-label="Số câu bốc ngẫu nhiên"
-          />
-          <button
-            type="button"
-            className="admin-btn admin-btn-secondary"
-            disabled={
-              loading || (sourceMode === 'mysql' ? mysqlTotal === 0 : d1NormalizedList.length === 0)
-            }
-            onClick={() => void handleRandomPick()}
-          >
-            <Shuffle size={14} /> Bốc ngẫu nhiên {randomCount} câu
-          </button>
-          <button
-            type="button"
-            className="admin-btn admin-btn-primary"
-            disabled={selectedCount === 0}
-            onClick={handleImportSelected}
-          >
-            Đưa {selectedCount} câu vào đề
-          </button>
-        </div>
-      </div>
-
-      {loading ? (
-        <p style={{ textAlign: 'center', padding: '1.5rem' }}>Đang tải ngân hàng câu hỏi...</p>
-      ) : sourceMode === 'mysql' ? (
-        <>
-          <div
-            style={{
-              maxHeight: 420,
-              overflowY: 'auto',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.5rem',
-            }}
-          >
-            {filteredMysqlItems.map((item) => {
-              const checked = mysqlSelectedMap.has(item.id);
-              const previewStem = item.isDynamic
-                ? (() => {
-                    try {
-                      return processDynamicQuestion({
-                        question: item.question,
-                        isDynamic: true,
-                      }).question;
-                    } catch {
-                      return item.question;
-                    }
-                  })()
-                : item.question;
-              const meta = [item.subjectName, item.chapterName, item.lessonName, `ID ${item.id}`]
-                .filter(Boolean)
-                .join(' · ');
-
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => toggleMysqlSelect(item)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '0.6rem',
-                    padding: '0.65rem',
-                    borderRadius: '0.7rem',
-                    border: `1.5px solid ${checked ? '#00b06f' : '#dcebe2'}`,
-                    background: checked ? '#effbf5' : '#ffffff',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span style={{ color: checked ? '#00b06f' : '#64748b', marginTop: 2 }}>
-                    {checked ? <CheckSquare size={18} /> : <Square size={18} />}
-                  </span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '0.75rem', color: '#4f685d', fontWeight: 700 }}>
-                      {meta} · {item.type.toUpperCase()}
-                      {item.isDynamic ? ' · ✨ Động' : ''}
-                    </div>
-                    <ExamMathContent content={previewStem} />
-                  </div>
-                </div>
-              );
-            })}
-            {filteredMysqlItems.length === 0 && (
-              <p style={{ textAlign: 'center', color: '#64748b', padding: '1rem' }}>
-                Không có câu hỏi phù hợp trong trang này.
-              </p>
+            {d1Error && (
+              <div className="admin-alert is-error" style={{ marginBottom: 0 }}>
+                {d1Error}
+              </div>
+            )}
+            {d1Success && (
+              <div className="admin-alert is-success" style={{ marginBottom: 0 }}>
+                {d1Success}
+              </div>
             )}
           </div>
-
-          {mysqlTotal > MYSQL_PAGE_SIZE && (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                gap: '0.6rem',
-                marginTop: '0.75rem',
-              }}
-            >
-              <button
-                type="button"
-                className="admin-btn admin-btn-secondary"
-                disabled={mysqlPage <= 1}
-                onClick={() => setMysqlPage((p) => Math.max(1, p - 1))}
-              >
-                « Trước
-              </button>
-              <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>
-                Trang {mysqlPage} / {mysqlTotalPages}
-              </span>
-              <button
-                type="button"
-                className="admin-btn admin-btn-secondary"
-                disabled={mysqlPage >= mysqlTotalPages}
-                onClick={() => setMysqlPage((p) => Math.min(mysqlTotalPages, p + 1))}
-              >
-                Sau »
-              </button>
-            </div>
-          )}
-        </>
-      ) : (
-        <div
-          style={{
-            maxHeight: 420,
-            overflowY: 'auto',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem',
-          }}
-        >
-          {d1NormalizedList.slice(0, 80).map((item) => {
-            const checked = d1SelectedIds.has(item.id);
-            return (
-              <div
-                key={item.id}
-                onClick={() => toggleD1Select(item.id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '0.6rem',
-                  padding: '0.65rem',
-                  borderRadius: '0.7rem',
-                  border: `1.5px solid ${checked ? '#00b06f' : '#dcebe2'}`,
-                  background: checked ? '#effbf5' : '#ffffff',
-                  cursor: 'pointer',
-                }}
-              >
-                <span style={{ color: checked ? '#00b06f' : '#64748b', marginTop: 2 }}>
-                  {checked ? <CheckSquare size={18} /> : <Square size={18} />}
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '0.75rem', color: '#4f685d', fontWeight: 700 }}>
-                    {item.meta}
-                  </div>
-                  <ExamMathContent content={item.question.question} />
-                </div>
-                <button
-                  type="button"
-                  title="Xóa câu hỏi khỏi D1"
-                  aria-label="Xóa câu hỏi khỏi D1"
-                  className="admin-btn admin-btn-danger"
-                  style={{ padding: '0.3rem 0.45rem', flexShrink: 0 }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void handleDeleteD1Question(item.id);
-                  }}
-                >
-                  <Trash2 size={14} />
-                </button>
-              </div>
-            );
-          })}
-          {d1NormalizedList.length === 0 && (
-            <p style={{ textAlign: 'center', color: '#64748b', padding: '1rem' }}>
-              Chưa có câu hỏi D1 cho bộ lọc hiện tại. Bấm{' '}
-              <strong>+ Thêm câu vào Ngân hàng D1 (Toán 1–9)</strong> để tạo câu hỏi cho Học kỳ 1,
-              2.
-            </p>
-          )}
-          {d1NormalizedList.length > 80 && (
-            <p style={{ textAlign: 'center', fontSize: '0.8rem', color: '#5c756a' }}>
-              Đang hiển thị 80 câu đầu. Hãy lọc theo lớp, kỳ thi hoặc từ khóa để thu hẹp.
-            </p>
-          )}
         </div>
       )}
     </div>

@@ -106,6 +106,8 @@ export interface QuizBankQuestion {
   chapterName?: string;
   lessonName?: string;
   questionTypeName?: string;
+  sourceBank?: 'hoc_io_vn' | 'd1';
+  rawId?: string;
   createdAt?: string;
 }
 
@@ -140,6 +142,11 @@ let statsCache: QuizBankStats | null = null;
 const chaptersCache = new Map<number, QuizBankChapter[]>();
 const lessonsCache = new Map<number, QuizBankLesson[]>();
 const questionTypesCache = new Map<number, QuizBankQuestionType[]>();
+const typeCountsCache = new Map<number, QuizBankTypeCounts>();
+
+export function clearQuizBankTypeCountsCache(): void {
+  typeCountsCache.clear();
+}
 
 function parseTags(raw: unknown): string[] {
   if (!raw) return [];
@@ -265,9 +272,10 @@ export function toExamQuestion(
   }
 
   const sourceParts = [q.subjectName, q.chapterName, q.lessonName].filter(Boolean);
+  const isD1 = q.sourceBank === 'd1';
 
   return {
-    id: `qb_${q.id}`,
+    id: isD1 ? q.rawId || `d1_${q.id}` : `qb_${q.id}`,
     type: q.type,
     question,
     ...(q.type === 'mcq' || q.type === 'msq'
@@ -281,10 +289,16 @@ export function toExamQuestion(
     correct_option,
     explanation,
     difficulty: q.difficulty,
-    source_bank: 'hoc_io_vn',
-    bank_question_id: q.id,
+    source_bank: isD1 ? 'd1' : 'hoc_io_vn',
+    ...(!isD1 ? { bank_question_id: q.id } : {}),
     is_dynamic: q.isDynamic,
-    source: sourceParts.length > 0 ? `api.hoc.io.vn · ${sourceParts.join(' › ')}` : 'api.hoc.io.vn',
+    source: isD1
+      ? sourceParts.length > 0
+        ? `Ngân hàng D1 · ${sourceParts.join(' › ')}`
+        : 'Ngân hàng D1'
+      : sourceParts.length > 0
+        ? `api.hoc.io.vn · ${sourceParts.join(' › ')}`
+        : 'api.hoc.io.vn',
   };
 }
 
@@ -387,6 +401,76 @@ export async function fetchQuizBankQuestionsByType(
     perPage: res.pagination?.per_page ?? perPage,
     byType: res.by_type ?? null,
   };
+}
+
+export async function fetchAllQuizBankQuestionsByType(
+  questionTypeId: number,
+  maxQuestions = 500,
+): Promise<QuizBankQuestion[]> {
+  const PAGE_LIMIT = 100;
+  const first = await fetchQuizBankQuestionsByType(questionTypeId, {
+    page: 1,
+    perPage: PAGE_LIMIT,
+  });
+
+  const cappedTotal = Math.min(first.total, maxQuestions);
+  const totalPages = Math.max(1, Math.ceil(cappedTotal / PAGE_LIMIT));
+  if (totalPages <= 1 || first.data.length === 0) {
+    return first.data.slice(0, maxQuestions);
+  }
+
+  const pageNumbers: number[] = [];
+  for (let p = 2; p <= totalPages; p += 1) {
+    pageNumbers.push(p);
+  }
+
+  const rest = await Promise.all(
+    pageNumbers.map((page) =>
+      fetchQuizBankQuestionsByType(questionTypeId, { page, perPage: PAGE_LIMIT }),
+    ),
+  );
+
+  const combined = [...first.data];
+  for (const res of rest) {
+    combined.push(...res.data);
+  }
+  return combined.slice(0, maxQuestions);
+}
+
+export async function fetchQuizBankTypeCounts(
+  questionTypeId: number,
+  forceRefresh = false,
+): Promise<QuizBankTypeCounts> {
+  if (!forceRefresh) {
+    const cached = typeCountsCache.get(questionTypeId);
+    if (cached) return cached;
+  }
+
+  const res = await fetchQuizBankQuestionsByType(questionTypeId, { page: 1, perPage: 1 });
+  if (res.byType) {
+    const normalized: QuizBankTypeCounts = {
+      mcq: Number(res.byType.mcq) || 0,
+      msq: Number(res.byType.msq) || 0,
+      sa: Number(res.byType.sa) || 0,
+      tl: Number(res.byType.tl) || 0,
+    };
+    typeCountsCache.set(questionTypeId, normalized);
+    return normalized;
+  }
+
+  if (res.total === 0) {
+    const empty: QuizBankTypeCounts = { mcq: 0, msq: 0, sa: 0, tl: 0 };
+    typeCountsCache.set(questionTypeId, empty);
+    return empty;
+  }
+
+  const allQuestions = await fetchAllQuizBankQuestionsByType(questionTypeId, 500);
+  const counts: QuizBankTypeCounts = { mcq: 0, msq: 0, sa: 0, tl: 0 };
+  for (const q of allQuestions) {
+    counts[q.type] += 1;
+  }
+  typeCountsCache.set(questionTypeId, counts);
+  return counts;
 }
 
 export async function searchQuizBankQuestions(

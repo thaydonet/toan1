@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  clearQuizBankTypeCountsCache,
   detectGradeFromSubjectName,
+  fetchAllQuizBankQuestionsByType,
+  fetchQuizBankTypeCounts,
   mapApiQuestionToQuizBankQuestion,
   normalizeMsqCorrectOption,
   sortQuizBankSubjects,
@@ -86,5 +89,122 @@ describe('quizbankApi helpers', () => {
     expect(sorted.map((s) => s.name)).toEqual(['Toán 12', 'Toán 11', 'Toán 10', 'Đề Toán TN THPT']);
     expect(detectGradeFromSubjectName('Toán 11')).toBe('Lớp 11');
     expect(detectGradeFromSubjectName('Đề Toán TN THPT')).toBe('Lớp 12');
+  });
+});
+
+describe('quizbankApi counts and pagination helpers', () => {
+  afterEach(() => {
+    clearQuizBankTypeCountsCache();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('uses by_type fast path with per_page=1 and caches result', async () => {
+    const requestedUrls: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      requestedUrls.push(String(input));
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: [{ id: 1, question_type_id: 77, type: 'mcq', question_text: 'Q1' }],
+          by_type: { mcq: 12, msq: 3, sa: 2, tl: 1 },
+          pagination: { total: 18, current_page: 1, per_page: 1 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const first = await fetchQuizBankTypeCounts(77);
+    const second = await fetchQuizBankTypeCounts(77);
+
+    expect(first).toEqual({ mcq: 12, msq: 3, sa: 2, tl: 1 });
+    expect(second).toEqual(first);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestedUrls[0]).toContain(
+      '/api/v1/quizbank/question-types/77/questions?page=1&per_page=1',
+    );
+  });
+
+  it('falls back to counting fetched questions when by_type is missing', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('per_page=1')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: [{ id: 1, question_type_id: 88, type: 'mcq', question_text: 'Q1' }],
+            pagination: { total: 3, current_page: 1, per_page: 1 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: [
+            { id: 1, question_type_id: 88, type: 'mcq', question_text: 'Q1' },
+            { id: 2, question_type_id: 88, type: 'tf', question_text: 'Q2', correct_option: 'AB' },
+            { id: 3, question_type_id: 88, type: 'sa', question_text: 'Q3' },
+          ],
+          pagination: { total: 3, current_page: 1, per_page: 100 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const counts = await fetchQuizBankTypeCounts(88);
+    expect(counts).toEqual({ mcq: 1, msq: 1, sa: 1, tl: 0 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('paginates multiple per_page=100 pages when total exceeds 100 and caps at maxQuestions', async () => {
+    const makeRows = (startId: number, count: number) =>
+      Array.from({ length: count }, (_, idx) => ({
+        id: startId + idx,
+        question_type_id: 99,
+        type: 'mcq' as const,
+        question_text: `Q${startId + idx}`,
+      }));
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('page=1&')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: makeRows(1, 100),
+            pagination: { total: 240, current_page: 1, per_page: 100 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      if (url.includes('page=2&')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: makeRows(101, 100),
+            pagination: { total: 240, current_page: 2, per_page: 100 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: makeRows(201, 40),
+          pagination: { total: 240, current_page: 3, per_page: 100 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const all = await fetchAllQuizBankQuestionsByType(99, 220);
+    expect(all).toHaveLength(220);
+    expect(all[0]?.id).toBe(1);
+    expect(all[219]?.id).toBe(220);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 });

@@ -24,6 +24,7 @@ import type {
   AuthTokenRow,
   BankQuestionInsert,
   BankQuestionRow,
+  BankQuestionUpdate,
   ChallengeRow,
   ExamAttemptComplete,
   ExamAttemptInsert,
@@ -1135,7 +1136,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         LEFT JOIN subjects s ON s.id = c.subject_id
         WHERE ${conditions.join(' AND ')}
         ORDER BY q.created_at DESC, q.id DESC
-        LIMIT 500
+        LIMIT 2000
       `;
       const stmt = db.prepare(sql);
       const res = await (
@@ -1165,15 +1166,19 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           qtCache.set(cacheKey, resolved);
         }
 
-        const isDynamic = isDynamicQuestionText([
-          item.question,
-          item.optionA,
-          item.optionB,
-          item.optionC,
-          item.optionD,
-          item.correctOption,
-          item.explanation,
-        ]);
+        const isDynamic =
+          item.isDynamic === true ||
+          isDynamicQuestionText([
+            item.question,
+            item.optionA,
+            item.optionB,
+            item.optionC,
+            item.optionD,
+            item.correctOption,
+            item.explanation,
+          ]) === 1
+            ? 1
+            : 0;
         const source = item.source ?? null;
 
         const res = await db
@@ -1228,6 +1233,104 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         });
       }
       return inserted;
+    },
+
+    async updateBankQuestion(
+      id: string,
+      patch: BankQuestionUpdate,
+    ): Promise<BankQuestionRow | null> {
+      const numId = Number(id);
+      if (!Number.isInteger(numId) || numId <= 0) {
+        return null;
+      }
+
+      const existing = await db
+        .prepare(
+          `SELECT id, source, created_by, created_at
+           FROM questions
+           WHERE id = ? AND is_active = 1
+           LIMIT 1`,
+        )
+        .bind(numId)
+        .first<{ id: number; source: string | null; created_by: string | null; created_at: string }>();
+
+      if (!existing) {
+        return null;
+      }
+
+      const now = new Date().toISOString();
+      const resolved = await ensureQuestionTypeId(db, {
+        questionTypeId: patch.questionTypeId,
+        grade: patch.grade,
+        chapter: patch.chapter,
+        lesson: patch.lesson,
+        questionType: patch.questionType,
+        createdBy: existing.created_by ?? patch.updatedBy,
+        now,
+      });
+
+      const isDynamic =
+        patch.isDynamic === true ||
+        isDynamicQuestionText([
+          patch.question,
+          patch.optionA,
+          patch.optionB,
+          patch.optionC,
+          patch.optionD,
+          patch.correctOption,
+          patch.explanation,
+        ]) === 1
+          ? 1
+          : 0;
+
+      await db
+        .prepare(
+          `UPDATE questions
+           SET question_type_id = ?, type = ?, question_text = ?,
+               option_a = ?, option_b = ?, option_c = ?, option_d = ?,
+               correct_option = ?, explanation = ?, difficulty = ?,
+               is_dynamic = ?, updated_at = ?
+           WHERE id = ?`,
+        )
+        .bind(
+          resolved.id,
+          patch.type,
+          patch.question,
+          patch.optionA,
+          patch.optionB,
+          patch.optionC,
+          patch.optionD,
+          patch.correctOption,
+          patch.explanation,
+          patch.difficulty,
+          isDynamic,
+          now,
+          numId,
+        )
+        .run();
+
+      return {
+        id: String(numId),
+        grade: patch.grade,
+        chapter: patch.chapter,
+        lesson: patch.lesson,
+        question_type: resolved.questionType,
+        question_type_id: resolved.id,
+        type: patch.type,
+        question: patch.question,
+        option_a: patch.optionA,
+        option_b: patch.optionB,
+        option_c: patch.optionC,
+        option_d: patch.optionD,
+        correct_option: patch.correctOption,
+        explanation: patch.explanation,
+        difficulty: patch.difficulty,
+        is_dynamic: isDynamic,
+        source: existing.source,
+        created_by: existing.created_by,
+        created_at: existing.created_at,
+        updated_at: now,
+      };
     },
 
     async deleteBankQuestion(id: string): Promise<boolean> {

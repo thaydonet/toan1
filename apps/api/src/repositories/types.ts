@@ -342,8 +342,28 @@ export interface BankQuestionInsert {
   correctOption: string;
   explanation: string;
   difficulty: ExamDifficulty;
+  isDynamic?: boolean;
   source?: string;
   createdBy: string | null;
+}
+
+export interface BankQuestionUpdate {
+  grade: string;
+  chapter: string;
+  lesson: string;
+  questionType?: string;
+  questionTypeId?: number;
+  type: ExamQuestionType;
+  question: string;
+  optionA: string;
+  optionB: string;
+  optionC: string;
+  optionD: string;
+  correctOption: string;
+  explanation: string;
+  difficulty: ExamDifficulty;
+  isDynamic?: boolean;
+  updatedBy: string | null;
 }
 
 export interface TeacherStudentRow {
@@ -602,6 +622,7 @@ export interface Toan1Repository {
   // Custom Question Bank & Overview
   listBankQuestions(gradeFilter?: string, typeFilter?: string): Promise<BankQuestionRow[]>;
   insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]>;
+  updateBankQuestion(id: string, patch: BankQuestionUpdate): Promise<BankQuestionRow | null>;
   deleteBankQuestion(id: string): Promise<boolean>;
   getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats>;
 

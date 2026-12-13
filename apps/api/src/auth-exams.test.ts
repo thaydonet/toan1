@@ -424,6 +424,121 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(bankListAfter.status).toBe(200);
     const bankBodyAfter = (await bankListAfter.json()) as { items: Array<{ id: string }> };
     expect(bankBodyAfter.items).toHaveLength(0);
+
+    // Import batch with per-question dang_toan, lesson, difficulty_level, and explicit is_dynamic
+    const importAdd = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        grade: 'Toán 9',
+        chapter: 'Học kỳ 1',
+        lesson: '',
+        questions: [
+          {
+            type: 'mcq',
+            question: 'Tập nghiệm của $(3x-9)(2x+5)=0$ là:',
+            option_a: 'A',
+            option_b: 'B',
+            option_c: 'C',
+            option_d: 'D',
+            correct_option: 'C',
+            difficulty_level: 'easy',
+            is_dynamic: false,
+            lesson: 'Phương trình quy về bậc nhất',
+            dang_toan: 'toan-9-hk1-phuong-trinh-quy-ve-bac-nhat',
+          },
+          {
+            type: 'sa',
+            question: 'Giá trị của $!a:2:9! + 3$ là:',
+            correct_option: '{tinh: !a!+3}',
+            difficulty_level: 'medium',
+            is_dynamic: true,
+            lesson: 'Căn bậc hai & Căn bậc ba',
+            dang_toan: 'toan-9-hk1-can-bac-hai-can-bac-ba',
+          },
+        ],
+      },
+    });
+    expect(importAdd.status).toBe(201);
+
+    const bank9List = await req(fetch, env, '/api/v1/admin/bank?grade=To%C3%A1n%209', {
+      token: adminToken,
+    });
+    expect(bank9List.status).toBe(200);
+    const bank9Body = (await bank9List.json()) as {
+      items: Array<{
+        id: string;
+        chapter: string;
+        lesson: string;
+        questionType?: string;
+        difficulty: string;
+        isDynamic?: boolean;
+      }>;
+    };
+    expect(bank9Body.items).toHaveLength(2);
+    const firstItem = bank9Body.items.find(
+      (i) => i.questionType === 'toan-9-hk1-phuong-trinh-quy-ve-bac-nhat',
+    );
+    const secondItem = bank9Body.items.find(
+      (i) => i.questionType === 'toan-9-hk1-can-bac-hai-can-bac-ba',
+    );
+    expect(firstItem?.lesson).toBe('Phương trình quy về bậc nhất');
+    expect(firstItem?.difficulty).toBe('easy');
+    expect(firstItem?.isDynamic).toBeUndefined();
+    expect(secondItem?.lesson).toBe('Căn bậc hai & Căn bậc ba');
+    expect(secondItem?.isDynamic).toBe(true);
+
+    // Edit an existing D1 bank question via PUT
+    const updateRes = await req(fetch, env, `/api/v1/admin/bank/${firstItem!.id}`, {
+      method: 'PUT',
+      token: adminToken,
+      body: {
+        grade: 'Toán 9',
+        chapter: 'Chương 1: Phương trình',
+        lesson: 'Phương trình tích (Đã sửa)',
+        questionType: 'toan-9-chuong1-pt-tich',
+        type: 'mcq',
+        question: 'Nghiệm của $(x-1)(x+2)=0$ là:',
+        option_a: '1 và -2',
+        option_b: '-1 và 2',
+        option_c: '1 và 2',
+        option_d: '-1 và -2',
+        correct_option: 'A',
+        explanation: 'Đã cập nhật lời giải.',
+        difficulty: 'medium',
+        is_dynamic: false,
+      },
+    });
+    expect(updateRes.status).toBe(200);
+    const updateBody = (await updateRes.json()) as {
+      item: {
+        id: string;
+        chapter: string;
+        lesson: string;
+        questionType?: string;
+        correct_option?: string;
+        difficulty: string;
+      };
+    };
+    expect(updateBody.item.chapter).toBe('Chương 1: Phương trình');
+    expect(updateBody.item.lesson).toBe('Phương trình tích (Đã sửa)');
+    expect(updateBody.item.questionType).toBe('toan-9-chuong1-pt-tich');
+    expect(updateBody.item.correct_option).toBe('A');
+    expect(updateBody.item.difficulty).toBe('medium');
+
+    const missingUpdate = await req(fetch, env, '/api/v1/admin/bank/999999', {
+      method: 'PUT',
+      token: adminToken,
+      body: {
+        grade: 'Toán 9',
+        chapter: 'Học kỳ 1',
+        lesson: 'Test',
+        type: 'sa',
+        question: '1+1=?',
+        correct_option: '2',
+      },
+    });
+    expect(missingUpdate.status).toBe(404);
   });
 
   it('persists studentCode (SBD) and tabSwitchCount on official exams, and skips D1 storage in practice mode', async () => {

@@ -28,6 +28,7 @@ import {
   validateExamPayload,
   validateGradeEssayPayload,
   validateSendNotificationPayload,
+  validateUpdateBankQuestionPayload,
 } from '../validators/exam-auth-schemas.js';
 import {
   authenticateRequest,
@@ -568,6 +569,52 @@ export async function handleAdminRoutes(
 
     const inserted = await ctx.repo.insertBankQuestions(
       validation.data.questions.map((q) => ({
+        grade: q.grade || validation.data.grade,
+        chapter: q.chapter ?? validation.data.chapter,
+        lesson: q.lesson ?? validation.data.lesson,
+        questionType: q.questionType ?? validation.data.questionType,
+        questionTypeId: validation.data.questionTypeId,
+        type: q.type,
+        question: q.question,
+        optionA: q.option_a ?? '',
+        optionB: q.option_b ?? '',
+        optionC: q.option_c ?? '',
+        optionD: q.option_d ?? '',
+        correctOption: q.correct_option ?? '',
+        explanation: q.explanation ?? '',
+        difficulty: q.difficulty ?? 'medium',
+        isDynamic: q.is_dynamic,
+        source: q.source,
+        createdBy: auth.user.id,
+      })),
+    );
+
+    return jsonResponse(
+      { insertedCount: inserted.length, items: inserted.map(toBankQuestionRecord) },
+      201,
+    );
+  }
+
+  const bankItemMatch = /^\/api\/v1\/admin\/bank\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
+  if (bankItemMatch) {
+    const questionId = bankItemMatch[1]!;
+
+    if (method === 'PUT') {
+      const parsedBody = await readJsonBodyWithLimit(request, LARGE_JSON_BODY_BYTES);
+      if (!parsedBody.ok) {
+        return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+      }
+
+      const validation = validateUpdateBankQuestionPayload(parsedBody.data);
+      if (!validation.ok) {
+        return jsonResponse(
+          { error: 'Câu hỏi ngân hàng không hợp lệ.', details: validation.errors },
+          400,
+        );
+      }
+
+      const q = validation.data.question;
+      const updated = await ctx.repo.updateBankQuestion(questionId, {
         grade: validation.data.grade,
         chapter: validation.data.chapter,
         lesson: validation.data.lesson,
@@ -582,24 +629,22 @@ export async function handleAdminRoutes(
         correctOption: q.correct_option ?? '',
         explanation: q.explanation ?? '',
         difficulty: q.difficulty ?? 'medium',
-        source: q.source,
-        createdBy: auth.user.id,
-      })),
-    );
-
-    return jsonResponse(
-      { insertedCount: inserted.length, items: inserted.map(toBankQuestionRecord) },
-      201,
-    );
-  }
-
-  const bankDeleteMatch = /^\/api\/v1\/admin\/bank\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
-  if (method === 'DELETE' && bankDeleteMatch) {
-    const deleted = await ctx.repo.deleteBankQuestion(bankDeleteMatch[1]!);
-    if (!deleted) {
-      return jsonResponse({ error: 'Không tìm thấy câu hỏi.' }, 404);
+        isDynamic: q.is_dynamic,
+        updatedBy: auth.user.id,
+      });
+      if (!updated) {
+        return jsonResponse({ error: 'Không tìm thấy câu hỏi.' }, 404);
+      }
+      return jsonResponse({ item: toBankQuestionRecord(updated) });
     }
-    return jsonResponse({ deleted: true });
+
+    if (method === 'DELETE') {
+      const deleted = await ctx.repo.deleteBankQuestion(questionId);
+      if (!deleted) {
+        return jsonResponse({ error: 'Không tìm thấy câu hỏi.' }, 404);
+      }
+      return jsonResponse({ deleted: true });
+    }
   }
 
   // Optional backend Gemini AI proxy (when teacher has no personal key)

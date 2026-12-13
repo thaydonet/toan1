@@ -887,13 +887,20 @@ export function validateGradeEssayPayload(input: unknown): ValidationResult<Grad
   return { ok: true, data: { grades } };
 }
 
+export interface BankQuestionCreateItem extends ExamQuestion {
+  grade?: string;
+  chapter?: string;
+  lesson?: string;
+  questionType?: string;
+}
+
 export interface CreateBankQuestionsPayload {
   grade: string;
   chapter: string;
   lesson: string;
   questionType?: string;
   questionTypeId?: number;
-  questions: ExamQuestion[];
+  questions: BankQuestionCreateItem[];
 }
 
 export function validateCreateBankQuestionsPayload(
@@ -916,6 +923,27 @@ export function validateCreateBankQuestionsPayload(
   if (!normalizedQ.ok) {
     return { ok: false, errors: normalizedQ.errors };
   }
+
+  const rawList = Array.isArray(input.questions) ? input.questions : [];
+  const enrichedQuestions: BankQuestionCreateItem[] = normalizedQ.questions.map((q, idx) => {
+    const raw = isPlainObject(rawList[idx]) ? rawList[idx] : null;
+    if (!raw) return q;
+    const itemGrade = asTrimmedString(raw.grade).slice(0, 80);
+    const itemChapter = asTrimmedString(raw.chapter).slice(0, 160);
+    const itemLesson = asTrimmedString(raw.lesson).slice(0, 160);
+    const itemQuestionType = asTrimmedString(
+      raw.questionType ?? raw.question_type ?? raw.dang_toan,
+    ).slice(0, 160);
+
+    return {
+      ...q,
+      ...(itemGrade ? { grade: itemGrade } : {}),
+      ...(itemChapter ? { chapter: itemChapter } : {}),
+      ...(itemLesson ? { lesson: itemLesson } : {}),
+      ...(itemQuestionType ? { questionType: itemQuestionType } : {}),
+    };
+  });
+
   return {
     ok: true,
     data: {
@@ -924,7 +952,57 @@ export function validateCreateBankQuestionsPayload(
       lesson,
       ...(questionType ? { questionType } : {}),
       ...(questionTypeId !== undefined ? { questionTypeId } : {}),
-      questions: normalizedQ.questions,
+      questions: enrichedQuestions,
+    },
+  };
+}
+
+export interface UpdateBankQuestionPayload {
+  grade: string;
+  chapter: string;
+  lesson: string;
+  questionType?: string;
+  questionTypeId?: number;
+  question: ExamQuestion;
+}
+
+export function validateUpdateBankQuestionPayload(
+  input: unknown,
+): ValidationResult<UpdateBankQuestionPayload> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const grade = asTrimmedString(input.grade).slice(0, 80) || 'Toán 1';
+  const chapter = asTrimmedString(input.chapter).slice(0, 160);
+  const lesson = asTrimmedString(input.lesson).slice(0, 160);
+  const questionType = asTrimmedString(
+    input.questionType ?? input.question_type ?? input.dang_toan,
+  ).slice(0, 160);
+  const questionTypeId =
+    typeof input.questionTypeId === 'number' &&
+    Number.isInteger(input.questionTypeId) &&
+    input.questionTypeId > 0
+      ? input.questionTypeId
+      : undefined;
+
+  const normalizedQ = normalizeExamQuestions([input]);
+  if (!normalizedQ.ok) {
+    return { ok: false, errors: normalizedQ.errors };
+  }
+  const firstQuestion = normalizedQ.questions[0];
+  if (!firstQuestion) {
+    return { ok: false, errors: ['Thiếu nội dung câu hỏi.'] };
+  }
+
+  return {
+    ok: true,
+    data: {
+      grade,
+      chapter,
+      lesson,
+      ...(questionType ? { questionType } : {}),
+      ...(questionTypeId !== undefined ? { questionTypeId } : {}),
+      question: firstQuestion,
     },
   };
 }

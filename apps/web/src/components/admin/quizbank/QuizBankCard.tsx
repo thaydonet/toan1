@@ -1,5 +1,5 @@
 import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { Pencil, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import {
   processDynamicQuestion,
   type ProcessedDynamicQuestion,
@@ -12,6 +12,8 @@ interface QuizBankCardProps {
   index: number;
   isSelected: boolean;
   onToggleSelect: (question: QuizBankQuestion) => void;
+  onEdit?: (question: QuizBankQuestion) => void;
+  onDelete?: (question: QuizBankQuestion) => void;
 }
 
 const TYPE_LABEL: Record<QuizBankQuestion['type'], string> = {
@@ -27,7 +29,14 @@ const DIFF_LABEL: Record<QuizBankQuestion['difficulty'], string> = {
   hard: 'Khó',
 };
 
-export function QuizBankCard({ question, index, isSelected, onToggleSelect }: QuizBankCardProps) {
+export function QuizBankCard({
+  question,
+  index,
+  isSelected,
+  onToggleSelect,
+  onEdit,
+  onDelete,
+}: QuizBankCardProps) {
   const [showAnswer, setShowAnswer] = useState(false);
   const [regenTick, setRegenTick] = useState(0);
 
@@ -92,9 +101,15 @@ export function QuizBankCard({ question, index, isSelected, onToggleSelect }: Qu
     }
   };
 
-  const breadcrumb = [question.subjectName, question.chapterName, question.lessonName]
-    .filter(Boolean)
-    .join(' › ');
+  const breadcrumbParts = [question.subjectName, question.chapterName, question.lessonName];
+  if (
+    question.questionTypeName &&
+    question.questionTypeName !== 'Mặc định' &&
+    question.questionTypeName !== question.lessonName
+  ) {
+    breadcrumbParts.push(question.questionTypeName);
+  }
+  const breadcrumb = breadcrumbParts.filter(Boolean).join(' › ');
 
   return (
     <div
@@ -137,7 +152,7 @@ export function QuizBankCard({ question, index, isSelected, onToggleSelect }: Qu
             {DIFF_LABEL[question.difficulty]}
           </span>
           <span className={`qb-pill qb-pill--${question.type}`}>{TYPE_LABEL[question.type]}</span>
-          <span className="qb-pill qb-pill--id">ID: {question.id}</span>
+          <span className="qb-pill qb-pill--id">ID: {question.rawId ?? question.id}</span>
         </div>
       </div>
 
@@ -234,23 +249,51 @@ export function QuizBankCard({ question, index, isSelected, onToggleSelect }: Qu
 
       <div className="qb-card-footer">
         <span className="qb-card-meta">{breadcrumb}</span>
-        <button
-          type="button"
-          className="admin-btn admin-btn-secondary"
-          style={{
-            background: '#eef2ff',
-            color: '#3730a3',
-            borderColor: '#c7d2fe',
-            fontSize: '0.8rem',
-            padding: '0.38rem 0.75rem',
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            setShowAnswer((prev) => !prev);
-          }}
-        >
-          {showAnswer ? 'Ẩn đáp án & Lời giải' : 'Xem đáp án & Lời giải'}
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+          {onEdit && (
+            <button
+              type="button"
+              className="admin-btn admin-btn-secondary"
+              style={{ fontSize: '0.78rem', padding: '0.35rem 0.65rem' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(question);
+              }}
+            >
+              <Pencil size={13} /> Sửa
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              className="admin-btn admin-btn-danger"
+              style={{ fontSize: '0.78rem', padding: '0.35rem 0.65rem' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(question);
+              }}
+            >
+              <Trash2 size={13} /> Xóa
+            </button>
+          )}
+          <button
+            type="button"
+            className="admin-btn admin-btn-secondary"
+            style={{
+              background: '#eef2ff',
+              color: '#3730a3',
+              borderColor: '#c7d2fe',
+              fontSize: '0.8rem',
+              padding: '0.38rem 0.75rem',
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowAnswer((prev) => !prev);
+            }}
+          >
+            {showAnswer ? 'Ẩn đáp án & Lời giải' : 'Xem đáp án & Lời giải'}
+          </button>
+        </div>
       </div>
     </div>
   );

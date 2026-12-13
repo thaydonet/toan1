@@ -23,6 +23,7 @@ import type {
   AuthTokenRow,
   BankQuestionInsert,
   BankQuestionRow,
+  BankQuestionUpdate,
   ChallengeRow,
   ExamAttemptComplete,
   ExamAttemptInsert,
@@ -692,6 +693,18 @@ export function createMemoryRepository(
       for (const item of items) {
         const id = item.id ?? String(nextBankQuestionId++);
         const questionType = item.questionType?.trim() || 'Mặc định';
+        const hasDyn = /\{tinh:|iff\(|![a-zA-Z_][a-zA-Z0-9_]*(?::[^!]+|\([^!)]+\))?!/.test(
+          [
+            item.question,
+            item.optionA,
+            item.optionB,
+            item.optionC,
+            item.optionD,
+            item.correctOption,
+            item.explanation,
+          ].join(' '),
+        );
+        const isDynamic = item.isDynamic === true || hasDyn ? 1 : 0;
         const row: BankQuestionRow = {
           id,
           grade: item.grade,
@@ -708,7 +721,7 @@ export function createMemoryRepository(
           correct_option: item.correctOption,
           explanation: item.explanation,
           difficulty: item.difficulty,
-          is_dynamic: 0,
+          is_dynamic: isDynamic,
           source: item.source ?? null,
           created_by: item.createdBy,
           created_at: now,
@@ -718,6 +731,46 @@ export function createMemoryRepository(
         inserted.push(row);
       }
       return inserted;
+    },
+
+    async updateBankQuestion(id: string, patch: BankQuestionUpdate) {
+      const existing = bankQuestions.get(id);
+      if (!existing) return null;
+
+      const hasDyn = /\{tinh:|iff\(|![a-zA-Z_][a-zA-Z0-9_]*(?::[^!]+|\([^!)]+\))?!/.test(
+        [
+          patch.question,
+          patch.optionA,
+          patch.optionB,
+          patch.optionC,
+          patch.optionD,
+          patch.correctOption,
+          patch.explanation,
+        ].join(' '),
+      );
+      const isDynamic = patch.isDynamic === true || hasDyn ? 1 : 0;
+      const now = new Date().toISOString();
+      const updated: BankQuestionRow = {
+        ...existing,
+        grade: patch.grade,
+        chapter: patch.chapter,
+        lesson: patch.lesson,
+        question_type: patch.questionType?.trim() || existing.question_type || 'Mặc định',
+        question_type_id: patch.questionTypeId ?? existing.question_type_id,
+        type: patch.type,
+        question: patch.question,
+        option_a: patch.optionA,
+        option_b: patch.optionB,
+        option_c: patch.optionC,
+        option_d: patch.optionD,
+        correct_option: patch.correctOption,
+        explanation: patch.explanation,
+        difficulty: patch.difficulty,
+        is_dynamic: isDynamic,
+        updated_at: now,
+      };
+      bankQuestions.set(id, updated);
+      return updated;
     },
 
     async deleteBankQuestion(id: string) {
