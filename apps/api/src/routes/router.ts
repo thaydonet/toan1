@@ -12,6 +12,7 @@ import {
 import { handleAdminRoutes } from './admin-routes.js';
 import { handleArenaRoutes } from './arena-routes.js';
 import { handleAuthRoutes } from './auth-routes.js';
+import { handleCommunityRoutes } from './community-routes.js';
 import { handleExamRoutes } from './exam-routes.js';
 import { handleLearningRoutes } from './learning-routes.js';
 import { handleQuizBankRoutes } from './quizbank-routes.js';
@@ -49,6 +50,9 @@ export async function routeRequest(request: Request, deps: RouterDependencies): 
 
     const arenaRes = await handleArenaRoutes(request, path, url, deps);
     if (arenaRes) return respond(arenaRes);
+
+    const communityRes = await handleCommunityRoutes(request, path, url, deps);
+    if (communityRes) return respond(communityRes);
 
     if (method === 'GET' && path === '/api/v1/health') {
       return respond(

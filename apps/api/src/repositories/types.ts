@@ -4,6 +4,11 @@ import type {
   AssignmentStatus,
   AssignmentType,
   BankScope,
+  CommunityCommentType,
+  CommunityContextType,
+  CommunityDifficulty,
+  CommunityPostType,
+  CommunitySortMode,
   ExamDifficulty,
   ExamQuestionType,
   ExamShowResultsMode,
@@ -548,6 +553,129 @@ export interface ArenaRoomPlayerInsert {
   joinedAt: string;
 }
 
+export interface CommunityPostRow {
+  id: string;
+  slug: string;
+  post_type: CommunityPostType;
+  title: string;
+  body_md: string;
+  hint_md: string;
+  solution_md: string;
+  grade: string;
+  topic: string;
+  difficulty: CommunityDifficulty;
+  tags_json: string;
+  image_url: string | null;
+  context_type: CommunityContextType;
+  context_ref: string | null;
+  context_title: string | null;
+  author_id: string;
+  author_name: string;
+  author_role: UserRole;
+  author_class: string;
+  is_pinned: number;
+  is_locked: number;
+  is_solved: number;
+  accepted_comment_id: string | null;
+  upvote_count: number;
+  comment_count: number;
+  view_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CommunityPostInsert {
+  id: string;
+  slug: string;
+  postType: CommunityPostType;
+  title: string;
+  bodyMd: string;
+  hintMd: string;
+  solutionMd: string;
+  grade: string;
+  topic: string;
+  difficulty: CommunityDifficulty;
+  tagsJson: string;
+  imageUrl: string | null;
+  contextType: CommunityContextType;
+  contextRef: string | null;
+  contextTitle: string | null;
+  authorId: string;
+  authorName: string;
+  authorRole: UserRole;
+  authorClass: string;
+  isPinned: number;
+}
+
+export interface CommunityPostUpdate {
+  postType?: CommunityPostType;
+  title?: string;
+  bodyMd?: string;
+  hintMd?: string;
+  solutionMd?: string;
+  grade?: string;
+  topic?: string;
+  difficulty?: CommunityDifficulty;
+  tagsJson?: string;
+  imageUrl?: string | null;
+  isPinned?: number;
+  isLocked?: number;
+}
+
+export interface CommunityPostListOptions {
+  postType?: CommunityPostType;
+  grade?: string;
+  authorRole?: 'staff' | UserRole;
+  solved?: boolean;
+  tag?: string;
+  search?: string;
+  contextType?: CommunityContextType;
+  contextRef?: string;
+  sort?: CommunitySortMode;
+  page: number;
+  pageSize: number;
+  viewerUserId?: string | null;
+}
+
+export interface CommunityCommentRow {
+  id: string;
+  post_id: string;
+  parent_id: string | null;
+  comment_type: CommunityCommentType;
+  body_md: string;
+  image_url: string | null;
+  is_spoiler: number;
+  is_accepted: number;
+  author_id: string;
+  author_name: string;
+  author_role: UserRole;
+  author_class: string;
+  upvote_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CommunityCommentInsert {
+  id: string;
+  postId: string;
+  parentId: string | null;
+  commentType: CommunityCommentType;
+  bodyMd: string;
+  imageUrl: string | null;
+  isSpoiler: number;
+  authorId: string;
+  authorName: string;
+  authorRole: UserRole;
+  authorClass: string;
+}
+
+export interface CommunityCommentUpdate {
+  commentType?: CommunityCommentType;
+  bodyMd?: string;
+  imageUrl?: string | null;
+  isSpoiler?: number;
+}
+
 export interface Toan1Repository {
   listPublishedExperiences(typeFilter?: string): Promise<ExperienceRow[]>;
   experienceExists(id: string): Promise<boolean>;
@@ -696,4 +824,42 @@ export interface Toan1Repository {
     pointsDelta: number,
     isCorrect: boolean,
   ): Promise<{ ok: boolean; player: ArenaRoomPlayerRow | null }>;
+
+  // Community Hub (/thao-luan/)
+  listCommunityPosts(options: CommunityPostListOptions): Promise<{
+    rows: CommunityPostRow[];
+    total: number;
+    upvotedPostIds: string[];
+  }>;
+  getCommunityPostBySlugOrId(
+    slugOrId: string,
+    viewerUserId?: string | null,
+  ): Promise<{ row: CommunityPostRow; viewerUpvoted: boolean } | null>;
+  incrementCommunityPostViewCount(id: string): Promise<void>;
+  insertCommunityPost(post: CommunityPostInsert): Promise<CommunityPostRow>;
+  updateCommunityPost(id: string, patch: CommunityPostUpdate): Promise<CommunityPostRow | null>;
+  deleteCommunityPost(id: string): Promise<boolean>;
+  toggleCommunityPostVote(
+    postId: string,
+    userId: string,
+  ): Promise<{ upvoted: boolean; upvoteCount: number } | null>;
+  listCommunityComments(
+    postId: string,
+    viewerUserId?: string | null,
+  ): Promise<{ rows: CommunityCommentRow[]; upvotedCommentIds: string[] }>;
+  getCommunityCommentById(id: string): Promise<CommunityCommentRow | null>;
+  insertCommunityComment(comment: CommunityCommentInsert): Promise<CommunityCommentRow>;
+  updateCommunityComment(
+    id: string,
+    patch: CommunityCommentUpdate,
+  ): Promise<CommunityCommentRow | null>;
+  deleteCommunityComment(id: string): Promise<{ deleted: boolean; postId: string | null }>;
+  toggleCommunityCommentVote(
+    commentId: string,
+    userId: string,
+  ): Promise<{ upvoted: boolean; upvoteCount: number } | null>;
+  setCommunityAcceptedComment(
+    postId: string,
+    commentId: string | null,
+  ): Promise<{ post: CommunityPostRow | null; comment: CommunityCommentRow | null }>;
 }

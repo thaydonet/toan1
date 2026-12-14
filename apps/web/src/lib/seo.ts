@@ -74,6 +74,7 @@ export function getSitemapEntries(
     '/games/',
     '/kham-pha/',
     '/giai-toan/',
+    '/thao-luan/',
   ];
   for (const hub of coreHubs) {
     push(hub, 'weekly', '0.9');

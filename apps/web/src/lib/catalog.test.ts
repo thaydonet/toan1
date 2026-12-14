@@ -37,12 +37,18 @@ describe('catalog', () => {
     expect(DESKTOP_NAV_ITEMS.find((i) => i.id === 'play')?.href).toBe('/games/');
     expect(MOBILE_TAB_ITEMS.find((i) => i.id === 'play')?.href).toBe('/games/');
 
-    expect(DESKTOP_NAV_ITEMS).toHaveLength(6);
+    expect(DESKTOP_NAV_ITEMS).toHaveLength(7);
     expect(DESKTOP_NAV_ITEMS).toContainEqual({
       id: 'learn',
       label: 'Học Toán',
       href: '/hoc-toan/',
       icon: '📚',
+    });
+    expect(DESKTOP_NAV_ITEMS).toContainEqual({
+      id: 'community',
+      label: 'Thảo luận',
+      href: '/thao-luan/',
+      icon: '💬',
     });
     expect(MOBILE_TAB_ITEMS).toHaveLength(5);
   });

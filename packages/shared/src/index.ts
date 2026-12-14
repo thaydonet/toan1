@@ -422,4 +422,81 @@ export interface LearningProgressSyncResponse extends LearningProgressResponse {
   totalEvents: number;
 }
 
+export type CommunityPostType = 'exercise' | 'question' | 'discussion' | 'article';
+export type CommunityDifficulty = 'easy' | 'medium' | 'hard';
+export type CommunityContextType = 'general' | 'lesson' | 'exam';
+export type CommunityCommentType = 'comment' | 'solution';
+export type CommunitySortMode = 'newest' | 'top' | 'discussed';
+
+export interface CommunityPostSummary {
+  id: string;
+  slug: string;
+  postType: CommunityPostType;
+  title: string;
+  bodyExcerpt: string;
+  grade: string;
+  topic: string;
+  difficulty: CommunityDifficulty;
+  tags: string[];
+  hasImage: boolean;
+  hasHint: boolean;
+  hasSolution: boolean;
+  contextType: CommunityContextType;
+  contextRef: string | null;
+  contextTitle: string | null;
+  authorId: string;
+  authorName: string;
+  authorRole: UserRole;
+  authorClass: string;
+  isPinned: boolean;
+  isLocked: boolean;
+  isSolved: boolean;
+  acceptedCommentId: string | null;
+  upvoteCount: number;
+  commentCount: number;
+  viewCount: number;
+  viewerUpvoted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunityPostDetail extends CommunityPostSummary {
+  bodyMd: string;
+  hintMd: string;
+  solutionMd: string;
+  imageUrl: string | null;
+}
+
+export interface CommunityCommentItem {
+  id: string;
+  postId: string;
+  parentId: string | null;
+  commentType: CommunityCommentType;
+  bodyMd: string;
+  imageUrl: string | null;
+  isSpoiler: boolean;
+  isAccepted: boolean;
+  authorId: string;
+  authorName: string;
+  authorRole: UserRole;
+  authorClass: string;
+  upvoteCount: number;
+  viewerUpvoted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CommunityListResponse {
+  items: CommunityPostSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+}
+
+export interface CommunityPostDetailResponse {
+  post: CommunityPostDetail;
+  comments: CommunityCommentItem[];
+}
+
 export * from './dynamic-question-engine.js';

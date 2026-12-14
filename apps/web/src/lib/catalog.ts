@@ -123,6 +123,7 @@ export const DESKTOP_NAV_ITEMS: readonly NavItem[] = [
   { id: 'tools', label: 'Công cụ', href: '/cong-cu/', icon: '🧰' },
   { id: 'solve', label: 'Giải toán', href: '/giai-toan/', icon: '🧮' },
   { id: 'learn', label: 'Học Toán', href: '/hoc-toan/', icon: '📚' },
+  { id: 'community', label: 'Thảo luận', href: '/thao-luan/', icon: '💬' },
 ];
 
 export const MOBILE_TAB_ITEMS: readonly NavItem[] = [
@@ -255,6 +256,17 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     summary: 'Mô phỏng hàng trăm phép thử ngẫu nhiên để thấy tần suất hội tụ về xác suất.',
     tags: ['xác suất', 'thống kê', 'mô phỏng'],
     href: '/kham-pha/phong-thi-nghiem-xac-suat/',
+  },
+  {
+    id: 'thao-luan',
+    title: 'Thảo luận & Bài tập mới',
+    pillar: 'learn',
+    level: 'Phổ thông',
+    formatLabel: 'Cộng đồng · Hỏi đáp & Chuyên đề',
+    summary:
+      'Cùng Admin, Giáo viên và Học sinh đăng bài tập mới, hỏi bài khó, chia sẻ chuyên đề và thảo luận lời giải KaTeX.',
+    tags: ['thảo luận', 'bài tập mới', 'hỏi đáp', 'cộng đồng', 'chuyên đề'],
+    href: '/thao-luan/',
   },
   {
     id: 'hoc-toan',

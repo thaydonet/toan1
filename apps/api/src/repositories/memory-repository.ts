@@ -26,6 +26,13 @@ import type {
   BankQuestionRow,
   BankQuestionUpdate,
   ChallengeRow,
+  CommunityCommentInsert,
+  CommunityCommentRow,
+  CommunityCommentUpdate,
+  CommunityPostInsert,
+  CommunityPostListOptions,
+  CommunityPostRow,
+  CommunityPostUpdate,
   ExamAttemptComplete,
   ExamAttemptInsert,
   ExamAttemptRow,
@@ -145,6 +152,13 @@ export function createMemoryRepository(
   const arenaRuns: ArenaRunRow[] = [];
   const arenaRooms = new Map<string, ArenaRoomRow>();
   const arenaRoomPlayers = new Map<string, ArenaRoomPlayerRow>();
+  const communityPosts = new Map<string, CommunityPostRow>();
+  const communityComments = new Map<string, CommunityCommentRow>();
+  const communityPostVotes = new Set<string>();
+  const communityCommentVotes = new Set<string>();
+
+  const postVoteKey = (postId: string, userId: string) => `${postId}::${userId}`;
+  const commentVoteKey = (commentId: string, userId: string) => `${commentId}::${userId}`;
 
   return {
     attempts,
@@ -1296,6 +1310,337 @@ export function createMemoryRepository(
       };
       arenaRoomPlayers.set(playerId, updated);
       return { ok: true, player: updated };
+    },
+
+    async listCommunityPosts(options: CommunityPostListOptions) {
+      let filtered = [...communityPosts.values()];
+
+      if (options.postType) {
+        filtered = filtered.filter((p) => p.post_type === options.postType);
+      }
+      if (options.grade) {
+        filtered = filtered.filter((p) => p.grade === options.grade);
+      }
+      if (options.authorRole === 'staff') {
+        filtered = filtered.filter((p) => p.author_role === 'admin' || p.author_role === 'teacher');
+      } else if (options.authorRole) {
+        filtered = filtered.filter((p) => p.author_role === options.authorRole);
+      }
+      if (options.solved !== undefined) {
+        const expected = options.solved ? 1 : 0;
+        filtered = filtered.filter((p) => p.is_solved === expected);
+      }
+      if (options.tag) {
+        const wanted = options.tag.toLowerCase();
+        filtered = filtered.filter((p) => {
+          try {
+            const tags = JSON.parse(p.tags_json) as unknown;
+            return Array.isArray(tags) && tags.some((t) => String(t).toLowerCase() === wanted);
+          } catch {
+            return false;
+          }
+        });
+      }
+      if (options.search) {
+        const q = options.search.toLowerCase();
+        filtered = filtered.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.body_md.toLowerCase().includes(q) ||
+            p.topic.toLowerCase().includes(q),
+        );
+      }
+      if (options.contextType) {
+        filtered = filtered.filter((p) => p.context_type === options.contextType);
+      }
+      if (options.contextRef) {
+        filtered = filtered.filter((p) => p.context_ref === options.contextRef);
+      }
+
+      filtered.sort((a, b) => {
+        if (b.is_pinned !== a.is_pinned) return b.is_pinned - a.is_pinned;
+        if (options.sort === 'top' && b.upvote_count !== a.upvote_count) {
+          return b.upvote_count - a.upvote_count;
+        }
+        if (options.sort === 'discussed' && b.comment_count !== a.comment_count) {
+          return b.comment_count - a.comment_count;
+        }
+        return b.created_at.localeCompare(a.created_at);
+      });
+
+      const total = filtered.length;
+      const offset = (options.page - 1) * options.pageSize;
+      const rows = filtered.slice(offset, offset + options.pageSize);
+      const upvotedPostIds = options.viewerUserId
+        ? rows
+            .filter((r) => communityPostVotes.has(postVoteKey(r.id, options.viewerUserId!)))
+            .map((r) => r.id)
+        : [];
+
+      return { rows, total, upvotedPostIds };
+    },
+
+    async getCommunityPostBySlugOrId(slugOrId: string, viewerUserId?: string | null) {
+      let matched: CommunityPostRow | undefined = communityPosts.get(slugOrId);
+      if (!matched) {
+        for (const row of communityPosts.values()) {
+          if (row.slug === slugOrId) {
+            matched = row;
+            break;
+          }
+        }
+      }
+      if (!matched) return null;
+      const viewerUpvoted = viewerUserId
+        ? communityPostVotes.has(postVoteKey(matched.id, viewerUserId))
+        : false;
+      return { row: matched, viewerUpvoted };
+    },
+
+    async incrementCommunityPostViewCount(id: string) {
+      const existing = communityPosts.get(id);
+      if (!existing) return;
+      communityPosts.set(id, { ...existing, view_count: existing.view_count + 1 });
+    },
+
+    async insertCommunityPost(post: CommunityPostInsert): Promise<CommunityPostRow> {
+      const now = new Date().toISOString();
+      const row: CommunityPostRow = {
+        id: post.id,
+        slug: post.slug,
+        post_type: post.postType,
+        title: post.title,
+        body_md: post.bodyMd,
+        hint_md: post.hintMd,
+        solution_md: post.solutionMd,
+        grade: post.grade,
+        topic: post.topic,
+        difficulty: post.difficulty,
+        tags_json: post.tagsJson,
+        image_url: post.imageUrl,
+        context_type: post.contextType,
+        context_ref: post.contextRef,
+        context_title: post.contextTitle,
+        author_id: post.authorId,
+        author_name: post.authorName,
+        author_role: post.authorRole,
+        author_class: post.authorClass,
+        is_pinned: post.isPinned,
+        is_locked: 0,
+        is_solved: 0,
+        accepted_comment_id: null,
+        upvote_count: 0,
+        comment_count: 0,
+        view_count: 0,
+        created_at: now,
+        updated_at: now,
+      };
+      communityPosts.set(row.id, row);
+      return row;
+    },
+
+    async updateCommunityPost(id: string, patch: CommunityPostUpdate) {
+      const existing = communityPosts.get(id);
+      if (!existing) return null;
+      const updated: CommunityPostRow = {
+        ...existing,
+        post_type: patch.postType ?? existing.post_type,
+        title: patch.title ?? existing.title,
+        body_md: patch.bodyMd ?? existing.body_md,
+        hint_md: patch.hintMd ?? existing.hint_md,
+        solution_md: patch.solutionMd ?? existing.solution_md,
+        grade: patch.grade ?? existing.grade,
+        topic: patch.topic ?? existing.topic,
+        difficulty: patch.difficulty ?? existing.difficulty,
+        tags_json: patch.tagsJson ?? existing.tags_json,
+        image_url: patch.imageUrl !== undefined ? patch.imageUrl : existing.image_url,
+        is_pinned: patch.isPinned ?? existing.is_pinned,
+        is_locked: patch.isLocked ?? existing.is_locked,
+        updated_at: new Date().toISOString(),
+      };
+      communityPosts.set(id, updated);
+      return updated;
+    },
+
+    async deleteCommunityPost(id: string) {
+      const existed = communityPosts.delete(id);
+      if (!existed) return false;
+
+      for (const key of [...communityPostVotes]) {
+        if (key.startsWith(`${id}::`)) communityPostVotes.delete(key);
+      }
+      for (const [commentId, c] of [...communityComments.entries()]) {
+        if (c.post_id === id) {
+          communityComments.delete(commentId);
+          for (const key of [...communityCommentVotes]) {
+            if (key.startsWith(`${commentId}::`)) communityCommentVotes.delete(key);
+          }
+        }
+      }
+      return true;
+    },
+
+    async toggleCommunityPostVote(postId: string, userId: string) {
+      const post = communityPosts.get(postId);
+      if (!post) return null;
+      const key = postVoteKey(postId, userId);
+      let upvoted: boolean;
+      if (communityPostVotes.has(key)) {
+        communityPostVotes.delete(key);
+        upvoted = false;
+      } else {
+        communityPostVotes.add(key);
+        upvoted = true;
+      }
+      let upvoteCount = 0;
+      for (const vote of communityPostVotes) {
+        if (vote.startsWith(`${postId}::`)) upvoteCount += 1;
+      }
+      communityPosts.set(postId, { ...post, upvote_count: upvoteCount });
+      return { upvoted, upvoteCount };
+    },
+
+    async listCommunityComments(postId: string, viewerUserId?: string | null) {
+      const rows = [...communityComments.values()]
+        .filter((c) => c.post_id === postId)
+        .sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const upvotedCommentIds = viewerUserId
+        ? rows
+            .filter((c) => communityCommentVotes.has(commentVoteKey(c.id, viewerUserId)))
+            .map((c) => c.id)
+        : [];
+      return { rows, upvotedCommentIds };
+    },
+
+    async getCommunityCommentById(id: string) {
+      return communityComments.get(id) ?? null;
+    },
+
+    async insertCommunityComment(comment: CommunityCommentInsert): Promise<CommunityCommentRow> {
+      const now = new Date().toISOString();
+      const row: CommunityCommentRow = {
+        id: comment.id,
+        post_id: comment.postId,
+        parent_id: comment.parentId,
+        comment_type: comment.commentType,
+        body_md: comment.bodyMd,
+        image_url: comment.imageUrl,
+        is_spoiler: comment.isSpoiler,
+        is_accepted: 0,
+        author_id: comment.authorId,
+        author_name: comment.authorName,
+        author_role: comment.authorRole,
+        author_class: comment.authorClass,
+        upvote_count: 0,
+        created_at: now,
+        updated_at: now,
+      };
+      communityComments.set(row.id, row);
+
+      const post = communityPosts.get(comment.postId);
+      if (post) {
+        const count = [...communityComments.values()].filter((c) => c.post_id === post.id).length;
+        communityPosts.set(post.id, { ...post, comment_count: count, updated_at: now });
+      }
+      return row;
+    },
+
+    async updateCommunityComment(id: string, patch: CommunityCommentUpdate) {
+      const existing = communityComments.get(id);
+      if (!existing) return null;
+      const updated: CommunityCommentRow = {
+        ...existing,
+        comment_type: patch.commentType ?? existing.comment_type,
+        body_md: patch.bodyMd ?? existing.body_md,
+        image_url: patch.imageUrl !== undefined ? patch.imageUrl : existing.image_url,
+        is_spoiler: patch.isSpoiler ?? existing.is_spoiler,
+        updated_at: new Date().toISOString(),
+      };
+      communityComments.set(id, updated);
+      return updated;
+    },
+
+    async deleteCommunityComment(id: string) {
+      const existing = communityComments.get(id);
+      if (!existing) return { deleted: false, postId: null };
+
+      const toDelete = new Set<string>([id]);
+      for (const c of communityComments.values()) {
+        if (c.parent_id === id) toDelete.add(c.id);
+      }
+
+      for (const cid of toDelete) {
+        communityComments.delete(cid);
+        for (const key of [...communityCommentVotes]) {
+          if (key.startsWith(`${cid}::`)) communityCommentVotes.delete(key);
+        }
+      }
+
+      const post = communityPosts.get(existing.post_id);
+      if (post) {
+        const count = [...communityComments.values()].filter((c) => c.post_id === post.id).length;
+        const acceptedStillExists =
+          post.accepted_comment_id !== null && communityComments.has(post.accepted_comment_id);
+        communityPosts.set(post.id, {
+          ...post,
+          comment_count: count,
+          is_solved: acceptedStillExists ? post.is_solved : 0,
+          accepted_comment_id: acceptedStillExists ? post.accepted_comment_id : null,
+        });
+      }
+
+      return { deleted: true, postId: existing.post_id };
+    },
+
+    async toggleCommunityCommentVote(commentId: string, userId: string) {
+      const comment = communityComments.get(commentId);
+      if (!comment) return null;
+      const key = commentVoteKey(commentId, userId);
+      let upvoted: boolean;
+      if (communityCommentVotes.has(key)) {
+        communityCommentVotes.delete(key);
+        upvoted = false;
+      } else {
+        communityCommentVotes.add(key);
+        upvoted = true;
+      }
+      let upvoteCount = 0;
+      for (const vote of communityCommentVotes) {
+        if (vote.startsWith(`${commentId}::`)) upvoteCount += 1;
+      }
+      communityComments.set(commentId, { ...comment, upvote_count: upvoteCount });
+      return { upvoted, upvoteCount };
+    },
+
+    async setCommunityAcceptedComment(postId: string, commentId: string | null) {
+      const post = communityPosts.get(postId);
+      if (!post) return { post: null, comment: null };
+
+      for (const [cid, c] of [...communityComments.entries()]) {
+        if (c.post_id === postId && c.is_accepted !== 0) {
+          communityComments.set(cid, { ...c, is_accepted: 0 });
+        }
+      }
+
+      let acceptedComment: CommunityCommentRow | null = null;
+      if (commentId) {
+        const target = communityComments.get(commentId);
+        if (!target || target.post_id !== postId) {
+          return { post, comment: null };
+        }
+        acceptedComment = { ...target, is_accepted: 1 };
+        communityComments.set(commentId, acceptedComment);
+      }
+
+      const now = new Date().toISOString();
+      const updatedPost: CommunityPostRow = {
+        ...post,
+        accepted_comment_id: commentId,
+        is_solved: commentId ? 1 : 0,
+        updated_at: now,
+      };
+      communityPosts.set(postId, updatedPost);
+      return { post: updatedPost, comment: acceptedComment };
     },
   };
 }

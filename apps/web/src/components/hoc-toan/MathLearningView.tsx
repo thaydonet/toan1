@@ -20,6 +20,7 @@ import {
   type LearningSummary,
 } from '../../lib/hoc-toan/catalog-helpers';
 import { awardLearningAction } from '../../lib/hoc-toan/rewards-bridge';
+import { buildCommunityContextUrl } from '../../lib/community/api';
 import { useLearningProgress } from '../../lib/hoc-toan/useLearningProgress';
 import { useVietnameseSpeech } from '../../lib/hoc-toan/useVietnameseSpeech';
 import {
@@ -885,6 +886,17 @@ export function MathLearningView({
                         Bài tiếp theo →
                       </a>
                     )}
+                    <a
+                      className="learn-button secondary"
+                      href={buildCommunityContextUrl({
+                        contextType: 'lesson',
+                        contextRef: lessonPathForGrade(resolvedGrade, lesson.slug),
+                        contextTitle: learningTitle(lesson),
+                        grade: `Lớp ${resolvedGrade}`,
+                      })}
+                    >
+                      💬 Thảo luận bài này
+                    </a>
                   </div>
                 </div>
               </div>
