@@ -69,6 +69,10 @@ export interface ExamQuestion {
   is_dynamic?: boolean;
   needs_review?: boolean;
   review_notes?: string;
+  grade?: string;
+  chapter?: string;
+  lesson?: string;
+  dang_toan?: string;
 }
 
 export type PublicExamQuestion = Omit<ExamQuestion, 'correct_option' | 'explanation'>;
@@ -239,6 +243,12 @@ export interface AdminOverviewStats {
 }
 
 export type BankScope = 'd1' | 'teacher';
+
+export interface ExamBankImportSummary {
+  scope: BankScope;
+  insertedCount: number;
+  grade: string;
+}
 
 export const TEACHER_PRIVATE_BANK_SOURCE = 'teacher_private';
 

@@ -1,10 +1,12 @@
 import {
+  normalizeMsqCorrectOption,
   TEACHER_PRIVATE_BANK_SOURCE,
   type AdminExamDetail,
   type AdminSubmissionDetail,
   type AdminSubmissionSummary,
   type BankQuestionRecord,
   type BankScope,
+  type ExamBankImportSummary,
   type ExamQuestion,
   type SubmissionQuestionGrade,
   type TeacherStudentRecord,
@@ -42,6 +44,75 @@ import {
   toPublicExamSummary,
   type RouterContext,
 } from './helpers.js';
+
+const DANG_TOAN_LABELS: Record<string, string> = {
+  'phuong-trinh-quy-ve-bac-nhat': 'Phương trình quy về bậc nhất',
+  'he-phuong-trinh-bac-nhat-hai-an': 'Hệ phương trình bậc nhất hai ẩn',
+  'bat-dang-thuc-bat-phuong-trinh': 'Bất đẳng thức & Bất phương trình',
+  'can-bac-hai-can-bac-ba': 'Căn bậc hai & Căn bậc ba',
+  'he-thuc-luong-tam-giac-vuong': 'Hệ thức lượng trong tam giác vuông',
+  'duong-tron': 'Đường tròn',
+  'ham-so-bac-hai': 'Hàm số bậc hai',
+  'phuong-trinh-bac-hai': 'Phương trình bậc hai',
+  'thong-ke-xac-suat': 'Thống kê & Xác suất',
+  'hinh-hoc-khong-gian': 'Hình học không gian',
+};
+
+function formatDangToanToLessonName(dangToan: string): string {
+  const raw = dangToan.trim();
+  if (!raw) return '';
+  if (!raw.includes('-')) return raw;
+
+  const stripped = raw
+    .toLowerCase()
+    .replace(/^toan-\d+-(?:g?hk[12]-)?/, '')
+    .replace(/^-+|-+$/g, '');
+
+  if (DANG_TOAN_LABELS[stripped]) {
+    return DANG_TOAN_LABELS[stripped];
+  }
+
+  const words = (stripped || raw).replace(/-/g, ' ').trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : raw;
+}
+
+function detectBankChapterFromText(text: string): string | undefined {
+  const source = text.trim();
+  if (!source) return undefined;
+  if (/gi[uữ]a\s*h[oọ]c\s*k[yỳ]\s*(?:1|i\b)|ghk[-\s_]*1\b/i.test(source)) {
+    return 'Giữa học kỳ 1';
+  }
+  if (/gi[uữ]a\s*h[oọ]c\s*k[yỳ]\s*(?:2|ii\b)|ghk[-\s_]*2\b/i.test(source)) {
+    return 'Giữa học kỳ 2';
+  }
+  if (/h[oọ]c\s*k[yỳ]\s*(?:2|ii\b)|hk[-\s_]*2\b/i.test(source)) {
+    return 'Học kỳ 2';
+  }
+  if (/h[oọ]c\s*k[yỳ]\s*(?:1|i\b)|hk[-\s_]*1\b/i.test(source)) {
+    return 'Học kỳ 1';
+  }
+  return undefined;
+}
+
+function normalizeBankGradeLabel(
+  rawGrade?: string,
+  fallbackTitle?: string,
+  fallbackDangToan?: string,
+): string {
+  const gradeRe = /(?:to[aá]n|l[oớ]p|toan)[-\s_]*?(1[0-2]|[1-9])\b/i;
+  for (const candidate of [rawGrade, fallbackTitle, fallbackDangToan]) {
+    if (!candidate) continue;
+    const match = gradeRe.exec(candidate.trim());
+    if (match?.[1]) {
+      return `Toán ${match[1]}`;
+    }
+  }
+  const cleaned = rawGrade?.trim() ?? '';
+  if (cleaned && cleaned !== 'Khác') {
+    return cleaned;
+  }
+  return 'Khác';
+}
 
 function parseJsonSafe<T>(raw: string, fallback: T): T {
   try {
@@ -332,13 +403,70 @@ export async function handleAdminRoutes(
       extractExamBankLinks(created.id, data.questions),
     );
 
+    let bankImport: ExamBankImportSummary | undefined;
+    if (data.sourceType === 'json') {
+      const targetScope: BankScope = auth.user.role === 'admin' ? 'd1' : 'teacher';
+      const bankCandidates = data.questions.filter((q) => !q.source_bank);
+      if (bankCandidates.length > 0) {
+        const firstDangToan = bankCandidates.find((q) => q.dang_toan)?.dang_toan ?? '';
+        const examBankGrade = normalizeBankGradeLabel(resolvedGrade, data.title, firstDangToan);
+        const examBankChapter =
+          detectBankChapterFromText(data.title) ??
+          detectBankChapterFromText(firstDangToan) ??
+          'Đề thi JSON';
+
+        try {
+          const inserted = await ctx.repo.insertBankQuestions(
+            bankCandidates.map((q) => ({
+              grade: q.grade
+                ? normalizeBankGradeLabel(q.grade, undefined, q.dang_toan)
+                : examBankGrade,
+              chapter:
+                q.chapter?.trim() ||
+                (q.dang_toan ? detectBankChapterFromText(q.dang_toan) : undefined) ||
+                examBankChapter,
+              lesson:
+                q.lesson?.trim() ||
+                (q.dang_toan ? formatDangToanToLessonName(q.dang_toan) : '') ||
+                data.title,
+              questionType: q.dang_toan?.trim() || undefined,
+              type: q.type,
+              question: q.question,
+              optionA: q.option_a ?? '',
+              optionB: q.option_b ?? '',
+              optionC: q.option_c ?? '',
+              optionD: q.option_d ?? '',
+              correctOption:
+                q.type === 'msq'
+                  ? normalizeMsqCorrectOption(q.correct_option ?? '')
+                  : (q.correct_option ?? ''),
+              explanation: q.explanation ?? '',
+              difficulty: q.difficulty ?? 'medium',
+              isDynamic: q.is_dynamic,
+              source: targetScope === 'teacher' ? TEACHER_PRIVATE_BANK_SOURCE : 'json_exam',
+              createdBy: auth.user.id,
+            })),
+          );
+          if (inserted.length > 0) {
+            bankImport = {
+              scope: targetScope,
+              insertedCount: inserted.length,
+              grade: examBankGrade,
+            };
+          }
+        } catch {
+          /* non-fatal bank auto-import failure; exam creation already succeeded */
+        }
+      }
+    }
+
     const exam: AdminExamDetail = {
       ...toPublicExamSummary(created),
       submissionCount: 0,
       questions: data.questions,
     };
 
-    return jsonResponse({ exam }, 201);
+    return jsonResponse({ exam, ...(bankImport ? { bankImport } : {}) }, 201);
   }
 
   const examIdMatch = /^\/api\/v1\/admin\/exams\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
@@ -552,6 +680,9 @@ export async function handleAdminRoutes(
     const grade = url.searchParams.get('grade') ?? undefined;
     const type = url.searchParams.get('type') ?? undefined;
     const scope: BankScope = url.searchParams.get('scope') === 'teacher' ? 'teacher' : 'd1';
+    if (scope === 'teacher' && auth.user.role !== 'teacher') {
+      return jsonResponse({ error: 'Ngân hàng GV chỉ dành cho tài khoản Giáo viên.' }, 403);
+    }
     const rows = await ctx.repo.listBankQuestions({
       grade,
       type,
@@ -580,6 +711,16 @@ export async function handleAdminRoutes(
       url.searchParams.get('scope') === 'teacher' || validation.data.scope === 'teacher'
         ? 'teacher'
         : 'd1';
+
+    if (scope === 'teacher' && auth.user.role !== 'teacher') {
+      return jsonResponse(
+        {
+          error:
+            'Chỉ tài khoản Giáo viên mới tạo câu hỏi trong Ngân hàng GV. Admin vui lòng lưu vào Ngân hàng D1.',
+        },
+        403,
+      );
+    }
 
     if (scope === 'd1' && auth.user.role !== 'admin') {
       return jsonResponse(
@@ -635,9 +776,12 @@ export async function handleAdminRoutes(
       }
       const isTeacherPrivate = existing.source === TEACHER_PRIVATE_BANK_SOURCE;
       if (isTeacherPrivate) {
-        if (existing.created_by !== auth.user.id) {
+        if (auth.user.role !== 'teacher' || existing.created_by !== auth.user.id) {
           return jsonResponse(
-            { error: 'Bạn không có quyền chỉnh sửa hoặc xóa câu hỏi trong Ngân hàng GV của người khác.' },
+            {
+              error:
+                'Bạn không có quyền chỉnh sửa hoặc xóa câu hỏi trong Ngân hàng GV của người khác.',
+            },
             403,
           );
         }

@@ -392,6 +392,14 @@ export function normalizeExamQuestions(
           ? 'hoc_io_vn'
           : undefined;
 
+    const qGrade = asTrimmedString(raw.grade).slice(0, 60);
+    const qChapter = asTrimmedString(raw.chapter).slice(0, 120);
+    const qLesson = asTrimmedString(raw.lesson).slice(0, 200);
+    const qDangToan = asTrimmedString(raw.dang_toan ?? raw.questionType ?? raw.question_type).slice(
+      0,
+      160,
+    );
+
     const item: ExamQuestion = {
       id: itemId,
       type: mappedType,
@@ -404,6 +412,10 @@ export function normalizeExamQuestions(
       ...(bankQuestionId !== undefined ? { bank_question_id: bankQuestionId } : {}),
       ...(typeof raw.needs_review === 'boolean' ? { needs_review: raw.needs_review } : {}),
       ...(typeof raw.review_notes === 'string' ? { review_notes: raw.review_notes } : {}),
+      ...(qGrade ? { grade: qGrade } : {}),
+      ...(qChapter ? { chapter: qChapter } : {}),
+      ...(qLesson ? { lesson: qLesson } : {}),
+      ...(qDangToan ? { dang_toan: qDangToan } : {}),
     };
 
     if (mappedType === 'mcq' || mappedType === 'msq') {

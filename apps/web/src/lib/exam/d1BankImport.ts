@@ -43,8 +43,7 @@ export const D1_SAMPLE_JSON_TEMPLATE = JSON.stringify(
         option_c: '$S=\\left\\{3;-\\dfrac{5}{2}\\right\\}$',
         option_d: '$S=\\left\\{-3;-\\dfrac{5}{2}\\right\\}$',
         correct_option: 'C',
-        explanation:
-          'Ta có $(3x-9)(2x+5)=0 \\Leftrightarrow x=3$ hoặc $x=-\\dfrac{5}{2}$.',
+        explanation: 'Ta có $(3x-9)(2x+5)=0 \\Leftrightarrow x=3$ hoặc $x=-\\dfrac{5}{2}$.',
         difficulty_level: 'easy',
         is_dynamic: false,
         dang_toan: 'toan-9-hk1-phuong-trinh-quy-ve-bac-nhat',
@@ -248,7 +247,8 @@ function normalizeRawImportItem(raw: Record<string, unknown>): ParsedD1ImportQue
   const grade = typeof raw.grade === 'string' && raw.grade.trim() ? raw.grade.trim() : undefined;
   const chapter =
     typeof raw.chapter === 'string' && raw.chapter.trim() ? raw.chapter.trim() : undefined;
-  const lesson = typeof raw.lesson === 'string' && raw.lesson.trim() ? raw.lesson.trim() : undefined;
+  const lesson =
+    typeof raw.lesson === 'string' && raw.lesson.trim() ? raw.lesson.trim() : undefined;
 
   return {
     type,
@@ -344,7 +344,9 @@ export function parseD1BankImportJson(rawInput: string): D1BankImportParseResult
         option_c: q.option_c ?? '',
         option_d: q.option_d ?? '',
         correct_option:
-          q.type === 'msq' ? normalizeMsqCorrectOption(q.correct_option ?? '') : (q.correct_option ?? ''),
+          q.type === 'msq'
+            ? normalizeMsqCorrectOption(q.correct_option ?? '')
+            : (q.correct_option ?? ''),
         explanation: q.explanation ?? '',
         difficulty: q.difficulty ?? 'medium',
         is_dynamic: isDynamicQuestionTemplate(q),

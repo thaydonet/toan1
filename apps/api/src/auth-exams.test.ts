@@ -713,16 +713,31 @@ describe('Auth, Exams, Results & Bank API', () => {
     const sharedBody = (await sharedList.json()) as { items: Array<{ id: string }> };
     expect(sharedBody.items.map((i) => i.id)).not.toContain(t1PrivateId);
 
-    // - GV2 and Admin do NOT see GV1's private questions in ?scope=teacher
+    // - GV2 does NOT see GV1's private questions in ?scope=teacher
     const t2PrivateList = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
       token: t2Token,
     });
+    expect(t2PrivateList.status).toBe(200);
     expect(((await t2PrivateList.json()) as { items: unknown[] }).items).toHaveLength(0);
 
+    // - Admin cannot read or write Ngân hàng GV (403)
     const adminPrivateList = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
       token: adminToken,
     });
-    expect(((await adminPrivateList.json()) as { items: unknown[] }).items).toHaveLength(0);
+    expect(adminPrivateList.status).toBe(403);
+
+    const adminCreatePrivate = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        scope: 'teacher',
+        grade: 'Toán 10',
+        chapter: 'Học kỳ 1',
+        lesson: 'Mệnh đề',
+        questions: [{ type: 'sa', question: '1+1=?', correct_option: '2' }],
+      },
+    });
+    expect(adminCreatePrivate.status).toBe(403);
 
     // - GV2 and Admin CANNOT edit or delete GV1's private question (403)
     const t2EditT1 = await req(fetch, env, `/api/v1/admin/bank/${t1PrivateId}`, {
@@ -772,6 +787,182 @@ describe('Auth, Exams, Results & Bank API', () => {
       token: t1Token,
     });
     expect(((await t1PrivateAfter.json()) as { items: unknown[] }).items).toHaveLength(0);
+  });
+
+  it('auto-imports questions from JSON exams into teacher private bank for teachers and shared D1 bank for admins', async () => {
+    const { fetch, env } = makeApp();
+
+    const adminReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin-json-bank@toan1.com',
+        password: 'password123',
+        fullName: 'Admin JSON',
+        studentClass: '',
+      },
+    });
+    const { token: adminToken } = (await adminReg.json()) as { token: string };
+
+    await req(fetch, env, '/api/v1/admin/users', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        email: 'gv1-json-bank@toan1.com',
+        password: 'password123',
+        fullName: 'Giáo viên 1',
+        role: 'teacher',
+      },
+    });
+    await req(fetch, env, '/api/v1/admin/users', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        email: 'gv2-json-bank@toan1.com',
+        password: 'password123',
+        fullName: 'Giáo viên 2',
+        role: 'teacher',
+      },
+    });
+
+    const t1Login = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'gv1-json-bank@toan1.com', password: 'password123' },
+    });
+    const { token: t1Token } = (await t1Login.json()) as { token: string };
+
+    const t2Login = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'gv2-json-bank@toan1.com', password: 'password123' },
+    });
+    const { token: t2Token } = (await t2Login.json()) as { token: string };
+
+    // 1. Teacher creates an exam from JSON -> auto-imported into GV1 private bank
+    const gvExamRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        title: 'Đề JSON của GV1 Toán 10 Học kỳ 1',
+        grade: 'Lớp 10',
+        sourceType: 'json',
+        questions: [
+          {
+            type: 'mcq',
+            question: 'Câu hỏi JSON riêng GV1: $1+2=?$',
+            option_a: '2',
+            option_b: '3',
+            option_c: '4',
+            option_d: '5',
+            correct_option: 'B',
+            dang_toan: 'toan-10-hk1-menh-de',
+          },
+        ],
+      },
+    });
+    expect(gvExamRes.status).toBe(201);
+    const gvExamBody = (await gvExamRes.json()) as {
+      bankImport?: { scope: string; insertedCount: number; grade: string };
+    };
+    expect(gvExamBody.bankImport).toEqual({
+      scope: 'teacher',
+      insertedCount: 1,
+      grade: 'Toán 10',
+    });
+
+    const gv1BankRes = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t1Token,
+    });
+    const gv1BankItems = (
+      (await gv1BankRes.json()) as {
+        items: Array<{
+          question: string;
+          bankScope?: string;
+          grade: string;
+          questionType?: string;
+        }>;
+      }
+    ).items;
+    expect(gv1BankItems).toHaveLength(1);
+    expect(gv1BankItems[0]?.question).toContain('Câu hỏi JSON riêng GV1');
+    expect(gv1BankItems[0]?.bankScope).toBe('teacher');
+    expect(gv1BankItems[0]?.grade).toBe('Toán 10');
+    expect(gv1BankItems[0]?.questionType).toBe('toan-10-hk1-menh-de');
+
+    // Does NOT leak into GV2 private bank or shared D1 bank
+    const gv2BankRes = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t2Token,
+    });
+    expect(((await gv2BankRes.json()) as { items: unknown[] }).items).toHaveLength(0);
+
+    const d1BeforeAdminRes = await req(fetch, env, '/api/v1/admin/bank?scope=d1', {
+      token: adminToken,
+    });
+    expect(((await d1BeforeAdminRes.json()) as { items: unknown[] }).items).toHaveLength(0);
+
+    // 2. Admin creates an exam from JSON -> auto-imported into shared D1 bank
+    const adminExamRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề thi Toán 9 Cuối học kỳ I 2026',
+        grade: 'Lớp 9',
+        sourceType: 'json',
+        questions: [
+          {
+            type: 'sa',
+            question: 'Tính $\\sqrt{81} - 3\\sqrt{4} + \\sqrt[3]{125}$',
+            correct_option: '8',
+            dang_toan: 'toan-9-hk1-can-bac-hai-can-bac-ba',
+          },
+        ],
+      },
+    });
+    expect(adminExamRes.status).toBe(201);
+    const adminExamBody = (await adminExamRes.json()) as {
+      bankImport?: { scope: string; insertedCount: number; grade: string };
+    };
+    expect(adminExamBody.bankImport).toEqual({
+      scope: 'd1',
+      insertedCount: 1,
+      grade: 'Toán 9',
+    });
+
+    const d1AfterAdminRes = await req(fetch, env, '/api/v1/admin/bank?scope=d1', {
+      token: t1Token,
+    });
+    const d1Items = (
+      (await d1AfterAdminRes.json()) as {
+        items: Array<{
+          grade: string;
+          chapter: string;
+          lesson: string;
+          questionType?: string;
+          bankScope?: string;
+        }>;
+      }
+    ).items;
+    expect(d1Items).toHaveLength(1);
+    expect(d1Items[0]).toMatchObject({
+      grade: 'Toán 9',
+      chapter: 'Học kỳ 1',
+      lesson: 'Căn bậc hai & Căn bậc ba',
+      questionType: 'toan-9-hk1-can-bac-hai-can-bac-ba',
+      bankScope: 'd1',
+    });
+
+    // 3. Non-JSON exam creation does NOT auto-import into any bank
+    const manualExamRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        title: 'Đề tạo thủ công không auto import',
+        grade: 'Lớp 10',
+        sourceType: 'manual',
+        questions: [{ type: 'sa', question: '2+2=?', correct_option: '4' }],
+      },
+    });
+    expect(manualExamRes.status).toBe(201);
+    const manualExamBody = (await manualExamRes.json()) as { bankImport?: unknown };
+    expect(manualExamBody.bankImport).toBeUndefined();
   });
 
   it('persists studentCode (SBD) and tabSwitchCount on official exams, and skips D1 storage in practice mode', async () => {

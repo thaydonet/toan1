@@ -58,11 +58,11 @@ interface SavedLocation {
   scope: QuizBankSearchScope;
 }
 
-function readInitialSource(): 'mysql' | 'd1' | 'teacher' {
+function readInitialSource(isAdmin: boolean): 'mysql' | 'd1' | 'teacher' {
   if (typeof window === 'undefined') return 'mysql';
   const src = new URLSearchParams(window.location.search).get('source');
   if (src === 'd1') return 'd1';
-  if (src === 'teacher') return 'teacher';
+  if (src === 'teacher' && !isAdmin) return 'teacher';
   return 'mysql';
 }
 
@@ -125,7 +125,9 @@ export function QuizBankTab({
   currentUserName = '',
   onSendToExamCreator,
 }: QuizBankTabProps) {
-  const [bankSource, setBankSource] = useState<'mysql' | 'd1' | 'teacher'>(readInitialSource);
+  const [bankSource, setBankSource] = useState<'mysql' | 'd1' | 'teacher'>(() =>
+    readInitialSource(isAdmin),
+  );
 
   // ---------------- MySQL (api.hoc.io.vn) state ----------------
   const [initialLocation] = useState(loadSavedLocation);
@@ -248,10 +250,14 @@ export function QuizBankTab({
   }, [bankSource, d1LoadedOnce, loadD1Bank]);
 
   useEffect(() => {
-    if (!teacherLoadedOnce) {
+    if (isAdmin && bankSource === 'teacher') {
+      setBankSource('d1');
+      return;
+    }
+    if (!isAdmin && !teacherLoadedOnce) {
       void loadTeacherBank(bankSource === 'teacher');
     }
-  }, [bankSource, teacherLoadedOnce, loadTeacherBank]);
+  }, [isAdmin, bankSource, teacherLoadedOnce, loadTeacherBank]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -467,11 +473,11 @@ export function QuizBankTab({
   );
 
   // ---------------- Local D1 & Ngân hàng GV Handlers & Computed ----------------
-  const isTeacherBank = bankSource === 'teacher';
+  const isTeacherBank = !isAdmin && bankSource === 'teacher';
   const activeLocalScope: BankScope = isTeacherBank ? 'teacher' : 'd1';
   const localBankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
   const localAllLabel = isTeacherBank ? 'Tất cả câu hỏi GV' : 'Tất cả câu hỏi D1';
-  const canManageActiveLocalBank = isTeacherBank || (bankSource === 'd1' && isAdmin);
+  const canManageActiveLocalBank = (!isAdmin && isTeacherBank) || (bankSource === 'd1' && isAdmin);
 
   const localRawItems = isTeacherBank ? teacherRawItems : d1RawItems;
   const localLoading = isTeacherBank ? teacherLoading : d1Loading;
@@ -480,6 +486,7 @@ export function QuizBankTab({
   const setLocalSelectedMap = isTeacherBank ? setTeacherSelectedMap : setD1SelectedMap;
 
   const switchBankSource = (nextSource: 'mysql' | 'd1' | 'teacher') => {
+    if (isAdmin && nextSource === 'teacher') return;
     if (nextSource !== bankSource) {
       if (nextSource === 'd1' || nextSource === 'teacher') {
         setLocalScope({});
@@ -714,7 +721,8 @@ export function QuizBankTab({
       });
       setLocalBanner(`✅ Đã xóa câu hỏi khỏi ${localBankLabel}.`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : `Không thể xóa câu hỏi khỏi ${localBankLabel}.`;
+      const msg =
+        err instanceof Error ? err.message : `Không thể xóa câu hỏi khỏi ${localBankLabel}.`;
       if (isTeacherBank) setTeacherError(msg);
       else setD1Error(msg);
     }
@@ -731,10 +739,8 @@ export function QuizBankTab({
       : `Đề từ ${localBankLabel} (${localSelectedList.length} câu)`;
 
   const activeSelectedList = bankSource === 'mysql' ? mysqlSelectedList : localSelectedList;
-  const activeTitleHint =
-    bankSource === 'mysql' ? mysqlResolvedTitleHint : localResolvedTitleHint;
-  const activeGradeHint =
-    bankSource === 'mysql' ? mysqlResolvedGradeHint : localResolvedGradeHint;
+  const activeTitleHint = bankSource === 'mysql' ? mysqlResolvedTitleHint : localResolvedTitleHint;
+  const activeGradeHint = bankSource === 'mysql' ? mysqlResolvedGradeHint : localResolvedGradeHint;
 
   const handleSendToCreator = () => {
     if (activeSelectedList.length === 0) return;
@@ -782,14 +788,16 @@ export function QuizBankTab({
             ☁️ Ngân hàng D1 (Toán 1–9 · Học kỳ 1, 2)
             {d1LoadedOnce ? ` (${d1RawItems.length})` : ''}
           </button>
-          <button
-            type="button"
-            className={`admin-btn ${bankSource === 'teacher' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
-            onClick={() => switchBankSource('teacher')}
-          >
-            👩‍🏫 Ngân hàng GV
-            {teacherLoadedOnce ? ` (${teacherRawItems.length})` : ''}
-          </button>
+          {!isAdmin && (
+            <button
+              type="button"
+              className={`admin-btn ${bankSource === 'teacher' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+              onClick={() => switchBankSource('teacher')}
+            >
+              👩‍🏫 Ngân hàng GV
+              {teacherLoadedOnce ? ` (${teacherRawItems.length})` : ''}
+            </button>
+          )}
         </div>
       </div>
 
@@ -1239,11 +1247,7 @@ export function QuizBankTab({
                 }}
               >
                 <span>{localBanner}</span>
-                <button
-                  type="button"
-                  className="admin-link-btn"
-                  onClick={() => setLocalBanner('')}
-                >
+                <button type="button" className="admin-link-btn" onClick={() => setLocalBanner('')}>
                   Đóng
                 </button>
               </div>
@@ -1416,8 +1420,8 @@ export function QuizBankTab({
                 }}
               >
                 <div>
-                  Tổng số: <strong>{localScopedQuestions.length.toLocaleString('vi-VN')}</strong> câu
-                  hỏi{localDynamicOnly ? ' động' : ''}
+                  Tổng số: <strong>{localScopedQuestions.length.toLocaleString('vi-VN')}</strong>{' '}
+                  câu hỏi{localDynamicOnly ? ' động' : ''}
                   <span style={{ marginLeft: '0.75rem' }}>
                     TN ({localScopeTypeCounts.mcq}) · Đ/S ({localScopeTypeCounts.msq}) · TLN (
                     {localScopeTypeCounts.sa}) · TL ({localScopeTypeCounts.tl})
@@ -1551,9 +1555,7 @@ export function QuizBankTab({
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  onClick={() =>
-                    void (isTeacherBank ? loadTeacherBank(true) : loadD1Bank(true))
-                  }
+                  onClick={() => void (isTeacherBank ? loadTeacherBank(true) : loadD1Bank(true))}
                 >
                   Thử lại
                 </button>

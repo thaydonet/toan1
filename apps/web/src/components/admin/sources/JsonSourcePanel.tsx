@@ -2,13 +2,15 @@ import { useState, type ChangeEvent } from 'react';
 import type { ExamQuestion } from '@toan1/shared';
 import { FileJson, Upload, Wrench } from 'lucide-react';
 import { validateJsonContent } from '../../../lib/cong-cu/quizJsonValidator';
+import { detectGradeAndChapterFromText } from '../../../lib/exam/d1BankImport';
 import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
 
 interface JsonSourcePanelProps {
+  isAdmin?: boolean;
   onImportQuestions: (questions: ExamQuestion[], titleHint: string, gradeHint: string) => void;
 }
 
-export function JsonSourcePanel({ onImportQuestions }: JsonSourcePanelProps) {
+export function JsonSourcePanel({ isAdmin = false, onImportQuestions }: JsonSourcePanelProps) {
   const [jsonText, setJsonText] = useState('');
   const [status, setStatus] = useState<{
     type: 'success' | 'warning' | 'error';
@@ -47,13 +49,20 @@ export function JsonSourcePanel({ onImportQuestions }: JsonSourcePanelProps) {
       return;
     }
 
+    const firstDangToan = recovered.questions.find((q) => q.dang_toan)?.dang_toan ?? '';
+    const detectedGrade =
+      detectGradeAndChapterFromText(recovered.title).grade ??
+      detectGradeAndChapterFromText(firstDangToan).grade;
+    const gradeMatch = detectedGrade ? /\b(1[0-2]|[1-9])\b/.exec(detectedGrade) : null;
+    const resolvedGradeHint = gradeMatch?.[1] ? `Lớp ${gradeMatch[1]}` : 'Khác';
+
     setStatus({
       type: recovered.rawParsedSuccessfully ? 'success' : 'warning',
       msg: `Đã nạp ${recovered.questions.length} câu hỏi.${
         recovered.warnings.length ? ` ${recovered.warnings.join(' ')}` : ''
       }`,
     });
-    onImportQuestions(recovered.questions, recovered.title, 'Khác');
+    onImportQuestions(recovered.questions, recovered.title, resolvedGradeHint);
   };
 
   return (
@@ -73,6 +82,19 @@ export function JsonSourcePanel({ onImportQuestions }: JsonSourcePanelProps) {
           </h3>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#4f685d' }}>
             Hỗ trợ file JSON chuẩn hoặc phục hồi JSON có lỗi escape LaTeX / dấu phẩy thừa.
+          </p>
+          <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#166534' }}>
+            {isAdmin ? (
+              <>
+                Sau khi bấm <strong>Xuất bản đề lên D1</strong>, toàn bộ câu hỏi trong file JSON sẽ
+                tự động được lưu vào <strong>Ngân hàng D1</strong>.
+              </>
+            ) : (
+              <>
+                Sau khi bấm <strong>Xuất bản đề lên D1</strong>, toàn bộ câu hỏi trong file JSON sẽ
+                tự động được lưu vào <strong>Ngân hàng GV (cá nhân)</strong> của bạn.
+              </>
+            )}
           </p>
         </div>
 

@@ -53,8 +53,7 @@ export function D1AddQuestionModal({
   onUpdated,
 }: D1AddQuestionModalProps) {
   const isEditing = Boolean(editingRecord);
-  const isTeacherBank =
-    bankScope === 'teacher' || editingRecord?.bankScope === 'teacher';
+  const isTeacherBank = bankScope === 'teacher' || editingRecord?.bankScope === 'teacher';
   const bankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
   const [activeTab, setActiveTab] = useState<'single' | 'json'>(initialTab);
 
@@ -379,9 +378,7 @@ export function D1AddQuestionModal({
       role="dialog"
       aria-modal="true"
       aria-label={
-        isEditing
-          ? `Sửa câu hỏi ${bankLabel}`
-          : `Thêm câu hỏi hoặc Import JSON vào ${bankLabel}`
+        isEditing ? `Sửa câu hỏi ${bankLabel}` : `Thêm câu hỏi hoặc Import JSON vào ${bankLabel}`
       }
     >
       <div className="admin-modal" style={{ maxWidth: 820 }}>
@@ -692,11 +689,7 @@ export function D1AddQuestionModal({
               </button>
               <button type="submit" className="admin-btn admin-btn-primary" disabled={busy}>
                 {isEditing ? <Pencil size={15} /> : <Plus size={15} />}{' '}
-                {busy
-                  ? 'Đang lưu...'
-                  : isEditing
-                    ? 'Lưu thay đổi'
-                    : `Lưu vào ${bankLabel}`}
+                {busy ? 'Đang lưu...' : isEditing ? 'Lưu thay đổi' : `Lưu vào ${bankLabel}`}
               </button>
             </div>
           </form>

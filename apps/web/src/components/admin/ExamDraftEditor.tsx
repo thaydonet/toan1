@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type {
   AdminExamDetail,
+  ExamBankImportSummary,
   ExamDifficulty,
   ExamQuestion,
   ExamQuestionType,
@@ -115,6 +116,7 @@ export function ExamDraftEditor({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [savedExam, setSavedExam] = useState<AdminExamDetail | null>(null);
+  const [savedBankImport, setSavedBankImport] = useState<ExamBankImportSummary | null>(null);
   const [copied, setCopied] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(true);
 
@@ -181,6 +183,7 @@ export function ExamDraftEditor({
   const handleSave = async () => {
     setError('');
     setSavedExam(null);
+    setSavedBankImport(null);
 
     if (draft.title.trim().length < 3) {
       setError('Vui lòng nhập tên đề thi (tối thiểu 3 ký tự).');
@@ -245,11 +248,15 @@ export function ExamDraftEditor({
         setSavedExam(res.exam);
         onSaved(res.exam);
       } else {
-        const res = await apiRequest<{ exam: AdminExamDetail }>('/api/v1/admin/exams', {
+        const res = await apiRequest<{
+          exam: AdminExamDetail;
+          bankImport?: ExamBankImportSummary;
+        }>('/api/v1/admin/exams', {
           method: 'POST',
           body: payload,
         });
         setSavedExam(res.exam);
+        setSavedBankImport(res.bankImport ?? null);
         onSaved(res.exam);
       }
     } catch (err) {
@@ -325,6 +332,13 @@ export function ExamDraftEditor({
             >
               <span>
                 ✅ Đã lưu đề thi <strong>{savedExam.title}</strong> lên Cloudflare D1!
+                {savedBankImport && savedBankImport.insertedCount > 0 && (
+                  <span style={{ display: 'block', marginTop: '0.25rem', fontSize: '0.84rem' }}>
+                    {savedBankImport.scope === 'teacher'
+                      ? `👩‍🏫 Đã tự động đưa ${savedBankImport.insertedCount} câu hỏi từ JSON vào Ngân hàng GV (cá nhân) (${savedBankImport.grade}).`
+                      : `☁️ Đã tự động đưa ${savedBankImport.insertedCount} câu hỏi từ JSON vào Ngân hàng D1 (${savedBankImport.grade}).`}
+                  </span>
+                )}
               </span>
               <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
                 <button

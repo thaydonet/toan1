@@ -1308,7 +1308,12 @@ export function createD1Repository(db: D1Database): Toan1Repository {
            LIMIT 1`,
         )
         .bind(numId)
-        .first<{ id: number; source: string | null; created_by: string | null; created_at: string }>();
+        .first<{
+          id: number;
+          source: string | null;
+          created_by: string | null;
+          created_at: string;
+        }>();
 
       if (!existing) {
         return null;

@@ -158,7 +158,13 @@ export function ExamCreatorStudio({
               <strong>
                 {src.icon} {src.title}
               </strong>
-              <span>{src.sub}</span>
+              <span>
+                {src.id === 'bank'
+                  ? isAdmin
+                    ? 'api.hoc.io.vn · D1'
+                    : 'api.hoc.io.vn · D1 · GV'
+                  : src.sub}
+              </span>
             </button>
           ))}
         </div>
@@ -180,6 +186,7 @@ export function ExamCreatorStudio({
       )}
       {activeSource === 'json' && (
         <JsonSourcePanel
+          isAdmin={isAdmin}
           onImportQuestions={(qs, title, grade) => handleImport('json', qs, title, grade)}
         />
       )}

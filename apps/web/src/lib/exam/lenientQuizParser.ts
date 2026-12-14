@@ -77,17 +77,50 @@ function normalizeParsedQuiz(parsed: unknown): { title: string; questions: ExamQ
   const questions: ExamQuestion[] = rawQuestions.map((raw, index) => {
     const q = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     const type = normalizeQuestionType(q.type);
+    const questionText = String(q.question ?? '');
+    const option_a = String(q.option_a ?? q.optionA ?? '');
+    const option_b = String(q.option_b ?? q.optionB ?? '');
+    const option_c = String(q.option_c ?? q.optionC ?? '');
+    const option_d = String(q.option_d ?? q.optionD ?? '');
+    const correct_option = String(q.correct_option ?? q.correct ?? '').trim();
+    const explanation = String(q.explanation ?? '');
+    const rawIsDynamic = q.is_dynamic ?? q.isDynamic;
+    const isDynamic =
+      rawIsDynamic === true ||
+      rawIsDynamic === 1 ||
+      rawIsDynamic === '1' ||
+      rawIsDynamic === 'true' ||
+      hasDynamicTemplateTokens({
+        question: questionText,
+        option_a,
+        option_b,
+        option_c,
+        option_d,
+        correct_option,
+        explanation,
+      });
+    const rawDangToan = q.dang_toan ?? q.questionType ?? q.question_type;
+    const dang_toan = typeof rawDangToan === 'string' ? rawDangToan.trim() : '';
+    const grade = typeof q.grade === 'string' ? q.grade.trim() : '';
+    const chapter = typeof q.chapter === 'string' ? q.chapter.trim() : '';
+    const lesson = typeof q.lesson === 'string' ? q.lesson.trim() : '';
+
     return {
       id: typeof q.id === 'string' && q.id.trim() ? q.id.trim() : `q_${Date.now()}_${index + 1}`,
       type,
-      question: String(q.question ?? ''),
-      option_a: String(q.option_a ?? q.optionA ?? ''),
-      option_b: String(q.option_b ?? q.optionB ?? ''),
-      option_c: String(q.option_c ?? q.optionC ?? ''),
-      option_d: String(q.option_d ?? q.optionD ?? ''),
-      correct_option: String(q.correct_option ?? q.correct ?? '').trim(),
-      explanation: String(q.explanation ?? ''),
+      question: questionText,
+      option_a,
+      option_b,
+      option_c,
+      option_d,
+      correct_option,
+      explanation,
       difficulty: normalizeDifficulty(q.difficulty ?? q.difficulty_level),
+      ...(isDynamic ? { is_dynamic: true } : {}),
+      ...(dang_toan ? { dang_toan } : {}),
+      ...(grade ? { grade } : {}),
+      ...(chapter ? { chapter } : {}),
+      ...(lesson ? { lesson } : {}),
       ...(typeof q.needs_review === 'boolean' ? { needs_review: q.needs_review } : {}),
       ...(typeof q.review_notes === 'string' ? { review_notes: q.review_notes } : {}),
     };
@@ -120,6 +153,7 @@ function extractQuestionFromBlock(block: string, index: number): ExamQuestion | 
   const optD = extractField('option_d') || extractField('optionD');
   const correct = extractField('correct_option') || extractField('correct');
   const explanation = extractField('explanation');
+  const dangToan = extractField('dang_toan');
   const type = normalizeQuestionType(extractField('type'));
 
   if (!question && !optA && !optB && !optC && !optD) {
@@ -137,6 +171,7 @@ function extractQuestionFromBlock(block: string, index: number): ExamQuestion | 
     correct_option: correct.trim(),
     explanation,
     difficulty: normalizeDifficulty(extractField('difficulty_level') || extractField('difficulty')),
+    ...(dangToan ? { dang_toan: dangToan } : {}),
   };
 }
 
