@@ -275,6 +275,13 @@ export function toExamQuestion(
   const isTeacherBank = q.sourceBank === 'teacher';
   const isD1 = q.sourceBank === 'd1' || isTeacherBank;
   const localBankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
+  const resolvedBankQuestionId = isD1
+    ? /^\d+$/.test(q.rawId ?? '')
+      ? Number.parseInt(q.rawId!, 10)
+      : q.id > 0
+        ? q.id
+        : undefined
+    : q.id;
 
   return {
     id: isD1 ? q.rawId || `d1_${q.id}` : `qb_${q.id}`,
@@ -292,7 +299,7 @@ export function toExamQuestion(
     explanation,
     difficulty: q.difficulty,
     source_bank: isD1 ? 'd1' : 'hoc_io_vn',
-    ...(!isD1 ? { bank_question_id: q.id } : {}),
+    ...(resolvedBankQuestionId !== undefined ? { bank_question_id: resolvedBankQuestionId } : {}),
     is_dynamic: q.isDynamic,
     source: isD1
       ? sourceParts.length > 0

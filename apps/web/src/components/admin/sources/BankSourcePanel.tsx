@@ -85,6 +85,7 @@ function resolveD1GradeHint(gradeLabel: string): string {
 }
 
 function toD1ExamQuestion(item: BankQuestionRecord, bankLabel: string): ExamQuestion {
+  const numericBankId = /^\d+$/.test(item.id) ? Number.parseInt(item.id, 10) : undefined;
   return {
     id: item.id,
     type: item.type,
@@ -97,6 +98,7 @@ function toD1ExamQuestion(item: BankQuestionRecord, bankLabel: string): ExamQues
     explanation: item.explanation,
     difficulty: item.difficulty,
     source_bank: 'd1',
+    ...(numericBankId !== undefined ? { bank_question_id: numericBankId } : {}),
     ...(item.isDynamic ? { is_dynamic: true } : {}),
     source: [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || bankLabel,
   };

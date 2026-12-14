@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type SyntheticEvent } from 'react';
 import type {
   BankQuestionRecord,
+  BankQuestionSyncSummary,
   BankScope,
   ExamDifficulty,
   ExamQuestionType,
@@ -34,7 +35,7 @@ interface D1AddQuestionModalProps {
   existingLessons: string[];
   onClose: () => void;
   onSaved: (result: { insertedCount: number; targetGrade: string }) => void;
-  onUpdated?: (updated: BankQuestionRecord) => void;
+  onUpdated?: (updated: BankQuestionRecord, syncSummary?: BankQuestionSyncSummary) => void;
 }
 
 export function D1AddQuestionModal({
@@ -73,6 +74,8 @@ export function D1AddQuestionModal({
   const [correctOption, setCorrectOption] = useState('A');
   const [explanation, setExplanation] = useState('');
   const [previewTick, setPreviewTick] = useState(0);
+  const [syncLinkedExams, setSyncLinkedExams] = useState(true);
+  const [includeSubmittedOfficial, setIncludeSubmittedOfficial] = useState(false);
 
   // Tab 2: JSON import state
   const [jsonText, setJsonText] = useState('');
@@ -109,6 +112,8 @@ export function D1AddQuestionModal({
       setOptionD(editingRecord.option_d || '');
       setCorrectOption(editingRecord.correct_option || '');
       setExplanation(editingRecord.explanation || '');
+      setSyncLinkedExams(true);
+      setIncludeSubmittedOfficial(false);
       return;
     }
 
@@ -246,33 +251,35 @@ export function D1AddQuestionModal({
             : correctOption.trim();
 
       if (editingRecord) {
-        const res = await apiRequest<{ item: BankQuestionRecord }>(
-          `/api/v1/admin/bank/${encodeURIComponent(editingRecord.id)}`,
-          {
-            method: 'PUT',
-            body: {
-              grade: grade.trim() || 'Toán 9',
-              chapter: chapter.trim(),
-              lesson: lesson.trim(),
-              ...(questionType.trim() ? { questionType: questionType.trim() } : {}),
-              type,
-              question: question.trim(),
-              ...(type === 'mcq' || type === 'msq'
-                ? {
-                    option_a: optionA,
-                    option_b: optionB,
-                    option_c: optionC,
-                    option_d: optionD,
-                  }
-                : {}),
-              correct_option: normalizedCorrect,
-              explanation: explanation.trim(),
-              difficulty,
-              is_dynamic: effectiveDynamic,
-            },
+        const res = await apiRequest<{
+          item: BankQuestionRecord;
+          syncSummary?: BankQuestionSyncSummary;
+        }>(`/api/v1/admin/bank/${encodeURIComponent(editingRecord.id)}`, {
+          method: 'PUT',
+          body: {
+            grade: grade.trim() || 'Toán 9',
+            chapter: chapter.trim(),
+            lesson: lesson.trim(),
+            ...(questionType.trim() ? { questionType: questionType.trim() } : {}),
+            type,
+            question: question.trim(),
+            ...(type === 'mcq' || type === 'msq'
+              ? {
+                  option_a: optionA,
+                  option_b: optionB,
+                  option_c: optionC,
+                  option_d: optionD,
+                }
+              : {}),
+            correct_option: normalizedCorrect,
+            explanation: explanation.trim(),
+            difficulty,
+            is_dynamic: effectiveDynamic,
+            syncLinkedExams,
+            includeSubmittedOfficial,
           },
-        );
-        onUpdated?.(res.item);
+        });
+        onUpdated?.(res.item, res.syncSummary);
         onClose();
         return;
       }
@@ -683,6 +690,56 @@ export function D1AddQuestionModal({
               </div>
             )}
 
+            {isEditing && (
+              <div
+                style={{
+                  padding: '0.65rem 0.8rem',
+                  borderRadius: '0.65rem',
+                  background: '#f8fafc',
+                  border: '1px solid #cbd5e1',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.4rem',
+                  fontSize: '0.82rem',
+                }}
+              >
+                <label
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600 }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={syncLinkedExams}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setSyncLinkedExams(next);
+                      if (!next) setIncludeSubmittedOfficial(false);
+                    }}
+                  />
+                  Tự động đồng bộ cập nhật vào các đề thi đang sử dụng câu hỏi này (an toàn cho đề
+                  luyện tập &amp; đề chưa có bài nộp)
+                </label>
+                {syncLinkedExams && (
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      marginLeft: '1.3rem',
+                      color: '#475569',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={includeSubmittedOfficial}
+                      onChange={(e) => setIncludeSubmittedOfficial(e.target.checked)}
+                    />
+                    Bao gồm cả đề chính thức đã có học sinh nộp bài (chỉ cập nhật nội dung tại chỗ,
+                    giữ nguyên thứ tự câu)
+                  </label>
+                )}
+              </div>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
               <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>
                 Hủy
@@ -878,6 +935,56 @@ export function D1AddQuestionModal({
                   <strong style={{ color: '#b91c1c', fontSize: '0.85rem' }}>
                     {parsedJson.warnings[0] || 'Chưa nhận diện được câu hỏi hợp lệ.'}
                   </strong>
+                )}
+              </div>
+            )}
+
+            {isEditing && (
+              <div
+                style={{
+                  padding: '0.65rem 0.8rem',
+                  borderRadius: '0.65rem',
+                  background: '#f8fafc',
+                  border: '1px solid #cbd5e1',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.4rem',
+                  fontSize: '0.82rem',
+                }}
+              >
+                <label
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600 }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={syncLinkedExams}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setSyncLinkedExams(next);
+                      if (!next) setIncludeSubmittedOfficial(false);
+                    }}
+                  />
+                  Tự động đồng bộ cập nhật vào các đề thi đang sử dụng câu hỏi này (an toàn cho đề
+                  luyện tập &amp; đề chưa có bài nộp)
+                </label>
+                {syncLinkedExams && (
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      marginLeft: '1.3rem',
+                      color: '#475569',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={includeSubmittedOfficial}
+                      onChange={(e) => setIncludeSubmittedOfficial(e.target.checked)}
+                    />
+                    Bao gồm cả đề chính thức đã có học sinh nộp bài (chỉ cập nhật nội dung tại chỗ,
+                    giữ nguyên thứ tự câu)
+                  </label>
                 )}
               </div>
             )}

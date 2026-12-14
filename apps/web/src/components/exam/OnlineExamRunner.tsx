@@ -11,7 +11,11 @@ import { useAuth } from '../../lib/auth';
 import ExamWorkspace from './ExamWorkspace';
 
 const DRAFT_DEBOUNCE_MS = 10_000;
+const DRAFT_DEBOUNCE_JITTER_MS = 4_000;
 const DRAFT_SYNC_INTERVAL_MS = 45_000;
+const DRAFT_SYNC_INTERVAL_JITTER_MS = 20_000;
+const ONLINE_RECONNECT_MIN_JITTER_MS = 500;
+const ONLINE_RECONNECT_MAX_JITTER_MS = 3_500;
 const AUTO_SUBMIT_MAX_JITTER_MS = 3_500;
 const SUBMIT_RETRY_DELAYS_MS = [800, 1_800, 3_200] as const;
 
@@ -21,6 +25,26 @@ function sleep(ms: number): Promise<void> {
 
 function isTransientSubmitError(err: unknown): boolean {
   return err instanceof ApiError && (err.status === 0 || err.status === 429 || err.status >= 500);
+}
+
+async function runWithTransientRetry<T>(
+  action: () => Promise<T>,
+  onRetry?: (attemptNumber: number, totalTries: number) => void,
+): Promise<T> {
+  const totalTries = SUBMIT_RETRY_DELAYS_MS.length + 1;
+  for (let idx = 0; idx < totalTries; idx += 1) {
+    try {
+      return await action();
+    } catch (err) {
+      const baseDelay = SUBMIT_RETRY_DELAYS_MS[idx];
+      if (baseDelay === undefined || !isTransientSubmitError(err)) {
+        throw err;
+      }
+      onRetry?.(idx + 2, totalTries);
+      await sleep(baseDelay + Math.floor(Math.random() * 400));
+    }
+  }
+  throw new Error('Không thể kết nối máy chủ.');
 }
 
 function emptyDraft(): ExamDraft {
@@ -277,7 +301,8 @@ export function OnlineExamRunner() {
 
   useEffect(() => {
     if (!attempt || attempt.practiceMode || result || conflict) return;
-    const debounce = window.setTimeout(() => void flushDraft(), DRAFT_DEBOUNCE_MS);
+    const delayMs = DRAFT_DEBOUNCE_MS + Math.floor(Math.random() * DRAFT_DEBOUNCE_JITTER_MS);
+    const debounce = window.setTimeout(() => void flushDraft(), delayMs);
     return () => {
       window.clearTimeout(debounce);
     };
@@ -285,11 +310,26 @@ export function OnlineExamRunner() {
 
   useEffect(() => {
     if (!attempt || attempt.practiceMode || result || conflict) return;
-    const onOnline = () => void flushDraft();
-    const interval = window.setInterval(() => void flushDraft(), DRAFT_SYNC_INTERVAL_MS);
+    let reconnectTimer: number | null = null;
+    const onOnline = () => {
+      if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
+      const jitter =
+        ONLINE_RECONNECT_MIN_JITTER_MS +
+        Math.floor(
+          Math.random() * (ONLINE_RECONNECT_MAX_JITTER_MS - ONLINE_RECONNECT_MIN_JITTER_MS),
+        );
+      reconnectTimer = window.setTimeout(() => {
+        reconnectTimer = null;
+        void flushDraft();
+      }, jitter);
+    };
+    const intervalMs =
+      DRAFT_SYNC_INTERVAL_MS + Math.floor(Math.random() * DRAFT_SYNC_INTERVAL_JITTER_MS);
+    const interval = window.setInterval(() => void flushDraft(), intervalMs);
     window.addEventListener('online', onOnline);
     return () => {
       window.clearInterval(interval);
+      if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
       window.removeEventListener('online', onOnline);
     };
   }, [attempt, result, conflict, flushDraft]);
@@ -323,21 +363,8 @@ export function OnlineExamRunner() {
           }
         }
 
-        const runWithRetry = async <T,>(action: () => Promise<T>): Promise<T> => {
-          const totalTries = SUBMIT_RETRY_DELAYS_MS.length + 1;
-          for (let idx = 0; idx < totalTries; idx += 1) {
-            try {
-              return await action();
-            } catch (err) {
-              const baseDelay = SUBMIT_RETRY_DELAYS_MS[idx];
-              if (baseDelay === undefined || !isTransientSubmitError(err)) {
-                throw err;
-              }
-              setSaveStatus(`Máy chủ đang bận, tự động gửi lại (${idx + 2}/${totalTries})...`);
-              await sleep(baseDelay + Math.floor(Math.random() * 400));
-            }
-          }
-          throw new Error('Không nộp được bài.');
+        const notifyRetry = (attemptNo: number, total: number) => {
+          setSaveStatus(`Máy chủ đang bận, tự động gửi lại (${attemptNo}/${total})...`);
         };
 
         if (localPeriodicEntryRef.current) {
@@ -354,15 +381,17 @@ export function OnlineExamRunner() {
         }
 
         if (attempt.practiceMode && exam) {
-          const res = await runWithRetry(() =>
-            apiRequest<{ result: SubmissionResult }>(`/api/v1/exams/${exam.id}/practice-grade`, {
-              method: 'POST',
-              body: {
-                answers: draftRef.current.answers,
-                practiceMeta: attempt.practiceMeta ?? [],
-                startedAt: attempt.startedAt,
-              },
-            }),
+          const res = await runWithTransientRetry(
+            () =>
+              apiRequest<{ result: SubmissionResult }>(`/api/v1/exams/${exam.id}/practice-grade`, {
+                method: 'POST',
+                body: {
+                  answers: draftRef.current.answers,
+                  practiceMeta: attempt.practiceMeta ?? [],
+                  startedAt: attempt.startedAt,
+                },
+              }),
+            notifyRetry,
           );
           setResult(res.result);
           setPending(false);
@@ -370,22 +399,24 @@ export function OnlineExamRunner() {
           return;
         }
 
-        const res = await runWithRetry(() =>
-          apiRequest<{ result: SubmissionResult }>(
-            `/api/v1/exam-attempts/${attempt.attemptId}/submit`,
-            {
-              method: 'POST',
-              body: {
-                attemptToken: attempt.attemptToken,
-                answers: draftRef.current.answers,
-                studentName: draftRef.current.studentName,
-                studentEmail: draftRef.current.studentEmail,
-                studentClass: draftRef.current.studentClass,
-                studentCode: draftRef.current.studentCode,
-                tabSwitchCount: tabSwitchRef.current,
+        const res = await runWithTransientRetry(
+          () =>
+            apiRequest<{ result: SubmissionResult }>(
+              `/api/v1/exam-attempts/${attempt.attemptId}/submit`,
+              {
+                method: 'POST',
+                body: {
+                  attemptToken: attempt.attemptToken,
+                  answers: draftRef.current.answers,
+                  studentName: draftRef.current.studentName,
+                  studentEmail: draftRef.current.studentEmail,
+                  studentClass: draftRef.current.studentClass,
+                  studentCode: draftRef.current.studentCode,
+                  tabSwitchCount: tabSwitchRef.current,
+                },
               },
-            },
-          ),
+            ),
+          notifyRetry,
         );
         setResult(res.result);
         setPending(false);
@@ -452,20 +483,23 @@ export function OnlineExamRunner() {
     setBusy(true);
     setError('');
     try {
-      const res = await apiRequest<{ attempt: SubmissionAttempt }>(
-        `/api/v1/exams/${exam.id}/attempts`,
-        {
-          method: 'POST',
-          body: {
-            password: password || undefined,
-            studentName: exam.isOfficialExam ? draftRef.current.studentName.trim() : '',
-            studentEmail: exam.isOfficialExam
-              ? draftRef.current.studentEmail.trim() || user?.email || ''
-              : '',
-            studentClass: exam.isOfficialExam ? draftRef.current.studentClass.trim() : '',
-            studentCode: exam.isOfficialExam ? draftRef.current.studentCode.trim() : '',
-            fresh,
-          },
+      const res = await runWithTransientRetry(
+        () =>
+          apiRequest<{ attempt: SubmissionAttempt }>(`/api/v1/exams/${exam.id}/attempts`, {
+            method: 'POST',
+            body: {
+              password: password || undefined,
+              studentName: exam.isOfficialExam ? draftRef.current.studentName.trim() : '',
+              studentEmail: exam.isOfficialExam
+                ? draftRef.current.studentEmail.trim() || user?.email || ''
+                : '',
+              studentClass: exam.isOfficialExam ? draftRef.current.studentClass.trim() : '',
+              studentCode: exam.isOfficialExam ? draftRef.current.studentCode.trim() : '',
+              fresh,
+            },
+          }),
+        (attemptNo, total) => {
+          setSaveStatus(`Phòng thi đang đông, tự động thử lại (${attemptNo}/${total})...`);
         },
       );
       if (!res.attempt.practiceMode) {

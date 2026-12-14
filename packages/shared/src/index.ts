@@ -135,9 +135,12 @@ export interface PublicExamSummary {
   updatedAt: string;
 }
 
-export interface AdminExamDetail extends PublicExamSummary {
-  questions: ExamQuestion[];
+export interface AdminExamSummary extends PublicExamSummary {
   submissionCount?: number;
+}
+
+export interface AdminExamDetail extends AdminExamSummary {
+  questions: ExamQuestion[];
 }
 
 export interface ExamDraft {
@@ -248,6 +251,12 @@ export interface ExamBankImportSummary {
   scope: BankScope;
   insertedCount: number;
   grade: string;
+}
+
+export interface BankQuestionSyncSummary {
+  linkedExamCount: number;
+  syncedExamCount: number;
+  skippedSubmittedCount: number;
 }
 
 export const TEACHER_PRIVATE_BANK_SOURCE = 'teacher_private';

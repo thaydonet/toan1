@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import type {
-  AdminExamDetail,
+  AdminExamSummary,
   AssignmentType,
   TeacherAssignment,
   TeacherStudentRecord,
@@ -36,7 +36,7 @@ type ActivePanel = null | 'add-student' | 'assign-lesson' | 'assign-exam' | 'sen
 
 export function StudentsTab() {
   const [students, setStudents] = useState<TeacherStudentRecord[]>([]);
-  const [exams, setExams] = useState<AdminExamDetail[]>([]);
+  const [exams, setExams] = useState<AdminExamSummary[]>([]);
   const [assignments, setAssignments] = useState<TeacherAssignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -84,7 +84,7 @@ export function StudentsTab() {
     try {
       const [stuRes, exRes, assignRes] = await Promise.all([
         apiRequest<{ items: TeacherStudentRecord[] }>('/api/v1/admin/students'),
-        apiRequest<{ items: AdminExamDetail[] }>('/api/v1/admin/exams'),
+        apiRequest<{ items: AdminExamSummary[] }>('/api/v1/admin/exams'),
         apiRequest<{ items: TeacherAssignment[] }>('/api/v1/admin/assignments'),
       ]);
       setStudents(stuRes.items ?? []);

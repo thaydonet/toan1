@@ -330,7 +330,8 @@ export function createMemoryRepository(
             exam.is_public === 1 &&
             (!gradeFilter || gradeFilter === 'all' || exam.grade === gradeFilter),
         )
-        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(({ questions_json: _q, ...summary }) => summary);
     },
 
     async getExamBySlugOrId(slugOrId: string) {
@@ -359,7 +360,8 @@ export function createMemoryRepository(
               submissionCount += 1;
             }
           }
-          return { ...exam, submission_count: submissionCount };
+          const { questions_json: _q, ...summary } = exam;
+          return { ...summary, submission_count: submissionCount };
         })
         .sort((a, b) => b.created_at.localeCompare(a.created_at));
     },
@@ -465,6 +467,20 @@ export function createMemoryRepository(
       );
     },
 
+    async listLinkedExamIdsByBankQuestion(sourceBank: 'hoc_io_vn' | 'd1', bankQuestionId: number) {
+      const examIds = new Set<string>();
+      for (const [examId, links] of examBankQuestions.entries()) {
+        if (
+          links.some(
+            (link) => link.sourceBank === sourceBank && link.bankQuestionId === bankQuestionId,
+          )
+        ) {
+          examIds.add(examId);
+        }
+      }
+      return [...examIds];
+    },
+
     async deleteExam(id: string) {
       const deleted = exams.delete(id);
       if (deleted) {
@@ -481,6 +497,16 @@ export function createMemoryRepository(
         if (exam.slug === slug) return true;
       }
       return false;
+    },
+
+    async countSubmittedAttemptsForExam(examId: string) {
+      let count = 0;
+      for (const attempt of examAttempts.values()) {
+        if (attempt.exam_id === examId && attempt.status === 'submitted') {
+          count += 1;
+        }
+      }
+      return count;
     },
 
     async countAttemptsForExamActor(examId: string, userId: string | null, studentEmail: string) {

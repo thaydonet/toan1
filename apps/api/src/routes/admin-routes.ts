@@ -2,9 +2,11 @@ import {
   normalizeMsqCorrectOption,
   TEACHER_PRIVATE_BANK_SOURCE,
   type AdminExamDetail,
+  type AdminExamSummary,
   type AdminSubmissionDetail,
   type AdminSubmissionSummary,
   type BankQuestionRecord,
+  type BankQuestionSyncSummary,
   type BankScope,
   type ExamBankImportSummary,
   type ExamQuestion,
@@ -15,7 +17,10 @@ import type { BankQuestionRow, UserRow } from '../repositories/types.js';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { hashPassword, toPublicUser } from '../services/auth-service.js';
 import { buildLmsNotificationEmail } from '../services/email-service.js';
-import { extractExamBankLinks } from '../services/bank-dynamic-hydrator.js';
+import {
+  extractD1BankQuestionId,
+  extractExamBankLinks,
+} from '../services/bank-dynamic-hydrator.js';
 import {
   applyEssayGrades,
   countQuestionTypes,
@@ -331,10 +336,9 @@ export async function handleAdminRoutes(
   // List & create exams
   if (method === 'GET' && path === '/api/v1/admin/exams') {
     const rows = await ctx.repo.listAdminExams(creatorScope);
-    const items: AdminExamDetail[] = rows.map((row) => ({
+    const items: AdminExamSummary[] = rows.map((row) => ({
       ...toPublicExamSummary(row),
       submissionCount: row.submission_count,
-      questions: parseJsonSafe<ExamQuestion[]>(row.questions_json, []),
     }));
     return jsonResponse({ items });
   }
@@ -404,6 +408,7 @@ export async function handleAdminRoutes(
     );
 
     let bankImport: ExamBankImportSummary | undefined;
+    let finalExamQuestions = data.questions;
     if (data.sourceType === 'json') {
       const targetScope: BankScope = auth.user.role === 'admin' ? 'd1' : 'teacher';
       const bankCandidates = data.questions.filter((q) => !q.source_bank);
@@ -453,6 +458,27 @@ export async function handleAdminRoutes(
               insertedCount: inserted.length,
               grade: examBankGrade,
             };
+            if (inserted.length === bankCandidates.length) {
+              let insertCursor = 0;
+              const linkedQuestions = data.questions.map((q) => {
+                if (q.source_bank) return q;
+                const rec = inserted[insertCursor++];
+                if (!rec) return q;
+                const numId = Number(rec.id);
+                if (!Number.isInteger(numId) || numId <= 0) return q;
+                return {
+                  ...q,
+                  source_bank: 'd1' as const,
+                  bank_question_id: numId,
+                };
+              });
+              finalExamQuestions = linkedQuestions;
+              await ctx.repo.updateExamQuestionsJson(created.id, JSON.stringify(linkedQuestions));
+              await ctx.repo.syncExamBankQuestions(
+                created.id,
+                extractExamBankLinks(created.id, linkedQuestions),
+              );
+            }
           }
         } catch {
           /* non-fatal bank auto-import failure; exam creation already succeeded */
@@ -463,7 +489,7 @@ export async function handleAdminRoutes(
     const exam: AdminExamDetail = {
       ...toPublicExamSummary(created),
       submissionCount: 0,
-      questions: data.questions,
+      questions: finalExamQuestions,
     };
 
     return jsonResponse({ exam, ...(bankImport ? { bankImport } : {}) }, 201);
@@ -829,7 +855,94 @@ export async function handleAdminRoutes(
       if (!updated) {
         return jsonResponse({ error: 'Không tìm thấy câu hỏi.' }, 404);
       }
-      return jsonResponse({ item: toBankQuestionRecord(updated) });
+
+      const syncSummary: BankQuestionSyncSummary = {
+        linkedExamCount: 0,
+        syncedExamCount: 0,
+        skippedSubmittedCount: 0,
+      };
+
+      if (validation.data.syncLinkedExams) {
+        const numericBankId = Number(questionId);
+        if (Number.isInteger(numericBankId) && numericBankId > 0) {
+          const linkedExamIds = await ctx.repo.listLinkedExamIdsByBankQuestion('d1', numericBankId);
+          syncSummary.linkedExamCount = linkedExamIds.length;
+
+          for (const examId of linkedExamIds) {
+            const exam = await ctx.repo.getExamBySlugOrId(examId);
+            if (!exam) continue;
+            if (auth.user.role !== 'admin' && exam.created_by !== auth.user.id) continue;
+
+            const submittedCount =
+              exam.is_official_exam === 1
+                ? await ctx.repo.countSubmittedAttemptsForExam(exam.id)
+                : 0;
+            if (
+              exam.is_official_exam === 1 &&
+              submittedCount > 0 &&
+              !validation.data.includeSubmittedOfficial
+            ) {
+              syncSummary.skippedSubmittedCount += 1;
+              continue;
+            }
+
+            const examQuestions = parseJsonSafe<ExamQuestion[]>(exam.questions_json, []);
+            let changed = false;
+            const isMcqOrMsq = updated.type === 'mcq' || updated.type === 'msq';
+            const nextQuestions = examQuestions.map((eq) => {
+              if (eq.source_bank !== 'd1' || extractD1BankQuestionId(eq) !== numericBankId) {
+                return eq;
+              }
+              changed = true;
+              return {
+                id: eq.id,
+                type: updated.type,
+                question: updated.question,
+                ...(isMcqOrMsq
+                  ? {
+                      option_a: updated.option_a || '',
+                      option_b: updated.option_b || '',
+                      option_c: updated.option_c || '',
+                      option_d: updated.option_d || '',
+                    }
+                  : {}),
+                correct_option: updated.correct_option || '',
+                explanation: updated.explanation || '',
+                difficulty: updated.difficulty,
+                ...(eq.points !== undefined ? { points: eq.points } : {}),
+                ...(eq.source ? { source: eq.source } : {}),
+                source_bank: 'd1' as const,
+                bank_question_id: numericBankId,
+                is_dynamic: updated.is_dynamic === 1,
+                ...(eq.needs_review !== undefined ? { needs_review: eq.needs_review } : {}),
+                ...(eq.review_notes ? { review_notes: eq.review_notes } : {}),
+                ...(eq.grade ? { grade: eq.grade } : {}),
+                ...(eq.chapter ? { chapter: eq.chapter } : {}),
+                ...(eq.lesson ? { lesson: eq.lesson } : {}),
+                ...(eq.dang_toan ? { dang_toan: eq.dang_toan } : {}),
+              } satisfies ExamQuestion;
+            });
+
+            if (changed) {
+              const counts = countQuestionTypes(nextQuestions);
+              await ctx.repo.updateExam(exam.id, {
+                questionsJson: JSON.stringify(nextQuestions),
+                mcqCount: counts.mcq,
+                msqCount: counts.msq,
+                saCount: counts.sa,
+                tlCount: counts.tl,
+              });
+              await ctx.repo.syncExamBankQuestions(
+                exam.id,
+                extractExamBankLinks(exam.id, nextQuestions),
+              );
+              syncSummary.syncedExamCount += 1;
+            }
+          }
+        }
+      }
+
+      return jsonResponse({ item: toBankQuestionRecord(updated), syncSummary });
     }
 
     if (method === 'DELETE') {

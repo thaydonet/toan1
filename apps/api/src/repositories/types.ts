@@ -181,6 +181,8 @@ export interface ExamRow {
   updated_at: string;
 }
 
+export type ExamSummaryRow = Omit<ExamRow, 'questions_json'>;
+
 export interface ExamInsert {
   id: string;
   slug: string;
@@ -578,19 +580,24 @@ export interface Toan1Repository {
   invalidateAuthTokensForUser(userId: string, purpose: AuthTokenPurpose): Promise<void>;
 
   // Exams
-  listPublicExams(gradeFilter?: string): Promise<ExamRow[]>;
+  listPublicExams(gradeFilter?: string): Promise<ExamSummaryRow[]>;
   getExamBySlugOrId(slugOrId: string): Promise<ExamRow | null>;
   incrementExamViewCount(id: string): Promise<void>;
-  listAdminExams(creatorId?: string): Promise<Array<ExamRow & { submission_count: number }>>;
+  listAdminExams(creatorId?: string): Promise<Array<ExamSummaryRow & { submission_count: number }>>;
   insertExam(exam: ExamInsert): Promise<ExamRow>;
   updateExam(id: string, patch: ExamUpdate): Promise<ExamRow | null>;
   updateExamQuestionsJson(examId: string, questionsJson: string): Promise<void>;
   syncExamBankQuestions(examId: string, links: readonly ExamBankQuestionLink[]): Promise<void>;
   listExamBankQuestions(examId: string): Promise<ExamBankQuestionLink[]>;
+  listLinkedExamIdsByBankQuestion(
+    sourceBank: 'hoc_io_vn' | 'd1',
+    bankQuestionId: number,
+  ): Promise<string[]>;
   deleteExam(id: string): Promise<boolean>;
   examSlugExists(slug: string): Promise<boolean>;
 
   // Exam attempts & grading
+  countSubmittedAttemptsForExam(examId: string): Promise<number>;
   countAttemptsForExamActor(
     examId: string,
     userId: string | null,

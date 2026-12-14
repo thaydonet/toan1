@@ -145,7 +145,7 @@ describe('d1BankImport helpers', () => {
     const examQ = toExamQuestion(mapped, { materializeDynamic: false });
     expect(examQ.id).toBe('101');
     expect(examQ.source_bank).toBe('d1');
-    expect(examQ.bank_question_id).toBeUndefined();
+    expect(examQ.bank_question_id).toBe(101);
     expect(examQ.source).toContain('Ngân hàng D1');
 
     const tree = buildD1SidebarTree(records);
@@ -175,6 +175,7 @@ describe('d1BankImport helpers', () => {
     const examQ = toExamQuestion(mapped, { materializeDynamic: false });
     expect(examQ.id).toBe('202');
     expect(examQ.source_bank).toBe('d1');
+    expect(examQ.bank_question_id).toBe(202);
     expect(examQ.source).toContain('Ngân hàng GV');
   });
 });

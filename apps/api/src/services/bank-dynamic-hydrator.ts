@@ -41,12 +41,44 @@ export function extractHocBankQuestionId(
   return null;
 }
 
+export function extractD1BankQuestionId(
+  q: Pick<ExamQuestion, 'id' | 'source_bank' | 'bank_question_id'>,
+): number | null {
+  if (q.source_bank !== 'd1') return null;
+  if (
+    typeof q.bank_question_id === 'number' &&
+    Number.isInteger(q.bank_question_id) &&
+    q.bank_question_id > 0
+  ) {
+    return q.bank_question_id;
+  }
+  const match = /^(?:d1_)?(\d+)$/.exec((q.id || '').trim());
+  if (!match?.[1]) return null;
+  const parsed = Number.parseInt(match[1], 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
 export function extractExamBankLinks(
   examId: string,
   questions: readonly ExamQuestion[],
 ): ExamBankQuestionLink[] {
   const links: ExamBankQuestionLink[] = [];
   questions.forEach((q, idx) => {
+    if (q.source_bank === 'd1') {
+      const d1Id = extractD1BankQuestionId(q);
+      if (!d1Id) return;
+      links.push({
+        id: `${examId}:${idx + 1}:d1:${d1Id}`,
+        examId,
+        questionOrder: idx + 1,
+        questionUid: q.id,
+        sourceBank: 'd1',
+        bankQuestionId: d1Id,
+        isDynamic: q.is_dynamic === true || hasDynamicTemplateTokens(q),
+      });
+      return;
+    }
+
     const bankQuestionId = extractHocBankQuestionId(q);
     if (!bankQuestionId) return;
     links.push({
@@ -54,7 +86,7 @@ export function extractExamBankLinks(
       examId,
       questionOrder: idx + 1,
       questionUid: q.id,
-      sourceBank: q.source_bank === 'd1' ? 'd1' : 'hoc_io_vn',
+      sourceBank: 'hoc_io_vn',
       bankQuestionId,
       isDynamic: q.is_dynamic === true || hasDynamicTemplateTokens(q),
     });

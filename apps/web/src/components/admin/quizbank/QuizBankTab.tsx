@@ -1753,7 +1753,7 @@ export function QuizBankTab({
               void loadD1Bank(true);
             }
           }}
-          onUpdated={(updated) => {
+          onUpdated={(updated, syncSummary) => {
             if (isTeacherBank) {
               setTeacherRawItems((prev) =>
                 prev.map((item) => (item.id === updated.id ? updated : item)),
@@ -1770,7 +1770,19 @@ export function QuizBankTab({
               return next;
             });
             setEditingLocalRecord(null);
-            setLocalBanner(`✅ Đã cập nhật câu hỏi #${updated.id} trong ${localBankLabel}!`);
+            const syncNoteParts: string[] = [];
+            if (syncSummary && syncSummary.syncedExamCount > 0) {
+              syncNoteParts.push(`đã đồng bộ ${syncSummary.syncedExamCount} đề thi`);
+            }
+            if (syncSummary && syncSummary.skippedSubmittedCount > 0) {
+              syncNoteParts.push(
+                `bỏ qua ${syncSummary.skippedSubmittedCount} đề chính thức đã có bài nộp`,
+              );
+            }
+            const syncNote = syncNoteParts.length > 0 ? ` (${syncNoteParts.join('; ')})` : '';
+            setLocalBanner(
+              `✅ Đã cập nhật câu hỏi #${updated.id} trong ${localBankLabel}${syncNote}!`,
+            );
           }}
         />
       )}

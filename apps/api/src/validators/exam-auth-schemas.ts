@@ -374,6 +374,12 @@ export function normalizeExamQuestions(
     } else if (typeof explicitBankIdRaw === 'string' && /^\d+$/.test(explicitBankIdRaw.trim())) {
       const parsedId = Number.parseInt(explicitBankIdRaw.trim(), 10);
       if (Number.isInteger(parsedId) && parsedId > 0) bankQuestionId = parsedId;
+    } else if (raw.source_bank === 'd1') {
+      const d1Match = /^(?:d1_)?(\d+)$/.exec(itemId);
+      if (d1Match?.[1]) {
+        const parsedId = Number.parseInt(d1Match[1], 10);
+        if (Number.isInteger(parsedId) && parsedId > 0) bankQuestionId = parsedId;
+      }
     } else {
       const qbMatch = /^qb_(\d+)$/.exec(itemId);
       if (
@@ -980,6 +986,8 @@ export interface UpdateBankQuestionPayload {
   questionType?: string;
   questionTypeId?: number;
   question: ExamQuestion;
+  syncLinkedExams: boolean;
+  includeSubmittedOfficial: boolean;
 }
 
 export function validateUpdateBankQuestionPayload(
@@ -1010,6 +1018,10 @@ export function validateUpdateBankQuestionPayload(
     return { ok: false, errors: ['Thiếu nội dung câu hỏi.'] };
   }
 
+  const syncLinkedExams =
+    input.syncLinkedExams === undefined ? true : Boolean(input.syncLinkedExams);
+  const includeSubmittedOfficial = Boolean(input.includeSubmittedOfficial);
+
   return {
     ok: true,
     data: {
@@ -1019,6 +1031,8 @@ export function validateUpdateBankQuestionPayload(
       ...(questionType ? { questionType } : {}),
       ...(questionTypeId !== undefined ? { questionTypeId } : {}),
       question: firstQuestion,
+      syncLinkedExams,
+      includeSubmittedOfficial,
     },
   };
 }

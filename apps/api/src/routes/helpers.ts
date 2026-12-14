@@ -1,6 +1,6 @@
 import type { ExamConfig, PublicExamSummary, UserRole } from '@toan1/shared';
 import type { RateLimiter } from '../middleware/rate-limit.js';
-import type { ExamRow, Toan1Repository, UserRow } from '../repositories/types.js';
+import type { ExamSummaryRow, Toan1Repository, UserRow } from '../repositories/types.js';
 import { extractBearerToken, sha256Hex } from '../services/auth-service.js';
 import type { EmailSender } from '../services/email-service.js';
 
@@ -97,7 +97,7 @@ export function canRevealCorrectAnswers(
   return true;
 }
 
-export function toPublicExamSummary(row: ExamRow): PublicExamSummary {
+export function toPublicExamSummary(row: ExamSummaryRow): PublicExamSummary {
   const examConfig = parseExamConfigJson(row.exam_config_json);
   return {
     id: row.id,

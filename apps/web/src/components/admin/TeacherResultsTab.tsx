@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AdminExamDetail, AdminSubmissionDetail, AdminSubmissionSummary } from '@toan1/shared';
+import type {
+  AdminExamSummary,
+  AdminSubmissionDetail,
+  AdminSubmissionSummary,
+} from '@toan1/shared';
 import { ClipboardCheck, Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
 import {
@@ -11,7 +15,7 @@ import ExamMathContent from '../exam/ExamMathContent';
 
 export function TeacherResultsTab() {
   const [submissions, setSubmissions] = useState<AdminSubmissionSummary[]>([]);
-  const [exams, setExams] = useState<AdminExamDetail[]>([]);
+  const [exams, setExams] = useState<AdminExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [examFilter, setExamFilter] = useState('all');
@@ -31,7 +35,7 @@ export function TeacherResultsTab() {
     try {
       const [resRes, exRes] = await Promise.all([
         apiRequest<{ items: AdminSubmissionSummary[] }>('/api/v1/admin/results'),
-        apiRequest<{ items: AdminExamDetail[] }>('/api/v1/admin/exams'),
+        apiRequest<{ items: AdminExamSummary[] }>('/api/v1/admin/exams'),
       ]);
       setSubmissions(resRes.items ?? []);
       setExams(exRes.items ?? []);

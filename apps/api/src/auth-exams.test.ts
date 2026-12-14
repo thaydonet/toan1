@@ -2088,4 +2088,290 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(practiceResult.correctCount).toBe(1);
     expect(fetchCalls).toBe(1);
   });
+
+  it('omits questions_json from admin exam summary list, links D1/GV bank questions, and syncs edits safely', async () => {
+    const repo = createMemoryRepository();
+    const rateLimiter = new InMemoryRateLimiter();
+    let fetchCalls = 0;
+    const mockFetch: typeof fetch = async () => {
+      fetchCalls += 1;
+      return new Response(JSON.stringify({ error: 'unexpected fetch' }), { status: 500 });
+    };
+
+    const appFetch = createApiHandler({ repo, rateLimiter, fetchFn: mockFetch });
+    const env: Env = {
+      APP_ENV: 'test',
+      ALLOWED_ORIGIN: 'http://localhost:4321',
+      ADMIN_EMAILS: 'admin-sync@toan1.com',
+    };
+
+    const adminReg = await req(appFetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin-sync@toan1.com',
+        password: 'password123',
+        fullName: 'Admin Sync',
+        studentClass: '',
+      },
+    });
+    const { token: adminToken } = (await adminReg.json()) as { token: string };
+
+    // 1. Add a question to D1 bank
+    const addRes = await req(appFetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        scope: 'd1',
+        grade: 'Toán 9',
+        chapter: 'Học kỳ 1',
+        lesson: 'Căn thức',
+        questions: [
+          {
+            type: 'sa',
+            question: 'Tính $\\sqrt{16}$ (bản cũ lỗi):',
+            correct_option: '4',
+            explanation: 'Cũ',
+          },
+        ],
+      },
+    });
+    expect(addRes.status).toBe(201);
+    const bankItemId = ((await addRes.json()) as { items: Array<{ id: string }> }).items[0]!.id;
+    const numericBankId = Number(bankItemId);
+
+    // 2. Create a practice exam AND an official exam using that D1 bank question
+    const practiceExamRes = await req(appFetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề luyện tập liên kết D1',
+        grade: 'Lớp 9',
+        sourceType: 'bank',
+        isOfficialExam: false,
+        questions: [
+          {
+            id: bankItemId,
+            type: 'sa',
+            question: 'Tính $\\sqrt{16}$ (bản cũ lỗi):',
+            correct_option: '4',
+            source_bank: 'd1',
+            bank_question_id: numericBankId,
+          },
+        ],
+      },
+    });
+    expect(practiceExamRes.status).toBe(201);
+    const practiceExam = ((await practiceExamRes.json()) as { exam: AdminExamDetail }).exam;
+
+    const officialExamRes = await req(appFetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề chính thức liên kết D1',
+        grade: 'Lớp 9',
+        sourceType: 'bank',
+        isOfficialExam: true,
+        maxAttempts: 0,
+        questions: [
+          {
+            id: `d1_${bankItemId}`,
+            type: 'sa',
+            question: 'Tính $\\sqrt{16}$ (bản cũ lỗi):',
+            correct_option: '4',
+            source_bank: 'd1',
+          },
+        ],
+      },
+    });
+    expect(officialExamRes.status).toBe(201);
+    const officialExam = ((await officialExamRes.json()) as { exam: AdminExamDetail }).exam;
+
+    // 3. Also create a JSON exam -> auto-imported into D1 & linked automatically
+    const jsonExamRes = await req(appFetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề JSON Toán 9 Học kỳ 1',
+        grade: 'Lớp 9',
+        sourceType: 'json',
+        isOfficialExam: false,
+        questions: [
+          {
+            type: 'sa',
+            question: 'Câu JSON gốc: $5 + 5 = ?$',
+            correct_option: '10',
+            dang_toan: 'toan-9-hk1-can-bac-hai-can-bac-ba',
+          },
+        ],
+      },
+    });
+    expect(jsonExamRes.status).toBe(201);
+    const jsonExamBody = (await jsonExamRes.json()) as {
+      exam: AdminExamDetail;
+      bankImport?: { insertedCount: number };
+    };
+    expect(jsonExamBody.bankImport?.insertedCount).toBe(1);
+    expect(jsonExamBody.exam.questions[0]?.source_bank).toBe('d1');
+    const jsonBankId = jsonExamBody.exam.questions[0]?.bank_question_id;
+    expect(jsonBankId).toBeGreaterThan(0);
+
+    // 4. Verify GET /api/v1/admin/exams returns summary WITHOUT questions, while /:id includes questions
+    const listRes = await req(appFetch, env, '/api/v1/admin/exams', { token: adminToken });
+    expect(listRes.status).toBe(200);
+    const listBody = (await listRes.json()) as {
+      items: Array<Record<string, unknown>>;
+    };
+    expect(listBody.items).toHaveLength(3);
+    for (const item of listBody.items) {
+      expect('questions' in item).toBe(false);
+    }
+
+    const detailRes = await req(appFetch, env, `/api/v1/admin/exams/${practiceExam.id}`, {
+      token: adminToken,
+    });
+    expect(detailRes.status).toBe(200);
+    const detailBody = (await detailRes.json()) as { exam: AdminExamDetail };
+    expect(detailBody.exam.questions).toHaveLength(1);
+
+    // Verify D1 links stored in exam_bank_questions without calling external api.hoc.io.vn
+    const d1Links = await repo.listExamBankQuestions(officialExam.id);
+    expect(d1Links).toEqual([
+      expect.objectContaining({
+        sourceBank: 'd1',
+        bankQuestionId: numericBankId,
+        questionOrder: 1,
+      }),
+    ]);
+    expect(fetchCalls).toBe(0);
+
+    // 5. Student submits an attempt on officialExam
+    const startOfficial = await req(appFetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
+      method: 'POST',
+      body: { studentName: 'HS A', studentClass: '9A', studentCode: '01' },
+    });
+    expect(startOfficial.status).toBe(201);
+    const officialAttempt = ((await startOfficial.json()) as { attempt: SubmissionAttempt })
+      .attempt;
+    const submitOfficial = await req(
+      appFetch,
+      env,
+      `/api/v1/exam-attempts/${officialAttempt.attemptId}/submit`,
+      {
+        method: 'POST',
+        body: {
+          attemptToken: officialAttempt.attemptToken,
+          answers: { [officialAttempt.questions[0]!.id]: '4' },
+        },
+      },
+    );
+    expect(submitOfficial.status).toBe(201);
+    expect(fetchCalls).toBe(0);
+
+    // 6. Edit D1 bank question (default syncLinkedExams=true, includeSubmittedOfficial=false):
+    // -> updates practiceExam, skips officialExam because it already has a submitted attempt
+    const updateSkipRes = await req(appFetch, env, `/api/v1/admin/bank/${bankItemId}`, {
+      method: 'PUT',
+      token: adminToken,
+      body: {
+        grade: 'Toán 9',
+        chapter: 'Học kỳ 1',
+        lesson: 'Căn thức',
+        type: 'sa',
+        question: 'Tính $\\sqrt{25}$ (đã sửa đúng):',
+        correct_option: '5',
+        explanation: 'Mới',
+      },
+    });
+    expect(updateSkipRes.status).toBe(200);
+    const updateSkipBody = (await updateSkipRes.json()) as {
+      syncSummary?: {
+        linkedExamCount: number;
+        syncedExamCount: number;
+        skippedSubmittedCount: number;
+      };
+    };
+    expect(updateSkipBody.syncSummary).toEqual({
+      linkedExamCount: 2,
+      syncedExamCount: 1,
+      skippedSubmittedCount: 1,
+    });
+
+    const practiceAfterSync = (
+      (await (
+        await req(appFetch, env, `/api/v1/admin/exams/${practiceExam.id}`, { token: adminToken })
+      ).json()) as { exam: AdminExamDetail }
+    ).exam;
+    expect(practiceAfterSync.questions[0]?.question).toBe('Tính $\\sqrt{25}$ (đã sửa đúng):');
+    expect(practiceAfterSync.questions[0]?.correct_option).toBe('5');
+
+    const officialStillOld = (
+      (await (
+        await req(appFetch, env, `/api/v1/admin/exams/${officialExam.id}`, { token: adminToken })
+      ).json()) as { exam: AdminExamDetail }
+    ).exam;
+    expect(officialStillOld.questions[0]?.question).toBe('Tính $\\sqrt{16}$ (bản cũ lỗi):');
+
+    // 7. Edit again with includeSubmittedOfficial=true -> syncs officialExam in-place preserving question id
+    const updateForceRes = await req(appFetch, env, `/api/v1/admin/bank/${bankItemId}`, {
+      method: 'PUT',
+      token: adminToken,
+      body: {
+        grade: 'Toán 9',
+        chapter: 'Học kỳ 1',
+        lesson: 'Căn thức',
+        type: 'sa',
+        question: 'Tính $\\sqrt{36}$ (đồng bộ cả đề chính thức):',
+        correct_option: '6',
+        includeSubmittedOfficial: true,
+      },
+    });
+    expect(updateForceRes.status).toBe(200);
+    const updateForceBody = (await updateForceRes.json()) as {
+      syncSummary?: {
+        linkedExamCount: number;
+        syncedExamCount: number;
+        skippedSubmittedCount: number;
+      };
+    };
+    expect(updateForceBody.syncSummary).toEqual({
+      linkedExamCount: 2,
+      syncedExamCount: 2,
+      skippedSubmittedCount: 0,
+    });
+
+    const officialAfterForce = (
+      (await (
+        await req(appFetch, env, `/api/v1/admin/exams/${officialExam.id}`, { token: adminToken })
+      ).json()) as { exam: AdminExamDetail }
+    ).exam;
+    expect(officialAfterForce.questions[0]?.id).toBe(`d1_${bankItemId}`);
+    expect(officialAfterForce.questions[0]?.question).toBe(
+      'Tính $\\sqrt{36}$ (đồng bộ cả đề chính thức):',
+    );
+    expect(officialAfterForce.questions[0]?.correct_option).toBe('6');
+
+    // 8. Edit the auto-imported JSON question in D1 bank -> JSON exam updates too
+    const updateJsonBankRes = await req(appFetch, env, `/api/v1/admin/bank/${jsonBankId}`, {
+      method: 'PUT',
+      token: adminToken,
+      body: {
+        grade: 'Toán 9',
+        chapter: 'Học kỳ 1',
+        lesson: 'Căn bậc hai & Căn bậc ba',
+        type: 'sa',
+        question: 'Câu JSON đã sửa: $6 + 6 = ?$',
+        correct_option: '12',
+      },
+    });
+    expect(updateJsonBankRes.status).toBe(200);
+    const jsonExamAfterSync = (
+      (await (
+        await req(appFetch, env, `/api/v1/admin/exams/${jsonExamBody.exam.id}`, {
+          token: adminToken,
+        })
+      ).json()) as { exam: AdminExamDetail }
+    ).exam;
+    expect(jsonExamAfterSync.questions[0]?.question).toBe('Câu JSON đã sửa: $6 + 6 = ?$');
+    expect(jsonExamAfterSync.questions[0]?.correct_option).toBe('12');
+  });
 });

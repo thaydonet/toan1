@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { AdminExamDetail } from '@toan1/shared';
+import type { AdminExamDetail, AdminExamSummary } from '@toan1/shared';
 import { Check, Copy, Edit3, ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
 import { toVietnamDateTimeLocalInput } from '../../lib/exam/formatters';
 import { ExamDraftEditor, type ExamEditorDraft } from './ExamDraftEditor';
 
 export function ExamManagerTab() {
-  const [exams, setExams] = useState<AdminExamDetail[]>([]);
+  const [exams, setExams] = useState<AdminExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingEditId, setLoadingEditId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -17,7 +18,7 @@ export function ExamManagerTab() {
     setLoading(true);
     setError('');
     try {
-      const res = await apiRequest<{ items: AdminExamDetail[] }>('/api/v1/admin/exams');
+      const res = await apiRequest<{ items: AdminExamSummary[] }>('/api/v1/admin/exams');
       setExams(res.items ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không tải được danh sách đề thi.');
@@ -41,7 +42,7 @@ export function ExamManagerTab() {
     );
   }, [exams, search]);
 
-  const handleDelete = async (exam: AdminExamDetail) => {
+  const handleDelete = async (exam: AdminExamSummary) => {
     if (!window.confirm(`Bạn có chắc muốn xóa đề "${exam.title}" và toàn bộ bài nộp liên quan?`)) {
       return;
     }
@@ -53,40 +54,52 @@ export function ExamManagerTab() {
     }
   };
 
-  const openEditor = (exam: AdminExamDetail) => {
-    const scoring = exam.examConfig?.scoring;
-    const pick = exam.examConfig?.randomPick;
-    setEditingDraft({
-      id: exam.id,
-      slug: exam.slug,
-      title: exam.title,
-      description: exam.description ?? '',
-      grade: exam.grade,
-      sourceType: exam.sourceType,
-      timeLimitMinutes: exam.timeLimitMinutes,
-      maxAttempts: exam.maxAttempts,
-      shuffleQuestions: exam.shuffleQuestions,
-      shuffleOptions: exam.shuffleOptions,
-      showResultsMode: exam.showResultsMode,
-      showCorrectAnswers: exam.showCorrectAnswers,
-      isOfficialExam: exam.isOfficialExam ?? true,
-      openAt: toVietnamDateTimeLocalInput(exam.openAt),
-      closeAt: toVietnamDateTimeLocalInput(exam.closeAt),
-      mcqPoints: scoring?.mcqPoints ?? 0.25,
-      saPoints: scoring?.saPoints ?? 0.5,
-      maxScore: scoring?.maxScore ?? 10,
-      randomPick: {
-        mcq: pick?.mcq ? String(pick.mcq) : '',
-        msq: pick?.msq ? String(pick.msq) : '',
-        sa: pick?.sa ? String(pick.sa) : '',
-        tl: pick?.tl ? String(pick.tl) : '',
-      },
-      password: '',
-      clearPassword: false,
-      status: exam.status,
-      isPublic: exam.isPublic,
-      questions: exam.questions ?? [],
-    });
+  const openEditor = async (examSummary: AdminExamSummary) => {
+    setError('');
+    setLoadingEditId(examSummary.id);
+    try {
+      const res = await apiRequest<{ exam: AdminExamDetail }>(
+        `/api/v1/admin/exams/${encodeURIComponent(examSummary.id)}`,
+      );
+      const exam = res.exam;
+      const scoring = exam.examConfig?.scoring;
+      const pick = exam.examConfig?.randomPick;
+      setEditingDraft({
+        id: exam.id,
+        slug: exam.slug,
+        title: exam.title,
+        description: exam.description ?? '',
+        grade: exam.grade,
+        sourceType: exam.sourceType,
+        timeLimitMinutes: exam.timeLimitMinutes,
+        maxAttempts: exam.maxAttempts,
+        shuffleQuestions: exam.shuffleQuestions,
+        shuffleOptions: exam.shuffleOptions,
+        showResultsMode: exam.showResultsMode,
+        showCorrectAnswers: exam.showCorrectAnswers,
+        isOfficialExam: exam.isOfficialExam ?? true,
+        openAt: toVietnamDateTimeLocalInput(exam.openAt),
+        closeAt: toVietnamDateTimeLocalInput(exam.closeAt),
+        mcqPoints: scoring?.mcqPoints ?? 0.25,
+        saPoints: scoring?.saPoints ?? 0.5,
+        maxScore: scoring?.maxScore ?? 10,
+        randomPick: {
+          mcq: pick?.mcq ? String(pick.mcq) : '',
+          msq: pick?.msq ? String(pick.msq) : '',
+          sa: pick?.sa ? String(pick.sa) : '',
+          tl: pick?.tl ? String(pick.tl) : '',
+        },
+        password: '',
+        clearPassword: false,
+        status: exam.status,
+        isPublic: exam.isPublic,
+        questions: exam.questions ?? [],
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không tải được chi tiết đề thi để chỉnh sửa.');
+    } finally {
+      setLoadingEditId(null);
+    }
   };
 
   return (
@@ -201,9 +214,10 @@ export function ExamManagerTab() {
                         <button
                           type="button"
                           className="admin-btn admin-btn-secondary"
-                          onClick={() => openEditor(exam)}
+                          disabled={loadingEditId === exam.id}
+                          onClick={() => void openEditor(exam)}
                         >
-                          <Edit3 size={13} /> Sửa
+                          <Edit3 size={13} /> {loadingEditId === exam.id ? 'Đang tải...' : 'Sửa'}
                         </button>
                         <button
                           type="button"
@@ -246,7 +260,11 @@ export function ExamManagerTab() {
               mode="edit"
               onCancel={() => setEditingDraft(null)}
               onSaved={(updated) => {
-                setExams((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+                setExams((prev) =>
+                  prev.map((e) =>
+                    e.id === updated.id ? { ...updated, submissionCount: e.submissionCount } : e,
+                  ),
+                );
                 setEditingDraft(null);
               }}
             />

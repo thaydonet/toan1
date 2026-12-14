@@ -109,7 +109,7 @@ export async function handleExamRoutes(
 
   const startAttemptMatch = /^\/api\/v1\/exams\/([a-zA-Z0-9_-]{1,100})\/attempts$/.exec(path);
   if (method === 'POST' && startAttemptMatch) {
-    const rate = ctx.rateLimiter.check(getClientRateKey(request, 'exam-start'), 300, 60_000);
+    const rate = ctx.rateLimiter.check(getClientRateKey(request, 'exam-start'), 2_000, 60_000);
     if (!rate.allowed) {
       return jsonResponse({ error: 'Quá nhiều lượt mở đề. Vui lòng thử lại sau.' }, 429, {
         'retry-after': String(rate.retryAfterSeconds),

@@ -33,6 +33,7 @@ import type {
   ExamBankQuestionLink,
   ExamInsert,
   ExamRow,
+  ExamSummaryRow,
   ExamUpdate,
   ExperienceRow,
   FeedbackInsert,
@@ -54,6 +55,42 @@ import type {
 } from './types.js';
 
 const DYNAMIC_QUESTION_RE = /\{tinh:|iff\(|![a-zA-Z_][a-zA-Z0-9_]*(?::[^!]+|\([^!)]+\))?!/;
+
+const EXAM_SUMMARY_COLUMN_LIST = [
+  'id',
+  'slug',
+  'title',
+  'description',
+  'grade',
+  'subject',
+  'source_type',
+  'question_count',
+  'mcq_count',
+  'msq_count',
+  'sa_count',
+  'tl_count',
+  'time_limit_minutes',
+  'max_attempts',
+  'shuffle_questions',
+  'shuffle_options',
+  'show_results_mode',
+  'show_correct_answers',
+  'is_official_exam',
+  'open_at',
+  'close_at',
+  'exam_config_json',
+  'password_hash',
+  'status',
+  'is_public',
+  'created_by',
+  'created_by_name',
+  'view_count',
+  'created_at',
+  'updated_at',
+] as const;
+
+const EXAM_SUMMARY_COLS = EXAM_SUMMARY_COLUMN_LIST.join(', ');
+const EXAM_SUMMARY_COLS_ALIASED = EXAM_SUMMARY_COLUMN_LIST.map((col) => `e.${col}`).join(', ');
 
 function slugifySegment(text: string, fallback: string): string {
   const slug = text
@@ -562,26 +599,26 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         .run();
     },
 
-    async listPublicExams(gradeFilter?: string): Promise<ExamRow[]> {
+    async listPublicExams(gradeFilter?: string): Promise<ExamSummaryRow[]> {
       if (gradeFilter && gradeFilter !== 'all') {
         const res = await db
           .prepare(
-            `SELECT * FROM exams
+            `SELECT ${EXAM_SUMMARY_COLS} FROM exams
              WHERE status = 'published' AND is_public = 1 AND grade = ?
              ORDER BY created_at DESC`,
           )
           .bind(gradeFilter)
-          .all<ExamRow>();
+          .all<ExamSummaryRow>();
         return res.results;
       }
 
       const res = await db
         .prepare(
-          `SELECT * FROM exams
+          `SELECT ${EXAM_SUMMARY_COLS} FROM exams
            WHERE status = 'published' AND is_public = 1
            ORDER BY created_at DESC`,
         )
-        .all<ExamRow>();
+        .all<ExamSummaryRow>();
       return res.results;
     },
 
@@ -599,29 +636,29 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
     async listAdminExams(
       creatorId?: string,
-    ): Promise<Array<ExamRow & { submission_count: number }>> {
+    ): Promise<Array<ExamSummaryRow & { submission_count: number }>> {
       if (creatorId) {
         const res = await db
           .prepare(
-            `SELECT e.*,
+            `SELECT ${EXAM_SUMMARY_COLS_ALIASED},
               (SELECT COUNT(*) FROM exam_attempts a WHERE a.exam_id = e.id AND a.status = 'submitted') AS submission_count
              FROM exams e
              WHERE e.created_by = ?
              ORDER BY e.created_at DESC`,
           )
           .bind(creatorId)
-          .all<ExamRow & { submission_count: number }>();
+          .all<ExamSummaryRow & { submission_count: number }>();
         return res.results;
       }
 
       const res = await db
         .prepare(
-          `SELECT e.*,
+          `SELECT ${EXAM_SUMMARY_COLS_ALIASED},
             (SELECT COUNT(*) FROM exam_attempts a WHERE a.exam_id = e.id AND a.status = 'submitted') AS submission_count
            FROM exams e
            ORDER BY e.created_at DESC`,
         )
-        .all<ExamRow & { submission_count: number }>();
+        .all<ExamSummaryRow & { submission_count: number }>();
       return res.results;
     },
 
@@ -793,6 +830,20 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       }));
     },
 
+    async listLinkedExamIdsByBankQuestion(
+      sourceBank: 'hoc_io_vn' | 'd1',
+      bankQuestionId: number,
+    ): Promise<string[]> {
+      const res = await db
+        .prepare(
+          `SELECT DISTINCT exam_id FROM exam_bank_questions
+           WHERE source_bank = ? AND bank_question_id = ?`,
+        )
+        .bind(sourceBank, bankQuestionId)
+        .all<{ exam_id: string }>();
+      return (res.results ?? []).map((r) => r.exam_id);
+    },
+
     async deleteExam(id: string): Promise<boolean> {
       const res = await db.prepare(`DELETE FROM exams WHERE id = ?`).bind(id).run();
       return (res.meta.changes ?? 0) > 0;
@@ -804,6 +855,16 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         .bind(slug)
         .first<{ id: string }>();
       return Boolean(row);
+    },
+
+    async countSubmittedAttemptsForExam(examId: string): Promise<number> {
+      const row = await db
+        .prepare(
+          `SELECT COUNT(*) AS cnt FROM exam_attempts WHERE exam_id = ? AND status = 'submitted'`,
+        )
+        .bind(examId)
+        .first<{ cnt: number }>();
+      return Number(row?.cnt ?? 0);
     },
 
     async countAttemptsForExamActor(
