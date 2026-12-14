@@ -508,6 +508,15 @@ export function QuizBankTab({
 
   const localTree = useMemo(() => buildD1SidebarTree(localRawItems), [localRawItems]);
 
+  const localExistingGrades = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of localRawItems) {
+      const g = item.grade.trim();
+      if (g) set.add(g);
+    }
+    return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
+  }, [localRawItems]);
+
   const localExistingChapters = useMemo(() => {
     const set = new Set<string>();
     for (const item of localRawItems) {
@@ -1736,6 +1745,7 @@ export function QuizBankTab({
           defaultChapter={localScope.chapter || 'Học kỳ 1'}
           defaultLesson={localScope.lesson || ''}
           defaultQuestionType={localScope.questionType || ''}
+          existingGrades={localExistingGrades}
           existingChapters={localExistingChapters}
           existingLessons={localExistingLessons}
           onClose={() => {

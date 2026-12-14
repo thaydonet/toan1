@@ -1165,6 +1165,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       } else {
         conditions.push(`COALESCE(q.source, '') <> ?`);
         bindings.push(TEACHER_PRIVATE_BANK_SOURCE);
+        // Defense in depth: never expose questions authored by teachers in the shared bank.
+        conditions.push(
+          `(q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
+        );
       }
 
       if (gradeFilter && gradeFilter !== 'all') {
@@ -1468,7 +1472,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       const totalUsers = await this.countUsers();
       const bankCountRow = await db
         .prepare(
-          `SELECT COUNT(*) AS cnt FROM questions WHERE is_active = 1 AND COALESCE(source, '') <> ?`,
+          `SELECT COUNT(*) AS cnt FROM questions WHERE is_active = 1 AND COALESCE(source, '') <> ?
+           AND (created_by IS NULL OR created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
         )
         .bind(TEACHER_PRIVATE_BANK_SOURCE)
         .first<{ cnt: number }>();

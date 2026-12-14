@@ -31,6 +31,7 @@ interface D1AddQuestionModalProps {
   defaultChapter?: string;
   defaultLesson?: string;
   defaultQuestionType?: string;
+  existingGrades?: string[];
   existingChapters?: string[];
   existingLessons: string[];
   onClose: () => void;
@@ -47,6 +48,7 @@ export function D1AddQuestionModal({
   defaultChapter = 'Học kỳ 1',
   defaultLesson = '',
   defaultQuestionType = '',
+  existingGrades = [],
   existingChapters = [],
   existingLessons,
   onClose,
@@ -153,12 +155,11 @@ export function D1AddQuestionModal({
   }, [existingChapters]);
 
   const gradeOptions = useMemo(() => {
-    const base = [...D1_BANK_GRADES] as string[];
-    if (grade && !base.includes(grade)) {
-      base.push(grade);
-    }
-    return base;
-  }, [grade]);
+    const merged = new Set<string>([...D1_BANK_GRADES, ...existingGrades]);
+    if (grade.trim()) merged.add(grade.trim());
+    if (importGrade.trim()) merged.add(importGrade.trim());
+    return [...merged].filter(Boolean);
+  }, [existingGrades, grade, importGrade]);
 
   const detectedDynamicTokens = useMemo(
     () =>
@@ -449,23 +450,40 @@ export function D1AddQuestionModal({
             <div className="admin-form-grid">
               <label className="admin-field">
                 Cấp lớp / Môn
-                <select value={grade} onChange={(e) => setGrade(e.target.value)}>
-                  {gradeOptions.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
+                {isTeacherBank ? (
+                  <>
+                    <input
+                      type="text"
+                      list="d1-grade-options"
+                      value={grade}
+                      onChange={(e) => setGrade(e.target.value)}
+                      placeholder="VD: Toán 9, Ôn thi vào 10, Toán 12..."
+                    />
+                    <datalist id="d1-grade-options">
+                      {gradeOptions.map((g) => (
+                        <option key={g} value={g} />
+                      ))}
+                    </datalist>
+                  </>
+                ) : (
+                  <select value={grade} onChange={(e) => setGrade(e.target.value)}>
+                    {gradeOptions.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </label>
 
               <label className="admin-field">
-                Chương / Kỳ thi
+                Chương / Chuyên đề / Kỳ thi
                 <input
                   type="text"
                   list="d1-term-options"
                   value={chapter}
                   onChange={(e) => setChapter(e.target.value)}
-                  placeholder="VD: Học kỳ 1 hoặc Chương 1: Phương trình..."
+                  placeholder="VD: Học kỳ 1, Chuyên đề Căn thức, Đề thi thử..."
                 />
                 <datalist id="d1-term-options">
                   {chapterSuggestions.map((t) => (
@@ -830,23 +848,40 @@ export function D1AddQuestionModal({
             <div className="admin-form-grid">
               <label className="admin-field">
                 Lưu vào Cấp lớp / Môn
-                <select value={importGrade} onChange={(e) => setImportGrade(e.target.value)}>
-                  {D1_BANK_GRADES.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
+                {isTeacherBank ? (
+                  <>
+                    <input
+                      type="text"
+                      list="d1-import-grade-options"
+                      value={importGrade}
+                      onChange={(e) => setImportGrade(e.target.value)}
+                      placeholder="VD: Toán 9, Ôn thi vào 10, Toán 12..."
+                    />
+                    <datalist id="d1-import-grade-options">
+                      {gradeOptions.map((g) => (
+                        <option key={g} value={g} />
+                      ))}
+                    </datalist>
+                  </>
+                ) : (
+                  <select value={importGrade} onChange={(e) => setImportGrade(e.target.value)}>
+                    {D1_BANK_GRADES.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </label>
 
               <label className="admin-field">
-                Chương / Kỳ thi
+                Chương / Chuyên đề / Kỳ thi
                 <input
                   type="text"
                   list="d1-import-terms"
                   value={importChapter}
                   onChange={(e) => setImportChapter(e.target.value)}
-                  placeholder="VD: Học kỳ 1 hoặc Chương 1: Phương trình..."
+                  placeholder="VD: Học kỳ 1, Chuyên đề Căn thức, Đề thi thử..."
                 />
                 <datalist id="d1-import-terms">
                   {chapterSuggestions.map((t) => (

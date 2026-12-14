@@ -871,23 +871,40 @@ export function BankSourcePanel({
 
           <div className="admin-form-grid">
             <label className="admin-field">
-              {isTeacherBank ? 'Lớp (Toán 1–12)' : 'Lớp (Toán 1–9)'}
-              <select value={newGrade} onChange={(e) => setNewGrade(e.target.value)}>
-                {localGradeList.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
+              {isTeacherBank ? 'Cấp lớp / Môn (tự nhập)' : 'Lớp (Toán 1–9)'}
+              {isTeacherBank ? (
+                <>
+                  <input
+                    type="text"
+                    list="d1-panel-grade-options"
+                    value={newGrade}
+                    onChange={(e) => setNewGrade(e.target.value)}
+                    placeholder="VD: Toán 9, Ôn thi vào 10, Toán 12..."
+                  />
+                  <datalist id="d1-panel-grade-options">
+                    {localGradeList.map((g) => (
+                      <option key={g} value={g} />
+                    ))}
+                  </datalist>
+                </>
+              ) : (
+                <select value={newGrade} onChange={(e) => setNewGrade(e.target.value)}>
+                  {localGradeList.map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              )}
             </label>
             <label className="admin-field">
-              Chương / Kỳ thi
+              Chương / Chuyên đề / Kỳ thi
               <input
                 type="text"
                 list="d1-panel-term-options"
                 value={newTerm}
                 onChange={(e) => setNewTerm(e.target.value)}
-                placeholder="VD: Học kỳ 1 hoặc Chương 1: Phương trình"
+                placeholder="VD: Học kỳ 1, Chuyên đề Căn thức, Đề thi thử..."
               />
               <datalist id="d1-panel-term-options">
                 {d1ChapterOptions.map((t) => (
