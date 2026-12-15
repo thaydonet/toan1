@@ -7,12 +7,29 @@ interface CommunityMathContentProps {
   className?: string;
 }
 
+export interface YouTubeEmbedInfo {
+  videoId: string;
+  startSeconds: number | null;
+  embedUrl: string;
+}
+
 const DELIMITERS = [
   { left: '$$', right: '$$', display: true },
   { left: '\\[', right: '\\]', display: true },
   { left: '\\(', right: '\\)', display: false },
   { left: '$', right: '$', display: false },
 ] as const;
+
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+  'youtu.be',
+]);
+const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 function escapeHtml(text: string): string {
   return text
@@ -23,26 +40,188 @@ function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function unescapeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+export function parseSafeHttpUrl(raw: string): URL | null {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function parseYouTubeStartSeconds(raw: string | null): number | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().toLowerCase();
+  if (!cleaned) return null;
+  if (/^\d+s?$/.test(cleaned)) {
+    const secs = Number.parseInt(cleaned.replace(/s$/, ''), 10);
+    return Number.isFinite(secs) && secs > 0 ? secs : null;
+  }
+  const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(cleaned);
+  if (!match) return null;
+  const hours = match[1] ? Number.parseInt(match[1], 10) : 0;
+  const minutes = match[2] ? Number.parseInt(match[2], 10) : 0;
+  const seconds = match[3] ? Number.parseInt(match[3], 10) : 0;
+  const total = hours * 3600 + minutes * 60 + seconds;
+  return total > 0 ? total : null;
+}
+
+export function extractYouTubeEmbed(rawUrl: string): YouTubeEmbedInfo | null {
+  const url = parseSafeHttpUrl(rawUrl);
+  if (!url) return null;
+  const host = url.hostname.toLowerCase();
+  if (!YOUTUBE_HOSTS.has(host)) return null;
+
+  const segments = url.pathname.split('/').filter(Boolean);
+  let videoId = '';
+  if (host === 'youtu.be') {
+    videoId = segments[0] ?? '';
+  } else if (segments[0] === 'watch' || url.pathname === '/') {
+    videoId = url.searchParams.get('v') ?? '';
+  } else if (
+    segments[0] === 'shorts' ||
+    segments[0] === 'embed' ||
+    segments[0] === 'live' ||
+    segments[0] === 'v'
+  ) {
+    videoId = segments[1] ?? '';
+  }
+
+  if (!YOUTUBE_ID_RE.test(videoId)) {
+    return null;
+  }
+
+  const startSeconds =
+    parseYouTubeStartSeconds(url.searchParams.get('t')) ??
+    parseYouTubeStartSeconds(url.searchParams.get('start'));
+  const embedUrl = startSeconds
+    ? `https://www.youtube.com/embed/${videoId}?start=${startSeconds}`
+    : `https://www.youtube.com/embed/${videoId}`;
+
+  return { videoId, startSeconds, embedUrl };
+}
+
+function splitTrailingUrlPunctuation(raw: string): { url: string; trailing: string } {
+  let url = raw;
+  let trailing = '';
+  while (url.length > 0) {
+    const last = url[url.length - 1]!;
+    if (
+      last === '.' ||
+      last === ',' ||
+      last === ';' ||
+      last === ':' ||
+      last === '!' ||
+      last === '?'
+    ) {
+      trailing = last + trailing;
+      url = url.slice(0, -1);
+      continue;
+    }
+    if (last === ')') {
+      const openCount = (url.match(/\(/g) ?? []).length;
+      const closeCount = (url.match(/\)/g) ?? []).length;
+      if (closeCount > openCount) {
+        trailing = last + trailing;
+        url = url.slice(0, -1);
+        continue;
+      }
+    }
+    break;
+  }
+  return { url, trailing };
+}
+
+function stripMaskedSegmentsForUrlScan(text: string): string {
+  // Remove inline code, LaTeX math, and inline spoilers so hidden spoiler videos aren't leaked.
+  let cleaned = text.replace(/`[^`\n]+`/g, ' ');
+  cleaned = cleaned.replace(/\|\|[^|\n]+?\|\|/g, ' ');
+  cleaned = cleaned.replace(/\$\$[\s\S]*?\$\$/g, ' ');
+  cleaned = cleaned.replace(/\\\[[\s\S]*?\\\]/g, ' ');
+  cleaned = cleaned.replace(/\\\([\s\S]*?\\\)/g, ' ');
+  cleaned = cleaned.replace(/\$[^$\n]+\$/g, ' ');
+  return cleaned;
+}
+
+export function extractYouTubeEmbedsFromText(text: string, maxEmbeds = 3): YouTubeEmbedInfo[] {
+  if (!text) return [];
+  const cleaned = stripMaskedSegmentsForUrlScan(text);
+  const urlMatches = cleaned.match(/https?:\/\/[^\s<>"'`|)\]]+(?:\)[^\s<>"'`|)\]]*)*/gi) ?? [];
+  const seen = new Set<string>();
+  const out: YouTubeEmbedInfo[] = [];
+
+  for (const rawMatch of urlMatches) {
+    const { url } = splitTrailingUrlPunctuation(rawMatch);
+    const embed = extractYouTubeEmbed(url);
+    if (!embed || seen.has(embed.videoId)) continue;
+    seen.add(embed.videoId);
+    out.push(embed);
+    if (out.length >= maxEmbeds) break;
+  }
+
+  return out;
+}
+
 function renderSafeMarkdownSegment(text: string): string {
   let html = escapeHtml(text);
   const codeTokens: string[] = [];
+  const linkTokens: string[] = [];
 
+  // 1. Protect inline code `...` first so URLs inside code stay literal.
   html = html.replace(/`([^`\n]+)`/g, (_match, value: string) => {
     const token = `\u0000CMCODE${codeTokens.length}\u0000`;
     codeTokens.push(`<code class="cm-inline-code">${value}</code>`);
     return token;
   });
 
-  // Inline spoilers ||...||
+  // 2. Convert Markdown links [label](https?://...) into safe target="_blank" links.
+  html = html.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^\s<>"')]+)\)/gi,
+    (full, label: string, rawUrl: string) => {
+      const safeUrl = parseSafeHttpUrl(unescapeHtmlEntities(rawUrl));
+      if (!safeUrl) return full;
+      const token = `\u0000CMLINK${linkTokens.length}\u0000`;
+      linkTokens.push(
+        `<a class="cm-link" href="${escapeHtml(safeUrl.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`,
+      );
+      return token;
+    },
+  );
+
+  // 3. Convert bare http(s)://... URLs into safe target="_blank" links before bold/italic formatting.
+  html = html.replace(/https?:\/\/[^\s<>"'`|]+/gi, (rawMatch: string) => {
+    const { url, trailing } = splitTrailingUrlPunctuation(rawMatch);
+    const safeUrl = parseSafeHttpUrl(unescapeHtmlEntities(url));
+    if (!safeUrl) return rawMatch;
+    const token = `\u0000CMLINK${linkTokens.length}\u0000`;
+    linkTokens.push(
+      `<a class="cm-link" href="${escapeHtml(safeUrl.href)}" target="_blank" rel="noopener noreferrer">${url}</a>`,
+    );
+    return `${token}${trailing}`;
+  });
+
+  // 4. Inline spoilers ||...||
   html = html.replace(/\|\|([^|\n]+?)\|\|/g, (_match, secret: string) => {
     return `<span role="button" tabindex="0" class="cm-inline-spoiler" data-revealed="0" title="Bấm để xem nội dung ẩn">${secret}</span>`;
   });
 
-  // Bold & italic
+  // 5. Bold & italic
   html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
-  // Blockquotes & bullet lines (process line by line after inline escapes)
+  // 6. Blockquotes & bullet lines
   const lines = html.split('\n');
   const renderedLines = lines.map((line) => {
     if (line.startsWith('&gt; ')) {
@@ -57,6 +236,13 @@ function renderSafeMarkdownSegment(text: string): string {
   html = renderedLines.join('<br>');
   html = html.replace(/(<\/blockquote>|<\/div>)<br>/g, '$1');
 
+  // 7. Restore link & inline-code tokens
+  html = html.replace(
+    // NUL bytes are internal sentinel delimiters for link tokens, not user input.
+    // eslint-disable-next-line no-control-regex
+    /\u0000CMLINK(\d+)\u0000/g,
+    (_match, idx: string) => linkTokens[Number(idx)] ?? '',
+  );
   return html.replace(
     // NUL bytes are internal sentinel delimiters for inline-code tokens, not user input.
     // eslint-disable-next-line no-control-regex
@@ -66,8 +252,8 @@ function renderSafeMarkdownSegment(text: string): string {
 }
 
 /**
- * Parses plain user-authored text with LaTeX delimiters ($$...$$, \[...\], \(...\), $...$)
- * and a safe Markdown + inline spoiler (||...||) subset into sanitized HTML.
+ * Parses plain user-authored text with LaTeX delimiters ($$...$$, \[...\], \(...\), $...$),
+ * safe Markdown + inline spoilers (||...||), and auto-linked URLs into sanitized HTML.
  */
 export function renderCommunityMathHtml(text: string): string {
   if (!text) return '';
@@ -144,6 +330,7 @@ export default function CommunityMathContent({
   className = '',
 }: CommunityMathContentProps) {
   const html = useMemo(() => renderCommunityMathHtml(content || ''), [content]);
+  const youtubeEmbeds = useMemo(() => extractYouTubeEmbedsFromText(content || ''), [content]);
 
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     toggleSpoilerTarget(e.target);
@@ -160,11 +347,29 @@ export default function CommunityMathContent({
   };
 
   return (
-    <div
-      className={`cm-math-content ${className}`.trim()}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div className={`cm-math-wrap ${className}`.trim()}>
+      <div
+        className="cm-math-content"
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      {youtubeEmbeds.length > 0 && (
+        <div className="cm-yt-list">
+          {youtubeEmbeds.map((item) => (
+            <div key={item.videoId} className="cm-yt-embed">
+              <iframe
+                src={item.embedUrl}
+                title={`Video YouTube ${item.videoId}`}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

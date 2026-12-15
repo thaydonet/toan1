@@ -9,17 +9,21 @@ import type {
   UserRole,
 } from '@toan1/shared';
 import {
-  ArrowBigUp,
   CheckCircle2,
   Eye,
   Image as ImageIcon,
   Lightbulb,
   Lock,
   MessageSquare,
+  MoreHorizontal,
+  PenSquare,
   Pin,
   Plus,
   RefreshCw,
   Search,
+  Share2,
+  SlidersHorizontal,
+  ThumbsUp,
   X,
 } from 'lucide-react';
 import { ApiError } from '../../lib/api-client';
@@ -158,7 +162,11 @@ export function CommunityHub() {
   const [detailError, setDetailError] = useState('');
 
   const [composerOpen, setComposerOpen] = useState(false);
+  const [composeDefaultType, setComposeDefaultType] = useState<CommunityPostType>('exercise');
   const [editingPost, setEditingPost] = useState<CommunityPostDetail | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [copiedPostId, setCopiedPostId] = useState<string | null>(null);
 
   // Hydrate URL query state on client mount to avoid React hydration mismatch (#418)
   useEffect(() => {
@@ -174,6 +182,7 @@ export function CommunityHub() {
     setSort(initial.sort);
     setContext(initial.context);
     setPendingAutoCompose(initial.openCompose);
+    if (initial.search) setSearchOpen(true);
     setHydrated(true);
   }, []);
 
@@ -207,11 +216,12 @@ export function CommunityHub() {
   useEffect(() => {
     if (hydrated && pendingAutoCompose && user) {
       setPendingAutoCompose(false);
+      setComposeDefaultType(postType === 'all' ? 'exercise' : postType);
       setEditingPost(null);
       setComposerOpen(true);
       syncUrl({}, 'replace');
     }
-  }, [hydrated, pendingAutoCompose, user, syncUrl]);
+  }, [hydrated, pendingAutoCompose, user, postType, syncUrl]);
 
   // Handle browser Back/Forward
   useEffect(() => {
@@ -334,7 +344,8 @@ export function CommunityHub() {
     return () => controller.abort();
   }, [hydrated, postSlug]);
 
-  const handleOpenCompose = () => {
+  const handleOpenCompose = (preferredType?: CommunityPostType) => {
+    const resolvedType = preferredType ?? (postType === 'all' ? 'exercise' : postType);
     if (!user) {
       if (typeof window !== 'undefined') {
         const nextUrl = buildUrlFromState({
@@ -353,6 +364,7 @@ export function CommunityHub() {
       }
       return;
     }
+    setComposeDefaultType(resolvedType);
     setEditingPost(null);
     setComposerOpen(true);
   };
@@ -390,6 +402,18 @@ export function CommunityHub() {
     }
   };
 
+  const handleCopyPostLink = async (post: CommunityPostSummary) => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = `${window.location.origin}/thao-luan/?post=${encodeURIComponent(post.slug)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedPostId(post.id);
+      setTimeout(() => setCopiedPostId((prev) => (prev === post.id ? null : prev)), 2000);
+    } catch {
+      setCopiedPostId(null);
+    }
+  };
+
   const handleSavedPost = (saved: CommunityPostDetail, isEdit: boolean) => {
     setComposerOpen(false);
     setEditingPost(null);
@@ -416,6 +440,12 @@ export function CommunityHub() {
     if (patch.context !== undefined) setContext(patch.context);
     syncUrl(patch, 'replace');
   };
+
+  const activeExtraFilterCount =
+    (grade !== 'all' ? 1 : 0) +
+    (authorRole !== 'all' ? 1 : 0) +
+    (solved !== 'all' ? 1 : 0) +
+    (sort !== 'newest' ? 1 : 0);
 
   const renderDetailMode = () => {
     if (detailLoading && !activePost) {
@@ -460,165 +490,266 @@ export function CommunityHub() {
     );
   };
 
+  const userInitial = hydrated && user ? user.fullName.trim().charAt(0).toUpperCase() || 'U' : '✍️';
+
   return (
     <div className="cm-shell">
-      <section className="cm-hero">
-        <div className="cm-hero__content">
-          <span className="cm-hero__badge">
-            💬 CỘNG ĐỒNG TOÁN HỌC · ADMIN · GIÁO VIÊN · HỌC SINH
-          </span>
-          <h1 className="cm-hero__title">Bài tập mới &amp; Thảo luận Toán</h1>
-          <p className="cm-hero__sub">
-            Nơi Thầy Cô, Admin và Học sinh cùng đăng bài tập hay, hỏi bài khó, chia sẻ chuyên đề và
-            thảo luận lời giải với công thức KaTeX &amp; thẻ ẩn đáp án Spoiler.
-          </p>
-        </div>
+      {!postSlug && (
+        <header className="cm-topbar">
+          <div className="cm-topbar__title-wrap">
+            <h1 className="cm-topbar__title">💬 Thảo luận &amp; Bài tập</h1>
+            <span className="cm-topbar__count">{total} bài</span>
+          </div>
 
-        <div className="cm-hero__actions">
-          <button type="button" className="cm-btn cm-btn-accent" onClick={handleOpenCompose}>
-            <Plus size={17} /> Đăng bài tập / Thảo luận
-          </button>
-          {hydrated && !user && (
-            <a className="cm-hero__login-hint" href="/tai-khoan/?next=%2Fthao-luan%2F">
-              Đăng nhập để đăng bài &amp; bình luận →
-            </a>
-          )}
-        </div>
-      </section>
+          <div className="cm-topbar__actions">
+            <button
+              type="button"
+              className={`cm-icon-pill ${searchOpen ? 'is-active' : ''}`}
+              aria-label="Tìm kiếm bài viết"
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((v) => !v)}
+            >
+              <Search size={16} />
+            </button>
+            <button
+              type="button"
+              className={`cm-icon-pill ${filtersOpen || activeExtraFilterCount > 0 ? 'is-active' : ''}`}
+              aria-label="Mở bộ lọc & sắp xếp"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((v) => !v)}
+            >
+              <MoreHorizontal size={16} />
+              <span className="cm-hide-xs">Lọc</span>
+              {activeExtraFilterCount > 0 && (
+                <span className="cm-filter-dot">{activeExtraFilterCount}</span>
+              )}
+            </button>
+          </div>
+        </header>
+      )}
 
       {postSlug ? (
         renderDetailMode()
       ) : (
         <>
+          {/* Facebook-style Quick Post Composer Box — always first at the top on mobile & desktop */}
+          <section className="cm-composer-card" aria-label="Đăng bài mới">
+            <div className="cm-composer-card__row">
+              <span className="cm-avatar cm-avatar--lg" aria-hidden="true">
+                {userInitial}
+              </span>
+              <button
+                type="button"
+                className="cm-composer-card__trigger"
+                onClick={() => handleOpenCompose()}
+              >
+                Bạn muốn đăng bài tập mới hay hỏi câu Toán nào?
+              </button>
+              <button
+                type="button"
+                className="cm-btn cm-btn-primary cm-composer-card__cta"
+                onClick={() => handleOpenCompose()}
+              >
+                <Plus size={16} /> Đăng bài
+              </button>
+            </div>
+
+            <div className="cm-composer-card__shortcuts">
+              <button type="button" onClick={() => handleOpenCompose('exercise')}>
+                📝 Bài tập mới
+              </button>
+              <button type="button" onClick={() => handleOpenCompose('question')}>
+                ❓ Hỏi bài
+              </button>
+              <button type="button" onClick={() => handleOpenCompose('discussion')}>
+                💬 Thảo luận
+              </button>
+              {hydrated && !user && (
+                <a className="cm-composer-card__login" href="/tai-khoan/?next=%2Fthao-luan%2F">
+                  Đăng nhập →
+                </a>
+              )}
+            </div>
+          </section>
+
           {context && (
             <div className="cm-context-banner">
-              <div>
+              <span className="cm-context-banner__text">
+                📌 Đang xem:{' '}
                 <strong>
-                  📌 Đang lọc thảo luận của {context.contextType === 'exam' ? 'Đề thi' : 'Bài học'}:{' '}
-                  {context.contextTitle}
+                  {context.contextType === 'exam' ? 'Đề thi' : 'Bài học'} · {context.contextTitle}
                 </strong>
-                <span>Bạn có thể đặt câu hỏi hoặc chia sẻ lời giải ngay cho mục này.</span>
-              </div>
+              </span>
               <div className="cm-context-banner__btns">
-                <button type="button" className="cm-btn cm-btn-primary" onClick={handleOpenCompose}>
-                  <Plus size={15} /> Hỏi / Đăng bài về mục này
+                <button
+                  type="button"
+                  className="cm-link-btn"
+                  onClick={() => handleOpenCompose('question')}
+                >
+                  <PenSquare size={13} /> Hỏi về mục này
                 </button>
                 <button
                   type="button"
-                  className="cm-btn cm-btn-secondary"
+                  className="cm-icon-btn"
+                  aria-label="Bỏ lọc ngữ cảnh"
                   onClick={() => applyFilter({ context: null })}
                 >
-                  Xem toàn bộ cộng đồng
+                  <X size={14} />
                 </button>
               </div>
             </div>
           )}
 
-          <div className="cm-toolbar-card">
-            <div className="cm-type-tabs" role="tablist" aria-label="Phân loại bài đăng">
+          {/* Compact horizontal type nav */}
+          <nav className="cm-type-strip" aria-label="Phân loại bài đăng">
+            <button
+              type="button"
+              className={postType === 'all' ? 'is-active' : ''}
+              onClick={() => applyFilter({ postType: 'all' })}
+            >
+              Tất cả
+            </button>
+            {(['exercise', 'question', 'discussion', 'article'] as const).map((key) => (
               <button
+                key={key}
                 type="button"
-                role="tab"
-                aria-selected={postType === 'all'}
-                className={postType === 'all' ? 'is-active' : ''}
-                onClick={() => applyFilter({ postType: 'all' })}
+                className={postType === key ? 'is-active' : ''}
+                onClick={() => applyFilter({ postType: key })}
               >
-                Tất cả ({total})
+                {POST_TYPE_META[key].emoji} {POST_TYPE_META[key].label}
               </button>
-              {(['exercise', 'question', 'discussion', 'article'] as const).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={postType === key}
-                  className={postType === key ? 'is-active' : ''}
-                  onClick={() => applyFilter({ postType: key })}
-                >
-                  {POST_TYPE_META[key].emoji} {POST_TYPE_META[key].label}
-                </button>
-              ))}
+            ))}
+          </nav>
+
+          {/* Compact collapsible Search + Filter Drawer (toggled via icon / ··· button) */}
+          {(searchOpen || filtersOpen || tag) && (
+            <div className="cm-filter-drawer">
+              {searchOpen && (
+                <div className="cm-search-box">
+                  <Search size={15} />
+                  <input
+                    type="search"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Tìm đề bài, câu hỏi, chuyên đề..."
+                    aria-label="Tìm kiếm thảo luận"
+                  />
+                  {searchInput && (
+                    <button
+                      type="button"
+                      className="cm-link-btn"
+                      aria-label="Xóa từ khóa"
+                      onClick={() => setSearchInput('')}
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {filtersOpen && (
+                <div className="cm-filters-grid">
+                  <label className="cm-mini-filter">
+                    <span>
+                      <SlidersHorizontal size={12} /> Lớp
+                    </span>
+                    <select
+                      aria-label="Lọc theo lớp"
+                      value={grade}
+                      onChange={(e) => applyFilter({ grade: e.target.value })}
+                    >
+                      <option value="all">Tất cả lớp</option>
+                      {COMMUNITY_GRADES.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="cm-mini-filter">
+                    <span>Tác giả</span>
+                    <select
+                      aria-label="Lọc theo người đăng"
+                      value={authorRole}
+                      onChange={(e) => applyFilter({ authorRole: e.target.value as FilterRole })}
+                    >
+                      <option value="all">Mọi tác giả</option>
+                      <option value="staff">👑 GV &amp; Admin</option>
+                      <option value="student">🎒 Học sinh</option>
+                    </select>
+                  </label>
+
+                  <label className="cm-mini-filter">
+                    <span>Trạng thái</span>
+                    <select
+                      aria-label="Lọc theo trạng thái giải"
+                      value={solved}
+                      onChange={(e) => applyFilter({ solved: e.target.value as FilterSolved })}
+                    >
+                      <option value="all">Tất cả</option>
+                      <option value="solved">✅ Đã giải</option>
+                      <option value="unsolved">⏳ Chưa chốt</option>
+                    </select>
+                  </label>
+
+                  <label className="cm-mini-filter">
+                    <span>Sắp xếp</span>
+                    <select
+                      aria-label="Sắp xếp"
+                      value={sort}
+                      onChange={(e) => applyFilter({ sort: e.target.value as CommunitySortMode })}
+                    >
+                      <option value="newest">Mới nhất</option>
+                      <option value="top">Hữu ích nhất</option>
+                      <option value="discussed">Sôi nổi nhất</option>
+                    </select>
+                  </label>
+
+                  <div className="cm-filters-grid__actions">
+                    <button
+                      type="button"
+                      className="cm-btn cm-btn-secondary"
+                      onClick={() => void fetchFeed(1, false)}
+                    >
+                      <RefreshCw size={14} /> Làm mới
+                    </button>
+                    {activeExtraFilterCount > 0 && (
+                      <button
+                        type="button"
+                        className="cm-link-btn"
+                        onClick={() =>
+                          applyFilter({
+                            grade: 'all',
+                            authorRole: 'all',
+                            solved: 'all',
+                            sort: 'newest',
+                          })
+                        }
+                      >
+                        Đặt lại bộ lọc
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {tag && (
+                <div className="cm-active-tag">
+                  <span>
+                    Thẻ: <strong>#{tag}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="cm-link-btn"
+                    onClick={() => applyFilter({ tag: '' })}
+                  >
+                    <X size={13} /> Bỏ lọc
+                  </button>
+                </div>
+              )}
             </div>
-
-            <div className="cm-filters-row">
-              <div className="cm-search-box">
-                <Search size={16} />
-                <input
-                  type="search"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Tìm bài tập, câu hỏi, chuyên đề..."
-                  aria-label="Tìm kiếm thảo luận"
-                />
-              </div>
-
-              <select
-                aria-label="Lọc theo lớp"
-                value={grade}
-                onChange={(e) => applyFilter({ grade: e.target.value })}
-              >
-                <option value="all">Tất cả lớp</option>
-                {COMMUNITY_GRADES.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                aria-label="Lọc theo người đăng"
-                value={authorRole}
-                onChange={(e) => applyFilter({ authorRole: e.target.value as FilterRole })}
-              >
-                <option value="all">Mọi tác giả</option>
-                <option value="staff">👑 Giáo viên &amp; Admin</option>
-                <option value="student">🎒 Học sinh</option>
-              </select>
-
-              <select
-                aria-label="Lọc theo trạng thái giải"
-                value={solved}
-                onChange={(e) => applyFilter({ solved: e.target.value as FilterSolved })}
-              >
-                <option value="all">Mọi trạng thái</option>
-                <option value="solved">✅ Đã có lời giải</option>
-                <option value="unsolved">⏳ Chưa chốt lời giải</option>
-              </select>
-
-              <select
-                aria-label="Sắp xếp"
-                value={sort}
-                onChange={(e) => applyFilter({ sort: e.target.value as CommunitySortMode })}
-              >
-                <option value="newest">Mới nhất</option>
-                <option value="top">Hữu ích nhất</option>
-                <option value="discussed">Sôi nổi nhất</option>
-              </select>
-
-              <button
-                type="button"
-                className="cm-btn cm-btn-secondary"
-                title="Làm mới"
-                onClick={() => void fetchFeed(1, false)}
-              >
-                <RefreshCw size={15} />
-              </button>
-            </div>
-
-            {tag && (
-              <div className="cm-active-tag">
-                <span>
-                  Đang lọc thẻ: <strong>#{tag}</strong>
-                </span>
-                <button
-                  type="button"
-                  className="cm-link-btn"
-                  onClick={() => applyFilter({ tag: '' })}
-                >
-                  <X size={13} /> Bỏ lọc thẻ
-                </button>
-              </div>
-            )}
-          </div>
+          )}
 
           {feedError && (
             <div className="cm-alert cm-alert--error" role="alert">
@@ -631,7 +762,11 @@ export function CommunityHub() {
           ) : posts.length === 0 ? (
             <div className="cm-card cm-state-box">
               <p>Chưa có bài viết nào khớp bộ lọc hiện tại.</p>
-              <button type="button" className="cm-btn cm-btn-primary" onClick={handleOpenCompose}>
+              <button
+                type="button"
+                className="cm-btn cm-btn-primary"
+                onClick={() => handleOpenCompose()}
+              >
                 <Plus size={16} /> Đăng bài đầu tiên ngay
               </button>
             </div>
@@ -642,50 +777,72 @@ export function CommunityHub() {
                   const typeMeta = POST_TYPE_META[post.postType];
                   const roleMeta = ROLE_META[post.authorRole];
                   const diffMeta = DIFFICULTY_META[post.difficulty];
+                  const initial = post.authorName.trim().charAt(0).toUpperCase() || 'U';
                   return (
                     <article
                       key={post.id}
-                      className={`cm-feed-card ${post.isPinned ? 'cm-feed-card--pinned' : ''}`}
+                      className={`cm-fb-card ${post.isPinned ? 'cm-fb-card--pinned' : ''}`}
                     >
-                      <button
-                        type="button"
-                        className={`cm-feed-vote ${post.viewerUpvoted ? 'is-voted' : ''}`}
-                        aria-label={`Bình chọn hữu ích (${post.upvoteCount})`}
-                        onClick={() => void handleVoteFeedPost(post.id)}
-                      >
-                        <ArrowBigUp size={20} />
-                        <strong>{post.upvoteCount}</strong>
-                      </button>
-
-                      <div className="cm-feed-card__main">
-                        <div className="cm-feed-card__badges">
-                          {post.isPinned && (
-                            <span className="cm-pill cm-pill--pin">
-                              <Pin size={12} /> Ghim
+                      {/* Facebook-style Author Header */}
+                      <header className="cm-fb-card__header">
+                        <span
+                          className={`cm-avatar cm-avatar--${post.authorRole}`}
+                          aria-hidden="true"
+                        >
+                          {initial}
+                        </span>
+                        <div className="cm-fb-card__author-col">
+                          <div className="cm-fb-card__author-line">
+                            <strong className="cm-fb-card__author">{post.authorName}</strong>
+                            <span className={`cm-role-badge cm-role-badge--${post.authorRole}`}>
+                              {roleMeta.emoji} {roleMeta.label}
+                              {post.authorClass ? ` · ${post.authorClass}` : ''}
                             </span>
-                          )}
-                          <span className={`cm-pill cm-pill--type-${post.postType}`}>
-                            {typeMeta.emoji} {typeMeta.label}
-                          </span>
-                          <span className="cm-pill cm-pill--grade">{post.grade}</span>
-                          {(post.postType === 'exercise' || post.postType === 'question') && (
-                            <span className={`cm-pill cm-pill--diff-${diffMeta.tone}`}>
-                              {diffMeta.label}
+                          </div>
+                          <div className="cm-fb-card__sub-line">
+                            <span>{formatRelativeTimeVi(post.createdAt)}</span>
+                            <span>·</span>
+                            <span>{post.grade}</span>
+                            <span>·</span>
+                            <span>
+                              {typeMeta.emoji} {typeMeta.label}
+                            </span>
+                            {(post.postType === 'exercise' || post.postType === 'question') && (
+                              <>
+                                <span>·</span>
+                                <span className={`cm-diff-text cm-diff-text--${diffMeta.tone}`}>
+                                  {diffMeta.label}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="cm-fb-card__status-icons">
+                          {post.isPinned && (
+                            <span className="cm-mini-badge cm-mini-badge--pin" title="Đã ghim">
+                              <Pin size={12} />
                             </span>
                           )}
                           {post.isSolved && (
-                            <span className="cm-pill cm-pill--accepted">
-                              <CheckCircle2 size={12} /> Đã giải
+                            <span
+                              className="cm-mini-badge cm-mini-badge--solved"
+                              title="Đã có lời giải chuẩn"
+                            >
+                              <CheckCircle2 size={13} /> Đã giải
                             </span>
                           )}
                           {post.isLocked && (
-                            <span className="cm-pill cm-pill--locked">
-                              <Lock size={12} /> Khóa
+                            <span className="cm-mini-badge cm-mini-badge--locked" title="Đã khóa">
+                              <Lock size={12} />
                             </span>
                           )}
                         </div>
+                      </header>
 
-                        <h2 className="cm-feed-card__title">
+                      {/* Prominent Content Body */}
+                      <div className="cm-fb-card__body">
+                        <h2 className="cm-fb-card__title">
                           <a
                             href={`/thao-luan/?post=${encodeURIComponent(post.slug)}`}
                             onClick={(e) => {
@@ -697,7 +854,18 @@ export function CommunityHub() {
                           </a>
                         </h2>
 
-                        <div className="cm-feed-card__excerpt">
+                        <div
+                          className="cm-fb-card__excerpt"
+                          onClick={(e) => {
+                            if (
+                              e.target instanceof Element &&
+                              e.target.closest('a, iframe, .cm-yt-embed, .cm-inline-spoiler')
+                            ) {
+                              return;
+                            }
+                            handleOpenPost(post.slug);
+                          }}
+                        >
                           <CommunityMathContent content={post.bodyExcerpt} />
                         </div>
 
@@ -705,20 +873,20 @@ export function CommunityHub() {
                           post.hasSolution ||
                           post.hasImage ||
                           post.tags.length > 0) && (
-                          <div className="cm-feed-card__chips">
+                          <div className="cm-fb-card__extras">
                             {post.hasHint && (
-                              <span className="cm-chip">
+                              <span className="cm-meta-tag">
                                 <Lightbulb size={12} /> Có gợi ý
                               </span>
                             )}
                             {post.hasSolution && (
-                              <span className="cm-chip">
-                                <CheckCircle2 size={12} /> Có lời giải mẫu
+                              <span className="cm-meta-tag cm-meta-tag--ok">
+                                <CheckCircle2 size={12} /> Có lời giải
                               </span>
                             )}
                             {post.hasImage && (
-                              <span className="cm-chip">
-                                <ImageIcon size={12} /> Ảnh đề bài
+                              <span className="cm-meta-tag">
+                                <ImageIcon size={12} /> Có ảnh
                               </span>
                             )}
                             {post.tags.map((t) => (
@@ -733,27 +901,47 @@ export function CommunityHub() {
                             ))}
                           </div>
                         )}
+                      </div>
 
-                        <div className="cm-feed-card__foot">
-                          <div className="cm-author-meta">
-                            <span className={`cm-role-badge cm-role-badge--${post.authorRole}`}>
-                              {roleMeta.emoji} {post.authorName}
-                              {post.authorClass ? ` (${post.authorClass})` : ''}
-                            </span>
-                            <span className="cm-dot">·</span>
-                            <span className="cm-muted">{formatRelativeTimeVi(post.createdAt)}</span>
-                          </div>
-
-                          <div className="cm-feed-card__stats">
-                            <span>
-                              <MessageSquare size={14} /> {post.commentCount}
-                            </span>
-                            <span>
-                              <Eye size={14} /> {post.viewCount}
-                            </span>
-                          </div>
+                      {/* Subtle Engagement Counts + 3-Action Bar */}
+                      <div className="cm-fb-card__counts">
+                        <span>👍 {post.upvoteCount} hữu ích</span>
+                        <div className="cm-fb-card__counts-right">
+                          <span>
+                            <MessageSquare size={13} /> {post.commentCount} bình luận
+                          </span>
+                          <span>
+                            <Eye size={13} /> {post.viewCount}
+                          </span>
                         </div>
                       </div>
+
+                      <footer className="cm-fb-actions">
+                        <button
+                          type="button"
+                          className={`cm-fb-action ${post.viewerUpvoted ? 'is-voted' : ''}`}
+                          onClick={() => void handleVoteFeedPost(post.id)}
+                        >
+                          <ThumbsUp size={16} />
+                          <span>Hữu ích</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cm-fb-action"
+                          onClick={() => handleOpenPost(post.slug)}
+                        >
+                          <MessageSquare size={16} />
+                          <span>Bình luận</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cm-fb-action"
+                          onClick={() => void handleCopyPostLink(post)}
+                        >
+                          <Share2 size={16} />
+                          <span>{copiedPostId === post.id ? 'Đã chép link' : 'Chia sẻ'}</span>
+                        </button>
+                      </footer>
                     </article>
                   );
                 })}
@@ -783,7 +971,7 @@ export function CommunityHub() {
           open={composerOpen}
           user={user}
           initialPost={editingPost}
-          defaultType={postType === 'all' ? 'exercise' : postType}
+          defaultType={composeDefaultType}
           defaultGrade={grade === 'all' ? 'Chung' : grade}
           defaultContext={context}
           onClose={() => {

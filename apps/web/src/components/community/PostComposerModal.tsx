@@ -2,8 +2,8 @@ import {
   useEffect,
   useRef,
   useState,
-  type ClipboardEvent,
   type ChangeEvent,
+  type ClipboardEvent,
   type SyntheticEvent,
 } from 'react';
 import type {
@@ -13,7 +13,17 @@ import type {
   CommunityPostType,
   PublicUser,
 } from '@toan1/shared';
-import { ImagePlus, Link2Off, Pin, Sparkles, Trash2, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  ImagePlus,
+  Link2Off,
+  MoreHorizontal,
+  Pin,
+  Trash2,
+  X,
+} from 'lucide-react';
 import {
   COMMUNITY_GRADES,
   DIFFICULTY_META,
@@ -67,7 +77,8 @@ export function PostComposerModal({
   const [bodyMd, setBodyMd] = useState('');
   const [hintMd, setHintMd] = useState('');
   const [solutionMd, setSolutionMd] = useState('');
-  const [showExtras, setShowExtras] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showHelpTip, setShowHelpTip] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [isPinned, setIsPinned] = useState(false);
   const [activeContext, setActiveContext] = useState<ComposerContextInfo | null>(defaultContext);
@@ -92,7 +103,15 @@ export function PostComposerModal({
       setBodyMd(initialPost.bodyMd);
       setHintMd(initialPost.hintMd || '');
       setSolutionMd(initialPost.solutionMd || '');
-      setShowExtras(Boolean(initialPost.hintMd || initialPost.solutionMd));
+      setShowAdvanced(
+        Boolean(
+          initialPost.hintMd ||
+          initialPost.solutionMd ||
+          initialPost.topic ||
+          initialPost.tags.length > 0 ||
+          initialPost.isPinned,
+        ),
+      );
       setImageUrl(initialPost.imageUrl);
       setIsPinned(initialPost.isPinned);
       setActiveContext(
@@ -114,11 +133,12 @@ export function PostComposerModal({
       setBodyMd('');
       setHintMd('');
       setSolutionMd('');
-      setShowExtras(defaultType === 'exercise');
+      setShowAdvanced(false);
       setImageUrl(null);
       setIsPinned(false);
       setActiveContext(defaultContext);
     }
+    setShowHelpTip(false);
     setPreviewBody(false);
     setError('');
   }, [open, initialPost, defaultType, defaultGrade, defaultContext]);
@@ -233,6 +253,7 @@ export function PostComposerModal({
   };
 
   const showDifficulty = postType === 'exercise' || postType === 'question';
+  const submitLabel = busy ? 'Đang lưu...' : isEdit ? 'Lưu' : 'Đăng bài';
 
   return (
     <div
@@ -245,32 +266,54 @@ export function PostComposerModal({
       }}
     >
       <form className="cm-modal" onSubmit={handleSubmit}>
-        <div className="cm-modal__head">
-          <div>
-            <h2 id="cm-composer-title" className="cm-modal__title">
-              {isEdit ? '✏️ Chỉnh sửa bài viết' : '✨ Đăng bài tập mới / Tạo thảo luận'}
-            </h2>
-            <p className="cm-modal__sub">
-              Hỗ trợ công thức LaTeX (<code>$...$</code>, <code>$$...$$</code>), dán ảnh trực tiếp
-              (Ctrl+V) và thẻ ẩn đáp án <code>||...||</code>.
-            </p>
-          </div>
+        {/* Sticky Top Bar — Primary Đăng bài button placed right at the top for mobile */}
+        <div className="cm-modal__head cm-modal__head--sticky">
           <button
             type="button"
             className="cm-icon-btn"
-            aria-label="Đóng hộp thoại"
+            aria-label="Đóng"
             disabled={busy}
             onClick={onClose}
           >
             <X size={18} />
           </button>
+
+          <div className="cm-modal__head-center">
+            <h2 id="cm-composer-title" className="cm-modal__title">
+              {isEdit ? 'Chỉnh sửa bài viết' : 'Tạo bài viết mới'}
+            </h2>
+            <button
+              type="button"
+              className="cm-help-dot"
+              title="Hướng dẫn gõ công thức & Spoiler"
+              aria-expanded={showHelpTip}
+              onClick={() => setShowHelpTip((v) => !v)}
+            >
+              <HelpCircle size={15} />
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            className="cm-btn cm-btn-primary cm-modal__top-submit"
+            disabled={busy || imageBusy}
+          >
+            {submitLabel}
+          </button>
         </div>
 
         <div className="cm-modal__body">
+          {showHelpTip && (
+            <div className="cm-help-banner">
+              Gõ công thức: <code>$x^2$</code> hoặc <code>$$\frac&#123;1&#125;&#123;2&#125;$$</code>
+              , ẩn đáp án: <code>||đáp số||</code>, dán ảnh trực tiếp bằng <kbd>Ctrl+V</kbd>.
+            </div>
+          )}
+
           {activeContext && (
             <div className="cm-context-chip">
               <span>
-                🔗 Gắn với{' '}
+                🔗{' '}
                 <strong>
                   {activeContext.contextType === 'exam' ? 'Đề thi' : 'Bài học'}:{' '}
                   {activeContext.contextTitle}
@@ -283,13 +326,14 @@ export function PostComposerModal({
                   onClick={() => setActiveContext(null)}
                   title="Bỏ liên kết"
                 >
-                  <Link2Off size={13} /> Gỡ liên kết
+                  <Link2Off size={13} /> Gỡ
                 </button>
               )}
             </div>
           )}
 
-          <div className="cm-type-grid" role="radiogroup" aria-label="Loại bài đăng">
+          {/* Compact single-row post type pills */}
+          <div className="cm-type-pills" role="radiogroup" aria-label="Loại bài đăng">
             {POST_TYPES.map((typeKey) => {
               const meta = POST_TYPE_META[typeKey];
               const active = postType === typeKey;
@@ -299,103 +343,34 @@ export function PostComposerModal({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  className={`cm-type-option ${active ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setPostType(typeKey);
-                    if (typeKey === 'exercise') setShowExtras(true);
-                  }}
+                  className={active ? 'is-active' : ''}
+                  onClick={() => setPostType(typeKey)}
                 >
-                  <span className="cm-type-option__title">
-                    {meta.emoji} {meta.label}
-                  </span>
-                  <span className="cm-type-option__desc">{meta.description}</span>
+                  {meta.emoji} {meta.label}
                 </button>
               );
             })}
           </div>
 
           <label className="cm-field">
-            <span>Tiêu đề *</span>
             <input
               type="text"
               required
               maxLength={200}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              aria-label="Tiêu đề bài viết"
               placeholder={
                 postType === 'exercise'
-                  ? 'VD: Bài tập tìm giá trị lớn nhất lớp 9 (kèm gợi ý)'
+                  ? 'Tiêu đề bài tập (VD: Tìm GTNN biểu thức lớp 9)...'
                   : postType === 'question'
-                    ? 'VD: Giúp em giải phương trình chứa căn thức...'
-                    : 'Nhập tiêu đề ngắn gọn, dễ hiểu...'
+                    ? 'Câu hỏi của bạn là gì?...'
+                    : 'Tiêu đề bài viết...'
               }
             />
           </label>
 
-          <div className="cm-grid-3">
-            <label className="cm-field">
-              <span>Cấp / Lớp</span>
-              <select value={grade} onChange={(e) => setGrade(e.target.value)}>
-                {COMMUNITY_GRADES.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="cm-field">
-              <span>Chuyên đề / Chủ đề</span>
-              <input
-                type="text"
-                maxLength={100}
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="VD: Hình học, Hàm số, Phân số..."
-              />
-            </label>
-
-            {showDifficulty ? (
-              <label className="cm-field">
-                <span>Độ khó</span>
-                <select
-                  value={difficulty}
-                  onChange={(e) => setDifficulty(e.target.value as CommunityDifficulty)}
-                >
-                  {DIFFICULTIES.map((d) => (
-                    <option key={d} value={d}>
-                      {DIFFICULTY_META[d].label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <label className="cm-field">
-                <span>Thẻ (tối đa 6, cách nhau dấu phẩy)</span>
-                <input
-                  type="text"
-                  value={tagsText}
-                  onChange={(e) => setTagsText(e.target.value)}
-                  placeholder="VD: ôn thi, mẹo hay"
-                />
-              </label>
-            )}
-          </div>
-
-          {showDifficulty && (
-            <label className="cm-field">
-              <span>Thẻ (tối đa 6, cách nhau bởi dấu phẩy)</span>
-              <input
-                type="text"
-                value={tagsText}
-                onChange={(e) => setTagsText(e.target.value)}
-                placeholder="VD: bất đẳng thức, lớp 9, luyện tập"
-              />
-            </label>
-          )}
-
           <div className="cm-field">
-            <span>Nội dung chính *</span>
             <MathQuickToolbar
               textareaRef={bodyRef}
               value={bodyMd}
@@ -415,17 +390,45 @@ export function PostComposerModal({
               <textarea
                 ref={bodyRef}
                 required
-                rows={6}
+                rows={5}
                 maxLength={20000}
                 value={bodyMd}
                 onChange={(e) => setBodyMd(e.target.value)}
                 onPaste={handlePaste}
-                placeholder="Nhập đề bài, câu hỏi hoặc nội dung thảo luận. Có thể dán ảnh chụp đề bài (Ctrl+V) hoặc chèn công thức LaTeX..."
+                aria-label="Nội dung bài viết"
+                placeholder="Nhập đề bài, câu hỏi hoặc nội dung thảo luận..."
               />
             )}
           </div>
 
-          <div className="cm-upload-row">
+          {/* Compact Grade + Difficulty + Photo row */}
+          <div className="cm-compact-row">
+            <select
+              aria-label="Cấp hoặc lớp"
+              value={grade}
+              onChange={(e) => setGrade(e.target.value)}
+            >
+              {COMMUNITY_GRADES.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+
+            {showDifficulty && (
+              <select
+                aria-label="Độ khó"
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value as CommunityDifficulty)}
+              >
+                {DIFFICULTIES.map((d) => (
+                  <option key={d} value={d}>
+                    {DIFFICULTY_META[d].label}
+                  </option>
+                ))}
+              </select>
+            )}
+
             <input
               ref={fileInputRef}
               type="file"
@@ -440,12 +443,9 @@ export function PostComposerModal({
               onClick={() => fileInputRef.current?.click()}
             >
               <ImagePlus size={15} />{' '}
-              {imageBusy
-                ? 'Đang nén ảnh...'
-                : imageUrl
-                  ? 'Đổi ảnh đính kèm'
-                  : 'Đính kèm ảnh đề bài'}
+              {imageBusy ? 'Đang nén...' : imageUrl ? 'Đổi ảnh' : 'Thêm ảnh'}
             </button>
+
             {imageUrl && (
               <button
                 type="button"
@@ -463,51 +463,78 @@ export function PostComposerModal({
             </div>
           )}
 
-          <div className="cm-extras-toggle">
-            <button type="button" className="cm-link-btn" onClick={() => setShowExtras((v) => !v)}>
-              <Sparkles size={14} />{' '}
-              {showExtras
-                ? 'Ẩn phần Gợi ý & Lời giải mẫu'
-                : '+ Thêm Gợi ý / Lời giải mẫu (ẩn dạng Spoiler)'}
-            </button>
-          </div>
+          {/* Collapsible Advanced Options (Topic, Tags, Hint, Solution, Pin) */}
+          <button
+            type="button"
+            className="cm-advanced-toggle"
+            aria-expanded={showAdvanced}
+            onClick={() => setShowAdvanced((v) => !v)}
+          >
+            <span>
+              <MoreHorizontal size={15} /> Thêm chuyên đề, thẻ, gợi ý &amp; lời giải mẫu
+            </span>
+            {showAdvanced ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+          </button>
 
-          {showExtras && (
+          {showAdvanced && (
             <div className="cm-extras-box">
+              <div className="cm-grid-2">
+                <label className="cm-field">
+                  <span>Chuyên đề</span>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                    placeholder="VD: Hình học, Hàm số..."
+                  />
+                </label>
+
+                <label className="cm-field">
+                  <span>Thẻ (cách nhau dấu phẩy)</span>
+                  <input
+                    type="text"
+                    value={tagsText}
+                    onChange={(e) => setTagsText(e.target.value)}
+                    placeholder="VD: ôn thi, lớp 9"
+                  />
+                </label>
+              </div>
+
               <label className="cm-field">
-                <span>💡 Gợi ý làm bài (ẩn mặc định để người học tự suy nghĩ)</span>
+                <span>💡 Gợi ý làm bài (ẩn Spoiler)</span>
                 <textarea
                   rows={2}
                   maxLength={5000}
                   value={hintMd}
                   onChange={(e) => setHintMd(e.target.value)}
-                  placeholder="VD: Hãy thử biến đổi về hằng đẳng thức $(a - b)^2$..."
+                  placeholder="VD: Thử biến đổi về $(a - b)^2$..."
                 />
               </label>
 
               <label className="cm-field">
-                <span>✅ Đáp án / Lời giải chuẩn của tác giả (ẩn dạng Spoiler)</span>
+                <span>✅ Đáp án / Lời giải mẫu (ẩn Spoiler)</span>
                 <textarea
-                  rows={4}
+                  rows={3}
                   maxLength={15000}
                   value={solutionMd}
                   onChange={(e) => setSolutionMd(e.target.value)}
-                  placeholder="Nhập các bước giải chi tiết hoặc đáp số cuối cùng..."
+                  placeholder="Nhập các bước giải chi tiết hoặc đáp số..."
                 />
               </label>
-            </div>
-          )}
 
-          {canPin && (
-            <label className="cm-checkbox">
-              <input
-                type="checkbox"
-                checked={isPinned}
-                onChange={(e) => setIsPinned(e.target.checked)}
-              />
-              <Pin size={14} />
-              <span>Ghim bài viết này lên đầu bảng tin (Admin / Giáo viên)</span>
-            </label>
+              {canPin && (
+                <label className="cm-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={isPinned}
+                    onChange={(e) => setIsPinned(e.target.checked)}
+                  />
+                  <Pin size={14} />
+                  <span>Ghim bài viết này lên đầu bảng tin</span>
+                </label>
+              )}
+            </div>
           )}
 
           {error && (
@@ -517,7 +544,8 @@ export function PostComposerModal({
           )}
         </div>
 
-        <div className="cm-modal__foot">
+        {/* Desktop-only bottom footer; hidden on mobile since primary button is in sticky top header */}
+        <div className="cm-modal__foot cm-modal__foot--desktop">
           <button
             type="button"
             className="cm-btn cm-btn-secondary"
@@ -527,7 +555,7 @@ export function PostComposerModal({
             Hủy
           </button>
           <button type="submit" className="cm-btn cm-btn-primary" disabled={busy || imageBusy}>
-            {busy ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Đăng bài ngay'}
+            {submitLabel}
           </button>
         </div>
       </form>

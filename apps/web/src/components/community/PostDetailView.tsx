@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -13,18 +14,19 @@ import type {
   PublicUser,
 } from '@toan1/shared';
 import {
-  ArrowBigUp,
   ArrowLeft,
   CheckCircle2,
   Eye,
   ImagePlus,
   Lock,
   MessageSquare,
+  MoreHorizontal,
   Pencil,
   Pin,
   Reply,
   Send,
   Share2,
+  ThumbsUp,
   Trash2,
   Unlock,
 } from 'lucide-react';
@@ -79,6 +81,8 @@ export function PostDetailView({
   const [showAuthorSolution, setShowAuthorSolution] = useState(false);
   const [revealedSpoilers, setRevealedSpoilers] = useState<Record<string, boolean>>({});
   const [copiedLink, setCopiedLink] = useState(false);
+  const [postMenuOpen, setPostMenuOpen] = useState(false);
+  const [openCommentMenuId, setOpenCommentMenuId] = useState<string | null>(null);
   const [confirmDeletePost, setConfirmDeletePost] = useState(false);
   const [confirmDeleteCommentId, setConfirmDeleteCommentId] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
@@ -102,6 +106,7 @@ export function PostDetailView({
 
   const commentRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const postMenuRef = useRef<HTMLDivElement>(null);
 
   const isStaff = user?.role === 'admin' || user?.role === 'teacher';
   const canEditPost = Boolean(user && (user.id === post.authorId || user.role === 'admin'));
@@ -113,6 +118,24 @@ export function PostDetailView({
   );
   const canAcceptAny = Boolean(user && (user.id === post.authorId || isStaff));
   const canComment = Boolean(user && (!post.isLocked || isStaff));
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onDocClick = (e: MouseEvent) => {
+      if (
+        postMenuRef.current &&
+        e.target instanceof Node &&
+        !postMenuRef.current.contains(e.target)
+      ) {
+        setPostMenuOpen(false);
+      }
+      if (!(e.target instanceof Element) || !e.target.closest('.cm-comment-menu-wrap')) {
+        setOpenCommentMenuId(null);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
 
   const rootThreads = useMemo(() => {
     const childrenByParent = new Map<string, CommunityCommentItem[]>();
@@ -180,6 +203,7 @@ export function PostDetailView({
   const handleTogglePin = async () => {
     setActionBusy(true);
     setActionError('');
+    setPostMenuOpen(false);
     try {
       const updated = await updateCommunityPost(post.id, { isPinned: !post.isPinned });
       onPostUpdated(updated);
@@ -193,6 +217,7 @@ export function PostDetailView({
   const handleToggleLock = async () => {
     setActionBusy(true);
     setActionError('');
+    setPostMenuOpen(false);
     try {
       const updated = await updateCommunityPost(post.id, { isLocked: !post.isLocked });
       onPostUpdated(updated);
@@ -300,6 +325,7 @@ export function PostDetailView({
 
   const handleAcceptComment = async (commentId: string) => {
     setActionError('');
+    setOpenCommentMenuId(null);
     try {
       const res = await toggleAcceptComment(commentId);
       onPostUpdated(res.post);
@@ -316,6 +342,7 @@ export function PostDetailView({
 
   const handleDeleteComment = async (commentId: string) => {
     setActionError('');
+    setOpenCommentMenuId(null);
     try {
       await deleteCommunityComment(commentId);
       const nextComments = comments.filter((c) => c.id !== commentId && c.parentId !== commentId);
@@ -364,178 +391,208 @@ export function PostDetailView({
         user.role === 'admin' ||
         (user.role === 'teacher' && comment.authorRole === 'student')),
     );
+    const hasMenuActions = Boolean(
+      (canAcceptAny && !comment.parentId) || canEditThis || canDeleteThis,
+    );
     const spoilerHidden = comment.isSpoiler && !revealedSpoilers[comment.id];
     const isEditing = editingCommentId === comment.id;
+    const menuOpen = openCommentMenuId === comment.id;
 
     return (
       <article
         key={comment.id}
-        className={`cm-comment ${isReply ? 'cm-comment--reply' : ''} ${
-          comment.isAccepted ? 'cm-comment--accepted' : ''
-        }`}
+        className={`cm-comment-row ${isReply ? 'cm-comment-row--reply' : ''}`}
       >
-        <div className="cm-comment__head">
-          <div className="cm-author-meta">
-            <span className="cm-avatar" aria-hidden="true">
-              {comment.authorName.trim().charAt(0).toUpperCase() || 'U'}
-            </span>
-            <strong>{comment.authorName}</strong>
-            <span className={`cm-role-badge cm-role-badge--${comment.authorRole}`}>
-              {roleMeta.emoji} {roleMeta.label}
-              {comment.authorClass ? ` · ${comment.authorClass}` : ''}
-            </span>
-            <span className="cm-dot">·</span>
-            <span className="cm-muted">{formatRelativeTimeVi(comment.createdAt)}</span>
-          </div>
+        <span
+          className={`cm-avatar cm-avatar--sm cm-avatar--${comment.authorRole}`}
+          aria-hidden="true"
+        >
+          {comment.authorName.trim().charAt(0).toUpperCase() || 'U'}
+        </span>
 
-          <div className="cm-comment__badges">
-            {comment.commentType === 'solution' && (
-              <span className="cm-pill cm-pill--solution">✍️ Lời giải</span>
-            )}
-            {comment.isAccepted && (
-              <span className="cm-pill cm-pill--accepted">
-                <CheckCircle2 size={13} /> Lời giải hay nhất
-              </span>
-            )}
-          </div>
-        </div>
-
-        {isEditing ? (
-          <div className="cm-comment__edit">
-            <textarea
-              rows={3}
-              value={editingBody}
-              onChange={(e) => setEditingBody(e.target.value)}
-            />
-            <div className="cm-comment__edit-row">
-              {!comment.parentId && (
-                <select
-                  value={editingType}
-                  onChange={(e) => setEditingType(e.target.value as CommunityCommentType)}
-                >
-                  <option value="comment">💬 Thảo luận</option>
-                  <option value="solution">✍️ Lời giải</option>
-                </select>
-              )}
-              <label className="cm-checkbox">
-                <input
-                  type="checkbox"
-                  checked={editingSpoiler}
-                  onChange={(e) => setEditingSpoiler(e.target.checked)}
-                />
-                <span>Ẩn dạng Spoiler</span>
-              </label>
-              <div className="cm-spacer" />
-              <button
-                type="button"
-                className="cm-btn cm-btn-secondary"
-                onClick={() => setEditingCommentId(null)}
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                className="cm-btn cm-btn-primary"
-                onClick={() => void handleSaveCommentEdit(comment.id)}
-              >
-                Lưu
-              </button>
-            </div>
-          </div>
-        ) : spoilerHidden ? (
-          <button
-            type="button"
-            className="cm-spoiler-cover"
-            onClick={() => setRevealedSpoilers((prev) => ({ ...prev, [comment.id]: true }))}
-          >
-            👁️ Nội dung được ẩn (Spoiler) — Bấm để xem
-          </button>
-        ) : (
-          <>
-            <CommunityMathContent content={comment.bodyMd} className="cm-comment__body" />
-            {isSafeDisplayImageUrl(comment.imageUrl) && (
-              <div className="cm-comment__img">
-                <img src={comment.imageUrl} alt="Ảnh minh họa bình luận" loading="lazy" />
+        <div className="cm-comment-col">
+          <div className={`cm-comment-bubble ${comment.isAccepted ? 'is-accepted' : ''}`}>
+            <div className="cm-comment-bubble__top">
+              <div className="cm-comment-bubble__author">
+                <strong>{comment.authorName}</strong>
+                <span className={`cm-role-badge cm-role-badge--${comment.authorRole}`}>
+                  {roleMeta.emoji} {roleMeta.label}
+                  {comment.authorClass ? ` · ${comment.authorClass}` : ''}
+                </span>
+                {comment.commentType === 'solution' && (
+                  <span className="cm-pill cm-pill--solution">✍️ Lời giải</span>
+                )}
+                {comment.isAccepted && (
+                  <span className="cm-pill cm-pill--accepted">
+                    <CheckCircle2 size={12} /> Hay nhất
+                  </span>
+                )}
               </div>
-            )}
-          </>
-        )}
 
-        <div className="cm-comment__actions">
-          <button
-            type="button"
-            className={`cm-action-btn ${comment.viewerUpvoted ? 'is-voted' : ''}`}
-            onClick={() => void handleVoteComment(comment.id)}
-          >
-            <ArrowBigUp size={15} /> {comment.upvoteCount}
-          </button>
+              {hasMenuActions && (
+                <div className="cm-comment-menu-wrap">
+                  <button
+                    type="button"
+                    className="cm-dots-btn"
+                    aria-label="Tùy chọn bình luận"
+                    aria-expanded={menuOpen}
+                    onClick={() =>
+                      setOpenCommentMenuId((prev) => (prev === comment.id ? null : comment.id))
+                    }
+                  >
+                    <MoreHorizontal size={15} />
+                  </button>
 
-          {canComment && (
-            <button
-              type="button"
-              className="cm-action-btn"
-              onClick={() => {
-                setReplyTo(comment);
-                commentRef.current?.focus();
-              }}
-            >
-              <Reply size={14} /> Trả lời
-            </button>
-          )}
+                  {menuOpen && (
+                    <div className="cm-more-menu" role="menu">
+                      {canAcceptAny && !comment.parentId && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => void handleAcceptComment(comment.id)}
+                        >
+                          <CheckCircle2 size={14} />{' '}
+                          {comment.isAccepted ? 'Bỏ chọn hay nhất' : 'Chọn lời giải hay nhất'}
+                        </button>
+                      )}
+                      {canEditThis && !isEditing && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setEditingCommentId(comment.id);
+                            setEditingBody(comment.bodyMd);
+                            setEditingType(comment.commentType);
+                            setEditingSpoiler(comment.isSpoiler);
+                            setOpenCommentMenuId(null);
+                          }}
+                        >
+                          <Pencil size={14} /> Sửa bình luận
+                        </button>
+                      )}
+                      {canDeleteThis && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className="is-danger"
+                          onClick={() => {
+                            setConfirmDeleteCommentId(comment.id);
+                            setOpenCommentMenuId(null);
+                          }}
+                        >
+                          <Trash2 size={14} /> Xóa bình luận
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
-          {canAcceptAny && !comment.parentId && (
-            <button
-              type="button"
-              className={`cm-action-btn ${comment.isAccepted ? 'is-accepted' : ''}`}
-              onClick={() => void handleAcceptComment(comment.id)}
-            >
-              <CheckCircle2 size={14} />{' '}
-              {comment.isAccepted ? 'Bỏ chọn hay nhất' : 'Chọn lời giải hay nhất'}
-            </button>
-          )}
-
-          {canEditThis && !isEditing && (
-            <button
-              type="button"
-              className="cm-action-btn"
-              onClick={() => {
-                setEditingCommentId(comment.id);
-                setEditingBody(comment.bodyMd);
-                setEditingType(comment.commentType);
-                setEditingSpoiler(comment.isSpoiler);
-              }}
-            >
-              <Pencil size={13} /> Sửa
-            </button>
-          )}
-
-          {canDeleteThis &&
-            (confirmDeleteCommentId === comment.id ? (
-              <span className="cm-confirm-inline">
-                <button
-                  type="button"
-                  className="cm-action-btn cm-action-btn--danger"
-                  onClick={() => void handleDeleteComment(comment.id)}
-                >
-                  Xác nhận xóa
-                </button>
-                <button
-                  type="button"
-                  className="cm-action-btn"
-                  onClick={() => setConfirmDeleteCommentId(null)}
-                >
-                  Hủy
-                </button>
-              </span>
+            {isEditing ? (
+              <div className="cm-comment__edit">
+                <textarea
+                  rows={3}
+                  value={editingBody}
+                  onChange={(e) => setEditingBody(e.target.value)}
+                />
+                <div className="cm-comment__edit-row">
+                  {!comment.parentId && (
+                    <select
+                      value={editingType}
+                      onChange={(e) => setEditingType(e.target.value as CommunityCommentType)}
+                    >
+                      <option value="comment">💬 Thảo luận</option>
+                      <option value="solution">✍️ Lời giải</option>
+                    </select>
+                  )}
+                  <label className="cm-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={editingSpoiler}
+                      onChange={(e) => setEditingSpoiler(e.target.checked)}
+                    />
+                    <span>Ẩn Spoiler</span>
+                  </label>
+                  <div className="cm-spacer" />
+                  <button
+                    type="button"
+                    className="cm-btn cm-btn-secondary"
+                    onClick={() => setEditingCommentId(null)}
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    className="cm-btn cm-btn-primary"
+                    onClick={() => void handleSaveCommentEdit(comment.id)}
+                  >
+                    Lưu
+                  </button>
+                </div>
+              </div>
+            ) : spoilerHidden ? (
+              <button
+                type="button"
+                className="cm-spoiler-cover"
+                onClick={() => setRevealedSpoilers((prev) => ({ ...prev, [comment.id]: true }))}
+              >
+                👁️ Nội dung được ẩn (Spoiler) — Bấm để xem
+              </button>
             ) : (
+              <>
+                <CommunityMathContent content={comment.bodyMd} className="cm-comment__body" />
+                {isSafeDisplayImageUrl(comment.imageUrl) && (
+                  <div className="cm-comment__img">
+                    <img src={comment.imageUrl} alt="Ảnh minh họa bình luận" loading="lazy" />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {confirmDeleteCommentId === comment.id ? (
+            <div className="cm-confirm-inline cm-comment-subactions">
+              <span className="cm-muted">Xóa bình luận này?</span>
               <button
                 type="button"
                 className="cm-action-btn cm-action-btn--danger"
-                onClick={() => setConfirmDeleteCommentId(comment.id)}
+                onClick={() => void handleDeleteComment(comment.id)}
               >
-                <Trash2 size={13} /> Xóa
+                Xác nhận xóa
               </button>
-            ))}
+              <button
+                type="button"
+                className="cm-action-btn"
+                onClick={() => setConfirmDeleteCommentId(null)}
+              >
+                Hủy
+              </button>
+            </div>
+          ) : (
+            <div className="cm-comment-subactions">
+              <span className="cm-muted">{formatRelativeTimeVi(comment.createdAt)}</span>
+              <button
+                type="button"
+                className={`cm-inline-act ${comment.viewerUpvoted ? 'is-voted' : ''}`}
+                onClick={() => void handleVoteComment(comment.id)}
+              >
+                Hữu ích{comment.upvoteCount > 0 ? ` (${comment.upvoteCount})` : ''}
+              </button>
+              {canComment && (
+                <button
+                  type="button"
+                  className="cm-inline-act"
+                  onClick={() => {
+                    setReplyTo(comment);
+                    commentRef.current?.focus();
+                  }}
+                >
+                  <Reply size={12} /> Trả lời
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </article>
     );
@@ -550,12 +607,13 @@ export function PostDetailView({
       : post.contextType === 'exam' && post.contextRef
         ? `/thi-toan/lam-bai/?slug=${encodeURIComponent(post.contextRef)}`
         : null;
+  const hasPostMenu = isStaff || canEditPost || canDeletePost;
 
   return (
     <div className="cm-detail">
       <div className="cm-detail__topbar">
         <button type="button" className="cm-btn cm-btn-secondary" onClick={onBack}>
-          <ArrowLeft size={16} /> Quay lại danh sách
+          <ArrowLeft size={16} /> Quay lại
         </button>
 
         <div className="cm-detail__top-actions">
@@ -564,68 +622,99 @@ export function PostDetailView({
             className="cm-btn cm-btn-secondary"
             onClick={() => void handleCopyLink()}
           >
-            <Share2 size={14} /> {copiedLink ? 'Đã sao chép link!' : 'Chia sẻ'}
+            <Share2 size={14} /> {copiedLink ? 'Đã chép' : 'Chia sẻ'}
           </button>
 
-          {isStaff && (
-            <>
+          {hasPostMenu && (
+            <div className="cm-post-menu-wrap" ref={postMenuRef}>
               <button
                 type="button"
-                className="cm-btn cm-btn-secondary"
-                disabled={actionBusy}
-                onClick={() => void handleTogglePin()}
+                className="cm-icon-pill"
+                aria-label="Tùy chọn bài viết"
+                aria-expanded={postMenuOpen}
+                onClick={() => setPostMenuOpen((v) => !v)}
               >
-                <Pin size={14} /> {post.isPinned ? 'Bỏ ghim' : 'Ghim'}
+                <MoreHorizontal size={17} />
               </button>
-              <button
-                type="button"
-                className="cm-btn cm-btn-secondary"
-                disabled={actionBusy}
-                onClick={() => void handleToggleLock()}
-              >
-                {post.isLocked ? <Unlock size={14} /> : <Lock size={14} />}
-                {post.isLocked ? 'Mở khóa' : 'Khóa'}
-              </button>
-            </>
-          )}
 
-          {canEditPost && (
-            <button type="button" className="cm-btn cm-btn-secondary" onClick={onEditPost}>
-              <Pencil size={14} /> Sửa
-            </button>
+              {postMenuOpen && (
+                <div className="cm-more-menu" role="menu">
+                  {isStaff && (
+                    <>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={actionBusy}
+                        onClick={() => void handleTogglePin()}
+                      >
+                        <Pin size={14} /> {post.isPinned ? 'Bỏ ghim bài' : 'Ghim lên đầu'}
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        disabled={actionBusy}
+                        onClick={() => void handleToggleLock()}
+                      >
+                        {post.isLocked ? <Unlock size={14} /> : <Lock size={14} />}
+                        {post.isLocked ? 'Mở khóa bình luận' : 'Khóa bình luận'}
+                      </button>
+                    </>
+                  )}
+                  {canEditPost && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setPostMenuOpen(false);
+                        onEditPost();
+                      }}
+                    >
+                      <Pencil size={14} /> Chỉnh sửa bài viết
+                    </button>
+                  )}
+                  {canDeletePost && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="is-danger"
+                      onClick={() => {
+                        setPostMenuOpen(false);
+                        setConfirmDeletePost(true);
+                      }}
+                    >
+                      <Trash2 size={14} /> Xóa bài viết
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           )}
-
-          {canDeletePost &&
-            (confirmDeletePost ? (
-              <span className="cm-confirm-inline">
-                <button
-                  type="button"
-                  className="cm-btn cm-btn-danger"
-                  disabled={actionBusy}
-                  onClick={() => void handleDeletePost()}
-                >
-                  Xóa ngay
-                </button>
-                <button
-                  type="button"
-                  className="cm-btn cm-btn-secondary"
-                  disabled={actionBusy}
-                  onClick={() => setConfirmDeletePost(false)}
-                >
-                  Hủy
-                </button>
-              </span>
-            ) : (
-              <button
-                type="button"
-                className="cm-btn cm-btn-danger-ghost"
-                onClick={() => setConfirmDeletePost(true)}
-              >
-                <Trash2 size={14} /> Xóa bài
-              </button>
-            ))}
         </div>
       </div>
+
+      {confirmDeletePost && (
+        <div className="cm-confirm-bar" role="alert">
+          <span>Bạn chắc chắn muốn xóa bài viết này?</span>
+          <div className="cm-confirm-inline">
+            <button
+              type="button"
+              className="cm-btn cm-btn-danger"
+              disabled={actionBusy}
+              onClick={() => void handleDeletePost()}
+            >
+              Xóa ngay
+            </button>
+            <button
+              type="button"
+              className="cm-btn cm-btn-secondary"
+              disabled={actionBusy}
+              onClick={() => setConfirmDeletePost(false)}
+            >
+              Hủy
+            </button>
+          </div>
+        </div>
+      )}
 
       {actionError && (
         <div className="cm-alert cm-alert--error" role="alert">
@@ -633,52 +722,71 @@ export function PostDetailView({
         </div>
       )}
 
-      <article className="cm-post-full">
-        <div className="cm-post-full__badges">
-          {post.isPinned && <span className="cm-pill cm-pill--pin">📌 Đã ghim</span>}
-          <span className={`cm-pill cm-pill--type-${post.postType}`}>
-            {typeMeta.emoji} {typeMeta.label}
+      <article className="cm-fb-card cm-fb-card--full">
+        <header className="cm-fb-card__header">
+          <span
+            className={`cm-avatar cm-avatar--lg cm-avatar--${post.authorRole}`}
+            aria-hidden="true"
+          >
+            {post.authorName.trim().charAt(0).toUpperCase() || 'U'}
           </span>
-          <span className="cm-pill cm-pill--grade">{post.grade}</span>
-          {(post.postType === 'exercise' || post.postType === 'question') && (
-            <span className={`cm-pill cm-pill--diff-${diffMeta.tone}`}>{diffMeta.label}</span>
-          )}
-          {post.isSolved && (
-            <span className="cm-pill cm-pill--accepted">
-              <CheckCircle2 size={13} /> Đã có lời giải chuẩn
-            </span>
-          )}
-          {post.isLocked && (
-            <span className="cm-pill cm-pill--locked">
-              <Lock size={13} /> Đã khóa bình luận
-            </span>
-          )}
-        </div>
+          <div className="cm-fb-card__author-col">
+            <div className="cm-fb-card__author-line">
+              <strong className="cm-fb-card__author">{post.authorName}</strong>
+              <span className={`cm-role-badge cm-role-badge--${post.authorRole}`}>
+                {roleMeta.emoji} {roleMeta.label}
+                {post.authorClass ? ` · ${post.authorClass}` : ''}
+              </span>
+            </div>
+            <div className="cm-fb-card__sub-line">
+              <span>{formatRelativeTimeVi(post.createdAt)}</span>
+              <span>·</span>
+              <span>{post.grade}</span>
+              <span>·</span>
+              <span>
+                {typeMeta.emoji} {typeMeta.label}
+              </span>
+              {(post.postType === 'exercise' || post.postType === 'question') && (
+                <>
+                  <span>·</span>
+                  <span className={`cm-diff-text cm-diff-text--${diffMeta.tone}`}>
+                    {diffMeta.label}
+                  </span>
+                </>
+              )}
+              {post.topic && (
+                <>
+                  <span>·</span>
+                  <span>{post.topic}</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="cm-fb-card__status-icons">
+            {post.isPinned && (
+              <span className="cm-mini-badge cm-mini-badge--pin">
+                <Pin size={12} /> Ghim
+              </span>
+            )}
+            {post.isSolved && (
+              <span className="cm-mini-badge cm-mini-badge--solved">
+                <CheckCircle2 size={13} /> Đã giải
+              </span>
+            )}
+            {post.isLocked && (
+              <span className="cm-mini-badge cm-mini-badge--locked">
+                <Lock size={12} /> Khóa
+              </span>
+            )}
+          </div>
+        </header>
 
         <h1 className="cm-post-full__title">{post.title}</h1>
 
-        <div className="cm-author-meta cm-post-full__author">
-          <span className="cm-avatar" aria-hidden="true">
-            {post.authorName.trim().charAt(0).toUpperCase() || 'U'}
-          </span>
-          <strong>{post.authorName}</strong>
-          <span className={`cm-role-badge cm-role-badge--${post.authorRole}`}>
-            {roleMeta.emoji} {roleMeta.label}
-            {post.authorClass ? ` · ${post.authorClass}` : ''}
-          </span>
-          <span className="cm-dot">·</span>
-          <span className="cm-muted">{formatRelativeTimeVi(post.createdAt)}</span>
-          {post.topic && (
-            <>
-              <span className="cm-dot">·</span>
-              <span className="cm-muted">Chủ đề: {post.topic}</span>
-            </>
-          )}
-        </div>
-
         {contextHref && (
           <div className="cm-context-link-box">
-            🔗 Thảo luận gắn với{' '}
+            🔗 Gắn với{' '}
             <a href={contextHref}>
               {post.contextType === 'exam' ? 'Đề thi' : 'Bài học'}:{' '}
               {post.contextTitle || post.contextRef} →
@@ -747,27 +855,45 @@ export function PostDetailView({
           </div>
         )}
 
-        <div className="cm-post-full__stats">
+        <div className="cm-fb-card__counts">
+          <span>👍 {post.upvoteCount} hữu ích</span>
+          <div className="cm-fb-card__counts-right">
+            <span>
+              <MessageSquare size={13} /> {post.commentCount} thảo luận
+            </span>
+            <span>
+              <Eye size={13} /> {post.viewCount} lượt xem
+            </span>
+          </div>
+        </div>
+
+        <footer className="cm-fb-actions">
           <button
             type="button"
-            className={`cm-vote-btn ${post.viewerUpvoted ? 'is-voted' : ''}`}
+            className={`cm-fb-action ${post.viewerUpvoted ? 'is-voted' : ''}`}
             onClick={() => void handleVotePost()}
           >
-            <ArrowBigUp size={18} />
-            <span>Hữu ích · {post.upvoteCount}</span>
+            <ThumbsUp size={16} />
+            <span>Hữu ích</span>
           </button>
-          <span className="cm-stat-pill">
-            <MessageSquare size={15} /> {post.commentCount} thảo luận
-          </span>
-          <span className="cm-stat-pill">
-            <Eye size={15} /> {post.viewCount} lượt xem
-          </span>
-        </div>
+          <button
+            type="button"
+            className="cm-fb-action"
+            onClick={() => commentRef.current?.focus()}
+          >
+            <MessageSquare size={16} />
+            <span>Bình luận</span>
+          </button>
+          <button type="button" className="cm-fb-action" onClick={() => void handleCopyLink()}>
+            <Share2 size={16} />
+            <span>{copiedLink ? 'Đã chép link' : 'Chia sẻ'}</span>
+          </button>
+        </footer>
       </article>
 
       <section className="cm-comments-section" aria-label="Thảo luận và lời giải">
         <div className="cm-comments-head">
-          <h2>💬 Thảo luận &amp; Lời giải ({comments.length})</h2>
+          <h2>Bình luận &amp; Lời giải ({comments.length})</h2>
           <div className="cm-filter-pills" role="tablist" aria-label="Lọc bình luận">
             <button
               type="button"
@@ -776,7 +902,7 @@ export function PostDetailView({
               className={commentFilter === 'all' ? 'is-active' : ''}
               onClick={() => setCommentFilter('all')}
             >
-              Tất cả ({comments.length})
+              Tất cả
             </button>
             <button
               type="button"
@@ -820,9 +946,7 @@ export function PostDetailView({
 
         {!user ? (
           <div className="cm-auth-prompt">
-            <span>
-              Đăng nhập bằng tài khoản Học sinh, Giáo viên hoặc Admin để gửi lời giải và bình luận.
-            </span>
+            <span>Đăng nhập để gửi lời giải và bình luận.</span>
             <a
               className="cm-btn cm-btn-primary"
               href={`/tai-khoan/?next=${encodeURIComponent(`/thao-luan/?post=${post.slug}`)}`}
@@ -838,9 +962,7 @@ export function PostDetailView({
           <form className="cm-comment-composer" onSubmit={handleSubmitComment}>
             <div className="cm-comment-composer__head">
               <strong>
-                {replyTo
-                  ? `↩️ Trả lời ${replyTo.authorName}`
-                  : '✍️ Gửi bình luận / lời giải của bạn'}
+                {replyTo ? `↩️ Trả lời ${replyTo.authorName}` : '✍️ Gửi bình luận / lời giải'}
               </strong>
               {replyTo && (
                 <button type="button" className="cm-link-btn" onClick={() => setReplyTo(null)}>
@@ -887,13 +1009,13 @@ export function PostDetailView({
             ) : (
               <textarea
                 ref={commentRef}
-                rows={4}
+                rows={3}
                 required
                 maxLength={12000}
                 value={commentBody}
                 onChange={(e) => setCommentBody(e.target.value)}
                 onPaste={handlePaste}
-                placeholder="Nhập lời giải hoặc nhận xét của bạn (hỗ trợ $...$, $$...$$, ||spoiler||, dán ảnh Ctrl+V)..."
+                placeholder="Viết bình luận hoặc lời giải ($...$, ||spoiler||, dán ảnh Ctrl+V)..."
               />
             )}
 
@@ -938,7 +1060,7 @@ export function PostDetailView({
                     checked={isSpoiler}
                     onChange={(e) => setIsSpoiler(e.target.checked)}
                   />
-                  <span>Ẩn đáp án (Spoiler)</span>
+                  <span>Ẩn Spoiler</span>
                 </label>
               </div>
 

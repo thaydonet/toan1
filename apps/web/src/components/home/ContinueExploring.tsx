@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { PublicExamSummary } from '@toan1/shared';
-import { ArrowRight, Clock3, ListChecks, UserRound } from 'lucide-react';
+import type { CommunityListResponse, CommunityPostSummary, PublicExamSummary } from '@toan1/shared';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  ListChecks,
+  MessageSquare,
+  ThumbsUp,
+  UserRound,
+} from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
+import { POST_TYPE_META, formatRelativeTimeVi } from '../../lib/community/api';
 import { getAuthorToneKey, getCardThemeKey, getGradeToneKey } from '../../lib/exam/exam-card-theme';
 import { selectRecentExams } from '../../lib/exam/recent-exams';
 import {
@@ -15,6 +24,7 @@ import './continue-exploring.css';
 export function ContinueExploring() {
   const [entries, setEntries] = useState<ExplorationEntry[]>([]);
   const [recentExams, setRecentExams] = useState<PublicExamSummary[]>([]);
+  const [recentPosts, setRecentPosts] = useState<CommunityPostSummary[]>([]);
 
   useEffect(() => {
     const sync = () => {
@@ -46,7 +56,24 @@ export function ContinueExploring() {
     };
   }, []);
 
-  if (entries.length === 0 && recentExams.length === 0) {
+  useEffect(() => {
+    let active = true;
+    void apiRequest<CommunityListResponse>('/api/v1/community/posts?sort=newest&pageSize=5', {
+      token: null,
+    })
+      .then((res) => {
+        if (!active) return;
+        setRecentPosts((res.items ?? []).slice(0, 5));
+      })
+      .catch(() => {
+        if (active) setRecentPosts([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (entries.length === 0 && recentExams.length === 0 && recentPosts.length === 0) {
     return null;
   }
 
@@ -137,6 +164,60 @@ export function ContinueExploring() {
                   </span>
                 </a>
               ))}
+            </div>
+          </div>
+        )}
+
+        {recentPosts.length > 0 && (
+          <div className="continue-community-block">
+            <div className="continue-exams-head">
+              <div className="continue-exams-head-left">
+                <span className="badge badge--success">
+                  {entries.length === 0 && recentExams.length === 0
+                    ? '✨ Tiếp tục khám phá'
+                    : '💬 Thảo luận mới'}
+                </span>
+                <span className="continue-exams-sub">5 thảo luận &amp; bài tập mới nhất</span>
+              </div>
+              <a className="continue-exams-all" href="/thao-luan/">
+                Xem tất cả thảo luận <ArrowRight size={14} />
+              </a>
+            </div>
+
+            <div className="continue-community-list">
+              {recentPosts.map((post) => {
+                const typeMeta = POST_TYPE_META[post.postType];
+                return (
+                  <a
+                    key={post.id}
+                    href={`/thao-luan/?post=${encodeURIComponent(post.slug)}`}
+                    className="continue-community-item"
+                  >
+                    <div className="continue-community-item__main">
+                      <span className="continue-community-emoji" aria-hidden="true">
+                        {typeMeta.emoji}
+                      </span>
+                      <span className="continue-community-grade">{post.grade}</span>
+                      <strong className="continue-community-title">{post.title}</strong>
+                      {post.isSolved && (
+                        <span className="continue-community-solved" title="Đã có lời giải">
+                          <CheckCircle2 size={13} />
+                        </span>
+                      )}
+                    </div>
+                    <div className="continue-community-item__meta">
+                      <span>{post.authorName}</span>
+                      <span>
+                        <MessageSquare size={12} /> {post.commentCount}
+                      </span>
+                      <span>
+                        <ThumbsUp size={12} /> {post.upvoteCount}
+                      </span>
+                      <span>{formatRelativeTimeVi(post.createdAt)}</span>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           </div>
         )}
