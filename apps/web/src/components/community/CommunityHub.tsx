@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type {
   CommunityCommentItem,
   CommunityContextType,
@@ -22,6 +22,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
+import { ApiError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
 import {
   COMMUNITY_GRADES,
@@ -129,22 +130,19 @@ function buildUrlFromState(state: Omit<HubUrlState, 'openCompose'>): string {
 
 export function CommunityHub() {
   const { user } = useAuth();
-  const initialRef = useRef<HubUrlState | null>(null);
-  if (initialRef.current === null) {
-    initialRef.current = readUrlState();
-  }
-  const init = initialRef.current;
+  const [hydrated, setHydrated] = useState(false);
+  const [pendingAutoCompose, setPendingAutoCompose] = useState(false);
 
-  const [postSlug, setPostSlug] = useState<string | null>(init.postSlug);
-  const [postType, setPostType] = useState<FilterPostType>(init.postType);
-  const [grade, setGrade] = useState<string>(init.grade);
-  const [authorRole, setAuthorRole] = useState<FilterRole>(init.authorRole);
-  const [solved, setSolved] = useState<FilterSolved>(init.solved);
-  const [tag, setTag] = useState<string>(init.tag);
-  const [searchInput, setSearchInput] = useState<string>(init.search);
-  const [searchQuery, setSearchQuery] = useState<string>(init.search);
-  const [sort, setSort] = useState<CommunitySortMode>(init.sort);
-  const [context, setContext] = useState<ComposerContextInfo | null>(init.context);
+  const [postSlug, setPostSlug] = useState<string | null>(null);
+  const [postType, setPostType] = useState<FilterPostType>('all');
+  const [grade, setGrade] = useState<string>('all');
+  const [authorRole, setAuthorRole] = useState<FilterRole>('all');
+  const [solved, setSolved] = useState<FilterSolved>('all');
+  const [tag, setTag] = useState<string>('');
+  const [searchInput, setSearchInput] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [sort, setSort] = useState<CommunitySortMode>('newest');
+  const [context, setContext] = useState<ComposerContextInfo | null>(null);
 
   const [posts, setPosts] = useState<CommunityPostSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -161,7 +159,23 @@ export function CommunityHub() {
 
   const [composerOpen, setComposerOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<CommunityPostDetail | null>(null);
-  const handledAutoCompose = useRef(false);
+
+  // Hydrate URL query state on client mount to avoid React hydration mismatch (#418)
+  useEffect(() => {
+    const initial = readUrlState();
+    setPostSlug(initial.postSlug);
+    setPostType(initial.postType);
+    setGrade(initial.grade);
+    setAuthorRole(initial.authorRole);
+    setSolved(initial.solved);
+    setTag(initial.tag);
+    setSearchInput(initial.search);
+    setSearchQuery(initial.search);
+    setSort(initial.sort);
+    setContext(initial.context);
+    setPendingAutoCompose(initial.openCompose);
+    setHydrated(true);
+  }, []);
 
   const syncUrl = useCallback(
     (
@@ -191,13 +205,13 @@ export function CommunityHub() {
 
   // Open composer automatically if ?compose=1 and user is logged in
   useEffect(() => {
-    if (init.openCompose && user && !handledAutoCompose.current) {
-      handledAutoCompose.current = true;
+    if (hydrated && pendingAutoCompose && user) {
+      setPendingAutoCompose(false);
       setEditingPost(null);
       setComposerOpen(true);
       syncUrl({}, 'replace');
     }
-  }, [init.openCompose, user, syncUrl]);
+  }, [hydrated, pendingAutoCompose, user, syncUrl]);
 
   // Handle browser Back/Forward
   useEffect(() => {
@@ -259,7 +273,13 @@ export function CommunityHub() {
         setHasMore(res.hasMore);
       } catch (err) {
         if (signal?.aborted) return;
-        setFeedError(err instanceof Error ? err.message : 'Không tải được danh sách thảo luận.');
+        if (err instanceof ApiError && err.status === 404) {
+          setFeedError(
+            'API Cộng đồng (/api/v1/community/posts) chưa được cập nhật trên máy chủ API (404). Vui lòng chạy migration 0014_community_forum.sql và deploy lại Worker API (pnpm deploy:api).',
+          );
+        } else {
+          setFeedError(err instanceof Error ? err.message : 'Không tải được danh sách thảo luận.');
+        }
       } finally {
         if (!signal?.aborted) {
           setFeedLoading(false);
@@ -271,13 +291,15 @@ export function CommunityHub() {
   );
 
   useEffect(() => {
+    if (!hydrated) return;
     const controller = new AbortController();
     void fetchFeed(1, false, controller.signal);
     return () => controller.abort();
-  }, [fetchFeed]);
+  }, [hydrated, fetchFeed]);
 
   // Fetch post detail when postSlug is active
   useEffect(() => {
+    if (!hydrated) return;
     if (!postSlug) {
       setActivePost(null);
       setActiveComments([]);
@@ -298,13 +320,19 @@ export function CommunityHub() {
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        setDetailError(err instanceof Error ? err.message : 'Không tìm thấy bài viết.');
+        if (err instanceof ApiError && err.status === 404 && err.message === 'Not Found') {
+          setDetailError(
+            'API Cộng đồng chưa được deploy trên máy chủ API (404). Vui lòng chạy migration 0014_community_forum.sql và deploy lại Worker API (pnpm deploy:api).',
+          );
+        } else {
+          setDetailError(err instanceof Error ? err.message : 'Không tìm thấy bài viết.');
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setDetailLoading(false);
       });
     return () => controller.abort();
-  }, [postSlug]);
+  }, [hydrated, postSlug]);
 
   const handleOpenCompose = () => {
     if (!user) {
@@ -450,7 +478,7 @@ export function CommunityHub() {
           <button type="button" className="cm-btn cm-btn-accent" onClick={handleOpenCompose}>
             <Plus size={17} /> Đăng bài tập / Thảo luận
           </button>
-          {!user && (
+          {hydrated && !user && (
             <a className="cm-hero__login-hint" href="/tai-khoan/?next=%2Fthao-luan%2F">
               Đăng nhập để đăng bài &amp; bình luận →
             </a>
@@ -750,7 +778,7 @@ export function CommunityHub() {
         </>
       )}
 
-      {user && (
+      {hydrated && user && (
         <PostComposerModal
           open={composerOpen}
           user={user}
