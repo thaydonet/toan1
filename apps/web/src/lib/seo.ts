@@ -91,8 +91,19 @@ export function getSitemapEntries(
     '/games/sudoku/',
     '/games/2048/',
     '/games/math-match/',
+    '/games/number-match/',
   ];
   for (const page of gamePages) {
+    push(page, 'monthly', '0.8');
+  }
+
+  const congCuPages = [
+    '/cong-cu/bo-chuyen-doi/',
+    '/cong-cu/tikz2svg/',
+    '/cong-cu/sua-html/',
+    '/cong-cu/latex/',
+  ];
+  for (const page of congCuPages) {
     push(page, 'monthly', '0.8');
   }
 

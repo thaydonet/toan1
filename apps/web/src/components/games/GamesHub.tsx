@@ -9,7 +9,8 @@ import {
 import { RewardsBar } from './RewardsBar';
 import './games.css';
 
-type EntertainmentGameId = 'caro' | 'chess' | 'xiangqi' | 'sudoku' | '2048' | 'math-match';
+type EntertainmentGameId =
+  'caro' | 'chess' | 'xiangqi' | 'sudoku' | '2048' | 'math-match' | 'number-match';
 
 interface EntertainmentGameMeta {
   id: EntertainmentGameId;
@@ -69,6 +70,14 @@ const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
     subtitle: 'Kéo số 1–9 vào ô để mọi hàng và cột đều đúng',
     href: '/games/math-match/',
   },
+  {
+    id: 'number-match',
+    title: 'Number Match',
+    icon: '🔟',
+    badge: 'Tổng bằng 10',
+    subtitle: 'Ghép cặp số bằng nhau hoặc cộng lại bằng 10 để xoá sạch bàn 9 cột',
+    href: '/games/number-match/',
+  },
 ];
 
 /** Legacy `?game=<id>` links on /games/ now live on their own play pages. */
@@ -79,6 +88,7 @@ const LEGACY_GAME_ROUTES: Record<EntertainmentGameId, string> = {
   sudoku: '/games/sudoku/',
   '2048': '/games/2048/',
   'math-match': '/games/math-match/',
+  'number-match': '/games/number-match/',
 };
 
 export function GamesHub() {
@@ -149,9 +159,9 @@ export function GamesHub() {
               Kho Trò chơi Trí tuệ &amp; Giải trí
             </h1>
             <p className="section-subtitle">
-              Thư giãn và rèn tư duy với Cờ Caro, Cờ Vua, Cờ Tướng, Sudoku 9×9, 2048 cùng 3 thử
-              thách logic. Chọn một trò chơi để mở màn chơi riêng. Tích điểm, mở huy hiệu và dùng
-              chung ví Xu / Sao với{' '}
+              Thư giãn và rèn tư duy với Cờ Caro, Cờ Vua, Cờ Tướng, Sudoku 9×9, 2048, Number Match
+              cùng 3 thử thách logic. Chọn một trò chơi để mở màn chơi riêng. Tích điểm, mở huy hiệu
+              và dùng chung ví Xu / Sao với{' '}
               <a className="font-bold text-brand underline" href="/dau-truong-toan/">
                 Đấu trường Toán Game Show
               </a>

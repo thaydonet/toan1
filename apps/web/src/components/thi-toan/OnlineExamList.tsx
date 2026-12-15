@@ -12,7 +12,6 @@ import {
   UserRound,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
-import { buildCommunityContextUrl } from '../../lib/community/api';
 import { getAuthorToneKey, getCardThemeKey, getGradeToneKey } from '../../lib/exam/exam-card-theme';
 import { DEFAULT_RECENT_EXAMS_LIMIT, selectRecentExams } from '../../lib/exam/recent-exams';
 
@@ -101,9 +100,6 @@ export function OnlineExamList() {
         </div>
 
         <div className="thi-exams-actions">
-          <a href="/thao-luan/" className="thi-btn-secondary">
-            💬 Thảo luận &amp; Bài tập
-          </a>
           <button type="button" className="thi-btn-secondary" onClick={() => void loadExams()}>
             <RefreshCw size={15} /> Làm mới
           </button>
@@ -251,26 +247,12 @@ export function OnlineExamList() {
                           ? `Tối đa ${exam.maxAttempts} lượt thi`
                           : 'Không giới hạn lượt'}
                     </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <a
-                        href={buildCommunityContextUrl({
-                          contextType: 'exam',
-                          contextRef: exam.slug,
-                          contextTitle: exam.title,
-                          grade: exam.grade || 'Chung',
-                        })}
-                        className="thi-btn-secondary"
-                        title="Thảo luận về đề thi này"
-                      >
-                        💬 Thảo luận
-                      </a>
-                      <a
-                        href={`/thi-toan/lam-bai/?slug=${encodeURIComponent(exam.slug)}`}
-                        className="thi-btn-play"
-                      >
-                        <Play size={15} /> {exam.isOfficialExam ? 'Vào thi' : 'Thực hành'}
-                      </a>
-                    </div>
+                    <a
+                      href={`/thi-toan/lam-bai/?slug=${encodeURIComponent(exam.slug)}`}
+                      className="thi-btn-play"
+                    >
+                      <Play size={15} /> {exam.isOfficialExam ? 'Vào thi' : 'Thực hành'}
+                    </a>
                   </div>
                 </article>
               );

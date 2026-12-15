@@ -4,13 +4,21 @@ import { FileJson, Upload, Wrench } from 'lucide-react';
 import { validateJsonContent } from '../../../lib/cong-cu/quizJsonValidator';
 import { detectGradeAndChapterFromText } from '../../../lib/exam/d1BankImport';
 import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
+import type { JsonBankImportDraft } from '../ExamDraftEditor';
 
 interface JsonSourcePanelProps {
   isAdmin?: boolean;
+  bankImportOptions: JsonBankImportDraft;
+  onBankImportOptionsChange: (next: JsonBankImportDraft) => void;
   onImportQuestions: (questions: ExamQuestion[], titleHint: string, gradeHint: string) => void;
 }
 
-export function JsonSourcePanel({ isAdmin = false, onImportQuestions }: JsonSourcePanelProps) {
+export function JsonSourcePanel({
+  isAdmin = false,
+  bankImportOptions,
+  onBankImportOptionsChange,
+  onImportQuestions,
+}: JsonSourcePanelProps) {
   const [jsonText, setJsonText] = useState('');
   const [status, setStatus] = useState<{
     type: 'success' | 'warning' | 'error';
@@ -62,6 +70,12 @@ export function JsonSourcePanel({ isAdmin = false, onImportQuestions }: JsonSour
         recovered.warnings.length ? ` ${recovered.warnings.join(' ')}` : ''
       }`,
     });
+    if (recovered.title.trim() && !bankImportOptions.examTitle.trim()) {
+      onBankImportOptionsChange({
+        ...bankImportOptions,
+        examTitle: recovered.title.trim(),
+      });
+    }
     onImportQuestions(recovered.questions, recovered.title, resolvedGradeHint);
   };
 
@@ -84,15 +98,17 @@ export function JsonSourcePanel({ isAdmin = false, onImportQuestions }: JsonSour
             Hỗ trợ file JSON chuẩn hoặc phục hồi JSON có lỗi escape LaTeX / dấu phẩy thừa.
           </p>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#166534' }}>
-            {isAdmin ? (
+            {bankImportOptions.enabled ? (
               <>
-                Sau khi bấm <strong>Xuất bản đề lên D1</strong>, toàn bộ câu hỏi trong file JSON sẽ
-                tự động được lưu vào <strong>Ngân hàng D1</strong>.
+                Sau khi bấm <strong>Xuất bản đề lên D1</strong>, các câu hỏi mới sẽ được lưu vào{' '}
+                <strong>{isAdmin ? 'Ngân hàng D1' : 'Ngân hàng GV (cá nhân)'}</strong> theo Tên đề
+                thi, Mục (Chương) và Dạng bạn nhập.
               </>
             ) : (
               <>
-                Sau khi bấm <strong>Xuất bản đề lên D1</strong>, toàn bộ câu hỏi trong file JSON sẽ
-                tự động được lưu vào <strong>Ngân hàng GV (cá nhân)</strong> của bạn.
+                Mặc định chỉ tạo đề thi (không ghi vào{' '}
+                <strong>{isAdmin ? 'Ngân hàng D1' : 'Ngân hàng GV'}</strong>). Tích chọn bên dưới
+                nếu muốn lưu câu hỏi vào ngân hàng.
               </>
             )}
           </p>
@@ -133,6 +149,86 @@ export function JsonSourcePanel({ isAdmin = false, onImportQuestions }: JsonSour
           style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.82rem' }}
         />
       </label>
+
+      <div
+        style={{
+          marginBottom: '0.85rem',
+          padding: '0.75rem 0.9rem',
+          borderRadius: 10,
+          border: '1px solid #d4e7dc',
+          background: bankImportOptions.enabled ? '#f2fbf5' : '#f8fbf9',
+        }}
+      >
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontWeight: 700,
+            fontSize: '0.88rem',
+            cursor: 'pointer',
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={bankImportOptions.enabled}
+            onChange={(e) =>
+              onBankImportOptionsChange({
+                ...bankImportOptions,
+                enabled: e.target.checked,
+              })
+            }
+          />
+          Ghi vào {isAdmin ? 'Ngân hàng D1' : 'Ngân hàng GV'}
+        </label>
+
+        {bankImportOptions.enabled && (
+          <div className="admin-form-grid" style={{ marginTop: '0.75rem' }}>
+            <label className="admin-field">
+              Tên đề thi
+              <input
+                type="text"
+                value={bankImportOptions.examTitle}
+                onChange={(e) =>
+                  onBankImportOptionsChange({
+                    ...bankImportOptions,
+                    examTitle: e.target.value,
+                  })
+                }
+                placeholder="VD: Đề kiểm tra giữa kỳ 1"
+              />
+            </label>
+            <label className="admin-field">
+              Mục (Chương)
+              <input
+                type="text"
+                value={bankImportOptions.chapter}
+                onChange={(e) =>
+                  onBankImportOptionsChange({
+                    ...bankImportOptions,
+                    chapter: e.target.value,
+                  })
+                }
+                placeholder="VD: Chương 1: Hàm số"
+              />
+            </label>
+            <label className="admin-field">
+              Dạng
+              <input
+                type="text"
+                value={bankImportOptions.questionType}
+                onChange={(e) =>
+                  onBankImportOptionsChange({
+                    ...bankImportOptions,
+                    questionType: e.target.value,
+                  })
+                }
+                placeholder="VD: Dạng 1: Đơn điệu & cực trị"
+              />
+            </label>
+          </div>
+        )}
+      </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
         <button

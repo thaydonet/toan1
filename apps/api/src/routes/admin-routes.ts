@@ -409,15 +409,20 @@ export async function handleAdminRoutes(
 
     let bankImport: ExamBankImportSummary | undefined;
     let finalExamQuestions = data.questions;
-    if (data.sourceType === 'json') {
+    const shouldImportToBank = data.bankImport ? data.bankImport.enabled : true;
+    if (data.sourceType === 'json' && shouldImportToBank) {
       const targetScope: BankScope = auth.user.role === 'admin' ? 'd1' : 'teacher';
       const bankCandidates = data.questions.filter((q) => !q.source_bank);
       if (bankCandidates.length > 0) {
         const firstDangToan = bankCandidates.find((q) => q.dang_toan)?.dang_toan ?? '';
         const examBankGrade = normalizeBankGradeLabel(resolvedGrade, data.title, firstDangToan);
+        const overrideChapter = data.bankImport?.chapter?.trim() || '';
+        const overrideExamTitle = data.bankImport?.examTitle?.trim() || '';
+        const overrideQuestionType = data.bankImport?.questionType?.trim() || '';
         const examBankChapter =
-          detectBankChapterFromText(data.title) ??
-          detectBankChapterFromText(firstDangToan) ??
+          overrideChapter ||
+          detectBankChapterFromText(data.title) ||
+          detectBankChapterFromText(firstDangToan) ||
           'Đề thi JSON';
 
         try {
@@ -427,14 +432,16 @@ export async function handleAdminRoutes(
                 ? normalizeBankGradeLabel(q.grade, undefined, q.dang_toan)
                 : examBankGrade,
               chapter:
+                overrideChapter ||
                 q.chapter?.trim() ||
                 (q.dang_toan ? detectBankChapterFromText(q.dang_toan) : undefined) ||
                 examBankChapter,
               lesson:
+                overrideExamTitle ||
                 q.lesson?.trim() ||
                 (q.dang_toan ? formatDangToanToLessonName(q.dang_toan) : '') ||
                 data.title,
-              questionType: q.dang_toan?.trim() || undefined,
+              questionType: overrideQuestionType || q.dang_toan?.trim() || undefined,
               type: q.type,
               question: q.question,
               optionA: q.option_a ?? '',

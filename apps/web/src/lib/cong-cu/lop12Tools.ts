@@ -1,4 +1,4 @@
-export type ToolWorkbenchTab = 'ex_tex' | 'tikz' | 'json' | 'shortcode' | 'html';
+export type ToolWorkbenchTab = 'ex_tex' | 'tikz' | 'json' | 'shortcode';
 
 export type Lop12Category = 'all' | 'student' | 'exam' | 'latex';
 
@@ -129,7 +129,6 @@ export const LOP12_TOOLS: readonly Lop12Tool[] = [
     categoryLabel: 'LaTeX, TikZ & Mã nguồn',
     badge: 'WYSIWYG · LaTeX',
     tags: ['html', 'mathjax', 'in pdf'],
-    localTab: 'html',
   },
   {
     id: 'json-formatter',

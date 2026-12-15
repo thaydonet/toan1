@@ -107,9 +107,6 @@ export function AdminWorkspace() {
           <span className="admin-role-pill">
             {isAdmin ? 'ADMIN' : 'GIÁO VIÊN'} · {user.fullName}
           </span>
-          <a href="/thao-luan/?compose=1&type=exercise" className="admin-btn admin-btn-secondary">
-            💬 Đăng bài tập / Thảo luận
-          </a>
           <a href="/thi-toan/" className="admin-btn admin-btn-secondary">
             Xem trang /thi-toan/
           </a>

@@ -83,15 +83,212 @@ async function hashFilename(content: string): Promise<string> {
   return `quiz-${hex}`;
 }
 
-export async function renderTikzToSvg(
-  tikzCode: string,
-): Promise<{ svg: string | null; error?: string }> {
-  const doc = /\\documentclass\s*(?:\[[^\]]*\]\s*)?\{/.test(tikzCode)
-    ? tikzCode
-    : [
+// Kroki biên dịch bằng pdflatex. Font OT1 mặc định (không khai báo fontenc) không có
+// \dj và pdflatex không dựng được ký tự tiếng Việt tiền hợp (ế, ệ, ồ, ...). Font T1 (EC)
+// có đủ dấu mũ/bề/gốc/ngang/nặng và \dj, nên mọi ký tự tiếng Việt được đổi sẵn thành
+// tổ hợp dấu TeX (\d{\^{e}} cho ệ, \`{\u{a}} cho ằ, ...) trước khi gửi. Chỉ có dấu hỏi
+// (U+0309) và dấu sừng (U+031B) là không có sẵn trong T1, nên hai dấu này được giả lập
+// bằng dấu nháy xoay 180 độ (đã kiểm chứng trực quan trên Kroki).
+const VN_HOOK_MACRO = String.raw`\newsavebox{\toanVnBox}\providecommand{\toanVnHook}[1]{\sbox{\toanVnBox}{#1}\copy\toanVnBox\kern-\wd\toanVnBox\kern.22em\rlap{\raisebox{1.35ex}{\rotatebox{180}{\textquotesingle}}}\kern\wd\toanVnBox\kern-.22em}`;
+const VN_HORN_MACRO = String.raw`\providecommand{\toanVnHorn}[1]{#1\kern-.30em\raisebox{1.05ex}{\scalebox{.85}{\rotatebox{180}{\textquotesingle}}}}`;
+
+type VnMarkKind = 'shape' | 'horn' | 'tone' | 'below';
+
+const COMBINING_MARKS: Record<string, { tex: string; kind: VnMarkKind }> = {
+  '\u0300': { tex: '\\`', kind: 'tone' },
+  '\u0301': { tex: "\\'", kind: 'tone' },
+  '\u0302': { tex: '\\^', kind: 'shape' },
+  '\u0303': { tex: '\\~', kind: 'tone' },
+  '\u0304': { tex: '\\=', kind: 'shape' },
+  '\u0306': { tex: '\\u', kind: 'shape' },
+  '\u0308': { tex: '\\"', kind: 'shape' },
+  '\u0309': { tex: '\\toanVnHook', kind: 'tone' },
+  '\u030A': { tex: '\\r', kind: 'shape' },
+  '\u031B': { tex: '\\toanVnHorn', kind: 'horn' },
+  '\u0323': { tex: '\\d', kind: 'below' },
+  '\u0327': { tex: '\\c', kind: 'below' },
+};
+const VN_MARK_ORDER: VnMarkKind[] = ['shape', 'horn', 'tone', 'below'];
+const textPunctuationToTex: Record<string, string> = {
+  '\u2013': '--',
+  '\u2014': '---',
+  '\u201C': '``',
+  '\u201D': "''",
+  '\u2018': '`',
+  '\u2019': "'",
+  '\u2026': '\\ldots{}',
+  '\u00A0': '~',
+  '\u2011': '-',
+  '\u2212': '\\textminus{}',
+  '\u00D7': '\\texttimes{}',
+};
+
+interface VnConversionState {
+  needsHookHorn: boolean;
+}
+
+function convertTextSegmentToTex(text: string, state: VnConversionState): string {
+  const chars = [...text];
+  let out = '';
+  let i = 0;
+  while (i < chars.length) {
+    const ch = chars[i] ?? '';
+    if (COMBINING_MARKS[ch]) {
+      i += 1;
+      continue;
+    }
+    let j = i + 1;
+    const following: string[] = [];
+    while (j < chars.length && COMBINING_MARKS[chars[j] ?? '']) {
+      following.push(chars[j] ?? '');
+      j += 1;
+    }
+    const decomposed = [...ch.normalize('NFD')];
+    const base = decomposed[0] ?? ch;
+    const decomposedMarks = decomposed.slice(1);
+    const isDStroke = base === 'đ' || base === 'Đ';
+    const isLatinBase = /^[A-Za-z]$/.test(base) || isDStroke;
+    const allMarks = [...decomposedMarks, ...following];
+    const marksKnown = allMarks.every((m) => COMBINING_MARKS[m]);
+
+    if (isLatinBase && marksKnown) {
+      if (allMarks.length === 0 && !isDStroke) {
+        out += ch;
+      } else {
+        let expr = isDStroke ? (base === 'Đ' ? '\\DJ{}' : '\\dj{}') : base;
+        for (const kind of VN_MARK_ORDER) {
+          for (const mark of allMarks) {
+            const info = COMBINING_MARKS[mark];
+            if (!info || info.kind !== kind) continue;
+            if (info.tex === '\\toanVnHook' || info.tex === '\\toanVnHorn') {
+              state.needsHookHorn = true;
+            }
+            expr = `${info.tex}{${expr}}`;
+          }
+        }
+        out += expr;
+      }
+      i = j;
+      continue;
+    }
+
+    if (following.length === 0 && decomposedMarks.length === 0) {
+      out += textPunctuationToTex[ch] ?? ch;
+      i += 1;
+      continue;
+    }
+
+    // Không chuyển được cụm này (dấu kết hợp lạ): giữ nguyên để pdflatex báo lỗi rõ ràng.
+    out += chars.slice(i, j).join('');
+    i = j;
+  }
+  return out;
+}
+
+const TEXT_GROUP_COMMANDS = [
+  '\\text',
+  '\\textrm',
+  '\\textsf',
+  '\\texttt',
+  '\\textit',
+  '\\textbf',
+  '\\emph',
+  '\\mbox',
+  '\\hbox',
+];
+
+function convertMathSegmentToTex(segment: string, state: VnConversionState): string {
+  let out = '';
+  let i = 0;
+  while (i < segment.length) {
+    const cmd = TEXT_GROUP_COMMANDS.find((c) => segment.startsWith(c, i));
+    if (!cmd) {
+      out += segment[i];
+      i += 1;
+      continue;
+    }
+    let p = i + cmd.length;
+    if (segment[p] === '*') p += 1;
+    while (p < segment.length && /\s/.test(segment[p] ?? '')) p += 1;
+    if (segment[p] !== '{') {
+      out += segment[i];
+      i += 1;
+      continue;
+    }
+    const { content, endPos } = extractBraced(segment, p);
+    out += `${segment.slice(i, p)}{${convertTextSegmentToTex(content, state)}}`;
+    i = endPos;
+  }
+  return out;
+}
+
+/**
+ * Đổi mọi ký tự tiếng Việt tiền hợp trong code TikZ thành tổ hợp dấu TeX mà
+ * pdflatex + font T1 render được. Chỉ xử lý phần text; trong công thức toán chỉ
+ * xử lý nội dung của \text{...}/\textbf{...}/\mbox{...}.
+ */
+export function convertVietnameseToTex(code: string): {
+  code: string;
+  needsHookHorn: boolean;
+} {
+  const state: VnConversionState = { needsHookHorn: false };
+  let out = '';
+  let textBuffer = '';
+  const flushText = () => {
+    out += convertTextSegmentToTex(textBuffer, state);
+    textBuffer = '';
+  };
+  let i = 0;
+  while (i < code.length) {
+    const pair = code.slice(i, i + 2);
+    let closer: string | null = null;
+    let openerLength = 0;
+    if (pair === '$$') {
+      closer = '$$';
+      openerLength = 2;
+    } else if (code[i] === '$' && code[i - 1] !== '\\') {
+      closer = '$';
+      openerLength = 1;
+    } else if (pair === '\\(') {
+      closer = '\\)';
+      openerLength = 2;
+    } else if (pair === '\\[') {
+      closer = '\\]';
+      openerLength = 2;
+    }
+    if (!closer) {
+      textBuffer += code[i];
+      i += 1;
+      continue;
+    }
+    const end = code.indexOf(closer, i + openerLength);
+    if (end === -1) {
+      textBuffer += code.slice(i);
+      break;
+    }
+    flushText();
+    const mathInner = code.slice(i + openerLength, end);
+    out += code.slice(i, i + openerLength) + convertMathSegmentToTex(mathInner, state) + closer;
+    i = end + closer.length;
+  }
+  flushText();
+  return { code: out, needsHookHorn: state.needsHookHorn };
+}
+
+export function buildTikzDocument(tikzCode: string): { doc: string; needsHookHorn: boolean } {
+  const { code: converted, needsHookHorn } = convertVietnameseToTex(tikzCode);
+  const hookHornPreamble = needsHookHorn
+    ? ['\\usepackage{graphicx}', VN_HOOK_MACRO, VN_HORN_MACRO]
+    : [];
+
+  if (!/\\documentclass\s*(?:\[[^\]]*\]\s*)?\{/.test(converted)) {
+    return {
+      doc: [
         '\\documentclass[tikz,border=2mm]{standalone}',
         '\\usepackage[utf8]{inputenc}',
+        '\\usepackage[T1]{fontenc}',
         '\\usepackage{amsmath,amssymb}',
+        ...hookHornPreamble,
         '\\usepackage{tikz}',
         '\\usepackage{tkz-tab}',
         '\\usepackage{tkz-euclide}',
@@ -99,9 +296,69 @@ export async function renderTikzToSvg(
         '\\pgfplotsset{compat=1.18}',
         '\\usetikzlibrary{arrows,arrows.meta,calc,decorations.pathmorphing,patterns,shapes,shapes.geometric,intersections,through,angles,quotes,positioning,3d,fit,matrix}',
         '\\begin{document}',
-        tikzCode,
+        converted,
         '\\end{document}',
-      ].join('\n');
+      ].join('\n'),
+      needsHookHorn,
+    };
+  }
+
+  // Tài liệu đầy đủ: chỉ chèn thêm phần còn thiếu ngay sau \documentclass.
+  const injections: string[] = [...hookHornPreamble];
+  if (!/\\usepackage[^}]*\{(?:[^}]*,)?[\s]*(?:fontenc|fontspec)/.test(converted)) {
+    injections.unshift('\\usepackage[T1]{fontenc}');
+  }
+  if (injections.length === 0) return { doc: converted, needsHookHorn };
+  const match = /\\documentclass(\[[^\]]*\])?\s*\{[^}]*\}/.exec(converted);
+  if (!match) return { doc: converted, needsHookHorn };
+  const at = match.index + match[0].length;
+  return {
+    doc: converted.slice(0, at) + '\n' + injections.join('\n') + '\n' + converted.slice(at),
+    needsHookHorn,
+  };
+}
+
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex: string) =>
+      String.fromCodePoint(Number.parseInt(hex, 16)),
+    )
+    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number.parseInt(dec, 10)))
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+}
+
+/**
+ * Kroki trả lỗi TeX dưới dạng một ảnh SVG (HTTP 400, chữ lỗi nằm trong các thẻ
+ * <tspan>). Phải trích text trong SVG ra, không được hiển thị nguyên XML.
+ */
+export function parseKrokiError(body: string, status: number): string {
+  const tspans = [...body.matchAll(/<tspan[^>]*>([\s\S]*?)<\/tspan>/g)].map((m) =>
+    decodeHtmlEntities((m[1] ?? '').replace(/<[^>]+>/g, '')).trim(),
+  );
+  const lines = (tspans.length ? tspans : [body.replace(/<[^>]+>/g, ' ')])
+    .map((l) => decodeHtmlEntities(l).replace(/\s+/g, ' ').trim())
+    .filter((l) => l && !l.startsWith('latex: Not reading') && !/\(exit code \d+\)/.test(l));
+  let message = lines
+    .join(' ')
+    .replace(/^Error \d+:\s*/, '')
+    .replace(/\s*\(exit code \d+\).*$/, '')
+    .trim();
+  if (message.length > 400) {
+    const cut = message.slice(0, 400);
+    message = cut.slice(0, cut.lastIndexOf(' ')).trim() + '…';
+  }
+  return message ? `Kroki: ${message}` : `Kroki: HTTP ${status} (không đọc được chi tiết lỗi)`;
+}
+
+export async function renderTikzToSvg(
+  tikzCode: string,
+): Promise<{ svg: string | null; error?: string }> {
+  const { doc } = buildTikzDocument(tikzCode);
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 20000);
@@ -118,12 +375,7 @@ export async function renderTikzToSvg(
 
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
-      const cleanErr =
-        errText
-          .replace(/Error \d+:\s*/, '')
-          .trim()
-          .slice(0, 160) || `HTTP ${res.status}`;
-      return { svg: null, error: `Kroki: ${cleanErr}` };
+      return { svg: null, error: parseKrokiError(errText, res.status) };
     }
 
     const svg = await res.text();

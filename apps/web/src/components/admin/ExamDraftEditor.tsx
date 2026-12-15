@@ -33,6 +33,13 @@ import { fromVietnamDateTimeLocalInput } from '../../lib/exam/formatters';
 import { validateQuestionIssues } from '../../lib/exam/lenientQuizParser';
 import ExamMathContent from '../exam/ExamMathContent';
 
+export interface JsonBankImportDraft {
+  enabled: boolean;
+  examTitle: string;
+  chapter: string;
+  questionType: string;
+}
+
 export interface ExamEditorDraft {
   id?: string;
   slug?: string;
@@ -63,6 +70,7 @@ export interface ExamEditorDraft {
   status: ExamStatus;
   isPublic: boolean;
   questions: ExamQuestion[];
+  jsonBankImport?: JsonBankImportDraft;
 }
 
 interface ExamDraftEditorProps {
@@ -233,6 +241,18 @@ export function ExamDraftEditor({
         isPublic: draft.isPublic,
         questions: draft.questions,
       };
+
+      if (draft.sourceType === 'json') {
+        const bankOpts = draft.jsonBankImport;
+        payload.bankImport = bankOpts?.enabled
+          ? {
+              enabled: true,
+              examTitle: bankOpts.examTitle.trim(),
+              chapter: bankOpts.chapter.trim(),
+              questionType: bankOpts.questionType.trim(),
+            }
+          : { enabled: false };
+      }
 
       if (draft.clearPassword) {
         payload.password = null;

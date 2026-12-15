@@ -9,9 +9,8 @@ import {
   type ToolQuizJson,
 } from '../../lib/cong-cu/wordpressShortcode';
 import ExTexConverter from './ExTexConverter';
-import HtmlExamEditor from './HtmlExamEditor';
 
-type ToolWorkbenchTab = 'ex_tex' | 'tikz' | 'json' | 'shortcode' | 'html';
+type ToolWorkbenchTab = 'ex_tex' | 'tikz' | 'json' | 'shortcode';
 
 const TABS: ReadonlyArray<{
   key: ToolWorkbenchTab;
@@ -40,13 +39,6 @@ const TABS: ReadonlyArray<{
     icon: '🧩',
     active: 'bg-fuchsia-600 text-white shadow-md border border-fuchsia-600',
     inactive: 'bg-white text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-50',
-  },
-  {
-    key: 'html',
-    label: 'Sửa HTML',
-    icon: '🌐',
-    active: 'bg-emerald-600 text-white shadow-md border border-emerald-600',
-    inactive: 'bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50',
   },
 ];
 
@@ -187,9 +179,16 @@ export function MathToolsHub() {
 
         <div className="p-4 sm:p-6 bg-slate-50/70">
           <p className="text-sm text-ink-2 mb-4">
-            Chuyển đổi qua lại giữa <strong>LaTeX Ex_TeX</strong>, <strong>JSON Quiz Bank</strong>,{' '}
-            <strong>WordPress Shortcode</strong> và <strong>trình soạn thảo HTML đề Toán</strong> hỗ
-            trợ MathJax.
+            Chuyển đổi qua lại giữa <strong>LaTeX Ex_TeX</strong>, <strong>JSON Quiz Bank</strong>{' '}
+            và <strong>WordPress Shortcode</strong>. Muốn sửa HTML đề Toán hãy mở{' '}
+            <a href="/cong-cu/sua-html" className="text-emerald-700 underline">
+              trang Sửa HTML riêng
+            </a>
+            , muốn kiểm tra một công thức LaTeX thì dùng{' '}
+            <a href="/cong-cu/latex" className="text-violet-700 underline">
+              trang Kiểm tra LaTeX bằng KaTeX
+            </a>
+            .
           </p>
 
           {error && (
@@ -463,7 +462,6 @@ export function MathToolsHub() {
           )}
 
           {activeTab === 'ex_tex' && <ExTexConverter />}
-          {activeTab === 'html' && <HtmlExamEditor />}
         </div>
       </section>
 

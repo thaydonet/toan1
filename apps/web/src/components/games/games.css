@@ -1542,6 +1542,124 @@ a.game-picker-card {
   }
 }
 
+/* ---------- Number Match (ghép số tổng bằng 10) ---------- */
+.nm-board {
+  width: min(100%, 540px);
+  margin-inline: auto;
+  padding: 0.6rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid var(--panel-border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.nm-row {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.nm-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 0.5rem;
+  border: 1.5px solid var(--panel-border);
+  background: #ffffff;
+  font-family: var(--font-kid);
+  font-size: clamp(1.05rem, 5vw, 1.55rem);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.nm-cell:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 var(--border-strong);
+}
+
+.nm-cell[data-val='1'] {
+  color: #2563eb;
+}
+.nm-cell[data-val='2'] {
+  color: #dc2626;
+}
+.nm-cell[data-val='3'] {
+  color: #16a34a;
+}
+.nm-cell[data-val='4'] {
+  color: #d97706;
+}
+.nm-cell[data-val='5'] {
+  color: #7c3aed;
+}
+.nm-cell[data-val='6'] {
+  color: #db2777;
+}
+.nm-cell[data-val='7'] {
+  color: #0891b2;
+}
+.nm-cell[data-val='8'] {
+  color: #4f46e5;
+}
+.nm-cell[data-val='9'] {
+  color: #0f766e;
+}
+
+.nm-cell.is-selected {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  transform: scale(1.08);
+  box-shadow: 0 4px 0 #1e3a8a;
+}
+
+.nm-cell.is-partner {
+  border-color: #16a34a;
+  box-shadow:
+    0 0 0 2px rgba(22, 163, 74, 0.35),
+    0 3px 0 rgba(22, 163, 74, 0.35);
+}
+
+.nm-cell.is-hint {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4);
+}
+
+.nm-cell--empty {
+  border-style: dashed;
+  border-color: var(--panel-border);
+  background: transparent;
+  cursor: default;
+  color: transparent;
+}
+
+.nm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm-cell {
+    transition: none;
+  }
+  .nm-cell:hover:not(:disabled),
+  .nm-cell.is-selected {
+    transform: none;
+  }
+}
+
 /* ---------- Math Match (cross-number puzzle) ---------- */
 .mm-layout {
   display: grid;

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { renderTikzToSvg, uploadSvgToCloudinary } from '../../lib/cong-cu/latexParser';
+import { TIKZ_EXAMPLES, type TikzExample } from '../../lib/cong-cu/tikzExamples';
 
-const EXAMPLE = String.raw`\begin{tikzpicture}
+const EXAMPLE_PLACEHOLDER = String.raw`\begin{tikzpicture}
   \draw[->] (-1,0) -- (4,0) node[right] {$x$};
-  \draw[->] (0,-1) -- (0,3) node[above] {$y$};
-  \draw[blue,thick] (0,0) -- (3,2) -- (3,0) -- cycle;
-  \node[below left] at (0,0) {$O$};
+  ...
 \end{tikzpicture}`;
 
 const HISTORY_KEY = 'toan1_tikz_render_history_v1';
@@ -16,6 +15,7 @@ type RenderedImage = {
   svg: string;
   url: string;
   savedUrl?: string;
+  title?: string;
 };
 
 export default function TikzConverter() {
@@ -27,8 +27,27 @@ export default function TikzConverter() {
   const [history, setHistory] = useState<RenderedImage[]>([]);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [activeTitle, setActiveTitle] = useState('');
+  const [currentId, setCurrentId] = useState<string | null>(null);
   const [zoom, setZoom] = useState(100);
   const request = useRef(0);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const cloudinaryImages = history.filter((image) => image.savedUrl);
+
+  const insertExample = (example: TikzExample) => {
+    if (busy) return;
+    request.current += 1;
+    setCode(example.code);
+    setActiveTitle(example.label);
+    setError('');
+    setSvg('');
+    setUrl('');
+    setCopied(false);
+    setCurrentId(null);
+    textareaRef.current?.focus();
+  };
 
   useEffect(() => {
     try {
@@ -76,7 +95,9 @@ export default function TikzConverter() {
           id: `${Date.now()}`,
           svg: renderedSvg,
           url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(renderedSvg)}`,
+          title: activeTitle || undefined,
         };
+        setCurrentId(image.id);
         setHistory((currentHistory) => {
           const next = [image, ...currentHistory].slice(0, HISTORY_LIMIT);
           localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
@@ -105,8 +126,8 @@ export default function TikzConverter() {
     } else {
       setUrl(savedUrl);
       setHistory((currentHistory) => {
-        const next = currentHistory.map((image, index) =>
-          index === 0 ? { ...image, savedUrl } : image,
+        const next = currentHistory.map((image) =>
+          image.id === currentId ? { ...image, savedUrl } : image,
         );
         localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
         return next;
@@ -115,10 +136,14 @@ export default function TikzConverter() {
     setBusy(false);
   };
 
-  const copyUrl = async () => {
+  const copyUrl = async (text: string, id?: string) => {
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
+      await navigator.clipboard.writeText(text);
+      if (id) {
+        setCopiedId(id);
+      } else {
+        setCopied(true);
+      }
     } catch {
       setError('Không thể sao chép tự động. Bạn có thể chọn và sao chép link ảnh bên dưới.');
     }
@@ -138,37 +163,49 @@ export default function TikzConverter() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
         <div>
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <label htmlFor="tikz-code" className="font-semibold text-slate-800">
-              Code TikZ
-            </label>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setCode(EXAMPLE);
-                setError('');
-              }}
-              className="text-sm text-blue-700 hover:underline disabled:opacity-50 cursor-pointer"
-            >
-              Dùng ví dụ
-            </button>
+          <span id="tikz-examples-label" className="font-semibold text-slate-800">
+            Ví dụ — bấm để đưa code vào ô soạn
+          </span>
+          <div
+            role="group"
+            aria-labelledby="tikz-examples-label"
+            className="mt-2 mb-3 flex flex-wrap gap-2"
+          >
+            {TIKZ_EXAMPLES.map((example) => (
+              <button
+                key={example.id}
+                type="button"
+                disabled={busy}
+                onClick={() => insertExample(example)}
+                aria-pressed={activeTitle === example.label && code === example.code}
+                className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm text-blue-800 hover:border-blue-400 hover:bg-blue-100 disabled:opacity-50 cursor-pointer"
+              >
+                {example.label}
+              </button>
+            ))}
           </div>
+          <label htmlFor="tikz-code" className="font-semibold text-slate-800">
+            Code TikZ
+          </label>
           <textarea
+            ref={textareaRef}
             id="tikz-code"
             value={code}
             onChange={(e) => {
               setCode(e.target.value);
+              setActiveTitle('');
               setCopied(false);
+              setCopiedId(null);
             }}
             disabled={busy}
             spellCheck={false}
-            placeholder={EXAMPLE}
+            placeholder={EXAMPLE_PLACEHOLDER}
             className="w-full h-96 p-4 border border-blue-200 rounded-xl font-mono text-sm bg-white text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none resize-y disabled:opacity-60"
           />
           <p className="text-xs text-slate-500 mt-2">
             Dán khối \begin{'{tikzpicture}'}…\end{'{tikzpicture}'} hoặc tài liệu TeX hoàn chỉnh.
-            Nhấn Convert để biên dịch.
+            Nhấn Convert để biên dịch. Hỗ trợ nhãn tiếng Việt đầy đủ dấu (huyền, sắc, hỏi, ngã,
+            nặng, mũ, sừng…), kể cả trong <code>\text{'{...}'}</code> trong công thức toán.
           </p>
           <button
             type="button"
@@ -251,42 +288,11 @@ export default function TikzConverter() {
                 />
                 <button
                   type="button"
-                  onClick={copyUrl}
+                  onClick={() => void copyUrl(url)}
                   className="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-sm cursor-pointer"
                 >
                   {copied ? 'Đã copy!' : 'Copy link'}
                 </button>
-              </div>
-              <div className="border-t border-slate-200 bg-slate-50 p-6">
-                <h3 className="mb-4 text-base font-semibold text-slate-800">
-                  10 hình ảnh đã render gần nhất
-                </h3>
-                {history.length === 0 ? (
-                  <p className="text-sm text-slate-500">
-                    Các hình ảnh sau khi render sẽ được lưu lại tại đây.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                    {history.map((image) => (
-                      <a
-                        key={image.id}
-                        href={image.savedUrl ?? image.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-lg border border-slate-200 bg-white p-2 hover:border-blue-400"
-                      >
-                        <img
-                          src={image.savedUrl ?? image.url}
-                          alt="Hình TikZ đã render"
-                          className="h-28 w-full object-contain"
-                        />
-                        <span className="mt-1 block text-center text-xs text-slate-500">
-                          {image.savedUrl ? 'Đã lưu Cloudinary' : 'Chưa lưu Cloudinary'}
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                )}
               </div>
             </div>
           )}
@@ -299,6 +305,68 @@ export default function TikzConverter() {
             </p>
           )}
         </div>
+      </div>
+
+      <div className="border-t border-slate-200 bg-slate-50 p-6">
+        <h3 className="text-base font-semibold text-slate-800">
+          Ảnh đã lưu lên Cloudinary ({cloudinaryImages.length})
+        </h3>
+        <p className="mt-1 text-sm text-slate-500">
+          Render xong bấm “Lưu ảnh vào Cloudinary”, ảnh sẽ hiện ngang tại đây (mỗi ảnh 300×400). Bấm
+          vào ảnh để mở link Cloudinary.
+        </p>
+        {cloudinaryImages.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-500">
+            Chưa có ảnh nào được lưu lên Cloudinary. Hãy render một hình rồi bấm “Lưu ảnh vào
+            Cloudinary”.
+          </p>
+        ) : (
+          <div className="mt-4 flex gap-4 overflow-x-auto pb-3">
+            {cloudinaryImages.map((image) => (
+              <div
+                key={image.id}
+                className="flex h-[400px] w-[300px] shrink-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-blue-400"
+              >
+                <a
+                  href={image.savedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={image.savedUrl}
+                  className="block min-h-0 flex-1"
+                >
+                  <img
+                    src={image.savedUrl}
+                    alt={image.title ?? 'Hình TikZ đã lưu lên Cloudinary'}
+                    className="h-full w-full object-contain p-2"
+                  />
+                </a>
+                <div className="border-t border-slate-100 p-3">
+                  <p className="truncate text-sm font-medium text-slate-700">
+                    {image.title ?? 'Hình TikZ'}
+                  </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <a
+                      href={image.savedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-w-0 flex-1 truncate text-xs text-blue-700 hover:underline"
+                    >
+                      {image.savedUrl}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => image.savedUrl && void copyUrl(image.savedUrl, image.id)}
+                      className="shrink-0 rounded-lg bg-blue-50 px-2 py-1 text-xs text-blue-700 cursor-pointer"
+                    >
+                      {copiedId === image.id ? 'Đã copy!' : 'Copy link'}
+                    </button>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-400">Bấm vào ảnh để mở link ↗</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

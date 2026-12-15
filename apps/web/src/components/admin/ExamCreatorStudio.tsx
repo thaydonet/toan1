@@ -69,6 +69,12 @@ export function ExamCreatorStudio({
     status: 'published',
     isPublic: true,
     questions: [],
+    jsonBankImport: {
+      enabled: false,
+      examTitle: '',
+      chapter: '',
+      questionType: '',
+    },
   });
 
   useEffect(() => {
@@ -187,6 +193,20 @@ export function ExamCreatorStudio({
       {activeSource === 'json' && (
         <JsonSourcePanel
           isAdmin={isAdmin}
+          bankImportOptions={
+            draft.jsonBankImport ?? {
+              enabled: false,
+              examTitle: '',
+              chapter: '',
+              questionType: '',
+            }
+          }
+          onBankImportOptionsChange={(next) =>
+            setDraft((prev) => ({
+              ...prev,
+              jsonBankImport: next,
+            }))
+          }
           onImportQuestions={(qs, title, grade) => handleImport('json', qs, title, grade)}
         />
       )}

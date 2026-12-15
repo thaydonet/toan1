@@ -963,6 +963,57 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(manualExamRes.status).toBe(201);
     const manualExamBody = (await manualExamRes.json()) as { bankImport?: unknown };
     expect(manualExamBody.bankImport).toBeUndefined();
+
+    // 4. JSON exam with bankImport.enabled = false does NOT import into teacher bank
+    const skippedJsonRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        title: 'Đề JSON không ghi vào ngân hàng',
+        grade: 'Lớp 12',
+        sourceType: 'json',
+        bankImport: { enabled: false },
+        questions: [{ type: 'sa', question: '1+1=?', correct_option: '2' }],
+      },
+    });
+    expect(skippedJsonRes.status).toBe(201);
+    expect(((await skippedJsonRes.json()) as { bankImport?: unknown }).bankImport).toBeUndefined();
+
+    // 5. JSON exam with explicit bankImport metadata organizes chapter, lesson (Tên đề thi), and questionType (Dạng)
+    const customJsonRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        title: 'Đề thi thử 12',
+        grade: 'Lớp 12',
+        sourceType: 'json',
+        bankImport: {
+          enabled: true,
+          examTitle: 'Đề giữa kỳ 1 - Mã 101',
+          chapter: 'Chương 1: Hàm số',
+          questionType: 'Dạng 2: Cực trị',
+        },
+        questions: [{ type: 'sa', question: 'Đạo hàm của $x^2$ tại $x=3$?', correct_option: '6' }],
+      },
+    });
+    expect(customJsonRes.status).toBe(201);
+    const gv1AfterRes = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t1Token,
+    });
+    const gv1AfterItems = (
+      (await gv1AfterRes.json()) as {
+        items: Array<{ chapter: string; lesson: string; questionType?: string }>;
+      }
+    ).items;
+    expect(gv1AfterItems).toHaveLength(2);
+    expect(
+      gv1AfterItems.some(
+        (item) =>
+          item.chapter === 'Chương 1: Hàm số' &&
+          item.lesson === 'Đề giữa kỳ 1 - Mã 101' &&
+          item.questionType === 'Dạng 2: Cực trị',
+      ),
+    ).toBe(true);
   });
 
   it('persists studentCode (SBD) and tabSwitchCount on official exams, and skips D1 storage in practice mode', async () => {

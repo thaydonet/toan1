@@ -22,15 +22,19 @@ describe('seo, sitemap, and rss helpers', () => {
 
   it('generates deduplicated sitemap entries for Primary plus the 12 discovery grade pages, excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(607);
+    expect(entries).toHaveLength(612);
 
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(607);
+    expect(new Set(locs).size).toBe(612);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-5/');
     expect(locs).toContain('https://toan1.com/cong-cu/');
+    expect(locs).toContain('https://toan1.com/cong-cu/bo-chuyen-doi/');
+    expect(locs).toContain('https://toan1.com/cong-cu/tikz2svg/');
+    expect(locs).toContain('https://toan1.com/cong-cu/sua-html/');
+    expect(locs).toContain('https://toan1.com/cong-cu/latex/');
     expect(locs).toContain('https://toan1.com/thi-toan/');
     expect(locs).toContain('https://toan1.com/dau-truong-toan/');
     expect(locs).toContain('https://toan1.com/dau-truong-toan/lop-1/');
@@ -41,6 +45,7 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/games/sudoku/');
     expect(locs).toContain('https://toan1.com/games/2048/');
     expect(locs).toContain('https://toan1.com/games/math-match/');
+    expect(locs).toContain('https://toan1.com/games/number-match/');
     expect(locs).not.toContain('https://toan1.com/play/');
     expect(locs).toContain('https://toan1.com/kham-pha/');
     expect(locs).toContain('https://toan1.com/kham-pha/lop-1/');

@@ -505,6 +505,13 @@ export function normalizeExamQuestions(
   return { ok: true, questions: out };
 }
 
+export interface ExamBankImportOptions {
+  enabled: boolean;
+  examTitle?: string;
+  chapter?: string;
+  questionType?: string;
+}
+
 export interface CreateOrUpdateExamPayload {
   title: string;
   description: string;
@@ -522,6 +529,7 @@ export interface CreateOrUpdateExamPayload {
   openAt: string | null;
   closeAt: string | null;
   examConfig: ExamConfig;
+  bankImport?: ExamBankImportOptions;
   password?: string | null;
   status: ExamStatus;
   isPublic: boolean;
@@ -642,6 +650,19 @@ export function validateExamPayload(
   }
   const examConfig = parseExamConfig(input.examConfig);
 
+  let bankImport: ExamBankImportOptions | undefined = undefined;
+  if (isPlainObject(input.bankImport)) {
+    const examTitle = asTrimmedString(input.bankImport.examTitle).slice(0, 200);
+    const chapter = asTrimmedString(input.bankImport.chapter).slice(0, 200);
+    const questionType = asTrimmedString(input.bankImport.questionType).slice(0, 200);
+    bankImport = {
+      enabled: Boolean(input.bankImport.enabled),
+      ...(examTitle ? { examTitle } : {}),
+      ...(chapter ? { chapter } : {}),
+      ...(questionType ? { questionType } : {}),
+    };
+  }
+
   const statusRaw = asTrimmedString(input.status || 'published') as ExamStatus;
   const status: ExamStatus = EXAM_STATUSES.includes(statusRaw) ? statusRaw : 'published';
   const isPublic = input.isPublic === undefined ? true : Boolean(input.isPublic);
@@ -682,6 +703,7 @@ export function validateExamPayload(
       openAt: openAt ?? null,
       closeAt: closeAt ?? null,
       examConfig,
+      ...(bankImport ? { bankImport } : {}),
       password,
       status,
       isPublic,
