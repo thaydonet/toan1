@@ -16,7 +16,13 @@ import {
   rankGroupPlayers,
   recordGroupAnswer,
 } from './edu-games-engine.js';
-import { canMove2048, create2048State, slide2048, type Game2048State } from './game2048-engine.js';
+import {
+  canMove2048,
+  create2048State,
+  slide2048,
+  suggest2048Move,
+  type Game2048State,
+} from './game2048-engine.js';
 import {
   awardGameReward,
   claimDailyChest,
@@ -345,6 +351,42 @@ describe('games engines', () => {
       [4, 2, 4, 2],
     ];
     expect(canMove2048(lockedBoard)).toBe(false);
+  });
+
+  it('reports which tiles merged (2 + 2 = 4) and suggests a safe next move for 2048', () => {
+    const custom: Game2048State = {
+      board: [
+        [2, 2, 4, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ],
+      score: 0,
+      won: false,
+      gameOver: false,
+    };
+    const res = slide2048(custom, 'left', createSeededRng('2048-merge'));
+    expect(res.merges).toEqual([{ from: 2, to: 4, index: 0 }]);
+    expect(res.mergedCells).toEqual([{ r: 0, c: 0, value: 4 }]);
+    expect(res.gained).toBe(4);
+    expect(res.spawned).not.toBeNull();
+
+    const hint = suggest2048Move(custom);
+    expect(hint).not.toBeNull();
+    expect(['left', 'right', 'up', 'down']).toContain(hint);
+
+    const stuck: Game2048State = {
+      board: [
+        [2, 4, 2, 4],
+        [4, 2, 4, 2],
+        [2, 4, 2, 4],
+        [4, 2, 4, 2],
+      ],
+      score: 0,
+      won: false,
+      gameOver: true,
+    };
+    expect(suggest2048Move(stuck)).toBeNull();
   });
 
   it('supports seeded educational questions across all 12 grades, unique match pairs, and group battles', () => {

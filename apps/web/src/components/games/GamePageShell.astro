@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { GamePlayer, type PlayableGameId } from './GamePlayer';
+
+interface Props {
+  gameId: PlayableGameId;
+  title: string;
+  description: string;
+  keywords: string[];
+  canonicalPath: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroText: string;
+  heroFacts: string[];
+  gameName: string;
+  gameDescription: string;
+  genre: string[];
+}
+
+const {
+  gameId,
+  title,
+  description,
+  keywords,
+  canonicalPath,
+  heroEyebrow,
+  heroTitle,
+  heroText,
+  heroFacts,
+  gameName,
+  gameDescription,
+  genre,
+} = Astro.props;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://toan1.com/' },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Kho trò chơi',
+          item: 'https://toan1.com/games/',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: gameName,
+          item: `https://toan1.com${canonicalPath}`,
+        },
+      ],
+    },
+    {
+      '@type': 'VideoGame',
+      name: gameName,
+      description: gameDescription,
+      url: `https://toan1.com${canonicalPath}`,
+      inLanguage: 'vi',
+      genre,
+      gamePlatform: 'Web browser',
+      applicationCategory: 'Game',
+      operatingSystem: 'Any',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <section class="pillar-hero">
+    <div class="container">
+      <div class="pillar-panel">
+        <span class="badge badge--secondary">{heroEyebrow}</span>
+        <h1 class="section-title" style={{ marginTop: '0.75rem' }}>{heroTitle}</h1>
+        <p class="section-subtitle">{heroText}</p>
+        <ul class="game-page-facts">
+          {heroFacts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style={{ paddingTop: 0 }}>
+    <div class="container">
+      <a class="game-page-back" href="/games/">← Quay lại kho trò chơi</a>
+      <GamePlayer gameId={gameId} client:load />
+    </div>
+  </section>
+</BaseLayout>

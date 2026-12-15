@@ -2,20 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { buildArenaRedirectUrl } from '../../lib/dau-truong/route-state';
 import {
   GAMES_REWARDS_EVENT,
-  awardGameReward,
   createDefaultRewardsState,
   readGamesRewards,
   type GamesRewardState,
-  type RewardAwardInput,
 } from '../../lib/games/rewards';
-import { CaroGame } from './CaroGame';
-import { ChessGame } from './ChessGame';
-import { Game2048 } from './Game2048';
 import { RewardsBar } from './RewardsBar';
-import { SudokuGame } from './SudokuGame';
 import './games.css';
 
-type EntertainmentGameId = 'caro' | 'chess' | 'xiangqi' | 'sudoku' | '2048';
+type EntertainmentGameId = 'caro' | 'chess' | 'xiangqi' | 'sudoku' | '2048' | 'math-match';
 
 interface EntertainmentGameMeta {
   id: EntertainmentGameId;
@@ -23,7 +17,7 @@ interface EntertainmentGameMeta {
   icon: string;
   badge: string;
   subtitle: string;
-  href?: string;
+  href: string;
 }
 
 const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
@@ -33,6 +27,7 @@ const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
     icon: '⭕',
     badge: '10×10 & 15×15',
     subtitle: '5 quân thẳng hàng · Đấu AI 3 cấp hoặc 2 người',
+    href: '/games/caro/',
   },
   {
     id: 'chess',
@@ -40,6 +35,7 @@ const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
     icon: '♟️',
     badge: 'Chuẩn 8×8',
     subtitle: 'Nhập thành, bắt tốt qua đường, phong cấp & AI',
+    href: '/games/co-vua/',
   },
   {
     id: 'xiangqi',
@@ -55,6 +51,7 @@ const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
     icon: '🔢',
     badge: '3 Độ khó',
     subtitle: 'Ghi chú nháp, kiểm tra trùng lặp & gợi ý thông minh',
+    href: '/games/sudoku/',
   },
   {
     id: '2048',
@@ -62,14 +59,30 @@ const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
     icon: '🧩',
     badge: 'Tư duy số',
     subtitle: 'Trượt và gộp các lũy thừa của 2 tới ô 2048',
+    href: '/games/2048/',
+  },
+  {
+    id: 'math-match',
+    title: 'Math Match',
+    icon: '🔢',
+    badge: 'Ghép số 3×3',
+    subtitle: 'Kéo số 1–9 vào ô để mọi hàng và cột đều đúng',
+    href: '/games/math-match/',
   },
 ];
 
-export function GamesHub() {
-  const [gameId, setGameId] = useState<EntertainmentGameId>('caro');
-  const [redirecting, setRedirecting] = useState(false);
+/** Legacy `?game=<id>` links on /games/ now live on their own play pages. */
+const LEGACY_GAME_ROUTES: Record<EntertainmentGameId, string> = {
+  caro: '/games/caro/',
+  chess: '/games/co-vua/',
+  xiangqi: '/games/co-tuong/',
+  sudoku: '/games/sudoku/',
+  '2048': '/games/2048/',
+  'math-match': '/games/math-match/',
+};
 
-  // Hydrate client-side rewards and URL params in useEffect to match Astro SSR output.
+export function GamesHub() {
+  const [redirecting, setRedirecting] = useState(false);
   const [rewards, setRewards] = useState<GamesRewardState>(() => createDefaultRewardsState());
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -81,20 +94,15 @@ export function GamesHub() {
       return;
     }
 
-    setRewards(readGamesRewards());
-
     const params = new URLSearchParams(window.location.search);
     const gameParam = params.get('game');
-
-    if (
-      gameParam === 'caro' ||
-      gameParam === 'chess' ||
-      gameParam === 'xiangqi' ||
-      gameParam === 'sudoku' ||
-      gameParam === '2048'
-    ) {
-      setGameId(gameParam);
+    if (gameParam && gameParam in LEGACY_GAME_ROUTES) {
+      setRedirecting(true);
+      window.location.replace(LEGACY_GAME_ROUTES[gameParam as EntertainmentGameId]);
+      return;
     }
+
+    setRewards(readGamesRewards());
 
     const syncRewards = () => setRewards(readGamesRewards());
     window.addEventListener(GAMES_REWARDS_EVENT, syncRewards);
@@ -105,34 +113,9 @@ export function GamesHub() {
     };
   }, []);
 
-  const syncUrlParams = useCallback((nextGameId: EntertainmentGameId) => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams();
-    params.set('tab', 'giai-tri');
-    params.set('game', nextGameId);
-    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
-  }, []);
-
-  const handleReward = useCallback((input: RewardAwardInput) => {
-    const res = awardGameReward(input);
-    setRewards(res.state);
-    const badgeNote =
-      res.newlyUnlockedBadges.length > 0
-        ? ` · Mở khóa huy hiệu: ${res.newlyUnlockedBadges.map((b) => `${b.icon} ${b.title}`).join(', ')}`
-        : '';
-    const rankNote = res.rankUp ? ` · Thăng hạng ${res.rankUp.icon} ${res.rankUp.label}!` : '';
-    setToastMessage(
-      `+${res.addedPoints} điểm, +${res.addedCoins} xu, +${res.addedStars} ⭐${badgeNote}${rankNote}`,
-    );
-  }, []);
-
   const handleRewardsChange = useCallback((next: GamesRewardState, msg?: string) => {
     setRewards(next);
     if (msg) setToastMessage(msg);
-  }, []);
-
-  const handleBoosterUsed = useCallback(() => {
-    setRewards(readGamesRewards());
   }, []);
 
   if (redirecting) {
@@ -141,13 +124,11 @@ export function GamesHub() {
         <section className="section">
           <div className="container">
             <div className="game-stage-panel p-6 text-center">
-              <p className="m-0 font-bold">
-                🏆 Đang chuyển hướng sang Đấu trường Toán Game Show...
-              </p>
+              <p className="m-0 font-bold">🎮 Đang mở màn chơi...</p>
               <p className="mt-2 mb-0 text-sm text-muted">
-                Nếu trình duyệt chưa tự chuyển, bấm{' '}
-                <a className="font-bold text-brand underline" href="/dau-truong-toan/">
-                  vào đây để mở Đấu trường Toán
+                Nếu trình duyệt chưa tự chuyển, quay lại{' '}
+                <a className="font-bold text-brand underline" href="/games/">
+                  kho trò chơi
                 </a>
                 .
               </p>
@@ -169,7 +150,8 @@ export function GamesHub() {
             </h1>
             <p className="section-subtitle">
               Thư giãn và rèn tư duy với Cờ Caro, Cờ Vua, Cờ Tướng, Sudoku 9×9, 2048 cùng 3 thử
-              thách logic. Tích điểm, mở huy hiệu và dùng chung ví Xu / Sao với{' '}
+              thách logic. Chọn một trò chơi để mở màn chơi riêng. Tích điểm, mở huy hiệu và dùng
+              chung ví Xu / Sao với{' '}
               <a className="font-bold text-brand underline" href="/dau-truong-toan/">
                 Đấu trường Toán Game Show
               </a>
@@ -201,87 +183,26 @@ export function GamesHub() {
             </a>
           </div>
 
-          <div className="game-picker-grid" role="tablist" aria-label="Chọn game giải trí">
-            {ENTERTAINMENT_GAMES.map((item) => {
-              const active = item.id === gameId;
-              const cardBody = (
-                <>
-                  <div className="game-picker-card__head">
-                    <span className="game-picker-card__icon" aria-hidden="true">
-                      {item.icon}
-                    </span>
-                    <span className="badge">{item.badge}</span>
-                  </div>
-                  <h2 className="game-picker-card__title">{item.title}</h2>
-                  <p className="game-picker-card__sub">{item.subtitle}</p>
-                  {item.href && <span className="game-picker-card__launch">Mở tab mới ↗</span>}
-                </>
-              );
-
-              if (item.href) {
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`game-picker-card game-picker-card--launch ${
-                      active ? 'is-active' : ''
-                    }`}
-                    aria-label={`Mở ${item.title} trong tab mới`}
-                  >
-                    {cardBody}
-                  </a>
-                );
-              }
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  className={`game-picker-card ${active ? 'is-active' : ''}`}
-                  onClick={() => {
-                    setGameId(item.id);
-                    syncUrlParams(item.id);
-                  }}
-                >
-                  {cardBody}
-                </button>
-              );
-            })}
-          </div>
-
-          {gameId === 'caro' && <CaroGame onReward={handleReward} />}
-          {gameId === 'chess' && <ChessGame onReward={handleReward} />}
-          {gameId === 'xiangqi' && (
-            <div className="game-external-callout">
-              <div>
-                <strong>🏮 Cờ Tướng đã có đấu trường riêng</strong>
-                <span>
-                  Bàn cờ màu kiểu Trung Hoa, vết nước đi trực quan, gợi ý thông minh và máy đánh 4
-                  cấp độ từ Dễ đến Cao thủ.
-                </span>
-              </div>
+          <div className="game-picker-grid" aria-label="Chọn game giải trí">
+            {ENTERTAINMENT_GAMES.map((item) => (
               <a
-                className="btn btn-primary"
-                href="/games/co-tuong/"
-                target="_blank"
-                rel="noopener noreferrer"
+                key={item.id}
+                href={item.href}
+                className="game-picker-card"
+                aria-label={`Chơi ${item.title}`}
               >
-                Mở Đấu trường Cờ Tướng ↗
+                <div className="game-picker-card__head">
+                  <span className="game-picker-card__icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span className="badge">{item.badge}</span>
+                </div>
+                <h2 className="game-picker-card__title">{item.title}</h2>
+                <p className="game-picker-card__sub">{item.subtitle}</p>
+                <span className="game-picker-card__launch">Chơi ngay →</span>
               </a>
-            </div>
-          )}
-          {gameId === 'sudoku' && (
-            <SudokuGame
-              hintBoosterCount={rewards.boosters.sudokuHint}
-              onReward={handleReward}
-              onBoosterUsed={handleBoosterUsed}
-            />
-          )}
-          {gameId === '2048' && <Game2048 onReward={handleReward} />}
+            ))}
+          </div>
 
           <div className="game-stage-panel p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

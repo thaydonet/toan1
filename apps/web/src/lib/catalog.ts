@@ -203,7 +203,7 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     formatLabel: 'Giải trí · AI & 2 người',
     summary: 'Cờ Caro 10×10 và 15×15 đấu với máy 3 cấp độ hoặc 2 người trên cùng thiết bị.',
     tags: ['cờ caro', 'gomoku', 'giải trí', 'trò chơi'],
-    href: '/games/?tab=giai-tri&game=caro',
+    href: '/games/caro/',
   },
   {
     id: 'co-vua',
@@ -214,7 +214,7 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     summary:
       'Bàn cờ vua chuẩn 8×8 hỗ trợ nhập thành, bắt tốt qua đường, phong cấp và AI thông minh.',
     tags: ['cờ vua', 'chess', 'giải trí', 'chiến thuật'],
-    href: '/games/?tab=giai-tri&game=chess',
+    href: '/games/co-vua/',
   },
   {
     id: 'co-tuong',
@@ -224,7 +224,7 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     formatLabel: 'Giải trí · AI & 2 người',
     summary: 'Cờ Tướng 9×10 chuẩn luật Việt Nam: cản mã, cản tượng, pháo cách quân, lộ mặt tướng.',
     tags: ['cờ tướng', 'xiangqi', 'giải trí', 'chiến thuật'],
-    href: '/games/?tab=giai-tri&game=xiangqi',
+    href: '/games/co-tuong/',
   },
   {
     id: 'sudoku',
@@ -234,7 +234,7 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     formatLabel: 'Giải trí · 3 độ khó',
     summary: 'Điền số 1–9 theo hàng, cột và ô 3×3 với ghi chú nháp, gợi ý và kiểm tra trùng lặp.',
     tags: ['sudoku', 'logic', 'số học', 'giải trí'],
-    href: '/games/?tab=giai-tri&game=sudoku',
+    href: '/games/sudoku/',
   },
   {
     id: 'game-hoc-tap',

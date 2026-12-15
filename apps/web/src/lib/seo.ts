@@ -85,6 +85,17 @@ export function getSitemapEntries(
     push(page, 'monthly', '0.7');
   }
 
+  const gamePages = [
+    '/games/caro/',
+    '/games/co-vua/',
+    '/games/sudoku/',
+    '/games/2048/',
+    '/games/math-match/',
+  ];
+  for (const page of gamePages) {
+    push(page, 'monthly', '0.8');
+  }
+
   const publishedExperiences = experienceRegistry
     .list({ status: 'published' })
     .filter((item) => !item.id.endsWith('-fixture'));
