@@ -6,6 +6,7 @@ import type {
   SubmissionResult,
 } from '@toan1/shared';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Award,
@@ -21,11 +22,17 @@ import {
   LockKeyhole,
   RotateCcw,
   Send,
+  ShieldAlert,
   ShieldCheck,
   UserRound,
   X,
 } from 'lucide-react';
 import ExamMathContent from './ExamMathContent';
+import {
+  MAX_TAB_VIOLATIONS,
+  type SubmitReason,
+  type TabViolationNotice,
+} from '../../lib/exam/antiCheat';
 import { formatDurationMinSec, formatVietnamDateTime } from '../../lib/exam/formatters';
 import {
   answerState,
@@ -52,6 +59,10 @@ interface ExamWorkspaceProps {
   conflict: ExamDraft | null;
   marked: Set<string>;
   tabSwitchCount?: number;
+  maxTabViolations?: number;
+  violationWarning?: TabViolationNotice | null;
+  autoSubmitReason?: SubmitReason | null;
+  onDismissViolationWarning?: () => void;
   onPassword: (value: string) => void;
   onStudent: (field: 'studentName' | 'studentClass' | 'studentCode', value: string) => void;
   onBegin: (fresh?: boolean) => void;
@@ -79,9 +90,12 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
     pending,
     conflict,
     marked,
+    violationWarning,
+    autoSubmitReason,
   } = props;
 
   const confirmRef = useRef<HTMLDialogElement>(null);
+  const violationDialogRef = useRef<HTMLDialogElement>(null);
   const mapRef = useRef<HTMLDetailsElement>(null);
   const [mapOpen, setMapOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth > 760,
@@ -130,6 +144,15 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
     ? `Đề học kì Toán ${periodicGradeMatch[1]}`
     : 'Danh sách đề thi';
   const tabSwitchCount = props.tabSwitchCount ?? 0;
+  const maxTabViolations = props.maxTabViolations ?? MAX_TAB_VIOLATIONS;
+  const examTitle = attempt?.title || exam?.title || 'Bài thi trực tuyến';
+  const remainingViolations = Math.max(0, maxTabViolations - tabSwitchCount);
+  const tabStatusClass =
+    tabSwitchCount >= maxTabViolations
+      ? 'is-danger'
+      : tabSwitchCount > 0
+        ? 'is-warning'
+        : '';
 
   const submitLabel = busy ? 'Đang nộp bài…' : pending ? 'Gửi lại bài' : 'Nộp bài';
   const time =
@@ -142,6 +165,33 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
       confirmRef.current?.close();
     }
   }, [result, pending, loading, busy, conflict]);
+
+  useEffect(() => {
+    const dialog = violationDialogRef.current;
+    if (!dialog) return;
+
+    const ensureModalOpen = () => {
+      if (!dialog.open && document.visibilityState !== 'hidden') {
+        try {
+          confirmRef.current?.close();
+          dialog.showModal();
+        } catch {
+          /* ignore if already modal or detached */
+        }
+      }
+    };
+
+    if (violationWarning) {
+      ensureModalOpen();
+      document.addEventListener('visibilitychange', ensureModalOpen);
+      return () => document.removeEventListener('visibilitychange', ensureModalOpen);
+    }
+
+    if (dialog.open) {
+      dialog.close();
+    }
+    return undefined;
+  }, [violationWarning]);
 
   useEffect(() => {
     if (!result) return;
@@ -375,6 +425,13 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                   <strong>Đánh dấu câu phân vân</strong>
                   <p>Gắn cờ để rà soát nhanh trước khi bấm Nộp bài.</p>
                 </li>
+                <li>
+                  <strong>Không rời màn hình thi</strong>
+                  <p>
+                    Hệ thống ghi nhận khi bạn chuyển tab hoặc ứng dụng khác. Vi phạm{' '}
+                    {maxTabViolations} lần sẽ tự động nộp bài.
+                  </p>
+                </li>
               </ol>
             </aside>
           </div>
@@ -382,6 +439,20 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
 
         {result && (
           <>
+            {(autoSubmitReason === 'tab_violation' || tabSwitchCount >= maxTabViolations) && (
+              <div className="exam-notice is-error" role="alert">
+                <ShieldAlert size={20} />
+                <div>
+                  <strong>
+                    Bài thi đã tự động nộp do rời tab {tabSwitchCount}/{maxTabViolations} lần
+                  </strong>
+                  <p>
+                    Hệ thống chống gian lận đã ghi nhận số lần chuyển khỏi màn hình làm bài đạt
+                    ngưỡng quy định nên bài làm được khóa và nộp tự động.
+                  </p>
+                </div>
+              </div>
+            )}
             <section className="exam-result exam-panel" aria-labelledby="exam-result-title">
               <div className="exam-certificate-border">
                 <div className="exam-certificate-heading">
@@ -486,42 +557,58 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
           <>
             {!result && (
               <div className="exam-mobile-toolbar">
-                <div
-                  className={
-                    remaining !== null && remaining <= 300 ? 'exam-time is-urgent' : 'exam-time'
-                  }
-                >
-                  <Clock3 size={16} />
-                  <strong>{time}</strong>
+                <div className="exam-mobile-toolbar-top">
+                  <strong className="exam-mobile-title" title={examTitle}>
+                    {examTitle}
+                  </strong>
+                  <button
+                    type="button"
+                    className="exam-button primary exam-mobile-submit"
+                    disabled={busy || Boolean(conflict)}
+                    onClick={requestSubmit}
+                  >
+                    {submitLabel}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="exam-mobile-map-btn"
-                  onClick={() => {
-                    setMapOpen((prev) => {
-                      const next = !prev;
-                      if (next) {
-                        requestAnimationFrame(() => {
-                          mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        });
-                      }
-                      return next;
-                    });
-                  }}
-                >
-                  <ListChecks size={15} />
-                  <span>
-                    {completed}/{total} câu
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  className="exam-button primary"
-                  disabled={busy || Boolean(conflict)}
-                  onClick={requestSubmit}
-                >
-                  {submitLabel}
-                </button>
+                <div className="exam-mobile-toolbar-meta">
+                  <div
+                    className={
+                      remaining !== null && remaining <= 300 ? 'exam-time is-urgent' : 'exam-time'
+                    }
+                  >
+                    <Clock3 size={14} />
+                    <strong>{time}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="exam-mobile-map-btn"
+                    onClick={() => {
+                      setMapOpen((prev) => {
+                        const next = !prev;
+                        if (next) {
+                          requestAnimationFrame(() => {
+                            mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                          });
+                        }
+                        return next;
+                      });
+                    }}
+                  >
+                    <ListChecks size={14} />
+                    <span>
+                      {completed}/{total} câu
+                    </span>
+                  </button>
+                  <div
+                    className={`exam-tab-pill ${tabStatusClass}`}
+                    title="Số lần rời khỏi tab làm bài"
+                  >
+                    <AlertTriangle size={13} />
+                    <span>
+                      Rời tab: {tabSwitchCount}/{maxTabViolations}
+                    </span>
+                  </div>
+                </div>
               </div>
             )}
             {!result && (
@@ -533,14 +620,23 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
 
             <div className="exam-layout">
               <div className="exam-main">
-                {!result && !isPracticeMode && tabSwitchCount > 0 && (
-                  <div className="exam-notice is-warning" role="status">
-                    <Info size={20} />
+                {!result && tabSwitchCount > 0 && (
+                  <div
+                    className={`exam-notice ${
+                      tabSwitchCount >= maxTabViolations ? 'is-error' : 'is-warning'
+                    }`}
+                    role="status"
+                  >
+                    <AlertTriangle size={20} />
                     <div>
                       <strong>
-                        Hệ thống ghi nhận bạn vừa rời khỏi tab làm bài ({tabSwitchCount} lần)
+                        Cảnh báo rời tab: {tabSwitchCount}/{maxTabViolations} lần
                       </strong>
-                      <p>Vui lòng giữ màn hình làm bài ổn định trong suốt ca thi chính thức.</p>
+                      <p>
+                        {tabSwitchCount >= maxTabViolations
+                          ? 'Bạn đã chạm giới hạn rời tab. Bài làm đang được khóa và nộp tự động.'
+                          : `Không chuyển tab hoặc ứng dụng để tra cứu. Còn ${remainingViolations} lần trước khi hệ thống tự động nộp bài.`}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -881,6 +977,17 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                     </div>
                   )}
 
+                  {!result && (
+                    <div className={`exam-sidebar-anticheat ${tabStatusClass}`}>
+                      <span>
+                        <AlertTriangle size={14} /> Rời tab
+                      </span>
+                      <strong>
+                        {tabSwitchCount}/{maxTabViolations}
+                      </strong>
+                    </div>
+                  )}
+
                   <div className="exam-progress-block">
                     <div>
                       <h2>{result ? 'Bài làm của bạn' : 'Tiến độ làm bài'}</h2>
@@ -1029,6 +1136,41 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
             <Send size={16} /> Xác nhận nộp
           </button>
         </div>
+      </dialog>
+
+      <dialog
+        className={`exam-confirm exam-violation-dialog ${
+          violationWarning ? `is-${violationWarning.severity}` : ''
+        }`}
+        ref={violationDialogRef}
+        aria-labelledby="exam-violation-title"
+        onCancel={(e) => {
+          e.preventDefault();
+          props.onDismissViolationWarning?.();
+        }}
+      >
+        {violationWarning && (
+          <>
+            <div className="exam-confirm-icon exam-violation-icon">
+              <ShieldAlert size={24} />
+            </div>
+            <span className="exam-violation-badge">
+              Vi phạm {violationWarning.count}/{violationWarning.maxViolations}
+            </span>
+            <h2 id="exam-violation-title">{violationWarning.title}</h2>
+            <p className="exam-muted">{violationWarning.message}</p>
+            <div className="exam-actions">
+              <button
+                type="button"
+                className="exam-button primary"
+                autoFocus
+                onClick={() => props.onDismissViolationWarning?.()}
+              >
+                {violationWarning.actionLabel}
+              </button>
+            </div>
+          </>
+        )}
       </dialog>
     </div>
   );

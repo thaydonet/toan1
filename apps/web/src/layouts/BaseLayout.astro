@@ -18,6 +18,8 @@ interface Props {
   keywords?: string | readonly string[];
   noindex?: boolean;
   jsonLd?: Record<string, unknown>;
+  htmlClass?: string;
+  bodyClass?: string;
 }
 
 const {
@@ -29,6 +31,8 @@ const {
   keywords,
   noindex = false,
   jsonLd,
+  htmlClass,
+  bodyClass,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
@@ -57,7 +61,7 @@ const serializedJsonLd = JSON.stringify(resolvedJsonLd).replace(/</g, '\\u003c')
 ---
 
 <!doctype html>
-<html lang="vi">
+<html lang="vi" class={htmlClass}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -107,7 +111,7 @@ const serializedJsonLd = JSON.stringify(resolvedJsonLd).replace(/</g, '\\u003c')
     </script>
     <title>{title}</title>
   </head>
-  <body>
+  <body class={bodyClass}>
     <a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
     <SiteHeader currentPath={currentPath} />
     <main id="main-content">

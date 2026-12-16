@@ -47,7 +47,9 @@ export function AiSourcePanel({ onImportQuestions }: AiSourcePanelProps) {
     setProgress('Đang gọi Gemini AI biên soạn đề thi & lời giải...');
     try {
       const prompt = buildMatrixPrompt(mode, grade, semester, matrix, content, extra);
-      const rawJson = await generateQuizWithGemini(prompt);
+      const rawJson = await generateQuizWithGemini(prompt, [], {
+        onStatus: (msg) => setProgress(msg),
+      });
       setProgress('Đang dựng hình TikZ/SVG (nếu có)...');
       const quiz = await prepareAIQuizGraphics(rawJson, (msg) => setProgress(msg));
       setProgress(`✅ Đã tạo xong ${quiz.questions.length} câu hỏi bằng AI!`);

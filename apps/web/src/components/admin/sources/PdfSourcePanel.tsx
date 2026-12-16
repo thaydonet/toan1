@@ -63,7 +63,9 @@ export function PdfSourcePanel({ onImportQuestions }: PdfSourcePanelProps) {
     setProgress('Đang gửi tài liệu PDF tới Gemini AI...');
     try {
       const prompt = buildSourceExamPrompt(mode, extractedText, use2025, solveMissing);
-      const rawJson = await generateQuizWithGemini(prompt, attachment ? [attachment] : []);
+      const rawJson = await generateQuizWithGemini(prompt, attachment ? [attachment] : [], {
+        onStatus: (msg) => setProgress(msg),
+      });
       setProgress('Đang kiểm tra và dựng hình TikZ/SVG nếu có...');
       const quiz = await prepareAIQuizGraphics(rawJson, (msg) => setProgress(msg));
       setProgress(`✅ Đã xử lý ${quiz.questions.length} câu hỏi từ PDF!`);

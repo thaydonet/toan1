@@ -988,7 +988,30 @@ export async function handleAdminRoutes(
       return jsonResponse({ error: 'Thiếu nội dung prompt AI.' }, 400);
     }
 
-    const model = body.model || ctx.aiModel || 'gemini-2.5-flash';
+    const LEGACY_MODELS: Record<string, string> = {
+      'gemini-2.0-flash': 'gemini-3.5-flash-lite',
+      'gemini-2.0-flash-lite': 'gemini-3.5-flash-lite',
+      'gemini-2.0-flash-exp': 'gemini-3.5-flash-lite',
+      'gemini-2.5-flash': 'gemini-3.5-flash-lite',
+      'gemini-2.5-pro': 'gemini-3.8-flash',
+      'gemini-1.5-flash': 'gemini-3.5-flash-lite',
+      'gemini-1.5-pro': 'gemini-3.8-flash',
+      'gemini-3.1-flash-lite-preview': 'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview': 'gemini-3.8-flash',
+    };
+    const FALLBACK_MODELS = [
+      'gemini-3.8-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-4-hydrogen',
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-flash-lite',
+    ] as const;
+    const rawModel = (body.model || ctx.aiModel || 'gemini-3.8-flash')
+      .trim()
+      .replace(/^models\//i, '');
+    const preferredModel = LEGACY_MODELS[rawModel] ?? (rawModel || 'gemini-3.8-flash');
+    const modelsToTry = Array.from(new Set([preferredModel, ...FALLBACK_MODELS]));
+
     const parts: Array<Record<string, unknown>> = [{ text: body.prompt }];
     if (Array.isArray(body.files)) {
       for (const f of body.files.slice(0, 3)) {
@@ -998,29 +1021,38 @@ export async function handleAdminRoutes(
       }
     }
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(ctx.aiApiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          ...(body.systemPrompt
-            ? { systemInstruction: { parts: [{ text: body.systemPrompt }] } }
-            : {}),
-          contents: [{ role: 'user', parts }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.25,
-          },
-        }),
-      },
-    );
+    let lastStatus = 502;
+    let lastPayload: unknown = null;
+    for (const model of modelsToTry) {
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(ctx.aiApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            ...(body.systemPrompt
+              ? { systemInstruction: { parts: [{ text: body.systemPrompt }] } }
+              : {}),
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+            },
+          }),
+        },
+      );
 
-    const payload = (await geminiRes.json()) as unknown;
-    if (!geminiRes.ok) {
-      return jsonResponse({ error: 'Gemini API trả về lỗi.', details: payload }, geminiRes.status);
+      const payload = (await geminiRes.json()) as unknown;
+      if (geminiRes.ok) {
+        return jsonResponse({ data: payload });
+      }
+      lastStatus = geminiRes.status;
+      lastPayload = payload;
+      if (geminiRes.status !== 404 && geminiRes.status !== 429 && geminiRes.status !== 503) {
+        break;
+      }
     }
-    return jsonResponse({ data: payload });
+
+    return jsonResponse({ error: 'Gemini API trả về lỗi.', details: lastPayload }, lastStatus);
   }
 
   // Teacher/Admin Student Roster, Assignments & Notifications

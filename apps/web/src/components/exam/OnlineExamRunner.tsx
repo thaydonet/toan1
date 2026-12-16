@@ -8,6 +8,15 @@ import type {
 import type { PrimaryPeriodicExamEntry } from '../../lib/hoc-toan/periodic-exams';
 import { ApiError, apiRequest } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import {
+  BLUR_GRACE_MS,
+  MAX_TAB_VIOLATIONS,
+  TAB_VIOLATION_COOLDOWN_MS,
+  evaluateTabViolation,
+  shouldBlockPullToRefresh,
+  type SubmitReason,
+  type TabViolationNotice,
+} from '../../lib/exam/antiCheat';
 import ExamWorkspace from './ExamWorkspace';
 
 const DRAFT_DEBOUNCE_MS = 10_000;
@@ -87,6 +96,12 @@ export function OnlineExamRunner() {
   const [reloadNonce, setReloadNonce] = useState(0);
   const [tabSwitchCount, setTabSwitchCount] = useState(0);
   const tabSwitchRef = useRef(0);
+  const [violationWarning, setViolationWarning] = useState<TabViolationNotice | null>(null);
+  const [autoSubmitReason, setAutoSubmitReason] = useState<SubmitReason | null>(null);
+  const [violationLocked, setViolationLocked] = useState(false);
+  const isAwayRef = useRef(false);
+  const lastViolationAtRef = useRef(0);
+  const blurTimerRef = useRef<number | null>(null);
   const localPeriodicEntryRef = useRef<PrimaryPeriodicExamEntry | null>(null);
 
   const readSlugFromUrl = () => {
@@ -149,6 +164,11 @@ export function OnlineExamRunner() {
     const nextTabCount = next.tabSwitchCount ?? 0;
     tabSwitchRef.current = nextTabCount;
     setTabSwitchCount(nextTabCount);
+    setViolationWarning(null);
+    setAutoSubmitReason(null);
+    setViolationLocked(false);
+    isAwayRef.current = false;
+    lastViolationAtRef.current = 0;
     clock.current = { server: next.serverTime, local: Date.now() };
     setRemaining(next.deadlineAt === null ? null : Math.max(0, next.deadlineAt - next.serverTime));
     autoSubmitted.current = false;
@@ -334,28 +354,110 @@ export function OnlineExamRunner() {
     };
   }, [attempt, result, conflict, flushDraft]);
 
+  const examActive = Boolean(attempt && !result);
+
   useEffect(() => {
-    if (!attempt || attempt.practiceMode || result) return;
-    const onVisibility = () => {
-      if (document.hidden) {
-        tabSwitchRef.current += 1;
-        setTabSwitchCount(tabSwitchRef.current);
-        dirtyRef.current = true;
+    const html = document.documentElement;
+    const body = document.body;
+    if (examActive) {
+      html.classList.add('exam-in-progress');
+      body.classList.add('exam-in-progress');
+    } else {
+      html.classList.remove('exam-in-progress');
+      body.classList.remove('exam-in-progress');
+    }
+    return () => {
+      html.classList.remove('exam-in-progress');
+      body.classList.remove('exam-in-progress');
+    };
+  }, [examActive]);
+
+  useEffect(() => {
+    let startPoint: { x: number; y: number } | null = null;
+
+    const hasScrolledAncestor = (target: EventTarget | null): boolean => {
+      let node = target instanceof Element ? target : null;
+      while (node && node !== document.body && node !== document.documentElement) {
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if (
+          (overflowY === 'auto' || overflowY === 'scroll') &&
+          node.scrollHeight > node.clientHeight &&
+          node.scrollTop > 0
+        ) {
+          return true;
+        }
+        node = node.parentElement;
+      }
+      return false;
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) {
+        startPoint = null;
+        return;
+      }
+      const touch = e.touches[0]!;
+      startPoint = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!startPoint || e.touches.length !== 1) return;
+      const touch = e.touches[0]!;
+      const deltaY = touch.clientY - startPoint.y;
+      const deltaX = Math.abs(touch.clientX - startPoint.x);
+      const scrollTop =
+        window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      if (
+        e.cancelable &&
+        shouldBlockPullToRefresh({
+          scrollTop,
+          deltaY,
+          deltaX,
+          hasScrolledAncestor: hasScrolledAncestor(e.target),
+        })
+      ) {
+        e.preventDefault();
       }
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [attempt, result]);
+
+    const resetTouch = () => {
+      startPoint = null;
+    };
+
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
+    document.addEventListener('touchend', resetTouch, { passive: true });
+    document.addEventListener('touchcancel', resetTouch, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('touchend', resetTouch);
+      document.removeEventListener('touchcancel', resetTouch);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!examActive) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [examActive]);
 
   const submitNow = useCallback(
-    async (automatic = false) => {
-      if (!attempt || result || busyRef.current || conflict) return;
+    async (reason: SubmitReason = 'manual') => {
+      if (!attempt || result || busyRef.current || (conflict && reason !== 'tab_violation')) return;
       busyRef.current = true;
       setBusy(true);
       setError('');
       setPending(true);
       try {
-        if (automatic) {
+        if (reason === 'tab_violation') {
+          setSaveStatus('Vi phạm rời tab 3 lần — đang tự động nộp bài...');
+        } else if (reason === 'timeout') {
           setSaveStatus('Hết giờ — đang đồng bộ và nộp bài...');
           const jitterMs = Math.floor(Math.random() * AUTO_SUBMIT_MAX_JITTER_MS);
           if (jitterMs > 0) {
@@ -367,6 +469,13 @@ export function OnlineExamRunner() {
           setSaveStatus(`Máy chủ đang bận, tự động gửi lại (${attemptNo}/${total})...`);
         };
 
+        const doneStatus = (defaultStatus: string) =>
+          reason === 'tab_violation'
+            ? 'Đã tự động nộp bài do rời tab 3 lần'
+            : reason === 'timeout'
+              ? 'Đã tự động nộp bài khi hết giờ'
+              : defaultStatus;
+
         if (localPeriodicEntryRef.current) {
           const periodicMod = await import('../../lib/hoc-toan/periodic-exams');
           const graded = periodicMod.gradeLocalPeriodicAttempt(
@@ -376,7 +485,7 @@ export function OnlineExamRunner() {
           );
           setResult(graded);
           setPending(false);
-          setSaveStatus('Đã chấm điểm đề định kì Tiểu học');
+          setSaveStatus(doneStatus('Đã chấm điểm đề định kì Tiểu học'));
           return;
         }
 
@@ -395,7 +504,7 @@ export function OnlineExamRunner() {
           );
           setResult(res.result);
           setPending(false);
-          setSaveStatus('Đã chấm điểm thực hành (không lưu D1)');
+          setSaveStatus(doneStatus('Đã chấm điểm thực hành (không lưu D1)'));
           return;
         }
 
@@ -420,7 +529,7 @@ export function OnlineExamRunner() {
         );
         setResult(res.result);
         setPending(false);
-        setSaveStatus(automatic ? 'Đã tự động nộp bài khi hết giờ' : 'Đã nộp bài thành công');
+        setSaveStatus(doneStatus('Đã nộp bài thành công'));
         try {
           window.localStorage.removeItem(localDraftKey(attempt.attemptId));
         } catch {
@@ -437,6 +546,87 @@ export function OnlineExamRunner() {
   );
 
   useEffect(() => {
+    if (!attempt || result) return;
+
+    const clearBlurTimer = () => {
+      if (blurTimerRef.current !== null) {
+        window.clearTimeout(blurTimerRef.current);
+        blurTimerRef.current = null;
+      }
+    };
+
+    const recordViolation = () => {
+      if (busyRef.current || autoSubmitted.current || isAwayRef.current || conflict) return;
+      const now = Date.now();
+      if (now - lastViolationAtRef.current < TAB_VIOLATION_COOLDOWN_MS) {
+        isAwayRef.current = true;
+        return;
+      }
+
+      isAwayRef.current = true;
+      lastViolationAtRef.current = now;
+
+      const { nextCount, shouldAutoSubmit, notice } = evaluateTabViolation(
+        tabSwitchRef.current,
+        MAX_TAB_VIOLATIONS,
+      );
+      tabSwitchRef.current = nextCount;
+      setTabSwitchCount(nextCount);
+      setViolationWarning(notice);
+
+      if (!attempt.practiceMode) {
+        dirtyRef.current = true;
+        if (!shouldAutoSubmit) {
+          void flushDraft();
+        }
+      }
+
+      if (shouldAutoSubmit) {
+        autoSubmitted.current = true;
+        setViolationLocked(true);
+        setAutoSubmitReason('tab_violation');
+        void submitNow('tab_violation');
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        clearBlurTimer();
+        recordViolation();
+      } else {
+        clearBlurTimer();
+        isAwayRef.current = false;
+      }
+    };
+
+    const onBlur = () => {
+      if (isAwayRef.current || document.hidden) return;
+      clearBlurTimer();
+      blurTimerRef.current = window.setTimeout(() => {
+        blurTimerRef.current = null;
+        if (!document.hasFocus() && !document.hidden && !isAwayRef.current) {
+          recordViolation();
+        }
+      }, BLUR_GRACE_MS);
+    };
+
+    const onFocus = () => {
+      clearBlurTimer();
+      isAwayRef.current = false;
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearBlurTimer();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [attempt, result, conflict, flushDraft, submitNow]);
+
+  useEffect(() => {
     if (!attempt || attempt.deadlineAt === null || result) return;
     const tick = () => {
       const now = clock.current.server + (Date.now() - clock.current.local) / 1000;
@@ -444,7 +634,8 @@ export function OnlineExamRunner() {
       setRemaining(left);
       if (left === 0 && !autoSubmitted.current && !conflict) {
         autoSubmitted.current = true;
-        void submitNow(true);
+        setAutoSubmitReason('timeout');
+        void submitNow('timeout');
       }
     };
     tick();
@@ -575,7 +766,7 @@ export function OnlineExamRunner() {
       result={result}
       loading={loading}
       busy={busy}
-      locked={Boolean(result) || busy || Boolean(conflict)}
+      locked={Boolean(result) || busy || Boolean(conflict) || violationLocked}
       error={error}
       password={password}
       saveStatus={saveStatus}
@@ -584,10 +775,14 @@ export function OnlineExamRunner() {
       conflict={conflict}
       marked={marked}
       tabSwitchCount={tabSwitchCount}
+      maxTabViolations={MAX_TAB_VIOLATIONS}
+      violationWarning={violationWarning}
+      autoSubmitReason={autoSubmitReason}
+      onDismissViolationWarning={() => setViolationWarning(null)}
       onPassword={setPassword}
       onStudent={(field, value) => updateDraft({ ...draftRef.current, [field]: value })}
       onBegin={(fresh) => void beginAttempt(fresh)}
-      onSubmit={() => void submitNow(false)}
+      onSubmit={() => void submitNow(violationLocked ? 'tab_violation' : 'manual')}
       onRetry={() => setReloadNonce((n) => n + 1)}
       onConflict={handleConflict}
       onChoose={handleChoose}
