@@ -456,9 +456,134 @@ export interface ExamBankQuestionLink {
   examId: string;
   questionOrder: number;
   questionUid: string;
-  sourceBank: 'hoc_io_vn' | 'd1';
+  sourceBank: 'd1';
   bankQuestionId: number;
   isDynamic: boolean;
+}
+
+export interface QuizBankTypeCountsRow {
+  mcq: number;
+  msq: number;
+  sa: number;
+  tl: number;
+}
+
+export interface QuizBankSubjectRow {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  grade: number | null;
+  display_order: number;
+  is_active: number;
+  chapter_count: number;
+  question_count: number;
+}
+
+export interface QuizBankChapterRow {
+  id: number;
+  subject_id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  display_order: number;
+  is_active: number;
+  question_count: number;
+}
+
+export interface QuizBankLessonRow {
+  id: number;
+  chapter_id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  display_order: number;
+  is_active: number;
+  question_count: number;
+}
+
+export interface QuizBankQuestionTypeRow {
+  id: number;
+  lesson_id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  difficulty_level: string;
+  display_order: number;
+  is_active: number;
+  question_count: number;
+}
+
+export interface QuizBankHierarchySubjectRow extends QuizBankSubjectRow {
+  chapters: Array<
+    QuizBankChapterRow & {
+      lessons: Array<
+        QuizBankLessonRow & {
+          question_types: QuizBankQuestionTypeRow[];
+        }
+      >;
+    }
+  >;
+}
+
+export interface QuizBankQuestionItemRow {
+  id: number;
+  question_type_id: number;
+  type: ExamQuestionType;
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  correct_option: string;
+  explanation: string | null;
+  difficulty: ExamDifficulty;
+  is_dynamic: number;
+  source: string | null;
+  tags: string | null;
+  view_count: number;
+  use_count: number;
+  is_active: number;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  subject_name: string;
+  chapter_name: string;
+  lesson_name: string;
+  question_type_name: string;
+}
+
+export interface QuizBankStatsRow {
+  total_questions: number;
+  by_type: QuizBankTypeCountsRow;
+  by_difficulty: Record<string, number>;
+  by_subject: Array<{
+    id: number;
+    name: string;
+    count: number;
+    by_type: QuizBankTypeCountsRow;
+  }>;
+}
+
+export interface QuizBankSearchOptions {
+  q?: string;
+  subjectId?: number;
+  chapterId?: number;
+  lessonId?: number;
+  questionTypeId?: number;
+  type?: ExamQuestionType;
+  difficulty?: ExamDifficulty;
+  isDynamic?: boolean;
+  page: number;
+  perPage: number;
+}
+
+export interface QuizBankSearchResult {
+  items: QuizBankQuestionItemRow[];
+  total: number;
+  page: number;
+  perPage: number;
+  byType: QuizBankTypeCountsRow;
 }
 
 export interface LearningStreakUpsert {
@@ -717,10 +842,7 @@ export interface Toan1Repository {
   updateExamQuestionsJson(examId: string, questionsJson: string): Promise<void>;
   syncExamBankQuestions(examId: string, links: readonly ExamBankQuestionLink[]): Promise<void>;
   listExamBankQuestions(examId: string): Promise<ExamBankQuestionLink[]>;
-  listLinkedExamIdsByBankQuestion(
-    sourceBank: 'hoc_io_vn' | 'd1',
-    bankQuestionId: number,
-  ): Promise<string[]>;
+  listLinkedExamIdsByBankQuestion(sourceBank: 'd1', bankQuestionId: number): Promise<string[]>;
   deleteExam(id: string): Promise<boolean>;
   examSlugExists(slug: string): Promise<boolean>;
 
@@ -769,6 +891,21 @@ export interface Toan1Repository {
   updateBankQuestion(id: string, patch: BankQuestionUpdate): Promise<BankQuestionRow | null>;
   deleteBankQuestion(id: string): Promise<boolean>;
   getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats>;
+
+  // Public/Shared D1 Quiz Bank (normalized 4-level hierarchy)
+  listQuizBankSubjects(): Promise<QuizBankSubjectRow[]>;
+  listQuizBankChapters(subjectId: number): Promise<QuizBankChapterRow[]>;
+  listQuizBankLessons(chapterId: number): Promise<QuizBankLessonRow[]>;
+  listQuizBankQuestionTypes(lessonId: number): Promise<QuizBankQuestionTypeRow[]>;
+  getQuizBankHierarchy(): Promise<QuizBankHierarchySubjectRow[]>;
+  getQuizBankStats(): Promise<QuizBankStatsRow>;
+  searchQuizBankQuestions(options: QuizBankSearchOptions): Promise<QuizBankSearchResult>;
+  getQuizBankQuestionById(id: number): Promise<QuizBankQuestionItemRow | null>;
+  getRandomQuizBankQuestions(options: {
+    questionTypeIds?: number[];
+    difficulty?: ExamDifficulty;
+    count: number;
+  }): Promise<QuizBankQuestionItemRow[]>;
 
   // LMS Roster, Assignments & Notifications
   listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]>;

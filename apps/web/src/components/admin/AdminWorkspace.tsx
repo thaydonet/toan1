@@ -99,7 +99,7 @@ export function AdminWorkspace() {
         <div>
           <h1>🛠️ Admin Studio — Tạo Đề, Chấm Thi &amp; Quản Lý D1</h1>
           <p>
-            Cổng quản trị hợp nhất: Ngân hàng (api.hoc.io.vn) · JSON · LaTeX · Word · PDF · AI ·
+            Cổng quản trị hợp nhất: Ngân hàng D1 · JSON · LaTeX · Word · PDF · AI ·
             Teacher Results
           </p>
         </div>

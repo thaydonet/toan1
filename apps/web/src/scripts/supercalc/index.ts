@@ -34,6 +34,39 @@ function normalizeText(text: string): string {
     .trim();
 }
 
+const HISTORY_KEY = 'toan1_supercalc_history';
+const MAX_HISTORY = 50;
+
+function loadCommandHistory(): string[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string' && item.trim() !== '');
+  } catch {
+    return [];
+  }
+}
+
+function saveCommandHistory(history: string[]) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-MAX_HISTORY)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function isCaretOnFirstLine(el: HTMLTextAreaElement): boolean {
+  const pos = el.selectionStart ?? 0;
+  return !el.value.slice(0, pos).includes('\n');
+}
+
+function isCaretOnLastLine(el: HTMLTextAreaElement): boolean {
+  const pos = el.selectionEnd ?? el.value.length;
+  return !el.value.slice(pos).includes('\n');
+}
+
 function initCalc() {
   const shell = document.querySelector<HTMLElement>('.gm-shell');
   const chatArea = document.getElementById('chatArea');
@@ -53,6 +86,9 @@ function initCalc() {
   if (!chatArea || !input || !sendBtn) return;
 
   const chat = createChatUI(chatArea);
+  const commandHistory = loadCommandHistory();
+  let historyIndex = -1;
+  let draftInput = '';
 
   function autoResize() {
     if (!input) return;
@@ -60,7 +96,10 @@ function initCalc() {
     input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
   }
 
-  input.addEventListener('input', autoResize);
+  input.addEventListener('input', () => {
+    historyIndex = -1;
+    autoResize();
+  });
 
   const slash = setupSlashMenu(input, { autoResize });
 
@@ -99,6 +138,15 @@ function initCalc() {
     if (!raw) return;
 
     if (welcomeHero) welcomeHero.hidden = true;
+    if (commandHistory[commandHistory.length - 1] !== raw) {
+      commandHistory.push(raw);
+      if (commandHistory.length > MAX_HISTORY) {
+        commandHistory.shift();
+      }
+      saveCommandHistory(commandHistory);
+    }
+    historyIndex = -1;
+    draftInput = '';
     chat.appendUserMsg(raw);
     input.value = '';
     input.style.height = 'auto';
@@ -117,6 +165,40 @@ function initCalc() {
 
   input.addEventListener('keydown', (e) => {
     if (slash.onKeyDown(e)) return;
+
+    if (e.key === 'ArrowUp' && commandHistory.length > 0) {
+      if (historyIndex !== -1 || isCaretOnFirstLine(input)) {
+        e.preventDefault();
+        if (historyIndex === -1) {
+          draftInput = input.value;
+        }
+        if (historyIndex < commandHistory.length - 1) {
+          historyIndex += 1;
+        }
+        input.value = commandHistory[commandHistory.length - 1 - historyIndex] ?? '';
+        autoResize();
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowDown' && historyIndex !== -1) {
+      if (isCaretOnLastLine(input)) {
+        e.preventDefault();
+        historyIndex -= 1;
+        if (historyIndex === -1) {
+          input.value = draftInput;
+        } else {
+          input.value = commandHistory[commandHistory.length - 1 - historyIndex] ?? '';
+        }
+        autoResize();
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+      }
+      return;
+    }
+
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();

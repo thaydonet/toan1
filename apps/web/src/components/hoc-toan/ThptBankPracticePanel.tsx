@@ -66,7 +66,7 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Không tải được câu hỏi từ Ngân hàng api.hoc.io.vn.',
+        err instanceof Error ? err.message : 'Không tải được câu hỏi từ Ngân hàng D1.',
       );
       setQuestions([]);
     } finally {
@@ -115,7 +115,7 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
               marginBottom: '0.3rem',
             }}
           >
-            🌐 NGÂN HÀNG CÂU HỎI API.HOC.IO.VN
+            ☁️ NGÂN HÀNG CÂU HỎI D1
           </span>
           <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800 }}>
             Luyện tập nhanh Toán {grade} (Trắc nghiệm &amp; Lời giải chi tiết)

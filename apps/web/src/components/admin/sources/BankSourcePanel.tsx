@@ -23,6 +23,7 @@ import {
 import { D1_BANK_GRADES } from '../../../lib/exam/d1BankImport';
 import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
 import {
+  clearQuizBankCache,
   detectGradeFromSubjectName,
   fetchAllQuizBankQuestionsByType,
   fetchQuizBankChapters,
@@ -44,18 +45,6 @@ interface BankSourcePanelProps {
   onImportQuestions: (questions: ExamQuestion[], titleHint: string, gradeHint: string) => void;
   onOpenFullBank?: () => void;
 }
-
-const D1_GRADES = [
-  'Toán 1',
-  'Toán 2',
-  'Toán 3',
-  'Toán 4',
-  'Toán 5',
-  'Toán 6',
-  'Toán 7',
-  'Toán 8',
-  'Toán 9',
-] as const;
 
 const D1_EXAM_TERMS = [
   'Học kỳ 1',
@@ -156,16 +145,16 @@ export function BankSourcePanel({
   onImportQuestions,
   onOpenFullBank,
 }: BankSourcePanelProps) {
-  const [sourceMode, setSourceMode] = useState<'mysql' | 'd1' | 'teacher'>('mysql');
+  const [sourceMode, setSourceMode] = useState<'d1' | 'teacher'>('d1');
   const [quizTitle, setQuizTitle] = useState('Đề thi ngẫu nhiên');
   const [statusMsg, setStatusMsg] = useState('');
 
   const isTeacherBank = !isAdmin && sourceMode === 'teacher';
   const localBankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
   const canManageLocalBank = (!isAdmin && isTeacherBank) || (sourceMode === 'd1' && isAdmin);
-  const localGradeList = isTeacherBank ? D1_BANK_GRADES : D1_GRADES;
+  const localGradeList = D1_BANK_GRADES;
 
-  // ---------------- MySQL (api.hoc.io.vn) state ----------------
+  // ---------------- Shared Cloudflare D1 4-level builder state ----------------
   const [mysqlSubjects, setMysqlSubjects] = useState<QuizBankSubject[]>([]);
   const [mysqlChapters, setMysqlChapters] = useState<QuizBankChapter[]>([]);
   const [mysqlLessons, setMysqlLessons] = useState<QuizBankLesson[]>([]);
@@ -203,7 +192,7 @@ export function BankSourcePanel({
   // ---------------- Add to D1 bank form (Toán 1–9 · Học kỳ 1, 2) ----------------
   const [showAddD1, setShowAddD1] = useState(false);
   const [addMode, setAddMode] = useState<'single' | 'json'>('single');
-  const [newGrade, setNewGrade] = useState<string>('Toán 1');
+  const [newGrade, setNewGrade] = useState<string>('Toán 12');
   const [newTerm, setNewTerm] = useState<string>('Học kỳ 1');
   const [newLesson, setNewLesson] = useState('');
   const [newQuestionType, setNewQuestionType] = useState('');
@@ -218,9 +207,49 @@ export function BankSourcePanel({
   const [newExpl, setNewExpl] = useState('');
   const [bulkJsonText, setBulkJsonText] = useState('');
 
-  // 1. Load MySQL subjects when in mysql mode
+  // 1. Load D1 subjects when in shared d1 mode
+  const reloadD1Hierarchy = useCallback(async () => {
+    clearQuizBankCache();
+    setMysqlError('');
+    try {
+      const list = await fetchQuizBankSubjects(true);
+      setMysqlSubjects(list);
+      if (mysqlSubjectId) {
+        const chaps = await fetchQuizBankChapters(mysqlSubjectId);
+        setMysqlChapters(chaps);
+      }
+      if (mysqlChapterId) {
+        const lessons = await fetchQuizBankLessons(mysqlChapterId);
+        setMysqlLessons(lessons);
+      }
+      if (mysqlLessonId) {
+        const types = await fetchQuizBankQuestionTypes(mysqlLessonId);
+        setMysqlAvailableTypes(types);
+        const countEntries = await Promise.all(
+          types.map(async (t) => {
+            try {
+              const counts = await fetchQuizBankTypeCounts(t.id, true);
+              return [String(t.id), counts] as const;
+            } catch {
+              return [String(t.id), createEmptySelection()] as const;
+            }
+          }),
+        );
+        setMysqlDetailedCounts((prev) => {
+          const next = { ...prev };
+          for (const [idStr, counts] of countEntries) next[idStr] = counts;
+          return next;
+        });
+      }
+    } catch (err) {
+      setMysqlError(
+        err instanceof Error ? err.message : 'Không tải được danh sách môn học từ Ngân hàng D1.',
+      );
+    }
+  }, [mysqlSubjectId, mysqlChapterId, mysqlLessonId]);
+
   useEffect(() => {
-    if (sourceMode !== 'mysql' || mysqlSubjects.length > 0) return;
+    if (sourceMode !== 'd1' || mysqlSubjects.length > 0) return;
     let active = true;
     void fetchQuizBankSubjects()
       .then((list) => {
@@ -231,7 +260,7 @@ export function BankSourcePanel({
           setMysqlError(
             err instanceof Error
               ? err.message
-              : 'Không tải được danh sách môn học từ api.hoc.io.vn.',
+              : 'Không tải được danh sách môn học từ Ngân hàng D1.',
           );
         }
       });
@@ -396,13 +425,13 @@ export function BankSourcePanel({
       setSourceMode('d1');
       return;
     }
-    if (sourceMode === 'd1' || sourceMode === 'teacher') {
+    if (sourceMode === 'teacher') {
       setD1GradeFilter('all');
       setD1TermFilter('all');
       setD1SelectionConfig({});
       setD1Success('');
       setShowAddD1(false);
-      void loadD1Bank(sourceMode);
+      void loadD1Bank('teacher');
     } else {
       setShowAddD1(false);
     }
@@ -500,7 +529,7 @@ export function BankSourcePanel({
       const gradeHint = detectGradeFromSubjectName(detectedSubject);
       onImportQuestions(ordered, resolvedTitle, gradeHint);
       setMysqlSuccess(
-        `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ Ngân hàng api.hoc.io.vn và nạp vào trình soạn đề bên dưới.`,
+        `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ Ngân hàng D1 và nạp vào trình soạn đề bên dưới.`,
       );
     } catch (err) {
       setMysqlError(
@@ -712,7 +741,11 @@ export function BankSourcePanel({
         );
         setBulkJsonText('');
         setShowAddD1(false);
-        await loadD1Bank(targetScope);
+        if (targetScope === 'teacher') {
+          await loadD1Bank('teacher');
+        } else {
+          await reloadD1Hierarchy();
+        }
       } catch (err) {
         setStatusMsg(`❌ ${err instanceof Error ? err.message : 'Lỗi lưu câu hỏi'}`);
       }
@@ -762,7 +795,11 @@ export function BankSourcePanel({
       setNewOptD('');
       setNewExpl('');
       setShowAddD1(false);
-      await loadD1Bank(targetScope);
+      if (targetScope === 'teacher') {
+        await loadD1Bank('teacher');
+      } else {
+        await reloadD1Hierarchy();
+      }
     } catch (err) {
       setStatusMsg(`❌ ${err instanceof Error ? err.message : 'Lỗi lưu câu hỏi'}`);
     }
@@ -774,17 +811,10 @@ export function BankSourcePanel({
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             type="button"
-            className={`admin-btn ${sourceMode === 'mysql' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
-            onClick={() => setSourceMode('mysql')}
-          >
-            🌐 Ngân hàng api.hoc.io.vn (Toán 10–12)
-          </button>
-          <button
-            type="button"
             className={`admin-btn ${sourceMode === 'd1' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
             onClick={() => setSourceMode('d1')}
           >
-            ☁️ Ngân hàng D1 (Toán 1–9 · Học kỳ 1, 2)
+            ☁️ Ngân hàng D1
           </button>
           {!isAdmin && (
             <button
@@ -814,7 +844,7 @@ export function BankSourcePanel({
               onClick={() => setShowAddD1((v) => !v)}
             >
               <Plus size={14} />{' '}
-              {isTeacherBank ? 'Thêm câu vào Ngân hàng GV' : 'Thêm câu vào Ngân hàng D1 (Toán 1–9)'}
+              {isTeacherBank ? 'Thêm câu vào Ngân hàng GV' : 'Thêm câu vào Ngân hàng D1'}
             </button>
           )}
         </div>
@@ -847,7 +877,7 @@ export function BankSourcePanel({
             <strong style={{ fontSize: '0.92rem', color: '#13261f' }}>
               {isTeacherBank
                 ? '👩‍🏫 Tạo câu hỏi Ngân hàng GV (Riêng tư)'
-                : '☁️ Tạo câu hỏi Ngân hàng D1 (Toán 1 – Toán 9 · Học kỳ 1, 2)'}
+                : '☁️ Tạo câu hỏi Ngân hàng D1 (Toán 1 – Toán 12)'}
             </strong>
             <div style={{ display: 'flex', gap: '0.4rem' }}>
               <button
@@ -871,31 +901,19 @@ export function BankSourcePanel({
 
           <div className="admin-form-grid">
             <label className="admin-field">
-              {isTeacherBank ? 'Cấp lớp / Môn (tự nhập)' : 'Lớp (Toán 1–9)'}
-              {isTeacherBank ? (
-                <>
-                  <input
-                    type="text"
-                    list="d1-panel-grade-options"
-                    value={newGrade}
-                    onChange={(e) => setNewGrade(e.target.value)}
-                    placeholder="VD: Toán 9, Ôn thi vào 10, Toán 12..."
-                  />
-                  <datalist id="d1-panel-grade-options">
-                    {localGradeList.map((g) => (
-                      <option key={g} value={g} />
-                    ))}
-                  </datalist>
-                </>
-              ) : (
-                <select value={newGrade} onChange={(e) => setNewGrade(e.target.value)}>
-                  {localGradeList.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-              )}
+              Cấp lớp / Môn
+              <input
+                type="text"
+                list="d1-panel-grade-options"
+                value={newGrade}
+                onChange={(e) => setNewGrade(e.target.value)}
+                placeholder="VD: Toán 12, Toán 9, Ôn thi vào 10..."
+              />
+              <datalist id="d1-panel-grade-options">
+                {localGradeList.map((g) => (
+                  <option key={g} value={g} />
+                ))}
+              </datalist>
             </label>
             <label className="admin-field">
               Chương / Chuyên đề / Kỳ thi
@@ -1096,7 +1114,7 @@ export function BankSourcePanel({
         </div>
       )}
 
-      {sourceMode === 'mysql' ? (
+      {sourceMode === 'd1' ? (
         <div className="admin-bank-builder-grid">
           {/* Column 1: Step 1 - Choose Content */}
           <div className="admin-bank-col-card is-sticky">
@@ -1492,7 +1510,7 @@ export function BankSourcePanel({
                           +{' '}
                           {isTeacherBank
                             ? 'Thêm câu vào Ngân hàng GV'
-                            : 'Thêm câu vào Ngân hàng D1 (Toán 1–9)'}
+                            : 'Thêm câu vào Ngân hàng D1'}
                         </strong>{' '}
                         ở trên để thêm câu hỏi mới.
                       </>

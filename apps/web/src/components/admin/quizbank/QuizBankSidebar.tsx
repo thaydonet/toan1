@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, ChevronDown, Database, Layers } from 'lucide-react';
+import { ChevronDown, Database, Layers } from 'lucide-react';
 import {
   fetchQuizBankChapters,
   fetchQuizBankLessons,
@@ -26,6 +26,7 @@ interface SidebarSubjectNode extends QuizBankSubject {
 
 interface QuizBankSidebarProps {
   activePath: string;
+  refreshKey?: number;
   onSelectScope: (scope: QuizBankSearchScope, path: string, name: string) => void;
   onSelectQuestionType: (
     questionTypeId: number,
@@ -37,6 +38,7 @@ interface QuizBankSidebarProps {
 
 export function QuizBankSidebar({
   activePath,
+  refreshKey = 0,
   onSelectScope,
   onSelectQuestionType,
 }: QuizBankSidebarProps) {
@@ -86,7 +88,7 @@ export function QuizBankSidebar({
 
   useEffect(() => {
     void loadInitial();
-  }, []);
+  }, [refreshKey]);
 
   const toggleSubject = async (subject: SidebarSubjectNode) => {
     const isOpening = !openSubjects.includes(subject.id);
@@ -172,13 +174,6 @@ export function QuizBankSidebar({
 
   return (
     <div className="qb-sidebar-inner">
-      <div className="qb-sidebar-head">
-        <h2>
-          <BookOpen size={18} /> Ngân hàng câu hỏi
-        </h2>
-        <span className="qb-sidebar-pill">api.hoc.io.vn · MySQL</span>
-      </div>
-
       <button
         type="button"
         className={`qb-tree-all-btn ${activePath === '' ? 'is-active' : ''}`}
@@ -190,7 +185,7 @@ export function QuizBankSidebar({
 
       {loading ? (
         <div style={{ padding: '0.75rem', fontSize: '0.84rem', color: '#64748b' }}>
-          Đang tải cây chuyên đề từ api.hoc.io.vn...
+          Đang tải cây chuyên đề từ Cloudflare D1...
         </div>
       ) : error ? (
         <div style={{ padding: '0.65rem' }}>

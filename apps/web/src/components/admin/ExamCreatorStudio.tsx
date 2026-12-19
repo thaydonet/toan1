@@ -11,7 +11,7 @@ import { WordSourcePanel } from './sources/WordSourcePanel';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 
 const SOURCES: readonly { id: CreatorSourceId; icon: string; title: string; sub: string }[] = [
-  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'api.hoc.io.vn · D1 · GV' },
+  { id: 'bank', icon: '🏦', title: 'Ngân hàng', sub: 'Ngân hàng D1 · GV' },
   { id: 'json', icon: '📋', title: 'File JSON', sub: 'Nhập & phục hồi lỗi' },
   { id: 'latex', icon: '📐', title: 'File LaTeX', sub: 'Ex_TeX & TikZ SVG' },
   { id: 'word', icon: '📝', title: 'File Word', sub: '.docx + MathType' },
@@ -167,8 +167,8 @@ export function ExamCreatorStudio({
               <span>
                 {src.id === 'bank'
                   ? isAdmin
-                    ? 'api.hoc.io.vn · D1'
-                    : 'api.hoc.io.vn · D1 · GV'
+                    ? 'Ngân hàng D1'
+                    : 'Ngân hàng D1 · GV'
                   : src.sub}
               </span>
             </button>

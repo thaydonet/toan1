@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { AdminOverviewStats, AdminSubmissionSummary } from '@toan1/shared';
 import { RefreshCw } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
-import { fetchQuizBankStats } from '../../lib/exam/quizbankApi';
 
 interface AdminOverviewTabProps {
   onOpenCreate: (source: 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai') => void;
@@ -15,7 +14,7 @@ const QUICK_SOURCES = [
     id: 'bank' as const,
     icon: '🏦',
     title: 'Từ Ngân hàng',
-    desc: 'api.hoc.io.vn (10–12) · D1 (Toán 1–9)',
+    desc: 'Ngân hàng D1 (Toán 1–12) · Ngân hàng GV',
   },
   { id: 'json' as const, icon: '📋', title: 'Từ File JSON', desc: 'Nhập nhanh & sửa lỗi' },
   { id: 'latex' as const, icon: '📐', title: 'Từ File LaTeX', desc: 'Ex_TeX & TikZ SVG' },
@@ -27,7 +26,6 @@ const QUICK_SOURCES = [
 export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOverviewTabProps) {
   const [stats, setStats] = useState<AdminOverviewStats | null>(null);
   const [recent, setRecent] = useState<AdminSubmissionSummary[]>([]);
-  const [mysqlBankTotal, setMysqlBankTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -43,13 +41,6 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
       /* ignore transient */
     } finally {
       setLoading(false);
-    }
-
-    try {
-      const qbStats = await fetchQuizBankStats();
-      setMysqlBankTotal(qbStats.total_questions);
-    } catch {
-      /* ignore if upstream is unreachable */
     }
   };
 
@@ -93,10 +84,8 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
             <strong>{loading ? '...' : `${stats?.averageScorePercent ?? 0}%`}</strong>
           </div>
           <div className="admin-kpi">
-            <span>Ngân hàng (api.hoc.io.vn)</span>
-            <strong>
-              {mysqlBankTotal !== null ? mysqlBankTotal.toLocaleString('vi-VN') : '...'}
-            </strong>
+            <span>Ngân hàng D1</span>
+            <strong>{loading ? '...' : (stats?.totalBankQuestions ?? 0).toLocaleString('vi-VN')}</strong>
           </div>
           {isAdmin && (
             <div className="admin-kpi">

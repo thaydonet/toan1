@@ -375,28 +375,15 @@ export function normalizeExamQuestions(
       const parsedId = Number.parseInt(explicitBankIdRaw.trim(), 10);
       if (Number.isInteger(parsedId) && parsedId > 0) bankQuestionId = parsedId;
     } else if (raw.source_bank === 'd1') {
-      const d1Match = /^(?:d1_)?(\d+)$/.exec(itemId);
+      const d1Match = /^(?:d1_|qb_)?(\d+)$/.exec(itemId);
       if (d1Match?.[1]) {
         const parsedId = Number.parseInt(d1Match[1], 10);
         if (Number.isInteger(parsedId) && parsedId > 0) bankQuestionId = parsedId;
       }
-    } else {
-      const qbMatch = /^qb_(\d+)$/.exec(itemId);
-      if (
-        qbMatch?.[1] &&
-        (raw.source_bank === 'hoc_io_vn' || rawSourceStr.includes('api.hoc.io.vn'))
-      ) {
-        const parsedId = Number.parseInt(qbMatch[1], 10);
-        if (Number.isInteger(parsedId) && parsedId > 0) bankQuestionId = parsedId;
-      }
     }
 
-    const sourceBank: 'hoc_io_vn' | 'd1' | undefined =
-      raw.source_bank === 'd1'
-        ? 'd1'
-        : raw.source_bank === 'hoc_io_vn' || bankQuestionId !== undefined
-          ? 'hoc_io_vn'
-          : undefined;
+    const sourceBank: 'd1' | undefined =
+      raw.source_bank === 'd1' || bankQuestionId !== undefined ? 'd1' : undefined;
 
     const qGrade = asTrimmedString(raw.grade).slice(0, 60);
     const qChapter = asTrimmedString(raw.chapter).slice(0, 120);

@@ -142,14 +142,6 @@ const QUICK_INSERTS = [
           <span class="gm-sparkle-badge" aria-hidden="true">✦</span>
           <span>Giải Toán</span>
         </div>
-        <span class="gm-model-pill">Máy tính Super · Lớp 1–12</span>
-      </div>
-
-      <div class="gm-topbar__actions">
-        <button type="button" class="gm-pill-link" id="clearBtn" title="Xóa lịch sử tính toán">
-          Xóa đoạn chat
-        </button>
-        <a class="gm-pill-link" href="/cong-cu/">Casio &amp; Công cụ</a>
       </div>
     </div>
 
@@ -157,6 +149,9 @@ const QUICK_INSERTS = [
       <div class="gm-chat-inner">
         <div class="gm-welcome" id="welcomeHero">
           <h1 class="gm-welcome__hello">Xin chào!</h1>
+          <div class="gm-welcome__badge-row">
+            <span class="gm-model-pill">Máy tính Super · Lớp 1–12</span>
+          </div>
           <p class="gm-welcome__sub">
             Nhập phép tính, phương trình hoặc chọn lệnh bên trái để giải Toán từ lớp 1 đến lớp 12.
           </p>
@@ -178,53 +173,62 @@ const QUICK_INSERTS = [
     <div class="gm-prompt-dock">
       <div class="sc-input-wrap">
         <div class="gm-prompt-card">
+          <button
+            type="button"
+            class="gm-plus-btn"
+            id="slashTriggerBtn"
+            aria-label="Mở danh sách lệnh nhanh (/)"
+            title="Mở bảng gợi ý lệnh nhanh (/)"
+          >
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"></path>
+            </svg>
+          </button>
+
           <textarea
             id="mathInput"
             class="sc-input"
-            placeholder="Nhập bài toán hoặc gõ / để chọn lệnh... (Enter để giải, Shift+Enter xuống dòng)"
+            placeholder="Nhập bài toán hoặc gõ / để chọn lệnh... (↑ lệnh cũ)"
             rows="1"
             autocomplete="off"
             spellcheck="false"></textarea>
 
-          <div class="gm-prompt-toolbar">
-            <div class="gm-prompt-tools">
-              <button
-                type="button"
-                class="gm-tool-chip"
-                id="slashTriggerBtn"
-                title="Mở bảng gợi ý lệnh nhanh"
-              >
-                <span>/ Lệnh nhanh</span>
-              </button>
-              {
-                QUICK_INSERTS.map((q) => (
-                  <button type="button" class="gm-tool-chip" data-insert={q.insert}>
-                    {q.label}
-                  </button>
-                ))
-              }
-            </div>
-
-            <button
-              type="button"
-              class="sc-send-btn"
-              id="sendBtn"
-              aria-label="Giải toán (Enter)"
-              title="Giải toán (Enter)"
+          <button
+            type="button"
+            class="sc-send-btn"
+            id="sendBtn"
+            aria-label="Giải toán (Enter)"
+            title="Giải toán (Enter)"
+          >
+            <svg
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              viewBox="0 0 24 24"
             >
-              <svg
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                viewBox="0 0 24 24"
-              >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7"
-                ></path>
-              </svg>
-            </button>
-          </div>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7"
+              ></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="gm-quick-row" aria-label="Lệnh chèn nhanh">
+          {
+            QUICK_INSERTS.map((q) => (
+              <button type="button" class="gm-tool-chip" data-insert={q.insert}>
+                {q.label}
+              </button>
+            ))
+          }
         </div>
 
         <p class="gm-prompt-caption">

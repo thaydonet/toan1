@@ -35,7 +35,7 @@ export function QuickCreateExamModal({
   selectedQuestions,
   defaultTitle,
   defaultGrade,
-  sourceLabel = 'api.hoc.io.vn',
+  sourceLabel = 'Ngân hàng D1',
 }: QuickCreateExamModalProps) {
   const [title, setTitle] = useState(
     defaultTitle || `Đề từ Ngân hàng (${selectedQuestions.length} câu)`,
@@ -135,8 +135,8 @@ export function QuickCreateExamModal({
               ⚡ Tạo &amp; Xuất bản đề thi online ({selectedQuestions.length} câu)
             </h3>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem', color: '#4f685d' }}>
-              ID câu hỏi từ api.hoc.io.vn được lưu vào D1; các câu hỏi động (<code>is_dynamic</code>
-              ) sẽ tự động sinh biến số mới mỗi lần học sinh làm bài.
+              ID câu hỏi từ Ngân hàng D1 được lưu vào đề thi; các câu hỏi động (
+              <code>is_dynamic</code>) sẽ tự động sinh biến số mới mỗi lần học sinh làm bài.
             </p>
           </div>
           <button type="button" className="admin-btn admin-btn-secondary" onClick={onClose}>

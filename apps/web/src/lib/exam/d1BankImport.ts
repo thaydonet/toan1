@@ -21,6 +21,7 @@ export const D1_BANK_GRADES = [
   'Toán 10',
   'Toán 11',
   'Toán 12',
+  'Đề Toán TN THPT',
 ] as const;
 
 export const D1_BANK_TERMS = [

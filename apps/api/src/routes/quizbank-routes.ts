@@ -1,9 +1,7 @@
+import type { ExamDifficulty, ExamQuestionType } from '@toan1/shared';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
 import { jsonResponse, type RouterContext } from './helpers.js';
-
-const DEFAULT_QUIZBANK_API_URL = 'https://api.hoc.io.vn';
-const UPSTREAM_TIMEOUT_MS = 12_000;
 
 function clampPositiveInt(raw: string | null, fallback: number, min: number, max: number): number {
   if (!raw) return fallback;
@@ -12,59 +10,38 @@ function clampPositiveInt(raw: string | null, fallback: number, min: number, max
   return Math.max(min, Math.min(max, parsed));
 }
 
-function appendNumericParam(target: URLSearchParams, source: URLSearchParams, key: string): void {
-  const raw = source.get(key);
-  if (raw && /^\d+$/.test(raw.trim())) {
-    target.set(key, raw.trim());
-  }
+function parseOptionalPositiveInt(raw: string | null): number | undefined {
+  if (!raw || !/^\d+$/.test(raw.trim())) return undefined;
+  const parsed = Number.parseInt(raw.trim(), 10);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
 
-async function forwardQuizBankRequest(
-  upstreamUrl: string,
-  ctx: RouterContext,
-  init: RequestInit = {},
-  cacheControl = 'no-store',
-): Promise<Response> {
-  const fetcher = ctx.fetchFn ?? fetch;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
+function parseOptionalType(raw: string | null): ExamQuestionType | undefined {
+  if (raw === 'tf' || raw === 'msq') return 'msq';
+  if (raw === 'mcq' || raw === 'sa' || raw === 'tl') return raw;
+  return undefined;
+}
 
-  try {
-    const headers = new Headers(init.headers);
-    headers.set('accept', 'application/json');
+function parseOptionalDifficulty(raw: string | null): ExamDifficulty | undefined {
+  if (raw === 'easy' || raw === 'medium' || raw === 'hard') return raw;
+  return undefined;
+}
 
-    const upstreamRes = await fetcher(upstreamUrl, {
-      ...init,
-      headers,
-      signal: controller.signal,
-    });
+function parseOptionalBoolean(raw: string | null): boolean | undefined {
+  if (raw === 'true' || raw === '1') return true;
+  if (raw === 'false' || raw === '0') return false;
+  return undefined;
+}
 
-    let payload: unknown;
-    try {
-      payload = await upstreamRes.json();
-    } catch {
-      return jsonResponse({ error: 'Máy chủ Ngân hàng câu hỏi trả về dữ liệu không hợp lệ.' }, 502);
-    }
-
-    return jsonResponse(payload, upstreamRes.status, {
-      'cache-control': upstreamRes.ok ? cacheControl : 'no-store',
-    });
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      return jsonResponse(
-        { error: 'Kết nối tới Ngân hàng câu hỏi (api.hoc.io.vn) quá thời gian chờ.' },
-        504,
-      );
-    }
-    return jsonResponse({ error: 'Không thể kết nối tới Ngân hàng câu hỏi (api.hoc.io.vn).' }, 502);
-  } finally {
-    clearTimeout(timer);
-  }
+function quizBankJson(payload: unknown, status = 200): Response {
+  return jsonResponse(payload, status, {
+    'cache-control': 'no-store',
+  });
 }
 
 /**
- * Proxies read-only hierarchy, stats, search, and random-pick requests to the
- * external MySQL-PHP quiz bank API (`api.hoc.io.vn`) to avoid browser CORS blocks.
+ * Serves the shared D1 question bank hierarchy, stats, paginated search,
+ * single-question lookup, and random-pick endpoints directly from Cloudflare D1.
  */
 export async function handleQuizBankRoutes(
   request: Request,
@@ -76,7 +53,7 @@ export async function handleQuizBankRoutes(
     return null;
   }
 
-  const rate = ctx.rateLimiter.check(getClientRateKey(request, 'quizbank'), 120, 60_000);
+  const rate = ctx.rateLimiter.check(getClientRateKey(request, 'quizbank'), 180, 60_000);
   if (!rate.allowed) {
     return jsonResponse(
       { error: 'Quá nhiều lượt truy vấn Ngân hàng câu hỏi. Vui lòng thử lại sau.' },
@@ -85,92 +62,116 @@ export async function handleQuizBankRoutes(
     );
   }
 
-  const baseUrl = (ctx.quizBankApiUrl || DEFAULT_QUIZBANK_API_URL).replace(/\/+$/, '');
   const method = request.method;
 
   if (method === 'GET' && path === '/api/v1/quizbank/subjects') {
-    return forwardQuizBankRequest(`${baseUrl}/subjects`, ctx, {}, 'public, max-age=120');
+    const data = await ctx.repo.listQuizBankSubjects();
+    return quizBankJson({ success: true, data });
   }
 
   const subjectChaptersMatch = /^\/api\/v1\/quizbank\/subjects\/(\d+)\/chapters$/.exec(path);
   if (method === 'GET' && subjectChaptersMatch) {
-    return forwardQuizBankRequest(
-      `${baseUrl}/subjects/${subjectChaptersMatch[1]}/chapters`,
-      ctx,
-      {},
-      'public, max-age=120',
-    );
+    const subjectId = Number.parseInt(subjectChaptersMatch[1]!, 10);
+    const data = await ctx.repo.listQuizBankChapters(subjectId);
+    return quizBankJson({ success: true, data });
   }
 
   const chapterLessonsMatch = /^\/api\/v1\/quizbank\/chapters\/(\d+)\/lessons$/.exec(path);
   if (method === 'GET' && chapterLessonsMatch) {
-    return forwardQuizBankRequest(
-      `${baseUrl}/chapters/${chapterLessonsMatch[1]}/lessons`,
-      ctx,
-      {},
-      'public, max-age=120',
-    );
+    const chapterId = Number.parseInt(chapterLessonsMatch[1]!, 10);
+    const data = await ctx.repo.listQuizBankLessons(chapterId);
+    return quizBankJson({ success: true, data });
   }
 
   const lessonTypesMatch = /^\/api\/v1\/quizbank\/lessons\/(\d+)\/question-types$/.exec(path);
   if (method === 'GET' && lessonTypesMatch) {
-    return forwardQuizBankRequest(
-      `${baseUrl}/lessons/${lessonTypesMatch[1]}/question-types`,
-      ctx,
-      {},
-      'public, max-age=120',
-    );
+    const lessonId = Number.parseInt(lessonTypesMatch[1]!, 10);
+    const data = await ctx.repo.listQuizBankQuestionTypes(lessonId);
+    return quizBankJson({ success: true, data });
   }
 
   if (method === 'GET' && path === '/api/v1/quizbank/hierarchy') {
-    return forwardQuizBankRequest(`${baseUrl}/hierarchy`, ctx, {}, 'public, max-age=120');
+    const data = await ctx.repo.getQuizBankHierarchy();
+    return quizBankJson({ success: true, data });
   }
 
   if (method === 'GET' && path === '/api/v1/quizbank/questions/stats') {
-    return forwardQuizBankRequest(`${baseUrl}/questions/stats`, ctx, {}, 'public, max-age=60');
+    const data = await ctx.repo.getQuizBankStats();
+    return quizBankJson({ success: true, data });
   }
 
   const typeQuestionsMatch = /^\/api\/v1\/quizbank\/question-types\/(\d+)\/questions$/.exec(path);
   if (method === 'GET' && typeQuestionsMatch) {
-    const query = new URLSearchParams();
-    query.set('page', String(clampPositiveInt(url.searchParams.get('page'), 1, 1, 10_000)));
-    query.set('per_page', String(clampPositiveInt(url.searchParams.get('per_page'), 50, 1, 100)));
-    return forwardQuizBankRequest(
-      `${baseUrl}/question-types/${typeQuestionsMatch[1]}/questions?${query.toString()}`,
-      ctx,
-    );
+    const questionTypeId = Number.parseInt(typeQuestionsMatch[1]!, 10);
+    const page = clampPositiveInt(url.searchParams.get('page'), 1, 1, 10_000);
+    const perPage = clampPositiveInt(url.searchParams.get('per_page'), 50, 1, 100);
+    const type = parseOptionalType(url.searchParams.get('type'));
+    const result = await ctx.repo.searchQuizBankQuestions({
+      questionTypeId,
+      type,
+      page,
+      perPage,
+    });
+    const lastPage = Math.max(1, Math.ceil(result.total / result.perPage));
+    return quizBankJson({
+      success: true,
+      data: result.items,
+      by_type: result.byType,
+      pagination: {
+        total: result.total,
+        per_page: result.perPage,
+        current_page: result.page,
+        last_page: lastPage,
+      },
+    });
   }
 
   if (method === 'GET' && path === '/api/v1/quizbank/questions/search') {
-    const query = new URLSearchParams();
-    const q = url.searchParams.get('q');
-    if (q !== null && q.trim() !== '') {
-      query.set('q', q.trim().slice(0, 200));
-    }
-    appendNumericParam(query, url.searchParams, 'subject_id');
-    appendNumericParam(query, url.searchParams, 'chapter_id');
-    appendNumericParam(query, url.searchParams, 'lesson_id');
-    appendNumericParam(query, url.searchParams, 'question_type_id');
+    const q = url.searchParams.get('q')?.trim().slice(0, 200) || undefined;
+    const subjectId = parseOptionalPositiveInt(url.searchParams.get('subject_id'));
+    const chapterId = parseOptionalPositiveInt(url.searchParams.get('chapter_id'));
+    const lessonId = parseOptionalPositiveInt(url.searchParams.get('lesson_id'));
+    const questionTypeId = parseOptionalPositiveInt(url.searchParams.get('question_type_id'));
+    const type = parseOptionalType(url.searchParams.get('type'));
+    const difficulty = parseOptionalDifficulty(url.searchParams.get('difficulty'));
+    const isDynamic = parseOptionalBoolean(url.searchParams.get('is_dynamic'));
+    const page = clampPositiveInt(url.searchParams.get('page'), 1, 1, 10_000);
+    const perPage = clampPositiveInt(url.searchParams.get('per_page'), 50, 1, 100);
 
-    const difficulty = url.searchParams.get('difficulty');
-    if (difficulty === 'easy' || difficulty === 'medium' || difficulty === 'hard') {
-      query.set('difficulty', difficulty);
-    }
-
-    const isDynamic = url.searchParams.get('is_dynamic');
-    if (isDynamic === 'true' || isDynamic === '1' || isDynamic === 'false' || isDynamic === '0') {
-      query.set('is_dynamic', isDynamic);
-    }
-
-    query.set('page', String(clampPositiveInt(url.searchParams.get('page'), 1, 1, 10_000)));
-    query.set('per_page', String(clampPositiveInt(url.searchParams.get('per_page'), 50, 1, 100)));
-
-    return forwardQuizBankRequest(`${baseUrl}/questions/search?${query.toString()}`, ctx);
+    const result = await ctx.repo.searchQuizBankQuestions({
+      q,
+      subjectId,
+      chapterId,
+      lessonId,
+      questionTypeId,
+      type,
+      difficulty,
+      isDynamic,
+      page,
+      perPage,
+    });
+    const lastPage = Math.max(1, Math.ceil(result.total / result.perPage));
+    return quizBankJson({
+      success: true,
+      data: result.items,
+      by_type: result.byType,
+      pagination: {
+        total: result.total,
+        per_page: result.perPage,
+        current_page: result.page,
+        last_page: lastPage,
+      },
+    });
   }
 
   const singleQuestionMatch = /^\/api\/v1\/quizbank\/questions\/(\d+)$/.exec(path);
   if (method === 'GET' && singleQuestionMatch) {
-    return forwardQuizBankRequest(`${baseUrl}/questions/${singleQuestionMatch[1]}`, ctx);
+    const id = Number.parseInt(singleQuestionMatch[1]!, 10);
+    const item = await ctx.repo.getQuizBankQuestionById(id);
+    if (!item) {
+      return quizBankJson({ error: 'Không tìm thấy câu hỏi trong Ngân hàng D1.' }, 404);
+    }
+    return quizBankJson({ success: true, data: item });
   }
 
   if (method === 'POST' && path === '/api/v1/quizbank/questions/random') {
@@ -199,17 +200,12 @@ export async function handleQuizBankRoutes(
     const rawCount = typeof body.count === 'number' ? Math.trunc(body.count) : 10;
     const count = Math.max(1, Math.min(100, Number.isFinite(rawCount) ? rawCount : 10));
 
-    const payload: Record<string, unknown> = {
-      question_type_ids: questionTypeIds,
+    const data = await ctx.repo.getRandomQuizBankQuestions({
+      questionTypeIds,
+      difficulty,
       count,
-      ...(difficulty ? { difficulty } : {}),
-    };
-
-    return forwardQuizBankRequest(`${baseUrl}/questions/random`, ctx, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(payload),
     });
+    return quizBankJson({ success: true, data });
   }
 
   return jsonResponse({ error: 'Not Found', path }, 404);

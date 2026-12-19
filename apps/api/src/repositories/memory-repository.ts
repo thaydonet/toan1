@@ -5,6 +5,7 @@ import {
   type AssignmentRecipientSummary,
   type AssignmentStatus,
   type AssignmentType,
+  type ExamDifficulty,
   type StudentAssignmentItem,
   type TeacherAssignment,
   type UserNotification,
@@ -50,6 +51,16 @@ import type {
   NotificationInsert,
   ProjectInsert,
   ProjectRow,
+  QuizBankChapterRow,
+  QuizBankHierarchySubjectRow,
+  QuizBankLessonRow,
+  QuizBankQuestionItemRow,
+  QuizBankQuestionTypeRow,
+  QuizBankSearchOptions,
+  QuizBankSearchResult,
+  QuizBankStatsRow,
+  QuizBankSubjectRow,
+  QuizBankTypeCountsRow,
   SessionInsert,
   SessionWithUser,
   TeacherStudentRow,
@@ -123,6 +134,169 @@ export function createMemoryRepository(
   const examAttempts = new Map<string, ExamAttemptRow>();
   const bankQuestions = new Map<string, BankQuestionRow>();
   let nextBankQuestionId = 1;
+
+  function toSlug(text: string, fallback: string): string {
+    return (
+      text
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 80) || fallback
+    );
+  }
+
+  function isSharedBankRow(q: BankQuestionRow): boolean {
+    if (q.source === TEACHER_PRIVATE_BANK_SOURCE) return false;
+    if (q.created_by) {
+      const author = users.get(q.created_by);
+      if (author?.role === 'teacher') return false;
+    }
+    return true;
+  }
+
+  function buildMemQuizBankHierarchy(): QuizBankHierarchySubjectRow[] {
+    const subMap = new Map<string, QuizBankHierarchySubjectRow>();
+    const chapMap = new Map<string, QuizBankHierarchySubjectRow['chapters'][number]>();
+    const lesMap = new Map<
+      string,
+      QuizBankHierarchySubjectRow['chapters'][number]['lessons'][number]
+    >();
+    const qtMap = new Map<string, QuizBankQuestionTypeRow>();
+
+    let sSeq = 1;
+    let cSeq = 1;
+    let lSeq = 1;
+    let qtSeq = 1;
+
+    for (const q of bankQuestions.values()) {
+      if (!isSharedBankRow(q)) continue;
+      const sName = q.grade.trim() || 'Khác';
+      const cName = q.chapter.trim() || 'Chung';
+      const lName = q.lesson.trim() || 'Chung';
+      const qtName = (q.question_type ?? '').trim() || 'Mặc định';
+
+      const sKey = toSlug(sName, 'khac');
+      let subj = subMap.get(sKey);
+      if (!subj) {
+        const gradeMatch = /\b(1[0-2]|[1-9])\b/.exec(sName);
+        subj = {
+          id: sSeq++,
+          name: sName,
+          slug: sKey,
+          description: null,
+          grade: gradeMatch?.[1] ? Number(gradeMatch[1]) : null,
+          display_order: 0,
+          is_active: 1,
+          chapter_count: 0,
+          question_count: 0,
+          chapters: [],
+        };
+        subMap.set(sKey, subj);
+      }
+
+      const cKey = `${sKey}|${toSlug(cName, 'chung')}`;
+      let chap = chapMap.get(cKey);
+      if (!chap) {
+        chap = {
+          id: cSeq++,
+          subject_id: subj.id,
+          name: cName,
+          slug: toSlug(cName, 'chung'),
+          description: null,
+          display_order: 0,
+          is_active: 1,
+          question_count: 0,
+          lessons: [],
+        };
+        chapMap.set(cKey, chap);
+        subj.chapters.push(chap);
+        subj.chapter_count = subj.chapters.length;
+      }
+
+      const lKey = `${cKey}|${toSlug(lName, 'chung')}`;
+      let les = lesMap.get(lKey);
+      if (!les) {
+        les = {
+          id: lSeq++,
+          chapter_id: chap.id,
+          name: lName,
+          slug: toSlug(lName, 'chung'),
+          description: null,
+          display_order: 0,
+          is_active: 1,
+          question_count: 0,
+          question_types: [],
+        };
+        lesMap.set(lKey, les);
+        chap.lessons.push(les);
+      }
+
+      const qtKey = `${lKey}|${toSlug(qtName, 'mac-dinh')}`;
+      let qt = qtMap.get(qtKey);
+      if (!qt) {
+        qt = {
+          id: q.question_type_id && q.question_type_id > 0 ? q.question_type_id : qtSeq++,
+          lesson_id: les.id,
+          name: qtName,
+          slug: toSlug(qtName, 'mac-dinh'),
+          description: null,
+          difficulty_level: 'medium',
+          display_order: 0,
+          is_active: 1,
+          question_count: 0,
+        };
+        qtMap.set(qtKey, qt);
+        les.question_types.push(qt);
+      }
+
+      qt.question_count += 1;
+      les.question_count += 1;
+      chap.question_count += 1;
+      subj.question_count += 1;
+    }
+
+    return [...subMap.values()];
+  }
+
+  function getSharedQuizBankItems(): QuizBankQuestionItemRow[] {
+    const items: QuizBankQuestionItemRow[] = [];
+    for (const q of bankQuestions.values()) {
+      if (!isSharedBankRow(q)) continue;
+      const numId = Number.parseInt(q.id, 10);
+      if (!Number.isInteger(numId) || numId <= 0) continue;
+      items.push({
+        id: numId,
+        question_type_id: q.question_type_id ?? 1,
+        type: q.type,
+        question_text: q.question,
+        option_a: q.option_a,
+        option_b: q.option_b,
+        option_c: q.option_c,
+        option_d: q.option_d,
+        correct_option: q.correct_option,
+        explanation: q.explanation || null,
+        difficulty: q.difficulty,
+        is_dynamic: q.is_dynamic ?? 0,
+        source: q.source ?? null,
+        tags: null,
+        view_count: 0,
+        use_count: 0,
+        is_active: 1,
+        created_by: q.created_by,
+        created_at: q.created_at,
+        updated_at: q.updated_at,
+        subject_name: q.grade.trim() || 'Khác',
+        chapter_name: q.chapter.trim() || 'Chung',
+        lesson_name: q.lesson.trim() || 'Chung',
+        question_type_name: (q.question_type ?? '').trim() || 'Mặc định',
+      });
+    }
+    return items;
+  }
   const teacherStudents = new Map<
     string,
     {
@@ -481,7 +655,7 @@ export function createMemoryRepository(
       );
     },
 
-    async listLinkedExamIdsByBankQuestion(sourceBank: 'hoc_io_vn' | 'd1', bankQuestionId: number) {
+    async listLinkedExamIdsByBankQuestion(sourceBank: 'd1', bankQuestionId: number) {
       const examIds = new Set<string>();
       for (const [examId, links] of examBankQuestions.entries()) {
         if (
@@ -859,6 +1033,217 @@ export function createMemoryRepository(
         totalBankQuestions: sharedBankCount,
         averageScorePercent: Math.round((avg + Number.EPSILON) * 10) / 10,
       };
+    },
+
+    async listQuizBankSubjects(): Promise<QuizBankSubjectRow[]> {
+      return buildMemQuizBankHierarchy().map((s) => ({
+        id: s.id,
+        name: s.name,
+        slug: s.slug,
+        description: s.description,
+        grade: s.grade,
+        display_order: s.display_order,
+        is_active: s.is_active,
+        chapter_count: s.chapter_count,
+        question_count: s.question_count,
+      }));
+    },
+
+    async listQuizBankChapters(subjectId: number): Promise<QuizBankChapterRow[]> {
+      const subj = buildMemQuizBankHierarchy().find((s) => s.id === subjectId);
+      if (!subj) return [];
+      return subj.chapters.map((c) => ({
+        id: c.id,
+        subject_id: c.subject_id,
+        name: c.name,
+        slug: c.slug,
+        description: c.description,
+        display_order: c.display_order,
+        is_active: c.is_active,
+        question_count: c.question_count,
+      }));
+    },
+
+    async listQuizBankLessons(chapterId: number): Promise<QuizBankLessonRow[]> {
+      for (const s of buildMemQuizBankHierarchy()) {
+        const chap = s.chapters.find((c) => c.id === chapterId);
+        if (chap) {
+          return chap.lessons.map((l) => ({
+            id: l.id,
+            chapter_id: l.chapter_id,
+            name: l.name,
+            slug: l.slug,
+            description: l.description,
+            display_order: l.display_order,
+            is_active: l.is_active,
+            question_count: l.question_count,
+          }));
+        }
+      }
+      return [];
+    },
+
+    async listQuizBankQuestionTypes(lessonId: number): Promise<QuizBankQuestionTypeRow[]> {
+      for (const s of buildMemQuizBankHierarchy()) {
+        for (const c of s.chapters) {
+          const les = c.lessons.find((l) => l.id === lessonId);
+          if (les) return les.question_types;
+        }
+      }
+      return [];
+    },
+
+    async getQuizBankHierarchy(): Promise<QuizBankHierarchySubjectRow[]> {
+      return buildMemQuizBankHierarchy();
+    },
+
+    async getQuizBankStats(): Promise<QuizBankStatsRow> {
+      const items = getSharedQuizBankItems();
+      const byType: QuizBankTypeCountsRow = { mcq: 0, msq: 0, sa: 0, tl: 0 };
+      const byDifficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0 };
+      const bySubjectMap = new Map<
+        number,
+        { id: number; name: string; count: number; by_type: QuizBankTypeCountsRow }
+      >();
+      const hierarchy = buildMemQuizBankHierarchy();
+      const subjectIdByName = new Map(hierarchy.map((s) => [s.name, s.id]));
+
+      for (const item of items) {
+        byType[item.type] += 1;
+        byDifficulty[item.difficulty] = (byDifficulty[item.difficulty] ?? 0) + 1;
+        const sId = subjectIdByName.get(item.subject_name) ?? 1;
+        let bucket = bySubjectMap.get(sId);
+        if (!bucket) {
+          bucket = {
+            id: sId,
+            name: item.subject_name,
+            count: 0,
+            by_type: { mcq: 0, msq: 0, sa: 0, tl: 0 },
+          };
+          bySubjectMap.set(sId, bucket);
+        }
+        bucket.count += 1;
+        bucket.by_type[item.type] += 1;
+      }
+
+      return {
+        total_questions: items.length,
+        by_type: byType,
+        by_difficulty: byDifficulty,
+        by_subject: [...bySubjectMap.values()].sort((a, b) => a.id - b.id),
+      };
+    },
+
+    async searchQuizBankQuestions(options: QuizBankSearchOptions): Promise<QuizBankSearchResult> {
+      const hierarchy = buildMemQuizBankHierarchy();
+      const subNameById = new Map<number, string>();
+      const chapNameById = new Map<number, { subject: string; chapter: string }>();
+      const lesNameById = new Map<number, { subject: string; chapter: string; lesson: string }>();
+      const qtMetaById = new Map<
+        number,
+        { subject: string; chapter: string; lesson: string; qt: string }
+      >();
+      for (const s of hierarchy) {
+        subNameById.set(s.id, s.name);
+        for (const c of s.chapters) {
+          chapNameById.set(c.id, { subject: s.name, chapter: c.name });
+          for (const l of c.lessons) {
+            lesNameById.set(l.id, { subject: s.name, chapter: c.name, lesson: l.name });
+            for (const qt of l.question_types) {
+              qtMetaById.set(qt.id, {
+                subject: s.name,
+                chapter: c.name,
+                lesson: l.name,
+                qt: qt.name,
+              });
+            }
+          }
+        }
+      }
+
+      const kw = options.q?.trim().toLowerCase() ?? '';
+      const scoped = getSharedQuizBankItems().filter((item) => {
+        if (options.subjectId && item.subject_name !== subNameById.get(options.subjectId)) {
+          return false;
+        }
+        if (options.chapterId) {
+          const m = chapNameById.get(options.chapterId);
+          if (!m || item.subject_name !== m.subject || item.chapter_name !== m.chapter) return false;
+        }
+        if (options.lessonId) {
+          const m = lesNameById.get(options.lessonId);
+          if (
+            !m ||
+            item.subject_name !== m.subject ||
+            item.chapter_name !== m.chapter ||
+            item.lesson_name !== m.lesson
+          ) {
+            return false;
+          }
+        }
+        if (options.questionTypeId && item.question_type_id !== options.questionTypeId) {
+          return false;
+        }
+        if (options.difficulty && item.difficulty !== options.difficulty) return false;
+        if (options.isDynamic !== undefined && (item.is_dynamic === 1) !== options.isDynamic) {
+          return false;
+        }
+        if (kw) {
+          const matchedId = /^\d+$/.test(kw) && item.id === Number.parseInt(kw, 10);
+          const matchedText =
+            item.question_text.toLowerCase().includes(kw) ||
+            item.subject_name.toLowerCase().includes(kw) ||
+            item.chapter_name.toLowerCase().includes(kw) ||
+            item.lesson_name.toLowerCase().includes(kw) ||
+            item.question_type_name.toLowerCase().includes(kw);
+          if (!matchedId && !matchedText) return false;
+        }
+        return true;
+      });
+
+      const byType: QuizBankTypeCountsRow = { mcq: 0, msq: 0, sa: 0, tl: 0 };
+      for (const it of scoped) byType[it.type] += 1;
+
+      const typed = options.type ? scoped.filter((it) => it.type === options.type) : scoped;
+      typed.sort((a, b) => b.id - a.id);
+
+      const safePerPage = Math.max(1, Math.min(100, options.perPage));
+      const safePage = Math.max(1, options.page);
+      const offset = (safePage - 1) * safePerPage;
+
+      return {
+        items: typed.slice(offset, offset + safePerPage),
+        total: typed.length,
+        page: safePage,
+        perPage: safePerPage,
+        byType,
+      };
+    },
+
+    async getQuizBankQuestionById(id: number): Promise<QuizBankQuestionItemRow | null> {
+      return getSharedQuizBankItems().find((it) => it.id === id) ?? null;
+    },
+
+    async getRandomQuizBankQuestions(options: {
+      questionTypeIds?: number[];
+      difficulty?: ExamDifficulty;
+      count: number;
+    }): Promise<QuizBankQuestionItemRow[]> {
+      const idSet = new Set(
+        (options.questionTypeIds ?? []).filter((n) => Number.isInteger(n) && n > 0),
+      );
+      const pool = getSharedQuizBankItems().filter((item) => {
+        if (idSet.size > 0 && !idSet.has(item.question_type_id)) return false;
+        if (options.difficulty && item.difficulty !== options.difficulty) return false;
+        return true;
+      });
+      for (let i = pool.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]!;
+        pool[i] = pool[j]!;
+        pool[j] = tmp;
+      }
+      return pool.slice(0, Math.max(1, Math.min(100, options.count)));
     },
 
     async listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]> {

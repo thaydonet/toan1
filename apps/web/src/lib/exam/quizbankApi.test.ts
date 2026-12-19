@@ -32,9 +32,11 @@ describe('quizbankApi helpers', () => {
     expect(tfMapped.isDynamic).toBe(false);
 
     const examQ = toExamQuestion(tfMapped);
-    expect(examQ.id).toBe('qb_9112');
+    expect(examQ.id).toBe('9112');
     expect(examQ.type).toBe('msq');
     expect(examQ.correct_option).toBe('a,b');
+    expect(examQ.source_bank).toBe('d1');
+    expect(examQ.source).toBe('Ngân hàng D1');
   });
 
   it('normalizes MSQ correct_option formats consistently', () => {
@@ -65,16 +67,16 @@ describe('quizbankApi helpers', () => {
     expect(examQ.question).not.toContain('!k');
     expect(examQ.question).not.toContain('{tinh:');
     expect(examQ.correct_option).toBe('B');
-    expect(examQ.source).toContain('Toán 12');
+    expect(examQ.source).toContain('Ngân hàng D1 · Toán 12');
     expect(examQ.bank_question_id).toBe(9104);
-    expect(examQ.source_bank).toBe('hoc_io_vn');
+    expect(examQ.source_bank).toBe('d1');
     expect(examQ.is_dynamic).toBe(true);
 
     const rawTemplateQ = toExamQuestion(raw, { materializeDynamic: false });
     expect(rawTemplateQ.question).toContain('!k(4,5,6)!');
     expect(rawTemplateQ.question).toContain('{tinh: 2*!k(4,5,6)!}');
     expect(rawTemplateQ.bank_question_id).toBe(9104);
-    expect(rawTemplateQ.source_bank).toBe('hoc_io_vn');
+    expect(rawTemplateQ.source_bank).toBe('d1');
     expect(rawTemplateQ.is_dynamic).toBe(true);
   });
 

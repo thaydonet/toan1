@@ -1897,32 +1897,15 @@ describe('Auth, Exams, Results & Bank API', () => {
     }
   });
 
-  it('stores api.hoc.io.vn bank IDs in D1, regenerates is_dynamic questions on every attempt, and hydrates legacy bank exams', async () => {
+  it('stores D1 bank IDs, regenerates is_dynamic questions on every attempt, and hydrates legacy bank exams from D1 with zero external fetches', async () => {
     const repo = createMemoryRepository();
     const rateLimiter = new InMemoryRateLimiter();
     let fetchCalls = 0;
-    const mockFetch: typeof fetch = async (input) => {
+    const mockFetch: typeof fetch = async () => {
       fetchCalls += 1;
-      const url =
-        typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-      if (url.endsWith('/questions/9118')) {
-        return new Response(
-          JSON.stringify({
-            success: true,
-            data: {
-              id: 9118,
-              type: 'sa',
-              question_text:
-                'Khoảng biến thiên với độ rộng $!d(2,4,5,7,10)!$ và khởi đầu $!a:10:40!$ là',
-              correct_option: '{tinh: 5*!d(2,4,5,7,10)!}',
-              explanation: '$R = {tinh: !a! + 5*!d!} - !a! = {tinh: 5*!d!}$.',
-              is_dynamic: 1,
-            },
-          }),
-          { status: 200, headers: { 'content-type': 'application/json' } },
-        );
-      }
-      return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });
+      return new Response(JSON.stringify({ error: 'External fetch must not be called' }), {
+        status: 500,
+      });
     };
 
     const appFetch = createApiHandler({ repo, rateLimiter, fetchFn: mockFetch });
@@ -1943,7 +1926,29 @@ describe('Auth, Exams, Results & Bank API', () => {
     });
     const adminToken = ((await adminReg.json()) as { token: string }).token;
 
-    // 1. Official exam created with raw template from api.hoc.io.vn
+    // Seed raw dynamic template in D1 for the legacy exam hydration check
+    const seededLegacy = await repo.insertBankQuestions([
+      {
+        id: '19118',
+        grade: 'Toán 12',
+        chapter: 'Chương 3',
+        lesson: 'Khoảng biến thiên',
+        type: 'sa',
+        question: 'Khoảng biến thiên với độ rộng $!d(2,4,5,7,10)!$ và khởi đầu $!a:10:40!$ là',
+        optionA: '',
+        optionB: '',
+        optionC: '',
+        optionD: '',
+        correctOption: '{tinh: 5*!d(2,4,5,7,10)!}',
+        explanation: '$R = {tinh: !a! + 5*!d!} - !a! = {tinh: 5*!d!}$.',
+        difficulty: 'medium',
+        isDynamic: true,
+        createdBy: null,
+      },
+    ]);
+    const legacyBankId = Number(seededLegacy[0]!.id);
+
+    // 1. Official exam created with raw template from D1 bank
     const createRes = await req(appFetch, env, '/api/v1/admin/exams', {
       method: 'POST',
       token: adminToken,
@@ -1955,10 +1960,10 @@ describe('Auth, Exams, Results & Bank API', () => {
         maxAttempts: 0,
         questions: [
           {
-            id: 'qb_9106',
+            id: '19106',
             type: 'mcq',
-            source_bank: 'hoc_io_vn',
-            bank_question_id: 9106,
+            source_bank: 'd1',
+            bank_question_id: 19106,
             is_dynamic: true,
             question: 'Biết $a = !a:10:80!$, chọn giá trị ${tinh: 2*!a!}$.',
             option_a: '${tinh: 2*!a! + 1}$',
@@ -1967,18 +1972,18 @@ describe('Auth, Exams, Results & Bank API', () => {
             option_d: '${tinh: 2*!a! + 2}$',
             correct_option: 'B',
             explanation: 'Đáp án là ${tinh: 2*!a!}$.',
-            source: 'api.hoc.io.vn · Toán 12',
+            source: 'Ngân hàng D1 · Toán 12',
           },
           {
-            id: 'qb_9117',
+            id: '19117',
             type: 'sa',
-            source_bank: 'hoc_io_vn',
-            bank_question_id: 9117,
+            source_bank: 'd1',
+            bank_question_id: 19117,
             is_dynamic: true,
             question: 'Tính giá trị $3 \\cdot !k:10:90!$.',
             correct_option: '{tinh: 3*!k!}',
             explanation: 'Kết quả ${tinh: 3*!k!}$.',
-            source: 'api.hoc.io.vn · Toán 12',
+            source: 'Ngân hàng D1 · Toán 12',
           },
         ],
       },
@@ -1990,14 +1995,14 @@ describe('Auth, Exams, Results & Bank API', () => {
     const links = await repo.listExamBankQuestions(createdExam.id);
     expect(links).toHaveLength(2);
     expect(links[0]).toMatchObject({
-      bankQuestionId: 9106,
-      sourceBank: 'hoc_io_vn',
+      bankQuestionId: 19106,
+      sourceBank: 'd1',
       isDynamic: true,
       questionOrder: 1,
     });
     expect(links[1]).toMatchObject({
-      bankQuestionId: 9117,
-      sourceBank: 'hoc_io_vn',
+      bankQuestionId: 19117,
+      sourceBank: 'd1',
       isDynamic: true,
       questionOrder: 2,
     });
@@ -2069,7 +2074,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     const submitResult = ((await submitRes.json()) as { result: SubmissionResult }).result;
     expect(submitResult.correctCount).toBe(2);
 
-    // 2. Legacy practice exam (without is_dynamic flag, like older D1 exams) hydrates automatically once via api.hoc.io.vn
+    // 2. Legacy practice exam (without is_dynamic flag) hydrates automatically from D1 with zero external HTTP calls
     const legacyCreateRes = await req(appFetch, env, '/api/v1/admin/exams', {
       method: 'POST',
       token: adminToken,
@@ -2080,11 +2085,12 @@ describe('Auth, Exams, Results & Bank API', () => {
         isOfficialExam: false,
         questions: [
           {
-            id: 'qb_9118',
+            id: String(legacyBankId),
+            source_bank: 'd1',
             type: 'sa',
             question: 'Khoảng biến thiên cũ cố định là 10',
             correct_option: '10',
-            source: 'api.hoc.io.vn · Toán 12',
+            source: 'Ngân hàng D1 · Toán 12',
           },
         ],
       },
@@ -2108,13 +2114,13 @@ describe('Auth, Exams, Results & Bank API', () => {
       legacyPrompts.add(attempt.questions[0]!.question);
     }
     expect(legacyPrompts.size).toBeGreaterThan(1);
-    // Hydrated upstream once and cached in D1
-    expect(fetchCalls).toBe(1);
+    expect(fetchCalls).toBe(0);
 
     const linksAfterHydrate = await repo.listExamBankQuestions(legacyExam.id);
     expect(linksAfterHydrate).toHaveLength(1);
     expect(linksAfterHydrate[0]).toMatchObject({
-      bankQuestionId: 9118,
+      bankQuestionId: legacyBankId,
+      sourceBank: 'd1',
       isDynamic: true,
     });
 
@@ -2137,7 +2143,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(practiceGradeRes.status).toBe(200);
     const practiceResult = ((await practiceGradeRes.json()) as { result: SubmissionResult }).result;
     expect(practiceResult.correctCount).toBe(1);
-    expect(fetchCalls).toBe(1);
+    expect(fetchCalls).toBe(0);
   });
 
   it('omits questions_json from admin exam summary list, links D1/GV bank questions, and syncs edits safely', async () => {
@@ -2284,7 +2290,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     const detailBody = (await detailRes.json()) as { exam: AdminExamDetail };
     expect(detailBody.exam.questions).toHaveLength(1);
 
-    // Verify D1 links stored in exam_bank_questions without calling external api.hoc.io.vn
+    // Verify D1 links stored in exam_bank_questions without calling external HTTP APIs
     const d1Links = await repo.listExamBankQuestions(officialExam.id);
     expect(d1Links).toEqual([
       expect.objectContaining({

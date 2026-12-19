@@ -1,61 +1,79 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { InMemoryRateLimiter } from './middleware/rate-limit.js';
 import { createMemoryRepository } from './repositories/memory-repository.js';
 import { createApiHandler, type Env } from './index.js';
+import { TEACHER_PRIVATE_BANK_SOURCE } from '@toan1/shared';
 
-function makeQuizBankTestApp(fetchFn: typeof fetch) {
+function makeQuizBankTestApp() {
   const repo = createMemoryRepository();
   const rateLimiter = new InMemoryRateLimiter();
-  const handler = createApiHandler({ repo, rateLimiter, fetchFn });
+  const handler = createApiHandler({ repo, rateLimiter });
   const env: Env = {
     APP_ENV: 'test',
     ALLOWED_ORIGIN: 'http://localhost:4321',
-    QUIZBANK_API_URL: 'https://api.hoc.io.vn',
   };
-  return { handler, env };
+  return { handler, env, repo };
 }
 
-describe('QuizBank MySQL-PHP proxy routes', () => {
-  it('proxies hierarchy endpoints and stats with cache headers', async () => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input);
-      if (url.endsWith('/subjects')) {
-        return new Response(JSON.stringify({ success: true, data: [{ id: 3, name: 'Toán 12' }] }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      if (url.endsWith('/subjects/3/chapters')) {
-        return new Response(
-          JSON.stringify({ success: true, data: [{ id: 10, name: 'Chương 1' }] }),
-          {
-            status: 200,
-            headers: { 'content-type': 'application/json' },
-          },
-        );
-      }
-      if (url.endsWith('/chapters/10/lessons')) {
-        return new Response(JSON.stringify({ success: true, data: [{ id: 20, name: 'Bài 1' }] }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      if (url.endsWith('/lessons/20/question-types')) {
-        return new Response(JSON.stringify({ success: true, data: [{ id: 30, name: 'Dạng 1' }] }), {
-          status: 200,
-          headers: { 'content-type': 'application/json' },
-        });
-      }
-      if (url.endsWith('/questions/stats')) {
-        return new Response(
-          JSON.stringify({ success: true, data: { total_questions: 8774, by_subject: [] } }),
-          { status: 200, headers: { 'content-type': 'application/json' } },
-        );
-      }
-      return new Response(JSON.stringify({ error: 'unexpected' }), { status: 500 });
-    });
+describe('QuizBank D1 routes', () => {
+  it('serves hierarchy, stats, search, question-types pagination, single lookup, and random pick from D1 repo while excluding teacher_private questions', async () => {
+    const { handler, env, repo } = makeQuizBankTestApp();
 
-    const { handler, env } = makeQuizBankTestApp(fetchMock as unknown as typeof fetch);
+    const inserted = await repo.insertBankQuestions([
+      {
+        grade: 'Toán 12',
+        chapter: 'Chương 1',
+        lesson: 'Bài 1',
+        questionType: 'Cực trị',
+        questionTypeId: 194,
+        type: 'mcq',
+        question: 'Tìm cực trị hàm số bậc ba',
+        optionA: '1',
+        optionB: '2',
+        optionC: '3',
+        optionD: '4',
+        correctOption: 'B',
+        explanation: 'Giải chi tiết',
+        difficulty: 'easy',
+        createdBy: null,
+      },
+      {
+        grade: 'Toán 12',
+        chapter: 'Chương 1',
+        lesson: 'Bài 1',
+        questionType: 'Cực trị',
+        questionTypeId: 194,
+        type: 'sa',
+        question: 'Tính tích phân với !a:2:5!',
+        optionA: '',
+        optionB: '',
+        optionC: '',
+        optionD: '',
+        correctOption: '{tinh: 2*!a!}',
+        explanation: 'Đáp án động',
+        difficulty: 'hard',
+        isDynamic: true,
+        createdBy: null,
+      },
+      {
+        grade: 'Toán 12',
+        chapter: 'Chương Riêng',
+        lesson: 'Bài Riêng',
+        questionType: 'Dạng Riêng',
+        questionTypeId: 999,
+        type: 'mcq',
+        question: 'Câu hỏi riêng tư của giáo viên',
+        optionA: 'A',
+        optionB: 'B',
+        optionC: 'C',
+        optionD: 'D',
+        correctOption: 'A',
+        explanation: '',
+        difficulty: 'medium',
+        source: TEACHER_PRIVATE_BANK_SOURCE,
+        createdBy: 'teacher-1',
+      },
+    ]);
 
     const subjRes = await handler(
       new Request('https://example.local/api/v1/quizbank/subjects', {
@@ -65,119 +83,129 @@ describe('QuizBank MySQL-PHP proxy routes', () => {
     );
     expect(subjRes.status).toBe(200);
     expect(subjRes.headers.get('access-control-allow-origin')).toBe('http://localhost:4321');
-    expect(subjRes.headers.get('cache-control')).toBe('public, max-age=120');
-    expect(((await subjRes.json()) as { data: Array<{ name: string }> }).data[0]?.name).toBe(
-      'Toán 12',
-    );
+    expect(subjRes.headers.get('cache-control')).toBe('no-store');
+    const subjectsBody = (await subjRes.json()) as {
+      data: Array<{ id: number; name: string; question_count: number }>;
+    };
+    expect(subjectsBody.data).toHaveLength(1);
+    expect(subjectsBody.data[0]?.name).toBe('Toán 12');
+    expect(subjectsBody.data[0]?.question_count).toBe(2);
 
+    const subjectId = subjectsBody.data[0]!.id;
     const chapRes = await handler(
-      new Request('https://example.local/api/v1/quizbank/subjects/3/chapters'),
+      new Request(`https://example.local/api/v1/quizbank/subjects/${subjectId}/chapters`),
       env,
     );
     expect(chapRes.status).toBe(200);
+    const chapters = ((await chapRes.json()) as { data: Array<{ id: number; name: string }> }).data;
+    expect(chapters).toHaveLength(1);
+    expect(chapters[0]?.name).toBe('Chương 1');
 
     const lessonRes = await handler(
-      new Request('https://example.local/api/v1/quizbank/chapters/10/lessons'),
+      new Request(`https://example.local/api/v1/quizbank/chapters/${chapters[0]!.id}/lessons`),
       env,
     );
     expect(lessonRes.status).toBe(200);
+    const lessons = ((await lessonRes.json()) as { data: Array<{ id: number; name: string }> })
+      .data;
+    expect(lessons).toHaveLength(1);
 
     const qtRes = await handler(
-      new Request('https://example.local/api/v1/quizbank/lessons/20/question-types'),
+      new Request(`https://example.local/api/v1/quizbank/lessons/${lessons[0]!.id}/question-types`),
       env,
     );
     expect(qtRes.status).toBe(200);
+    const qtypes = ((await qtRes.json()) as { data: Array<{ id: number; name: string }> }).data;
+    expect(qtypes[0]?.id).toBe(194);
 
     const statsRes = await handler(
       new Request('https://example.local/api/v1/quizbank/questions/stats'),
       env,
     );
     expect(statsRes.status).toBe(200);
-    expect(statsRes.headers.get('cache-control')).toBe('public, max-age=60');
-  });
-
-  it('clamps search pagination, filters query params, and proxies question-type questions and random POST', async () => {
-    const requestedUrls: string[] = [];
-    let randomPostBody = '';
-
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      const url = String(input);
-      requestedUrls.push(url);
-      if (init?.method === 'POST') {
-        randomPostBody = String(init.body ?? '');
-      }
-      return new Response(JSON.stringify({ success: true, data: [], pagination: { total: 0 } }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
-    });
-
-    const { handler, env } = makeQuizBankTestApp(fetchMock as unknown as typeof fetch);
+    const statsBody = (await statsRes.json()) as {
+      data: { total_questions: number; by_type: { mcq: number; sa: number } };
+    };
+    expect(statsBody.data.total_questions).toBe(2);
+    expect(statsBody.data.by_type.mcq).toBe(1);
+    expect(statsBody.data.by_type.sa).toBe(1);
 
     const searchRes = await handler(
       new Request(
-        'https://example.local/api/v1/quizbank/questions/search?q=tich+phan&subject_id=3&difficulty=hard&is_dynamic=true&page=2&per_page=999&evil=1',
+        'https://example.local/api/v1/quizbank/questions/search?q=t%C3%ADch+ph%C3%A2n&difficulty=hard&is_dynamic=true&page=1&per_page=999',
       ),
       env,
     );
     expect(searchRes.status).toBe(200);
-    expect(requestedUrls[0]).toContain('https://api.hoc.io.vn/questions/search?');
-    expect(requestedUrls[0]).toContain('q=tich+phan');
-    expect(requestedUrls[0]).toContain('subject_id=3');
-    expect(requestedUrls[0]).toContain('difficulty=hard');
-    expect(requestedUrls[0]).toContain('is_dynamic=true');
-    expect(requestedUrls[0]).toContain('page=2');
-    expect(requestedUrls[0]).toContain('per_page=100');
-    expect(requestedUrls[0]).not.toContain('evil=');
+    const searchBody = (await searchRes.json()) as {
+      data: Array<{ id: number; question_text: string }>;
+      pagination: { total: number; per_page: number };
+      by_type: { mcq: number; sa: number };
+    };
+    expect(searchBody.data).toHaveLength(1);
+    expect(searchBody.pagination.total).toBe(1);
+    expect(searchBody.pagination.per_page).toBe(100);
+    expect(searchBody.by_type.sa).toBe(1);
 
     const qtQuestionsRes = await handler(
       new Request(
-        'https://example.local/api/v1/quizbank/question-types/194/questions?page=1&per_page=250',
+        'https://example.local/api/v1/quizbank/question-types/194/questions?page=1&per_page=50&type=mcq',
       ),
       env,
     );
     expect(qtQuestionsRes.status).toBe(200);
-    expect(requestedUrls[1]).toBe(
-      'https://api.hoc.io.vn/question-types/194/questions?page=1&per_page=100',
+    const qtBody = (await qtQuestionsRes.json()) as {
+      data: Array<{ type: string }>;
+      by_type: { mcq: number; sa: number };
+      pagination: { total: number };
+    };
+    expect(qtBody.data).toHaveLength(1);
+    expect(qtBody.data[0]?.type).toBe('mcq');
+    expect(qtBody.by_type.mcq).toBe(1);
+    expect(qtBody.by_type.sa).toBe(1);
+    expect(qtBody.pagination.total).toBe(1);
+
+    const singleRes = await handler(
+      new Request(`https://example.local/api/v1/quizbank/questions/${inserted[0]!.id}`),
+      env,
     );
+    expect(singleRes.status).toBe(200);
+
+    const privateSingleRes = await handler(
+      new Request(`https://example.local/api/v1/quizbank/questions/${inserted[2]!.id}`),
+      env,
+    );
+    expect(privateSingleRes.status).toBe(404);
 
     const randomRes = await handler(
       new Request('https://example.local/api/v1/quizbank/questions/random', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          question_type_ids: [194, 'bad', -2, 200],
-          difficulty: 'medium',
-          count: 500,
+          question_type_ids: [194],
+          count: 5,
         }),
       }),
       env,
     );
     expect(randomRes.status).toBe(200);
-    expect(JSON.parse(randomPostBody)).toEqual({
-      question_type_ids: [194, 200],
-      count: 100,
-      difficulty: 'medium',
-    });
+    const randomBody = (await randomRes.json()) as { data: unknown[] };
+    expect(randomBody.data).toHaveLength(2);
   });
 
-  it('rejects non-numeric IDs with 404 and handles upstream errors cleanly', async () => {
-    const fetchMock = vi.fn(async () => {
-      throw new Error('ECONNREFUSED');
-    });
-    const { handler, env } = makeQuizBankTestApp(fetchMock as unknown as typeof fetch);
+  it('rejects non-numeric IDs and returns 404 for missing questions', async () => {
+    const { handler, env } = makeQuizBankTestApp();
 
     const badIdRes = await handler(
       new Request('https://example.local/api/v1/quizbank/subjects/abc/chapters'),
       env,
     );
     expect(badIdRes.status).toBe(404);
-    expect(fetchMock).not.toHaveBeenCalled();
 
-    const downRes = await handler(
-      new Request('https://example.local/api/v1/quizbank/subjects'),
+    const missingRes = await handler(
+      new Request('https://example.local/api/v1/quizbank/questions/999999'),
       env,
     );
-    expect(downRes.status).toBe(502);
+    expect(missingRes.status).toBe(404);
   });
 });

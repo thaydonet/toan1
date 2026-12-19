@@ -26,6 +26,7 @@ import {
   type D1BankScope,
 } from '../../../lib/exam/d1BankImport';
 import {
+  clearQuizBankCache,
   detectGradeFromSubjectName,
   fetchQuizBankQuestionsByType,
   fetchQuizBankStats,
@@ -58,12 +59,11 @@ interface SavedLocation {
   scope: QuizBankSearchScope;
 }
 
-function readInitialSource(isAdmin: boolean): 'mysql' | 'd1' | 'teacher' {
-  if (typeof window === 'undefined') return 'mysql';
+function readInitialSource(isAdmin: boolean): 'd1' | 'teacher' {
+  if (typeof window === 'undefined') return 'd1';
   const src = new URLSearchParams(window.location.search).get('source');
-  if (src === 'd1') return 'd1';
   if (src === 'teacher' && !isAdmin) return 'teacher';
-  return 'mysql';
+  return 'd1';
 }
 
 function loadSelectedMap(): Map<number, QuizBankQuestion> {
@@ -114,6 +114,29 @@ function computePageNumbers(currentPage: number, totalPages: number): Array<numb
   return pages;
 }
 
+function quizBankQuestionToRecord(q: QuizBankQuestion): BankQuestionRecord {
+  return {
+    id: q.rawId ?? String(q.id),
+    grade: q.subjectName || 'Toán 12',
+    chapter: q.chapterName || '',
+    lesson: q.lessonName || '',
+    questionType: q.questionTypeName || '',
+    questionTypeId: q.question_type_id > 0 ? q.question_type_id : null,
+    type: q.type,
+    question: q.question,
+    option_a: q.option_a,
+    option_b: q.option_b,
+    option_c: q.option_c,
+    option_d: q.option_d,
+    correct_option: q.correct_option,
+    explanation: q.explanation,
+    difficulty: q.difficulty,
+    isDynamic: q.isDynamic,
+    bankScope: q.sourceBank === 'teacher' ? 'teacher' : 'd1',
+    createdAt: q.createdAt || new Date().toISOString(),
+  };
+}
+
 interface QuizBankTabProps {
   isAdmin: boolean;
   currentUserName?: string;
@@ -125,11 +148,9 @@ export function QuizBankTab({
   currentUserName = '',
   onSendToExamCreator,
 }: QuizBankTabProps) {
-  const [bankSource, setBankSource] = useState<'mysql' | 'd1' | 'teacher'>(() =>
-    readInitialSource(isAdmin),
-  );
+  const [bankSource, setBankSource] = useState<'d1' | 'teacher'>(() => readInitialSource(isAdmin));
 
-  // ---------------- MySQL (api.hoc.io.vn) state ----------------
+  // ---------------- Shared Cloudflare D1 state (server-paginated via /api/v1/quizbank/*) ----------------
   const [initialLocation] = useState(loadSavedLocation);
   const [activeQuestionTypeId, setActiveQuestionTypeId] = useState(initialLocation.questionTypeId);
   const [activePath, setActivePath] = useState(initialLocation.path);
@@ -139,6 +160,7 @@ export function QuizBankTab({
 
   const [subjects, setSubjects] = useState<QuizBankSubject[]>([]);
   const [stats, setStats] = useState<QuizBankStats | null>(null);
+  const [d1RefreshKey, setD1RefreshKey] = useState(0);
 
   const [questions, setQuestions] = useState<QuizBankQuestion[]>([]);
   const [totalQuestions, setTotalQuestions] = useState(0);
@@ -158,16 +180,11 @@ export function QuizBankTab({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [showQuickCreateModal, setShowQuickCreateModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [d1Banner, setD1Banner] = useState('');
 
   const requestIdRef = useRef(0);
 
-  // ---------------- D1 (Cloudflare D1) & Ngân hàng GV state ----------------
-  const [d1RawItems, setD1RawItems] = useState<BankQuestionRecord[]>([]);
-  const [d1LoadedOnce, setD1LoadedOnce] = useState(false);
-  const [d1Loading, setD1Loading] = useState(false);
-  const [d1Error, setD1Error] = useState('');
-  const [d1SelectedMap, setD1SelectedMap] = useState<Map<string, QuizBankQuestion>>(new Map());
-
+  // ---------------- Private Teacher Bank (Ngân hàng GV) state ----------------
   const [teacherRawItems, setTeacherRawItems] = useState<BankQuestionRecord[]>([]);
   const [teacherLoadedOnce, setTeacherLoadedOnce] = useState(false);
   const [teacherLoading, setTeacherLoading] = useState(false);
@@ -176,36 +193,37 @@ export function QuizBankTab({
     new Map(),
   );
 
-  const [localBanner, setLocalBanner] = useState('');
-  const [localScope, setLocalScope] = useState<D1BankScope>({});
-  const [localActivePath, setLocalActivePath] = useState('');
-  const [localActiveName, setLocalActiveName] = useState('');
-  const [localActiveGrade, setLocalActiveGrade] = useState('');
+  const [teacherBanner, setTeacherBanner] = useState('');
+  const [teacherScope, setTeacherScope] = useState<D1BankScope>({});
+  const [teacherActivePath, setTeacherActivePath] = useState('');
+  const [teacherActiveName, setTeacherActiveName] = useState('');
+  const [teacherActiveGrade, setTeacherActiveGrade] = useState('');
 
-  const [localSearchTerm, setLocalSearchTerm] = useState('');
-  const [localSubmittedSearch, setLocalSubmittedSearch] = useState('');
-  const [localDifficulty, setLocalDifficulty] = useState<'all' | ExamDifficulty>('all');
-  const [localDynamicOnly, setLocalDynamicOnly] = useState(false);
-  const [localActiveTab, setLocalActiveTab] = useState<'all' | ExamQuestionType>('all');
-  const [localCurrentPage, setLocalCurrentPage] = useState(1);
-  const [localRandomCount, setLocalRandomCount] = useState(10);
-  const [localMobileDrawerOpen, setLocalMobileDrawerOpen] = useState(false);
+  const [teacherSearchTerm, setTeacherSearchTerm] = useState('');
+  const [teacherSubmittedSearch, setTeacherSubmittedSearch] = useState('');
+  const [teacherDifficulty, setTeacherDifficulty] = useState<'all' | ExamDifficulty>('all');
+  const [teacherDynamicOnly, setTeacherDynamicOnly] = useState(false);
+  const [teacherActiveTab, setTeacherActiveTab] = useState<'all' | ExamQuestionType>('all');
+  const [teacherCurrentPage, setTeacherCurrentPage] = useState(1);
+  const [teacherRandomCount, setTeacherRandomCount] = useState(10);
+  const [teacherMobileDrawerOpen, setTeacherMobileDrawerOpen] = useState(false);
 
+  // Shared Add/Edit Modal (supports both D1 for Admin and Teacher Bank for Teacher)
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addModalTab, setAddModalTab] = useState<'single' | 'json'>('single');
-  const [editingLocalRecord, setEditingLocalRecord] = useState<BankQuestionRecord | null>(null);
+  const [addModalScope, setAddModalScope] = useState<BankScope>('d1');
+  const [editingRecord, setEditingRecord] = useState<BankQuestionRecord | null>(null);
 
-  const loadD1Bank = useCallback(async (showSpinner = true) => {
-    if (showSpinner) setD1Loading(true);
-    setD1Error('');
+  const loadD1StatsAndSubjects = useCallback(async (forceRefresh = false) => {
     try {
-      const res = await apiRequest<{ items: BankQuestionRecord[] }>('/api/v1/admin/bank?scope=d1');
-      setD1RawItems(res.items ?? []);
-      setD1LoadedOnce(true);
-    } catch (err) {
-      setD1Error(err instanceof Error ? err.message : 'Không tải được câu hỏi từ Ngân hàng D1.');
-    } finally {
-      if (showSpinner) setD1Loading(false);
+      const [statsRes, subjectsRes] = await Promise.all([
+        fetchQuizBankStats(forceRefresh),
+        fetchQuizBankSubjects(forceRefresh),
+      ]);
+      setStats(statsRes);
+      setSubjects(subjectsRes);
+    } catch {
+      /* main view displays error if search also fails */
     }
   }, []);
 
@@ -228,26 +246,8 @@ export function QuizBankTab({
   }, []);
 
   useEffect(() => {
-    let active = true;
-    void Promise.all([fetchQuizBankStats(), fetchQuizBankSubjects()])
-      .then(([statsRes, subjectsRes]) => {
-        if (!active) return;
-        setStats(statsRes);
-        setSubjects(subjectsRes);
-      })
-      .catch(() => {
-        /* ignore stats error; main view shows error if search also fails */
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!d1LoadedOnce) {
-      void loadD1Bank(bankSource === 'd1');
-    }
-  }, [bankSource, d1LoadedOnce, loadD1Bank]);
+    void loadD1StatsAndSubjects(false);
+  }, [loadD1StatsAndSubjects]);
 
   useEffect(() => {
     if (isAdmin && bankSource === 'teacher') {
@@ -300,6 +300,7 @@ export function QuizBankTab({
         dynamicOnly ||
         !activeQuestionTypeId;
 
+      const typeFilter = activeTab !== 'all' ? activeTab : undefined;
       const result = hasFilters
         ? await searchQuizBankQuestions({
             q: submittedSearch.trim(),
@@ -307,6 +308,7 @@ export function QuizBankTab({
             chapterId: searchScope.chapter_id,
             lessonId: searchScope.lesson_id,
             questionTypeId: activeQuestionTypeId || undefined,
+            type: typeFilter,
             difficulty: activeDifficulty !== 'all' ? activeDifficulty : undefined,
             isDynamic: dynamicOnly ? true : undefined,
             page: currentPage,
@@ -315,6 +317,7 @@ export function QuizBankTab({
         : await fetchQuizBankQuestionsByType(activeQuestionTypeId, {
             page: currentPage,
             perPage: PAGE_SIZE,
+            type: typeFilter,
           });
 
       if (reqId !== requestIdRef.current) return;
@@ -323,7 +326,7 @@ export function QuizBankTab({
       setQuestionTypeCounts(result.byType);
     } catch (err) {
       if (reqId !== requestIdRef.current) return;
-      setError(err instanceof Error ? err.message : 'Không tải được câu hỏi từ api.hoc.io.vn.');
+      setError(err instanceof Error ? err.message : 'Không tải được câu hỏi từ Ngân hàng D1.');
       setQuestions([]);
       setTotalQuestions(0);
     } finally {
@@ -336,17 +339,45 @@ export function QuizBankTab({
     activeDifficulty,
     dynamicOnly,
     activeQuestionTypeId,
+    activeTab,
     searchScope,
     currentPage,
   ]);
 
   useEffect(() => {
-    if (bankSource === 'mysql') {
+    if (bankSource === 'd1') {
       void loadQuestions();
     }
   }, [bankSource, loadQuestions]);
 
-  // ---------------- MySQL Handlers & Computed ----------------
+  const refreshD1All = useCallback(async () => {
+    clearQuizBankCache();
+    setD1RefreshKey((k) => k + 1);
+    await Promise.all([loadD1StatsAndSubjects(true), loadQuestions()]);
+  }, [loadD1StatsAndSubjects, loadQuestions]);
+
+  // ---------------- Shared D1 Handlers & Computed ----------------
+  const breadcrumbSegments = useMemo(
+    () =>
+      activeName && activePath
+        ? activeName
+            .split('›')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [],
+    [activeName, activePath],
+  );
+
+  const d1DefaultGrade = activeSubjectName || breadcrumbSegments[0] || 'Toán 12';
+  const d1DefaultChapter = breadcrumbSegments[1] || 'Học kỳ 1';
+  const d1DefaultLesson = breadcrumbSegments[2] || '';
+  const d1DefaultQuestionType = breadcrumbSegments[3] || '';
+
+  const d1ExistingGrades = useMemo(
+    () => subjects.map((s) => s.name).sort((a, b) => a.localeCompare(b, 'vi')),
+    [subjects],
+  );
+
   const handleSelectScope = (scope: QuizBankSearchScope, path: string, name: string) => {
     setActiveQuestionTypeId(0);
     setActivePath(path);
@@ -381,21 +412,21 @@ export function QuizBankTab({
     setSubmittedSearch(searchTerm.trim());
   };
 
-  const pageCounts = useMemo(
+  const scopeTypeCounts = useMemo(
     () => ({
-      all: questions.length,
-      mcq: questions.filter((q) => q.type === 'mcq').length,
-      msq: questions.filter((q) => q.type === 'msq').length,
-      sa: questions.filter((q) => q.type === 'sa').length,
-      tl: questions.filter((q) => q.type === 'tl').length,
+      all: questionTypeCounts
+        ? questionTypeCounts.mcq +
+          questionTypeCounts.msq +
+          questionTypeCounts.sa +
+          questionTypeCounts.tl
+        : totalQuestions,
+      mcq: questionTypeCounts?.mcq ?? questions.filter((q) => q.type === 'mcq').length,
+      msq: questionTypeCounts?.msq ?? questions.filter((q) => q.type === 'msq').length,
+      sa: questionTypeCounts?.sa ?? questions.filter((q) => q.type === 'sa').length,
+      tl: questionTypeCounts?.tl ?? questions.filter((q) => q.type === 'tl').length,
     }),
-    [questions],
+    [questionTypeCounts, totalQuestions, questions],
   );
-
-  const filteredQuestions = useMemo(() => {
-    if (activeTab === 'all') return questions;
-    return questions.filter((q) => q.type === activeTab);
-  }, [questions, activeTab]);
 
   const selectedCounts = useMemo(() => {
     let mcq = 0;
@@ -420,10 +451,10 @@ export function QuizBankTab({
     });
   }, []);
 
-  const handleSelectAllFiltered = () => {
+  const handleSelectAllPage = () => {
     setSelectedMap((prev) => {
       const next = new Map(prev);
-      for (const q of filteredQuestions) next.set(q.id, q);
+      for (const q of questions) next.set(q.id, q);
       return next;
     });
   };
@@ -431,7 +462,7 @@ export function QuizBankTab({
   const handleDeselectPage = () => {
     setSelectedMap((prev) => {
       const next = new Map(prev);
-      for (const q of filteredQuestions) next.delete(q.id);
+      for (const q of questions) next.delete(q.id);
       return next;
     });
   };
@@ -441,8 +472,8 @@ export function QuizBankTab({
   };
 
   const handleRandomPickFromPage = () => {
-    const unselected = filteredQuestions.filter((q) => !selectedMap.has(q.id));
-    const pool = unselected.length > 0 ? [...unselected] : [...filteredQuestions];
+    const unselected = questions.filter((q) => !selectedMap.has(q.id));
+    const pool = unselected.length > 0 ? [...unselected] : [...questions];
     for (let i = pool.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       const a = pool[i];
@@ -460,11 +491,32 @@ export function QuizBankTab({
     });
   };
 
-  const mysqlSelectedList = useMemo(() => Array.from(selectedMap.values()), [selectedMap]);
-  const mysqlResolvedGradeHint = detectGradeFromSubjectName(activeSubjectName || activeName);
-  const mysqlResolvedTitleHint = activeName
-    ? `Đề ${activeName} (${mysqlSelectedList.length} câu)`
-    : `Đề từ Ngân hàng (${mysqlSelectedList.length} câu)`;
+  const handleDeleteD1Question = async (question: QuizBankQuestion) => {
+    if (!isAdmin) return;
+    const rawId = question.rawId ?? String(question.id);
+    if (typeof window !== 'undefined' && !window.confirm('Xóa câu hỏi này khỏi Ngân hàng D1?')) {
+      return;
+    }
+    try {
+      await apiRequest(`/api/v1/admin/bank/${encodeURIComponent(rawId)}`, { method: 'DELETE' });
+      setSelectedMap((prev) => {
+        const next = new Map(prev);
+        next.delete(question.id);
+        return next;
+      });
+      setD1Banner(`✅ Đã xóa câu hỏi #${rawId} khỏi Ngân hàng D1.`);
+      await refreshD1All();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể xóa câu hỏi khỏi Ngân hàng D1.');
+    }
+  };
+
+  const d1SelectedList = useMemo(() => Array.from(selectedMap.values()), [selectedMap]);
+  const d1ResolvedGradeHint = detectGradeFromSubjectName(activeSubjectName || activeName);
+  const d1ResolvedTitleHint =
+    activeName && activePath
+      ? `Đề ${activeName} (${d1SelectedList.length} câu)`
+      : `Đề từ Ngân hàng D1 (${d1SelectedList.length} câu)`;
 
   const totalPages = Math.max(1, Math.ceil(totalQuestions / PAGE_SIZE));
   const pageNumbers = useMemo(
@@ -472,101 +524,89 @@ export function QuizBankTab({
     [currentPage, totalPages],
   );
 
-  // ---------------- Local D1 & Ngân hàng GV Handlers & Computed ----------------
-  const isTeacherBank = !isAdmin && bankSource === 'teacher';
-  const activeLocalScope: BankScope = isTeacherBank ? 'teacher' : 'd1';
-  const localBankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
-  const localAllLabel = isTeacherBank ? 'Tất cả câu hỏi GV' : 'Tất cả câu hỏi D1';
-  const canManageActiveLocalBank = (!isAdmin && isTeacherBank) || (bankSource === 'd1' && isAdmin);
-
-  const localRawItems = isTeacherBank ? teacherRawItems : d1RawItems;
-  const localLoading = isTeacherBank ? teacherLoading : d1Loading;
-  const localError = isTeacherBank ? teacherError : d1Error;
-  const localSelectedMap = isTeacherBank ? teacherSelectedMap : d1SelectedMap;
-  const setLocalSelectedMap = isTeacherBank ? setTeacherSelectedMap : setD1SelectedMap;
-
-  const switchBankSource = (nextSource: 'mysql' | 'd1' | 'teacher') => {
+  // ---------------- Private Teacher Bank Handlers & Computed ----------------
+  const switchBankSource = (nextSource: 'd1' | 'teacher') => {
     if (isAdmin && nextSource === 'teacher') return;
     if (nextSource !== bankSource) {
-      if (nextSource === 'd1' || nextSource === 'teacher') {
-        setLocalScope({});
-        setLocalActivePath('');
-        setLocalActiveName('');
-        setLocalActiveGrade('');
-        setLocalSearchTerm('');
-        setLocalSubmittedSearch('');
-        setLocalDifficulty('all');
-        setLocalDynamicOnly(false);
-        setLocalActiveTab('all');
-        setLocalCurrentPage(1);
-        setLocalBanner('');
-        setLocalMobileDrawerOpen(false);
+      if (nextSource === 'teacher') {
+        setTeacherScope({});
+        setTeacherActivePath('');
+        setTeacherActiveName('');
+        setTeacherActiveGrade('');
+        setTeacherSearchTerm('');
+        setTeacherSubmittedSearch('');
+        setTeacherDifficulty('all');
+        setTeacherDynamicOnly(false);
+        setTeacherActiveTab('all');
+        setTeacherCurrentPage(1);
+        setTeacherBanner('');
+        setTeacherMobileDrawerOpen(false);
       }
       setBankSource(nextSource);
     }
   };
 
-  const localTree = useMemo(() => buildD1SidebarTree(localRawItems), [localRawItems]);
+  const teacherTree = useMemo(() => buildD1SidebarTree(teacherRawItems), [teacherRawItems]);
 
-  const localExistingGrades = useMemo(() => {
+  const teacherExistingGrades = useMemo(() => {
     const set = new Set<string>();
-    for (const item of localRawItems) {
+    for (const item of teacherRawItems) {
       const g = item.grade.trim();
       if (g) set.add(g);
     }
     return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [localRawItems]);
+  }, [teacherRawItems]);
 
-  const localExistingChapters = useMemo(() => {
+  const teacherExistingChapters = useMemo(() => {
     const set = new Set<string>();
-    for (const item of localRawItems) {
+    for (const item of teacherRawItems) {
       const ch = item.chapter.trim();
       if (ch && ch !== 'Chung') set.add(ch);
     }
     return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [localRawItems]);
+  }, [teacherRawItems]);
 
-  const localExistingLessons = useMemo(() => {
+  const teacherExistingLessons = useMemo(() => {
     const set = new Set<string>();
-    for (const item of localRawItems) {
+    for (const item of teacherRawItems) {
       const l = item.lesson.trim();
       if (l && l !== 'Chung') set.add(l);
     }
     return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [localRawItems]);
+  }, [teacherRawItems]);
 
-  const localMappedQuestions = useMemo(
-    () => localRawItems.map((record, idx) => d1RecordToQuizBankQuestion(record, idx)),
-    [localRawItems],
+  const teacherMappedQuestions = useMemo(
+    () => teacherRawItems.map((record, idx) => d1RecordToQuizBankQuestion(record, idx)),
+    [teacherRawItems],
   );
 
-  const localGlobalStats = useMemo(() => {
+  const teacherGlobalStats = useMemo(() => {
     let mcq = 0;
     let msq = 0;
     let sa = 0;
     let tl = 0;
     let dynamic = 0;
-    for (const q of localMappedQuestions) {
+    for (const q of teacherMappedQuestions) {
       if (q.type === 'mcq') mcq += 1;
       else if (q.type === 'msq') msq += 1;
       else if (q.type === 'sa') sa += 1;
       else if (q.type === 'tl') tl += 1;
       if (q.isDynamic) dynamic += 1;
     }
-    return { total: localMappedQuestions.length, mcq, msq, sa, tl, dynamic };
-  }, [localMappedQuestions]);
+    return { total: teacherMappedQuestions.length, mcq, msq, sa, tl, dynamic };
+  }, [teacherMappedQuestions]);
 
-  const localScopedQuestions = useMemo(() => {
-    const kw = localSubmittedSearch.trim().toLowerCase();
-    return localMappedQuestions.filter((q) => {
-      if (localScope.grade && (q.subjectName || 'Khác') !== localScope.grade) return false;
-      if (localScope.chapter && (q.chapterName || 'Chung') !== localScope.chapter) return false;
-      if (localScope.lesson && (q.lessonName || 'Chung') !== localScope.lesson) return false;
-      if (localScope.questionType && (q.questionTypeName || '') !== localScope.questionType) {
+  const teacherScopedQuestions = useMemo(() => {
+    const kw = teacherSubmittedSearch.trim().toLowerCase();
+    return teacherMappedQuestions.filter((q) => {
+      if (teacherScope.grade && (q.subjectName || 'Khác') !== teacherScope.grade) return false;
+      if (teacherScope.chapter && (q.chapterName || 'Chung') !== teacherScope.chapter) return false;
+      if (teacherScope.lesson && (q.lessonName || 'Chung') !== teacherScope.lesson) return false;
+      if (teacherScope.questionType && (q.questionTypeName || '') !== teacherScope.questionType) {
         return false;
       }
-      if (localDifficulty !== 'all' && q.difficulty !== localDifficulty) return false;
-      if (localDynamicOnly && !q.isDynamic) return false;
+      if (teacherDifficulty !== 'all' && q.difficulty !== teacherDifficulty) return false;
+      if (teacherDynamicOnly && !q.isDynamic) return false;
       if (!kw) return true;
       return (
         q.question.toLowerCase().includes(kw) ||
@@ -577,117 +617,120 @@ export function QuizBankTab({
         (q.questionTypeName ?? '').toLowerCase().includes(kw)
       );
     });
-  }, [localMappedQuestions, localScope, localDifficulty, localDynamicOnly, localSubmittedSearch]);
+  }, [
+    teacherMappedQuestions,
+    teacherScope,
+    teacherDifficulty,
+    teacherDynamicOnly,
+    teacherSubmittedSearch,
+  ]);
 
-  const localScopeTypeCounts = useMemo<QuizBankTypeCounts>(() => {
+  const teacherScopeTypeCounts = useMemo<QuizBankTypeCounts>(() => {
     const counts: QuizBankTypeCounts = { mcq: 0, msq: 0, sa: 0, tl: 0 };
-    for (const q of localScopedQuestions) {
+    for (const q of teacherScopedQuestions) {
       counts[q.type] += 1;
     }
     return counts;
-  }, [localScopedQuestions]);
+  }, [teacherScopedQuestions]);
 
-  const localFilteredByType = useMemo(() => {
-    if (localActiveTab === 'all') return localScopedQuestions;
-    return localScopedQuestions.filter((q) => q.type === localActiveTab);
-  }, [localScopedQuestions, localActiveTab]);
+  const teacherFilteredByType = useMemo(() => {
+    if (teacherActiveTab === 'all') return teacherScopedQuestions;
+    return teacherScopedQuestions.filter((q) => q.type === teacherActiveTab);
+  }, [teacherScopedQuestions, teacherActiveTab]);
 
-  const localTotalPages = Math.max(1, Math.ceil(localFilteredByType.length / PAGE_SIZE));
-  const localSafePage = Math.min(localCurrentPage, localTotalPages);
+  const teacherTotalPages = Math.max(1, Math.ceil(teacherFilteredByType.length / PAGE_SIZE));
+  const teacherSafePage = Math.min(teacherCurrentPage, teacherTotalPages);
 
-  const localPageQuestions = useMemo(() => {
-    const start = (localSafePage - 1) * PAGE_SIZE;
-    return localFilteredByType.slice(start, start + PAGE_SIZE);
-  }, [localFilteredByType, localSafePage]);
+  const teacherPageQuestions = useMemo(() => {
+    const start = (teacherSafePage - 1) * PAGE_SIZE;
+    return teacherFilteredByType.slice(start, start + PAGE_SIZE);
+  }, [teacherFilteredByType, teacherSafePage]);
 
-  const localPageCounts = useMemo(
+  const teacherPageCounts = useMemo(
     () => ({
-      all: localScopedQuestions.length,
-      mcq: localScopeTypeCounts.mcq,
-      msq: localScopeTypeCounts.msq,
-      sa: localScopeTypeCounts.sa,
-      tl: localScopeTypeCounts.tl,
+      all: teacherScopedQuestions.length,
+      mcq: teacherScopeTypeCounts.mcq,
+      msq: teacherScopeTypeCounts.msq,
+      sa: teacherScopeTypeCounts.sa,
+      tl: teacherScopeTypeCounts.tl,
     }),
-    [localScopedQuestions.length, localScopeTypeCounts],
+    [teacherScopedQuestions.length, teacherScopeTypeCounts],
   );
 
-  const localSelectedCounts = useMemo(() => {
+  const teacherSelectedCounts = useMemo(() => {
     let mcq = 0;
     let msq = 0;
     let sa = 0;
     let tl = 0;
-    localSelectedMap.forEach((q) => {
+    teacherSelectedMap.forEach((q) => {
       if (q.type === 'mcq') mcq += 1;
       else if (q.type === 'msq') msq += 1;
       else if (q.type === 'sa') sa += 1;
       else if (q.type === 'tl') tl += 1;
     });
-    return { all: localSelectedMap.size, mcq, msq, sa, tl };
-  }, [localSelectedMap]);
+    return { all: teacherSelectedMap.size, mcq, msq, sa, tl };
+  }, [teacherSelectedMap]);
 
-  const localPageNumbers = useMemo(
-    () => computePageNumbers(localSafePage, localTotalPages),
-    [localSafePage, localTotalPages],
+  const teacherPageNumbers = useMemo(
+    () => computePageNumbers(teacherSafePage, teacherTotalPages),
+    [teacherSafePage, teacherTotalPages],
   );
 
-  const toggleLocalSelectQuestion = useCallback(
-    (question: QuizBankQuestion) => {
-      const key = question.rawId ?? String(question.id);
-      setLocalSelectedMap((prev) => {
-        const next = new Map(prev);
-        if (next.has(key)) next.delete(key);
-        else next.set(key, question);
-        return next;
-      });
-    },
-    [setLocalSelectedMap],
-  );
+  const toggleTeacherSelectQuestion = useCallback((question: QuizBankQuestion) => {
+    const key = question.rawId ?? String(question.id);
+    setTeacherSelectedMap((prev) => {
+      const next = new Map(prev);
+      if (next.has(key)) next.delete(key);
+      else next.set(key, question);
+      return next;
+    });
+  }, []);
 
-  const handleLocalSelectScope = (
+  const handleTeacherSelectScope = (
     scope: D1BankScope,
     path: string,
     name: string,
     gradeName: string,
   ) => {
-    setLocalScope(scope);
-    setLocalActivePath(path);
-    setLocalActiveName(name);
-    setLocalActiveGrade(gradeName);
-    setLocalCurrentPage(1);
-    setLocalMobileDrawerOpen(false);
+    setTeacherScope(scope);
+    setTeacherActivePath(path);
+    setTeacherActiveName(name);
+    setTeacherActiveGrade(gradeName);
+    setTeacherCurrentPage(1);
+    setTeacherMobileDrawerOpen(false);
   };
 
-  const handleLocalSearchSubmit = (e: SyntheticEvent) => {
+  const handleTeacherSearchSubmit = (e: SyntheticEvent) => {
     e.preventDefault();
-    setLocalCurrentPage(1);
-    setLocalSubmittedSearch(localSearchTerm.trim());
+    setTeacherCurrentPage(1);
+    setTeacherSubmittedSearch(teacherSearchTerm.trim());
   };
 
-  const handleLocalSelectAllPage = () => {
-    setLocalSelectedMap((prev) => {
+  const handleTeacherSelectAllPage = () => {
+    setTeacherSelectedMap((prev) => {
       const next = new Map(prev);
-      for (const q of localPageQuestions) {
+      for (const q of teacherPageQuestions) {
         next.set(q.rawId ?? String(q.id), q);
       }
       return next;
     });
   };
 
-  const handleLocalDeselectPage = () => {
-    setLocalSelectedMap((prev) => {
+  const handleTeacherDeselectPage = () => {
+    setTeacherSelectedMap((prev) => {
       const next = new Map(prev);
-      for (const q of localPageQuestions) {
+      for (const q of teacherPageQuestions) {
         next.delete(q.rawId ?? String(q.id));
       }
       return next;
     });
   };
 
-  const handleLocalRandomPick = () => {
-    const unselected = localPageQuestions.filter(
-      (q) => !localSelectedMap.has(q.rawId ?? String(q.id)),
+  const handleTeacherRandomPick = () => {
+    const unselected = teacherPageQuestions.filter(
+      (q) => !teacherSelectedMap.has(q.rawId ?? String(q.id)),
     );
-    const pool = unselected.length > 0 ? [...unselected] : [...localPageQuestions];
+    const pool = unselected.length > 0 ? [...unselected] : [...teacherPageQuestions];
     for (let i = pool.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       const a = pool[i];
@@ -697,8 +740,8 @@ export function QuizBankTab({
         pool[j] = a;
       }
     }
-    const picked = pool.slice(0, Math.min(localRandomCount, pool.length));
-    setLocalSelectedMap((prev) => {
+    const picked = pool.slice(0, Math.min(teacherRandomCount, pool.length));
+    setTeacherSelectedMap((prev) => {
       const next = new Map(prev);
       for (const q of picked) {
         next.set(q.rawId ?? String(q.id), q);
@@ -707,49 +750,42 @@ export function QuizBankTab({
     });
   };
 
-  const handleDeleteLocalQuestion = async (question: QuizBankQuestion) => {
-    if (!canManageActiveLocalBank) return;
+  const handleDeleteTeacherQuestion = async (question: QuizBankQuestion) => {
     const rawId = question.rawId ?? String(question.id);
-    if (
-      typeof window !== 'undefined' &&
-      !window.confirm(`Xóa câu hỏi này khỏi ${localBankLabel}?`)
-    ) {
+    if (typeof window !== 'undefined' && !window.confirm('Xóa câu hỏi này khỏi Ngân hàng GV?')) {
       return;
     }
     try {
       await apiRequest(`/api/v1/admin/bank/${encodeURIComponent(rawId)}`, { method: 'DELETE' });
-      if (isTeacherBank) {
-        setTeacherRawItems((prev) => prev.filter((item) => item.id !== rawId));
-      } else {
-        setD1RawItems((prev) => prev.filter((item) => item.id !== rawId));
-      }
-      setLocalSelectedMap((prev) => {
+      setTeacherRawItems((prev) => prev.filter((item) => item.id !== rawId));
+      setTeacherSelectedMap((prev) => {
         const next = new Map(prev);
         next.delete(rawId);
         return next;
       });
-      setLocalBanner(`✅ Đã xóa câu hỏi khỏi ${localBankLabel}.`);
+      setTeacherBanner('✅ Đã xóa câu hỏi khỏi Ngân hàng GV.');
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : `Không thể xóa câu hỏi khỏi ${localBankLabel}.`;
-      if (isTeacherBank) setTeacherError(msg);
-      else setD1Error(msg);
+      setTeacherError(
+        err instanceof Error ? err.message : 'Không thể xóa câu hỏi khỏi Ngân hàng GV.',
+      );
     }
   };
 
-  const localSelectedList = useMemo(
-    () => Array.from(localSelectedMap.values()),
-    [localSelectedMap],
+  const teacherSelectedList = useMemo(
+    () => Array.from(teacherSelectedMap.values()),
+    [teacherSelectedMap],
   );
-  const localResolvedGradeHint = detectGradeFromSubjectName(localActiveGrade || localActiveName);
-  const localResolvedTitleHint =
-    localActiveName && localActivePath
-      ? `Đề ${localActiveName} (${localSelectedList.length} câu)`
-      : `Đề từ ${localBankLabel} (${localSelectedList.length} câu)`;
+  const teacherResolvedGradeHint = detectGradeFromSubjectName(
+    teacherActiveGrade || teacherActiveName,
+  );
+  const teacherResolvedTitleHint =
+    teacherActiveName && teacherActivePath
+      ? `Đề ${teacherActiveName} (${teacherSelectedList.length} câu)`
+      : `Đề từ Ngân hàng GV (${teacherSelectedList.length} câu)`;
 
-  const activeSelectedList = bankSource === 'mysql' ? mysqlSelectedList : localSelectedList;
-  const activeTitleHint = bankSource === 'mysql' ? mysqlResolvedTitleHint : localResolvedTitleHint;
-  const activeGradeHint = bankSource === 'mysql' ? mysqlResolvedGradeHint : localResolvedGradeHint;
+  const activeSelectedList = bankSource === 'd1' ? d1SelectedList : teacherSelectedList;
+  const activeTitleHint = bankSource === 'd1' ? d1ResolvedTitleHint : teacherResolvedTitleHint;
+  const activeGradeHint = bankSource === 'd1' ? d1ResolvedGradeHint : teacherResolvedGradeHint;
 
   const handleSendToCreator = () => {
     if (activeSelectedList.length === 0) return;
@@ -759,19 +795,28 @@ export function QuizBankTab({
     onSendToExamCreator(examQuestions, activeTitleHint, activeGradeHint);
   };
 
-  const openLocalAddModal = (tab: 'single' | 'json') => {
-    if (!canManageActiveLocalBank) return;
-    setEditingLocalRecord(null);
+  const openAddModal = (scope: BankScope, tab: 'single' | 'json') => {
+    if (scope === 'd1' && !isAdmin) return;
+    setAddModalScope(scope);
+    setEditingRecord(null);
     setAddModalTab(tab);
     setAddModalOpen(true);
   };
 
-  const openLocalEditModal = (question: QuizBankQuestion) => {
-    if (!canManageActiveLocalBank) return;
+  const openEditD1Modal = (question: QuizBankQuestion) => {
+    if (!isAdmin) return;
+    setAddModalScope('d1');
+    setEditingRecord(quizBankQuestionToRecord(question));
+    setAddModalTab('single');
+    setAddModalOpen(true);
+  };
+
+  const openEditTeacherModal = (question: QuizBankQuestion) => {
     const rawId = question.rawId ?? String(question.id);
-    const record = localRawItems.find((item) => item.id === rawId);
+    const record = teacherRawItems.find((item) => item.id === rawId);
     if (!record) return;
-    setEditingLocalRecord(record);
+    setAddModalScope('teacher');
+    setEditingRecord(record);
     setAddModalTab('single');
     setAddModalOpen(true);
   };
@@ -783,19 +828,11 @@ export function QuizBankTab({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
           <button
             type="button"
-            className={`admin-btn ${bankSource === 'mysql' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
-            onClick={() => switchBankSource('mysql')}
-          >
-            🌐 Ngân hàng api.hoc.io.vn (Toán 10–12)
-            {stats ? ` (${stats.total_questions.toLocaleString('vi-VN')})` : ''}
-          </button>
-          <button
-            type="button"
             className={`admin-btn ${bankSource === 'd1' ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
             onClick={() => switchBankSource('d1')}
           >
-            ☁️ Ngân hàng D1 (Toán 1–9 · Học kỳ 1, 2)
-            {d1LoadedOnce ? ` (${d1RawItems.length})` : ''}
+            ☁️ Ngân hàng D1
+            {stats ? ` (${stats.total_questions.toLocaleString('vi-VN')})` : ''}
           </button>
           {!isAdmin && (
             <button
@@ -810,11 +847,12 @@ export function QuizBankTab({
         </div>
       </div>
 
-      {bankSource === 'mysql' ? (
+      {bankSource === 'd1' ? (
         <div className="qb-layout">
-          <aside className="qb-sidebar-desktop" aria-label="Cây thư mục ngân hàng câu hỏi">
+          <aside className="qb-sidebar-desktop" aria-label="Cây thư mục Ngân hàng D1">
             <QuizBankSidebar
               activePath={activePath}
+              refreshKey={d1RefreshKey}
               onSelectScope={handleSelectScope}
               onSelectQuestionType={handleSelectQuestionType}
             />
@@ -825,7 +863,7 @@ export function QuizBankTab({
               className="qb-mobile-backdrop"
               role="dialog"
               aria-modal="true"
-              aria-label="Menu dạng toán"
+              aria-label="Menu dạng toán D1"
             >
               <div className="qb-mobile-panel">
                 <button
@@ -846,6 +884,7 @@ export function QuizBankTab({
                 </button>
                 <QuizBankSidebar
                   activePath={activePath}
+                  refreshKey={d1RefreshKey}
                   onSelectScope={handleSelectScope}
                   onSelectQuestionType={handleSelectQuestionType}
                 />
@@ -863,10 +902,27 @@ export function QuizBankTab({
               <Menu size={16} /> Menu dạng toán
             </button>
 
+            {d1Banner && (
+              <div
+                className="admin-alert is-success"
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                }}
+              >
+                <span>{d1Banner}</span>
+                <button type="button" className="admin-link-btn" onClick={() => setD1Banner('')}>
+                  Đóng
+                </button>
+              </div>
+            )}
+
             {stats && (
-              <section className="qb-stats-card" aria-label="Tổng quan ngân hàng câu hỏi">
+              <section className="qb-stats-card" aria-label="Tổng quan Ngân hàng D1">
                 <div className="qb-stats-row">
-                  <strong>Tổng quan kho api.hoc.io.vn:</strong>
+                  <strong>Tổng quan kho Cloudflare D1:</strong>
                   <span>
                     Tổng số câu hỏi:{' '}
                     <strong style={{ color: '#4f46e5' }}>
@@ -882,6 +938,13 @@ export function QuizBankTab({
                     </span>
                   )}
                 </div>
+
+                {!isAdmin && (
+                  <div style={{ fontSize: '0.8rem', color: '#475569', fontWeight: 600 }}>
+                    👁️ Chế độ giáo viên: Xem và chọn câu hỏi tạo đề · Chỉ Admin mới có quyền thêm,
+                    sửa hoặc xóa câu hỏi trong Ngân hàng D1 chung.
+                  </div>
+                )}
 
                 {subjects.length > 0 && (
                   <div className="qb-subject-chips">
@@ -917,15 +980,45 @@ export function QuizBankTab({
                 }}
               >
                 <h2 className="qb-title" style={{ margin: 0 }}>
-                  {activeName || 'Ngân hàng câu hỏi Toán'}
+                  {activeName || 'Ngân hàng câu hỏi D1'}
                 </h2>
-                <a href="/dau-truong-toan/phong/?host=1" className="admin-btn admin-btn-secondary">
-                  🎮 Mở Game Show PIN 6 số
-                </a>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                  {isAdmin ? (
+                    <>
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-primary"
+                        onClick={() => openAddModal('d1', 'single')}
+                      >
+                        <Plus size={14} /> Thêm câu hỏi
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-secondary"
+                        onClick={() => openAddModal('d1', 'json')}
+                      >
+                        <FileJson size={14} /> Import JSON
+                      </button>
+                    </>
+                  ) : (
+                    <span
+                      style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        color: '#475569',
+                        background: '#f1f5f9',
+                        padding: '0.3rem 0.65rem',
+                        borderRadius: '999px',
+                      }}
+                    >
+                      👁️ Chỉ xem &amp; chọn tạo đề
+                    </span>
+                  )}
+                </div>
               </div>
               <p className="qb-subtitle">
-                Tìm trong: <strong>{activeName || 'Tất cả câu hỏi'}</strong>. Nhập nội dung hoặc ID
-                câu hỏi.
+                Tìm trong: <strong>{activeName || 'Tất cả câu hỏi D1'}</strong>. Nhập nội dung, chủ
+                đề hoặc ID câu hỏi.
               </p>
 
               <form onSubmit={handleSearchSubmit} className="qb-search-bar">
@@ -1053,9 +1146,12 @@ export function QuizBankTab({
                     key={key}
                     type="button"
                     className={`qb-tab-btn ${activeTab === key ? 'is-active' : ''}`}
-                    onClick={() => setActiveTab(key)}
+                    onClick={() => {
+                      setActiveTab(key);
+                      setCurrentPage(1);
+                    }}
                   >
-                    {label} ({selectedCounts[key]}/{pageCounts[key]})
+                    {label} ({selectedCounts[key]}/{scopeTypeCounts[key]})
                   </button>
                 ))}
               </div>
@@ -1075,7 +1171,7 @@ export function QuizBankTab({
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  disabled={filteredQuestions.length === 0}
+                  disabled={questions.length === 0}
                   onClick={handleRandomPickFromPage}
                 >
                   <Shuffle size={14} /> Chọn ngẫu nhiên
@@ -1083,15 +1179,15 @@ export function QuizBankTab({
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  disabled={filteredQuestions.length === 0}
-                  onClick={handleSelectAllFiltered}
+                  disabled={questions.length === 0}
+                  onClick={handleSelectAllPage}
                 >
                   <CheckSquare size={14} /> Chọn tất cả trang
                 </button>
                 <button
                   type="button"
                   className="admin-btn admin-btn-danger"
-                  disabled={filteredQuestions.every((q) => !selectedMap.has(q.id))}
+                  disabled={questions.every((q) => !selectedMap.has(q.id))}
                   onClick={handleDeselectPage}
                 >
                   Bỏ chọn trang
@@ -1101,7 +1197,7 @@ export function QuizBankTab({
 
             {loading ? (
               <div className="admin-card" style={{ textAlign: 'center', padding: '2.5rem' }}>
-                Đang tải câu hỏi từ api.hoc.io.vn...
+                Đang tải câu hỏi từ Ngân hàng D1...
               </div>
             ) : error ? (
               <div
@@ -1122,12 +1218,12 @@ export function QuizBankTab({
                   Thử lại
                 </button>
               </div>
-            ) : filteredQuestions.length === 0 ? (
+            ) : questions.length === 0 ? (
               <div
                 className="admin-card"
                 style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}
               >
-                <div style={{ fontSize: '2rem', marginBottom: '0.4rem' }}>📝</div>
+                <div style={{ fontSize: '2rem', marginBottom: '0.4rem' }}>☁️</div>
                 <strong>Không tìm thấy câu hỏi phù hợp</strong>
                 <p style={{ margin: '0.35rem 0 0', fontSize: '0.86rem' }}>
                   Thử đổi từ khóa, mức độ, hoặc chọn chuyên đề khác ở thanh bên trái.
@@ -1135,13 +1231,15 @@ export function QuizBankTab({
               </div>
             ) : (
               <div className="qb-cards-list">
-                {filteredQuestions.map((question, idx) => (
+                {questions.map((question, idx) => (
                   <QuizBankCard
                     key={question.id}
                     question={question}
                     index={(currentPage - 1) * PAGE_SIZE + idx}
                     isSelected={selectedMap.has(question.id)}
                     onToggleSelect={toggleSelectQuestion}
+                    onEdit={isAdmin ? openEditD1Modal : undefined}
+                    onDelete={isAdmin ? (q) => void handleDeleteD1Question(q) : undefined}
                   />
                 ))}
               </div>
@@ -1188,28 +1286,28 @@ export function QuizBankTab({
         </div>
       ) : (
         <div className="qb-layout">
-          <aside className="qb-sidebar-desktop" aria-label={`Cây thư mục ${localBankLabel}`}>
+          <aside className="qb-sidebar-desktop" aria-label="Cây thư mục Ngân hàng GV">
             <D1QuizBankSidebar
-              items={localRawItems}
-              loading={localLoading}
-              activePath={localActivePath}
-              bankScope={activeLocalScope}
-              canManage={canManageActiveLocalBank}
-              onSelectScope={handleLocalSelectScope}
+              items={teacherRawItems}
+              loading={teacherLoading}
+              activePath={teacherActivePath}
+              bankScope="teacher"
+              canManage={true}
+              onSelectScope={handleTeacherSelectScope}
             />
           </aside>
 
-          {localMobileDrawerOpen && (
+          {teacherMobileDrawerOpen && (
             <div
               className="qb-mobile-backdrop"
               role="dialog"
               aria-modal="true"
-              aria-label={`Menu dạng toán ${localBankLabel}`}
+              aria-label="Menu dạng toán Ngân hàng GV"
             >
               <div className="qb-mobile-panel">
                 <button
                   type="button"
-                  onClick={() => setLocalMobileDrawerOpen(false)}
+                  onClick={() => setTeacherMobileDrawerOpen(false)}
                   style={{
                     position: 'absolute',
                     top: 12,
@@ -1224,15 +1322,15 @@ export function QuizBankTab({
                   <X size={20} />
                 </button>
                 <D1QuizBankSidebar
-                  items={localRawItems}
-                  loading={localLoading}
-                  activePath={localActivePath}
-                  bankScope={activeLocalScope}
-                  canManage={canManageActiveLocalBank}
-                  onSelectScope={handleLocalSelectScope}
+                  items={teacherRawItems}
+                  loading={teacherLoading}
+                  activePath={teacherActivePath}
+                  bankScope="teacher"
+                  canManage={true}
+                  onSelectScope={handleTeacherSelectScope}
                 />
               </div>
-              <div style={{ flex: 1 }} onClick={() => setLocalMobileDrawerOpen(false)} />
+              <div style={{ flex: 1 }} onClick={() => setTeacherMobileDrawerOpen(false)} />
             </div>
           )}
 
@@ -1240,12 +1338,12 @@ export function QuizBankTab({
             <button
               type="button"
               className="qb-mobile-drawer-btn"
-              onClick={() => setLocalMobileDrawerOpen(true)}
+              onClick={() => setTeacherMobileDrawerOpen(true)}
             >
-              <Menu size={16} /> Menu dạng toán {isTeacherBank ? 'GV' : 'D1'}
+              <Menu size={16} /> Menu dạng toán GV
             </button>
 
-            {localBanner && (
+            {teacherBanner && (
               <div
                 className="admin-alert is-success"
                 style={{
@@ -1255,58 +1353,49 @@ export function QuizBankTab({
                   gap: '0.5rem',
                 }}
               >
-                <span>{localBanner}</span>
-                <button type="button" className="admin-link-btn" onClick={() => setLocalBanner('')}>
+                <span>{teacherBanner}</span>
+                <button
+                  type="button"
+                  className="admin-link-btn"
+                  onClick={() => setTeacherBanner('')}
+                >
                   Đóng
                 </button>
               </div>
             )}
 
-            <section className="qb-stats-card" aria-label={`Tổng quan ${localBankLabel}`}>
+            <section className="qb-stats-card" aria-label="Tổng quan Ngân hàng GV">
               <div className="qb-stats-row">
-                <strong>
-                  {isTeacherBank
-                    ? 'Tổng quan Ngân hàng GV (riêng tư):'
-                    : 'Tổng quan kho Cloudflare D1:'}
-                </strong>
+                <strong>Tổng quan Ngân hàng GV (riêng tư):</strong>
                 <span>
                   Tổng số câu hỏi:{' '}
                   <strong style={{ color: '#4f46e5' }}>
-                    {localGlobalStats.total.toLocaleString('vi-VN')}
+                    {teacherGlobalStats.total.toLocaleString('vi-VN')}
                   </strong>
                 </span>
                 <span style={{ color: '#475569', fontSize: '0.82rem' }}>
-                  Trắc nghiệm (<strong>{localGlobalStats.mcq}</strong>) · Đúng/Sai (
-                  <strong>{localGlobalStats.msq}</strong>) · TLN (
-                  <strong>{localGlobalStats.sa}</strong>) · Tự luận (
-                  <strong>{localGlobalStats.tl}</strong>) · Câu động (
-                  <strong>{localGlobalStats.dynamic}</strong>)
+                  Trắc nghiệm (<strong>{teacherGlobalStats.mcq}</strong>) · Đúng/Sai (
+                  <strong>{teacherGlobalStats.msq}</strong>) · TLN (
+                  <strong>{teacherGlobalStats.sa}</strong>) · Tự luận (
+                  <strong>{teacherGlobalStats.tl}</strong>) · Câu động (
+                  <strong>{teacherGlobalStats.dynamic}</strong>)
                 </span>
               </div>
 
-              {isTeacherBank ? (
-                <div style={{ fontSize: '0.8rem', color: '#166534', fontWeight: 600 }}>
-                  🔒 Ngân hàng riêng của <strong>{currentUserName || 'bạn'}</strong> · Chỉ mình bạn
-                  xem, thêm/sửa/xóa và sử dụng để tạo đề.
-                </div>
-              ) : (
-                !isAdmin && (
-                  <div style={{ fontSize: '0.8rem', color: '#475569', fontWeight: 600 }}>
-                    👁️ Chế độ giáo viên: Xem và chọn câu hỏi tạo đề · Chỉ Admin mới có quyền thêm,
-                    sửa hoặc xóa câu hỏi trong Ngân hàng D1 chung.
-                  </div>
-                )
-              )}
+              <div style={{ fontSize: '0.8rem', color: '#166534', fontWeight: 600 }}>
+                🔒 Ngân hàng riêng của <strong>{currentUserName || 'bạn'}</strong> · Chỉ mình bạn
+                xem, thêm/sửa/xóa và sử dụng để tạo đề.
+              </div>
 
-              {localTree.length > 0 && (
+              {teacherTree.length > 0 && (
                 <div className="qb-subject-chips">
-                  {localTree.map((gradeNode) => (
+                  {teacherTree.map((gradeNode) => (
                     <button
                       key={gradeNode.path}
                       type="button"
                       className="qb-subject-chip"
                       onClick={() =>
-                        handleLocalSelectScope(
+                        handleTeacherSelectScope(
                           gradeNode.scope,
                           gradeNode.path,
                           gradeNode.name,
@@ -1332,55 +1421,40 @@ export function QuizBankTab({
                 }}
               >
                 <h2 className="qb-title" style={{ margin: 0 }}>
-                  {localActiveName || localAllLabel}
+                  {teacherActiveName || 'Tất cả câu hỏi GV'}
                 </h2>
-                {canManageActiveLocalBank ? (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-primary"
-                      onClick={() => openLocalAddModal('single')}
-                    >
-                      <Plus size={14} /> Thêm câu hỏi
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-secondary"
-                      onClick={() => openLocalAddModal('json')}
-                    >
-                      <FileJson size={14} /> Import JSON
-                    </button>
-                  </div>
-                ) : (
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      fontWeight: 600,
-                      color: '#475569',
-                      background: '#f1f5f9',
-                      padding: '0.3rem 0.65rem',
-                      borderRadius: '999px',
-                    }}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-primary"
+                    onClick={() => openAddModal('teacher', 'single')}
                   >
-                    👁️ Chỉ xem &amp; chọn tạo đề
-                  </span>
-                )}
+                    <Plus size={14} /> Thêm câu hỏi
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-secondary"
+                    onClick={() => openAddModal('teacher', 'json')}
+                  >
+                    <FileJson size={14} /> Import JSON
+                  </button>
+                </div>
               </div>
 
               <p className="qb-subtitle">
-                Tìm trong: <strong>{localActiveName || localAllLabel}</strong>. Nhập nội dung, chủ
-                đề hoặc ID câu hỏi.
+                Tìm trong: <strong>{teacherActiveName || 'Tất cả câu hỏi GV'}</strong>. Nhập nội
+                dung, chủ đề hoặc ID câu hỏi.
               </p>
 
-              <form onSubmit={handleLocalSearchSubmit} className="qb-search-bar">
+              <form onSubmit={handleTeacherSearchSubmit} className="qb-search-bar">
                 <div className="qb-search-input-wrap">
                   <input
                     type="search"
                     className="qb-search-input"
-                    aria-label={`Tìm kiếm câu hỏi ${localBankLabel}`}
+                    aria-label="Tìm kiếm câu hỏi Ngân hàng GV"
                     placeholder="Tìm kiếm theo nội dung, bài học, dang_toan hoặc ID..."
-                    value={localSearchTerm}
-                    onChange={(e) => setLocalSearchTerm(e.target.value)}
+                    value={teacherSearchTerm}
+                    onChange={(e) => setTeacherSearchTerm(e.target.value)}
                   />
                   <button type="submit" className="admin-btn admin-btn-primary">
                     <Search size={15} /> Tìm kiếm
@@ -1388,12 +1462,12 @@ export function QuizBankTab({
                 </div>
 
                 <select
-                  aria-label={`Mức độ câu hỏi ${localBankLabel}`}
+                  aria-label="Mức độ câu hỏi Ngân hàng GV"
                   className="qb-select"
-                  value={localDifficulty}
+                  value={teacherDifficulty}
                   onChange={(e) => {
-                    setLocalDifficulty(e.target.value as 'all' | ExamDifficulty);
-                    setLocalCurrentPage(1);
+                    setTeacherDifficulty(e.target.value as 'all' | ExamDifficulty);
+                    setTeacherCurrentPage(1);
                   }}
                 >
                   <option value="all">Tất cả mức độ</option>
@@ -1405,11 +1479,11 @@ export function QuizBankTab({
                 <label className="qb-check-label">
                   <input
                     type="checkbox"
-                    checked={localDynamicOnly}
+                    checked={teacherDynamicOnly}
                     onChange={(e) => {
-                      setLocalDynamicOnly(e.target.checked);
-                      setLocalCurrentPage(1);
-                      setLocalActiveTab('all');
+                      setTeacherDynamicOnly(e.target.checked);
+                      setTeacherCurrentPage(1);
+                      setTeacherActiveTab('all');
                     }}
                   />
                   Câu hỏi động
@@ -1429,34 +1503,34 @@ export function QuizBankTab({
                 }}
               >
                 <div>
-                  Tổng số: <strong>{localScopedQuestions.length.toLocaleString('vi-VN')}</strong>{' '}
-                  câu hỏi{localDynamicOnly ? ' động' : ''}
+                  Tổng số: <strong>{teacherScopedQuestions.length.toLocaleString('vi-VN')}</strong>{' '}
+                  câu hỏi{teacherDynamicOnly ? ' động' : ''}
                   <span style={{ marginLeft: '0.75rem' }}>
-                    TN ({localScopeTypeCounts.mcq}) · Đ/S ({localScopeTypeCounts.msq}) · TLN (
-                    {localScopeTypeCounts.sa}) · TL ({localScopeTypeCounts.tl})
+                    TN ({teacherScopeTypeCounts.mcq}) · Đ/S ({teacherScopeTypeCounts.msq}) · TLN (
+                    {teacherScopeTypeCounts.sa}) · TL ({teacherScopeTypeCounts.tl})
                   </span>
                 </div>
-                {localActivePath && (
+                {teacherActivePath && (
                   <button
                     type="button"
                     className="admin-link-btn"
-                    onClick={() => handleLocalSelectScope({}, '', localAllLabel, '')}
+                    onClick={() => handleTeacherSelectScope({}, '', 'Tất cả câu hỏi GV', '')}
                   >
-                    Tìm trong {localAllLabel.toLowerCase()}
+                    Tìm trong tất cả câu hỏi gv
                   </button>
                 )}
               </div>
             </section>
 
-            {localSelectedMap.size > 0 && (
+            {teacherSelectedMap.size > 0 && (
               <div className="qb-selection-banner">
                 <div>
-                  Bạn đã chọn được <strong>{localSelectedCounts.mcq} câu trắc nghiệm</strong>;{' '}
-                  <strong>{localSelectedCounts.msq} câu đúng sai</strong>;{' '}
-                  <strong>{localSelectedCounts.sa} câu TLN</strong>
-                  {localSelectedCounts.tl > 0 && (
+                  Bạn đã chọn được <strong>{teacherSelectedCounts.mcq} câu trắc nghiệm</strong>;{' '}
+                  <strong>{teacherSelectedCounts.msq} câu đúng sai</strong>;{' '}
+                  <strong>{teacherSelectedCounts.sa} câu TLN</strong>
+                  {teacherSelectedCounts.tl > 0 && (
                     <>
-                      ; <strong>{localSelectedCounts.tl} câu tự luận</strong>
+                      ; <strong>{teacherSelectedCounts.tl} câu tự luận</strong>
                     </>
                   )}
                   .
@@ -1465,16 +1539,16 @@ export function QuizBankTab({
                   <button
                     type="button"
                     className="admin-btn admin-btn-secondary"
-                    onClick={() => setLocalSelectedMap(new Map())}
+                    onClick={() => setTeacherSelectedMap(new Map())}
                   >
-                    <Trash2 size={14} /> Bỏ chọn hết ({localSelectedMap.size})
+                    <Trash2 size={14} /> Bỏ chọn hết ({teacherSelectedMap.size})
                   </button>
                   <button
                     type="button"
                     className="admin-btn admin-btn-primary"
                     onClick={handleSendToCreator}
                   >
-                    <FilePlus2 size={14} /> Đưa {localSelectedMap.size} câu vào Tạo đề
+                    <FilePlus2 size={14} /> Đưa {teacherSelectedMap.size} câu vào Tạo đề
                   </button>
                 </div>
               </div>
@@ -1494,13 +1568,13 @@ export function QuizBankTab({
                   <button
                     key={key}
                     type="button"
-                    className={`qb-tab-btn ${localActiveTab === key ? 'is-active' : ''}`}
+                    className={`qb-tab-btn ${teacherActiveTab === key ? 'is-active' : ''}`}
                     onClick={() => {
-                      setLocalActiveTab(key);
-                      setLocalCurrentPage(1);
+                      setTeacherActiveTab(key);
+                      setTeacherCurrentPage(1);
                     }}
                   >
-                    {label} ({localSelectedCounts[key]}/{localPageCounts[key]})
+                    {label} ({teacherSelectedCounts[key]}/{teacherPageCounts[key]})
                   </button>
                 ))}
               </div>
@@ -1510,47 +1584,47 @@ export function QuizBankTab({
                   type="number"
                   min={1}
                   max={50}
-                  value={localRandomCount}
+                  value={teacherRandomCount}
                   onChange={(e) =>
-                    setLocalRandomCount(Math.max(1, Math.min(50, Number(e.target.value) || 10)))
+                    setTeacherRandomCount(Math.max(1, Math.min(50, Number(e.target.value) || 10)))
                   }
                   className="qb-random-input"
-                  aria-label={`Số câu chọn ngẫu nhiên trên trang ${localBankLabel}`}
+                  aria-label="Số câu chọn ngẫu nhiên trên trang Ngân hàng GV"
                 />
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  disabled={localPageQuestions.length === 0}
-                  onClick={handleLocalRandomPick}
+                  disabled={teacherPageQuestions.length === 0}
+                  onClick={handleTeacherRandomPick}
                 >
                   <Shuffle size={14} /> Chọn ngẫu nhiên
                 </button>
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  disabled={localPageQuestions.length === 0}
-                  onClick={handleLocalSelectAllPage}
+                  disabled={teacherPageQuestions.length === 0}
+                  onClick={handleTeacherSelectAllPage}
                 >
                   <CheckSquare size={14} /> Chọn tất cả trang
                 </button>
                 <button
                   type="button"
                   className="admin-btn admin-btn-danger"
-                  disabled={localPageQuestions.every(
-                    (q) => !localSelectedMap.has(q.rawId ?? String(q.id)),
+                  disabled={teacherPageQuestions.every(
+                    (q) => !teacherSelectedMap.has(q.rawId ?? String(q.id)),
                   )}
-                  onClick={handleLocalDeselectPage}
+                  onClick={handleTeacherDeselectPage}
                 >
                   Bỏ chọn trang
                 </button>
               </div>
             </div>
 
-            {localLoading ? (
+            {teacherLoading ? (
               <div className="admin-card" style={{ textAlign: 'center', padding: '2.5rem' }}>
-                Đang tải câu hỏi từ {localBankLabel}...
+                Đang tải câu hỏi từ Ngân hàng GV...
               </div>
-            ) : localError ? (
+            ) : teacherError ? (
               <div
                 className="admin-alert is-error"
                 style={{
@@ -1560,92 +1634,82 @@ export function QuizBankTab({
                   gap: '0.75rem',
                 }}
               >
-                <span>{localError}</span>
+                <span>{teacherError}</span>
                 <button
                   type="button"
                   className="admin-btn admin-btn-secondary"
-                  onClick={() => void (isTeacherBank ? loadTeacherBank(true) : loadD1Bank(true))}
+                  onClick={() => void loadTeacherBank(true)}
                 >
                   Thử lại
                 </button>
               </div>
-            ) : localPageQuestions.length === 0 ? (
+            ) : teacherPageQuestions.length === 0 ? (
               <div
                 className="admin-card"
                 style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}
               >
-                <div style={{ fontSize: '2rem', marginBottom: '0.4rem' }}>
-                  {isTeacherBank ? '👩‍🏫' : '☁️'}
-                </div>
+                <div style={{ fontSize: '2rem', marginBottom: '0.4rem' }}>👩‍🏫</div>
                 <strong>
-                  {localRawItems.length === 0
-                    ? `${localBankLabel} chưa có câu hỏi nào`
+                  {teacherRawItems.length === 0
+                    ? 'Ngân hàng GV chưa có câu hỏi nào'
                     : 'Không tìm thấy câu hỏi phù hợp'}
                 </strong>
                 <p style={{ margin: '0.35rem 0 0.85rem', fontSize: '0.86rem' }}>
-                  {localRawItems.length === 0
-                    ? canManageActiveLocalBank
-                      ? `Bấm "+ Thêm câu hỏi" hoặc "Import JSON" để nạp đề/câu hỏi vào ${localBankLabel}.`
-                      : `${localBankLabel} hiện chưa có câu hỏi nào.`
+                  {teacherRawItems.length === 0
+                    ? 'Bấm "+ Thêm câu hỏi" hoặc "Import JSON" để nạp đề/câu hỏi vào Ngân hàng GV.'
                     : 'Thử đổi từ khóa, mức độ, hoặc chọn chuyên đề khác ở thanh bên trái.'}
                 </p>
-                {canManageActiveLocalBank && (
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-primary"
-                      onClick={() => openLocalAddModal('single')}
-                    >
-                      <Plus size={14} /> Thêm câu hỏi
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-btn admin-btn-secondary"
-                      onClick={() => openLocalAddModal('json')}
-                    >
-                      <FileJson size={14} /> Import JSON
-                    </button>
-                  </div>
-                )}
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-primary"
+                    onClick={() => openAddModal('teacher', 'single')}
+                  >
+                    <Plus size={14} /> Thêm câu hỏi
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-btn admin-btn-secondary"
+                    onClick={() => openAddModal('teacher', 'json')}
+                  >
+                    <FileJson size={14} /> Import JSON
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="qb-cards-list">
-                {localPageQuestions.map((question, idx) => (
+                {teacherPageQuestions.map((question, idx) => (
                   <QuizBankCard
                     key={question.rawId ?? question.id}
                     question={question}
-                    index={(localSafePage - 1) * PAGE_SIZE + idx}
-                    isSelected={localSelectedMap.has(question.rawId ?? String(question.id))}
-                    onToggleSelect={toggleLocalSelectQuestion}
-                    onEdit={canManageActiveLocalBank ? openLocalEditModal : undefined}
-                    onDelete={
-                      canManageActiveLocalBank
-                        ? (q) => void handleDeleteLocalQuestion(q)
-                        : undefined
-                    }
+                    index={(teacherSafePage - 1) * PAGE_SIZE + idx}
+                    isSelected={teacherSelectedMap.has(question.rawId ?? String(question.id))}
+                    onToggleSelect={toggleTeacherSelectQuestion}
+                    onEdit={openEditTeacherModal}
+                    onDelete={(q) => void handleDeleteTeacherQuestion(q)}
                   />
                 ))}
               </div>
             )}
 
-            {localFilteredByType.length > PAGE_SIZE && (
+            {teacherFilteredByType.length > PAGE_SIZE && (
               <div
                 className="qb-pagination"
                 role="navigation"
-                aria-label={`Phân trang câu hỏi ${localBankLabel}`}
+                aria-label="Phân trang câu hỏi Ngân hàng GV"
               >
                 <button
                   type="button"
                   className="qb-page-btn"
-                  disabled={localSafePage === 1}
-                  onClick={() => setLocalCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={teacherSafePage === 1}
+                  onClick={() => setTeacherCurrentPage((p) => Math.max(1, p - 1))}
                 >
                   « Trước
                 </button>
-                {localPageNumbers.map((page, idx) =>
+                {teacherPageNumbers.map((page, idx) =>
                   page === '...' ? (
                     <span
-                      key={`local-dots-${idx}`}
+                      key={`teacher-dots-${idx}`}
                       style={{ padding: '0 0.35rem', color: '#6b7280' }}
                     >
                       ...
@@ -1654,8 +1718,8 @@ export function QuizBankTab({
                     <button
                       key={page}
                       type="button"
-                      className={`qb-page-btn ${page === localSafePage ? 'is-active' : ''}`}
-                      onClick={() => setLocalCurrentPage(page)}
+                      className={`qb-page-btn ${page === teacherSafePage ? 'is-active' : ''}`}
+                      onClick={() => setTeacherCurrentPage(page)}
                     >
                       {page}
                     </button>
@@ -1664,8 +1728,8 @@ export function QuizBankTab({
                 <button
                   type="button"
                   className="qb-page-btn"
-                  disabled={localSafePage >= localTotalPages}
-                  onClick={() => setLocalCurrentPage((p) => Math.min(localTotalPages, p + 1))}
+                  disabled={teacherSafePage >= teacherTotalPages}
+                  onClick={() => setTeacherCurrentPage((p) => Math.min(teacherTotalPages, p + 1))}
                 >
                   Sau »
                 </button>
@@ -1716,13 +1780,7 @@ export function QuizBankTab({
           selectedQuestions={activeSelectedList}
           defaultTitle={activeTitleHint}
           defaultGrade={activeGradeHint}
-          sourceLabel={
-            bankSource === 'teacher'
-              ? 'Ngân hàng GV'
-              : bankSource === 'd1'
-                ? 'Ngân hàng D1'
-                : 'api.hoc.io.vn'
-          }
+          sourceLabel={bankSource === 'teacher' ? 'Ngân hàng GV' : 'Ngân hàng D1'}
         />
       )}
 
@@ -1739,47 +1797,38 @@ export function QuizBankTab({
         <D1AddQuestionModal
           isOpen={addModalOpen}
           initialTab={addModalTab}
-          bankScope={activeLocalScope}
-          editingRecord={editingLocalRecord}
-          defaultGrade={localScope.grade || 'Toán 9'}
-          defaultChapter={localScope.chapter || 'Học kỳ 1'}
-          defaultLesson={localScope.lesson || ''}
-          defaultQuestionType={localScope.questionType || ''}
-          existingGrades={localExistingGrades}
-          existingChapters={localExistingChapters}
-          existingLessons={localExistingLessons}
+          bankScope={addModalScope}
+          editingRecord={editingRecord}
+          defaultGrade={
+            addModalScope === 'teacher' ? teacherScope.grade || 'Toán 9' : d1DefaultGrade
+          }
+          defaultChapter={
+            addModalScope === 'teacher' ? teacherScope.chapter || 'Học kỳ 1' : d1DefaultChapter
+          }
+          defaultLesson={addModalScope === 'teacher' ? teacherScope.lesson || '' : d1DefaultLesson}
+          defaultQuestionType={
+            addModalScope === 'teacher' ? teacherScope.questionType || '' : d1DefaultQuestionType
+          }
+          existingGrades={addModalScope === 'teacher' ? teacherExistingGrades : d1ExistingGrades}
+          existingChapters={addModalScope === 'teacher' ? teacherExistingChapters : []}
+          existingLessons={addModalScope === 'teacher' ? teacherExistingLessons : []}
           onClose={() => {
             setAddModalOpen(false);
-            setEditingLocalRecord(null);
+            setEditingRecord(null);
           }}
           onSaved={({ insertedCount, targetGrade }) => {
-            setEditingLocalRecord(null);
-            setLocalBanner(
-              `✅ Đã lưu ${insertedCount} câu hỏi vào ${localBankLabel} (${targetGrade})!`,
-            );
-            if (isTeacherBank) {
+            const label = addModalScope === 'teacher' ? 'Ngân hàng GV' : 'Ngân hàng D1';
+            setEditingRecord(null);
+            if (addModalScope === 'teacher') {
+              setTeacherBanner(`✅ Đã lưu ${insertedCount} câu hỏi vào ${label} (${targetGrade})!`);
               void loadTeacherBank(true);
             } else {
-              void loadD1Bank(true);
+              setD1Banner(`✅ Đã lưu ${insertedCount} câu hỏi vào ${label} (${targetGrade})!`);
+              void refreshD1All();
             }
           }}
           onUpdated={(updated, syncSummary) => {
-            if (isTeacherBank) {
-              setTeacherRawItems((prev) =>
-                prev.map((item) => (item.id === updated.id ? updated : item)),
-              );
-            } else {
-              setD1RawItems((prev) =>
-                prev.map((item) => (item.id === updated.id ? updated : item)),
-              );
-            }
-            setLocalSelectedMap((prev) => {
-              if (!prev.has(updated.id)) return prev;
-              const next = new Map(prev);
-              next.set(updated.id, d1RecordToQuizBankQuestion(updated, 0));
-              return next;
-            });
-            setEditingLocalRecord(null);
+            const label = addModalScope === 'teacher' ? 'Ngân hàng GV' : 'Ngân hàng D1';
             const syncNoteParts: string[] = [];
             if (syncSummary && syncSummary.syncedExamCount > 0) {
               syncNoteParts.push(`đã đồng bộ ${syncSummary.syncedExamCount} đề thi`);
@@ -1790,9 +1839,30 @@ export function QuizBankTab({
               );
             }
             const syncNote = syncNoteParts.length > 0 ? ` (${syncNoteParts.join('; ')})` : '';
-            setLocalBanner(
-              `✅ Đã cập nhật câu hỏi #${updated.id} trong ${localBankLabel}${syncNote}!`,
-            );
+            setEditingRecord(null);
+
+            if (addModalScope === 'teacher') {
+              setTeacherRawItems((prev) =>
+                prev.map((item) => (item.id === updated.id ? updated : item)),
+              );
+              setTeacherSelectedMap((prev) => {
+                if (!prev.has(updated.id)) return prev;
+                const next = new Map(prev);
+                next.set(updated.id, d1RecordToQuizBankQuestion(updated, 0));
+                return next;
+              });
+              setTeacherBanner(`✅ Đã cập nhật câu hỏi #${updated.id} trong ${label}${syncNote}!`);
+            } else {
+              setSelectedMap((prev) => {
+                const numId = Number.parseInt(updated.id, 10);
+                if (!prev.has(numId)) return prev;
+                const next = new Map(prev);
+                next.set(numId, d1RecordToQuizBankQuestion(updated, 0));
+                return next;
+              });
+              setD1Banner(`✅ Đã cập nhật câu hỏi #${updated.id} trong ${label}${syncNote}!`);
+              void refreshD1All();
+            }
           }}
         />
       )}

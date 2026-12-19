@@ -44,7 +44,7 @@ export function D1AddQuestionModal({
   initialTab,
   bankScope = 'd1',
   editingRecord = null,
-  defaultGrade = 'Toán 9',
+  defaultGrade = 'Toán 12',
   defaultChapter = 'Học kỳ 1',
   defaultLesson = '',
   defaultQuestionType = '',
@@ -61,7 +61,7 @@ export function D1AddQuestionModal({
   const [activeTab, setActiveTab] = useState<'single' | 'json'>(initialTab);
 
   // Tab 1: Single / Edit question state
-  const [grade, setGrade] = useState(defaultGrade || 'Toán 9');
+  const [grade, setGrade] = useState(defaultGrade || 'Toán 12');
   const [chapter, setChapter] = useState(defaultChapter || 'Học kỳ 1');
   const [lesson, setLesson] = useState(defaultLesson);
   const [questionType, setQuestionType] = useState(defaultQuestionType);
@@ -252,16 +252,36 @@ export function D1AddQuestionModal({
             : correctOption.trim();
 
       if (editingRecord) {
+        const nextGrade = grade.trim() || 'Toán 12';
+        const nextChapter = chapter.trim();
+        const nextLesson = lesson.trim();
+        const nextQuestionType = questionType.trim();
+        const origGrade = (editingRecord.grade || '').trim();
+        const origChapter = (editingRecord.chapter || '').trim();
+        const origLesson = editingRecord.lesson === 'Chung' ? '' : (editingRecord.lesson || '').trim();
+        const origQuestionType =
+          editingRecord.questionType && editingRecord.questionType !== 'Mặc định'
+            ? editingRecord.questionType.trim()
+            : '';
+        const taxonomyUnchanged =
+          nextGrade === origGrade &&
+          nextChapter === origChapter &&
+          nextLesson === origLesson &&
+          nextQuestionType === origQuestionType;
+
         const res = await apiRequest<{
           item: BankQuestionRecord;
           syncSummary?: BankQuestionSyncSummary;
         }>(`/api/v1/admin/bank/${encodeURIComponent(editingRecord.id)}`, {
           method: 'PUT',
           body: {
-            grade: grade.trim() || 'Toán 9',
-            chapter: chapter.trim(),
-            lesson: lesson.trim(),
-            ...(questionType.trim() ? { questionType: questionType.trim() } : {}),
+            grade: nextGrade,
+            chapter: nextChapter,
+            lesson: nextLesson,
+            ...(nextQuestionType ? { questionType: nextQuestionType } : {}),
+            ...(taxonomyUnchanged && editingRecord.questionTypeId
+              ? { questionTypeId: editingRecord.questionTypeId }
+              : {}),
             type,
             question: question.trim(),
             ...(type === 'mcq' || type === 'msq'

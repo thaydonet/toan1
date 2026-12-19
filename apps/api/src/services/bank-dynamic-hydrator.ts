@@ -3,48 +3,11 @@ import {
   normalizeMsqCorrectOption,
   type ExamQuestion,
 } from '@toan1/shared';
-import type { ExamBankQuestionLink } from '../repositories/types.js';
-
-const DEFAULT_QUIZBANK_API_URL = 'https://api.hoc.io.vn';
-const HYDRATE_TIMEOUT_MS = 5_000;
-
-interface RawHocBankQuestion {
-  id?: number | string;
-  question_text?: string | null;
-  question?: string | null;
-  option_a?: string | null;
-  option_b?: string | null;
-  option_c?: string | null;
-  option_d?: string | null;
-  correct_option?: string | null;
-  explanation?: string | null;
-  is_dynamic?: boolean | 0 | 1 | '0' | '1' | 'false' | 'true' | null;
-}
-
-export function extractHocBankQuestionId(
-  q: Pick<ExamQuestion, 'id' | 'source' | 'source_bank' | 'bank_question_id'>,
-): number | null {
-  if (q.source_bank === 'd1') return null;
-  if (
-    typeof q.bank_question_id === 'number' &&
-    Number.isInteger(q.bank_question_id) &&
-    q.bank_question_id > 0
-  ) {
-    return q.bank_question_id;
-  }
-  const match = /^qb_(\d+)$/.exec(q.id || '');
-  if (!match?.[1]) return null;
-  if (q.source_bank === 'hoc_io_vn' || (q.source ?? '').includes('api.hoc.io.vn')) {
-    const parsed = Number.parseInt(match[1], 10);
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-  }
-  return null;
-}
+import type { ExamBankQuestionLink, Toan1Repository } from '../repositories/types.js';
 
 export function extractD1BankQuestionId(
   q: Pick<ExamQuestion, 'id' | 'source_bank' | 'bank_question_id'>,
 ): number | null {
-  if (q.source_bank !== 'd1') return null;
   if (
     typeof q.bank_question_id === 'number' &&
     Number.isInteger(q.bank_question_id) &&
@@ -52,7 +15,8 @@ export function extractD1BankQuestionId(
   ) {
     return q.bank_question_id;
   }
-  const match = /^(?:d1_)?(\d+)$/.exec((q.id || '').trim());
+  if (q.source_bank !== 'd1') return null;
+  const match = /^(?:d1_|qb_)?(\d+)$/.exec((q.id || '').trim());
   if (!match?.[1]) return null;
   const parsed = Number.parseInt(match[1], 10);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
@@ -64,76 +28,35 @@ export function extractExamBankLinks(
 ): ExamBankQuestionLink[] {
   const links: ExamBankQuestionLink[] = [];
   questions.forEach((q, idx) => {
-    if (q.source_bank === 'd1') {
-      const d1Id = extractD1BankQuestionId(q);
-      if (!d1Id) return;
-      links.push({
-        id: `${examId}:${idx + 1}:d1:${d1Id}`,
-        examId,
-        questionOrder: idx + 1,
-        questionUid: q.id,
-        sourceBank: 'd1',
-        bankQuestionId: d1Id,
-        isDynamic: q.is_dynamic === true || hasDynamicTemplateTokens(q),
-      });
-      return;
-    }
-
-    const bankQuestionId = extractHocBankQuestionId(q);
-    if (!bankQuestionId) return;
+    const d1Id = extractD1BankQuestionId(q);
+    if (!d1Id) return;
     links.push({
-      id: `${examId}:${idx + 1}:${bankQuestionId}`,
+      id: `${examId}:${idx + 1}:d1:${d1Id}`,
       examId,
       questionOrder: idx + 1,
       questionUid: q.id,
-      sourceBank: 'hoc_io_vn',
-      bankQuestionId,
+      sourceBank: 'd1',
+      bankQuestionId: d1Id,
       isDynamic: q.is_dynamic === true || hasDynamicTemplateTokens(q),
     });
   });
   return links;
 }
 
-async function fetchHocBankQuestion(
-  baseUrl: string,
-  bankId: number,
-  fetcher: typeof fetch,
-): Promise<RawHocBankQuestion | null> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), HYDRATE_TIMEOUT_MS);
-  try {
-    const res = await fetcher(`${baseUrl}/questions/${bankId}`, {
-      headers: { accept: 'application/json' },
-      signal: controller.signal,
-    });
-    if (!res.ok) return null;
-    const body = (await res.json()) as { data?: RawHocBankQuestion } | RawHocBankQuestion | null;
-    if (!body || typeof body !== 'object') return null;
-    if ('data' in body && body.data && typeof body.data === 'object') {
-      return body.data;
-    }
-    return body as RawHocBankQuestion;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 export async function hydrateBankQuestionsIfNeeded(
   questions: readonly ExamQuestion[],
-  ctx: { quizBankApiUrl?: string; fetchFn?: typeof fetch },
+  ctx: { repo: Toan1Repository },
 ): Promise<{ questions: ExamQuestion[]; changed: boolean }> {
   const idsToFetch = new Set<number>();
 
   for (const q of questions) {
-    const hocId = extractHocBankQuestionId(q);
-    if (!hocId) continue;
+    const d1Id = extractD1BankQuestionId(q);
+    if (!d1Id) continue;
     const needsMetadata =
       q.is_dynamic === undefined || q.bank_question_id === undefined || q.source_bank === undefined;
     const needsRawTemplate = q.is_dynamic === true && !hasDynamicTemplateTokens(q);
     if (needsMetadata || needsRawTemplate) {
-      idsToFetch.add(hocId);
+      idsToFetch.add(d1Id);
     }
   }
 
@@ -141,27 +64,26 @@ export async function hydrateBankQuestionsIfNeeded(
     return { questions: [...questions], changed: false };
   }
 
-  const baseUrl = (ctx.quizBankApiUrl || DEFAULT_QUIZBANK_API_URL).replace(/\/+$/, '');
-  const fetcher = ctx.fetchFn ?? fetch;
-
-  const fetchedMap = new Map<number, RawHocBankQuestion>();
+  const fetchedMap = new Map<
+    number,
+    Awaited<ReturnType<Toan1Repository['getBankQuestionById']>>
+  >();
   await Promise.all(
     Array.from(idsToFetch).map(async (bankId) => {
-      const raw = await fetchHocBankQuestion(baseUrl, bankId, fetcher);
-      if (raw) {
-        fetchedMap.set(bankId, raw);
+      const row = await ctx.repo.getBankQuestionById(String(bankId));
+      if (row) {
+        fetchedMap.set(bankId, row);
       }
     }),
   );
 
   let changed = false;
   const hydrated = questions.map((q) => {
-    const hocId = extractHocBankQuestionId(q);
-    if (!hocId) return q;
+    const d1Id = extractD1BankQuestionId(q);
+    if (!d1Id) return q;
 
-    const raw = fetchedMap.get(hocId);
+    const raw = fetchedMap.get(d1Id);
     if (!raw) {
-      // At least normalize metadata fields if tokens already reveal dynamism
       const tokenDyn = hasDynamicTemplateTokens(q);
       if (
         q.bank_question_id === undefined ||
@@ -171,17 +93,16 @@ export async function hydrateBankQuestionsIfNeeded(
         changed = true;
         return {
           ...q,
-          source_bank: 'hoc_io_vn' as const,
-          bank_question_id: hocId,
+          source_bank: 'd1' as const,
+          bank_question_id: d1Id,
           is_dynamic: q.is_dynamic ?? tokenDyn,
         };
       }
       return q;
     }
 
-    const upstreamQuestion = raw.question_text ?? raw.question ?? '';
     const upstreamTemplate = {
-      question: upstreamQuestion,
+      question: raw.question ?? '',
       option_a: raw.option_a ?? '',
       option_b: raw.option_b ?? '',
       option_c: raw.option_c ?? '',
@@ -191,21 +112,16 @@ export async function hydrateBankQuestionsIfNeeded(
     };
 
     const hasUpstreamTokens = hasDynamicTemplateTokens(upstreamTemplate);
-    const isDynamicFlag =
-      raw.is_dynamic === 1 ||
-      raw.is_dynamic === true ||
-      raw.is_dynamic === '1' ||
-      raw.is_dynamic === 'true' ||
-      hasUpstreamTokens;
+    const isDynamicFlag = raw.is_dynamic === 1 || hasUpstreamTokens;
 
     let next: ExamQuestion = {
       ...q,
-      source_bank: 'hoc_io_vn',
-      bank_question_id: hocId,
+      source_bank: 'd1',
+      bank_question_id: d1Id,
       is_dynamic: isDynamicFlag,
     };
 
-    if (isDynamicFlag && hasUpstreamTokens && upstreamQuestion.trim()) {
+    if (isDynamicFlag && hasUpstreamTokens && upstreamTemplate.question.trim()) {
       let correctOpt = upstreamTemplate.correct_option.trim();
       const hasExpr = hasDynamicTemplateTokens({ correct_option: correctOpt });
       if (!hasExpr) {
@@ -218,7 +134,7 @@ export async function hydrateBankQuestionsIfNeeded(
 
       next = {
         ...next,
-        question: upstreamQuestion,
+        question: upstreamTemplate.question,
         ...(q.type === 'mcq' || q.type === 'msq'
           ? {
               option_a: upstreamTemplate.option_a,

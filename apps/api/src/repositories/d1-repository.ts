@@ -5,6 +5,8 @@ import {
   type AssignmentRecipientSummary,
   type AssignmentStatus,
   type AssignmentType,
+  type ExamDifficulty,
+  type ExamQuestionType,
   type NotificationType,
   type StudentAssignmentItem,
   type TeacherAssignment,
@@ -52,6 +54,16 @@ import type {
   NotificationInsert,
   ProjectInsert,
   ProjectRow,
+  QuizBankChapterRow,
+  QuizBankHierarchySubjectRow,
+  QuizBankLessonRow,
+  QuizBankQuestionItemRow,
+  QuizBankQuestionTypeRow,
+  QuizBankSearchOptions,
+  QuizBankSearchResult,
+  QuizBankStatsRow,
+  QuizBankSubjectRow,
+  QuizBankTypeCountsRow,
   SessionInsert,
   SessionWithUser,
   TeacherStudentRow,
@@ -856,14 +868,14 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         examId: row.exam_id,
         questionOrder: row.question_order,
         questionUid: row.question_uid,
-        sourceBank: row.source_bank === 'd1' ? 'd1' : 'hoc_io_vn',
+        sourceBank: 'd1',
         bankQuestionId: row.bank_question_id,
         isDynamic: row.is_dynamic === 1,
       }));
     },
 
     async listLinkedExamIdsByBankQuestion(
-      sourceBank: 'hoc_io_vn' | 'd1',
+      sourceBank: 'd1',
       bankQuestionId: number,
     ): Promise<string[]> {
       const res = await db
@@ -1560,6 +1572,691 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         totalBankQuestions: Number(bankCountRow?.cnt ?? 0),
         averageScorePercent: Math.round((Number(subRow?.avg_pct ?? 0) + Number.EPSILON) * 10) / 10,
       };
+    },
+
+    async listQuizBankSubjects(): Promise<QuizBankSubjectRow[]> {
+      const res = await db
+        .prepare(
+          `SELECT
+             s.id,
+             s.name,
+             s.slug,
+             s.description,
+             s.grade,
+             COALESCE(s.display_order, 0) AS display_order,
+             s.is_active,
+             COUNT(DISTINCT c.id) AS chapter_count,
+             COUNT(q.id) AS question_count
+           FROM subjects s
+           INNER JOIN chapters c ON c.subject_id = s.id AND c.is_active = 1
+           INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
+           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
+           INNER JOIN questions q ON q.question_type_id = qt.id
+             AND q.is_active = 1
+             AND COALESCE(q.source, '') <> ?
+             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+           WHERE s.is_active = 1
+           GROUP BY s.id
+           HAVING COUNT(q.id) > 0
+           ORDER BY COALESCE(s.display_order, 0) ASC, s.id ASC`,
+        )
+        .bind(TEACHER_PRIVATE_BANK_SOURCE)
+        .all<QuizBankSubjectRow>();
+      return (res.results ?? []).map((r) => ({
+        ...r,
+        id: Number(r.id),
+        grade: r.grade === null ? null : Number(r.grade),
+        display_order: Number(r.display_order ?? 0),
+        is_active: Number(r.is_active),
+        chapter_count: Number(r.chapter_count ?? 0),
+        question_count: Number(r.question_count ?? 0),
+      }));
+    },
+
+    async listQuizBankChapters(subjectId: number): Promise<QuizBankChapterRow[]> {
+      const res = await db
+        .prepare(
+          `SELECT
+             c.id,
+             c.subject_id,
+             c.name,
+             c.slug,
+             c.description,
+             COALESCE(c.display_order, 0) AS display_order,
+             c.is_active,
+             COUNT(q.id) AS question_count
+           FROM chapters c
+           INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
+           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
+           INNER JOIN questions q ON q.question_type_id = qt.id
+             AND q.is_active = 1
+             AND COALESCE(q.source, '') <> ?
+             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+           WHERE c.subject_id = ? AND c.is_active = 1
+           GROUP BY c.id
+           HAVING COUNT(q.id) > 0
+           ORDER BY COALESCE(c.display_order, 0) ASC, COALESCE(c.order_index, 0) ASC, c.id ASC`,
+        )
+        .bind(TEACHER_PRIVATE_BANK_SOURCE, subjectId)
+        .all<QuizBankChapterRow>();
+      return (res.results ?? []).map((r) => ({
+        ...r,
+        id: Number(r.id),
+        subject_id: Number(r.subject_id),
+        display_order: Number(r.display_order ?? 0),
+        is_active: Number(r.is_active),
+        question_count: Number(r.question_count ?? 0),
+      }));
+    },
+
+    async listQuizBankLessons(chapterId: number): Promise<QuizBankLessonRow[]> {
+      const res = await db
+        .prepare(
+          `SELECT
+             l.id,
+             l.chapter_id,
+             l.name,
+             l.slug,
+             l.description,
+             COALESCE(l.display_order, 0) AS display_order,
+             l.is_active,
+             COUNT(q.id) AS question_count
+           FROM lessons l
+           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
+           INNER JOIN questions q ON q.question_type_id = qt.id
+             AND q.is_active = 1
+             AND COALESCE(q.source, '') <> ?
+             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+           WHERE l.chapter_id = ? AND l.is_active = 1
+           GROUP BY l.id
+           HAVING COUNT(q.id) > 0
+           ORDER BY COALESCE(l.display_order, 0) ASC, COALESCE(l.order_index, 0) ASC, l.id ASC`,
+        )
+        .bind(TEACHER_PRIVATE_BANK_SOURCE, chapterId)
+        .all<QuizBankLessonRow>();
+      return (res.results ?? []).map((r) => ({
+        ...r,
+        id: Number(r.id),
+        chapter_id: Number(r.chapter_id),
+        display_order: Number(r.display_order ?? 0),
+        is_active: Number(r.is_active),
+        question_count: Number(r.question_count ?? 0),
+      }));
+    },
+
+    async listQuizBankQuestionTypes(lessonId: number): Promise<QuizBankQuestionTypeRow[]> {
+      const res = await db
+        .prepare(
+          `SELECT
+             qt.id,
+             qt.lesson_id,
+             qt.name,
+             qt.slug,
+             qt.description,
+             COALESCE(qt.difficulty_level, 'medium') AS difficulty_level,
+             COALESCE(qt.display_order, 0) AS display_order,
+             qt.is_active,
+             COUNT(q.id) AS question_count
+           FROM question_types qt
+           INNER JOIN questions q ON q.question_type_id = qt.id
+             AND q.is_active = 1
+             AND COALESCE(q.source, '') <> ?
+             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+           WHERE qt.lesson_id = ? AND qt.is_active = 1
+           GROUP BY qt.id
+           HAVING COUNT(q.id) > 0
+           ORDER BY COALESCE(qt.display_order, 0) ASC, COALESCE(qt.order_index, 0) ASC, qt.id ASC`,
+        )
+        .bind(TEACHER_PRIVATE_BANK_SOURCE, lessonId)
+        .all<QuizBankQuestionTypeRow>();
+      return (res.results ?? []).map((r) => ({
+        ...r,
+        id: Number(r.id),
+        lesson_id: Number(r.lesson_id),
+        display_order: Number(r.display_order ?? 0),
+        is_active: Number(r.is_active),
+        question_count: Number(r.question_count ?? 0),
+      }));
+    },
+
+    async getQuizBankHierarchy(): Promise<QuizBankHierarchySubjectRow[]> {
+      const res = await db
+        .prepare(
+          `SELECT
+             s.id AS s_id, s.name AS s_name, s.slug AS s_slug, s.description AS s_desc,
+             s.grade AS s_grade, COALESCE(s.display_order, 0) AS s_order, s.is_active AS s_active,
+             c.id AS c_id, c.name AS c_name, c.slug AS c_slug, c.description AS c_desc,
+             COALESCE(c.display_order, 0) AS c_order, c.is_active AS c_active,
+             l.id AS l_id, l.name AS l_name, l.slug AS l_slug, l.description AS l_desc,
+             COALESCE(l.display_order, 0) AS l_order, l.is_active AS l_active,
+             qt.id AS qt_id, qt.name AS qt_name, qt.slug AS qt_slug, qt.description AS qt_desc,
+             COALESCE(qt.difficulty_level, 'medium') AS qt_diff,
+             COALESCE(qt.display_order, 0) AS qt_order, qt.is_active AS qt_active,
+             COUNT(q.id) AS q_count
+           FROM subjects s
+           INNER JOIN chapters c ON c.subject_id = s.id AND c.is_active = 1
+           INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
+           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
+           INNER JOIN questions q ON q.question_type_id = qt.id
+             AND q.is_active = 1
+             AND COALESCE(q.source, '') <> ?
+             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+           WHERE s.is_active = 1
+           GROUP BY s.id, c.id, l.id, qt.id
+           HAVING COUNT(q.id) > 0
+           ORDER BY s_order ASC, s.id ASC, c_order ASC, c.id ASC, l_order ASC, l.id ASC, qt_order ASC, qt.id ASC`,
+        )
+        .bind(TEACHER_PRIVATE_BANK_SOURCE)
+        .all<{
+          s_id: number;
+          s_name: string;
+          s_slug: string;
+          s_desc: string | null;
+          s_grade: number | null;
+          s_order: number;
+          s_active: number;
+          c_id: number;
+          c_name: string;
+          c_slug: string;
+          c_desc: string | null;
+          c_order: number;
+          c_active: number;
+          l_id: number;
+          l_name: string;
+          l_slug: string;
+          l_desc: string | null;
+          l_order: number;
+          l_active: number;
+          qt_id: number;
+          qt_name: string;
+          qt_slug: string;
+          qt_desc: string | null;
+          qt_diff: string;
+          qt_order: number;
+          qt_active: number;
+          q_count: number;
+        }>();
+
+      const subjectsMap = new Map<number, QuizBankHierarchySubjectRow>();
+      const chaptersMap = new Map<number, QuizBankHierarchySubjectRow['chapters'][number]>();
+      const lessonsMap = new Map<
+        number,
+        QuizBankHierarchySubjectRow['chapters'][number]['lessons'][number]
+      >();
+
+      for (const r of res.results ?? []) {
+        const sId = Number(r.s_id);
+        const cId = Number(r.c_id);
+        const lId = Number(r.l_id);
+        const qCount = Number(r.q_count ?? 0);
+
+        let subj = subjectsMap.get(sId);
+        if (!subj) {
+          subj = {
+            id: sId,
+            name: r.s_name,
+            slug: r.s_slug,
+            description: r.s_desc,
+            grade: r.s_grade === null ? null : Number(r.s_grade),
+            display_order: Number(r.s_order),
+            is_active: Number(r.s_active),
+            chapter_count: 0,
+            question_count: 0,
+            chapters: [],
+          };
+          subjectsMap.set(sId, subj);
+        }
+
+        let chap = chaptersMap.get(cId);
+        if (!chap) {
+          chap = {
+            id: cId,
+            subject_id: sId,
+            name: r.c_name,
+            slug: r.c_slug,
+            description: r.c_desc,
+            display_order: Number(r.c_order),
+            is_active: Number(r.c_active),
+            question_count: 0,
+            lessons: [],
+          };
+          chaptersMap.set(cId, chap);
+          subj.chapters.push(chap);
+          subj.chapter_count = subj.chapters.length;
+        }
+
+        let les = lessonsMap.get(lId);
+        if (!les) {
+          les = {
+            id: lId,
+            chapter_id: cId,
+            name: r.l_name,
+            slug: r.l_slug,
+            description: r.l_desc,
+            display_order: Number(r.l_order),
+            is_active: Number(r.l_active),
+            question_count: 0,
+            question_types: [],
+          };
+          lessonsMap.set(lId, les);
+          chap.lessons.push(les);
+        }
+
+        les.question_types.push({
+          id: Number(r.qt_id),
+          lesson_id: lId,
+          name: r.qt_name,
+          slug: r.qt_slug,
+          description: r.qt_desc,
+          difficulty_level: r.qt_diff,
+          display_order: Number(r.qt_order),
+          is_active: Number(r.qt_active),
+          question_count: qCount,
+        });
+        les.question_count += qCount;
+        chap.question_count += qCount;
+        subj.question_count += qCount;
+      }
+
+      return [...subjectsMap.values()];
+    },
+
+    async getQuizBankStats(): Promise<QuizBankStatsRow> {
+      const [typeRow, diffRows, subjRows] = await Promise.all([
+        db
+          .prepare(
+            `SELECT
+               COUNT(*) AS total,
+               SUM(CASE WHEN q.type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
+               SUM(CASE WHEN q.type IN ('msq', 'tf') THEN 1 ELSE 0 END) AS msq,
+               SUM(CASE WHEN q.type = 'sa' THEN 1 ELSE 0 END) AS sa,
+               SUM(CASE WHEN q.type = 'tl' THEN 1 ELSE 0 END) AS tl
+             FROM questions q
+             WHERE q.is_active = 1
+               AND COALESCE(q.source, '') <> ?
+               AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
+          )
+          .bind(TEACHER_PRIVATE_BANK_SOURCE)
+          .first<{
+            total: number;
+            mcq: number | null;
+            msq: number | null;
+            sa: number | null;
+            tl: number | null;
+          }>(),
+        db
+          .prepare(
+            `SELECT COALESCE(q.difficulty, 'medium') AS difficulty, COUNT(*) AS cnt
+             FROM questions q
+             WHERE q.is_active = 1
+               AND COALESCE(q.source, '') <> ?
+               AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+             GROUP BY COALESCE(q.difficulty, 'medium')`,
+          )
+          .bind(TEACHER_PRIVATE_BANK_SOURCE)
+          .all<{ difficulty: string; cnt: number }>(),
+        db
+          .prepare(
+            `SELECT
+               s.id,
+               s.name,
+               COUNT(q.id) AS cnt,
+               SUM(CASE WHEN q.type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
+               SUM(CASE WHEN q.type IN ('msq', 'tf') THEN 1 ELSE 0 END) AS msq,
+               SUM(CASE WHEN q.type = 'sa' THEN 1 ELSE 0 END) AS sa,
+               SUM(CASE WHEN q.type = 'tl' THEN 1 ELSE 0 END) AS tl
+             FROM subjects s
+             INNER JOIN chapters c ON c.subject_id = s.id AND c.is_active = 1
+             INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
+             INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
+             INNER JOIN questions q ON q.question_type_id = qt.id
+               AND q.is_active = 1
+               AND COALESCE(q.source, '') <> ?
+               AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+             WHERE s.is_active = 1
+             GROUP BY s.id
+             HAVING COUNT(q.id) > 0
+             ORDER BY COALESCE(s.display_order, 0) ASC, s.id ASC`,
+          )
+          .bind(TEACHER_PRIVATE_BANK_SOURCE)
+          .all<{
+            id: number;
+            name: string;
+            cnt: number;
+            mcq: number | null;
+            msq: number | null;
+            sa: number | null;
+            tl: number | null;
+          }>(),
+      ]);
+
+      const byDifficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0 };
+      for (const r of diffRows.results ?? []) {
+        byDifficulty[r.difficulty] = Number(r.cnt ?? 0);
+      }
+
+      return {
+        total_questions: Number(typeRow?.total ?? 0),
+        by_type: {
+          mcq: Number(typeRow?.mcq ?? 0),
+          msq: Number(typeRow?.msq ?? 0),
+          sa: Number(typeRow?.sa ?? 0),
+          tl: Number(typeRow?.tl ?? 0),
+        },
+        by_difficulty: byDifficulty,
+        by_subject: (subjRows.results ?? []).map((r) => ({
+          id: Number(r.id),
+          name: r.name,
+          count: Number(r.cnt ?? 0),
+          by_type: {
+            mcq: Number(r.mcq ?? 0),
+            msq: Number(r.msq ?? 0),
+            sa: Number(r.sa ?? 0),
+            tl: Number(r.tl ?? 0),
+          },
+        })),
+      };
+    },
+
+    async searchQuizBankQuestions(options: QuizBankSearchOptions): Promise<QuizBankSearchResult> {
+      const conditions: string[] = [
+        `q.is_active = 1`,
+        `COALESCE(q.source, '') <> ?`,
+        `(q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
+      ];
+      const bindings: unknown[] = [TEACHER_PRIVATE_BANK_SOURCE];
+
+      if (options.questionTypeId) {
+        conditions.push(`q.question_type_id = ?`);
+        bindings.push(options.questionTypeId);
+      }
+      if (options.lessonId) {
+        conditions.push(`qt.lesson_id = ?`);
+        bindings.push(options.lessonId);
+      }
+      if (options.chapterId) {
+        conditions.push(`l.chapter_id = ?`);
+        bindings.push(options.chapterId);
+      }
+      if (options.subjectId) {
+        conditions.push(`c.subject_id = ?`);
+        bindings.push(options.subjectId);
+      }
+      if (options.difficulty) {
+        conditions.push(`q.difficulty = ?`);
+        bindings.push(options.difficulty);
+      }
+      if (options.isDynamic !== undefined) {
+        conditions.push(`COALESCE(q.is_dynamic, 0) = ?`);
+        bindings.push(options.isDynamic ? 1 : 0);
+      }
+
+      const trimmedQ = options.q?.trim() ?? '';
+      if (trimmedQ) {
+        const pattern = `%${escapeSqlLike(trimmedQ)}%`;
+        if (/^\d+$/.test(trimmedQ)) {
+          conditions.push(
+            `(q.id = ? OR q.question_text LIKE ? ESCAPE '\\' OR s.name LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\' OR qt.name LIKE ? ESCAPE '\\')`,
+          );
+          bindings.push(Number.parseInt(trimmedQ, 10), pattern, pattern, pattern, pattern, pattern);
+        } else {
+          conditions.push(
+            `(q.question_text LIKE ? ESCAPE '\\' OR s.name LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\' OR qt.name LIKE ? ESCAPE '\\')`,
+          );
+          bindings.push(pattern, pattern, pattern, pattern, pattern);
+        }
+      }
+
+      const baseFrom = `
+        FROM questions q
+        LEFT JOIN question_types qt ON qt.id = q.question_type_id
+        LEFT JOIN lessons l ON l.id = qt.lesson_id
+        LEFT JOIN chapters c ON c.id = l.chapter_id
+        LEFT JOIN subjects s ON s.id = c.subject_id
+      `;
+      const baseWhere = conditions.join(' AND ');
+
+      const countsRow = await db
+        .prepare(
+          `SELECT
+             COUNT(*) AS total,
+             SUM(CASE WHEN q.type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
+             SUM(CASE WHEN q.type IN ('msq', 'tf') THEN 1 ELSE 0 END) AS msq,
+             SUM(CASE WHEN q.type = 'sa' THEN 1 ELSE 0 END) AS sa,
+             SUM(CASE WHEN q.type = 'tl' THEN 1 ELSE 0 END) AS tl
+           ${baseFrom}
+           WHERE ${baseWhere}`,
+        )
+        .bind(...bindings)
+        .first<{
+          total: number;
+          mcq: number | null;
+          msq: number | null;
+          sa: number | null;
+          tl: number | null;
+        }>();
+
+      const byType: QuizBankTypeCountsRow = {
+        mcq: Number(countsRow?.mcq ?? 0),
+        msq: Number(countsRow?.msq ?? 0),
+        sa: Number(countsRow?.sa ?? 0),
+        tl: Number(countsRow?.tl ?? 0),
+      };
+
+      const itemConditions = [...conditions];
+      const itemBindings = [...bindings];
+      let filteredTotal = Number(countsRow?.total ?? 0);
+
+      if (options.type) {
+        if (options.type === 'msq') {
+          itemConditions.push(`q.type IN ('msq', 'tf')`);
+          filteredTotal = byType.msq;
+        } else {
+          itemConditions.push(`q.type = ?`);
+          itemBindings.push(options.type);
+          filteredTotal = byType[options.type];
+        }
+      }
+
+      const safePerPage = Math.max(1, Math.min(100, options.perPage));
+      const safePage = Math.max(1, options.page);
+      const offset = (safePage - 1) * safePerPage;
+
+      const itemsRes = await db
+        .prepare(
+          `SELECT
+             q.id,
+             q.question_type_id,
+             CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
+             q.question_text,
+             q.option_a,
+             q.option_b,
+             q.option_c,
+             q.option_d,
+             q.correct_option,
+             q.explanation,
+             COALESCE(q.difficulty, 'medium') AS difficulty,
+             COALESCE(q.is_dynamic, 0) AS is_dynamic,
+             q.source,
+             q.tags,
+             COALESCE(q.view_count, 0) AS view_count,
+             COALESCE(q.use_count, 0) AS use_count,
+             q.is_active,
+             q.created_by,
+             q.created_at,
+             q.updated_at,
+             COALESCE(s.name, 'Khác') AS subject_name,
+             COALESCE(c.name, '') AS chapter_name,
+             COALESCE(l.name, '') AS lesson_name,
+             COALESCE(qt.name, '') AS question_type_name
+           ${baseFrom}
+           WHERE ${itemConditions.join(' AND ')}
+           ORDER BY q.id DESC
+           LIMIT ? OFFSET ?`,
+        )
+        .bind(...itemBindings, safePerPage, offset)
+        .all<QuizBankQuestionItemRow>();
+
+      return {
+        items: (itemsRes.results ?? []).map((r) => ({
+          ...r,
+          id: Number(r.id),
+          question_type_id: Number(r.question_type_id),
+          type: (r.type === 'msq' || r.type === 'sa' || r.type === 'tl'
+            ? r.type
+            : 'mcq') as ExamQuestionType,
+          difficulty: (r.difficulty === 'easy' || r.difficulty === 'hard'
+            ? r.difficulty
+            : 'medium') as ExamDifficulty,
+          is_dynamic: Number(r.is_dynamic ?? 0),
+          view_count: Number(r.view_count ?? 0),
+          use_count: Number(r.use_count ?? 0),
+          is_active: Number(r.is_active ?? 1),
+        })),
+        total: filteredTotal,
+        page: safePage,
+        perPage: safePerPage,
+        byType,
+      };
+    },
+
+    async getQuizBankQuestionById(id: number): Promise<QuizBankQuestionItemRow | null> {
+      if (!Number.isInteger(id) || id <= 0) return null;
+      const row = await db
+        .prepare(
+          `SELECT
+             q.id,
+             q.question_type_id,
+             CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
+             q.question_text,
+             q.option_a,
+             q.option_b,
+             q.option_c,
+             q.option_d,
+             q.correct_option,
+             q.explanation,
+             COALESCE(q.difficulty, 'medium') AS difficulty,
+             COALESCE(q.is_dynamic, 0) AS is_dynamic,
+             q.source,
+             q.tags,
+             COALESCE(q.view_count, 0) AS view_count,
+             COALESCE(q.use_count, 0) AS use_count,
+             q.is_active,
+             q.created_by,
+             q.created_at,
+             q.updated_at,
+             COALESCE(s.name, 'Khác') AS subject_name,
+             COALESCE(c.name, '') AS chapter_name,
+             COALESCE(l.name, '') AS lesson_name,
+             COALESCE(qt.name, '') AS question_type_name
+           FROM questions q
+           LEFT JOIN question_types qt ON qt.id = q.question_type_id
+           LEFT JOIN lessons l ON l.id = qt.lesson_id
+           LEFT JOIN chapters c ON c.id = l.chapter_id
+           LEFT JOIN subjects s ON s.id = c.subject_id
+           WHERE q.id = ?
+             AND q.is_active = 1
+             AND COALESCE(q.source, '') <> ?
+             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
+           LIMIT 1`,
+        )
+        .bind(id, TEACHER_PRIVATE_BANK_SOURCE)
+        .first<QuizBankQuestionItemRow>();
+      if (!row) return null;
+      return {
+        ...row,
+        id: Number(row.id),
+        question_type_id: Number(row.question_type_id),
+        type: (row.type === 'msq' || row.type === 'sa' || row.type === 'tl'
+          ? row.type
+          : 'mcq') as ExamQuestionType,
+        difficulty: (row.difficulty === 'easy' || row.difficulty === 'hard'
+          ? row.difficulty
+          : 'medium') as ExamDifficulty,
+        is_dynamic: Number(row.is_dynamic ?? 0),
+        view_count: Number(row.view_count ?? 0),
+        use_count: Number(row.use_count ?? 0),
+        is_active: Number(row.is_active ?? 1),
+      };
+    },
+
+    async getRandomQuizBankQuestions(options: {
+      questionTypeIds?: number[];
+      difficulty?: ExamDifficulty;
+      count: number;
+    }): Promise<QuizBankQuestionItemRow[]> {
+      const conditions: string[] = [
+        `q.is_active = 1`,
+        `COALESCE(q.source, '') <> ?`,
+        `(q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
+      ];
+      const bindings: unknown[] = [TEACHER_PRIVATE_BANK_SOURCE];
+
+      const ids = (options.questionTypeIds ?? []).filter((n) => Number.isInteger(n) && n > 0);
+      if (ids.length > 0) {
+        conditions.push(`q.question_type_id IN (${ids.map(() => '?').join(', ')})`);
+        bindings.push(...ids);
+      }
+      if (options.difficulty) {
+        conditions.push(`q.difficulty = ?`);
+        bindings.push(options.difficulty);
+      }
+
+      const limit = Math.max(1, Math.min(100, options.count));
+      const res = await db
+        .prepare(
+          `SELECT
+             q.id,
+             q.question_type_id,
+             CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
+             q.question_text,
+             q.option_a,
+             q.option_b,
+             q.option_c,
+             q.option_d,
+             q.correct_option,
+             q.explanation,
+             COALESCE(q.difficulty, 'medium') AS difficulty,
+             COALESCE(q.is_dynamic, 0) AS is_dynamic,
+             q.source,
+             q.tags,
+             COALESCE(q.view_count, 0) AS view_count,
+             COALESCE(q.use_count, 0) AS use_count,
+             q.is_active,
+             q.created_by,
+             q.created_at,
+             q.updated_at,
+             COALESCE(s.name, 'Khác') AS subject_name,
+             COALESCE(c.name, '') AS chapter_name,
+             COALESCE(l.name, '') AS lesson_name,
+             COALESCE(qt.name, '') AS question_type_name
+           FROM questions q
+           LEFT JOIN question_types qt ON qt.id = q.question_type_id
+           LEFT JOIN lessons l ON l.id = qt.lesson_id
+           LEFT JOIN chapters c ON c.id = l.chapter_id
+           LEFT JOIN subjects s ON s.id = c.subject_id
+           WHERE ${conditions.join(' AND ')}
+           ORDER BY RANDOM()
+           LIMIT ?`,
+        )
+        .bind(...bindings, limit)
+        .all<QuizBankQuestionItemRow>();
+
+      return (res.results ?? []).map((r) => ({
+        ...r,
+        id: Number(r.id),
+        question_type_id: Number(r.question_type_id),
+        type: (r.type === 'msq' || r.type === 'sa' || r.type === 'tl'
+          ? r.type
+          : 'mcq') as ExamQuestionType,
+        difficulty: (r.difficulty === 'easy' || r.difficulty === 'hard'
+          ? r.difficulty
+          : 'medium') as ExamDifficulty,
+        is_dynamic: Number(r.is_dynamic ?? 0),
+        view_count: Number(r.view_count ?? 0),
+        use_count: Number(r.use_count ?? 0),
+        is_active: Number(r.is_active ?? 1),
+      }));
     },
 
     async listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]> {

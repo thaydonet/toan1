@@ -64,7 +64,7 @@ export interface ExamQuestion {
   difficulty?: ExamDifficulty;
   points?: number;
   source?: string;
-  source_bank?: 'hoc_io_vn' | 'd1';
+  source_bank?: 'd1';
   bank_question_id?: number;
   is_dynamic?: boolean;
   needs_review?: boolean;

@@ -106,7 +106,7 @@ export interface QuizBankQuestion {
   chapterName?: string;
   lessonName?: string;
   questionTypeName?: string;
-  sourceBank?: 'hoc_io_vn' | 'd1' | 'teacher';
+  sourceBank?: 'd1' | 'teacher';
   rawId?: string;
   createdAt?: string;
 }
@@ -145,6 +145,15 @@ const questionTypesCache = new Map<number, QuizBankQuestionType[]>();
 const typeCountsCache = new Map<number, QuizBankTypeCounts>();
 
 export function clearQuizBankTypeCountsCache(): void {
+  typeCountsCache.clear();
+}
+
+export function clearQuizBankCache(): void {
+  subjectsCache = null;
+  statsCache = null;
+  chaptersCache.clear();
+  lessonsCache.clear();
+  questionTypesCache.clear();
   typeCountsCache.clear();
 }
 
@@ -224,6 +233,8 @@ export function mapApiQuestionToQuizBankQuestion(raw: ApiRawQuizBankQuestion): Q
     ...(raw.chapter_name ? { chapterName: raw.chapter_name } : {}),
     ...(raw.lesson_name ? { lessonName: raw.lesson_name } : {}),
     ...(raw.question_type_name ? { questionTypeName: raw.question_type_name } : {}),
+    sourceBank: 'd1',
+    rawId: String(raw.id),
     ...(raw.created_at ? { createdAt: raw.created_at } : {}),
   };
 }
@@ -273,18 +284,15 @@ export function toExamQuestion(
 
   const sourceParts = [q.subjectName, q.chapterName, q.lessonName].filter(Boolean);
   const isTeacherBank = q.sourceBank === 'teacher';
-  const isD1 = q.sourceBank === 'd1' || isTeacherBank;
   const localBankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
-  const resolvedBankQuestionId = isD1
-    ? /^\d+$/.test(q.rawId ?? '')
-      ? Number.parseInt(q.rawId!, 10)
-      : q.id > 0
-        ? q.id
-        : undefined
-    : q.id;
+  const resolvedBankQuestionId = /^\d+$/.test(q.rawId ?? '')
+    ? Number.parseInt(q.rawId!, 10)
+    : q.id > 0
+      ? q.id
+      : undefined;
 
   return {
-    id: isD1 ? q.rawId || `d1_${q.id}` : `qb_${q.id}`,
+    id: q.rawId || String(q.id),
     type: q.type,
     question,
     ...(q.type === 'mcq' || q.type === 'msq'
@@ -298,25 +306,25 @@ export function toExamQuestion(
     correct_option,
     explanation,
     difficulty: q.difficulty,
-    source_bank: isD1 ? 'd1' : 'hoc_io_vn',
+    source_bank: 'd1',
     ...(resolvedBankQuestionId !== undefined ? { bank_question_id: resolvedBankQuestionId } : {}),
     is_dynamic: q.isDynamic,
-    source: isD1
-      ? sourceParts.length > 0
-        ? `${localBankLabel} · ${sourceParts.join(' › ')}`
-        : localBankLabel
-      : sourceParts.length > 0
-        ? `api.hoc.io.vn · ${sourceParts.join(' › ')}`
-        : 'api.hoc.io.vn',
+    source:
+      sourceParts.length > 0 ? `${localBankLabel} · ${sourceParts.join(' › ')}` : localBankLabel,
   };
 }
 
 export function sortQuizBankSubjects(subjects: readonly QuizBankSubject[]): QuizBankSubject[] {
   const rank = (s: QuizBankSubject): number => {
     const name = s.name.toLowerCase();
-    if (/toán\s*12/.test(name)) return 1;
-    if (/toán\s*11/.test(name)) return 2;
-    if (/toán\s*10/.test(name)) return 3;
+    const isKntt = /kết nối tri thức|kntt|chân trời|cánh diều/.test(name);
+    if (isKntt) {
+      const m = /\b(1[0-2]|[1-9])\b/.exec(name);
+      return 50 + (m?.[1] ? 20 - Number.parseInt(m[1], 10) : 20);
+    }
+    if (/toán\s*12\b/.test(name)) return 1;
+    if (/toán\s*11\b/.test(name)) return 2;
+    if (/toán\s*10\b/.test(name)) return 3;
     if (/thpt/.test(name)) return 4;
     const numMatch = /\b(\d+)\b/.exec(name);
     if (numMatch?.[1]) return 10 + (20 - Number.parseInt(numMatch[1], 10));
@@ -394,12 +402,17 @@ export async function fetchQuizBankStats(forceRefresh = false): Promise<QuizBank
 
 export async function fetchQuizBankQuestionsByType(
   questionTypeId: number,
-  options: { page?: number; perPage?: number } = {},
+  options: { page?: number; perPage?: number; type?: ExamQuestionType } = {},
 ): Promise<QuizBankPaginatedResult> {
   const page = options.page ?? 1;
   const perPage = options.perPage ?? 50;
+  const query = new URLSearchParams({
+    page: String(page),
+    per_page: String(perPage),
+    ...(options.type ? { type: options.type } : {}),
+  });
   const res = await apiRequest<ApiEnvelope<ApiRawQuizBankQuestion[]>>(
-    `/api/v1/quizbank/question-types/${questionTypeId}/questions?page=${page}&per_page=${perPage}`,
+    `/api/v1/quizbank/question-types/${questionTypeId}/questions?${query.toString()}`,
     { token: null },
   );
   const rawList = res.data ?? [];
@@ -489,6 +502,7 @@ export async function searchQuizBankQuestions(
     chapterId?: number;
     lessonId?: number;
     questionTypeId?: number;
+    type?: ExamQuestionType;
     difficulty?: ExamDifficulty;
     isDynamic?: boolean;
     page?: number;
@@ -501,6 +515,7 @@ export async function searchQuizBankQuestions(
   if (params.chapterId) query.set('chapter_id', String(params.chapterId));
   if (params.lessonId) query.set('lesson_id', String(params.lessonId));
   if (params.questionTypeId) query.set('question_type_id', String(params.questionTypeId));
+  if (params.type) query.set('type', params.type);
   if (params.difficulty) query.set('difficulty', params.difficulty);
   if (params.isDynamic !== undefined) query.set('is_dynamic', String(params.isDynamic));
   query.set('page', String(params.page ?? 1));
@@ -604,7 +619,7 @@ export function exportQuizBankJson(questions: readonly QuizBankQuestion[], title
   const materialized = questions.map((q) => toExamQuestion(q, { materializeDynamic: true }));
   const payload = {
     title,
-    source: 'api.hoc.io.vn',
+    source: 'Ngân hàng D1',
     created_at: new Date().toISOString(),
     questions: materialized,
   };

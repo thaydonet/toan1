@@ -14,7 +14,7 @@ describe('DynamicQuestionEngine', () => {
     expect(isDynamicQuestionTemplate({ question: 'Dấu iff(!a! > 0, dương, âm)' })).toBe(true);
   });
 
-  it('evaluates range, choice, exclusion, and HTML table dynamic questions from api.hoc.io.vn', () => {
+  it('evaluates range, choice, exclusion, and HTML table dynamic questions from D1 bank', () => {
     const template = {
       question:
         'Bảng thống kê sau ghi lại chiều cao:<table style="width:100%"><tr><th>$[!a:10:14!; {tinh: !a:10:14! + !d(2,3,4)!})$</th></tr></table>',
