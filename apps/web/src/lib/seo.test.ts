@@ -46,6 +46,7 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/games/2048/');
     expect(locs).toContain('https://toan1.com/games/math-match/');
     expect(locs).toContain('https://toan1.com/games/number-match/');
+    expect(locs).toContain('https://toan1.com/games/ran-san-moi/');
     expect(locs).not.toContain('https://toan1.com/play/');
     expect(locs).toContain('https://toan1.com/kham-pha/');
     expect(locs).toContain('https://toan1.com/kham-pha/lop-1/');
@@ -89,7 +90,7 @@ describe('seo, sitemap, and rss helpers', () => {
 
     const buildDate = new Date('2026-12-06T10:00:00Z');
     const items = getRssItems(SITE_ORIGIN, buildDate);
-    expect(items.length).toBe(365);
+    expect(items.length).toBe(364);
 
     const xml = buildRssXml(items, buildDate, SITE_ORIGIN);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);

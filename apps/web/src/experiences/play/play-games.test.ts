@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { getDailyQuestRounds } from './daily-challenge/daily-quest-data.js';
 import {
   GEOMETRY_LEVELS,
   clampGridPoint,
@@ -25,13 +24,5 @@ describe('Play MVP game logic', () => {
     }
 
     expect(clampGridPoint({ x: 99, y: -99 })).toEqual({ x: 5, y: -4 });
-  });
-
-  it('builds deterministic 3-round daily quests by UTC calendar date', () => {
-    const q1 = getDailyQuestRounds(new Date('2026-12-04T02:00:00Z'), 3);
-    const q2 = getDailyQuestRounds(new Date('2026-12-04T22:00:00Z'), 3);
-    expect(q1.dateKey).toBe('2026-12-04');
-    expect(q1.rounds).toHaveLength(3);
-    expect(q1.rounds.map((r) => r.id)).toEqual(q2.rounds.map((r) => r.id));
   });
 });

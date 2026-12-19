@@ -479,8 +479,8 @@ export default function GeometryChallenge(_props: ExperienceComponentProps) {
             <button type="button" className="btn btn-primary" onClick={handleRestart}>
               Chơi lại
             </button>
-            <a className="btn btn-secondary" href="/games/daily-challenge/">
-              Làm Daily Math Quest →
+            <a className="btn btn-secondary" href="/games/logic-puzzle/">
+              Chơi Câu đố Tư duy Logic →
             </a>
           </div>
         </div>

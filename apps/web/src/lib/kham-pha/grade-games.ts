@@ -151,9 +151,9 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   // Lớp 9
   {
     grade: 9,
-    title: 'Bắn bóng Parabol trúng rổ',
-    href: '/games/daily-challenge/',
-    kind: 'play-experience',
+    title: 'Tăng tốc 60s Hàm số bậc hai & Xác suất',
+    href: '/dau-truong-toan/lop-9/?format=speed60',
+    kind: 'edu-game',
   },
   {
     grade: 9,
@@ -177,9 +177,9 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   },
   {
     grade: 10,
-    title: 'Đoán Hàm bậc hai & Conic',
-    href: '/games/daily-challenge/',
-    kind: 'play-experience',
+    title: 'Đấu nhóm Hàm bậc hai & Ba đường Conic',
+    href: '/dau-truong-toan/lop-10/?mode=nhom',
+    kind: 'edu-game',
   },
   // Lớp 11
   {
@@ -203,9 +203,9 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   // Lớp 12
   {
     grade: 12,
-    title: 'Tính nhanh Diện tích Cong',
-    href: '/games/daily-challenge/',
-    kind: 'play-experience',
+    title: 'Đề 10 câu Nguyên hàm & Tích phân',
+    href: '/dau-truong-toan/lop-12/?format=exam10',
+    kind: 'edu-game',
   },
   {
     grade: 12,

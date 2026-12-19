@@ -92,6 +92,7 @@ export function getSitemapEntries(
     '/games/2048/',
     '/games/math-match/',
     '/games/number-match/',
+    '/games/ran-san-moi/',
   ];
   for (const page of gamePages) {
     push(page, 'monthly', '0.8');

@@ -10,7 +10,14 @@ import { RewardsBar } from './RewardsBar';
 import './games.css';
 
 type EntertainmentGameId =
-  'caro' | 'chess' | 'xiangqi' | 'sudoku' | '2048' | 'math-match' | 'number-match';
+  | 'caro'
+  | 'chess'
+  | 'xiangqi'
+  | 'sudoku'
+  | '2048'
+  | 'math-match'
+  | 'number-match'
+  | 'snake';
 
 interface EntertainmentGameMeta {
   id: EntertainmentGameId;
@@ -78,6 +85,14 @@ const ENTERTAINMENT_GAMES: readonly EntertainmentGameMeta[] = [
     subtitle: 'Ghép cặp số bằng nhau hoặc cộng lại bằng 10 để xoá sạch bàn 9 cột',
     href: '/games/number-match/',
   },
+  {
+    id: 'snake',
+    title: 'Rắn Săn Mồi',
+    icon: '🐍',
+    badge: '3 tốc độ',
+    subtitle: 'Điều khiển rắn ăn mồi, dài thêm và giữ kỷ lục',
+    href: '/games/ran-san-moi/',
+  },
 ];
 
 /** Legacy `?game=<id>` links on /games/ now live on their own play pages. */
@@ -89,6 +104,7 @@ const LEGACY_GAME_ROUTES: Record<EntertainmentGameId, string> = {
   '2048': '/games/2048/',
   'math-match': '/games/math-match/',
   'number-match': '/games/number-match/',
+  snake: '/games/ran-san-moi/',
 };
 
 export function GamesHub() {
@@ -159,9 +175,9 @@ export function GamesHub() {
               Kho Trò chơi Trí tuệ &amp; Giải trí
             </h1>
             <p className="section-subtitle">
-              Thư giãn và rèn tư duy với Cờ Caro, Cờ Vua, Cờ Tướng, Sudoku 9×9, 2048, Number Match
-              cùng 3 thử thách logic. Chọn một trò chơi để mở màn chơi riêng. Tích điểm, mở huy hiệu
-              và dùng chung ví Xu / Sao với{' '}
+              Thư giãn và rèn tư duy với Cờ Caro, Cờ Vua, Cờ Tướng, Sudoku 9×9, 2048, Number Match,
+              Rắn Săn Mồi cùng 3 thử thách logic. Chọn một trò chơi để mở màn chơi riêng. Tích
+              điểm, mở huy hiệu và dùng chung ví Xu / Sao với{' '}
               <a className="font-bold text-brand underline" href="/dau-truong-toan/">
                 Đấu trường Toán Game Show
               </a>
@@ -222,21 +238,6 @@ export function GamesHub() {
               </a>
             </div>
             <div className="discoveries-grid">
-              <a className="discovery-card" href="/games/daily-challenge/">
-                <div>
-                  <div className="discovery-card__top">
-                    <span className="badge badge--secondary">3 câu / ngày</span>
-                    <span className="badge badge--success">Đang hoạt động</span>
-                  </div>
-                  <h4 className="discovery-card__title">🔥 Thử thách Toán mỗi ngày</h4>
-                  <p className="discovery-card__summary">
-                    Chuỗi 3 câu hỏi chọn lọc theo lịch UTC có gợi ý từng bước và giải thích chi
-                    tiết.
-                  </p>
-                </div>
-                <span className="portal-card__cta">Chơi ngay →</span>
-              </a>
-
               <a className="discovery-card" href="/games/logic-puzzle/">
                 <div>
                   <div className="discovery-card__top">

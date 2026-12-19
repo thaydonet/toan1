@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  clearHistory,
-  readDailyAnswer,
-  readHistory,
-  recordActivity,
-  saveDailyAnswer,
-} from './local-history.js';
+import { clearHistory, readHistory, recordActivity } from './local-history.js';
 
 function createMemoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -63,21 +57,7 @@ describe('local-history', () => {
     expect(readHistory(store)).toEqual([]);
   });
 
-  it('persists daily challenge answers scoped by dateKey and degrades safely when storage throws', () => {
-    const store = createMemoryStorage();
-    saveDailyAnswer(
-      {
-        dateKey: '2026-12-04',
-        challengeId: 'daily-derivative-sin',
-        selectedIndex: 2,
-        isCorrect: true,
-      },
-      store,
-    );
-
-    expect(readDailyAnswer('2026-12-04', store)?.isCorrect).toBe(true);
-    expect(readDailyAnswer('2026-12-05', store)).toBeNull();
-
+  it('degrades safely when storage throws', () => {
     const brokenStore: Storage = {
       ...createMemoryStorage(),
       getItem() {

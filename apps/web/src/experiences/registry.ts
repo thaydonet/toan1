@@ -15,7 +15,6 @@ import { trigUnitCircleLabManifest } from './explore/trig-unit-circle-lab/manife
 import { vectorPlaygroundManifest } from './explore/vector-playground/manifest';
 import { harmonicWaveManifest } from './fixtures/harmonic-wave/manifest';
 import { numberBalanceManifest } from './fixtures/number-balance/manifest';
-import { dailyChallengeManifest } from './play/daily-challenge/manifest';
 import { geometryChallengeManifest } from './play/geometry-challenge/manifest';
 import { logicPuzzleManifest } from './play/logic-puzzle/manifest';
 import type { ExperienceComponentLoader, ExperienceDefinition } from './types';
@@ -84,10 +83,6 @@ const EXPERIENCE_DEFINITIONS: readonly ExperienceDefinition[] = [
   {
     manifest: geometryChallengeManifest,
     load: () => import('./play/geometry-challenge/GeometryChallenge'),
-  },
-  {
-    manifest: dailyChallengeManifest,
-    load: () => import('./play/daily-challenge/DailyChallengeGame'),
   },
   {
     manifest: harmonicWaveManifest,

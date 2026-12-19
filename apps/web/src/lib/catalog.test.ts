@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PILLAR_IDS } from '@toan1/shared';
 import {
-  DAILY_CHALLENGES,
   DESKTOP_NAV_ITEMS,
   DISCOVERIES,
   MOBILE_TAB_ITEMS,
   PORTALS,
-  getDailyChallenge,
   normalizeVietnamese,
   searchCatalog,
 } from './catalog.js';
@@ -51,19 +49,6 @@ describe('catalog', () => {
       icon: '💬',
     });
     expect(MOBILE_TAB_ITEMS).toHaveLength(5);
-  });
-
-  it('has valid daily challenges and deterministic date selection', () => {
-    expect(DAILY_CHALLENGES.length).toBeGreaterThanOrEqual(5);
-    for (const item of DAILY_CHALLENGES) {
-      expect(item.options.length).toBeGreaterThanOrEqual(2);
-      expect(item.correctIndex).toBeGreaterThanOrEqual(0);
-      expect(item.correctIndex).toBeLessThan(item.options.length);
-    }
-
-    const d1 = new Date('2026-12-04T10:00:00Z');
-    const d2 = new Date('2026-12-04T23:59:00Z');
-    expect(getDailyChallenge(d1).id).toBe(getDailyChallenge(d2).id);
   });
 
   it('normalizes Vietnamese diacritics and searches discoveries & portals', () => {

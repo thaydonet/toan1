@@ -5,15 +5,7 @@ export interface ExplorationEntry {
   visitedAt: string;
 }
 
-export interface DailyAnswerRecord {
-  dateKey: string;
-  challengeId: string;
-  selectedIndex: number;
-  isCorrect: boolean;
-}
-
 const HISTORY_KEY = 'toan1:exploration-history:v1';
-const DAILY_ANSWER_KEY = 'toan1:daily-answer:v1';
 export const HISTORY_UPDATED_EVENT = 'toan1:history-updated';
 
 function getSafeStorage(storage?: Storage): Storage | null {
@@ -86,40 +78,5 @@ export function clearHistory(storage?: Storage): void {
     }
   } catch {
     // Ignore storage removal errors.
-  }
-}
-
-export function readDailyAnswer(dateKey: string, storage?: Storage): DailyAnswerRecord | null {
-  const store = getSafeStorage(storage);
-  if (!store) return null;
-
-  try {
-    const raw = store.getItem(DAILY_ANSWER_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      typeof parsed === 'object' &&
-      parsed !== null &&
-      (parsed as DailyAnswerRecord).dateKey === dateKey &&
-      typeof (parsed as DailyAnswerRecord).challengeId === 'string' &&
-      typeof (parsed as DailyAnswerRecord).selectedIndex === 'number' &&
-      typeof (parsed as DailyAnswerRecord).isCorrect === 'boolean'
-    ) {
-      return parsed as DailyAnswerRecord;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveDailyAnswer(record: DailyAnswerRecord, storage?: Storage): void {
-  const store = getSafeStorage(storage);
-  if (!store) return;
-
-  try {
-    store.setItem(DAILY_ANSWER_KEY, JSON.stringify(record));
-  } catch {
-    // Ignore storage write errors.
   }
 }

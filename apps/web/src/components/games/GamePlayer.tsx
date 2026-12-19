@@ -13,10 +13,18 @@ import { Game2048 } from './Game2048';
 import { MathMatchGame } from './MathMatchGame';
 import { NumberMatchGame } from './NumberMatchGame';
 import { RewardsBar } from './RewardsBar';
+import { SnakeGame } from './SnakeGame';
 import { SudokuGame } from './SudokuGame';
 import './games.css';
 
-export type PlayableGameId = 'caro' | 'chess' | 'sudoku' | '2048' | 'math-match' | 'number-match';
+export type PlayableGameId =
+  | 'caro'
+  | 'chess'
+  | 'sudoku'
+  | '2048'
+  | 'math-match'
+  | 'number-match'
+  | 'snake';
 
 interface GamePlayerProps {
   gameId: PlayableGameId;
@@ -85,6 +93,7 @@ export function GamePlayer({ gameId }: GamePlayerProps) {
       {gameId === '2048' && <Game2048 onReward={handleReward} />}
       {gameId === 'math-match' && <MathMatchGame onReward={handleReward} />}
       {gameId === 'number-match' && <NumberMatchGame onReward={handleReward} />}
+      {gameId === 'snake' && <SnakeGame onReward={handleReward} />}
     </div>
   );
 }

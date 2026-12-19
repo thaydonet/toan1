@@ -20,17 +20,6 @@ export interface DiscoveryItem {
   href: string;
 }
 
-export interface DailyChallengeItem {
-  id: string;
-  topic: string;
-  prompt: string;
-  options: readonly string[];
-  correctIndex: number;
-  hint: string;
-  explanation: string;
-  relatedHref: string;
-}
-
 export interface SearchMatch {
   id: string;
   kind: 'portal' | 'discovery';
@@ -328,60 +317,6 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
   },
 ];
 
-export const DAILY_CHALLENGES: readonly DailyChallengeItem[] = [
-  {
-    id: 'daily-derivative-sin',
-    topic: 'Đạo hàm & Tiếp tuyến',
-    prompt: 'Với hàm số f(x) = 2·sin(x), hệ số góc của tiếp tuyến tại x = 0 là bao nhiêu?',
-    options: ['0', '1', '2', '-2'],
-    correctIndex: 2,
-    hint: "Đạo hàm của sin(x) là cos(x), và cos(0) = 1. Hãy tính f'(0).",
-    explanation: "Vì f'(x) = 2·cos(x), tại x = 0 ta có f'(0) = 2·cos(0) = 2.",
-    relatedHref: '/kham-pha/tiep-tuyen-va-dao-ham/',
-  },
-  {
-    id: 'daily-vector-dot',
-    topic: 'Vector trực giao',
-    prompt: 'Hai vector u = (3, 4) và v = (-4, 3) tạo với nhau góc bao nhiêu độ?',
-    options: ['45°', '60°', '90°', '180°'],
-    correctIndex: 2,
-    hint: 'Tính tích vô hướng u·v = 3·(-4) + 4·3.',
-    explanation: 'Tích vô hướng u·v = -12 + 12 = 0 nên hai vector vuông góc (90°).',
-    relatedHref: '/kham-pha/kham-pha-vector-2d/',
-  },
-  {
-    id: 'daily-probability-dice',
-    topic: 'Xác suất cơ bản',
-    prompt: 'Tung một con xúc xắc cân đối 6 mặt. Xác suất để ra số nguyên tố (2, 3, 5) là:',
-    options: ['1/6', '1/3', '1/2', '2/3'],
-    correctIndex: 2,
-    hint: 'Đếm số mặt có giá trị thuộc {2, 3, 5} trên tổng số 6 mặt.',
-    explanation:
-      'Có 3 kết quả thuận lợi {2, 3, 5} trên 6 khả năng đồng khả năng, nên P = 3/6 = 1/2.',
-    relatedHref: '/kham-pha/phong-thi-nghiem-xac-suat/',
-  },
-  {
-    id: 'daily-fibonacci-next',
-    topic: 'Quy luật dãy số',
-    prompt: 'Trong dãy Fibonacci 1, 1, 2, 3, 5, 8, 13, 21, ... số tiếp theo là:',
-    options: ['29', '34', '35', '42'],
-    correctIndex: 1,
-    hint: 'Mỗi số hạng (từ số thứ 3) bằng tổng của hai số liền trước.',
-    explanation: 'Số tiếp theo bằng 13 + 21 = 34.',
-    relatedHref: '/hoc-toan/?cap=thpt&lop=11',
-  },
-  {
-    id: 'daily-parabola-vertex',
-    topic: 'Hàm số bậc hai',
-    prompt: 'Đỉnh của parabol y = (x - 3)² + 2 nằm tại tọa độ nào?',
-    options: ['(3, 2)', '(-3, 2)', '(3, -2)', '(2, 3)'],
-    correctIndex: 0,
-    hint: 'Biểu thức (x - 3)² >= 0 và đạt giá trị nhỏ nhất bằng 0 khi x = 3.',
-    explanation: 'Khi x = 3 thì (x - 3)² = 0, nên y đạt cực tiểu y = 2. Đỉnh là (3, 2).',
-    relatedHref: '/kham-pha/kham-pha-ham-so/',
-  },
-];
-
 export const SEARCH_TOPIC_CHIPS: readonly string[] = [
   'Đạo hàm',
   'Đồ thị',
@@ -389,27 +324,6 @@ export const SEARCH_TOPIC_CHIPS: readonly string[] = [
   'Xác suất',
   'Câu đố',
 ];
-
-export function formatUtcDateKey(date: Date = new Date()): string {
-  return date.toISOString().slice(0, 10);
-}
-
-/**
- * Selects a deterministic daily challenge for a given UTC calendar date.
- */
-export function getDailyChallenge(date: Date = new Date()): DailyChallengeItem {
-  const key = formatUtcDateKey(date);
-  let hash = 0;
-  for (let i = 0; i < key.length; i += 1) {
-    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
-  }
-  const index = hash % DAILY_CHALLENGES.length;
-  const challenge = DAILY_CHALLENGES[index];
-  if (!challenge) {
-    return DAILY_CHALLENGES[0]!;
-  }
-  return challenge;
-}
 
 /**
  * Normalizes Vietnamese text (lowercase + diacritics stripped) for tolerant search.

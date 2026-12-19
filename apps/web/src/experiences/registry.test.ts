@@ -6,7 +6,7 @@ import { experienceRegistry, getExperienceLoader } from './registry.js';
 describe('web experienceRegistry', () => {
   it('registers all Explore MVP, Create Studio, Play MVP, and fixture experiences with valid loaders', () => {
     const published = experienceRegistry.list({ status: 'published' });
-    expect(published).toHaveLength(19);
+    expect(published).toHaveLength(18);
 
     const ids = published.map((m) => m.id);
     expect(ids).toContain('function-explorer');
@@ -25,7 +25,6 @@ describe('web experienceRegistry', () => {
     expect(ids).toContain('oxyz-space-lab');
     expect(ids).toContain('logic-puzzle');
     expect(ids).toContain('geometry-challenge');
-    expect(ids).toContain('daily-challenge');
     expect(ids).toContain('harmonic-wave-fixture');
     expect(ids).toContain('number-balance-fixture');
 
