@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   XIANGQI_PIECE_LABELS,
-  XIANGQI_UPSIDE_DOWN_VARIANT,
-  analyzeXiangqiMove,
   findXiangqiGeneral,
   formatXiangqiMove,
-  getAllLegalXiangqiMoves,
-  getLegalXiangqiMoves,
   getXiangqiStatus,
   type XiangqiColor,
   type XiangqiCoord,
@@ -16,10 +12,15 @@ import {
   type XiangqiPieceType,
 } from '../../lib/games/xiangqi-engine';
 import {
+  UPSIDE_DOWN_AI_MAX_CONSECUTIVE_CAPTURES,
+  UPSIDE_DOWN_AI_MAX_CONSECUTIVE_CHECKS,
   UPSIDE_DOWN_MAX_CAPTURELESS_PLIES,
+  chooseUpsideDownAiMove,
   countHiddenPieces,
   createUpsideDownLayout,
+  getUpsideDownLegalMoves,
   getUpsideDownOutcome,
+  getUpsideDownVariant,
   isHiddenMoveForbidden,
   playHiddenMove,
   type UpsideDownLayout,
@@ -38,37 +39,6 @@ const LEVELS: readonly { id: AiLevel; label: string; icon: string }[] = [
 
 const ROWS = 10;
 const COLS = 9;
-
-const PIECE_VALUE: Record<XiangqiPieceType, number> = {
-  K: 1000,
-  R: 9,
-  C: 4.5,
-  H: 4,
-  E: 2,
-  A: 2,
-  P: 1,
-};
-
-/** Chọn nước dự phòng khi nước máy muốn đi bị luật cấm chiếu 10 lần chặn. */
-function pickFallbackMove(
-  layout: UpsideDownLayout,
-  candidates: XiangqiMove[],
-  rng: () => number,
-): XiangqiMove | null {
-  if (candidates.length === 0) return null;
-  let best: XiangqiMove | null = null;
-  let bestScore = -Infinity;
-  for (const move of candidates) {
-    const target = layout.state.board[move.to.r]?.[move.to.c] ?? null;
-    const targetValue = target ? (PIECE_VALUE[target.type] ?? 0) : 0;
-    const score = targetValue + rng() * 0.5;
-    if (score > bestScore) {
-      bestScore = score;
-      best = move;
-    }
-  }
-  return best;
-}
 
 interface HiddenSnapshot {
   layout: UpsideDownLayout;
@@ -109,10 +79,12 @@ export function XiangqiUpsideDown() {
 
   const rewardedRef = useRef(false);
   const aiTimerRef = useRef<number | null>(null);
+  /** Ván đầu người (Đỏ) đi trước; các ván sau luân phiên bên đi trước. */
+  const starterRef = useRef<XiangqiColor>('r');
 
   const status = useMemo(
-    () => getXiangqiStatus(layout.state, XIANGQI_UPSIDE_DOWN_VARIANT),
-    [layout.state],
+    () => getXiangqiStatus(layout.state, getUpsideDownVariant(layout)),
+    [layout],
   );
   const outcome = useMemo(() => getUpsideDownOutcome(layout), [layout]);
   const finished = outcome.kind !== 'playing';
@@ -126,12 +98,9 @@ export function XiangqiUpsideDown() {
   const legalMoves = useMemo(
     () =>
       selected
-        ? getLegalXiangqiMoves(
-            layout.state,
-            selected.r,
-            selected.c,
-            XIANGQI_UPSIDE_DOWN_VARIANT,
-          ).filter((move) => !isHiddenMoveForbidden(layout, move))
+        ? getUpsideDownLegalMoves(layout, selected.r, selected.c).filter(
+            (move) => !isHiddenMoveForbidden(layout, move),
+          )
         : [],
     [layout, selected],
   );
@@ -157,13 +126,13 @@ export function XiangqiUpsideDown() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const resetGame = useCallback(() => {
+  const resetGame = useCallback((startingTurn: XiangqiColor = 'r') => {
     if (aiTimerRef.current !== null) {
       window.clearTimeout(aiTimerRef.current);
       aiTimerRef.current = null;
     }
     rewardedRef.current = false;
-    setLayout(createUpsideDownLayout());
+    setLayout(createUpsideDownLayout(Math.random, startingTurn));
     setSelected(null);
     setHistory([]);
     setMoveLog([]);
@@ -174,9 +143,17 @@ export function XiangqiUpsideDown() {
     setAiThinking(false);
     setRevealAll(false);
     setToast(
-      '🀄 Đã xáo 15 quân úp mỗi bên! Hai Tướng ngửa mặt; quân úp đi theo vị trí xuất phát ở nước đầu.',
+      startingTurn === 'b'
+        ? '🀄 Đã xáo 15 quân úp mỗi bên! Ván này máy (Đen) đi trước.'
+        : '🀄 Đã xáo 15 quân úp mỗi bên! Ván này bạn (Đỏ) đi trước; quân úp đi theo vị trí xuất phát ở nước đầu.',
     );
   }, []);
+
+  const startNewGame = useCallback(() => {
+    const nextStarter: XiangqiColor = starterRef.current === 'r' ? 'b' : 'r';
+    starterRef.current = nextStarter;
+    resetGame(nextStarter);
+  }, [resetGame]);
 
   // Chỉ xáo sau khi hydrate để bàn cờ render phía server không bị lệch.
   useEffect(() => {
@@ -283,23 +260,11 @@ export function XiangqiUpsideDown() {
 
     setAiThinking(true);
     const timer = window.setTimeout(() => {
-      // Máy cũng chỉ thấy loại quân hiệu dụng của quân úp (đúng như người chơi),
-      // nên không cần đoán danh tính thật.
-      const analysis = analyzeXiangqiMove(
-        layout.state,
-        level,
-        Math.random,
-        XIANGQI_UPSIDE_DOWN_VARIANT,
-      );
+      // Máy chỉ thấy loại quân hiệu dụng của quân úp (đúng như người chơi),
+      // không đoán danh tính thật; tự tìm nước thay thế tốt nhất khi chạm
+      // giới hạn bắt quân / chiếu Tướng liên tục.
+      const chosen = chooseUpsideDownAiMove(layout, level, Math.random);
       setAiThinking(false);
-      let chosen = analysis.move;
-      if (chosen && isHiddenMoveForbidden(layout, chosen)) {
-        const candidates = getAllLegalXiangqiMoves(
-          layout.state,
-          XIANGQI_UPSIDE_DOWN_VARIANT,
-        ).filter((move) => !isHiddenMoveForbidden(layout, move));
-        chosen = pickFallbackMove(layout, candidates, Math.random);
-      }
       if (chosen) commitMove(chosen);
     }, 260);
     aiTimerRef.current = timer;
@@ -350,7 +315,7 @@ export function XiangqiUpsideDown() {
   const switchLevel = (next: AiLevel) => {
     if (next === level) return;
     setLevel(next);
-    resetGame();
+    startNewGame();
   };
 
   const hiddenCount = useMemo(() => countHiddenPieces(layout), [layout]);
@@ -427,7 +392,7 @@ export function XiangqiUpsideDown() {
           >
             ↩ Đi lại
           </button>
-          <button type="button" className="xq-newgame" onClick={resetGame}>
+          <button type="button" className="xq-newgame" onClick={startNewGame}>
             Ván mới
           </button>
         </div>
@@ -472,8 +437,17 @@ export function XiangqiUpsideDown() {
                 </span>
               ) : selectedNominal ? (
                 <span>
-                  🎴 Quân úp ở vị trí <strong>{selectedNominal}</strong> — nước đầu đi như{' '}
-                  {selectedNominal}, đi xong sẽ lật mặt.
+                  {selectedHidden?.type === 'A' ? (
+                    <>
+                      🎴 Quân úp ở vị trí <strong>Sĩ</strong> — nước đầu chỉ được đi lên ô giữa cung
+                      trên Tướng, không đi chéo ra ngoài; đi xong sẽ lật mặt.
+                    </>
+                  ) : (
+                    <>
+                      🎴 Quân úp ở vị trí <strong>{selectedNominal}</strong> — nước đầu đi như{' '}
+                      {selectedNominal}, đi xong sẽ lật mặt.
+                    </>
+                  )}
                 </span>
               ) : status === 'check' ? (
                 <span>⚠️ Chiếu Tướng! Lượt {layout.state.turn === 'r' ? 'Đỏ' : 'Đen'}</span>
@@ -572,11 +546,16 @@ export function XiangqiUpsideDown() {
                 Mã, Pháo, Tốt, Sĩ hoặc Tượng).
               </li>
               <li>
+                <strong>Sĩ úp ở nước đầu</strong> chỉ được đi lên ô giữa cung phía trên Tướng, không
+                được đi chéo ra ngoài bắt quân.
+              </li>
+              <li>
                 Đi xong nước đầu, quân mới <strong>lật mặt</strong> và “hóa kiếp” thành quân thật;
                 từ đó đi theo cách của quân đó.
               </li>
               <li>
-                <strong>Sĩ và Tượng được qua sông</strong> để chiến đấu (Sĩ chiến, Tượng chiến).
+                <strong>Sĩ và Tượng được qua sông</strong> để chiến đấu (Sĩ chiến, Tượng chiến) sau
+                khi đã lật mặt.
               </li>
               <li>
                 <strong>Hòa</strong> nếu sau {UPSIDE_DOWN_MAX_CAPTURELESS_PLIES} nước liên tiếp mà
@@ -585,6 +564,12 @@ export function XiangqiUpsideDown() {
               <li>
                 <strong>Cấm chiếu Tướng 10 lần liên tiếp</strong>: nước chiếu thứ 10 của một bên là
                 nước không hợp lệ.
+              </li>
+              <li>
+                <strong>Máy không lặp quá 3 lần</strong>: không bắt quân liên tục quá{' '}
+                {UPSIDE_DOWN_AI_MAX_CONSECUTIVE_CAPTURES} lần và không chiếu Tướng liên tục quá{' '}
+                {UPSIDE_DOWN_AI_MAX_CONSECUTIVE_CHECKS} lần; đến lần thứ 4 máy phải chọn nước khác
+                tốt hơn.
               </li>
               <li>Bắt quân úp sẽ thấy danh tính thật của quân bị ăn.</li>
             </ul>

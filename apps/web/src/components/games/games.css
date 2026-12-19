@@ -1661,6 +1661,62 @@ a.game-picker-card {
 }
 
 /* ---------- Math Match (cross-number puzzle) ---------- */
+.mm-mode-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mm-mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-self: flex-start;
+  padding: 0.35rem;
+  border-radius: 0.8rem;
+  border: 1.5px solid var(--panel-border);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.mm-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid transparent;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.mm-mode-tab:hover {
+  background: var(--surface-raised);
+}
+
+.mm-mode-tab.is-active {
+  background: var(--gradient-brand);
+  border-color: var(--rbx-green-dark);
+  color: #ffffff;
+}
+
+.mm-mode-tab__new {
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
 .mm-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -1922,6 +1978,169 @@ a.game-picker-card {
   pointer-events: none;
 }
 
+.mm-drag-ghost--violet {
+  background: #9333ea;
+}
+
+.mm-drag-ghost--sky {
+  background: #3b82f6;
+}
+
+/* ---------- Math Match: cross-math 7×7 ---------- */
+.mm-cross-board {
+  --mm-cross-cell: 2.65rem;
+  display: grid;
+  grid-template-columns: repeat(7, var(--mm-cross-cell));
+  grid-auto-rows: var(--mm-cross-cell);
+  gap: 0.3rem;
+  padding: 0.75rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(160deg, #eef2ff, #e0e7ff);
+  border: 2px solid #6366f1;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 480px) {
+  .mm-cross-board {
+    --mm-cross-cell: 2.15rem;
+    gap: 0.22rem;
+    padding: 0.55rem;
+  }
+}
+
+.mm-cross-gap {
+  width: var(--mm-cross-cell);
+  height: var(--mm-cross-cell);
+}
+
+.mm-cross-fixed,
+.mm-cross-blank,
+.mm-cross-tile {
+  font-family: var(--font-kid);
+  font-weight: 900;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0.5rem;
+  user-select: none;
+}
+
+.mm-cross-fixed {
+  width: var(--mm-cross-cell);
+  height: var(--mm-cross-cell);
+  background: linear-gradient(160deg, #2563eb, #1d4ed8);
+  border: 2px solid #1e40af;
+  font-size: 1.2rem;
+  box-shadow: 0 2px 0 #1e3a8a;
+}
+
+.mm-cross-fixed.is-op {
+  font-size: 1.02rem;
+}
+
+.mm-cross-blank {
+  width: var(--mm-cross-cell);
+  height: var(--mm-cross-cell);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out,
+    opacity 120ms ease-out;
+}
+
+.mm-cross-blank--violet {
+  background: linear-gradient(160deg, #c026d3, #9333ea);
+}
+
+.mm-cross-blank--sky {
+  background: linear-gradient(160deg, #60a5fa, #3b82f6);
+}
+
+.mm-cross-blank.is-filled {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.mm-cross-blank.is-target {
+  outline: 2px dashed #fde047;
+  outline-offset: 2px;
+}
+
+.mm-cross-blank.is-correct {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.45);
+}
+
+.mm-cross-blank.is-wrong {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.5);
+  animation: mm-shake 320ms ease-out;
+}
+
+.mm-cross-blank.is-selected {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+}
+
+.mm-cross-blank.is-drop-target {
+  transform: scale(1.08);
+  border-color: #fde047;
+}
+
+.mm-cross-tile {
+  aspect-ratio: 1 / 1;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  font-size: 1.25rem;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    transform 120ms ease-out,
+    opacity 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.mm-cross-tile--violet {
+  background: linear-gradient(160deg, #c026d3, #9333ea);
+}
+
+.mm-cross-tile--sky {
+  background: linear-gradient(160deg, #60a5fa, #3b82f6);
+}
+
+.mm-cross-tile:hover {
+  transform: translateY(-2px);
+}
+
+.mm-cross-tile:active {
+  cursor: grabbing;
+}
+
+.mm-cross-tile.is-selected {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+}
+
+.mm-cross-tile.is-used {
+  opacity: 0.3;
+  border-style: dashed;
+}
+
+.mm-cross-message {
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.55rem;
+  background: #fff7e6;
+  border: 1px solid #e9a23b;
+  color: #7a4a00;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 @keyframes mm-shake {
   0%,
   100% {
@@ -1938,7 +2157,11 @@ a.game-picker-card {
 @media (prefers-reduced-motion: reduce) {
   .mm-cell,
   .mm-cell.is-wrong,
-  .mm-tile {
+  .mm-tile,
+  .mm-cross-blank,
+  .mm-cross-blank.is-wrong,
+  .mm-cross-tile,
+  .mm-mode-tab {
     animation: none !important;
     transition: none !important;
   }

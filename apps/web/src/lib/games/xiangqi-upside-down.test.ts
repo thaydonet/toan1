@@ -3,8 +3,10 @@ import type { XiangqiPieceType } from './xiangqi-engine.js';
 import {
   UPSIDE_DOWN_MAX_CAPTURELESS_PLIES,
   UPSIDE_DOWN_POOL,
+  chooseUpsideDownAiMove,
   countHiddenPieces,
   createUpsideDownLayout,
+  getUpsideDownLegalMoves,
   getUpsideDownOutcome,
   isHiddenMoveForbidden,
   playHiddenMove,
@@ -38,7 +40,11 @@ function emptyDuelLayout(): UpsideDownLayout {
   layout.revealed[9]![3] = true;
   layout.state.turn = 'r';
   layout.state.moveCount = 1;
-  layout.rules = { capturelessPlies: 0, checkStreak: { r: 0, b: 0 } };
+  layout.rules = {
+    capturelessPlies: 0,
+    checkStreak: { r: 0, b: 0 },
+    captureStreak: { r: 0, b: 0 },
+  };
   return layout;
 }
 
@@ -179,5 +185,90 @@ describe('xiangqi upside-down layout', () => {
 
     layout.rules.capturelessPlies = UPSIDE_DOWN_MAX_CAPTURELESS_PLIES;
     expect(getUpsideDownOutcome(layout)).toEqual({ kind: 'draw', reason: 'captureless' });
+  });
+
+  it('restricts a hidden advisor first move to the palace square above the general', () => {
+    const layout = emptyDuelLayout();
+    layout.state.board[9]![5] = { color: 'r', type: 'A' };
+    layout.truth[9]![5] = 'R';
+    layout.revealed[9]![5] = false;
+    // Quân đối phương nằm ở ô chéo ra ngoài: Sĩ úp nước đầu không được bắt.
+    layout.state.board[8]![6] = { color: 'b', type: 'P' };
+    layout.truth[8]![6] = 'P';
+    layout.revealed[8]![6] = true;
+
+    const moves = getUpsideDownLegalMoves(layout, 9, 5);
+    expect(moves).toEqual([{ from: { r: 9, c: 5 }, to: { r: 8, c: 4 } }]);
+
+    const black = emptyDuelLayout();
+    black.state.turn = 'b';
+    black.state.board[0]![3] = { color: 'b', type: 'A' };
+    black.truth[0]![3] = 'A';
+    black.revealed[0]![3] = false;
+    expect(getUpsideDownLegalMoves(black, 0, 3)).toEqual([
+      { from: { r: 0, c: 3 }, to: { r: 1, c: 4 } },
+    ]);
+
+    // Sau khi lật mặt thành Sĩ thật, Sĩ chiến vẫn được đi 4 hướng như cũ.
+    const revealed = emptyDuelLayout();
+    revealed.state.board[5]![4] = { color: 'r', type: 'A' };
+    revealed.truth[5]![4] = 'A';
+    revealed.revealed[5]![4] = true;
+    expect(getUpsideDownLegalMoves(revealed, 5, 4)).toHaveLength(4);
+  });
+
+  it('tracks consecutive captures per side and resets them after a quiet move', () => {
+    const capturing = withRedRook(emptyDuelLayout());
+    capturing.state.board[5]![1] = { color: 'b', type: 'P' };
+    capturing.truth[5]![1] = 'P';
+    capturing.revealed[5]![1] = true;
+    capturing.rules.captureStreak.r = 2;
+    const captured = playHiddenMove(capturing, QUIET_MOVE);
+    expect(captured.captured).toEqual({ color: 'b', type: 'P' });
+    expect(captured.layout.rules.captureStreak.r).toBe(3);
+    expect(captured.layout.rules.captureStreak.b).toBe(0);
+
+    const quiet = withRedRook(emptyDuelLayout());
+    quiet.rules.captureStreak.r = 3;
+    const quietResult = playHiddenMove(quiet, QUIET_MOVE);
+    expect(quietResult.captured).toBeNull();
+    expect(quietResult.layout.rules.captureStreak.r).toBe(0);
+  });
+
+  it('lets the AI choose a good non-checking move instead of a fourth consecutive check', () => {
+    const layout = emptyDuelLayout();
+    layout.state.turn = 'b';
+    layout.state.board[5]![0] = { color: 'b', type: 'R' };
+    layout.truth[5]![0] = 'R';
+    layout.revealed[5]![0] = true;
+    layout.rules.checkStreak.b = 3;
+
+    const move = chooseUpsideDownAiMove(layout, 'medium', seededRng(5));
+    expect(move).not.toBeNull();
+    const result = playHiddenMove(layout, move!);
+    expect(result.gaveCheck).toBe(false);
+    expect(result.captured).toBeNull();
+  });
+
+  it('lets the AI choose a non-capturing move instead of a fourth consecutive capture', () => {
+    const layout = emptyDuelLayout();
+    layout.state.turn = 'b';
+    layout.state.board[5]![0] = { color: 'b', type: 'R' };
+    layout.truth[5]![0] = 'R';
+    layout.revealed[5]![0] = true;
+    layout.state.board[5]![2] = { color: 'r', type: 'P' };
+    layout.truth[5]![2] = 'P';
+    layout.revealed[5]![2] = true;
+    layout.rules.captureStreak.b = 3;
+
+    const move = chooseUpsideDownAiMove(layout, 'medium', seededRng(9));
+    expect(move).not.toBeNull();
+    expect(layout.state.board[move!.to.r]?.[move!.to.c] ?? null).toBeNull();
+    expect(playHiddenMove(layout, move!).captured).toBeNull();
+  });
+
+  it('supports starting a new layout with the machine (black) to move first', () => {
+    const layout = createUpsideDownLayout(seededRng(5), 'b');
+    expect(layout.state.turn).toBe('b');
   });
 });

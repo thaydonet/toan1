@@ -113,7 +113,11 @@ export function getGeminiUserConfig(): GeminiUserConfig {
     const parsed = JSON.parse(raw) as Partial<GeminiUserConfig>;
     const apiKey = typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '';
     const normalizedModel = normalizeGeminiModel(parsed.model);
-    if (typeof parsed.model === 'string' && parsed.model.trim() && parsed.model !== normalizedModel) {
+    if (
+      typeof parsed.model === 'string' &&
+      parsed.model.trim() &&
+      parsed.model !== normalizedModel
+    ) {
       window.localStorage.setItem(
         GEMINI_CONFIG_KEY,
         JSON.stringify({ apiKey, model: normalizedModel }),
@@ -200,7 +204,9 @@ export async function fetchAvailableGeminiModels(apiKey: string): Promise<string
   if (!res.ok) {
     const msg = data?.error?.message || `Gemini HTTP ${res.status}`;
     if (isInvalidApiKeyError(res.status, msg)) {
-      throw new Error('API Key Gemini không hợp lệ. Vui lòng kiểm tra lại key tại Google AI Studio.');
+      throw new Error(
+        'API Key Gemini không hợp lệ. Vui lòng kiểm tra lại key tại Google AI Studio.',
+      );
     }
     throw new Error(msg);
   }

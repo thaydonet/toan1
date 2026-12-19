@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  MAX_TAB_VIOLATIONS,
-  evaluateTabViolation,
-  shouldBlockPullToRefresh,
-} from './antiCheat';
+import { MAX_TAB_VIOLATIONS, evaluateTabViolation, shouldBlockPullToRefresh } from './antiCheat';
 
 describe('evaluateTabViolation', () => {
   it('returns warning on first violation', () => {

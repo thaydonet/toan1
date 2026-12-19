@@ -148,11 +148,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
   const examTitle = attempt?.title || exam?.title || 'Bài thi trực tuyến';
   const remainingViolations = Math.max(0, maxTabViolations - tabSwitchCount);
   const tabStatusClass =
-    tabSwitchCount >= maxTabViolations
-      ? 'is-danger'
-      : tabSwitchCount > 0
-        ? 'is-warning'
-        : '';
+    tabSwitchCount >= maxTabViolations ? 'is-danger' : tabSwitchCount > 0 ? 'is-warning' : '';
 
   const submitLabel = busy ? 'Đang nộp bài…' : pending ? 'Gửi lại bài' : 'Nộp bài';
   const time =
@@ -587,7 +583,10 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                         const next = !prev;
                         if (next) {
                           requestAnimationFrame(() => {
-                            mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            mapRef.current?.scrollIntoView({
+                              behavior: 'smooth',
+                              block: 'nearest',
+                            });
                           });
                         }
                         return next;

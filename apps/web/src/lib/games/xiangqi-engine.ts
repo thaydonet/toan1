@@ -46,6 +46,12 @@ export interface XiangqiVariant {
   advisorCrossesRiver?: boolean;
   /** Tượng đi chéo 2 ô và được phép qua sông. */
   elephantCrossesRiver?: boolean;
+  /**
+   * Các ô (chỉ số hàng * 9 + cột) mà quân Sĩ đang đứng chỉ được đi trong cung
+   * ở nước kế tiếp. Dùng cho quân Sĩ úp ở nước đầu tiên: chỉ được đi lên ô
+   * giữa cung phía trên Tướng, không đi chéo ra ngoài.
+   */
+  advisorPalaceOnlyFrom?: readonly number[];
 }
 
 export const XIANGQI_STANDARD_VARIANT: XiangqiVariant = {};
@@ -322,11 +328,13 @@ function generatePieceMoves(
   }
 
   if (type === ADVISOR) {
+    const palaceOnly =
+      !variant.advisorCrossesRiver || variant.advisorPalaceOnlyFrom?.includes(from) === true;
     for (const [dr, dc] of DIAGONAL_DIRS) {
       const nr = r + dr;
       const nc = c + dc;
       if (!inBoard(nr, nc)) continue;
-      if (!variant.advisorCrossesRiver && !inPalace(nr, nc, side)) continue;
+      if (palaceOnly && !inPalace(nr, nc, side)) continue;
       pushPseudoMove(flat, from, indexOf(nr, nc), side, out);
     }
     return;
@@ -1018,16 +1026,32 @@ const DIFFICULTY_CONFIG: Record<XiangqiDifficulty, DifficultyConfig> = {
   master: { maxDepth: 8, timeMs: 2_200, maxNodes: 2_000_000, randomness: 0 },
 };
 
+export interface XiangqiAnalysisOptions {
+  /**
+   * Lọc các nước đi gốc được phép xét (ví dụ giới hạn AI không bắt quân hoặc
+   * không chiếu Tướng liên tục quá số lần cho phép). Không làm thay đổi luật
+   * sinh nước đi bên trong tìm kiếm.
+   */
+  rootMoveFilter?: (move: XiangqiMove) => boolean;
+}
+
 export function analyzeXiangqiMove(
   state: XiangqiState,
   difficulty: XiangqiDifficulty,
   rng: () => number = Math.random,
   variant: XiangqiVariant = XIANGQI_STANDARD_VARIANT,
+  options?: XiangqiAnalysisOptions,
 ): XiangqiAnalysis {
   const startedAt = nowMs();
   const side = sideOf(state.turn);
   const flat = boardToFlat(state.board);
   const legal = generateLegalMoves(flat, side, false, variant);
+  if (options?.rootMoveFilter) {
+    const filter = options.rootMoveFilter;
+    for (let i = legal.length - 1; i >= 0; i -= 1) {
+      if (!filter(decodeMove(legal[i]!))) legal.splice(i, 1);
+    }
+  }
 
   if (legal.length === 0) {
     return {

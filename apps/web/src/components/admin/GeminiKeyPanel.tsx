@@ -176,8 +176,7 @@ export function GeminiKeyPanel() {
       <p style={{ margin: '0.45rem 0 0', fontSize: '0.76rem', color: '#4f685d', lineHeight: 1.45 }}>
         {selectedOption
           ? selectedOption.note
-          : `Model tùy chọn (${model}). Nếu model này hết hạn mức, hệ thống sẽ tự chuyển sang các model Free Tier dự phòng.`}
-        {' '}
+          : `Model tùy chọn (${model}). Nếu model này hết hạn mức, hệ thống sẽ tự chuyển sang các model Free Tier dự phòng.`}{' '}
         Khi gặp lỗi quota (429) ở model ưu tiên, hệ thống tự động thử lần lượt các model Free Tier
         còn lại.
       </p>
@@ -206,7 +205,9 @@ export function GeminiKeyPanel() {
           <span style={{ fontSize: '0.8rem', color: '#047857', fontWeight: 600 }}>{savedMsg}</span>
         )}
         {checkError && (
-          <span style={{ fontSize: '0.8rem', color: '#b91c1c', fontWeight: 600 }}>{checkError}</span>
+          <span style={{ fontSize: '0.8rem', color: '#b91c1c', fontWeight: 600 }}>
+            {checkError}
+          </span>
         )}
       </div>
     </div>

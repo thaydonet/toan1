@@ -33,6 +33,45 @@ export interface MathMatchCheck {
   empty: Array<[number, number]>;
 }
 
+export type MathMatchCrossColor = 'violet' | 'sky';
+
+export type MathMatchCrossCell =
+  | { kind: 'empty' }
+  | { kind: 'fixed'; text: string }
+  | { kind: 'blank'; blankId: number; color: MathMatchCrossColor };
+
+export interface MathMatchCrossBlank {
+  id: number;
+  row: number;
+  col: number;
+  color: MathMatchCrossColor;
+  value: number;
+}
+
+export interface MathMatchCrossTile {
+  value: number;
+  color: MathMatchCrossColor;
+}
+
+export interface MathMatchCrossPuzzle {
+  kind: 'cross';
+  size: 7;
+  level: number;
+  /** 7×7 board, row-major. Empty cells are gaps between equations. */
+  cells: MathMatchCrossCell[][];
+  /** The six missing cells the player has to fill in. */
+  blanks: MathMatchCrossBlank[];
+  /** Six number tiles in the tray, already shuffled. */
+  tiles: MathMatchCrossTile[];
+}
+
+export interface MathMatchCrossCheck {
+  solved: boolean;
+  correct: Array<[number, number]>;
+  wrong: Array<[number, number]>;
+  empty: Array<[number, number]>;
+}
+
 function applyOp(a: number, op: MathMatchOp, b: number): number | null {
   switch (op) {
     case '+':
@@ -394,5 +433,335 @@ export function generateMathMatchPuzzle(
     colOps: fallbackColOps,
     colResults,
     tiles: fallbackSolution.flat(),
+  };
+}
+
+/* ---------- Cross Math (7×7 fill-the-result board) ---------- */
+
+const CROSS_SIZE = 7;
+const CROSS_ROWS = [0, 2, 4] as const;
+const CROSS_COLS = [0, 2, 4] as const;
+const CROSS_MAX_RESULT = 99;
+
+function randomInt(rng: () => number, min: number, max: number): number {
+  return min + Math.floor(rng() * (max - min + 1));
+}
+
+function isGoodResult(value: number | null): value is number {
+  return value !== null && Number.isInteger(value) && value >= 0 && value <= CROSS_MAX_RESULT;
+}
+
+function pickUnaryOp(
+  a: number,
+  b: number,
+  ops: readonly MathMatchOp[],
+  rng: () => number,
+): { op: MathMatchOp; result: number } | null {
+  const valid: Array<{ op: MathMatchOp; result: number }> = [];
+  for (const op of ops) {
+    const result = applyOp(a, op, b);
+    if (isGoodResult(result)) valid.push({ op, result });
+  }
+  return valid.length > 0 ? valid[Math.floor(rng() * valid.length)]! : null;
+}
+
+function pickBinaryOps(
+  a: number,
+  b: number,
+  c: number,
+  ops: readonly MathMatchOp[],
+  rng: () => number,
+): { ops: MathMatchOps; result: number } | null {
+  const valid: Array<{ ops: MathMatchOps; result: number }> = [];
+  for (const first of ops) {
+    for (const second of ops) {
+      const result = evaluateMathMatch(a, first, b, second, c);
+      if (isGoodResult(result)) valid.push({ ops: [first, second], result });
+    }
+  }
+  return valid.length > 0 ? valid[Math.floor(rng() * valid.length)]! : null;
+}
+
+function crossNumberCells(
+  verticalCols: readonly [number, number],
+  shortRow: number,
+): Array<[number, number]> {
+  const cells: Array<[number, number]> = [];
+  for (const r of CROSS_ROWS) {
+    for (const c of CROSS_COLS) {
+      if (r === shortRow && c === 0 && !verticalCols.includes(0)) continue;
+      cells.push([r, c]);
+    }
+  }
+  return cells;
+}
+
+interface CrossPuzzleInput {
+  level: number;
+  verticalCols: readonly [number, number];
+  shortRow: number;
+  numbers: Record<string, number>;
+  freeValue: number;
+  rowOps: Record<number, MathMatchOps>;
+  rowResults: Record<number, number>;
+  colOps: Record<number, MathMatchOps>;
+  colResults: Record<number, number>;
+  row6Ops: MathMatchOps;
+  row6Result: number;
+  colors: readonly MathMatchCrossColor[];
+  rng: () => number;
+}
+
+function assembleCrossPuzzle(input: CrossPuzzleInput): MathMatchCrossPuzzle {
+  const {
+    level,
+    verticalCols,
+    shortRow,
+    numbers,
+    freeValue,
+    rowOps,
+    rowResults,
+    colOps,
+    colResults,
+    row6Ops,
+    row6Result,
+    colors,
+    rng,
+  } = input;
+
+  const verticalSet = new Set(verticalCols);
+  const freeCol = CROSS_COLS.find((c) => !verticalSet.has(c)) ?? 2;
+  const cells: MathMatchCrossCell[][] = Array.from({ length: CROSS_SIZE }, () =>
+    Array.from({ length: CROSS_SIZE }, () => ({ kind: 'empty' as const })),
+  );
+  const setFixed = (r: number, c: number, text: string | number) => {
+    cells[r]![c] = { kind: 'fixed', text: String(text) };
+  };
+
+  for (const [r, c] of crossNumberCells(verticalCols, shortRow)) {
+    setFixed(r, c, numbers[`${r}-${c}`] ?? 0);
+  }
+  setFixed(6, freeCol, freeValue);
+
+  for (const r of CROSS_ROWS) {
+    const ops = rowOps[r];
+    if (!ops) continue;
+    if (r === shortRow) {
+      setFixed(r, 3, ops[0]);
+      setFixed(r, 5, '=');
+    } else {
+      setFixed(r, 1, ops[0]);
+      setFixed(r, 3, ops[1]);
+      setFixed(r, 5, '=');
+    }
+  }
+  setFixed(6, 1, row6Ops[0]);
+  setFixed(6, 3, row6Ops[1]);
+  setFixed(6, 5, '=');
+
+  for (const c of verticalCols) {
+    const ops = colOps[c];
+    if (!ops) continue;
+    setFixed(1, c, ops[0]);
+    setFixed(3, c, ops[1]);
+    setFixed(5, c, '=');
+  }
+
+  const blankDefs = [
+    { row: 0, col: 6, value: rowResults[0] ?? 0 },
+    { row: 2, col: 6, value: rowResults[2] ?? 0 },
+    { row: 4, col: 6, value: rowResults[4] ?? 0 },
+    { row: 6, col: verticalCols[0], value: colResults[verticalCols[0]] ?? 0 },
+    { row: 6, col: verticalCols[1], value: colResults[verticalCols[1]] ?? 0 },
+    { row: 6, col: 6, value: row6Result },
+  ].sort((a, b) => a.row - b.row || a.col - b.col);
+
+  const blanks: MathMatchCrossBlank[] = blankDefs.map((def, id) => {
+    const color = colors[id] ?? 'violet';
+    cells[def.row]![def.col] = { kind: 'blank', blankId: id, color };
+    return { id, row: def.row, col: def.col, color, value: def.value };
+  });
+
+  const tiles = shuffle(
+    blanks.map((blank) => ({ value: blank.value, color: blank.color })),
+    rng,
+  );
+
+  return { kind: 'cross', size: 7, level, cells, blanks, tiles };
+}
+
+/**
+ * Generates a 7×7 cross-math board: four horizontal equations and two vertical
+ * equations share numbers, and the player fills the six missing results from the
+ * tray. Numbers, operators, chosen vertical columns and row placement are all
+ * reshuffled on every call, so each new game is a fresh board.
+ */
+export function generateMathMatchCrossPuzzle(
+  level: number,
+  rng: () => number = Math.random,
+): MathMatchCrossPuzzle {
+  const safeLevel = Math.max(1, Math.floor(level));
+  const ops = opsForLevel(safeLevel);
+  const verticalSets: ReadonlyArray<readonly [number, number]> = [
+    [0, 4],
+    [0, 2],
+    [2, 4],
+  ];
+  const maxOperand = safeLevel >= 2 ? 12 : 18;
+  const palette: MathMatchCrossColor[] = ['violet', 'violet', 'violet', 'sky', 'sky', 'sky'];
+
+  for (let attempt = 0; attempt < 1500; attempt += 1) {
+    const verticalCols = verticalSets[Math.floor(rng() * verticalSets.length)]!;
+    const verticalSet = new Set(verticalCols);
+    const shortRow = verticalSet.has(0) ? 2 : CROSS_ROWS[Math.floor(rng() * CROSS_ROWS.length)]!;
+
+    const numbers: Record<string, number> = {};
+    for (const r of CROSS_ROWS) {
+      for (const c of CROSS_COLS) {
+        numbers[`${r}-${c}`] = randomInt(rng, 1, maxOperand);
+      }
+    }
+
+    const rowOps: Record<number, MathMatchOps> = {};
+    const rowResults: Record<number, number> = {};
+    let ok = true;
+
+    for (const r of CROSS_ROWS) {
+      if (r === shortRow) {
+        const pick = pickUnaryOp(numbers[`${r}-2`]!, numbers[`${r}-4`]!, ops, rng);
+        if (!pick) {
+          ok = false;
+          break;
+        }
+        rowOps[r] = [pick.op, pick.op];
+        rowResults[r] = pick.result;
+      } else {
+        const pick = pickBinaryOps(
+          numbers[`${r}-0`]!,
+          numbers[`${r}-2`]!,
+          numbers[`${r}-4`]!,
+          ops,
+          rng,
+        );
+        if (!pick) {
+          ok = false;
+          break;
+        }
+        rowOps[r] = pick.ops;
+        rowResults[r] = pick.result;
+      }
+    }
+    if (!ok) continue;
+
+    const colOps: Record<number, MathMatchOps> = {};
+    const colResults: Record<number, number> = {};
+    for (const c of verticalCols) {
+      const pick = pickBinaryOps(
+        numbers[`0-${c}`]!,
+        numbers[`2-${c}`]!,
+        numbers[`4-${c}`]!,
+        ops,
+        rng,
+      );
+      if (!pick) {
+        ok = false;
+        break;
+      }
+      colOps[c] = pick.ops;
+      colResults[c] = pick.result;
+    }
+    if (!ok) continue;
+
+    const freeValue = randomInt(rng, 1, maxOperand);
+    const row6Operands = CROSS_COLS.map((c) => (verticalSet.has(c) ? colResults[c]! : freeValue));
+    const row6Pick = pickBinaryOps(row6Operands[0]!, row6Operands[1]!, row6Operands[2]!, ops, rng);
+    if (!row6Pick) continue;
+
+    const resultValues = [
+      rowResults[0]!,
+      rowResults[2]!,
+      rowResults[4]!,
+      row6Pick.result,
+      colResults[verticalCols[0]]!,
+      colResults[verticalCols[1]]!,
+    ];
+    if (new Set(resultValues).size !== 6) continue;
+
+    return assembleCrossPuzzle({
+      level: safeLevel,
+      verticalCols,
+      shortRow,
+      numbers,
+      freeValue,
+      rowOps,
+      rowResults,
+      colOps,
+      colResults,
+      row6Ops: row6Pick.ops,
+      row6Result: row6Pick.result,
+      colors: shuffle(palette, rng),
+      rng,
+    });
+  }
+
+  // Deterministic fallback matching the classic screenshot board.
+  const fallbackRowOps: Record<number, MathMatchOps> = {
+    0: ['-', '+'],
+    2: ['+', '+'],
+    4: ['-', '+'],
+  };
+  const fallbackColOps: Record<number, MathMatchOps> = {
+    0: ['-', '+'],
+    4: ['+', '+'],
+  };
+  return assembleCrossPuzzle({
+    level: safeLevel,
+    verticalCols: [0, 4],
+    shortRow: 2,
+    numbers: {
+      '0-0': 6,
+      '0-2': 5,
+      '0-4': 2,
+      '2-0': 4,
+      '2-2': 5,
+      '2-4': 6,
+      '4-0': 11,
+      '4-2': 18,
+      '4-4': 8,
+    },
+    freeValue: 17,
+    rowOps: fallbackRowOps,
+    rowResults: { 0: 3, 2: 11, 4: 1 },
+    colOps: fallbackColOps,
+    colResults: { 0: 13, 4: 16 },
+    row6Ops: ['+', '-'],
+    row6Result: 14,
+    colors: ['violet', 'sky', 'sky', 'violet', 'violet', 'sky'],
+    rng,
+  });
+}
+
+/** Checks the six blank cells of a cross-math board. */
+export function checkMathMatchCrossBoard(
+  board: readonly (readonly (number | null)[])[],
+  puzzle: MathMatchCrossPuzzle,
+): MathMatchCrossCheck {
+  const correct: Array<[number, number]> = [];
+  const wrong: Array<[number, number]> = [];
+  const empty: Array<[number, number]> = [];
+
+  for (const blank of puzzle.blanks) {
+    const cell: [number, number] = [blank.row, blank.col];
+    const value = board[blank.row]?.[blank.col] ?? null;
+    if (value === null) empty.push(cell);
+    else if (value === blank.value) correct.push(cell);
+    else wrong.push(cell);
+  }
+
+  return {
+    solved: empty.length === 0 && wrong.length === 0,
+    correct,
+    wrong,
+    empty,
   };
 }

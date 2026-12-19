@@ -20,10 +20,11 @@ import { awardGameReward } from '../../lib/games/rewards';
 import { XiangqiBoardShell } from './XiangqiBoardShell';
 import './xiangqi-arena.css';
 
-const SOLVED_KEY = 'toan1:xq-puzzles:v2';
+const SOLVED_KEY = 'toan1:xq-puzzles:v3';
 const AI_DELAY_MS = 220;
 
 type PuzzlePhase = 'playing' | 'ai' | 'won' | 'lost';
+type WinOutcome = 'mate' | 'held';
 
 interface PuzzleSnapshot {
   state: XiangqiState;
@@ -77,12 +78,14 @@ export function XiangqiPuzzles() {
   const [hintMove, setHintMove] = useState<XiangqiMove | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [phase, setPhase] = useState<PuzzlePhase>('playing');
+  const [winOutcome, setWinOutcome] = useState<WinOutcome | null>(null);
   const [playerMoves, setPlayerMoves] = useState(0);
   const [history, setHistory] = useState<PuzzleSnapshot[]>([]);
   const aiTimerRef = useRef<number | null>(null);
   const usedAnswerRef = useRef(false);
 
   const puzzle = XIANGQI_PUZZLES.find((item) => item.id === activeId) ?? XIANGQI_PUZZLES[0]!;
+  const isDrawGoal = puzzle.objective === 'draw';
   const matingMoves = useMemo(() => mateMoves(puzzle), [puzzle]);
   const legalMoves = useMemo(
     () => (selected ? getLegalXiangqiMoves(state, selected.r, selected.c) : []),
@@ -128,19 +131,25 @@ export function XiangqiPuzzles() {
     setHintMove(null);
     setFeedback(null);
     setPhase('playing');
+    setWinOutcome(null);
     setPlayerMoves(0);
     setHistory([]);
   };
 
   const restart = () => loadPuzzle(puzzle);
 
-  const finishSolved = (finalState: XiangqiState, finalMove: XiangqiMove) => {
+  const finishSolved = (
+    finalState: XiangqiState,
+    finalMove: XiangqiMove,
+    outcome: WinOutcome = 'mate',
+  ) => {
     setState(finalState);
     setSelected(null);
     setLastMove(finalMove);
     setAnimateSeq((value) => value + 1);
     setHintMove(null);
     setPhase('won');
+    setWinOutcome(outcome);
     const firstTime = !solvedIds.has(puzzle.id);
     persistSolved(puzzle.id);
     if (firstTime && !usedAnswerRef.current) {
@@ -154,10 +163,16 @@ export function XiangqiPuzzles() {
         won: true,
       });
       setFeedback(
-        `🏆 Chiếu hết! +${reward.addedPoints} điểm, +${reward.addedCoins} xu, +${reward.addedStars} ⭐`,
+        outcome === 'held'
+          ? `🏆 Cầm hòa thành công! +${reward.addedPoints} điểm, +${reward.addedCoins} xu, +${reward.addedStars} ⭐`
+          : `🏆 Chiếu hết! +${reward.addedPoints} điểm, +${reward.addedCoins} xu, +${reward.addedStars} ⭐`,
       );
     } else {
-      setFeedback('🏆 Chiếu hết! Thế cờ đã được giải.');
+      setFeedback(
+        outcome === 'held'
+          ? '🏆 Đã trụ vững tới giới hạn — thế cờ được tính giải (cầm hòa).'
+          : '🏆 Chiếu hết! Thế cờ đã được giải.',
+      );
     }
   };
 
@@ -190,7 +205,7 @@ export function XiangqiPuzzles() {
     }
 
     setPlayerMoves(movesPlayed);
-    if (movesPlayed >= puzzle.mateIn) {
+    if (movesPlayed >= puzzle.mateIn && !isDrawGoal) {
       setPhase('lost');
       setFeedback(
         `⏳ Đã dùng hết ${puzzle.mateIn} nước mà chưa chiếu hết. Bấm “Chơi lại” hoặc “Đi lại” để thử phương án khác.`,
@@ -218,18 +233,26 @@ export function XiangqiPuzzles() {
 
       const after = applyXiangqiMove(baseState, analysis.move);
       const afterStatus = getXiangqiStatus(after);
-      setState(after);
-      setSelected(null);
-      setLastMove(analysis.move);
-      setAnimateSeq((value) => value + 1);
 
       if (afterStatus === 'checkmate' || afterStatus === 'stalemate') {
+        setState(after);
+        setSelected(null);
+        setLastMove(analysis.move);
+        setAnimateSeq((value) => value + 1);
         setPhase('lost');
         setFeedback('💥 Máy đã phản đòn và chiếu hết. Hãy đi lại hoặc thử phương án khác!');
         return;
       }
 
       if (movesPlayed >= puzzle.mateIn) {
+        if (isDrawGoal) {
+          finishSolved(after, analysis.move, 'held');
+          return;
+        }
+        setState(after);
+        setSelected(null);
+        setLastMove(analysis.move);
+        setAnimateSeq((value) => value + 1);
         setPhase('lost');
         setFeedback(
           `⏳ Đã dùng hết ${puzzle.mateIn} nước mà chưa chiếu hết. Bấm “Chơi lại” để thử lại.`,
@@ -237,11 +260,17 @@ export function XiangqiPuzzles() {
         return;
       }
 
+      setState(after);
+      setSelected(null);
+      setLastMove(analysis.move);
+      setAnimateSeq((value) => value + 1);
       setPhase('playing');
       setFeedback(
         afterStatus === 'check'
           ? '⚠️ Bạn đang bị chiếu! Hãy hóa giải trước khi tấn công.'
-          : `Nước ${movesPlayed}/${puzzle.mateIn} đã đi. Lượt của bạn — tìm nước chiếu hết.`,
+          : isDrawGoal
+            ? `Nước ${movesPlayed}/${puzzle.mateIn} đã đi. Lượt của bạn — giữ thế cầm hòa hoặc tìm nước chiếu hết.`
+            : `Nước ${movesPlayed}/${puzzle.mateIn} đã đi. Lượt của bạn — tìm nước chiếu hết.`,
       );
     }, AI_DELAY_MS);
     aiTimerRef.current = timer;
@@ -285,6 +314,7 @@ export function XiangqiPuzzles() {
     setAnimateSeq(0);
     setHintMove(null);
     setPhase('playing');
+    setWinOutcome(null);
     setFeedback('↩ Đã lùi một nước. Thử phương án khác nhé!');
   };
 
@@ -327,8 +357,9 @@ export function XiangqiPuzzles() {
     playPlayerMove(analysis.move);
   };
 
-  const goalText =
-    puzzle.mateIn === 1
+  const goalText = isDrawGoal
+    ? `Cầm hòa hoặc chiếu hết Tướng Đen trong tối đa ${puzzle.mateIn} nước. Sau mỗi nước của bạn, máy sẽ đáp trả; trụ vững tới giới hạn là giải xong.`
+    : puzzle.mateIn === 1
       ? 'Chiếu hết Tướng Đen trong 1 nước. Quân Đỏ đi trước.'
       : `Chiếu hết Tướng Đen trong tối đa ${puzzle.mateIn} nước. Sau mỗi nước của bạn, máy sẽ đáp trả.`;
 
@@ -342,8 +373,8 @@ export function XiangqiPuzzles() {
           </h2>
           <p className="xq-extra__sub">
             3 thế <strong>nhập môn</strong>, 3 thế <strong>khó tối đa 10 nước</strong> và 4 thế{' '}
-            <strong>rất khó</strong> lấy cảm hứng từ các thế cờ giang hồ nổi tiếng. Theo dõi tiến độ{' '}
-            {solvedCount}/10.
+            <strong>rất khó</strong> tái hiện các thế cờ giang hồ kinh điển của Cờ tướng Trung Quốc.
+            Theo dõi tiến độ {solvedCount}/10.
           </p>
         </div>
         <div className="xq-progress" aria-label={`Đã giải ${solvedCount} trên 10 thế cờ`}>
@@ -409,7 +440,9 @@ export function XiangqiPuzzles() {
           <div className={`xq-puzzle-status ${phase === 'won' ? 'is-win' : ''}`}>
             <div className="xq-puzzle-status__main">
               {phase === 'won'
-                ? '🏆 Chiếu hết! Bạn đã giải xong thế cờ.'
+                ? winOutcome === 'held'
+                  ? '🏆 Cầm hòa thành công! Bạn đã giải xong thế cờ.'
+                  : '🏆 Chiếu hết! Bạn đã giải xong thế cờ.'
                 : phase === 'lost'
                   ? '⏳ Chưa thành công — thử lại hoặc lùi nước.'
                   : phase === 'ai'
@@ -436,6 +469,7 @@ export function XiangqiPuzzles() {
             <ul className="xq-puzzle-facts">
               <li>Chủ đề: {puzzle.theme}</li>
               <li>Độ khó: {starsText(puzzle.stars)}</li>
+              <li>Mục tiêu: {isDrawGoal ? 'Cầm hòa hoặc thắng' : 'Chiếu hết'}</li>
               <li>Giới hạn: {puzzle.mateIn === 1 ? '1 nước' : `${puzzle.mateIn} nước`}</li>
               <li>
                 Trạng thái:{' '}
@@ -477,8 +511,9 @@ export function XiangqiPuzzles() {
               </button>
             </div>
             <p className="xq-panel__note">
-              Với thế nhiều nước, có thể có nhiều đường thắng. Miễn là bạn chiếu hết trong giới hạn
-              nước, thế cờ được tính giải đúng.
+              {isDrawGoal
+                ? 'Thế cờ giang hồ kinh điển thường hòa với lối đánh chuẩn: bạn thắng nếu chiếu hết được máy, hoặc giữ được thế tới hết giới hạn nước mà không bị chiếu hết.'
+                : 'Với thế nhiều nước, có thể có nhiều đường thắng. Miễn là bạn chiếu hết trong giới hạn nước, thế cờ được tính giải đúng.'}
             </p>
           </div>
 
@@ -488,7 +523,11 @@ export function XiangqiPuzzles() {
               <li>Bấm vào quân Đỏ để chọn.</li>
               <li>Bấm ô đích có chấm xanh để đi.</li>
               <li>Thế 1 nước: đi đúng nước chiếu hết ngay.</li>
-              <li>Thế nhiều nước: máy đáp trả, bạn tiếp tục cho tới khi chiếu hết.</li>
+              <li>
+                {isDrawGoal
+                  ? 'Thế giang hồ: máy đáp trả, bạn giữ thế cầm hòa hoặc chiếu hết trong giới hạn nước.'
+                  : 'Thế nhiều nước: máy đáp trả, bạn tiếp tục cho tới khi chiếu hết.'}
+              </li>
               <li>Bí thì dùng Gợi ý, Đi lại hoặc Máy đi hộ.</li>
             </ol>
           </div>

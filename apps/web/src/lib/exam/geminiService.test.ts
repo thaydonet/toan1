@@ -76,10 +76,13 @@ describe('geminiService API integration', () => {
       JSON.stringify({ apiKey: 'AIzaInvalidKey', model: 'gemini-3.8-flash' }),
     );
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ error: { message: 'API key not valid. Please pass a valid API key.' } }), {
-        status: 400,
-        headers: { 'content-type': 'application/json' },
-      }),
+      new Response(
+        JSON.stringify({ error: { message: 'API key not valid. Please pass a valid API key.' } }),
+        {
+          status: 400,
+          headers: { 'content-type': 'application/json' },
+        },
+      ),
     );
     vi.stubGlobal('fetch', fetchMock);
 
@@ -130,7 +133,9 @@ describe('geminiService API integration', () => {
 
     expect(result).toBe(payloadJson);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/models/gemini-3.8-flash:generateContent');
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(
+      '/models/gemini-3.8-flash:generateContent',
+    );
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain(
       '/models/gemini-3.5-flash-lite:generateContent',
     );
@@ -146,13 +151,22 @@ describe('geminiService API integration', () => {
       new Response(
         JSON.stringify({
           models: [
-            { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+            {
+              name: 'models/gemini-3.5-flash-lite',
+              supportedGenerationMethods: ['generateContent'],
+            },
             { name: 'models/gemini-4-hydrogen', supportedGenerationMethods: ['generateContent'] },
             { name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] },
             { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
             { name: 'models/gemini-embedding-001', supportedGenerationMethods: ['embedContent'] },
-            { name: 'models/gemini-2.5-flash-preview-tts', supportedGenerationMethods: ['generateContent'] },
-            { name: 'models/gemini-3.1-flash-image-preview', supportedGenerationMethods: ['generateContent'] },
+            {
+              name: 'models/gemini-2.5-flash-preview-tts',
+              supportedGenerationMethods: ['generateContent'],
+            },
+            {
+              name: 'models/gemini-3.1-flash-image-preview',
+              supportedGenerationMethods: ['generateContent'],
+            },
             { name: 'models/gemini-4-argon', supportedGenerationMethods: ['generateContent'] },
           ],
         }),
