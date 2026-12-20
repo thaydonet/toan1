@@ -862,7 +862,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     const gvExamBody = (await gvExamRes.json()) as {
       bankImport?: { scope: string; insertedCount: number; grade: string };
     };
-    expect(gvExamBody.bankImport).toEqual({
+    expect(gvExamBody.bankImport).toMatchObject({
       scope: 'teacher',
       insertedCount: 1,
       grade: 'Toán 10',
@@ -920,7 +920,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     const adminExamBody = (await adminExamRes.json()) as {
       bankImport?: { scope: string; insertedCount: number; grade: string };
     };
-    expect(adminExamBody.bankImport).toEqual({
+    expect(adminExamBody.bankImport).toMatchObject({
       scope: 'd1',
       insertedCount: 1,
       grade: 'Toán 9',
@@ -979,7 +979,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(skippedJsonRes.status).toBe(201);
     expect(((await skippedJsonRes.json()) as { bankImport?: unknown }).bankImport).toBeUndefined();
 
-    // 5. JSON exam with explicit bankImport metadata organizes chapter, lesson (Tên đề thi), and questionType (Dạng)
+    // 5. JSON exam with explicit bankImport metadata organizes grade (Lớp), chapter (Chương), lesson (Bài), and questionType (Dạng)
     const customJsonRes = await req(fetch, env, '/api/v1/admin/exams', {
       method: 'POST',
       token: t1Token,
@@ -989,14 +989,33 @@ describe('Auth, Exams, Results & Bank API', () => {
         sourceType: 'json',
         bankImport: {
           enabled: true,
-          examTitle: 'Đề giữa kỳ 1 - Mã 101',
+          grade: 'Toán 11',
           chapter: 'Chương 1: Hàm số',
+          lesson: 'Đề giữa kỳ 1 - Mã 101',
           questionType: 'Dạng 2: Cực trị',
         },
         questions: [{ type: 'sa', question: 'Đạo hàm của $x^2$ tại $x=3$?', correct_option: '6' }],
       },
     });
     expect(customJsonRes.status).toBe(201);
+    const customJsonBody = (await customJsonRes.json()) as {
+      bankImport?: {
+        scope: string;
+        insertedCount: number;
+        grade: string;
+        chapter?: string;
+        lesson?: string;
+        questionType?: string;
+      };
+    };
+    expect(customJsonBody.bankImport).toMatchObject({
+      scope: 'teacher',
+      insertedCount: 1,
+      grade: 'Toán 11',
+      chapter: 'Chương 1: Hàm số',
+      lesson: 'Đề giữa kỳ 1 - Mã 101',
+      questionType: 'Dạng 2: Cực trị',
+    });
     const gv1AfterRes = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
       token: t1Token,
     });

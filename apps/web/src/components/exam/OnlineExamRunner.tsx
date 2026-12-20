@@ -171,6 +171,14 @@ export function OnlineExamRunner() {
         practiceMode: next.practiceMode,
       });
 
+      if (next.practiceMode) {
+        recovered = {
+          ...recovered,
+          studentName: draftRef.current.studentName,
+          studentClass: draftRef.current.studentClass,
+        };
+      }
+
       revisionRef.current = next.draftRevision;
       dirtyRef.current = false;
       draftRef.current = recovered;

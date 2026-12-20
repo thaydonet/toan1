@@ -184,21 +184,40 @@ async function ensureQuestionTypeId(
 
   const subjectName = params.grade.trim() || 'Toán 12';
   const subjectSlug = slugifySegment(subjectName, 'toan');
-  const existingSub = await db
-    .prepare(`SELECT id FROM subjects WHERE slug = ? LIMIT 1`)
+  const gradeNum = extractGradeNumber(subjectName);
+  let existingSub = await db
+    .prepare(`SELECT id, is_active FROM subjects WHERE slug = ? LIMIT 1`)
     .bind(subjectSlug)
-    .first<{ id: number }>();
+    .first<{ id: number; is_active: number }>();
+
+  if (!existingSub && gradeNum !== null) {
+    existingSub = await db
+      .prepare(
+        `SELECT id, is_active FROM subjects
+         WHERE grade = ? AND is_active = 1
+         ORDER BY display_order ASC, id ASC
+         LIMIT 1`,
+      )
+      .bind(gradeNum)
+      .first<{ id: number; is_active: number }>();
+  }
 
   let subjectId: number;
   if (existingSub) {
     subjectId = Number(existingSub.id);
+    if (Number(existingSub.is_active) === 0) {
+      await db
+        .prepare(`UPDATE subjects SET is_active = 1, updated_at = ? WHERE id = ?`)
+        .bind(params.now, subjectId)
+        .run();
+    }
   } else {
     const res = await db
       .prepare(
         `INSERT INTO subjects (name, slug, grade, is_active, created_at, updated_at, code)
          VALUES (?, ?, ?, 1, ?, ?, '')`,
       )
-      .bind(subjectName, subjectSlug, extractGradeNumber(subjectName), params.now, params.now)
+      .bind(subjectName, subjectSlug, gradeNum, params.now, params.now)
       .run();
     subjectId = Number(res.meta.last_row_id);
   }
@@ -206,13 +225,19 @@ async function ensureQuestionTypeId(
   const chapterName = params.chapter.trim() || 'Chung';
   const chapterSlug = slugifySegment(chapterName, 'chung');
   const existingChap = await db
-    .prepare(`SELECT id FROM chapters WHERE subject_id = ? AND slug = ? LIMIT 1`)
+    .prepare(`SELECT id, is_active FROM chapters WHERE subject_id = ? AND slug = ? LIMIT 1`)
     .bind(subjectId, chapterSlug)
-    .first<{ id: number }>();
+    .first<{ id: number; is_active: number }>();
 
   let chapterId: number;
   if (existingChap) {
     chapterId = Number(existingChap.id);
+    if (Number(existingChap.is_active) === 0) {
+      await db
+        .prepare(`UPDATE chapters SET is_active = 1, updated_at = ? WHERE id = ?`)
+        .bind(params.now, chapterId)
+        .run();
+    }
   } else {
     const res = await db
       .prepare(
@@ -227,13 +252,19 @@ async function ensureQuestionTypeId(
   const lessonName = params.lesson.trim() || 'Chung';
   const lessonSlug = slugifySegment(lessonName, 'chung');
   const existingLesson = await db
-    .prepare(`SELECT id FROM lessons WHERE chapter_id = ? AND slug = ? LIMIT 1`)
+    .prepare(`SELECT id, is_active FROM lessons WHERE chapter_id = ? AND slug = ? LIMIT 1`)
     .bind(chapterId, lessonSlug)
-    .first<{ id: number }>();
+    .first<{ id: number; is_active: number }>();
 
   let lessonId: number;
   if (existingLesson) {
     lessonId = Number(existingLesson.id);
+    if (Number(existingLesson.is_active) === 0) {
+      await db
+        .prepare(`UPDATE lessons SET is_active = 1, updated_at = ? WHERE id = ?`)
+        .bind(params.now, lessonId)
+        .run();
+    }
   } else {
     const res = await db
       .prepare(
@@ -247,12 +278,19 @@ async function ensureQuestionTypeId(
 
   const qTypeSlug = slugifySegment(fallbackQType, 'mac-dinh');
   const existingQType = await db
-    .prepare(`SELECT id FROM question_types WHERE lesson_id = ? AND slug = ? LIMIT 1`)
+    .prepare(`SELECT id, is_active FROM question_types WHERE lesson_id = ? AND slug = ? LIMIT 1`)
     .bind(lessonId, qTypeSlug)
-    .first<{ id: number }>();
+    .first<{ id: number; is_active: number }>();
 
   if (existingQType) {
-    return { id: Number(existingQType.id), questionType: fallbackQType };
+    const qtId = Number(existingQType.id);
+    if (Number(existingQType.is_active) === 0) {
+      await db
+        .prepare(`UPDATE question_types SET is_active = 1, updated_at = ? WHERE id = ?`)
+        .bind(params.now, qtId)
+        .run();
+    }
+    return { id: qtId, questionType: fallbackQType };
   }
 
   const res = await db
@@ -1324,9 +1362,18 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     },
 
     async insertBankQuestions(items: readonly BankQuestionInsert[]): Promise<BankQuestionRow[]> {
+      if (items.length === 0) return [];
       const now = new Date().toISOString();
       const inserted: BankQuestionRow[] = [];
       const qtCache = new Map<string, { id: number; questionType: string }>();
+
+      const preparedItems: Array<{
+        item: BankQuestionInsert;
+        resolved: { id: number; questionType: string };
+        isDynamic: number;
+        source: string | null;
+        stmt: D1PreparedStatement;
+      }> = [];
 
       for (const item of items) {
         const cacheKey = `${item.questionTypeId ?? ''}|${item.grade}|${item.chapter}|${item.lesson}|${item.questionType ?? ''}`;
@@ -1359,7 +1406,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
             : 0;
         const source = item.source ?? null;
 
-        const res = await db
+        const stmt = db
           .prepare(
             `INSERT INTO questions (
                question_type_id, type, question_text,
@@ -1384,31 +1431,41 @@ export function createD1Repository(db: D1Database): Toan1Repository {
             item.createdBy,
             now,
             now,
-          )
-          .run();
+          );
 
-        inserted.push({
-          id: String(res.meta.last_row_id ?? ''),
-          grade: item.grade,
-          chapter: item.chapter,
-          lesson: item.lesson,
-          question_type: resolved.questionType,
-          question_type_id: resolved.id,
-          type: item.type,
-          question: item.question,
-          option_a: item.optionA,
-          option_b: item.optionB,
-          option_c: item.optionC,
-          option_d: item.optionD,
-          correct_option: item.correctOption,
-          explanation: item.explanation,
-          difficulty: item.difficulty,
-          is_dynamic: isDynamic,
-          source,
-          created_by: item.createdBy,
-          created_at: now,
-          updated_at: now,
-        });
+        preparedItems.push({ item, resolved, isDynamic, source, stmt });
+      }
+
+      const BATCH_SIZE = 40;
+      for (let start = 0; start < preparedItems.length; start += BATCH_SIZE) {
+        const chunk = preparedItems.slice(start, start + BATCH_SIZE);
+        const results = await db.batch(chunk.map((entry) => entry.stmt));
+        for (let idx = 0; idx < chunk.length; idx += 1) {
+          const entry = chunk[idx]!;
+          const res = results[idx];
+          inserted.push({
+            id: String(res?.meta?.last_row_id ?? ''),
+            grade: entry.item.grade,
+            chapter: entry.item.chapter,
+            lesson: entry.item.lesson,
+            question_type: entry.resolved.questionType,
+            question_type_id: entry.resolved.id,
+            type: entry.item.type,
+            question: entry.item.question,
+            option_a: entry.item.optionA,
+            option_b: entry.item.optionB,
+            option_c: entry.item.optionC,
+            option_d: entry.item.optionD,
+            correct_option: entry.item.correctOption,
+            explanation: entry.item.explanation,
+            difficulty: entry.item.difficulty,
+            is_dynamic: entry.isDynamic,
+            source: entry.source,
+            created_by: entry.item.createdBy,
+            created_at: now,
+            updated_at: now,
+          });
+        }
       }
       return inserted;
     },

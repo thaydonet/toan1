@@ -70,9 +70,10 @@ export function ExamCreatorStudio({
     isPublic: true,
     questions: [],
     jsonBankImport: {
-      enabled: false,
-      examTitle: '',
+      enabled: true,
+      grade: 'Toán 12',
       chapter: '',
+      lesson: '',
       questionType: '',
     },
   });
@@ -195,9 +196,10 @@ export function ExamCreatorStudio({
           isAdmin={isAdmin}
           bankImportOptions={
             draft.jsonBankImport ?? {
-              enabled: false,
-              examTitle: '',
+              enabled: true,
+              grade: 'Toán 12',
               chapter: '',
+              lesson: '',
               questionType: '',
             }
           }

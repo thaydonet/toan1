@@ -251,6 +251,9 @@ export interface ExamBankImportSummary {
   scope: BankScope;
   insertedCount: number;
   grade: string;
+  chapter?: string;
+  lesson?: string;
+  questionType?: string;
 }
 
 export interface BankQuestionSyncSummary {

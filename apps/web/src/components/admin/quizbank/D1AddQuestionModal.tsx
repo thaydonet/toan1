@@ -911,7 +911,7 @@ export function D1AddQuestionModal({
               </label>
 
               <label className="admin-field">
-                Bài học mặc định (để trống = tự lấy theo <code>dang_toan</code>)
+                Bài họce:
                 <input
                   type="text"
                   list="d1-import-lessons"
@@ -927,7 +927,7 @@ export function D1AddQuestionModal({
               </label>
 
               <label className="admin-field">
-                Dạng toán mặc định (để trống = giữ <code>dang_toan</code> từng câu)
+                Dạng toán:
                 <input
                   value={importQuestionType}
                   onChange={(e) => setImportQuestionType(e.target.value)}

@@ -207,7 +207,34 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
     else confirmRef.current?.showModal();
   };
 
-  const studentFields = (
+  const trimmedStudentName = draft.studentName.trim();
+  const trimmedStudentClass = draft.studentClass.trim();
+
+  const studentFields = isPracticeMode ? (
+    <div className="exam-fields is-practice">
+      <label>
+        Họ và Tên: <small className="exam-optional-hint">(không bắt buộc)</small>
+        <input
+          autoComplete="name"
+          maxLength={120}
+          placeholder="Nhập họ và tên để in lên phiếu kết quả"
+          value={draft.studentName}
+          disabled={locked}
+          onChange={(e) => props.onStudent('studentName', e.target.value)}
+        />
+      </label>
+      <label>
+        Lớp: <small className="exam-optional-hint">(không bắt buộc)</small>
+        <input
+          maxLength={60}
+          placeholder="Ví dụ: 12A1"
+          value={draft.studentClass}
+          disabled={locked}
+          onChange={(e) => props.onStudent('studentClass', e.target.value)}
+        />
+      </label>
+    </div>
+  ) : (
     <div className="exam-fields">
       <label>
         Họ và tên <span aria-hidden="true">*</span>
@@ -368,10 +395,10 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
               </h2>
               <p className="exam-muted">
                 {isPracticeMode
-                  ? 'Đề thi ở chế độ thực hành: không cần điền thông tin học sinh. Điểm và đáp án chỉ hiển thị cho bạn xem ngay sau khi nộp, không lưu vào hệ thống D1.'
+                  ? 'Đề thi ở chế độ thực hành: bạn có thể điền Họ và Tên, Lớp (không bắt buộc) để in lên phiếu kết quả sau khi nộp. Điểm và đáp án chỉ hiển thị cho bạn xem, không lưu vào hệ thống D1.'
                   : 'Điền đầy đủ họ tên, số báo danh (STT) và lớp để giáo viên ghi nhận kết quả bài thi chính thức.'}
               </p>
-              {!isPracticeMode && studentFields}
+              {studentFields}
               {exam.hasPassword && (
                 <label className="exam-password">
                   Mật khẩu đề thi
@@ -480,17 +507,27 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                 </p>
                 <h3 className="exam-certificate-quiz-title">{attempt?.title || exam?.title}</h3>
                 <strong className="exam-certificate-name">
-                  {isPracticeMode ? 'Thí sinh thực hành' : draft.studentName || 'Học sinh'}
+                  {isPracticeMode
+                    ? trimmedStudentName || 'Thí sinh thực hành'
+                    : trimmedStudentName || 'Học sinh'}
                 </strong>
-                {!isPracticeMode && (
+                {!isPracticeMode ? (
                   <p className="exam-certificate-id">
                     <span>
                       Số báo danh: <b>{draft.studentCode || '—'}</b>
                     </span>
                     <span>
-                      Lớp: <b>{draft.studentClass || '—'}</b>
+                      Lớp: <b>{trimmedStudentClass || '—'}</b>
                     </span>
                   </p>
+                ) : (
+                  trimmedStudentClass && (
+                    <p className="exam-certificate-id">
+                      <span>
+                        Lớp: <b>{trimmedStudentClass}</b>
+                      </span>
+                    </p>
+                  )
                 )}
 
                 {canSeeGrade ? (
@@ -539,8 +576,11 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                     Nộp lúc {confirmedAt} (UTC+7)
                     {result.timeSpentSeconds !== undefined &&
                       ` · Thời gian: ${formatDurationMinSec(result.timeSpentSeconds)}`}
-                    {!isPracticeMode &&
-                      ` · ${draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}Lớp ${draft.studentClass || '—'} · Mã #${result.id.slice(0, 8)}`}
+                    {!isPracticeMode
+                      ? ` · ${draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}Lớp ${trimmedStudentClass || '—'} · Mã #${result.id.slice(0, 8)}`
+                      : trimmedStudentClass
+                        ? ` · Lớp ${trimmedStudentClass}`
+                        : ''}
                   </span>
                   <strong className="exam-certificate-signature">TOAN1.COM</strong>
                 </div>
@@ -656,15 +696,24 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                   </div>
                 )}
 
-                {!result && !isPracticeMode && (
+                {!result && (
                   <details className="exam-student exam-panel">
                     <summary>
                       <span>
                         <UserRound size={18} />
-                        <strong>{draft.studentName || 'Thông tin học sinh'}</strong>
+                        <strong>
+                          {trimmedStudentName ||
+                            (isPracticeMode
+                              ? 'Thông tin thí sinh (không bắt buộc)'
+                              : 'Thông tin học sinh')}
+                        </strong>
                         <span className="exam-muted">
-                          {draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}
-                          {draft.studentClass}
+                          {!isPracticeMode && draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}
+                          {trimmedStudentClass
+                            ? isPracticeMode
+                              ? `Lớp ${trimmedStudentClass}`
+                              : trimmedStudentClass
+                            : ''}
                         </span>
                       </span>
                       <span className="exam-muted">

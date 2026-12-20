@@ -31,12 +31,14 @@ import {
 } from '../../lib/exam/dynamicQuestionEngine';
 import { fromVietnamDateTimeLocalInput } from '../../lib/exam/formatters';
 import { validateQuestionIssues } from '../../lib/exam/lenientQuizParser';
+import { clearQuizBankCache } from '../../lib/exam/quizbankApi';
 import ExamMathContent from '../exam/ExamMathContent';
 
 export interface JsonBankImportDraft {
   enabled: boolean;
-  examTitle: string;
+  grade: string;
   chapter: string;
+  lesson: string;
   questionType: string;
 }
 
@@ -125,6 +127,7 @@ export function ExamDraftEditor({
   const [error, setError] = useState('');
   const [savedExam, setSavedExam] = useState<AdminExamDetail | null>(null);
   const [savedBankImport, setSavedBankImport] = useState<ExamBankImportSummary | null>(null);
+  const [savedBankImportError, setSavedBankImportError] = useState('');
   const [copied, setCopied] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(true);
 
@@ -192,6 +195,7 @@ export function ExamDraftEditor({
     setError('');
     setSavedExam(null);
     setSavedBankImport(null);
+    setSavedBankImportError('');
 
     if (draft.title.trim().length < 3) {
       setError('Vui lòng nhập tên đề thi (tối thiểu 3 ký tự).');
@@ -244,12 +248,14 @@ export function ExamDraftEditor({
 
       if (draft.sourceType === 'json') {
         const bankOpts = draft.jsonBankImport;
-        payload.bankImport = bankOpts?.enabled
+        const enabled = bankOpts ? bankOpts.enabled : true;
+        payload.bankImport = enabled
           ? {
               enabled: true,
-              examTitle: bankOpts.examTitle.trim(),
-              chapter: bankOpts.chapter.trim(),
-              questionType: bankOpts.questionType.trim(),
+              grade: bankOpts?.grade?.trim() || '',
+              chapter: bankOpts?.chapter?.trim() || '',
+              lesson: bankOpts?.lesson?.trim() || '',
+              questionType: bankOpts?.questionType?.trim() || '',
             }
           : { enabled: false };
       }
@@ -271,12 +277,17 @@ export function ExamDraftEditor({
         const res = await apiRequest<{
           exam: AdminExamDetail;
           bankImport?: ExamBankImportSummary;
+          bankImportError?: string;
         }>('/api/v1/admin/exams', {
           method: 'POST',
           body: payload,
         });
+        if (res.bankImport && res.bankImport.insertedCount > 0) {
+          clearQuizBankCache();
+        }
         setSavedExam(res.exam);
         setSavedBankImport(res.bankImport ?? null);
+        setSavedBankImportError(res.bankImportError ?? '');
         onSaved(res.exam);
       }
     } catch (err) {
@@ -355,8 +366,30 @@ export function ExamDraftEditor({
                 {savedBankImport && savedBankImport.insertedCount > 0 && (
                   <span style={{ display: 'block', marginTop: '0.25rem', fontSize: '0.84rem' }}>
                     {savedBankImport.scope === 'teacher'
-                      ? `👩‍🏫 Đã tự động đưa ${savedBankImport.insertedCount} câu hỏi từ JSON vào Ngân hàng GV (cá nhân) (${savedBankImport.grade}).`
-                      : `☁️ Đã tự động đưa ${savedBankImport.insertedCount} câu hỏi từ JSON vào Ngân hàng D1 (${savedBankImport.grade}).`}
+                      ? `👩‍🏫 Đã ghi ${savedBankImport.insertedCount} câu hỏi từ JSON vào Ngân hàng GV (cá nhân)`
+                      : `☁️ Đã ghi ${savedBankImport.insertedCount} câu hỏi từ JSON vào Ngân hàng D1`}
+                    {' ('}
+                    {[
+                      savedBankImport.grade,
+                      savedBankImport.chapter,
+                      savedBankImport.lesson,
+                      savedBankImport.questionType,
+                    ]
+                      .filter(Boolean)
+                      .join(' › ')}
+                    {').'}
+                  </span>
+                )}
+                {savedBankImportError && (
+                  <span
+                    style={{
+                      display: 'block',
+                      marginTop: '0.25rem',
+                      fontSize: '0.84rem',
+                      color: '#b45309',
+                    }}
+                  >
+                    ⚠️ Đề thi đã tạo nhưng ghi vào Ngân hàng D1 gặp lỗi: {savedBankImportError}
                   </span>
                 )}
               </span>

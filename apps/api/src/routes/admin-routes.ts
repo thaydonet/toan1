@@ -408,6 +408,7 @@ export async function handleAdminRoutes(
     );
 
     let bankImport: ExamBankImportSummary | undefined;
+    let bankImportError: string | undefined;
     let finalExamQuestions = data.questions;
     const shouldImportToBank = data.bankImport ? data.bankImport.enabled : true;
     if (data.sourceType === 'json' && shouldImportToBank) {
@@ -415,32 +416,39 @@ export async function handleAdminRoutes(
       const bankCandidates = data.questions.filter((q) => !q.source_bank);
       if (bankCandidates.length > 0) {
         const firstDangToan = bankCandidates.find((q) => q.dang_toan)?.dang_toan ?? '';
-        const examBankGrade = normalizeBankGradeLabel(resolvedGrade, data.title, firstDangToan);
+        const overrideGrade = data.bankImport?.grade?.trim() || '';
         const overrideChapter = data.bankImport?.chapter?.trim() || '';
-        const overrideExamTitle = data.bankImport?.examTitle?.trim() || '';
+        const overrideLesson =
+          data.bankImport?.lesson?.trim() || data.bankImport?.examTitle?.trim() || '';
         const overrideQuestionType = data.bankImport?.questionType?.trim() || '';
+        const examBankGrade = overrideGrade
+          ? normalizeBankGradeLabel(overrideGrade)
+          : normalizeBankGradeLabel(resolvedGrade, data.title, firstDangToan);
         const examBankChapter =
           overrideChapter ||
           detectBankChapterFromText(data.title) ||
           detectBankChapterFromText(firstDangToan) ||
           'Đề thi JSON';
+        const examBankLesson = overrideLesson || data.title;
 
         try {
           const inserted = await ctx.repo.insertBankQuestions(
             bankCandidates.map((q) => ({
-              grade: q.grade
-                ? normalizeBankGradeLabel(q.grade, undefined, q.dang_toan)
-                : examBankGrade,
+              grade: overrideGrade
+                ? examBankGrade
+                : q.grade
+                  ? normalizeBankGradeLabel(q.grade, undefined, q.dang_toan)
+                  : examBankGrade,
               chapter:
                 overrideChapter ||
                 q.chapter?.trim() ||
                 (q.dang_toan ? detectBankChapterFromText(q.dang_toan) : undefined) ||
                 examBankChapter,
               lesson:
-                overrideExamTitle ||
+                overrideLesson ||
                 q.lesson?.trim() ||
                 (q.dang_toan ? formatDangToanToLessonName(q.dang_toan) : '') ||
-                data.title,
+                examBankLesson,
               questionType: overrideQuestionType || q.dang_toan?.trim() || undefined,
               type: q.type,
               question: q.question,
@@ -464,6 +472,9 @@ export async function handleAdminRoutes(
               scope: targetScope,
               insertedCount: inserted.length,
               grade: examBankGrade,
+              chapter: examBankChapter,
+              lesson: examBankLesson,
+              ...(overrideQuestionType ? { questionType: overrideQuestionType } : {}),
             };
             if (inserted.length === bankCandidates.length) {
               let insertCursor = 0;
@@ -487,8 +498,12 @@ export async function handleAdminRoutes(
               );
             }
           }
-        } catch {
-          /* non-fatal bank auto-import failure; exam creation already succeeded */
+        } catch (err) {
+          console.error('[admin-routes] bank auto-import failed:', err);
+          bankImportError =
+            err instanceof Error
+              ? err.message
+              : 'Không thể ghi câu hỏi vào Ngân hàng D1.';
         }
       }
     }
@@ -499,7 +514,14 @@ export async function handleAdminRoutes(
       questions: finalExamQuestions,
     };
 
-    return jsonResponse({ exam, ...(bankImport ? { bankImport } : {}) }, 201);
+    return jsonResponse(
+      {
+        exam,
+        ...(bankImport ? { bankImport } : {}),
+        ...(bankImportError ? { bankImportError } : {}),
+      },
+      201,
+    );
   }
 
   const examIdMatch = /^\/api\/v1\/admin\/exams\/([a-zA-Z0-9_-]{1,100})$/.exec(path);

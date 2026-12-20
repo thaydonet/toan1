@@ -494,8 +494,10 @@ export function normalizeExamQuestions(
 
 export interface ExamBankImportOptions {
   enabled: boolean;
-  examTitle?: string;
+  grade?: string;
   chapter?: string;
+  lesson?: string;
+  examTitle?: string;
   questionType?: string;
 }
 
@@ -639,13 +641,17 @@ export function validateExamPayload(
 
   let bankImport: ExamBankImportOptions | undefined = undefined;
   if (isPlainObject(input.bankImport)) {
-    const examTitle = asTrimmedString(input.bankImport.examTitle).slice(0, 200);
+    const grade = asTrimmedString(input.bankImport.grade).slice(0, 80);
     const chapter = asTrimmedString(input.bankImport.chapter).slice(0, 200);
+    const lesson = asTrimmedString(input.bankImport.lesson).slice(0, 200);
+    const examTitle = asTrimmedString(input.bankImport.examTitle).slice(0, 200);
     const questionType = asTrimmedString(input.bankImport.questionType).slice(0, 200);
     bankImport = {
       enabled: Boolean(input.bankImport.enabled),
-      ...(examTitle ? { examTitle } : {}),
+      ...(grade ? { grade } : {}),
       ...(chapter ? { chapter } : {}),
+      ...(lesson ? { lesson } : {}),
+      ...(examTitle ? { examTitle } : {}),
       ...(questionType ? { questionType } : {}),
     };
   }
