@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_TAB_VIOLATIONS, evaluateTabViolation, shouldBlockPullToRefresh } from './antiCheat';
+import {
+  MAX_TAB_VIOLATIONS,
+  evaluateTabViolation,
+  isAntiCheatEnabled,
+  isBlockedExamShortcut,
+  isEditableTarget,
+  shouldBlockPullToRefresh,
+} from './antiCheat';
 
 describe('evaluateTabViolation', () => {
   it('returns warning on first violation', () => {
@@ -91,5 +98,51 @@ describe('shouldBlockPullToRefresh', () => {
         hasScrolledAncestor: true,
       }),
     ).toBe(false);
+  });
+});
+
+describe('isAntiCheatEnabled', () => {
+  it('enables anti-cheat strictly for non-practice official exams', () => {
+    expect(isAntiCheatEnabled({ isOfficialExam: true })).toBe(true);
+    expect(isAntiCheatEnabled({ isOfficialExam: true, practiceMode: false })).toBe(true);
+    expect(isAntiCheatEnabled({ isOfficialExam: false })).toBe(false);
+    expect(isAntiCheatEnabled({ isOfficialExam: false, practiceMode: false })).toBe(false);
+    expect(isAntiCheatEnabled({ isOfficialExam: true, practiceMode: true })).toBe(false);
+    expect(isAntiCheatEnabled({ isOfficialExam: undefined })).toBe(false);
+    expect(isAntiCheatEnabled({})).toBe(false);
+  });
+});
+
+describe('isEditableTarget and isBlockedExamShortcut', () => {
+  const inputTarget = { tagName: 'INPUT' } as unknown as EventTarget;
+  const textareaTarget = { tagName: 'TEXTAREA' } as unknown as EventTarget;
+  const editableDiv = { tagName: 'DIV', isContentEditable: true } as unknown as EventTarget;
+  const plainDiv = { tagName: 'DIV', isContentEditable: false } as unknown as EventTarget;
+
+  it('detects editable targets accurately', () => {
+    expect(isEditableTarget(inputTarget)).toBe(true);
+    expect(isEditableTarget(textareaTarget)).toBe(true);
+    expect(isEditableTarget(editableDiv)).toBe(true);
+    expect(isEditableTarget(plainDiv)).toBe(false);
+    expect(isEditableTarget(null)).toBe(false);
+  });
+
+  it('blocks DevTools, source, print, save, and non-editable copy/cut/select-all shortcuts', () => {
+    expect(isBlockedExamShortcut({ key: 'F12' })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 'I', ctrlKey: true, shiftKey: true })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 'j', metaKey: true, shiftKey: true })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 'C', ctrlKey: true, shiftKey: true })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 'u', ctrlKey: true })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 'p', ctrlKey: true })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 's', metaKey: true })).toBe(true);
+
+    expect(isBlockedExamShortcut({ key: 'c', ctrlKey: true, target: plainDiv })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 'x', ctrlKey: true, target: plainDiv })).toBe(true);
+    expect(isBlockedExamShortcut({ key: 'a', metaKey: true, target: plainDiv })).toBe(true);
+
+    expect(isBlockedExamShortcut({ key: 'c', ctrlKey: true, target: inputTarget })).toBe(false);
+    expect(isBlockedExamShortcut({ key: 'x', ctrlKey: true, target: textareaTarget })).toBe(false);
+    expect(isBlockedExamShortcut({ key: 'a', metaKey: true, target: editableDiv })).toBe(false);
+    expect(isBlockedExamShortcut({ key: 'c', target: plainDiv })).toBe(false);
   });
 });

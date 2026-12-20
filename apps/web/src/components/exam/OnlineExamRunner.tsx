@@ -13,6 +13,9 @@ import {
   MAX_TAB_VIOLATIONS,
   TAB_VIOLATION_COOLDOWN_MS,
   evaluateTabViolation,
+  isAntiCheatEnabled,
+  isBlockedExamShortcut,
+  isEditableTarget,
   shouldBlockPullToRefresh,
   type SubmitReason,
   type TabViolationNotice,
@@ -85,6 +88,7 @@ export function OnlineExamRunner() {
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const flushingRef = useRef(false);
+  const pendingFlushRef = useRef(false);
   const [error, setError] = useState('');
   const [saveStatus, setSaveStatus] = useState('Chưa bắt đầu');
   const [remaining, setRemaining] = useState<number | null>(null);
@@ -129,52 +133,73 @@ export function OnlineExamRunner() {
     }
   };
 
-  const applyAttempt = useCallback((next: SubmissionAttempt, fallbackDraft?: ExamDraft) => {
-    let recovered = next.draft || fallbackDraft || emptyDraft();
-    let hasConflict: ExamDraft | null = null;
+  const applyAttempt = useCallback(
+    (next: SubmissionAttempt, fallbackDraft?: ExamDraft, isOfficial?: boolean) => {
+      let recovered = next.draft || fallbackDraft || emptyDraft();
+      let hasConflict: ExamDraft | null = null;
 
-    try {
-      const rawLocal = window.localStorage.getItem(localDraftKey(next.attemptId));
-      if (rawLocal) {
-        const parsed = JSON.parse(rawLocal) as {
-          draft?: ExamDraft;
-          revision?: number;
-          dirty?: boolean;
-        };
-        if (parsed?.draft && !next.submitted) {
-          if (parsed.revision === next.draftRevision) {
-            recovered = parsed.draft;
-          } else if (parsed.dirty) {
-            hasConflict = parsed.draft;
+      if (next.submitted) {
+        try {
+          window.localStorage.removeItem(localDraftKey(next.attemptId));
+        } catch {
+          /* ignore */
+        }
+      } else {
+        try {
+          const rawLocal = window.localStorage.getItem(localDraftKey(next.attemptId));
+          if (rawLocal) {
+            const parsed = JSON.parse(rawLocal) as {
+              draft?: ExamDraft;
+              revision?: number;
+              dirty?: boolean;
+            };
+            if (parsed?.draft) {
+              if (parsed.revision === next.draftRevision) {
+                recovered = parsed.draft;
+              } else if (parsed.dirty) {
+                hasConflict = parsed.draft;
+              }
+            }
           }
+        } catch {
+          /* ignore */
         }
       }
-    } catch {
-      /* ignore */
-    }
 
-    revisionRef.current = next.draftRevision;
-    dirtyRef.current = false;
-    draftRef.current = recovered;
-    setDraft(recovered);
-    setConflict(hasConflict);
-    setAttempt(next);
-    setResult(next.result ?? null);
-    setPending(false);
-    const nextTabCount = next.tabSwitchCount ?? 0;
-    tabSwitchRef.current = nextTabCount;
-    setTabSwitchCount(nextTabCount);
-    setViolationWarning(null);
-    setAutoSubmitReason(null);
-    setViolationLocked(false);
-    isAwayRef.current = false;
-    lastViolationAtRef.current = 0;
-    clock.current = { server: next.serverTime, local: Date.now() };
-    setRemaining(next.deadlineAt === null ? null : Math.max(0, next.deadlineAt - next.serverTime));
-    autoSubmitted.current = false;
-    setMarked(new Set());
-    setSaveStatus(next.practiceMode ? 'Chế độ thực hành (không lưu D1)' : 'Đã đồng bộ lượt thi');
-  }, []);
+      const attemptAntiCheat = isAntiCheatEnabled({
+        isOfficialExam: isOfficial ?? (next.practiceMode !== true),
+        practiceMode: next.practiceMode,
+      });
+
+      revisionRef.current = next.draftRevision;
+      dirtyRef.current = false;
+      draftRef.current = recovered;
+      setDraft(recovered);
+      setConflict(hasConflict);
+      setAttempt(next);
+      setResult(next.result ?? null);
+      setPending(false);
+
+      const nextTabCount = attemptAntiCheat ? (next.tabSwitchCount ?? 0) : 0;
+      const shouldLockForViolation =
+        attemptAntiCheat && !next.submitted && nextTabCount >= MAX_TAB_VIOLATIONS;
+      tabSwitchRef.current = nextTabCount;
+      setTabSwitchCount(nextTabCount);
+      setViolationWarning(null);
+      setAutoSubmitReason(shouldLockForViolation ? 'tab_violation' : null);
+      setViolationLocked(shouldLockForViolation);
+      isAwayRef.current = false;
+      lastViolationAtRef.current = 0;
+      clock.current = { server: next.serverTime, local: Date.now() };
+      setRemaining(next.deadlineAt === null ? null : Math.max(0, next.deadlineAt - next.serverTime));
+      autoSubmitted.current = shouldLockForViolation;
+      setMarked(new Set());
+      setSaveStatus(
+        next.practiceMode ? 'Chế độ thực hành (không lưu D1)' : 'Đã đồng bộ lượt thi',
+      );
+    },
+    [],
+  );
 
   useEffect(() => {
     if (authLoading) return;
@@ -251,7 +276,7 @@ export function OnlineExamRunner() {
                   },
                 },
               );
-              if (active) applyAttempt(resumeRes.attempt, initial);
+              if (active) applyAttempt(resumeRes.attempt, initial, res.exam.isOfficialExam);
             }
           }
         }
@@ -316,6 +341,10 @@ export function OnlineExamRunner() {
       setSaveStatus(`Chưa đồng bộ: ${err instanceof Error ? err.message : 'Lỗi mạng'}`);
     } finally {
       flushingRef.current = false;
+      if (pendingFlushRef.current) {
+        pendingFlushRef.current = false;
+        void flushDraft();
+      }
     }
   }, [attempt, result]);
 
@@ -354,7 +383,12 @@ export function OnlineExamRunner() {
     };
   }, [attempt, result, conflict, flushDraft]);
 
+  const antiCheatEnabled = isAntiCheatEnabled({
+    isOfficialExam: exam?.isOfficialExam,
+    practiceMode: attempt?.practiceMode,
+  });
   const examActive = Boolean(attempt && !result);
+  const officialExamActive = Boolean(examActive && antiCheatEnabled);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -438,14 +472,44 @@ export function OnlineExamRunner() {
   }, []);
 
   useEffect(() => {
-    if (!examActive) return;
+    if (!officialExamActive) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = '';
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [examActive]);
+  }, [officialExamActive]);
+
+  useEffect(() => {
+    if (!officialExamActive) return;
+
+    const blockIfNotEditable = (e: Event) => {
+      if (!isEditableTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isBlockedExamShortcut(e)) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('copy', blockIfNotEditable);
+    document.addEventListener('cut', blockIfNotEditable);
+    document.addEventListener('contextmenu', blockIfNotEditable);
+    document.addEventListener('dragstart', blockIfNotEditable);
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.removeEventListener('copy', blockIfNotEditable);
+      document.removeEventListener('cut', blockIfNotEditable);
+      document.removeEventListener('contextmenu', blockIfNotEditable);
+      document.removeEventListener('dragstart', blockIfNotEditable);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [officialExamActive]);
 
   const submitNow = useCallback(
     async (reason: SubmitReason = 'manual') => {
@@ -498,6 +562,7 @@ export function OnlineExamRunner() {
                   answers: draftRef.current.answers,
                   practiceMeta: attempt.practiceMeta ?? [],
                   startedAt: attempt.startedAt,
+                  ...(attempt.attemptToken ? { practiceToken: attempt.attemptToken } : {}),
                 },
               }),
             notifyRetry,
@@ -546,7 +611,7 @@ export function OnlineExamRunner() {
   );
 
   useEffect(() => {
-    if (!attempt || result) return;
+    if (!officialExamActive) return;
 
     const clearBlurTimer = () => {
       if (blurTimerRef.current !== null) {
@@ -574,9 +639,11 @@ export function OnlineExamRunner() {
       setTabSwitchCount(nextCount);
       setViolationWarning(notice);
 
-      if (!attempt.practiceMode) {
-        dirtyRef.current = true;
-        if (!shouldAutoSubmit) {
+      dirtyRef.current = true;
+      if (!shouldAutoSubmit) {
+        if (flushingRef.current) {
+          pendingFlushRef.current = true;
+        } else {
           void flushDraft();
         }
       }
@@ -624,7 +691,19 @@ export function OnlineExamRunner() {
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
     };
-  }, [attempt, result, conflict, flushDraft, submitNow]);
+  }, [officialExamActive, conflict, flushDraft, submitNow]);
+
+  useEffect(() => {
+    if (
+      !officialExamActive ||
+      !violationLocked ||
+      autoSubmitReason !== 'tab_violation' ||
+      busyRef.current
+    ) {
+      return;
+    }
+    void submitNow('tab_violation');
+  }, [officialExamActive, violationLocked, autoSubmitReason, submitNow]);
 
   useEffect(() => {
     if (!attempt || attempt.deadlineAt === null || result) return;
@@ -652,7 +731,7 @@ export function OnlineExamRunner() {
       try {
         const periodicMod = await import('../../lib/hoc-toan/periodic-exams');
         const localAttempt = periodicMod.buildLocalPeriodicAttempt(localPeriodicEntryRef.current);
-        applyAttempt(localAttempt);
+        applyAttempt(localAttempt, undefined, false);
         setSaveStatus('Đề định kì Tiểu học · Chấm điểm ngay khi nộp');
       } finally {
         busyRef.current = false;
@@ -703,7 +782,7 @@ export function OnlineExamRunner() {
         );
       }
       setPassword('');
-      applyAttempt(res.attempt);
+      applyAttempt(res.attempt, undefined, exam.isOfficialExam);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không thể bắt đầu bài thi.');
     } finally {
@@ -776,6 +855,7 @@ export function OnlineExamRunner() {
       marked={marked}
       tabSwitchCount={tabSwitchCount}
       maxTabViolations={MAX_TAB_VIOLATIONS}
+      antiCheatEnabled={antiCheatEnabled}
       violationWarning={violationWarning}
       autoSubmitReason={autoSubmitReason}
       onDismissViolationWarning={() => setViolationWarning(null)}

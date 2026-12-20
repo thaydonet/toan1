@@ -96,3 +96,57 @@ export function shouldBlockPullToRefresh(input: PullToRefreshInput): boolean {
     !input.hasScrolledAncestor
   );
 }
+
+export interface AntiCheatScopeInput {
+  isOfficialExam?: boolean | null;
+  practiceMode?: boolean | null;
+}
+
+export function isAntiCheatEnabled(input: AntiCheatScopeInput): boolean {
+  return input.practiceMode !== true && input.isOfficialExam === true;
+}
+
+export function isEditableTarget(target: EventTarget | null): boolean {
+  if (!target || typeof target !== 'object') return false;
+  const el = target as {
+    tagName?: unknown;
+    isContentEditable?: unknown;
+    closest?: (selector: string) => unknown;
+  };
+  const tag = typeof el.tagName === 'string' ? el.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true;
+  }
+  if (el.isContentEditable === true) {
+    return true;
+  }
+  if (typeof el.closest === 'function' && el.closest('[contenteditable="true"]')) {
+    return true;
+  }
+  return false;
+}
+
+export interface ExamShortcutEvent {
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  shiftKey?: boolean;
+  target?: EventTarget | null;
+}
+
+export function isBlockedExamShortcut(event: ExamShortcutEvent): boolean {
+  const key = event.key.toLowerCase();
+  if (key === 'f12') return true;
+  if (!(event.ctrlKey || event.metaKey)) return false;
+
+  if (event.shiftKey && (key === 'i' || key === 'j' || key === 'c')) {
+    return true;
+  }
+  if (key === 'u' || key === 'p' || key === 's') {
+    return true;
+  }
+  if (!isEditableTarget(event.target ?? null) && (key === 'c' || key === 'x' || key === 'a')) {
+    return true;
+  }
+  return false;
+}

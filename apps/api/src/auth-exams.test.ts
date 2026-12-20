@@ -2431,4 +2431,464 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(jsonExamAfterSync.questions[0]?.question).toBe('Câu JSON đã sửa: $6 + 6 = ?$');
     expect(jsonExamAfterSync.questions[0]?.correct_option).toBe('12');
   });
+
+  it('hardens exam security: strips bank metadata, blocks in-progress my-results leak, masks hidden scores, enforces deadlines/violations/password limits/practiceToken/guest maxAttempts', async () => {
+    const { repo, fetch, env } = makeApp();
+
+    const adminReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin@toan1.com',
+        password: 'password123',
+        fullName: 'Admin',
+        studentClass: '',
+      },
+    });
+    const adminToken = ((await adminReg.json()) as { token: string }).token;
+
+    const stuReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'hs-sec@toan1.com',
+        password: 'password123',
+        fullName: 'HS Bảo Mật',
+        studentClass: '12A9',
+        studentCode: '007',
+      },
+    });
+    const stuToken = ((await stuReg.json()) as { token: string }).token;
+
+    // 1. Official exam with bank metadata, password, hidden results, maxAttempts = 1
+    const officialRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề chính thức bảo mật cao',
+        grade: 'Lớp 12',
+        isOfficialExam: true,
+        showResultsMode: 'never',
+        showCorrectAnswers: true,
+        maxAttempts: 1,
+        timeLimitMinutes: 15,
+        password: 'secret-exam-pw',
+        questions: [
+          {
+            type: 'mcq',
+            question: '5 + 5 = ?',
+            option_a: '9',
+            option_b: '10',
+            option_c: '11',
+            option_d: '12',
+            correct_option: 'B',
+            explanation: '5 + 5 = 10',
+            source_bank: 'd1',
+            bank_question_id: 12345,
+            source: 'Ngân hàng D1 · Toán 12',
+            is_dynamic: false,
+            review_notes: 'Nội bộ GV',
+            dang_toan: 'Cong hai so',
+          },
+        ],
+      },
+    });
+    expect(officialRes.status).toBe(201);
+    const officialExam = ((await officialRes.json()) as { exam: AdminExamDetail }).exam;
+
+    // Start official attempt as logged-in student
+    const startRes = await req(fetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
+      method: 'POST',
+      token: stuToken,
+      body: {
+        password: 'secret-exam-pw',
+        studentName: 'HS Bảo Mật',
+        studentClass: '12A9',
+        studentCode: '007',
+      },
+    });
+    expect(startRes.status).toBe(201);
+    const { attempt } = (await startRes.json()) as { attempt: SubmissionAttempt };
+
+    // Verify allowlist strips all internal & answer fields
+    const q0 = attempt.questions[0] as unknown as Record<string, unknown>;
+    expect(q0.id).toBe('q1');
+    expect(q0.type).toBe('mcq');
+    expect(q0.question).toBe('5 + 5 = ?');
+    expect(q0.option_b).toBe('10');
+    for (const forbidden of [
+      'correct_option',
+      'explanation',
+      'bank_question_id',
+      'source_bank',
+      'source',
+      'is_dynamic',
+      'review_notes',
+      'needs_review',
+      'dang_toan',
+      'grade',
+      'chapter',
+      'lesson',
+    ]) {
+      expect(q0).not.toHaveProperty(forbidden);
+    }
+
+    // 2. CRITICAL: /my-results/:id must reject in_progress attempts with 403
+    const inProgressReview = await req(fetch, env, `/api/v1/auth/my-results/${attempt.attemptId}`, {
+      token: stuToken,
+    });
+    expect(inProgressReview.status).toBe(403);
+
+    // 3. Official draft locks after tab_switch_count >= 3
+    const thirdViolationDraft = await req(
+      fetch,
+      env,
+      `/api/v1/exam-attempts/${attempt.attemptId}/draft`,
+      {
+        method: 'POST',
+        body: {
+          attemptToken: attempt.attemptToken,
+          studentName: 'HS Bảo Mật',
+          studentClass: '12A9',
+          studentCode: '007',
+          tabSwitchCount: 3,
+          revision: 0,
+          answers: { q1: 'B' },
+        },
+      },
+    );
+    expect(thirdViolationDraft.status).toBe(200);
+
+    const blockedAfterViolation = await req(
+      fetch,
+      env,
+      `/api/v1/exam-attempts/${attempt.attemptId}/draft`,
+      {
+        method: 'POST',
+        body: {
+          attemptToken: attempt.attemptToken,
+          studentName: 'HS Bảo Mật',
+          studentClass: '12A9',
+          studentCode: '007',
+          revision: 1,
+          answers: { q1: 'A' },
+        },
+      },
+    );
+    expect(blockedAfterViolation.status).toBe(403);
+
+    // Submit and verify showResultsMode: 'never' masks scores in BOTH /my-results and /my-results/:id
+    const submitRes = await req(fetch, env, `/api/v1/exam-attempts/${attempt.attemptId}/submit`, {
+      method: 'POST',
+      body: {
+        attemptToken: attempt.attemptToken,
+        studentName: 'HS Bảo Mật',
+        studentClass: '12A9',
+        studentCode: '007',
+        tabSwitchCount: 3,
+        answers: { q1: 'B' },
+      },
+    });
+    expect(submitRes.status).toBe(201);
+    const submitBody = (await submitRes.json()) as { result: SubmissionResult };
+    expect(submitBody.result.hidden).toBe(true);
+    expect(submitBody.result.score).toBe(0);
+
+    const myListRes = await req(fetch, env, '/api/v1/auth/my-results', { token: stuToken });
+    expect(myListRes.status).toBe(200);
+    const myList = (await myListRes.json()) as {
+      items: Array<{
+        id: string;
+        score: number;
+        totalPoints: number;
+        percentage: number;
+        correctCount: number;
+        wrongCount: number;
+        unansweredCount: number;
+      }>;
+    };
+    const hiddenSummary = myList.items.find((i) => i.id === attempt.attemptId)!;
+    expect(hiddenSummary.score).toBe(0);
+    expect(hiddenSummary.totalPoints).toBe(0);
+    expect(hiddenSummary.percentage).toBe(0);
+    expect(hiddenSummary.correctCount).toBe(0);
+    expect(hiddenSummary.wrongCount).toBe(0);
+    expect(hiddenSummary.unansweredCount).toBe(0);
+
+    const myDetailRes = await req(fetch, env, `/api/v1/auth/my-results/${attempt.attemptId}`, {
+      token: stuToken,
+    });
+    expect(myDetailRes.status).toBe(200);
+    const myDetail = (await myDetailRes.json()) as StudentSubmissionReviewResponse;
+    expect(myDetail.hidden).toBe(true);
+    expect(myDetail.submission.score).toBe(0);
+    expect(myDetail.submission.totalPoints).toBe(0);
+    expect(myDetail.submission.percentage).toBe(0);
+    expect(myDetail.submission.correctCount).toBe(0);
+    expect(myDetail.submission.wrongCount).toBe(0);
+    expect(myDetail.submission.unansweredCount).toBe(0);
+
+    // 4. Server-side deadline enforcement (draft blocked, late submit uses saved draft, expired resume auto-finalizes)
+    const nowSec = Math.floor(Date.now() / 1000);
+    const lateToken = 'late-attempt-token';
+    await repo.insertExamAttempt({
+      id: 'late-attempt-1',
+      examId: officialExam.id,
+      userId: null,
+      attemptTokenHash: await sha256Hex(lateToken),
+      studentName: 'HS Trễ Giờ',
+      studentEmail: 'late@toan1.local',
+      studentClass: '12A9',
+      studentCode: '088',
+      snapshotQuestionsJson: JSON.stringify([
+        {
+          id: 'q1',
+          type: 'mcq',
+          question: '5 + 5 = ?',
+          option_a: '9',
+          option_b: '10',
+          option_c: '11',
+          option_d: '12',
+          correct_option: 'B',
+        },
+      ]),
+      answersJson: JSON.stringify({ q1: 'A' }), // saved wrong answer
+      startedAt: nowSec - 1000,
+      deadlineAt: nowSec - 120, // expired > 60s grace
+      totalPoints: 0,
+      attemptNumber: 1,
+    });
+
+    const lateDraftRes = await req(fetch, env, '/api/v1/exam-attempts/late-attempt-1/draft', {
+      method: 'POST',
+      body: {
+        attemptToken: lateToken,
+        studentName: 'HS Trễ Giờ',
+        studentClass: '12A9',
+        studentCode: '088',
+        answers: { q1: 'B' },
+      },
+    });
+    expect(lateDraftRes.status).toBe(403);
+
+    const lateSubmitRes = await req(fetch, env, '/api/v1/exam-attempts/late-attempt-1/submit', {
+      method: 'POST',
+      body: {
+        attemptToken: lateToken,
+        studentName: 'HS Trễ Giờ',
+        studentClass: '12A9',
+        studentCode: '088',
+        answers: { q1: 'B' }, // attempting to sneak right answer after deadline
+      },
+    });
+    expect(lateSubmitRes.status).toBe(201);
+    const lateAdminDetail = (
+      (await (
+        await req(fetch, env, '/api/v1/admin/results/late-attempt-1', { token: adminToken })
+      ).json()) as { detail: AdminSubmissionDetail }
+    ).detail;
+    // Server graded the saved draft ('A' = wrong), not the late payload ('B')
+    expect(lateAdminDetail.answers.q1).toBe('A');
+    expect(lateAdminDetail.submission.correctCount).toBe(0);
+    expect(lateAdminDetail.submission.timeSpentSeconds).toBe(880); // capped at deadline - startedAt
+
+    // Expired resume auto-finalizes
+    const expiredResumeToken = 'expired-resume-token';
+    await repo.insertExamAttempt({
+      id: 'expired-resume-1',
+      examId: officialExam.id,
+      userId: null,
+      attemptTokenHash: await sha256Hex(expiredResumeToken),
+      studentName: 'HS Resume',
+      studentEmail: 'resume@toan1.local',
+      studentClass: '12A9',
+      studentCode: '089',
+      snapshotQuestionsJson: JSON.stringify([
+        {
+          id: 'q1',
+          type: 'mcq',
+          question: '5 + 5 = ?',
+          option_a: '9',
+          option_b: '10',
+          option_c: '11',
+          option_d: '12',
+          correct_option: 'B',
+        },
+      ]),
+      answersJson: JSON.stringify({ q1: 'B' }),
+      startedAt: nowSec - 900,
+      deadlineAt: nowSec - 90,
+      totalPoints: 0,
+      attemptNumber: 1,
+    });
+    const resumedExpired = await req(fetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
+      method: 'POST',
+      body: {
+        attemptId: 'expired-resume-1',
+        attemptToken: expiredResumeToken,
+        studentName: 'HS Resume',
+        studentClass: '12A9',
+        studentCode: '089',
+        fresh: false,
+      },
+    });
+    expect(resumedExpired.status).toBe(200);
+    const resumedAttempt = ((await resumedExpired.json()) as { attempt: SubmissionAttempt })
+      .attempt;
+    expect(resumedAttempt.submitted).toBe(true);
+    expect(resumedAttempt.result).not.toBeNull();
+    expect(resumedAttempt.result?.timeSpentSeconds).toBe(810);
+
+    // 5. Guest maxAttempts enforcement by (studentCode, studentClass)
+    const guestExamRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Đề chính thức giới hạn lượt khách',
+        grade: 'Lớp 12',
+        isOfficialExam: true,
+        maxAttempts: 1,
+        questions: [{ type: 'sa', question: '1+1=?', correct_option: '2' }],
+      },
+    });
+    const guestExam = ((await guestExamRes.json()) as { exam: AdminExamDetail }).exam;
+    const gStart1 = await req(fetch, env, `/api/v1/exams/${guestExam.id}/attempts`, {
+      method: 'POST',
+      body: { studentName: 'Khách A', studentClass: '12C1', studentCode: '015' },
+    });
+    expect(gStart1.status).toBe(201);
+    const gAttempt1 = ((await gStart1.json()) as { attempt: SubmissionAttempt }).attempt;
+    const gSubmit1 = await req(
+      fetch,
+      env,
+      `/api/v1/exam-attempts/${gAttempt1.attemptId}/submit`,
+      {
+        method: 'POST',
+        body: {
+          attemptToken: gAttempt1.attemptToken,
+          studentName: 'Khách A',
+          studentClass: '12C1',
+          studentCode: '015',
+          answers: { q1: '2' },
+        },
+      },
+    );
+    expect(gSubmit1.status).toBe(201);
+
+    const gStart2 = await req(fetch, env, `/api/v1/exams/${guestExam.id}/attempts`, {
+      method: 'POST',
+      body: { studentName: 'Khách A', studentClass: '12c1', studentCode: '015' },
+    });
+    expect(gStart2.status).toBe(403);
+
+    // 6. Password-protected practice exam enforces practiceToken & openAt on /practice-grade
+    const pwPracticeRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Thực hành có mật khẩu',
+        grade: 'Lớp 12',
+        isOfficialExam: false,
+        password: 'practice-pw',
+        questions: [{ type: 'sa', question: '2+3=?', correct_option: '5' }],
+      },
+    });
+    const pwPracticeExam = ((await pwPracticeRes.json()) as { exam: AdminExamDetail }).exam;
+
+    const pStart = await req(fetch, env, `/api/v1/exams/${pwPracticeExam.id}/attempts`, {
+      method: 'POST',
+      body: { password: 'practice-pw' },
+    });
+    expect(pStart.status).toBe(201);
+    const pAttempt = ((await pStart.json()) as { attempt: SubmissionAttempt }).attempt;
+    expect(pAttempt.practiceMode).toBe(true);
+    expect(pAttempt.attemptToken.length).toBeGreaterThan(10);
+
+    const missingTokenGrade = await req(
+      fetch,
+      env,
+      `/api/v1/exams/${pwPracticeExam.id}/practice-grade`,
+      {
+        method: 'POST',
+        body: { answers: { q1: '5' }, practiceMeta: pAttempt.practiceMeta },
+      },
+    );
+    expect(missingTokenGrade.status).toBe(403);
+
+    const wrongTokenGrade = await req(
+      fetch,
+      env,
+      `/api/v1/exams/${pwPracticeExam.id}/practice-grade`,
+      {
+        method: 'POST',
+        body: {
+          answers: { q1: '5' },
+          practiceMeta: pAttempt.practiceMeta,
+          practiceToken: 'wrong-token',
+        },
+      },
+    );
+    expect(wrongTokenGrade.status).toBe(403);
+
+    const validTokenGrade = await req(
+      fetch,
+      env,
+      `/api/v1/exams/${pwPracticeExam.id}/practice-grade`,
+      {
+        method: 'POST',
+        body: {
+          answers: { q1: '5' },
+          practiceMeta: pAttempt.practiceMeta,
+          practiceToken: pAttempt.attemptToken,
+        },
+      },
+    );
+    expect(validTokenGrade.status).toBe(200);
+
+    // Scheduled practice exam blocks /practice-grade before openAt
+    const futurePracticeRes = await req(fetch, env, '/api/v1/admin/exams', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        title: 'Thực hành chưa mở',
+        grade: 'Lớp 12',
+        isOfficialExam: false,
+        openAt: new Date(Date.now() + 3600_000).toISOString(),
+        questions: [{ type: 'sa', question: '1+2=?', correct_option: '3' }],
+      },
+    });
+    const futurePractice = ((await futurePracticeRes.json()) as { exam: AdminExamDetail }).exam;
+    const earlyGrade = await req(
+      fetch,
+      env,
+      `/api/v1/exams/${futurePractice.id}/practice-grade`,
+      {
+        method: 'POST',
+        body: { answers: { q1: '3' }, practiceMeta: [{ id: 'q1', sourceIndex: 0 }] },
+      },
+    );
+    expect(earlyGrade.status).toBe(403);
+
+    // 7. Password brute-force rate limit blocks after 15 failures (returns 429 on subsequent tries, even if correct)
+    for (let i = 1; i <= 15; i += 1) {
+      const fail = await req(fetch, env, `/api/v1/exams/${pwPracticeExam.id}/attempts`, {
+        method: 'POST',
+        body: { password: `wrong-${i}` },
+      });
+      expect(fail.status).toBe(403);
+    }
+    const rateLimitedFail = await req(fetch, env, `/api/v1/exams/${pwPracticeExam.id}/attempts`, {
+      method: 'POST',
+      body: { password: 'wrong-16' },
+    });
+    expect(rateLimitedFail.status).toBe(429);
+    const blockedEvenIfCorrect = await req(
+      fetch,
+      env,
+      `/api/v1/exams/${pwPracticeExam.id}/attempts`,
+      {
+        method: 'POST',
+        body: { password: 'practice-pw' },
+      },
+    );
+    expect(blockedEvenIfCorrect.status).toBe(429);
+  });
 });

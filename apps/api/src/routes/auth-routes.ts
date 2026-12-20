@@ -5,7 +5,7 @@ import type {
   UserRole,
 } from '@toan1/shared';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
-import { resolveAttemptSnapshot } from '../services/exam-grader.js';
+import { resolveAttemptSnapshot, stripQuestionAnswers } from '../services/exam-grader.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
 import {
   generateOpaqueToken,
@@ -453,7 +453,28 @@ export async function handleAuthRoutes(
     if (!auth) {
       return jsonResponse({ error: 'Chưa đăng nhập hoặc phiên đã hết hạn.' }, 401);
     }
-    const items = await ctx.repo.listAdminSubmissions(undefined, undefined, auth.user.id);
+    const rawItems = await ctx.repo.listAdminSubmissions(undefined, undefined, auth.user.id);
+    const hiddenExamCache = new Map<string, boolean>();
+    const items = await Promise.all(
+      rawItems.map(async (item) => {
+        let isHidden = hiddenExamCache.get(item.examId);
+        if (isHidden === undefined) {
+          const exam = await ctx.repo.getExamBySlugOrId(item.examId);
+          isHidden = exam?.show_results_mode === 'never';
+          hiddenExamCache.set(item.examId, isHidden);
+        }
+        if (!isHidden) return item;
+        return {
+          ...item,
+          score: 0,
+          totalPoints: 0,
+          percentage: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          unansweredCount: 0,
+        };
+      }),
+    );
     return jsonResponse({ items });
   }
 
@@ -474,10 +495,20 @@ export async function handleAuthRoutes(
     if (!isOwner) {
       return jsonResponse({ error: 'Bạn không có quyền xem bài làm của người khác.' }, 403);
     }
+    if (attempt.status !== 'submitted') {
+      return jsonResponse({ error: 'Chỉ có thể xem chi tiết sau khi đã nộp bài.' }, 403);
+    }
     const exam = await ctx.repo.getExamBySlugOrId(attempt.exam_id);
     if (!exam) {
       return jsonResponse({ error: 'Không tìm thấy đề thi.' }, 404);
     }
+
+    const hidden = exam.show_results_mode === 'never';
+    const showCorrect = canRevealCorrectAnswers(
+      exam.show_correct_answers,
+      exam.show_results_mode,
+      exam.close_at,
+    );
 
     const submission: AdminSubmissionSummary = {
       id: attempt.id,
@@ -490,12 +521,12 @@ export async function handleAuthRoutes(
       studentClass: attempt.student_class,
       studentCode: attempt.student_code ?? '',
       tabSwitchCount: attempt.tab_switch_count ?? 0,
-      score: attempt.score,
-      totalPoints: attempt.total_points,
-      percentage: attempt.percentage,
-      correctCount: attempt.correct_count,
-      wrongCount: attempt.wrong_count,
-      unansweredCount: attempt.unanswered_count,
+      score: hidden ? 0 : attempt.score,
+      totalPoints: hidden ? 0 : attempt.total_points,
+      percentage: hidden ? 0 : attempt.percentage,
+      correctCount: hidden ? 0 : attempt.correct_count,
+      wrongCount: hidden ? 0 : attempt.wrong_count,
+      unansweredCount: hidden ? 0 : attempt.unanswered_count,
       totalQuestions: exam.question_count,
       status: attempt.status,
       gradingStatus: attempt.grading_status,
@@ -505,13 +536,6 @@ export async function handleAuthRoutes(
       submittedAt: attempt.submitted_at,
       createdAt: attempt.created_at,
     };
-
-    const hidden = exam.show_results_mode === 'never';
-    const showCorrect = canRevealCorrectAnswers(
-      exam.show_correct_answers,
-      exam.show_results_mode,
-      exam.close_at,
-    );
 
     if (hidden) {
       const payload: StudentSubmissionReviewResponse = {
@@ -529,13 +553,7 @@ export async function handleAuthRoutes(
     const rawAnswers = parseJsonSafe<Record<string, string>>(attempt.answers_json, {});
     const rawResults = parseJsonSafe<SubmissionQuestionGrade[]>(attempt.result_details_json, []);
 
-    const questions = showCorrect
-      ? rawQuestions
-      : rawQuestions.map((q) => ({
-          ...q,
-          correct_option: undefined,
-          explanation: undefined,
-        }));
+    const questions = showCorrect ? rawQuestions : stripQuestionAnswers(rawQuestions);
     const results = showCorrect
       ? rawResults
       : rawResults.map((r) => ({

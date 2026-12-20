@@ -852,6 +852,8 @@ export interface Toan1Repository {
     examId: string,
     userId: string | null,
     studentEmail: string,
+    studentCode?: string,
+    studentClass?: string,
   ): Promise<number>;
   insertExamAttempt(attempt: ExamAttemptInsert): Promise<ExamAttemptRow>;
   getExamAttemptById(id: string): Promise<ExamAttemptRow | null>;

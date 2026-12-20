@@ -50,9 +50,9 @@ const EXPLICIT_VAR_DEF_REGEX =
   /!([a-zA-Z_][a-zA-Z0-9_]*)((?::-?\d+:-?\d+)?(?:#(?:-?\d+|![a-zA-Z_][a-zA-Z0-9_]*!))+|:-?\d+:-?\d+|\([^)]+\))!/g;
 
 const DYNAMIC_DETECT_REGEX =
-  /!([a-zA-Z_][a-zA-Z0-9_]*)(?:(?::-?\d+:-?\d+)?(?:#(?:-?\d+|![a-zA-Z_][a-zA-Z0-9_]*!))+|:-?\d+:-?\d+|\([^)]+\))?!|\{tinh:\s*[^}]+\}|iff\s*\([^)]+\)/i;
+  /!([a-zA-Z_][a-zA-Z0-9_]*)(?:(?::-?\d+:-?\d+)?(?:#(?:-?\d+|![a-zA-Z_][a-zA-Z0-9_]*!))+|:-?\d+:-?\d+|\([^)]+\))?!|\{tinh:\s*[^}]+\}|(?<!\\)\biff\s*\([^)]+\)/i;
 
-const ASSIGNMENT_REGEX = /!([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*\{tinh:\s*([^}]+)\}!/g;
+const ASSIGNMENT_REGEX = /!([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*\{tinh:\s*([^}]+)\}!/gi;
 
 type EvalValue = number | string | boolean | EvalValue[];
 
@@ -857,7 +857,7 @@ export class DynamicQuestionEngine {
     let result = text;
     result = result.replace(/\+\s*-/g, '- ');
     result = result.replace(/-\s*-/g, '+ ');
-    result = result.replace(/\s*([+\-*/])\s*/g, ' $1 ');
+    result = result.replace(/\s*(\*\*|[+\-*/])\s*/g, ' $1 ');
     result = result.replace(/([^!<>=])\s*=\s*([^=])/g, '$1 = $2');
     result = result.replace(/\^\s+/g, '^');
     result = result.replace(/\s+\^/g, '^');
@@ -894,10 +894,25 @@ export class DynamicQuestionEngine {
     let currentArg = '';
     const args: string[] = [];
     let i = argsStart;
+    let inQuote: "'" | '"' | null = null;
 
     while (i < text.length && depth > 0) {
       const ch = text[i]!;
-      if (ch === '(') {
+      if (inQuote) {
+        currentArg += ch;
+        if (ch === '\\' && i + 1 < text.length) {
+          i += 1;
+          currentArg += text[i]!;
+        } else if (ch === inQuote) {
+          inQuote = null;
+        }
+        i += 1;
+        continue;
+      }
+      if (ch === "'" || ch === '"') {
+        inQuote = ch;
+        currentArg += ch;
+      } else if (ch === '(') {
         depth += 1;
         currentArg += ch;
       } else if (ch === ')') {
@@ -942,7 +957,12 @@ export class DynamicQuestionEngine {
       while (true) {
         const foundIndex = lower.indexOf('iff', searchIndex);
         if (foundIndex === -1) break;
-        if (/^iff\s*\(/i.test(result.substring(foundIndex))) {
+        const prevChar = foundIndex === 0 ? '' : result[foundIndex - 1]!;
+        const isAfterPlaceholder =
+          prevChar === '_' && /__HTML_TAG_\d+__$/.test(result.substring(0, foundIndex));
+        const isStandaloneIff =
+          foundIndex === 0 || isAfterPlaceholder || !/[a-zA-Z0-9_\\]/.test(prevChar);
+        if (isStandaloneIff && /^iff\s*\(/i.test(result.substring(foundIndex))) {
           lastIffIndex = foundIndex;
         }
         searchIndex = foundIndex + 1;
@@ -1059,7 +1079,7 @@ export class DynamicQuestionEngine {
     }
 
     const expressionRegex =
-      /\{tinh:\s*([^}]+)\}|tinh:\s*([^\s]+(?:\([^)]*\))?(?:[+\-*/]\s*[^\s]+(?:\([^)]*\))?)*)/g;
+      /\{[tT][iI][nN][hH]:\s*([^}]+)\}|[tT][iI][nN][hH]:\s*([^\s]+(?:\([^)]*\))?(?:[+\-*/]\s*[^\s]+(?:\([^)]*\))?)*)/g;
     const matches = Array.from(result.matchAll(expressionRegex));
 
     for (let i = matches.length - 1; i >= 0; i -= 1) {
@@ -1115,7 +1135,7 @@ export class DynamicQuestionEngine {
       for (const [name, value] of Object.entries(values)) {
         processedTag = processedTag.replace(new RegExp(`!${name}!`, 'g'), String(value));
       }
-      processedTag = processedTag.replace(/\{tinh:\s*([^}]+)\}/g, (full, expr: string) => {
+      processedTag = processedTag.replace(/\{[tT][iI][nN][hH]:\s*([^}]+)\}/g, (full, expr: string) => {
         try {
           let evalExpr = expr.trim();
           for (const [name, value] of Object.entries(values)) {

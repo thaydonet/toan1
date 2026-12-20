@@ -6,6 +6,7 @@ export interface RateLimitResult {
 
 export interface RateLimiter {
   check(key: string, limit: number, windowMs: number, nowMs?: number): RateLimitResult;
+  peek?(key: string, limit: number, nowMs?: number): RateLimitResult;
 }
 
 interface BucketEntry {
@@ -15,6 +16,31 @@ interface BucketEntry {
 
 export class InMemoryRateLimiter implements RateLimiter {
   private readonly buckets = new Map<string, BucketEntry>();
+
+  peek(key: string, limit: number, nowMs = Date.now()): RateLimitResult {
+    const existing = this.buckets.get(key);
+    if (!existing || nowMs >= existing.resetAtMs) {
+      return {
+        allowed: true,
+        remaining: Math.max(0, limit),
+        retryAfterSeconds: 0,
+      };
+    }
+
+    if (existing.count >= limit) {
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAtMs - nowMs) / 1000)),
+      };
+    }
+
+    return {
+      allowed: true,
+      remaining: Math.max(0, limit - existing.count),
+      retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAtMs - nowMs) / 1000)),
+    };
+  }
 
   check(key: string, limit: number, windowMs: number, nowMs = Date.now()): RateLimitResult {
     const existing = this.buckets.get(key);

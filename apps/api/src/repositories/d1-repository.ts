@@ -915,6 +915,8 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       examId: string,
       userId: string | null,
       studentEmail: string,
+      studentCode?: string,
+      studentClass?: string,
     ): Promise<number> {
       if (userId) {
         const row = await db
@@ -933,6 +935,17 @@ export function createD1Repository(db: D1Database): Toan1Repository {
              WHERE exam_id = ? AND lower(student_email) = lower(?) AND status = 'submitted'`,
           )
           .bind(examId, studentEmail.trim())
+          .first<{ cnt: number }>();
+        return Number(row?.cnt ?? 0);
+      }
+      if (studentCode?.trim() && studentClass?.trim()) {
+        const row = await db
+          .prepare(
+            `SELECT COUNT(*) AS cnt FROM exam_attempts
+             WHERE exam_id = ? AND lower(COALESCE(student_code, '')) = lower(?)
+               AND lower(student_class) = lower(?) AND status = 'submitted'`,
+          )
+          .bind(examId, studentCode.trim(), studentClass.trim())
           .first<{ cnt: number }>();
         return Number(row?.cnt ?? 0);
       }

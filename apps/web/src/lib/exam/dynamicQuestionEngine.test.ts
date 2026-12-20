@@ -85,4 +85,67 @@ describe('DynamicQuestionEngine', () => {
     }
     expect(distinctOutputs.size).toBeGreaterThan(1);
   });
+
+  it('preserves ** exponentiation, ignores LaTeX \\iff(...), supports quoted commas in iff(), and parses case-insensitive {TINH:...}', () => {
+    // 1. ** operator must not be broken into * *
+    const powRes = processDynamicQuestion(
+      {
+        question: 'Cho $u_1 = !a:2:5!$, $q = !q:2:3!$. Tính $u_5$.',
+        option_a: '${tinh: !a! * (!q! ** 4)}$',
+        correct_option: 'A',
+      },
+      { seed: 1 },
+    );
+    const a = Number(powRes.variables.a);
+    const q = Number(powRes.variables.q);
+    expect(powRes.option_a).toBe(`$${a * q ** 4}$`);
+    expect(powRes.option_a).not.toContain('[ERROR]');
+
+    // 2. LaTeX \iff (...) must NOT be treated as dynamic iff()
+    expect(isDynamicQuestionTemplate({ question: 'Ta có $x = 1 \\iff (x - 1 = 0)$.' })).toBe(
+      false,
+    );
+    const latexIffRes = processDynamicQuestion({
+      question: 'Giải: $x = 1 \\iff (x - 1 = 0)$.',
+      explanation: '$A \\iff (x > 0)$',
+    });
+    expect(latexIffRes.question).toContain('\\iff (x -');
+    expect(latexIffRes.question).not.toContain('[ERROR]');
+    expect(latexIffRes.explanation).toContain('\\iff (x > 0)');
+
+    // 3. Quoted commas & parens inside iff() arguments
+    const quotedRes = processDynamicQuestion(
+      {
+        question: 'Tổng bằng !S(11, 3)!',
+        explanation: 'Các cặp là iff("!S!"=="11", "(5,6), (6,5)", "(1,2), (2,1)").',
+        correct_option: 'A',
+      },
+      { seed: 1 },
+    );
+    const sVal = String(quotedRes.variables.S);
+    expect(quotedRes.explanation).toContain(sVal === '11' ? '(5,6), (6,5)' : '(1,2), (2,1)');
+    expect(quotedRes.explanation).not.toContain('iff(');
+
+    // 4. Case-insensitive {TINH:...}
+    const upperTinhRes = processDynamicQuestion(
+      {
+        question: 'Cho $a = !a:3:5!$, $b = !b:2:4!$.',
+        correct_option: '{TINH: !a! * !b!}',
+      },
+      { seed: 7 },
+    );
+    expect(upperTinhRes.correct_option).toBe(
+      String(Number(upperTinhRes.variables.a) * Number(upperTinhRes.variables.b)),
+    );
+
+    // 5. iff() immediately following an HTML tag (<br/>iff(...)) must still evaluate
+    const htmlIffRes = processDynamicQuestion(
+      {
+        question: "Bảng sau:<br/>iff(!p(1,3)! == 3, 'Tứ phân vị thứ ba', 'Tứ phân vị thứ nhất')",
+      },
+      { seed: 1 },
+    );
+    expect(htmlIffRes.question).not.toContain('iff(');
+    expect(htmlIffRes.question).toMatch(/<br\/>Tứ phân vị thứ (ba|nhất)$/);
+  });
 });

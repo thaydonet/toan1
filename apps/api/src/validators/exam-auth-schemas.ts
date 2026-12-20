@@ -803,6 +803,7 @@ export interface PracticeGradePayload {
   answers: Record<string, string>;
   practiceMeta: PracticeQuestionMeta[];
   startedAt?: number;
+  practiceToken?: string;
 }
 
 export function validatePracticeGradePayload(
@@ -865,6 +866,7 @@ export function validatePracticeGradePayload(
     typeof input.startedAt === 'number' && Number.isFinite(input.startedAt) && input.startedAt > 0
       ? Math.floor(input.startedAt)
       : undefined;
+  const practiceToken = asTrimmedString(input.practiceToken);
 
   if (errors.length > 0) return { ok: false, errors };
   return {
@@ -873,6 +875,7 @@ export function validatePracticeGradePayload(
       answers,
       practiceMeta,
       ...(startedAt !== undefined ? { startedAt } : {}),
+      ...(practiceToken ? { practiceToken } : {}),
     },
   };
 }

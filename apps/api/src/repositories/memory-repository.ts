@@ -697,19 +697,30 @@ export function createMemoryRepository(
       return count;
     },
 
-    async countAttemptsForExamActor(examId: string, userId: string | null, studentEmail: string) {
+    async countAttemptsForExamActor(
+      examId: string,
+      userId: string | null,
+      studentEmail: string,
+      studentCode?: string,
+      studentClass?: string,
+    ) {
       let count = 0;
       const normalizedEmail = studentEmail.trim().toLowerCase();
+      const normalizedCode = studentCode?.trim().toLowerCase() ?? '';
+      const normalizedClass = studentClass?.trim().toLowerCase() ?? '';
       for (const attempt of examAttempts.values()) {
         if (attempt.exam_id !== examId || attempt.status !== 'submitted') continue;
-        if (userId && attempt.user_id === userId) {
-          count += 1;
-        } else if (
-          !userId &&
-          normalizedEmail &&
-          attempt.student_email.toLowerCase() === normalizedEmail
-        ) {
-          count += 1;
+        if (userId) {
+          if (attempt.user_id === userId) count += 1;
+        } else if (normalizedEmail) {
+          if (attempt.student_email.toLowerCase() === normalizedEmail) count += 1;
+        } else if (normalizedCode && normalizedClass) {
+          if (
+            (attempt.student_code ?? '').trim().toLowerCase() === normalizedCode &&
+            attempt.student_class.trim().toLowerCase() === normalizedClass
+          ) {
+            count += 1;
+          }
         }
       }
       return count;

@@ -225,7 +225,17 @@ export function reconstructPracticeSnapshot(
 }
 
 export function stripQuestionAnswers(questions: readonly ExamQuestion[]): PublicExamQuestion[] {
-  return questions.map(({ correct_option: _c, explanation: _e, ...rest }) => rest);
+  return questions.map((q) => ({
+    id: q.id,
+    type: q.type,
+    question: q.question,
+    ...(q.option_a !== undefined ? { option_a: q.option_a } : {}),
+    ...(q.option_b !== undefined ? { option_b: q.option_b } : {}),
+    ...(q.option_c !== undefined ? { option_c: q.option_c } : {}),
+    ...(q.option_d !== undefined ? { option_d: q.option_d } : {}),
+    ...(q.difficulty !== undefined ? { difficulty: q.difficulty } : {}),
+    ...(q.points !== undefined ? { points: q.points } : {}),
+  }));
 }
 
 export interface CompactAttemptSnapshotV2 {

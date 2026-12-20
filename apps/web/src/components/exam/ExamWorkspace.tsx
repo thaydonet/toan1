@@ -60,6 +60,7 @@ interface ExamWorkspaceProps {
   marked: Set<string>;
   tabSwitchCount?: number;
   maxTabViolations?: number;
+  antiCheatEnabled?: boolean;
   violationWarning?: TabViolationNotice | null;
   autoSubmitReason?: SubmitReason | null;
   onDismissViolationWarning?: () => void;
@@ -136,6 +137,8 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
   const isPracticeMode = Boolean(
     attempt?.practiceMode || result?.practiceMode || exam?.isOfficialExam === false,
   );
+  const antiCheatEnabled = props.antiCheatEnabled ?? !isPracticeMode;
+  const officialProtected = antiCheatEnabled && Boolean(attempt && !result);
   const periodicGradeMatch = exam?.id?.match(/^periodic-lop-([1-5])-/);
   const backHref = periodicGradeMatch
     ? `/hoc-toan/?lop=${periodicGradeMatch[1]}#de-dinh-ki`
@@ -177,7 +180,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
       }
     };
 
-    if (violationWarning) {
+    if (antiCheatEnabled && violationWarning) {
       ensureModalOpen();
       document.addEventListener('visibilitychange', ensureModalOpen);
       return () => document.removeEventListener('visibilitychange', ensureModalOpen);
@@ -187,7 +190,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
       dialog.close();
     }
     return undefined;
-  }, [violationWarning]);
+  }, [antiCheatEnabled, violationWarning]);
 
   useEffect(() => {
     if (!result) return;
@@ -254,7 +257,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
   }
 
   return (
-    <div className="exam-workspace">
+    <div className={`exam-workspace${officialProtected ? ' is-official-protected' : ''}`}>
       <div className="exam-shell">
         <div className="exam-breadcrumb">
           <a href={backHref}>
@@ -421,13 +424,23 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                   <strong>Đánh dấu câu phân vân</strong>
                   <p>Gắn cờ để rà soát nhanh trước khi bấm Nộp bài.</p>
                 </li>
-                <li>
-                  <strong>Không rời màn hình thi</strong>
-                  <p>
-                    Hệ thống ghi nhận khi bạn chuyển tab hoặc ứng dụng khác. Vi phạm{' '}
-                    {maxTabViolations} lần sẽ tự động nộp bài.
-                  </p>
-                </li>
+                {antiCheatEnabled ? (
+                  <li>
+                    <strong>Không rời màn hình thi</strong>
+                    <p>
+                      Hệ thống ghi nhận khi bạn chuyển tab hoặc ứng dụng khác. Vi phạm{' '}
+                      {maxTabViolations} lần sẽ tự động nộp bài.
+                    </p>
+                  </li>
+                ) : (
+                  <li>
+                    <strong>Thoải mái thực hành</strong>
+                    <p>
+                      Chế độ Thực hành tự do không kiểm tra gian lận, không cảnh báo rời tab và
+                      không lưu điểm lên hệ thống.
+                    </p>
+                  </li>
+                )}
               </ol>
             </aside>
           </div>
@@ -435,7 +448,8 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
 
         {result && (
           <>
-            {(autoSubmitReason === 'tab_violation' || tabSwitchCount >= maxTabViolations) && (
+            {antiCheatEnabled &&
+              (autoSubmitReason === 'tab_violation' || tabSwitchCount >= maxTabViolations) && (
               <div className="exam-notice is-error" role="alert">
                 <ShieldAlert size={20} />
                 <div>
@@ -598,15 +612,17 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                       {completed}/{total} câu
                     </span>
                   </button>
-                  <div
-                    className={`exam-tab-pill ${tabStatusClass}`}
-                    title="Số lần rời khỏi tab làm bài"
-                  >
-                    <AlertTriangle size={13} />
-                    <span>
-                      Rời tab: {tabSwitchCount}/{maxTabViolations}
-                    </span>
-                  </div>
+                  {antiCheatEnabled && (
+                    <div
+                      className={`exam-tab-pill ${tabStatusClass}`}
+                      title="Số lần rời khỏi tab làm bài"
+                    >
+                      <AlertTriangle size={13} />
+                      <span>
+                        Rời tab: {tabSwitchCount}/{maxTabViolations}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -619,7 +635,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
 
             <div className="exam-layout">
               <div className="exam-main">
-                {!result && tabSwitchCount > 0 && (
+                {antiCheatEnabled && !result && tabSwitchCount > 0 && (
                   <div
                     className={`exam-notice ${
                       tabSwitchCount >= maxTabViolations ? 'is-error' : 'is-warning'
@@ -976,7 +992,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                     </div>
                   )}
 
-                  {!result && (
+                  {antiCheatEnabled && !result && (
                     <div className={`exam-sidebar-anticheat ${tabStatusClass}`}>
                       <span>
                         <AlertTriangle size={14} /> Rời tab
@@ -1148,7 +1164,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
           props.onDismissViolationWarning?.();
         }}
       >
-        {violationWarning && (
+        {antiCheatEnabled && violationWarning && (
           <>
             <div className="exam-confirm-icon exam-violation-icon">
               <ShieldAlert size={24} />
