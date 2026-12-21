@@ -158,6 +158,446 @@ function escapeSqlLike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
 
+interface ResolvedQuestionTypeLocation {
+  id: number;
+  questionType: string;
+  subjectId: number;
+  chapterId: number;
+  lessonId: number;
+}
+
+const QUIZBANK_META_CACHE_KEY = 'quizbank_v1';
+const QUIZBANK_META_MEM_TTL_MS = 5 * 60 * 1000;
+
+interface QuizBankQtInfo {
+  subject_id: number;
+  chapter_id: number;
+  lesson_id: number;
+  subject_name: string;
+  chapter_name: string;
+  lesson_name: string;
+  question_type_name: string;
+}
+
+interface QuizBankMetaSnapshot {
+  stats: QuizBankStatsRow;
+  hierarchy: QuizBankHierarchySubjectRow[];
+  nodeTypeCounts: {
+    all: QuizBankTypeCountsRow;
+    subject: Record<string, QuizBankTypeCountsRow>;
+    chapter: Record<string, QuizBankTypeCountsRow>;
+    lesson: Record<string, QuizBankTypeCountsRow>;
+    qt: Record<string, QuizBankTypeCountsRow>;
+  };
+  qtInfoById: Record<string, QuizBankQtInfo>;
+}
+
+let metaMemCache: { data: QuizBankMetaSnapshot; expiresAt: number } | null = null;
+
+function emptyTypeCounts(): QuizBankTypeCountsRow {
+  return { mcq: 0, msq: 0, sa: 0, tl: 0 };
+}
+
+function addTypeCount(target: QuizBankTypeCountsRow, type: ExamQuestionType, cnt: number): void {
+  target[type] += cnt;
+}
+
+function normalizeQuestionType(raw: string | null | undefined): ExamQuestionType {
+  if (raw === 'tf' || raw === 'msq') return 'msq';
+  if (raw === 'sa' || raw === 'tl') return raw;
+  return 'mcq';
+}
+
+function normalizeDifficultyValue(raw: string | null | undefined): ExamDifficulty {
+  if (raw === 'easy' || raw === 'hard') return raw;
+  return 'medium';
+}
+
+async function invalidateQuizBankMetaCache(db: D1Database): Promise<void> {
+  metaMemCache = null;
+  try {
+    await db
+      .prepare(`DELETE FROM quizbank_meta_cache WHERE cache_key = ?`)
+      .bind(QUIZBANK_META_CACHE_KEY)
+      .run();
+  } catch {
+    /* non-fatal if table does not exist yet during rolling deploy */
+  }
+}
+
+async function isAuthorTeacher(db: D1Database, userId: string | null): Promise<boolean> {
+  if (!userId) return false;
+  const row = await db
+    .prepare(`SELECT role FROM users WHERE id = ? LIMIT 1`)
+    .bind(userId)
+    .first<{ role: string }>();
+  return row?.role === 'teacher';
+}
+
+async function buildQuizBankMetaSnapshot(db: D1Database): Promise<QuizBankMetaSnapshot> {
+  const [countsRes, subjectsRes, chaptersRes, lessonsRes, qtypesRes] = await Promise.all([
+    db
+      .prepare(
+        `SELECT question_type_id, type, COALESCE(difficulty, 'medium') AS difficulty, COUNT(*) AS cnt
+         FROM questions
+         WHERE is_shared = 1
+         GROUP BY question_type_id, type, COALESCE(difficulty, 'medium')`,
+      )
+      .all<{ question_type_id: number; type: string; difficulty: string; cnt: number }>(),
+    db
+      .prepare(
+        `SELECT id, name, slug, description, grade, COALESCE(display_order, 0) AS display_order, is_active
+         FROM subjects
+         WHERE is_active = 1
+         ORDER BY COALESCE(display_order, 0) ASC, id ASC`,
+      )
+      .all<{
+        id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        grade: number | null;
+        display_order: number;
+        is_active: number;
+      }>(),
+    db
+      .prepare(
+        `SELECT id, subject_id, name, slug, description, COALESCE(display_order, 0) AS display_order,
+                COALESCE(order_index, 0) AS order_index, is_active
+         FROM chapters
+         WHERE is_active = 1
+         ORDER BY COALESCE(display_order, 0) ASC, COALESCE(order_index, 0) ASC, id ASC`,
+      )
+      .all<{
+        id: number;
+        subject_id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        display_order: number;
+        order_index: number;
+        is_active: number;
+      }>(),
+    db
+      .prepare(
+        `SELECT id, chapter_id, name, slug, description, COALESCE(display_order, 0) AS display_order,
+                COALESCE(order_index, 0) AS order_index, is_active
+         FROM lessons
+         WHERE is_active = 1
+         ORDER BY COALESCE(display_order, 0) ASC, COALESCE(order_index, 0) ASC, id ASC`,
+      )
+      .all<{
+        id: number;
+        chapter_id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        display_order: number;
+        order_index: number;
+        is_active: number;
+      }>(),
+    db
+      .prepare(
+        `SELECT id, lesson_id, name, slug, description, COALESCE(difficulty_level, 'medium') AS difficulty_level,
+                COALESCE(display_order, 0) AS display_order, COALESCE(order_index, 0) AS order_index, is_active
+         FROM question_types
+         WHERE is_active = 1
+         ORDER BY COALESCE(display_order, 0) ASC, COALESCE(order_index, 0) ASC, id ASC`,
+      )
+      .all<{
+        id: number;
+        lesson_id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        difficulty_level: string;
+        display_order: number;
+        order_index: number;
+        is_active: number;
+      }>(),
+  ]);
+
+  const subjectById = new Map((subjectsRes.results ?? []).map((s) => [Number(s.id), s]));
+  const chapterById = new Map((chaptersRes.results ?? []).map((c) => [Number(c.id), c]));
+  const lessonById = new Map((lessonsRes.results ?? []).map((l) => [Number(l.id), l]));
+  const qtById = new Map((qtypesRes.results ?? []).map((qt) => [Number(qt.id), qt]));
+
+  const allCounts = emptyTypeCounts();
+  const subjectCounts: Record<string, QuizBankTypeCountsRow> = {};
+  const chapterCounts: Record<string, QuizBankTypeCountsRow> = {};
+  const lessonCounts: Record<string, QuizBankTypeCountsRow> = {};
+  const qtCounts: Record<string, QuizBankTypeCountsRow> = {};
+  const byDifficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0 };
+  const qtInfoById: Record<string, QuizBankQtInfo> = {};
+
+  let totalQuestions = 0;
+
+  for (const row of countsRes.results ?? []) {
+    const qtId = Number(row.question_type_id);
+    const cnt = Number(row.cnt ?? 0);
+    if (cnt <= 0) continue;
+
+    const qType = normalizeQuestionType(row.type);
+    const diff = normalizeDifficultyValue(row.difficulty);
+
+    totalQuestions += cnt;
+    addTypeCount(allCounts, qType, cnt);
+    byDifficulty[diff] = (byDifficulty[diff] ?? 0) + cnt;
+
+    const qt = qtById.get(qtId);
+    const les = qt ? lessonById.get(Number(qt.lesson_id)) : undefined;
+    const chap = les ? chapterById.get(Number(les.chapter_id)) : undefined;
+    const subj = chap ? subjectById.get(Number(chap.subject_id)) : undefined;
+
+    if (!qt || !les || !chap || !subj) continue;
+
+    const sId = Number(subj.id);
+    const cId = Number(chap.id);
+    const lId = Number(les.id);
+
+    const sKey = String(sId);
+    const cKey = String(cId);
+    const lKey = String(lId);
+    const qKey = String(qtId);
+
+    if (!qtCounts[qKey]) qtCounts[qKey] = emptyTypeCounts();
+    if (!lessonCounts[lKey]) lessonCounts[lKey] = emptyTypeCounts();
+    if (!chapterCounts[cKey]) chapterCounts[cKey] = emptyTypeCounts();
+    if (!subjectCounts[sKey]) subjectCounts[sKey] = emptyTypeCounts();
+
+    addTypeCount(qtCounts[qKey], qType, cnt);
+    addTypeCount(lessonCounts[lKey], qType, cnt);
+    addTypeCount(chapterCounts[cKey], qType, cnt);
+    addTypeCount(subjectCounts[sKey], qType, cnt);
+
+    if (!qtInfoById[qKey]) {
+      qtInfoById[qKey] = {
+        subject_id: sId,
+        chapter_id: cId,
+        lesson_id: lId,
+        subject_name: subj.name,
+        chapter_name: chap.name,
+        lesson_name: les.name,
+        question_type_name: qt.name,
+      };
+    }
+  }
+
+  const sumCounts = (c: QuizBankTypeCountsRow | undefined): number =>
+    c ? c.mcq + c.msq + c.sa + c.tl : 0;
+
+  // Build active-only hierarchy containing at least 1 shared question per node
+  const qtsByLesson = new Map<number, QuizBankQuestionTypeRow[]>();
+  for (const qt of qtypesRes.results ?? []) {
+    const qtId = Number(qt.id);
+    const qCnt = sumCounts(qtCounts[String(qtId)]);
+    if (qCnt <= 0) continue;
+    const lesId = Number(qt.lesson_id);
+    const arr = qtsByLesson.get(lesId) ?? [];
+    arr.push({
+      id: qtId,
+      lesson_id: lesId,
+      name: qt.name,
+      slug: qt.slug,
+      description: qt.description,
+      difficulty_level: qt.difficulty_level || 'medium',
+      display_order: Number(qt.display_order ?? 0),
+      is_active: Number(qt.is_active),
+      question_count: qCnt,
+    });
+    qtsByLesson.set(lesId, arr);
+  }
+
+  const lessonsByChapter = new Map<
+    number,
+    QuizBankHierarchySubjectRow['chapters'][number]['lessons']
+  >();
+  for (const les of lessonsRes.results ?? []) {
+    const lesId = Number(les.id);
+    const qts = qtsByLesson.get(lesId);
+    if (!qts || qts.length === 0) continue;
+    const chId = Number(les.chapter_id);
+    const arr = lessonsByChapter.get(chId) ?? [];
+    arr.push({
+      id: lesId,
+      chapter_id: chId,
+      name: les.name,
+      slug: les.slug,
+      description: les.description,
+      display_order: Number(les.display_order ?? 0),
+      is_active: Number(les.is_active),
+      question_count: sumCounts(lessonCounts[String(lesId)]),
+      question_types: qts,
+    });
+    lessonsByChapter.set(chId, arr);
+  }
+
+  const chaptersBySubject = new Map<number, QuizBankHierarchySubjectRow['chapters']>();
+  for (const ch of chaptersRes.results ?? []) {
+    const chId = Number(ch.id);
+    const lessons = lessonsByChapter.get(chId);
+    if (!lessons || lessons.length === 0) continue;
+    const sId = Number(ch.subject_id);
+    const arr = chaptersBySubject.get(sId) ?? [];
+    arr.push({
+      id: chId,
+      subject_id: sId,
+      name: ch.name,
+      slug: ch.slug,
+      description: ch.description,
+      display_order: Number(ch.display_order ?? 0),
+      is_active: Number(ch.is_active),
+      question_count: sumCounts(chapterCounts[String(chId)]),
+      lessons,
+    });
+    chaptersBySubject.set(sId, arr);
+  }
+
+  const hierarchy: QuizBankHierarchySubjectRow[] = [];
+  const bySubject: QuizBankStatsRow['by_subject'] = [];
+  for (const s of subjectsRes.results ?? []) {
+    const sId = Number(s.id);
+    const chapters = chaptersBySubject.get(sId);
+    if (!chapters || chapters.length === 0) continue;
+    const sCounts = subjectCounts[String(sId)] ?? emptyTypeCounts();
+    const sTotal = sumCounts(sCounts);
+    hierarchy.push({
+      id: sId,
+      name: s.name,
+      slug: s.slug,
+      description: s.description,
+      grade: s.grade === null ? null : Number(s.grade),
+      display_order: Number(s.display_order ?? 0),
+      is_active: Number(s.is_active),
+      chapter_count: chapters.length,
+      question_count: sTotal,
+      chapters,
+    });
+    bySubject.push({
+      id: sId,
+      name: s.name,
+      count: sTotal,
+      by_type: sCounts,
+    });
+  }
+
+  return {
+    stats: {
+      total_questions: totalQuestions,
+      by_type: allCounts,
+      by_difficulty: byDifficulty,
+      by_subject: bySubject,
+    },
+    hierarchy,
+    nodeTypeCounts: {
+      all: allCounts,
+      subject: subjectCounts,
+      chapter: chapterCounts,
+      lesson: lessonCounts,
+      qt: qtCounts,
+    },
+    qtInfoById,
+  };
+}
+
+async function getQuizBankMeta(db: D1Database): Promise<QuizBankMetaSnapshot> {
+  const nowMs = Date.now();
+  if (metaMemCache && metaMemCache.expiresAt > nowMs) {
+    return metaMemCache.data;
+  }
+
+  try {
+    const cached = await db
+      .prepare(`SELECT payload_json FROM quizbank_meta_cache WHERE cache_key = ? LIMIT 1`)
+      .bind(QUIZBANK_META_CACHE_KEY)
+      .first<{ payload_json: string }>();
+    if (cached?.payload_json) {
+      const parsed = JSON.parse(cached.payload_json) as QuizBankMetaSnapshot;
+      if (parsed && parsed.stats && parsed.nodeTypeCounts && parsed.qtInfoById) {
+        metaMemCache = { data: parsed, expiresAt: nowMs + QUIZBANK_META_MEM_TTL_MS };
+        return parsed;
+      }
+    }
+  } catch {
+    /* cache miss or corrupt JSON -> rebuild */
+  }
+
+  const snapshot = await buildQuizBankMetaSnapshot(db);
+  metaMemCache = { data: snapshot, expiresAt: nowMs + QUIZBANK_META_MEM_TTL_MS };
+
+  try {
+    await db
+      .prepare(
+        `INSERT OR REPLACE INTO quizbank_meta_cache (cache_key, payload_json, updated_at)
+         VALUES (?, ?, ?)`,
+      )
+      .bind(QUIZBANK_META_CACHE_KEY, JSON.stringify(snapshot), new Date(nowMs).toISOString())
+      .run();
+  } catch {
+    /* non-fatal cache write error */
+  }
+
+  return snapshot;
+}
+
+interface RawQuestionCoreRow {
+  id: number;
+  question_type_id: number;
+  type: string;
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  correct_option: string;
+  explanation: string | null;
+  difficulty: string;
+  is_dynamic: number;
+  source: string | null;
+  tags: string | null;
+  view_count: number;
+  use_count: number;
+  is_active: number;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+const QUESTION_CORE_COLS = `
+  id, question_type_id,
+  CASE WHEN type = 'tf' THEN 'msq' ELSE COALESCE(type, 'mcq') END AS type,
+  question_text, option_a, option_b, option_c, option_d,
+  correct_option, explanation,
+  COALESCE(difficulty, 'medium') AS difficulty,
+  COALESCE(is_dynamic, 0) AS is_dynamic,
+  source, tags,
+  COALESCE(view_count, 0) AS view_count,
+  COALESCE(use_count, 0) AS use_count,
+  is_active, created_by, created_at, updated_at
+`;
+
+function enrichQuestionRow(
+  r: RawQuestionCoreRow,
+  qtInfoById: Record<string, QuizBankQtInfo>,
+): QuizBankQuestionItemRow {
+  const info = qtInfoById[String(r.question_type_id)];
+  return {
+    ...r,
+    id: Number(r.id),
+    question_type_id: Number(r.question_type_id),
+    type: normalizeQuestionType(r.type),
+    difficulty: normalizeDifficultyValue(r.difficulty),
+    is_dynamic: Number(r.is_dynamic ?? 0),
+    view_count: Number(r.view_count ?? 0),
+    use_count: Number(r.use_count ?? 0),
+    is_active: Number(r.is_active ?? 1),
+    subject_name: info?.subject_name ?? 'Khác',
+    chapter_name: info?.chapter_name ?? '',
+    lesson_name: info?.lesson_name ?? '',
+    question_type_name: info?.question_type_name ?? '',
+  };
+}
+
 async function ensureQuestionTypeId(
   db: D1Database,
   params: {
@@ -169,16 +609,35 @@ async function ensureQuestionTypeId(
     createdBy: string | null;
     now: string;
   },
-): Promise<{ id: number; questionType: string }> {
+): Promise<ResolvedQuestionTypeLocation> {
   const fallbackQType = (params.questionType ?? '').trim() || 'Mặc định';
 
   if (params.questionTypeId && params.questionTypeId > 0) {
     const existingQt = await db
-      .prepare(`SELECT id, name FROM question_types WHERE id = ? LIMIT 1`)
+      .prepare(
+        `SELECT qt.id, qt.name, l.id AS lesson_id, c.id AS chapter_id, c.subject_id
+         FROM question_types qt
+         INNER JOIN lessons l ON l.id = qt.lesson_id
+         INNER JOIN chapters c ON c.id = l.chapter_id
+         WHERE qt.id = ?
+         LIMIT 1`,
+      )
       .bind(params.questionTypeId)
-      .first<{ id: number; name: string }>();
+      .first<{
+        id: number;
+        name: string;
+        lesson_id: number;
+        chapter_id: number;
+        subject_id: number;
+      }>();
     if (existingQt) {
-      return { id: Number(existingQt.id), questionType: existingQt.name };
+      return {
+        id: Number(existingQt.id),
+        questionType: existingQt.name,
+        subjectId: Number(existingQt.subject_id),
+        chapterId: Number(existingQt.chapter_id),
+        lessonId: Number(existingQt.lesson_id),
+      };
     }
   }
 
@@ -290,7 +749,7 @@ async function ensureQuestionTypeId(
         .bind(params.now, qtId)
         .run();
     }
-    return { id: qtId, questionType: fallbackQType };
+    return { id: qtId, questionType: fallbackQType, subjectId, chapterId, lessonId };
   }
 
   const res = await db
@@ -300,7 +759,13 @@ async function ensureQuestionTypeId(
     )
     .bind(lessonId, fallbackQType, qTypeSlug, params.now, params.now)
     .run();
-  return { id: Number(res.meta.last_row_id), questionType: fallbackQType };
+  return {
+    id: Number(res.meta.last_row_id),
+    questionType: fallbackQType,
+    subjectId,
+    chapterId,
+    lessonId,
+  };
 }
 
 export function createD1Repository(db: D1Database): Toan1Repository {
@@ -1258,12 +1723,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         conditions.push(`q.created_by = ?`);
         bindings.push(ownerId);
       } else {
-        conditions.push(`COALESCE(q.source, '') <> ?`);
-        bindings.push(TEACHER_PRIVATE_BANK_SOURCE);
-        // Defense in depth: never expose questions authored by teachers in the shared bank.
-        conditions.push(
-          `(q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
-        );
+        conditions.push(`q.is_shared = 1`);
       }
 
       if (gradeFilter && gradeFilter !== 'all') {
@@ -1365,13 +1825,16 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       if (items.length === 0) return [];
       const now = new Date().toISOString();
       const inserted: BankQuestionRow[] = [];
-      const qtCache = new Map<string, { id: number; questionType: string }>();
+      const qtCache = new Map<string, ResolvedQuestionTypeLocation>();
+      const teacherRoleCache = new Map<string, boolean>();
+      let touchedShared = false;
 
       const preparedItems: Array<{
         item: BankQuestionInsert;
-        resolved: { id: number; questionType: string };
+        resolved: ResolvedQuestionTypeLocation;
         isDynamic: number;
         source: string | null;
+        isShared: number;
         stmt: D1PreparedStatement;
       }> = [];
 
@@ -1406,17 +1869,34 @@ export function createD1Repository(db: D1Database): Toan1Repository {
             : 0;
         const source = item.source ?? null;
 
+        let authorIsTeacher = false;
+        if (item.createdBy) {
+          const cachedRole = teacherRoleCache.get(item.createdBy);
+          if (cachedRole !== undefined) {
+            authorIsTeacher = cachedRole;
+          } else {
+            authorIsTeacher = await isAuthorTeacher(db, item.createdBy);
+            teacherRoleCache.set(item.createdBy, authorIsTeacher);
+          }
+        }
+        const isShared = source !== TEACHER_PRIVATE_BANK_SOURCE && !authorIsTeacher ? 1 : 0;
+        if (isShared === 1) touchedShared = true;
+
         const stmt = db
           .prepare(
             `INSERT INTO questions (
-               question_type_id, type, question_text,
+               question_type_id, subject_id, chapter_id, lesson_id,
+               type, question_text,
                option_a, option_b, option_c, option_d,
                correct_option, explanation, difficulty, is_dynamic, source,
-               is_active, created_by, created_at, updated_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+               is_shared, is_active, created_by, created_at, updated_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
           )
           .bind(
             resolved.id,
+            resolved.subjectId,
+            resolved.chapterId,
+            resolved.lessonId,
             item.type,
             item.question,
             item.optionA,
@@ -1428,12 +1908,13 @@ export function createD1Repository(db: D1Database): Toan1Repository {
             item.difficulty,
             isDynamic,
             source,
+            isShared,
             item.createdBy,
             now,
             now,
           );
 
-        preparedItems.push({ item, resolved, isDynamic, source, stmt });
+        preparedItems.push({ item, resolved, isDynamic, source, isShared, stmt });
       }
 
       const BATCH_SIZE = 40;
@@ -1467,6 +1948,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           });
         }
       }
+
+      if (touchedShared) {
+        await invalidateQuizBankMetaCache(db);
+      }
       return inserted;
     },
 
@@ -1481,7 +1966,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
       const existing = await db
         .prepare(
-          `SELECT id, source, created_by, created_at
+          `SELECT id, source, created_by, created_at, is_shared
            FROM questions
            WHERE id = ? AND is_active = 1
            LIMIT 1`,
@@ -1492,6 +1977,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           source: string | null;
           created_by: string | null;
           created_at: string;
+          is_shared: number;
         }>();
 
       if (!existing) {
@@ -1523,17 +2009,24 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           ? 1
           : 0;
 
+      const authorIsTeacher = await isAuthorTeacher(db, existing.created_by);
+      const isShared = existing.source !== TEACHER_PRIVATE_BANK_SOURCE && !authorIsTeacher ? 1 : 0;
+
       await db
         .prepare(
           `UPDATE questions
-           SET question_type_id = ?, type = ?, question_text = ?,
+           SET question_type_id = ?, subject_id = ?, chapter_id = ?, lesson_id = ?,
+               type = ?, question_text = ?,
                option_a = ?, option_b = ?, option_c = ?, option_d = ?,
                correct_option = ?, explanation = ?, difficulty = ?,
-               is_dynamic = ?, updated_at = ?
+               is_dynamic = ?, is_shared = ?, updated_at = ?
            WHERE id = ?`,
         )
         .bind(
           resolved.id,
+          resolved.subjectId,
+          resolved.chapterId,
+          resolved.lessonId,
           patch.type,
           patch.question,
           patch.optionA,
@@ -1544,10 +2037,15 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           patch.explanation,
           patch.difficulty,
           isDynamic,
+          isShared,
           now,
           numId,
         )
         .run();
+
+      if (existing.is_shared === 1 || isShared === 1) {
+        await invalidateQuizBankMetaCache(db);
+      }
 
       return {
         id: String(numId),
@@ -1578,19 +2076,20 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       if (!Number.isInteger(numId) || numId <= 0) {
         return false;
       }
+      const existing = await db
+        .prepare(`SELECT is_shared FROM questions WHERE id = ? LIMIT 1`)
+        .bind(numId)
+        .first<{ is_shared: number }>();
       const res = await db.prepare(`DELETE FROM questions WHERE id = ?`).bind(numId).run();
-      return (res.meta.changes ?? 0) > 0;
+      const deleted = (res.meta.changes ?? 0) > 0;
+      if (deleted && existing?.is_shared === 1) {
+        await invalidateQuizBankMetaCache(db);
+      }
+      return deleted;
     },
 
     async getAdminOverviewStats(creatorId?: string): Promise<AdminOverviewStats> {
-      const totalUsers = await this.countUsers();
-      const bankCountRow = await db
-        .prepare(
-          `SELECT COUNT(*) AS cnt FROM questions WHERE is_active = 1 AND COALESCE(source, '') <> ?
-           AND (created_by IS NULL OR created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
-        )
-        .bind(TEACHER_PRIVATE_BANK_SOURCE)
-        .first<{ cnt: number }>();
+      const [totalUsers, meta] = await Promise.all([this.countUsers(), getQuizBankMeta(db)]);
 
       const examsQuery = creatorId
         ? db
@@ -1639,462 +2138,247 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         publishedExams: Number(examsRow?.published ?? 0),
         totalSubmissions: Number(subRow?.total ?? 0),
         pendingEssays: Number(subRow?.pending ?? 0),
-        totalBankQuestions: Number(bankCountRow?.cnt ?? 0),
+        totalBankQuestions: meta.stats.total_questions,
         averageScorePercent: Math.round((Number(subRow?.avg_pct ?? 0) + Number.EPSILON) * 10) / 10,
       };
     },
 
     async listQuizBankSubjects(): Promise<QuizBankSubjectRow[]> {
-      const res = await db
-        .prepare(
-          `SELECT
-             s.id,
-             s.name,
-             s.slug,
-             s.description,
-             s.grade,
-             COALESCE(s.display_order, 0) AS display_order,
-             s.is_active,
-             COUNT(DISTINCT c.id) AS chapter_count,
-             COUNT(q.id) AS question_count
-           FROM subjects s
-           INNER JOIN chapters c ON c.subject_id = s.id AND c.is_active = 1
-           INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
-           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
-           INNER JOIN questions q ON q.question_type_id = qt.id
-             AND q.is_active = 1
-             AND COALESCE(q.source, '') <> ?
-             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-           WHERE s.is_active = 1
-           GROUP BY s.id
-           HAVING COUNT(q.id) > 0
-           ORDER BY COALESCE(s.display_order, 0) ASC, s.id ASC`,
-        )
-        .bind(TEACHER_PRIVATE_BANK_SOURCE)
-        .all<QuizBankSubjectRow>();
-      return (res.results ?? []).map((r) => ({
-        ...r,
-        id: Number(r.id),
-        grade: r.grade === null ? null : Number(r.grade),
-        display_order: Number(r.display_order ?? 0),
-        is_active: Number(r.is_active),
-        chapter_count: Number(r.chapter_count ?? 0),
-        question_count: Number(r.question_count ?? 0),
+      const meta = await getQuizBankMeta(db);
+      return meta.hierarchy.map((s) => ({
+        id: s.id,
+        name: s.name,
+        slug: s.slug,
+        description: s.description,
+        grade: s.grade,
+        display_order: s.display_order,
+        is_active: s.is_active,
+        chapter_count: s.chapter_count,
+        question_count: s.question_count,
       }));
     },
 
     async listQuizBankChapters(subjectId: number): Promise<QuizBankChapterRow[]> {
-      const res = await db
-        .prepare(
-          `SELECT
-             c.id,
-             c.subject_id,
-             c.name,
-             c.slug,
-             c.description,
-             COALESCE(c.display_order, 0) AS display_order,
-             c.is_active,
-             COUNT(q.id) AS question_count
-           FROM chapters c
-           INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
-           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
-           INNER JOIN questions q ON q.question_type_id = qt.id
-             AND q.is_active = 1
-             AND COALESCE(q.source, '') <> ?
-             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-           WHERE c.subject_id = ? AND c.is_active = 1
-           GROUP BY c.id
-           HAVING COUNT(q.id) > 0
-           ORDER BY COALESCE(c.display_order, 0) ASC, COALESCE(c.order_index, 0) ASC, c.id ASC`,
-        )
-        .bind(TEACHER_PRIVATE_BANK_SOURCE, subjectId)
-        .all<QuizBankChapterRow>();
-      return (res.results ?? []).map((r) => ({
-        ...r,
-        id: Number(r.id),
-        subject_id: Number(r.subject_id),
-        display_order: Number(r.display_order ?? 0),
-        is_active: Number(r.is_active),
-        question_count: Number(r.question_count ?? 0),
+      const meta = await getQuizBankMeta(db);
+      const subj = meta.hierarchy.find((s) => s.id === subjectId);
+      if (!subj) return [];
+      return subj.chapters.map((c) => ({
+        id: c.id,
+        subject_id: c.subject_id,
+        name: c.name,
+        slug: c.slug,
+        description: c.description,
+        display_order: c.display_order,
+        is_active: c.is_active,
+        question_count: c.question_count,
       }));
     },
 
     async listQuizBankLessons(chapterId: number): Promise<QuizBankLessonRow[]> {
-      const res = await db
-        .prepare(
-          `SELECT
-             l.id,
-             l.chapter_id,
-             l.name,
-             l.slug,
-             l.description,
-             COALESCE(l.display_order, 0) AS display_order,
-             l.is_active,
-             COUNT(q.id) AS question_count
-           FROM lessons l
-           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
-           INNER JOIN questions q ON q.question_type_id = qt.id
-             AND q.is_active = 1
-             AND COALESCE(q.source, '') <> ?
-             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-           WHERE l.chapter_id = ? AND l.is_active = 1
-           GROUP BY l.id
-           HAVING COUNT(q.id) > 0
-           ORDER BY COALESCE(l.display_order, 0) ASC, COALESCE(l.order_index, 0) ASC, l.id ASC`,
-        )
-        .bind(TEACHER_PRIVATE_BANK_SOURCE, chapterId)
-        .all<QuizBankLessonRow>();
-      return (res.results ?? []).map((r) => ({
-        ...r,
-        id: Number(r.id),
-        chapter_id: Number(r.chapter_id),
-        display_order: Number(r.display_order ?? 0),
-        is_active: Number(r.is_active),
-        question_count: Number(r.question_count ?? 0),
-      }));
+      const meta = await getQuizBankMeta(db);
+      for (const s of meta.hierarchy) {
+        const chap = s.chapters.find((c) => c.id === chapterId);
+        if (chap) {
+          return chap.lessons.map((l) => ({
+            id: l.id,
+            chapter_id: l.chapter_id,
+            name: l.name,
+            slug: l.slug,
+            description: l.description,
+            display_order: l.display_order,
+            is_active: l.is_active,
+            question_count: l.question_count,
+          }));
+        }
+      }
+      return [];
     },
 
     async listQuizBankQuestionTypes(lessonId: number): Promise<QuizBankQuestionTypeRow[]> {
-      const res = await db
-        .prepare(
-          `SELECT
-             qt.id,
-             qt.lesson_id,
-             qt.name,
-             qt.slug,
-             qt.description,
-             COALESCE(qt.difficulty_level, 'medium') AS difficulty_level,
-             COALESCE(qt.display_order, 0) AS display_order,
-             qt.is_active,
-             COUNT(q.id) AS question_count
-           FROM question_types qt
-           INNER JOIN questions q ON q.question_type_id = qt.id
-             AND q.is_active = 1
-             AND COALESCE(q.source, '') <> ?
-             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-           WHERE qt.lesson_id = ? AND qt.is_active = 1
-           GROUP BY qt.id
-           HAVING COUNT(q.id) > 0
-           ORDER BY COALESCE(qt.display_order, 0) ASC, COALESCE(qt.order_index, 0) ASC, qt.id ASC`,
-        )
-        .bind(TEACHER_PRIVATE_BANK_SOURCE, lessonId)
-        .all<QuizBankQuestionTypeRow>();
-      return (res.results ?? []).map((r) => ({
-        ...r,
-        id: Number(r.id),
-        lesson_id: Number(r.lesson_id),
-        display_order: Number(r.display_order ?? 0),
-        is_active: Number(r.is_active),
-        question_count: Number(r.question_count ?? 0),
-      }));
+      const meta = await getQuizBankMeta(db);
+      for (const s of meta.hierarchy) {
+        for (const c of s.chapters) {
+          const les = c.lessons.find((l) => l.id === lessonId);
+          if (les) return les.question_types;
+        }
+      }
+      return [];
     },
 
     async getQuizBankHierarchy(): Promise<QuizBankHierarchySubjectRow[]> {
-      const res = await db
-        .prepare(
-          `SELECT
-             s.id AS s_id, s.name AS s_name, s.slug AS s_slug, s.description AS s_desc,
-             s.grade AS s_grade, COALESCE(s.display_order, 0) AS s_order, s.is_active AS s_active,
-             c.id AS c_id, c.name AS c_name, c.slug AS c_slug, c.description AS c_desc,
-             COALESCE(c.display_order, 0) AS c_order, c.is_active AS c_active,
-             l.id AS l_id, l.name AS l_name, l.slug AS l_slug, l.description AS l_desc,
-             COALESCE(l.display_order, 0) AS l_order, l.is_active AS l_active,
-             qt.id AS qt_id, qt.name AS qt_name, qt.slug AS qt_slug, qt.description AS qt_desc,
-             COALESCE(qt.difficulty_level, 'medium') AS qt_diff,
-             COALESCE(qt.display_order, 0) AS qt_order, qt.is_active AS qt_active,
-             COUNT(q.id) AS q_count
-           FROM subjects s
-           INNER JOIN chapters c ON c.subject_id = s.id AND c.is_active = 1
-           INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
-           INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
-           INNER JOIN questions q ON q.question_type_id = qt.id
-             AND q.is_active = 1
-             AND COALESCE(q.source, '') <> ?
-             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-           WHERE s.is_active = 1
-           GROUP BY s.id, c.id, l.id, qt.id
-           HAVING COUNT(q.id) > 0
-           ORDER BY s_order ASC, s.id ASC, c_order ASC, c.id ASC, l_order ASC, l.id ASC, qt_order ASC, qt.id ASC`,
-        )
-        .bind(TEACHER_PRIVATE_BANK_SOURCE)
-        .all<{
-          s_id: number;
-          s_name: string;
-          s_slug: string;
-          s_desc: string | null;
-          s_grade: number | null;
-          s_order: number;
-          s_active: number;
-          c_id: number;
-          c_name: string;
-          c_slug: string;
-          c_desc: string | null;
-          c_order: number;
-          c_active: number;
-          l_id: number;
-          l_name: string;
-          l_slug: string;
-          l_desc: string | null;
-          l_order: number;
-          l_active: number;
-          qt_id: number;
-          qt_name: string;
-          qt_slug: string;
-          qt_desc: string | null;
-          qt_diff: string;
-          qt_order: number;
-          qt_active: number;
-          q_count: number;
-        }>();
-
-      const subjectsMap = new Map<number, QuizBankHierarchySubjectRow>();
-      const chaptersMap = new Map<number, QuizBankHierarchySubjectRow['chapters'][number]>();
-      const lessonsMap = new Map<
-        number,
-        QuizBankHierarchySubjectRow['chapters'][number]['lessons'][number]
-      >();
-
-      for (const r of res.results ?? []) {
-        const sId = Number(r.s_id);
-        const cId = Number(r.c_id);
-        const lId = Number(r.l_id);
-        const qCount = Number(r.q_count ?? 0);
-
-        let subj = subjectsMap.get(sId);
-        if (!subj) {
-          subj = {
-            id: sId,
-            name: r.s_name,
-            slug: r.s_slug,
-            description: r.s_desc,
-            grade: r.s_grade === null ? null : Number(r.s_grade),
-            display_order: Number(r.s_order),
-            is_active: Number(r.s_active),
-            chapter_count: 0,
-            question_count: 0,
-            chapters: [],
-          };
-          subjectsMap.set(sId, subj);
-        }
-
-        let chap = chaptersMap.get(cId);
-        if (!chap) {
-          chap = {
-            id: cId,
-            subject_id: sId,
-            name: r.c_name,
-            slug: r.c_slug,
-            description: r.c_desc,
-            display_order: Number(r.c_order),
-            is_active: Number(r.c_active),
-            question_count: 0,
-            lessons: [],
-          };
-          chaptersMap.set(cId, chap);
-          subj.chapters.push(chap);
-          subj.chapter_count = subj.chapters.length;
-        }
-
-        let les = lessonsMap.get(lId);
-        if (!les) {
-          les = {
-            id: lId,
-            chapter_id: cId,
-            name: r.l_name,
-            slug: r.l_slug,
-            description: r.l_desc,
-            display_order: Number(r.l_order),
-            is_active: Number(r.l_active),
-            question_count: 0,
-            question_types: [],
-          };
-          lessonsMap.set(lId, les);
-          chap.lessons.push(les);
-        }
-
-        les.question_types.push({
-          id: Number(r.qt_id),
-          lesson_id: lId,
-          name: r.qt_name,
-          slug: r.qt_slug,
-          description: r.qt_desc,
-          difficulty_level: r.qt_diff,
-          display_order: Number(r.qt_order),
-          is_active: Number(r.qt_active),
-          question_count: qCount,
-        });
-        les.question_count += qCount;
-        chap.question_count += qCount;
-        subj.question_count += qCount;
-      }
-
-      return [...subjectsMap.values()];
+      const meta = await getQuizBankMeta(db);
+      return meta.hierarchy;
     },
 
     async getQuizBankStats(): Promise<QuizBankStatsRow> {
-      const [typeRow, diffRows, subjRows] = await Promise.all([
-        db
-          .prepare(
-            `SELECT
-               COUNT(*) AS total,
-               SUM(CASE WHEN q.type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
-               SUM(CASE WHEN q.type IN ('msq', 'tf') THEN 1 ELSE 0 END) AS msq,
-               SUM(CASE WHEN q.type = 'sa' THEN 1 ELSE 0 END) AS sa,
-               SUM(CASE WHEN q.type = 'tl' THEN 1 ELSE 0 END) AS tl
-             FROM questions q
-             WHERE q.is_active = 1
-               AND COALESCE(q.source, '') <> ?
-               AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
-          )
-          .bind(TEACHER_PRIVATE_BANK_SOURCE)
-          .first<{
-            total: number;
-            mcq: number | null;
-            msq: number | null;
-            sa: number | null;
-            tl: number | null;
-          }>(),
-        db
-          .prepare(
-            `SELECT COALESCE(q.difficulty, 'medium') AS difficulty, COUNT(*) AS cnt
-             FROM questions q
-             WHERE q.is_active = 1
-               AND COALESCE(q.source, '') <> ?
-               AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-             GROUP BY COALESCE(q.difficulty, 'medium')`,
-          )
-          .bind(TEACHER_PRIVATE_BANK_SOURCE)
-          .all<{ difficulty: string; cnt: number }>(),
-        db
-          .prepare(
-            `SELECT
-               s.id,
-               s.name,
-               COUNT(q.id) AS cnt,
-               SUM(CASE WHEN q.type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
-               SUM(CASE WHEN q.type IN ('msq', 'tf') THEN 1 ELSE 0 END) AS msq,
-               SUM(CASE WHEN q.type = 'sa' THEN 1 ELSE 0 END) AS sa,
-               SUM(CASE WHEN q.type = 'tl' THEN 1 ELSE 0 END) AS tl
-             FROM subjects s
-             INNER JOIN chapters c ON c.subject_id = s.id AND c.is_active = 1
-             INNER JOIN lessons l ON l.chapter_id = c.id AND l.is_active = 1
-             INNER JOIN question_types qt ON qt.lesson_id = l.id AND qt.is_active = 1
-             INNER JOIN questions q ON q.question_type_id = qt.id
-               AND q.is_active = 1
-               AND COALESCE(q.source, '') <> ?
-               AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-             WHERE s.is_active = 1
-             GROUP BY s.id
-             HAVING COUNT(q.id) > 0
-             ORDER BY COALESCE(s.display_order, 0) ASC, s.id ASC`,
-          )
-          .bind(TEACHER_PRIVATE_BANK_SOURCE)
-          .all<{
-            id: number;
-            name: string;
-            cnt: number;
-            mcq: number | null;
-            msq: number | null;
-            sa: number | null;
-            tl: number | null;
-          }>(),
-      ]);
-
-      const byDifficulty: Record<string, number> = { easy: 0, medium: 0, hard: 0 };
-      for (const r of diffRows.results ?? []) {
-        byDifficulty[r.difficulty] = Number(r.cnt ?? 0);
-      }
-
-      return {
-        total_questions: Number(typeRow?.total ?? 0),
-        by_type: {
-          mcq: Number(typeRow?.mcq ?? 0),
-          msq: Number(typeRow?.msq ?? 0),
-          sa: Number(typeRow?.sa ?? 0),
-          tl: Number(typeRow?.tl ?? 0),
-        },
-        by_difficulty: byDifficulty,
-        by_subject: (subjRows.results ?? []).map((r) => ({
-          id: Number(r.id),
-          name: r.name,
-          count: Number(r.cnt ?? 0),
-          by_type: {
-            mcq: Number(r.mcq ?? 0),
-            msq: Number(r.msq ?? 0),
-            sa: Number(r.sa ?? 0),
-            tl: Number(r.tl ?? 0),
-          },
-        })),
-      };
+      const meta = await getQuizBankMeta(db);
+      return meta.stats;
     },
 
     async searchQuizBankQuestions(options: QuizBankSearchOptions): Promise<QuizBankSearchResult> {
-      const conditions: string[] = [
-        `q.is_active = 1`,
-        `COALESCE(q.source, '') <> ?`,
-        `(q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
-      ];
-      const bindings: unknown[] = [TEACHER_PRIVATE_BANK_SOURCE];
+      const meta = await getQuizBankMeta(db);
+      const safePerPage = Math.max(1, Math.min(100, options.perPage));
+      const safePage = Math.max(1, options.page);
+      const offset = (safePage - 1) * safePerPage;
+
+      const trimmedQ = options.q?.trim() ?? '';
+      const hasDynamicFilters =
+        Boolean(trimmedQ) || Boolean(options.difficulty) || options.isDynamic !== undefined;
+
+      // Build single-table conditions (zero 4-table JOINs!)
+      const conditions: string[] = [`is_shared = 1`];
+      const bindings: unknown[] = [];
 
       if (options.questionTypeId) {
-        conditions.push(`q.question_type_id = ?`);
+        conditions.push(`question_type_id = ?`);
         bindings.push(options.questionTypeId);
-      }
-      if (options.lessonId) {
-        conditions.push(`qt.lesson_id = ?`);
+      } else if (options.lessonId) {
+        conditions.push(`lesson_id = ?`);
         bindings.push(options.lessonId);
-      }
-      if (options.chapterId) {
-        conditions.push(`l.chapter_id = ?`);
+      } else if (options.chapterId) {
+        conditions.push(`chapter_id = ?`);
         bindings.push(options.chapterId);
-      }
-      if (options.subjectId) {
-        conditions.push(`c.subject_id = ?`);
+      } else if (options.subjectId) {
+        conditions.push(`subject_id = ?`);
         bindings.push(options.subjectId);
       }
+
+      // Fast path: browsing tree / pagination / type-tab filter without text/difficulty/dynamic
+      if (!hasDynamicFilters) {
+        let cachedCounts: QuizBankTypeCountsRow;
+        if (options.questionTypeId) {
+          cachedCounts = meta.nodeTypeCounts.qt[String(options.questionTypeId)] ?? emptyTypeCounts();
+        } else if (options.lessonId) {
+          cachedCounts = meta.nodeTypeCounts.lesson[String(options.lessonId)] ?? emptyTypeCounts();
+        } else if (options.chapterId) {
+          cachedCounts =
+            meta.nodeTypeCounts.chapter[String(options.chapterId)] ?? emptyTypeCounts();
+        } else if (options.subjectId) {
+          cachedCounts =
+            meta.nodeTypeCounts.subject[String(options.subjectId)] ?? emptyTypeCounts();
+        } else {
+          cachedCounts = meta.nodeTypeCounts.all;
+        }
+
+        const byType: QuizBankTypeCountsRow = { ...cachedCounts };
+        let filteredTotal = byType.mcq + byType.msq + byType.sa + byType.tl;
+
+        const itemConditions = [...conditions];
+        const itemBindings = [...bindings];
+        if (options.type) {
+          if (options.type === 'msq') {
+            itemConditions.push(`type IN ('msq', 'tf')`);
+            filteredTotal = byType.msq;
+          } else {
+            itemConditions.push(`type = ?`);
+            itemBindings.push(options.type);
+            filteredTotal = byType[options.type];
+          }
+        }
+
+        if (filteredTotal === 0 || offset >= filteredTotal) {
+          return { items: [], total: filteredTotal, page: safePage, perPage: safePerPage, byType };
+        }
+
+        const itemsRes = await db
+          .prepare(
+            `SELECT ${QUESTION_CORE_COLS}
+             FROM questions
+             WHERE ${itemConditions.join(' AND ')}
+             ORDER BY id DESC
+             LIMIT ? OFFSET ?`,
+          )
+          .bind(...itemBindings, safePerPage, offset)
+          .all<RawQuestionCoreRow>();
+
+        return {
+          items: (itemsRes.results ?? []).map((r) => enrichQuestionRow(r, meta.qtInfoById)),
+          total: filteredTotal,
+          page: safePage,
+          perPage: safePerPage,
+          byType,
+        };
+      }
+
       if (options.difficulty) {
-        conditions.push(`q.difficulty = ?`);
+        conditions.push(`difficulty = ?`);
         bindings.push(options.difficulty);
       }
       if (options.isDynamic !== undefined) {
-        conditions.push(`COALESCE(q.is_dynamic, 0) = ?`);
+        conditions.push(`COALESCE(is_dynamic, 0) = ?`);
         bindings.push(options.isDynamic ? 1 : 0);
       }
 
-      const trimmedQ = options.q?.trim() ?? '';
       if (trimmedQ) {
-        const pattern = `%${escapeSqlLike(trimmedQ)}%`;
-        if (/^\d+$/.test(trimmedQ)) {
-          conditions.push(
-            `(q.id = ? OR q.question_text LIKE ? ESCAPE '\\' OR s.name LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\' OR qt.name LIKE ? ESCAPE '\\')`,
-          );
-          bindings.push(Number.parseInt(trimmedQ, 10), pattern, pattern, pattern, pattern, pattern);
-        } else {
-          conditions.push(
-            `(q.question_text LIKE ? ESCAPE '\\' OR s.name LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR l.name LIKE ? ESCAPE '\\' OR qt.name LIKE ? ESCAPE '\\')`,
-          );
-          bindings.push(pattern, pattern, pattern, pattern, pattern);
+        const isPureInt = /^\d+$/.test(trimmedQ);
+        if (isPureInt) {
+          const idNum = Number.parseInt(trimmedQ, 10);
+          const pkRow = await db
+            .prepare(
+              `SELECT ${QUESTION_CORE_COLS}
+               FROM questions
+               WHERE id = ? AND ${conditions.join(' AND ')}
+               LIMIT 1`,
+            )
+            .bind(idNum, ...bindings)
+            .first<RawQuestionCoreRow>();
+          if (pkRow) {
+            const enriched = enrichQuestionRow(pkRow, meta.qtInfoById);
+            const byType = emptyTypeCounts();
+            byType[enriched.type] = 1;
+            const matchesType = !options.type || enriched.type === options.type;
+            return {
+              items: matchesType && safePage === 1 ? [enriched] : [],
+              total: matchesType ? 1 : 0,
+              page: safePage,
+              perPage: safePerPage,
+              byType,
+            };
+          }
         }
+
+        const lowerKw = trimmedQ.toLowerCase();
+        const matchingQtIds: number[] = [];
+        for (const [qtIdStr, info] of Object.entries(meta.qtInfoById)) {
+          if (options.subjectId && info.subject_id !== options.subjectId) continue;
+          if (options.chapterId && info.chapter_id !== options.chapterId) continue;
+          if (options.lessonId && info.lesson_id !== options.lessonId) continue;
+          if (options.questionTypeId && Number(qtIdStr) !== options.questionTypeId) continue;
+          if (
+            info.subject_name.toLowerCase().includes(lowerKw) ||
+            info.chapter_name.toLowerCase().includes(lowerKw) ||
+            info.lesson_name.toLowerCase().includes(lowerKw) ||
+            info.question_type_name.toLowerCase().includes(lowerKw)
+          ) {
+            matchingQtIds.push(Number(qtIdStr));
+          }
+        }
+
+        const pattern = `%${escapeSqlLike(trimmedQ)}%`;
+        const searchClauses: string[] = [`question_text LIKE ? ESCAPE '\\'`];
+        const searchBindings: unknown[] = [pattern];
+        if (isPureInt) {
+          searchClauses.unshift(`id = ?`);
+          searchBindings.unshift(Number.parseInt(trimmedQ, 10));
+        }
+        if (matchingQtIds.length > 0 && matchingQtIds.length <= 80) {
+          searchClauses.push(`question_type_id IN (${matchingQtIds.map(() => '?').join(', ')})`);
+          searchBindings.push(...matchingQtIds);
+        }
+        conditions.push(`(${searchClauses.join(' OR ')})`);
+        bindings.push(...searchBindings);
       }
 
-      const baseFrom = `
-        FROM questions q
-        LEFT JOIN question_types qt ON qt.id = q.question_type_id
-        LEFT JOIN lessons l ON l.id = qt.lesson_id
-        LEFT JOIN chapters c ON c.id = l.chapter_id
-        LEFT JOIN subjects s ON s.id = c.subject_id
-      `;
       const baseWhere = conditions.join(' AND ');
-
       const countsRow = await db
         .prepare(
           `SELECT
              COUNT(*) AS total,
-             SUM(CASE WHEN q.type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
-             SUM(CASE WHEN q.type IN ('msq', 'tf') THEN 1 ELSE 0 END) AS msq,
-             SUM(CASE WHEN q.type = 'sa' THEN 1 ELSE 0 END) AS sa,
-             SUM(CASE WHEN q.type = 'tl' THEN 1 ELSE 0 END) AS tl
-           ${baseFrom}
+             SUM(CASE WHEN type = 'mcq' THEN 1 ELSE 0 END) AS mcq,
+             SUM(CASE WHEN type IN ('msq', 'tf') THEN 1 ELSE 0 END) AS msq,
+             SUM(CASE WHEN type = 'sa' THEN 1 ELSE 0 END) AS sa,
+             SUM(CASE WHEN type = 'tl' THEN 1 ELSE 0 END) AS tl
+           FROM questions
            WHERE ${baseWhere}`,
         )
         .bind(...bindings)
@@ -2119,70 +2403,32 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
       if (options.type) {
         if (options.type === 'msq') {
-          itemConditions.push(`q.type IN ('msq', 'tf')`);
+          itemConditions.push(`type IN ('msq', 'tf')`);
           filteredTotal = byType.msq;
         } else {
-          itemConditions.push(`q.type = ?`);
+          itemConditions.push(`type = ?`);
           itemBindings.push(options.type);
           filteredTotal = byType[options.type];
         }
       }
 
-      const safePerPage = Math.max(1, Math.min(100, options.perPage));
-      const safePage = Math.max(1, options.page);
-      const offset = (safePage - 1) * safePerPage;
+      if (filteredTotal === 0 || offset >= filteredTotal) {
+        return { items: [], total: filteredTotal, page: safePage, perPage: safePerPage, byType };
+      }
 
       const itemsRes = await db
         .prepare(
-          `SELECT
-             q.id,
-             q.question_type_id,
-             CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
-             q.question_text,
-             q.option_a,
-             q.option_b,
-             q.option_c,
-             q.option_d,
-             q.correct_option,
-             q.explanation,
-             COALESCE(q.difficulty, 'medium') AS difficulty,
-             COALESCE(q.is_dynamic, 0) AS is_dynamic,
-             q.source,
-             q.tags,
-             COALESCE(q.view_count, 0) AS view_count,
-             COALESCE(q.use_count, 0) AS use_count,
-             q.is_active,
-             q.created_by,
-             q.created_at,
-             q.updated_at,
-             COALESCE(s.name, 'Khác') AS subject_name,
-             COALESCE(c.name, '') AS chapter_name,
-             COALESCE(l.name, '') AS lesson_name,
-             COALESCE(qt.name, '') AS question_type_name
-           ${baseFrom}
+          `SELECT ${QUESTION_CORE_COLS}
+           FROM questions
            WHERE ${itemConditions.join(' AND ')}
-           ORDER BY q.id DESC
+           ORDER BY id DESC
            LIMIT ? OFFSET ?`,
         )
         .bind(...itemBindings, safePerPage, offset)
-        .all<QuizBankQuestionItemRow>();
+        .all<RawQuestionCoreRow>();
 
       return {
-        items: (itemsRes.results ?? []).map((r) => ({
-          ...r,
-          id: Number(r.id),
-          question_type_id: Number(r.question_type_id),
-          type: (r.type === 'msq' || r.type === 'sa' || r.type === 'tl'
-            ? r.type
-            : 'mcq') as ExamQuestionType,
-          difficulty: (r.difficulty === 'easy' || r.difficulty === 'hard'
-            ? r.difficulty
-            : 'medium') as ExamDifficulty,
-          is_dynamic: Number(r.is_dynamic ?? 0),
-          view_count: Number(r.view_count ?? 0),
-          use_count: Number(r.use_count ?? 0),
-          is_active: Number(r.is_active ?? 1),
-        })),
+        items: (itemsRes.results ?? []).map((r) => enrichQuestionRow(r, meta.qtInfoById)),
         total: filteredTotal,
         page: safePage,
         perPage: safePerPage,
@@ -2192,62 +2438,20 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
     async getQuizBankQuestionById(id: number): Promise<QuizBankQuestionItemRow | null> {
       if (!Number.isInteger(id) || id <= 0) return null;
-      const row = await db
-        .prepare(
-          `SELECT
-             q.id,
-             q.question_type_id,
-             CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
-             q.question_text,
-             q.option_a,
-             q.option_b,
-             q.option_c,
-             q.option_d,
-             q.correct_option,
-             q.explanation,
-             COALESCE(q.difficulty, 'medium') AS difficulty,
-             COALESCE(q.is_dynamic, 0) AS is_dynamic,
-             q.source,
-             q.tags,
-             COALESCE(q.view_count, 0) AS view_count,
-             COALESCE(q.use_count, 0) AS use_count,
-             q.is_active,
-             q.created_by,
-             q.created_at,
-             q.updated_at,
-             COALESCE(s.name, 'Khác') AS subject_name,
-             COALESCE(c.name, '') AS chapter_name,
-             COALESCE(l.name, '') AS lesson_name,
-             COALESCE(qt.name, '') AS question_type_name
-           FROM questions q
-           LEFT JOIN question_types qt ON qt.id = q.question_type_id
-           LEFT JOIN lessons l ON l.id = qt.lesson_id
-           LEFT JOIN chapters c ON c.id = l.chapter_id
-           LEFT JOIN subjects s ON s.id = c.subject_id
-           WHERE q.id = ?
-             AND q.is_active = 1
-             AND COALESCE(q.source, '') <> ?
-             AND (q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))
-           LIMIT 1`,
-        )
-        .bind(id, TEACHER_PRIVATE_BANK_SOURCE)
-        .first<QuizBankQuestionItemRow>();
+      const [row, meta] = await Promise.all([
+        db
+          .prepare(
+            `SELECT ${QUESTION_CORE_COLS}
+             FROM questions
+             WHERE id = ? AND is_shared = 1
+             LIMIT 1`,
+          )
+          .bind(id)
+          .first<RawQuestionCoreRow>(),
+        getQuizBankMeta(db),
+      ]);
       if (!row) return null;
-      return {
-        ...row,
-        id: Number(row.id),
-        question_type_id: Number(row.question_type_id),
-        type: (row.type === 'msq' || row.type === 'sa' || row.type === 'tl'
-          ? row.type
-          : 'mcq') as ExamQuestionType,
-        difficulty: (row.difficulty === 'easy' || row.difficulty === 'hard'
-          ? row.difficulty
-          : 'medium') as ExamDifficulty,
-        is_dynamic: Number(row.is_dynamic ?? 0),
-        view_count: Number(row.view_count ?? 0),
-        use_count: Number(row.use_count ?? 0),
-        is_active: Number(row.is_active ?? 1),
-      };
+      return enrichQuestionRow(row, meta.qtInfoById);
     },
 
     async getRandomQuizBankQuestions(options: {
@@ -2255,78 +2459,59 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       difficulty?: ExamDifficulty;
       count: number;
     }): Promise<QuizBankQuestionItemRow[]> {
-      const conditions: string[] = [
-        `q.is_active = 1`,
-        `COALESCE(q.source, '') <> ?`,
-        `(q.created_by IS NULL OR q.created_by NOT IN (SELECT id FROM users WHERE role = 'teacher'))`,
-      ];
-      const bindings: unknown[] = [TEACHER_PRIVATE_BANK_SOURCE];
-
+      const meta = await getQuizBankMeta(db);
+      const limit = Math.max(1, Math.min(100, options.count));
       const ids = (options.questionTypeIds ?? []).filter((n) => Number.isInteger(n) && n > 0);
+
+      // Fast path: unfiltered random pick uses a random OFFSET over indexed rows (reads ~limit rows)
+      if (ids.length === 0 && !options.difficulty) {
+        const total = meta.stats.total_questions;
+        if (total <= 0) return [];
+        const maxOffset = Math.max(0, total - limit);
+        const randomOffset = Math.floor(Math.random() * (maxOffset + 1));
+        const res = await db
+          .prepare(
+            `SELECT ${QUESTION_CORE_COLS}
+             FROM questions
+             WHERE is_shared = 1
+             ORDER BY id DESC
+             LIMIT ? OFFSET ?`,
+          )
+          .bind(limit, randomOffset)
+          .all<RawQuestionCoreRow>();
+        const rows = (res.results ?? []).map((r) => enrichQuestionRow(r, meta.qtInfoById));
+        for (let i = rows.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = rows[i]!;
+          rows[i] = rows[j]!;
+          rows[j] = tmp;
+        }
+        return rows;
+      }
+
+      const conditions: string[] = [`is_shared = 1`];
+      const bindings: unknown[] = [];
       if (ids.length > 0) {
-        conditions.push(`q.question_type_id IN (${ids.map(() => '?').join(', ')})`);
+        conditions.push(`question_type_id IN (${ids.map(() => '?').join(', ')})`);
         bindings.push(...ids);
       }
       if (options.difficulty) {
-        conditions.push(`q.difficulty = ?`);
+        conditions.push(`difficulty = ?`);
         bindings.push(options.difficulty);
       }
 
-      const limit = Math.max(1, Math.min(100, options.count));
       const res = await db
         .prepare(
-          `SELECT
-             q.id,
-             q.question_type_id,
-             CASE WHEN q.type = 'tf' THEN 'msq' ELSE COALESCE(q.type, 'mcq') END AS type,
-             q.question_text,
-             q.option_a,
-             q.option_b,
-             q.option_c,
-             q.option_d,
-             q.correct_option,
-             q.explanation,
-             COALESCE(q.difficulty, 'medium') AS difficulty,
-             COALESCE(q.is_dynamic, 0) AS is_dynamic,
-             q.source,
-             q.tags,
-             COALESCE(q.view_count, 0) AS view_count,
-             COALESCE(q.use_count, 0) AS use_count,
-             q.is_active,
-             q.created_by,
-             q.created_at,
-             q.updated_at,
-             COALESCE(s.name, 'Khác') AS subject_name,
-             COALESCE(c.name, '') AS chapter_name,
-             COALESCE(l.name, '') AS lesson_name,
-             COALESCE(qt.name, '') AS question_type_name
-           FROM questions q
-           LEFT JOIN question_types qt ON qt.id = q.question_type_id
-           LEFT JOIN lessons l ON l.id = qt.lesson_id
-           LEFT JOIN chapters c ON c.id = l.chapter_id
-           LEFT JOIN subjects s ON s.id = c.subject_id
+          `SELECT ${QUESTION_CORE_COLS}
+           FROM questions
            WHERE ${conditions.join(' AND ')}
            ORDER BY RANDOM()
            LIMIT ?`,
         )
         .bind(...bindings, limit)
-        .all<QuizBankQuestionItemRow>();
+        .all<RawQuestionCoreRow>();
 
-      return (res.results ?? []).map((r) => ({
-        ...r,
-        id: Number(r.id),
-        question_type_id: Number(r.question_type_id),
-        type: (r.type === 'msq' || r.type === 'sa' || r.type === 'tl'
-          ? r.type
-          : 'mcq') as ExamQuestionType,
-        difficulty: (r.difficulty === 'easy' || r.difficulty === 'hard'
-          ? r.difficulty
-          : 'medium') as ExamDifficulty,
-        is_dynamic: Number(r.is_dynamic ?? 0),
-        view_count: Number(r.view_count ?? 0),
-        use_count: Number(r.use_count ?? 0),
-        is_active: Number(r.is_active ?? 1),
-      }));
+      return (res.results ?? []).map((r) => enrichQuestionRow(r, meta.qtInfoById));
     },
 
     async listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]> {

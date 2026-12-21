@@ -342,7 +342,8 @@ export function detectGradeFromSubjectName(name: string): string {
 
 export async function fetchQuizBankSubjects(forceRefresh = false): Promise<QuizBankSubject[]> {
   if (subjectsCache && !forceRefresh) return subjectsCache;
-  const res = await apiRequest<ApiEnvelope<QuizBankSubject[]>>('/api/v1/quizbank/subjects', {
+  const endpoint = forceRefresh ? '/api/v1/quizbank/subjects?nocache=1' : '/api/v1/quizbank/subjects';
+  const res = await apiRequest<ApiEnvelope<QuizBankSubject[]>>(endpoint, {
     token: null,
   });
   const sorted = sortQuizBankSubjects(res.data ?? []);
@@ -390,7 +391,10 @@ export async function fetchQuizBankQuestionTypes(
 
 export async function fetchQuizBankStats(forceRefresh = false): Promise<QuizBankStats> {
   if (statsCache && !forceRefresh) return statsCache;
-  const res = await apiRequest<ApiEnvelope<QuizBankStats>>('/api/v1/quizbank/questions/stats', {
+  const endpoint = forceRefresh
+    ? '/api/v1/quizbank/questions/stats?nocache=1'
+    : '/api/v1/quizbank/questions/stats';
+  const res = await apiRequest<ApiEnvelope<QuizBankStats>>(endpoint, {
     token: null,
   });
   if (!res.data) {
@@ -586,10 +590,11 @@ export async function fetchQuizBankQuestionsByGrade(
     return { subject: null, questions: [] };
   }
 
-  const perPage = Math.min(100, Math.max(40, count * 3));
+  const perPage = Math.min(40, Math.max(20, count * 2));
   const result = await searchQuizBankQuestions({
     subjectId: subject.id,
     chapterId: options.chapterId,
+    type: options.onlyMcq ? 'mcq' : undefined,
     difficulty: options.difficulty,
     page: 1,
     perPage,

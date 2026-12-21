@@ -33,9 +33,13 @@ function parseOptionalBoolean(raw: string | null): boolean | undefined {
   return undefined;
 }
 
-function quizBankJson(payload: unknown, status = 200): Response {
+function quizBankJson(
+  payload: unknown,
+  status = 200,
+  cacheControl = 'no-store',
+): Response {
   return jsonResponse(payload, status, {
-    'cache-control': 'no-store',
+    'cache-control': cacheControl,
   });
 }
 
@@ -63,41 +67,43 @@ export async function handleQuizBankRoutes(
   }
 
   const method = request.method;
+  const noCache = url.searchParams.get('nocache') === '1';
+  const metaCacheControl = noCache ? 'no-store' : 'public, max-age=120, s-maxage=300';
 
   if (method === 'GET' && path === '/api/v1/quizbank/subjects') {
     const data = await ctx.repo.listQuizBankSubjects();
-    return quizBankJson({ success: true, data });
+    return quizBankJson({ success: true, data }, 200, metaCacheControl);
   }
 
   const subjectChaptersMatch = /^\/api\/v1\/quizbank\/subjects\/(\d+)\/chapters$/.exec(path);
   if (method === 'GET' && subjectChaptersMatch) {
     const subjectId = Number.parseInt(subjectChaptersMatch[1]!, 10);
     const data = await ctx.repo.listQuizBankChapters(subjectId);
-    return quizBankJson({ success: true, data });
+    return quizBankJson({ success: true, data }, 200, metaCacheControl);
   }
 
   const chapterLessonsMatch = /^\/api\/v1\/quizbank\/chapters\/(\d+)\/lessons$/.exec(path);
   if (method === 'GET' && chapterLessonsMatch) {
     const chapterId = Number.parseInt(chapterLessonsMatch[1]!, 10);
     const data = await ctx.repo.listQuizBankLessons(chapterId);
-    return quizBankJson({ success: true, data });
+    return quizBankJson({ success: true, data }, 200, metaCacheControl);
   }
 
   const lessonTypesMatch = /^\/api\/v1\/quizbank\/lessons\/(\d+)\/question-types$/.exec(path);
   if (method === 'GET' && lessonTypesMatch) {
     const lessonId = Number.parseInt(lessonTypesMatch[1]!, 10);
     const data = await ctx.repo.listQuizBankQuestionTypes(lessonId);
-    return quizBankJson({ success: true, data });
+    return quizBankJson({ success: true, data }, 200, metaCacheControl);
   }
 
   if (method === 'GET' && path === '/api/v1/quizbank/hierarchy') {
     const data = await ctx.repo.getQuizBankHierarchy();
-    return quizBankJson({ success: true, data });
+    return quizBankJson({ success: true, data }, 200, metaCacheControl);
   }
 
   if (method === 'GET' && path === '/api/v1/quizbank/questions/stats') {
     const data = await ctx.repo.getQuizBankStats();
-    return quizBankJson({ success: true, data });
+    return quizBankJson({ success: true, data }, 200, metaCacheControl);
   }
 
   const typeQuestionsMatch = /^\/api\/v1\/quizbank\/question-types\/(\d+)\/questions$/.exec(path);
@@ -113,17 +119,25 @@ export async function handleQuizBankRoutes(
       perPage,
     });
     const lastPage = Math.max(1, Math.ceil(result.total / result.perPage));
-    return quizBankJson({
-      success: true,
-      data: result.items,
-      by_type: result.byType,
-      pagination: {
-        total: result.total,
-        per_page: result.perPage,
-        current_page: result.page,
-        last_page: lastPage,
+    const cacheCtrl =
+      !noCache && page === 1 && perPage === 1 && !type
+        ? 'public, max-age=60, s-maxage=120'
+        : 'no-store';
+    return quizBankJson(
+      {
+        success: true,
+        data: result.items,
+        by_type: result.byType,
+        pagination: {
+          total: result.total,
+          per_page: result.perPage,
+          current_page: result.page,
+          last_page: lastPage,
+        },
       },
-    });
+      200,
+      cacheCtrl,
+    );
   }
 
   if (method === 'GET' && path === '/api/v1/quizbank/questions/search') {

@@ -83,7 +83,13 @@ describe('QuizBank D1 routes', () => {
     );
     expect(subjRes.status).toBe(200);
     expect(subjRes.headers.get('access-control-allow-origin')).toBe('http://localhost:4321');
-    expect(subjRes.headers.get('cache-control')).toBe('no-store');
+    expect(subjRes.headers.get('cache-control')).toBe('public, max-age=120, s-maxage=300');
+
+    const subjNoCacheRes = await handler(
+      new Request('https://example.local/api/v1/quizbank/subjects?nocache=1'),
+      env,
+    );
+    expect(subjNoCacheRes.headers.get('cache-control')).toBe('no-store');
     const subjectsBody = (await subjRes.json()) as {
       data: Array<{ id: number; name: string; question_count: number }>;
     };
