@@ -340,6 +340,9 @@ export interface BankQuestionInsert {
   chapter: string;
   lesson: string;
   questionType?: string;
+  subjectId?: number;
+  chapterId?: number;
+  lessonId?: number;
   questionTypeId?: number;
   type: ExamQuestionType;
   question: string;
@@ -367,6 +370,9 @@ export interface BankQuestionUpdate {
   chapter: string;
   lesson: string;
   questionType?: string;
+  subjectId?: number;
+  chapterId?: number;
+  lessonId?: number;
   questionTypeId?: number;
   type: ExamQuestionType;
   question: string;
@@ -525,6 +531,8 @@ export interface QuizBankHierarchySubjectRow extends QuizBankSubjectRow {
     }
   >;
 }
+
+export type TaxonomyNodeLevel = 'subject' | 'chapter' | 'lesson' | 'question_type';
 
 export interface QuizBankQuestionItemRow {
   id: number;
@@ -908,6 +916,26 @@ export interface Toan1Repository {
     difficulty?: ExamDifficulty;
     count: number;
   }): Promise<QuizBankQuestionItemRow[]>;
+  renameQuizBankNode(
+    level: TaxonomyNodeLevel,
+    id: number,
+    name: string,
+  ): Promise<{ id: number; name: string; slug: string } | null>;
+  reorderQuizBankNodes(
+    level: Exclude<TaxonomyNodeLevel, 'subject'>,
+    parentId: number,
+    orderedIds: readonly number[],
+  ): Promise<boolean>;
+  moveQuizBankNode(
+    level: Exclude<TaxonomyNodeLevel, 'subject'>,
+    id: number,
+    targetParentId: number,
+  ): Promise<boolean>;
+  mergeQuizBankNodes(
+    level: TaxonomyNodeLevel,
+    sourceId: number,
+    targetId: number,
+  ): Promise<{ movedQuestions: number } | null>;
 
   // LMS Roster, Assignments & Notifications
   listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]>;

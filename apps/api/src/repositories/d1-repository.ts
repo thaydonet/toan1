@@ -64,6 +64,7 @@ import type {
   QuizBankStatsRow,
   QuizBankSubjectRow,
   QuizBankTypeCountsRow,
+  TaxonomyNodeLevel,
   SessionInsert,
   SessionWithUser,
   TeacherStudentRow,
@@ -601,6 +602,9 @@ function enrichQuestionRow(
 async function ensureQuestionTypeId(
   db: D1Database,
   params: {
+    subjectId?: number;
+    chapterId?: number;
+    lessonId?: number;
     questionTypeId?: number;
     grade: string;
     chapter: string;
@@ -644,10 +648,26 @@ async function ensureQuestionTypeId(
   const subjectName = params.grade.trim() || 'Toán 12';
   const subjectSlug = slugifySegment(subjectName, 'toan');
   const gradeNum = extractGradeNumber(subjectName);
-  let existingSub = await db
-    .prepare(`SELECT id, is_active FROM subjects WHERE slug = ? LIMIT 1`)
-    .bind(subjectSlug)
-    .first<{ id: number; is_active: number }>();
+  let existingSub: { id: number; is_active: number } | null = null;
+
+  if (params.subjectId && params.subjectId > 0) {
+    existingSub = await db
+      .prepare(`SELECT id, is_active FROM subjects WHERE id = ? LIMIT 1`)
+      .bind(params.subjectId)
+      .first<{ id: number; is_active: number }>();
+  }
+
+  if (!existingSub) {
+    existingSub = await db
+      .prepare(
+        `SELECT id, is_active FROM subjects
+         WHERE slug = ? OR LOWER(TRIM(name)) = LOWER(?)
+         ORDER BY is_active DESC, id ASC
+         LIMIT 1`,
+      )
+      .bind(subjectSlug, subjectName)
+      .first<{ id: number; is_active: number }>();
+  }
 
   if (!existingSub && gradeNum !== null) {
     existingSub = await db
@@ -683,10 +703,26 @@ async function ensureQuestionTypeId(
 
   const chapterName = params.chapter.trim() || 'Chung';
   const chapterSlug = slugifySegment(chapterName, 'chung');
-  const existingChap = await db
-    .prepare(`SELECT id, is_active FROM chapters WHERE subject_id = ? AND slug = ? LIMIT 1`)
-    .bind(subjectId, chapterSlug)
-    .first<{ id: number; is_active: number }>();
+  let existingChap: { id: number; is_active: number } | null = null;
+
+  if (params.chapterId && params.chapterId > 0) {
+    existingChap = await db
+      .prepare(`SELECT id, is_active FROM chapters WHERE id = ? AND subject_id = ? LIMIT 1`)
+      .bind(params.chapterId, subjectId)
+      .first<{ id: number; is_active: number }>();
+  }
+
+  if (!existingChap) {
+    existingChap = await db
+      .prepare(
+        `SELECT id, is_active FROM chapters
+         WHERE subject_id = ? AND (slug = ? OR LOWER(TRIM(name)) = LOWER(?))
+         ORDER BY is_active DESC, id ASC
+         LIMIT 1`,
+      )
+      .bind(subjectId, chapterSlug, chapterName)
+      .first<{ id: number; is_active: number }>();
+  }
 
   let chapterId: number;
   if (existingChap) {
@@ -710,10 +746,26 @@ async function ensureQuestionTypeId(
 
   const lessonName = params.lesson.trim() || 'Chung';
   const lessonSlug = slugifySegment(lessonName, 'chung');
-  const existingLesson = await db
-    .prepare(`SELECT id, is_active FROM lessons WHERE chapter_id = ? AND slug = ? LIMIT 1`)
-    .bind(chapterId, lessonSlug)
-    .first<{ id: number; is_active: number }>();
+  let existingLesson: { id: number; is_active: number } | null = null;
+
+  if (params.lessonId && params.lessonId > 0) {
+    existingLesson = await db
+      .prepare(`SELECT id, is_active FROM lessons WHERE id = ? AND chapter_id = ? LIMIT 1`)
+      .bind(params.lessonId, chapterId)
+      .first<{ id: number; is_active: number }>();
+  }
+
+  if (!existingLesson) {
+    existingLesson = await db
+      .prepare(
+        `SELECT id, is_active FROM lessons
+         WHERE chapter_id = ? AND (slug = ? OR LOWER(TRIM(name)) = LOWER(?))
+         ORDER BY is_active DESC, id ASC
+         LIMIT 1`,
+      )
+      .bind(chapterId, lessonSlug, lessonName)
+      .first<{ id: number; is_active: number }>();
+  }
 
   let lessonId: number;
   if (existingLesson) {
@@ -737,8 +789,13 @@ async function ensureQuestionTypeId(
 
   const qTypeSlug = slugifySegment(fallbackQType, 'mac-dinh');
   const existingQType = await db
-    .prepare(`SELECT id, is_active FROM question_types WHERE lesson_id = ? AND slug = ? LIMIT 1`)
-    .bind(lessonId, qTypeSlug)
+    .prepare(
+      `SELECT id, is_active FROM question_types
+       WHERE lesson_id = ? AND (slug = ? OR LOWER(TRIM(name)) = LOWER(?))
+       ORDER BY is_active DESC, id ASC
+       LIMIT 1`,
+    )
+    .bind(lessonId, qTypeSlug, fallbackQType)
     .first<{ id: number; is_active: number }>();
 
   if (existingQType) {
@@ -766,6 +823,309 @@ async function ensureQuestionTypeId(
     chapterId,
     lessonId,
   };
+}
+
+async function resolveNonCollidingSlug(
+  db: D1Database,
+  table: 'subjects' | 'chapters' | 'lessons' | 'question_types',
+  parentCol: 'subject_id' | 'chapter_id' | 'lesson_id' | null,
+  parentId: number | null,
+  desiredSlug: string,
+  excludeId: number,
+): Promise<string> {
+  const check = async (candidate: string): Promise<boolean> => {
+    const row = parentCol
+      ? await db
+          .prepare(`SELECT id FROM ${table} WHERE ${parentCol} = ? AND slug = ? AND id <> ? LIMIT 1`)
+          .bind(parentId, candidate, excludeId)
+          .first<{ id: number }>()
+      : await db
+          .prepare(`SELECT id FROM ${table} WHERE slug = ? AND id <> ? LIMIT 1`)
+          .bind(candidate, excludeId)
+          .first<{ id: number }>();
+    return Boolean(row);
+  };
+
+  if (!(await check(desiredSlug))) return desiredSlug;
+  const withId = `${desiredSlug.slice(0, 70)}-${excludeId}`;
+  if (!(await check(withId))) return withId;
+  return `${desiredSlug.slice(0, 62)}-${excludeId}-${Date.now().toString(36)}`;
+}
+
+async function resolveNonCollidingCode(
+  db: D1Database,
+  table: 'chapters' | 'lessons' | 'question_types',
+  parentCol: 'subject_id' | 'chapter_id' | 'lesson_id',
+  parentId: number,
+  code: string | null | undefined,
+  excludeId: number,
+): Promise<string> {
+  const trimmed = (code ?? '').trim();
+  if (!trimmed) return '';
+  const row = await db
+    .prepare(`SELECT id FROM ${table} WHERE ${parentCol} = ? AND code = ? AND id <> ? LIMIT 1`)
+    .bind(parentId, trimmed, excludeId)
+    .first<{ id: number }>();
+  return row ? '' : trimmed;
+}
+
+async function mergeQuestionTypeD1(db: D1Database, srcId: number, tgtId: number): Promise<void> {
+  const tgt = await db
+    .prepare(
+      `SELECT qt.id, l.id AS lesson_id, c.id AS chapter_id, c.subject_id
+       FROM question_types qt
+       INNER JOIN lessons l ON l.id = qt.lesson_id
+       INNER JOIN chapters c ON c.id = l.chapter_id
+       WHERE qt.id = ?
+       LIMIT 1`,
+    )
+    .bind(tgtId)
+    .first<{ id: number; lesson_id: number; chapter_id: number; subject_id: number }>();
+  if (!tgt) return;
+
+  await db
+    .prepare(
+      `UPDATE questions
+       SET question_type_id = ?, lesson_id = ?, chapter_id = ?, subject_id = ?
+       WHERE question_type_id = ?`,
+    )
+    .bind(tgtId, Number(tgt.lesson_id), Number(tgt.chapter_id), Number(tgt.subject_id), srcId)
+    .run();
+
+  await db.prepare(`DELETE FROM question_types WHERE id = ?`).bind(srcId).run();
+}
+
+async function mergeLessonD1(
+  db: D1Database,
+  srcId: number,
+  tgtId: number,
+  now: string,
+): Promise<void> {
+  const tgt = await db
+    .prepare(
+      `SELECT l.id, l.chapter_id, c.subject_id
+       FROM lessons l
+       INNER JOIN chapters c ON c.id = l.chapter_id
+       WHERE l.id = ?
+       LIMIT 1`,
+    )
+    .bind(tgtId)
+    .first<{ id: number; chapter_id: number; subject_id: number }>();
+  if (!tgt) return;
+
+  const tgtChapterId = Number(tgt.chapter_id);
+  const tgtSubjectId = Number(tgt.subject_id);
+
+  const [srcQtsRes, tgtQtsRes] = await Promise.all([
+    db
+      .prepare(`SELECT id, name, slug, code FROM question_types WHERE lesson_id = ?`)
+      .bind(srcId)
+      .all<{ id: number; name: string; slug: string; code: string }>(),
+    db
+      .prepare(`SELECT id, name, slug, code FROM question_types WHERE lesson_id = ?`)
+      .bind(tgtId)
+      .all<{ id: number; name: string; slug: string; code: string }>(),
+  ]);
+
+  const tgtBySlug = new Map<string, number>();
+  const tgtByName = new Map<string, number>();
+  for (const qt of tgtQtsRes.results ?? []) {
+    tgtBySlug.set(qt.slug, Number(qt.id));
+    tgtByName.set(qt.name.trim().toLowerCase(), Number(qt.id));
+  }
+
+  for (const srcQt of srcQtsRes.results ?? []) {
+    const srcQtId = Number(srcQt.id);
+    const matchId =
+      tgtBySlug.get(srcQt.slug) ?? tgtByName.get(srcQt.name.trim().toLowerCase());
+    if (matchId !== undefined && matchId !== srcQtId) {
+      await mergeQuestionTypeD1(db, srcQtId, matchId);
+    } else {
+      const nextSlug = await resolveNonCollidingSlug(
+        db,
+        'question_types',
+        'lesson_id',
+        tgtId,
+        srcQt.slug,
+        srcQtId,
+      );
+      const nextCode = await resolveNonCollidingCode(
+        db,
+        'question_types',
+        'lesson_id',
+        tgtId,
+        srcQt.code,
+        srcQtId,
+      );
+      await db
+        .prepare(
+          `UPDATE question_types SET lesson_id = ?, slug = ?, code = ?, updated_at = ? WHERE id = ?`,
+        )
+        .bind(tgtId, nextSlug, nextCode, now, srcQtId)
+        .run();
+      await db
+        .prepare(
+          `UPDATE questions SET lesson_id = ?, chapter_id = ?, subject_id = ? WHERE question_type_id = ?`,
+        )
+        .bind(tgtId, tgtChapterId, tgtSubjectId, srcQtId)
+        .run();
+      tgtBySlug.set(nextSlug, srcQtId);
+      tgtByName.set(srcQt.name.trim().toLowerCase(), srcQtId);
+    }
+  }
+
+  await db
+    .prepare(`UPDATE questions SET lesson_id = ?, chapter_id = ?, subject_id = ? WHERE lesson_id = ?`)
+    .bind(tgtId, tgtChapterId, tgtSubjectId, srcId)
+    .run();
+
+  await db.prepare(`DELETE FROM lessons WHERE id = ?`).bind(srcId).run();
+}
+
+async function mergeChapterD1(
+  db: D1Database,
+  srcId: number,
+  tgtId: number,
+  now: string,
+): Promise<void> {
+  const tgt = await db
+    .prepare(`SELECT id, subject_id FROM chapters WHERE id = ? LIMIT 1`)
+    .bind(tgtId)
+    .first<{ id: number; subject_id: number }>();
+  if (!tgt) return;
+
+  const tgtSubjectId = Number(tgt.subject_id);
+
+  const [srcLessonsRes, tgtLessonsRes] = await Promise.all([
+    db
+      .prepare(`SELECT id, name, slug, code FROM lessons WHERE chapter_id = ?`)
+      .bind(srcId)
+      .all<{ id: number; name: string; slug: string; code: string }>(),
+    db
+      .prepare(`SELECT id, name, slug, code FROM lessons WHERE chapter_id = ?`)
+      .bind(tgtId)
+      .all<{ id: number; name: string; slug: string; code: string }>(),
+  ]);
+
+  const tgtBySlug = new Map<string, number>();
+  const tgtByName = new Map<string, number>();
+  for (const les of tgtLessonsRes.results ?? []) {
+    tgtBySlug.set(les.slug, Number(les.id));
+    tgtByName.set(les.name.trim().toLowerCase(), Number(les.id));
+  }
+
+  for (const srcLes of srcLessonsRes.results ?? []) {
+    const srcLesId = Number(srcLes.id);
+    const matchId =
+      tgtBySlug.get(srcLes.slug) ?? tgtByName.get(srcLes.name.trim().toLowerCase());
+    if (matchId !== undefined && matchId !== srcLesId) {
+      await mergeLessonD1(db, srcLesId, matchId, now);
+    } else {
+      const nextSlug = await resolveNonCollidingSlug(
+        db,
+        'lessons',
+        'chapter_id',
+        tgtId,
+        srcLes.slug,
+        srcLesId,
+      );
+      const nextCode = await resolveNonCollidingCode(
+        db,
+        'lessons',
+        'chapter_id',
+        tgtId,
+        srcLes.code,
+        srcLesId,
+      );
+      await db
+        .prepare(`UPDATE lessons SET chapter_id = ?, slug = ?, code = ?, updated_at = ? WHERE id = ?`)
+        .bind(tgtId, nextSlug, nextCode, now, srcLesId)
+        .run();
+      await db
+        .prepare(`UPDATE questions SET chapter_id = ?, subject_id = ? WHERE lesson_id = ?`)
+        .bind(tgtId, tgtSubjectId, srcLesId)
+        .run();
+      tgtBySlug.set(nextSlug, srcLesId);
+      tgtByName.set(srcLes.name.trim().toLowerCase(), srcLesId);
+    }
+  }
+
+  await db
+    .prepare(`UPDATE questions SET chapter_id = ?, subject_id = ? WHERE chapter_id = ?`)
+    .bind(tgtId, tgtSubjectId, srcId)
+    .run();
+
+  await db.prepare(`DELETE FROM chapters WHERE id = ?`).bind(srcId).run();
+}
+
+async function mergeSubjectD1(
+  db: D1Database,
+  srcId: number,
+  tgtId: number,
+  now: string,
+): Promise<void> {
+  const [srcChaptersRes, tgtChaptersRes] = await Promise.all([
+    db
+      .prepare(`SELECT id, name, slug, code FROM chapters WHERE subject_id = ?`)
+      .bind(srcId)
+      .all<{ id: number; name: string; slug: string; code: string }>(),
+    db
+      .prepare(`SELECT id, name, slug, code FROM chapters WHERE subject_id = ?`)
+      .bind(tgtId)
+      .all<{ id: number; name: string; slug: string; code: string }>(),
+  ]);
+
+  const tgtBySlug = new Map<string, number>();
+  const tgtByName = new Map<string, number>();
+  for (const ch of tgtChaptersRes.results ?? []) {
+    tgtBySlug.set(ch.slug, Number(ch.id));
+    tgtByName.set(ch.name.trim().toLowerCase(), Number(ch.id));
+  }
+
+  for (const srcCh of srcChaptersRes.results ?? []) {
+    const srcChId = Number(srcCh.id);
+    const matchId =
+      tgtBySlug.get(srcCh.slug) ?? tgtByName.get(srcCh.name.trim().toLowerCase());
+    if (matchId !== undefined && matchId !== srcChId) {
+      await mergeChapterD1(db, srcChId, matchId, now);
+    } else {
+      const nextSlug = await resolveNonCollidingSlug(
+        db,
+        'chapters',
+        'subject_id',
+        tgtId,
+        srcCh.slug,
+        srcChId,
+      );
+      const nextCode = await resolveNonCollidingCode(
+        db,
+        'chapters',
+        'subject_id',
+        tgtId,
+        srcCh.code,
+        srcChId,
+      );
+      await db
+        .prepare(
+          `UPDATE chapters SET subject_id = ?, slug = ?, code = ?, updated_at = ? WHERE id = ?`,
+        )
+        .bind(tgtId, nextSlug, nextCode, now, srcChId)
+        .run();
+      await db
+        .prepare(`UPDATE questions SET subject_id = ? WHERE chapter_id = ?`)
+        .bind(tgtId, srcChId)
+        .run();
+      tgtBySlug.set(nextSlug, srcChId);
+      tgtByName.set(srcCh.name.trim().toLowerCase(), srcChId);
+    }
+  }
+
+  await db
+    .prepare(`UPDATE questions SET subject_id = ? WHERE subject_id = ?`)
+    .bind(tgtId, srcId)
+    .run();
+
+  await db.prepare(`DELETE FROM subjects WHERE id = ?`).bind(srcId).run();
 }
 
 export function createD1Repository(db: D1Database): Toan1Repository {
@@ -1839,10 +2199,13 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       }> = [];
 
       for (const item of items) {
-        const cacheKey = `${item.questionTypeId ?? ''}|${item.grade}|${item.chapter}|${item.lesson}|${item.questionType ?? ''}`;
+        const cacheKey = `${item.subjectId ?? ''}|${item.chapterId ?? ''}|${item.lessonId ?? ''}|${item.questionTypeId ?? ''}|${item.grade}|${item.chapter}|${item.lesson}|${item.questionType ?? ''}`;
         let resolved = qtCache.get(cacheKey);
         if (!resolved) {
           resolved = await ensureQuestionTypeId(db, {
+            subjectId: item.subjectId,
+            chapterId: item.chapterId,
+            lessonId: item.lessonId,
             questionTypeId: item.questionTypeId,
             grade: item.grade,
             chapter: item.chapter,
@@ -1986,6 +2349,9 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
       const now = new Date().toISOString();
       const resolved = await ensureQuestionTypeId(db, {
+        subjectId: patch.subjectId,
+        chapterId: patch.chapterId,
+        lessonId: patch.lessonId,
         questionTypeId: patch.questionTypeId,
         grade: patch.grade,
         chapter: patch.chapter,
@@ -2512,6 +2878,286 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         .all<RawQuestionCoreRow>();
 
       return (res.results ?? []).map((r) => enrichQuestionRow(r, meta.qtInfoById));
+    },
+
+    async renameQuizBankNode(
+      level: TaxonomyNodeLevel,
+      id: number,
+      name: string,
+    ): Promise<{ id: number; name: string; slug: string } | null> {
+      const trimmed = name.trim();
+      if (!trimmed || !Number.isInteger(id) || id <= 0) return null;
+      const now = new Date().toISOString();
+
+      if (level === 'subject') {
+        const existing = await db
+          .prepare(`SELECT id FROM subjects WHERE id = ? LIMIT 1`)
+          .bind(id)
+          .first<{ id: number }>();
+        if (!existing) return null;
+        const slug = await resolveNonCollidingSlug(
+          db,
+          'subjects',
+          null,
+          null,
+          slugifySegment(trimmed, 'toan'),
+          id,
+        );
+        await db
+          .prepare(`UPDATE subjects SET name = ?, slug = ?, updated_at = ? WHERE id = ?`)
+          .bind(trimmed, slug, now, id)
+          .run();
+        await invalidateQuizBankMetaCache(db);
+        return { id, name: trimmed, slug };
+      }
+
+      const tableMap = {
+        chapter: { table: 'chapters', parentCol: 'subject_id', fallback: 'chung' },
+        lesson: { table: 'lessons', parentCol: 'chapter_id', fallback: 'chung' },
+        question_type: { table: 'question_types', parentCol: 'lesson_id', fallback: 'mac-dinh' },
+      } as const;
+      const cfg = tableMap[level];
+      const existing = await db
+        .prepare(`SELECT id, ${cfg.parentCol} AS parent_id FROM ${cfg.table} WHERE id = ? LIMIT 1`)
+        .bind(id)
+        .first<{ id: number; parent_id: number }>();
+      if (!existing) return null;
+
+      const slug = await resolveNonCollidingSlug(
+        db,
+        cfg.table,
+        cfg.parentCol,
+        Number(existing.parent_id),
+        slugifySegment(trimmed, cfg.fallback),
+        id,
+      );
+      await db
+        .prepare(`UPDATE ${cfg.table} SET name = ?, slug = ?, updated_at = ? WHERE id = ?`)
+        .bind(trimmed, slug, now, id)
+        .run();
+      await invalidateQuizBankMetaCache(db);
+      return { id, name: trimmed, slug };
+    },
+
+    async reorderQuizBankNodes(
+      level: Exclude<TaxonomyNodeLevel, 'subject'>,
+      parentId: number,
+      orderedIds: readonly number[],
+    ): Promise<boolean> {
+      if (orderedIds.length === 0) return true;
+      const now = new Date().toISOString();
+      const tableMap = {
+        chapter: { table: 'chapters', parentCol: 'subject_id' },
+        lesson: { table: 'lessons', parentCol: 'chapter_id' },
+        question_type: { table: 'question_types', parentCol: 'lesson_id' },
+      } as const;
+      const cfg = tableMap[level];
+
+      const stmts = orderedIds.map((nodeId, idx) => {
+        const order = (idx + 1) * 10;
+        return db
+          .prepare(
+            `UPDATE ${cfg.table}
+             SET display_order = ?, order_index = ?, updated_at = ?
+             WHERE id = ? AND ${cfg.parentCol} = ?`,
+          )
+          .bind(order, order, now, nodeId, parentId);
+      });
+
+      const BATCH_SIZE = 40;
+      for (let i = 0; i < stmts.length; i += BATCH_SIZE) {
+        await db.batch(stmts.slice(i, i + BATCH_SIZE));
+      }
+      await invalidateQuizBankMetaCache(db);
+      return true;
+    },
+
+    async moveQuizBankNode(
+      level: Exclude<TaxonomyNodeLevel, 'subject'>,
+      id: number,
+      targetParentId: number,
+    ): Promise<boolean> {
+      const now = new Date().toISOString();
+
+      if (level === 'chapter') {
+        const [src, tgt] = await Promise.all([
+          db
+            .prepare(`SELECT id, subject_id, slug, code FROM chapters WHERE id = ? LIMIT 1`)
+            .bind(id)
+            .first<{ id: number; subject_id: number; slug: string; code: string }>(),
+          db
+            .prepare(`SELECT id FROM subjects WHERE id = ? LIMIT 1`)
+            .bind(targetParentId)
+            .first<{ id: number }>(),
+        ]);
+        if (!src || !tgt) return false;
+        if (Number(src.subject_id) === targetParentId) return true;
+
+        const nextSlug = await resolveNonCollidingSlug(
+          db,
+          'chapters',
+          'subject_id',
+          targetParentId,
+          src.slug,
+          id,
+        );
+        const nextCode = await resolveNonCollidingCode(
+          db,
+          'chapters',
+          'subject_id',
+          targetParentId,
+          src.code,
+          id,
+        );
+        await db
+          .prepare(
+            `UPDATE chapters SET subject_id = ?, slug = ?, code = ?, updated_at = ? WHERE id = ?`,
+          )
+          .bind(targetParentId, nextSlug, nextCode, now, id)
+          .run();
+        await db
+          .prepare(`UPDATE questions SET subject_id = ? WHERE chapter_id = ?`)
+          .bind(targetParentId, id)
+          .run();
+        await invalidateQuizBankMetaCache(db);
+        return true;
+      }
+
+      if (level === 'lesson') {
+        const [src, tgt] = await Promise.all([
+          db
+            .prepare(`SELECT id, chapter_id, slug, code FROM lessons WHERE id = ? LIMIT 1`)
+            .bind(id)
+            .first<{ id: number; chapter_id: number; slug: string; code: string }>(),
+          db
+            .prepare(`SELECT id, subject_id FROM chapters WHERE id = ? LIMIT 1`)
+            .bind(targetParentId)
+            .first<{ id: number; subject_id: number }>(),
+        ]);
+        if (!src || !tgt) return false;
+        if (Number(src.chapter_id) === targetParentId) return true;
+
+        const nextSlug = await resolveNonCollidingSlug(
+          db,
+          'lessons',
+          'chapter_id',
+          targetParentId,
+          src.slug,
+          id,
+        );
+        const nextCode = await resolveNonCollidingCode(
+          db,
+          'lessons',
+          'chapter_id',
+          targetParentId,
+          src.code,
+          id,
+        );
+        await db
+          .prepare(
+            `UPDATE lessons SET chapter_id = ?, slug = ?, code = ?, updated_at = ? WHERE id = ?`,
+          )
+          .bind(targetParentId, nextSlug, nextCode, now, id)
+          .run();
+        await db
+          .prepare(`UPDATE questions SET chapter_id = ?, subject_id = ? WHERE lesson_id = ?`)
+          .bind(targetParentId, Number(tgt.subject_id), id)
+          .run();
+        await invalidateQuizBankMetaCache(db);
+        return true;
+      }
+
+      // question_type
+      const [src, tgt] = await Promise.all([
+        db
+          .prepare(`SELECT id, lesson_id, slug, code FROM question_types WHERE id = ? LIMIT 1`)
+          .bind(id)
+          .first<{ id: number; lesson_id: number; slug: string; code: string }>(),
+        db
+          .prepare(
+            `SELECT l.id, l.chapter_id, c.subject_id
+             FROM lessons l
+             INNER JOIN chapters c ON c.id = l.chapter_id
+             WHERE l.id = ?
+             LIMIT 1`,
+          )
+          .bind(targetParentId)
+          .first<{ id: number; chapter_id: number; subject_id: number }>(),
+      ]);
+      if (!src || !tgt) return false;
+      if (Number(src.lesson_id) === targetParentId) return true;
+
+      const nextSlug = await resolveNonCollidingSlug(
+        db,
+        'question_types',
+        'lesson_id',
+        targetParentId,
+        src.slug,
+        id,
+      );
+      const nextCode = await resolveNonCollidingCode(
+        db,
+        'question_types',
+        'lesson_id',
+        targetParentId,
+        src.code,
+        id,
+      );
+      await db
+        .prepare(
+          `UPDATE question_types SET lesson_id = ?, slug = ?, code = ?, updated_at = ? WHERE id = ?`,
+        )
+        .bind(targetParentId, nextSlug, nextCode, now, id)
+        .run();
+      await db
+        .prepare(
+          `UPDATE questions SET lesson_id = ?, chapter_id = ?, subject_id = ? WHERE question_type_id = ?`,
+        )
+        .bind(targetParentId, Number(tgt.chapter_id), Number(tgt.subject_id), id)
+        .run();
+      await invalidateQuizBankMetaCache(db);
+      return true;
+    },
+
+    async mergeQuizBankNodes(
+      level: TaxonomyNodeLevel,
+      sourceId: number,
+      targetId: number,
+    ): Promise<{ movedQuestions: number } | null> {
+      if (sourceId === targetId) return null;
+      const metaMap = {
+        subject: { table: 'subjects', qCol: 'subject_id' },
+        chapter: { table: 'chapters', qCol: 'chapter_id' },
+        lesson: { table: 'lessons', qCol: 'lesson_id' },
+        question_type: { table: 'question_types', qCol: 'question_type_id' },
+      } as const;
+      const cfg = metaMap[level];
+
+      const [srcRow, tgtRow, countRow] = await Promise.all([
+        db.prepare(`SELECT id FROM ${cfg.table} WHERE id = ? LIMIT 1`).bind(sourceId).first(),
+        db.prepare(`SELECT id FROM ${cfg.table} WHERE id = ? LIMIT 1`).bind(targetId).first(),
+        db
+          .prepare(`SELECT COUNT(*) AS cnt FROM questions WHERE ${cfg.qCol} = ?`)
+          .bind(sourceId)
+          .first<{ cnt: number }>(),
+      ]);
+      if (!srcRow || !tgtRow) return null;
+
+      const movedQuestions = Number(countRow?.cnt ?? 0);
+      const now = new Date().toISOString();
+
+      if (level === 'question_type') {
+        await mergeQuestionTypeD1(db, sourceId, targetId);
+      } else if (level === 'lesson') {
+        await mergeLessonD1(db, sourceId, targetId, now);
+      } else if (level === 'chapter') {
+        await mergeChapterD1(db, sourceId, targetId, now);
+      } else {
+        await mergeSubjectD1(db, sourceId, targetId, now);
+      }
+
+      await invalidateQuizBankMetaCache(db);
+      return { movedQuestions };
     },
 
     async listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]> {

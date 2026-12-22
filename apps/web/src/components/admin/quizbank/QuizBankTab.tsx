@@ -9,8 +9,8 @@ import type {
 import {
   CheckSquare,
   Download,
-  FileJson,
   FilePlus2,
+  FolderTree,
   Menu,
   Plus,
   Search,
@@ -41,6 +41,7 @@ import {
 } from '../../../lib/exam/quizbankApi';
 import { D1AddQuestionModal } from './D1AddQuestionModal';
 import { D1QuizBankSidebar } from './D1QuizBankSidebar';
+import { D1TaxonomyManagerModal } from './D1TaxonomyManagerModal';
 import { ExportExamModal } from './ExportExamModal';
 import { QuickCreateExamModal } from './QuickCreateExamModal';
 import { QuizBankCard } from './QuizBankCard';
@@ -213,6 +214,7 @@ export function QuizBankTab({
   const [addModalTab, setAddModalTab] = useState<'single' | 'json'>('single');
   const [addModalScope, setAddModalScope] = useState<BankScope>('d1');
   const [editingRecord, setEditingRecord] = useState<BankQuestionRecord | null>(null);
+  const [taxonomyModalOpen, setTaxonomyModalOpen] = useState(false);
 
   const loadD1StatsAndSubjects = useCallback(async (forceRefresh = false) => {
     try {
@@ -369,14 +371,9 @@ export function QuizBankTab({
   );
 
   const d1DefaultGrade = activeSubjectName || breadcrumbSegments[0] || 'Toán 12';
-  const d1DefaultChapter = breadcrumbSegments[1] || 'Học kỳ 1';
+  const d1DefaultChapter = breadcrumbSegments[1] || '';
   const d1DefaultLesson = breadcrumbSegments[2] || '';
   const d1DefaultQuestionType = breadcrumbSegments[3] || '';
-
-  const d1ExistingGrades = useMemo(
-    () => subjects.map((s) => s.name).sort((a, b) => a.localeCompare(b, 'vi')),
-    [subjects],
-  );
 
   const handleSelectScope = (scope: QuizBankSearchScope, path: string, name: string) => {
     setActiveQuestionTypeId(0);
@@ -547,33 +544,6 @@ export function QuizBankTab({
   };
 
   const teacherTree = useMemo(() => buildD1SidebarTree(teacherRawItems), [teacherRawItems]);
-
-  const teacherExistingGrades = useMemo(() => {
-    const set = new Set<string>();
-    for (const item of teacherRawItems) {
-      const g = item.grade.trim();
-      if (g) set.add(g);
-    }
-    return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [teacherRawItems]);
-
-  const teacherExistingChapters = useMemo(() => {
-    const set = new Set<string>();
-    for (const item of teacherRawItems) {
-      const ch = item.chapter.trim();
-      if (ch && ch !== 'Chung') set.add(ch);
-    }
-    return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [teacherRawItems]);
-
-  const teacherExistingLessons = useMemo(() => {
-    const set = new Set<string>();
-    for (const item of teacherRawItems) {
-      const l = item.lesson.trim();
-      if (l && l !== 'Chung') set.add(l);
-    }
-    return [...set].sort((a, b) => a.localeCompare(b, 'vi'));
-  }, [teacherRawItems]);
 
   const teacherMappedQuestions = useMemo(
     () => teacherRawItems.map((record, idx) => d1RecordToQuizBankQuestion(record, idx)),
@@ -995,9 +965,9 @@ export function QuizBankTab({
                       <button
                         type="button"
                         className="admin-btn admin-btn-secondary"
-                        onClick={() => openAddModal('d1', 'json')}
+                        onClick={() => setTaxonomyModalOpen(true)}
                       >
-                        <FileJson size={14} /> Import JSON
+                        <FolderTree size={14} /> Quản lý chuyên mục
                       </button>
                     </>
                   ) : (
@@ -1431,13 +1401,6 @@ export function QuizBankTab({
                   >
                     <Plus size={14} /> Thêm câu hỏi
                   </button>
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn-secondary"
-                    onClick={() => openAddModal('teacher', 'json')}
-                  >
-                    <FileJson size={14} /> Import JSON
-                  </button>
                 </div>
               </div>
 
@@ -1656,7 +1619,7 @@ export function QuizBankTab({
                 </strong>
                 <p style={{ margin: '0.35rem 0 0.85rem', fontSize: '0.86rem' }}>
                   {teacherRawItems.length === 0
-                    ? 'Bấm "+ Thêm câu hỏi" hoặc "Import JSON" để nạp đề/câu hỏi vào Ngân hàng GV.'
+                    ? 'Bấm "+ Thêm câu hỏi" để nhập câu hỏi hoặc Import JSON vào Ngân hàng GV.'
                     : 'Thử đổi từ khóa, mức độ, hoặc chọn chuyên đề khác ở thanh bên trái.'}
                 </p>
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
@@ -1666,13 +1629,6 @@ export function QuizBankTab({
                     onClick={() => openAddModal('teacher', 'single')}
                   >
                     <Plus size={14} /> Thêm câu hỏi
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-btn admin-btn-secondary"
-                    onClick={() => openAddModal('teacher', 'json')}
-                  >
-                    <FileJson size={14} /> Import JSON
                   </button>
                 </div>
               </div>
@@ -1803,15 +1759,13 @@ export function QuizBankTab({
             addModalScope === 'teacher' ? teacherScope.grade || 'Toán 9' : d1DefaultGrade
           }
           defaultChapter={
-            addModalScope === 'teacher' ? teacherScope.chapter || 'Học kỳ 1' : d1DefaultChapter
+            addModalScope === 'teacher' ? teacherScope.chapter || '' : d1DefaultChapter
           }
           defaultLesson={addModalScope === 'teacher' ? teacherScope.lesson || '' : d1DefaultLesson}
           defaultQuestionType={
             addModalScope === 'teacher' ? teacherScope.questionType || '' : d1DefaultQuestionType
           }
-          existingGrades={addModalScope === 'teacher' ? teacherExistingGrades : d1ExistingGrades}
-          existingChapters={addModalScope === 'teacher' ? teacherExistingChapters : []}
-          existingLessons={addModalScope === 'teacher' ? teacherExistingLessons : []}
+          teacherTree={teacherTree}
           onClose={() => {
             setAddModalOpen(false);
             setEditingRecord(null);
@@ -1863,6 +1817,17 @@ export function QuizBankTab({
               setD1Banner(`✅ Đã cập nhật câu hỏi #${updated.id} trong ${label}${syncNote}!`);
               void refreshD1All();
             }
+          }}
+        />
+      )}
+      {isAdmin && taxonomyModalOpen && (
+        <D1TaxonomyManagerModal
+          isOpen={taxonomyModalOpen}
+          onClose={() => setTaxonomyModalOpen(false)}
+          onChanged={(message) => {
+            setD1Banner(message);
+            handleSelectScope({}, '', 'Tất cả câu hỏi');
+            void refreshD1All();
           }}
         />
       )}

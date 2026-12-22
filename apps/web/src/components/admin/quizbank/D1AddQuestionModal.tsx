@@ -11,16 +11,543 @@ import { apiRequest } from '../../../lib/api-client';
 import {
   buildD1BankImportPayload,
   D1_BANK_GRADES,
-  D1_BANK_TERMS,
   D1_SAMPLE_JSON_TEMPLATE,
   parseD1BankImportJson,
+  type D1TreeGradeNode,
 } from '../../../lib/exam/d1BankImport';
 import {
   isDynamicQuestionTemplate,
   processDynamicQuestion,
 } from '../../../lib/exam/dynamicQuestionEngine';
-import { normalizeMsqCorrectOption } from '../../../lib/exam/quizbankApi';
+import {
+  fetchQuizBankHierarchy,
+  normalizeMsqCorrectOption,
+  type QuizBankHierarchySubject,
+} from '../../../lib/exam/quizbankApi';
 import ExamMathContent from '../../exam/ExamMathContent';
+
+const CREATE_NEW_OPTION = '__create_new__';
+
+interface TaxonomyQTypeNode {
+  id?: number;
+  name: string;
+}
+
+interface TaxonomyLessonNode {
+  id?: number;
+  name: string;
+  questionTypes: TaxonomyQTypeNode[];
+}
+
+interface TaxonomyChapterNode {
+  id?: number;
+  name: string;
+  lessons: TaxonomyLessonNode[];
+}
+
+interface TaxonomyGradeNode {
+  id?: number;
+  name: string;
+  chapters: TaxonomyChapterNode[];
+}
+
+function normTaxonomyName(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function buildMergedTaxonomyTree(
+  d1Hierarchy: readonly QuizBankHierarchySubject[],
+  teacherTree: readonly D1TreeGradeNode[],
+  includeTeacherTree: boolean,
+): TaxonomyGradeNode[] {
+  const gradeMap = new Map<string, TaxonomyGradeNode>();
+  const gradeOrder: string[] = [];
+
+  const getOrCreateGrade = (name: string, id?: number): TaxonomyGradeNode => {
+    const trimmed = name.trim();
+    const key = normTaxonomyName(trimmed);
+    let node = gradeMap.get(key);
+    if (!node) {
+      node = { ...(id ? { id } : {}), name: trimmed, chapters: [] };
+      gradeMap.set(key, node);
+      gradeOrder.push(key);
+    } else if (id && !node.id) {
+      node.id = id;
+    }
+    return node;
+  };
+
+  const getOrCreateChapter = (
+    gradeNode: TaxonomyGradeNode,
+    name: string,
+    id?: number,
+  ): TaxonomyChapterNode => {
+    const trimmed = name.trim();
+    const key = normTaxonomyName(trimmed);
+    let node = gradeNode.chapters.find((c) => normTaxonomyName(c.name) === key);
+    if (!node) {
+      node = { ...(id ? { id } : {}), name: trimmed, lessons: [] };
+      gradeNode.chapters.push(node);
+    } else if (id && !node.id) {
+      node.id = id;
+    }
+    return node;
+  };
+
+  const getOrCreateLesson = (
+    chapterNode: TaxonomyChapterNode,
+    name: string,
+    id?: number,
+  ): TaxonomyLessonNode => {
+    const trimmed = name.trim();
+    const key = normTaxonomyName(trimmed);
+    let node = chapterNode.lessons.find((l) => normTaxonomyName(l.name) === key);
+    if (!node) {
+      node = { ...(id ? { id } : {}), name: trimmed, questionTypes: [] };
+      chapterNode.lessons.push(node);
+    } else if (id && !node.id) {
+      node.id = id;
+    }
+    return node;
+  };
+
+  const ensureQuestionType = (
+    lessonNode: TaxonomyLessonNode,
+    name: string,
+    id?: number,
+  ): void => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const key = normTaxonomyName(trimmed);
+    const existing = lessonNode.questionTypes.find((qt) => normTaxonomyName(qt.name) === key);
+    if (!existing) {
+      lessonNode.questionTypes.push({ ...(id ? { id } : {}), name: trimmed });
+    } else if (id && !existing.id) {
+      existing.id = id;
+    }
+  };
+
+  // 1. Seed from D1 hierarchy (preserves exact subject/chapter/lesson/question_type IDs)
+  for (const subj of d1Hierarchy) {
+    if (!subj.name.trim()) continue;
+    const gNode = getOrCreateGrade(subj.name, subj.id);
+    for (const chap of subj.chapters ?? []) {
+      if (!chap.name.trim()) continue;
+      const cNode = getOrCreateChapter(gNode, chap.name, chap.id);
+      for (const les of chap.lessons ?? []) {
+        if (!les.name.trim()) continue;
+        const lNode = getOrCreateLesson(cNode, les.name, les.id);
+        for (const qt of les.question_types ?? []) {
+          if (!qt.name.trim()) continue;
+          ensureQuestionType(lNode, qt.name, qt.id);
+        }
+      }
+    }
+  }
+
+  // 2. For Teacher Bank, also merge teacher's own existing categories
+  if (includeTeacherTree) {
+    for (const g of teacherTree) {
+      if (!g.name.trim() || g.name === 'Khác') continue;
+      const gNode = getOrCreateGrade(g.name);
+      for (const c of g.chapters) {
+        if (!c.name.trim()) continue;
+        const cNode = getOrCreateChapter(gNode, c.name);
+        for (const l of c.lessons) {
+          if (!l.name.trim()) continue;
+          const lNode = getOrCreateLesson(cNode, l.name);
+          for (const qt of l.questionTypes) {
+            if (!qt.name.trim()) continue;
+            ensureQuestionType(lNode, qt.name);
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Ensure standard D1 grades are always selectable even if empty
+  for (const standardGrade of D1_BANK_GRADES) {
+    getOrCreateGrade(standardGrade);
+  }
+
+  return gradeOrder.map((key) => gradeMap.get(key)!);
+}
+
+interface ResolvedTaxonomySelection {
+  gradeNode?: TaxonomyGradeNode;
+  chapterNode?: TaxonomyChapterNode;
+  lessonNode?: TaxonomyLessonNode;
+  questionTypeNode?: TaxonomyQTypeNode;
+  subjectId?: number;
+  chapterId?: number;
+  lessonId?: number;
+  questionTypeId?: number;
+}
+
+function resolveTaxonomySelection(
+  tree: readonly TaxonomyGradeNode[],
+  grade: string,
+  chapter: string,
+  lesson: string,
+  questionType: string,
+): ResolvedTaxonomySelection {
+  const gKey = normTaxonomyName(grade);
+  const gradeNode = gKey ? tree.find((g) => normTaxonomyName(g.name) === gKey) : undefined;
+  const cKey = normTaxonomyName(chapter);
+  const chapterNode =
+    gradeNode && cKey
+      ? gradeNode.chapters.find((c) => normTaxonomyName(c.name) === cKey)
+      : undefined;
+  const lKey = normTaxonomyName(lesson);
+  const lessonNode =
+    chapterNode && lKey
+      ? chapterNode.lessons.find((l) => normTaxonomyName(l.name) === lKey)
+      : undefined;
+  const qtKey = normTaxonomyName(questionType);
+  const questionTypeNode =
+    lessonNode && qtKey
+      ? lessonNode.questionTypes.find((qt) => normTaxonomyName(qt.name) === qtKey)
+      : undefined;
+
+  return {
+    gradeNode,
+    chapterNode,
+    lessonNode,
+    questionTypeNode,
+    subjectId: gradeNode?.id,
+    chapterId: chapterNode?.id,
+    lessonId: lessonNode?.id,
+    questionTypeId: questionTypeNode?.id,
+  };
+}
+
+interface BankTaxonomyFieldsProps {
+  mode: 'single' | 'json';
+  bankLabel: string;
+  allowCustomGrade: boolean;
+  tree: readonly TaxonomyGradeNode[];
+  loadingHierarchy: boolean;
+  grade: string;
+  chapter: string;
+  lesson: string;
+  questionType: string;
+  onChangeGrade: (next: string) => void;
+  onChangeChapter: (next: string) => void;
+  onChangeLesson: (next: string) => void;
+  onChangeQuestionType: (next: string) => void;
+}
+
+function BankTaxonomyFields({
+  mode,
+  bankLabel,
+  allowCustomGrade,
+  tree,
+  loadingHierarchy,
+  grade,
+  chapter,
+  lesson,
+  questionType,
+  onChangeGrade,
+  onChangeChapter,
+  onChangeLesson,
+  onChangeQuestionType,
+}: BankTaxonomyFieldsProps) {
+  const [customGradeMode, setCustomGradeMode] = useState(false);
+  const [customChapterMode, setCustomChapterMode] = useState(false);
+  const [customLessonMode, setCustomLessonMode] = useState(false);
+  const [customQTypeMode, setCustomQTypeMode] = useState(false);
+
+  const resolved = useMemo(
+    () => resolveTaxonomySelection(tree, grade, chapter, lesson, questionType),
+    [tree, grade, chapter, lesson, questionType],
+  );
+
+  const chapterOptions = resolved.gradeNode?.chapters ?? [];
+  const lessonOptions = resolved.chapterNode?.lessons ?? [];
+  const questionTypeOptions = resolved.lessonNode?.questionTypes ?? [];
+
+  const isGradeCustom = customGradeMode || (Boolean(grade.trim()) && !resolved.gradeNode);
+  const isChapterCustom = customChapterMode || (Boolean(chapter.trim()) && !resolved.chapterNode);
+  const isLessonCustom = customLessonMode || (Boolean(lesson.trim()) && !resolved.lessonNode);
+  const isQTypeCustom =
+    customQTypeMode || (Boolean(questionType.trim()) && !resolved.questionTypeNode);
+
+  const handleGradeSelect = (val: string) => {
+    if (val === CREATE_NEW_OPTION) {
+      setCustomGradeMode(true);
+      onChangeGrade('');
+      setCustomChapterMode(false);
+      setCustomLessonMode(false);
+      setCustomQTypeMode(false);
+      onChangeChapter('');
+      onChangeLesson('');
+      onChangeQuestionType('');
+      return;
+    }
+    setCustomGradeMode(false);
+    onChangeGrade(val);
+
+    const nextGradeNode = tree.find((g) => normTaxonomyName(g.name) === normTaxonomyName(val));
+    const chapterStillValid = Boolean(
+      nextGradeNode?.chapters.some((c) => normTaxonomyName(c.name) === normTaxonomyName(chapter)),
+    );
+    if (!chapterStillValid) {
+      setCustomChapterMode(false);
+      setCustomLessonMode(false);
+      setCustomQTypeMode(false);
+      onChangeChapter(nextGradeNode?.chapters[0]?.name ?? '');
+      onChangeLesson('');
+      onChangeQuestionType('');
+    }
+  };
+
+  const handleChapterSelect = (val: string) => {
+    if (val === CREATE_NEW_OPTION) {
+      setCustomChapterMode(true);
+      onChangeChapter('');
+      setCustomLessonMode(false);
+      setCustomQTypeMode(false);
+      onChangeLesson('');
+      onChangeQuestionType('');
+      return;
+    }
+    setCustomChapterMode(false);
+    onChangeChapter(val);
+
+    const nextChapterNode = chapterOptions.find(
+      (c) => normTaxonomyName(c.name) === normTaxonomyName(val),
+    );
+    const lessonStillValid = Boolean(
+      nextChapterNode?.lessons.some((l) => normTaxonomyName(l.name) === normTaxonomyName(lesson)),
+    );
+    if (!lessonStillValid) {
+      setCustomLessonMode(false);
+      setCustomQTypeMode(false);
+      onChangeLesson('');
+      onChangeQuestionType('');
+    }
+  };
+
+  const handleLessonSelect = (val: string) => {
+    if (val === CREATE_NEW_OPTION) {
+      setCustomLessonMode(true);
+      onChangeLesson('');
+      setCustomQTypeMode(false);
+      onChangeQuestionType('');
+      return;
+    }
+    setCustomLessonMode(false);
+    onChangeLesson(val);
+
+    const nextLessonNode = lessonOptions.find(
+      (l) => normTaxonomyName(l.name) === normTaxonomyName(val),
+    );
+    const qtStillValid = Boolean(
+      nextLessonNode?.questionTypes.some(
+        (qt) => normTaxonomyName(qt.name) === normTaxonomyName(questionType),
+      ),
+    );
+    if (!qtStillValid) {
+      setCustomQTypeMode(false);
+      onChangeQuestionType('');
+    }
+  };
+
+  const handleQTypeSelect = (val: string) => {
+    if (val === CREATE_NEW_OPTION) {
+      setCustomQTypeMode(true);
+      onChangeQuestionType('');
+      return;
+    }
+    setCustomQTypeMode(false);
+    onChangeQuestionType(val);
+  };
+
+  const gradeLabel = grade.trim() || 'Chưa chọn lớp';
+  const chapterLabel = chapter.trim() || 'Chung';
+  const lessonLabel =
+    lesson.trim() || (mode === 'json' ? 'Tự động theo JSON (dang_toan)' : 'Chung');
+  const qTypeLabel =
+    questionType.trim() || (mode === 'json' ? 'Giữ nguyên dang_toan' : 'Mặc định');
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+      <div className="admin-form-grid">
+        {/* 1. Lớp / Môn */}
+        <label className="admin-field">
+          {mode === 'json' ? 'Lưu vào Lớp / Môn' : 'Lớp / Môn'}
+          <select
+            value={isGradeCustom ? CREATE_NEW_OPTION : (resolved.gradeNode?.name ?? '')}
+            onChange={(e) => handleGradeSelect(e.target.value)}
+            disabled={loadingHierarchy && tree.length === 0}
+          >
+            {tree.map((g) => (
+              <option key={g.name} value={g.name}>
+                {g.name}
+              </option>
+            ))}
+            {allowCustomGrade && (
+              <option value={CREATE_NEW_OPTION}>+ Tạo lớp / môn mới...</option>
+            )}
+          </select>
+          {isGradeCustom && (
+            <input
+              type="text"
+              value={grade}
+              onChange={(e) => onChangeGrade(e.target.value)}
+              placeholder="Nhập tên Lớp / Môn mới (VD: Ôn thi vào 10)..."
+              style={{ marginTop: '0.35rem' }}
+            />
+          )}
+        </label>
+
+        {/* 2. Chương / Chuyên đề */}
+        <label className="admin-field">
+          Chương / Chuyên đề
+          <select
+            value={isChapterCustom ? CREATE_NEW_OPTION : (resolved.chapterNode?.name ?? '')}
+            onChange={(e) => handleChapterSelect(e.target.value)}
+            disabled={loadingHierarchy && tree.length === 0}
+          >
+            <option value="">
+              {chapterOptions.length > 0
+                ? '— Chọn chương có sẵn —'
+                : '— Chưa có chương (mặc định: Chung) —'}
+            </option>
+            {chapterOptions.map((c) => (
+              <option key={c.name} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+            <option value={CREATE_NEW_OPTION}>+ Tạo chương mới trong {gradeLabel}...</option>
+          </select>
+          {isChapterCustom && (
+            <input
+              type="text"
+              value={chapter}
+              onChange={(e) => onChangeChapter(e.target.value)}
+              placeholder={`Nhập tên chương mới trong ${gradeLabel}...`}
+              style={{ marginTop: '0.35rem' }}
+            />
+          )}
+        </label>
+
+        {/* 3. Bài học / Chủ đề */}
+        <label className="admin-field">
+          Bài học / Chủ đề
+          <select
+            value={isLessonCustom ? CREATE_NEW_OPTION : (resolved.lessonNode?.name ?? '')}
+            onChange={(e) => handleLessonSelect(e.target.value)}
+            disabled={loadingHierarchy && tree.length === 0}
+          >
+            <option value="">
+              {mode === 'json'
+                ? '— Tự động theo JSON (dang_toan) —'
+                : lessonOptions.length > 0
+                  ? '— Chọn bài học có sẵn —'
+                  : '— Mặc định (Chung) —'}
+            </option>
+            {lessonOptions.map((l) => (
+              <option key={l.name} value={l.name}>
+                {l.name}
+              </option>
+            ))}
+            <option value={CREATE_NEW_OPTION}>+ Tạo bài mới trong "{chapterLabel}"...</option>
+          </select>
+          {isLessonCustom && (
+            <input
+              type="text"
+              value={lesson}
+              onChange={(e) => onChangeLesson(e.target.value)}
+              placeholder={`Nhập tên bài mới thuộc "${chapterLabel}"...`}
+              style={{ marginTop: '0.35rem' }}
+            />
+          )}
+        </label>
+
+        {/* 4. Dạng toán */}
+        <label className="admin-field">
+          Dạng toán
+          <select
+            value={isQTypeCustom ? CREATE_NEW_OPTION : (resolved.questionTypeNode?.name ?? '')}
+            onChange={(e) => handleQTypeSelect(e.target.value)}
+            disabled={loadingHierarchy && tree.length === 0}
+          >
+            <option value="">
+              {mode === 'json'
+                ? '— Giữ nguyên dang_toan trong JSON —'
+                : questionTypeOptions.length > 0
+                  ? '— Chọn dạng toán có sẵn (hoặc Mặc định) —'
+                  : '— Mặc định —'}
+            </option>
+            {questionTypeOptions.map((qt) => (
+              <option key={qt.name} value={qt.name}>
+                {qt.name}
+              </option>
+            ))}
+            <option value={CREATE_NEW_OPTION}>
+              + Tạo dạng mới trong "{lesson.trim() || 'Chung'}"...
+            </option>
+          </select>
+          {isQTypeCustom && (
+            <input
+              type="text"
+              value={questionType}
+              onChange={(e) => onChangeQuestionType(e.target.value)}
+              placeholder={`Nhập tên dạng mới thuộc "${lesson.trim() || 'Chung'}"...`}
+              style={{ marginTop: '0.35rem' }}
+            />
+          )}
+        </label>
+      </div>
+
+      {/* Live destination breadcrumb */}
+      <div
+        style={{
+          fontSize: '0.78rem',
+          color: '#334155',
+          background: '#f8fafc',
+          border: '1px solid #e2e8f0',
+          borderRadius: '0.55rem',
+          padding: '0.45rem 0.7rem',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '0.3rem',
+        }}
+      >
+        <strong style={{ color: '#0f172a' }}>Đích lưu ({bankLabel}):</strong>
+        <span>
+          {gradeLabel}
+          {Boolean(grade.trim()) && !resolved.gradeNode && (
+            <em style={{ color: '#0369a1' }}> (tạo mới)</em>
+          )}
+        </span>
+        <span>›</span>
+        <span>
+          {chapterLabel}
+          {Boolean(chapter.trim()) && !resolved.chapterNode && (
+            <em style={{ color: '#0369a1' }}> (tạo mới)</em>
+          )}
+        </span>
+        <span>›</span>
+        <span>
+          {lessonLabel}
+          {Boolean(lesson.trim()) && !resolved.lessonNode && (
+            <em style={{ color: '#0369a1' }}> (tạo mới)</em>
+          )}
+        </span>
+        <span>›</span>
+        <span>
+          {qTypeLabel}
+          {Boolean(questionType.trim()) && !resolved.questionTypeNode && (
+            <em style={{ color: '#0369a1' }}> (tạo mới)</em>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 interface D1AddQuestionModalProps {
   isOpen: boolean;
@@ -31,9 +558,7 @@ interface D1AddQuestionModalProps {
   defaultChapter?: string;
   defaultLesson?: string;
   defaultQuestionType?: string;
-  existingGrades?: string[];
-  existingChapters?: string[];
-  existingLessons: string[];
+  teacherTree?: readonly D1TreeGradeNode[];
   onClose: () => void;
   onSaved: (result: { insertedCount: number; targetGrade: string }) => void;
   onUpdated?: (updated: BankQuestionRecord, syncSummary?: BankQuestionSyncSummary) => void;
@@ -45,12 +570,10 @@ export function D1AddQuestionModal({
   bankScope = 'd1',
   editingRecord = null,
   defaultGrade = 'Toán 12',
-  defaultChapter = 'Học kỳ 1',
+  defaultChapter = '',
   defaultLesson = '',
   defaultQuestionType = '',
-  existingGrades = [],
-  existingChapters = [],
-  existingLessons,
+  teacherTree = [],
   onClose,
   onSaved,
   onUpdated,
@@ -60,9 +583,37 @@ export function D1AddQuestionModal({
   const bankLabel = isTeacherBank ? 'Ngân hàng GV' : 'Ngân hàng D1';
   const [activeTab, setActiveTab] = useState<'single' | 'json'>(initialTab);
 
+  // Live D1 hierarchy for cascading Lớp -> Chương -> Bài -> Dạng dropdowns
+  const [d1Hierarchy, setD1Hierarchy] = useState<QuizBankHierarchySubject[]>([]);
+  const [loadingHierarchy, setLoadingHierarchy] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    setLoadingHierarchy(true);
+    fetchQuizBankHierarchy(false)
+      .then((data) => {
+        if (!cancelled) setD1Hierarchy(data);
+      })
+      .catch(() => {
+        /* fallback to standard grades / teacherTree */
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingHierarchy(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  const taxonomyTree = useMemo(
+    () => buildMergedTaxonomyTree(d1Hierarchy, teacherTree, isTeacherBank),
+    [d1Hierarchy, teacherTree, isTeacherBank],
+  );
+
   // Tab 1: Single / Edit question state
   const [grade, setGrade] = useState(defaultGrade || 'Toán 12');
-  const [chapter, setChapter] = useState(defaultChapter || 'Học kỳ 1');
+  const [chapter, setChapter] = useState(defaultChapter || '');
   const [lesson, setLesson] = useState(defaultLesson);
   const [questionType, setQuestionType] = useState(defaultQuestionType);
   const [type, setType] = useState<ExamQuestionType>('mcq');
@@ -82,7 +633,7 @@ export function D1AddQuestionModal({
   // Tab 2: JSON import state
   const [jsonText, setJsonText] = useState('');
   const [importGrade, setImportGrade] = useState(defaultGrade || 'Toán 9');
-  const [importChapter, setImportChapter] = useState(defaultChapter || 'Học kỳ 1');
+  const [importChapter, setImportChapter] = useState(defaultChapter || '');
   const [importLesson, setImportLesson] = useState(defaultLesson);
   const [importQuestionType, setImportQuestionType] = useState(defaultQuestionType);
   const [forceDynamicAll, setForceDynamicAll] = useState(false);
@@ -120,8 +671,8 @@ export function D1AddQuestionModal({
     }
 
     setActiveTab(initialTab);
-    setGrade(defaultGrade || 'Toán 9');
-    setChapter(defaultChapter || 'Học kỳ 1');
+    setGrade(defaultGrade || 'Toán 12');
+    setChapter(defaultChapter || '');
     setLesson(defaultLesson);
     setQuestionType(defaultQuestionType);
     setType('mcq');
@@ -135,8 +686,8 @@ export function D1AddQuestionModal({
     setCorrectOption('A');
     setExplanation('');
 
-    setImportGrade(defaultGrade || 'Toán 9');
-    setImportChapter(defaultChapter || 'Học kỳ 1');
+    setImportGrade(defaultGrade || 'Toán 12');
+    setImportChapter(defaultChapter || '');
     setImportLesson(defaultLesson);
     setImportQuestionType(defaultQuestionType);
   }, [
@@ -148,18 +699,6 @@ export function D1AddQuestionModal({
     defaultLesson,
     defaultQuestionType,
   ]);
-
-  const chapterSuggestions = useMemo(() => {
-    const merged = new Set<string>([...D1_BANK_TERMS, ...existingChapters]);
-    return [...merged].filter(Boolean);
-  }, [existingChapters]);
-
-  const gradeOptions = useMemo(() => {
-    const merged = new Set<string>([...D1_BANK_GRADES, ...existingGrades]);
-    if (grade.trim()) merged.add(grade.trim());
-    if (importGrade.trim()) merged.add(importGrade.trim());
-    return [...merged].filter(Boolean);
-  }, [existingGrades, grade, importGrade]);
 
   const detectedDynamicTokens = useMemo(
     () =>
@@ -213,8 +752,25 @@ export function D1AddQuestionModal({
 
   const applySuggestedMetadata = (raw: string) => {
     const res = parseD1BankImportJson(raw);
-    if (res.suggestedGrade) setImportGrade(res.suggestedGrade);
-    if (res.suggestedChapter) setImportChapter(res.suggestedChapter);
+    if (res.suggestedGrade) {
+      const matchedGrade = taxonomyTree.find(
+        (g) => normTaxonomyName(g.name) === normTaxonomyName(res.suggestedGrade!),
+      );
+      const nextGrade = matchedGrade?.name ?? res.suggestedGrade;
+      setImportGrade(nextGrade);
+      if (res.suggestedChapter) {
+        const matchedChapter = matchedGrade?.chapters.find(
+          (c) => normTaxonomyName(c.name) === normTaxonomyName(res.suggestedChapter!),
+        );
+        setImportChapter(matchedChapter?.name ?? res.suggestedChapter);
+      } else {
+        setImportChapter(matchedGrade?.chapters[0]?.name ?? '');
+      }
+      setImportLesson('');
+      setImportQuestionType('');
+    } else if (res.suggestedChapter) {
+      setImportChapter(res.suggestedChapter);
+    }
   };
 
   const handleJsonFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -233,6 +789,10 @@ export function D1AddQuestionModal({
     e.preventDefault();
     setError('');
 
+    if (!grade.trim()) {
+      setError('Vui lòng chọn hoặc nhập Lớp / Môn.');
+      return;
+    }
     if (!question.trim()) {
       setError('Vui lòng nhập nội dung câu hỏi.');
       return;
@@ -251,14 +811,23 @@ export function D1AddQuestionModal({
             ? correctOption.trim().toUpperCase()
             : correctOption.trim();
 
+      const nextGrade = grade.trim() || 'Toán 12';
+      const nextChapter = chapter.trim();
+      const nextLesson = lesson.trim();
+      const nextQuestionType = questionType.trim();
+      const resolvedIds = resolveTaxonomySelection(
+        taxonomyTree,
+        nextGrade,
+        nextChapter,
+        nextLesson,
+        nextQuestionType,
+      );
+
       if (editingRecord) {
-        const nextGrade = grade.trim() || 'Toán 12';
-        const nextChapter = chapter.trim();
-        const nextLesson = lesson.trim();
-        const nextQuestionType = questionType.trim();
         const origGrade = (editingRecord.grade || '').trim();
         const origChapter = (editingRecord.chapter || '').trim();
-        const origLesson = editingRecord.lesson === 'Chung' ? '' : (editingRecord.lesson || '').trim();
+        const origLesson =
+          editingRecord.lesson === 'Chung' ? '' : (editingRecord.lesson || '').trim();
         const origQuestionType =
           editingRecord.questionType && editingRecord.questionType !== 'Mặc định'
             ? editingRecord.questionType.trim()
@@ -268,6 +837,12 @@ export function D1AddQuestionModal({
           nextChapter === origChapter &&
           nextLesson === origLesson &&
           nextQuestionType === origQuestionType;
+
+        const effectiveQuestionTypeId =
+          resolvedIds.questionTypeId ??
+          (taxonomyUnchanged && editingRecord.questionTypeId
+            ? editingRecord.questionTypeId
+            : undefined);
 
         const res = await apiRequest<{
           item: BankQuestionRecord;
@@ -279,9 +854,10 @@ export function D1AddQuestionModal({
             chapter: nextChapter,
             lesson: nextLesson,
             ...(nextQuestionType ? { questionType: nextQuestionType } : {}),
-            ...(taxonomyUnchanged && editingRecord.questionTypeId
-              ? { questionTypeId: editingRecord.questionTypeId }
-              : {}),
+            ...(resolvedIds.subjectId ? { subjectId: resolvedIds.subjectId } : {}),
+            ...(resolvedIds.chapterId ? { chapterId: resolvedIds.chapterId } : {}),
+            ...(resolvedIds.lessonId ? { lessonId: resolvedIds.lessonId } : {}),
+            ...(effectiveQuestionTypeId ? { questionTypeId: effectiveQuestionTypeId } : {}),
             type,
             question: question.trim(),
             ...(type === 'mcq' || type === 'msq'
@@ -309,10 +885,14 @@ export function D1AddQuestionModal({
         method: 'POST',
         body: {
           scope: bankScope,
-          grade: grade.trim() || 'Toán 9',
-          chapter: chapter.trim(),
-          lesson: lesson.trim(),
-          ...(questionType.trim() ? { questionType: questionType.trim() } : {}),
+          grade: nextGrade,
+          chapter: nextChapter,
+          lesson: nextLesson,
+          ...(nextQuestionType ? { questionType: nextQuestionType } : {}),
+          ...(resolvedIds.subjectId ? { subjectId: resolvedIds.subjectId } : {}),
+          ...(resolvedIds.chapterId ? { chapterId: resolvedIds.chapterId } : {}),
+          ...(resolvedIds.lessonId ? { lessonId: resolvedIds.lessonId } : {}),
+          ...(resolvedIds.questionTypeId ? { questionTypeId: resolvedIds.questionTypeId } : {}),
           questions: [
             {
               type,
@@ -341,7 +921,7 @@ export function D1AddQuestionModal({
       setOptionD('');
       setExplanation('');
       setIsDynamic(false);
-      onSaved({ insertedCount: res.insertedCount, targetGrade: grade.trim() || 'Toán 9' });
+      onSaved({ insertedCount: res.insertedCount, targetGrade: nextGrade });
       onClose();
     } catch (err) {
       setError(
@@ -360,6 +940,10 @@ export function D1AddQuestionModal({
     e.preventDefault();
     setError('');
 
+    if (!importGrade.trim()) {
+      setError('Vui lòng chọn hoặc nhập Lớp / Môn đích.');
+      return;
+    }
     if (!jsonText.trim()) {
       setError('Vui lòng chọn file .json hoặc dán nội dung JSON.');
       return;
@@ -371,15 +955,29 @@ export function D1AddQuestionModal({
       return;
     }
 
+    const builtPayload = buildD1BankImportPayload(parsed, {
+      grade: importGrade,
+      chapter: importChapter,
+      lesson: importLesson,
+      questionType: importQuestionType,
+      forceDynamicAll,
+    });
+
+    const resolvedIds = resolveTaxonomySelection(
+      taxonomyTree,
+      builtPayload.grade,
+      builtPayload.chapter,
+      builtPayload.lesson,
+      builtPayload.questionType ?? '',
+    );
+
     const payload = {
-      ...buildD1BankImportPayload(parsed, {
-        grade: importGrade,
-        chapter: importChapter,
-        lesson: importLesson,
-        questionType: importQuestionType,
-        forceDynamicAll,
-      }),
+      ...builtPayload,
       scope: bankScope,
+      ...(resolvedIds.subjectId ? { subjectId: resolvedIds.subjectId } : {}),
+      ...(resolvedIds.chapterId ? { chapterId: resolvedIds.chapterId } : {}),
+      ...(resolvedIds.lessonId ? { lessonId: resolvedIds.lessonId } : {}),
+      ...(resolvedIds.questionTypeId ? { questionTypeId: resolvedIds.questionTypeId } : {}),
     };
 
     setBusy(true);
@@ -467,76 +1065,23 @@ export function D1AddQuestionModal({
             onSubmit={(e) => void handleSingleSubmit(e)}
             style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}
           >
+            <BankTaxonomyFields
+              mode="single"
+              bankLabel={bankLabel}
+              allowCustomGrade={isTeacherBank}
+              tree={taxonomyTree}
+              loadingHierarchy={loadingHierarchy}
+              grade={grade}
+              chapter={chapter}
+              lesson={lesson}
+              questionType={questionType}
+              onChangeGrade={setGrade}
+              onChangeChapter={setChapter}
+              onChangeLesson={setLesson}
+              onChangeQuestionType={setQuestionType}
+            />
+
             <div className="admin-form-grid">
-              <label className="admin-field">
-                Cấp lớp / Môn
-                {isTeacherBank ? (
-                  <>
-                    <input
-                      type="text"
-                      list="d1-grade-options"
-                      value={grade}
-                      onChange={(e) => setGrade(e.target.value)}
-                      placeholder="VD: Toán 9, Ôn thi vào 10, Toán 12..."
-                    />
-                    <datalist id="d1-grade-options">
-                      {gradeOptions.map((g) => (
-                        <option key={g} value={g} />
-                      ))}
-                    </datalist>
-                  </>
-                ) : (
-                  <select value={grade} onChange={(e) => setGrade(e.target.value)}>
-                    {gradeOptions.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </label>
-
-              <label className="admin-field">
-                Chương / Chuyên đề / Kỳ thi
-                <input
-                  type="text"
-                  list="d1-term-options"
-                  value={chapter}
-                  onChange={(e) => setChapter(e.target.value)}
-                  placeholder="VD: Học kỳ 1, Chuyên đề Căn thức, Đề thi thử..."
-                />
-                <datalist id="d1-term-options">
-                  {chapterSuggestions.map((t) => (
-                    <option key={t} value={t} />
-                  ))}
-                </datalist>
-              </label>
-
-              <label className="admin-field">
-                Bài học / Chủ đề
-                <input
-                  type="text"
-                  list="d1-lesson-options"
-                  value={lesson}
-                  onChange={(e) => setLesson(e.target.value)}
-                  placeholder="VD: Căn bậc hai & Căn bậc ba"
-                />
-                <datalist id="d1-lesson-options">
-                  {existingLessons.map((l) => (
-                    <option key={l} value={l} />
-                  ))}
-                </datalist>
-              </label>
-
-              <label className="admin-field">
-                Dạng toán (tuỳ chọn)
-                <input
-                  value={questionType}
-                  onChange={(e) => setQuestionType(e.target.value)}
-                  placeholder="VD: toan-9-hk1-can-bac-hai"
-                />
-              </label>
-
               <label className="admin-field">
                 Loại câu
                 <select
@@ -865,76 +1410,21 @@ export function D1AddQuestionModal({
               }}
             />
 
-            <div className="admin-form-grid">
-              <label className="admin-field">
-                Lưu vào Cấp lớp / Môn
-                {isTeacherBank ? (
-                  <>
-                    <input
-                      type="text"
-                      list="d1-import-grade-options"
-                      value={importGrade}
-                      onChange={(e) => setImportGrade(e.target.value)}
-                      placeholder="VD: Toán 9, Ôn thi vào 10, Toán 12..."
-                    />
-                    <datalist id="d1-import-grade-options">
-                      {gradeOptions.map((g) => (
-                        <option key={g} value={g} />
-                      ))}
-                    </datalist>
-                  </>
-                ) : (
-                  <select value={importGrade} onChange={(e) => setImportGrade(e.target.value)}>
-                    {D1_BANK_GRADES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </label>
-
-              <label className="admin-field">
-                Chương / Chuyên đề / Kỳ thi
-                <input
-                  type="text"
-                  list="d1-import-terms"
-                  value={importChapter}
-                  onChange={(e) => setImportChapter(e.target.value)}
-                  placeholder="VD: Học kỳ 1, Chuyên đề Căn thức, Đề thi thử..."
-                />
-                <datalist id="d1-import-terms">
-                  {chapterSuggestions.map((t) => (
-                    <option key={t} value={t} />
-                  ))}
-                </datalist>
-              </label>
-
-              <label className="admin-field">
-                Bài họce:
-                <input
-                  type="text"
-                  list="d1-import-lessons"
-                  value={importLesson}
-                  onChange={(e) => setImportLesson(e.target.value)}
-                  placeholder="VD: Tự động ánh xạ từ dang_toan"
-                />
-                <datalist id="d1-import-lessons">
-                  {existingLessons.map((l) => (
-                    <option key={l} value={l} />
-                  ))}
-                </datalist>
-              </label>
-
-              <label className="admin-field">
-                Dạng toán:
-                <input
-                  value={importQuestionType}
-                  onChange={(e) => setImportQuestionType(e.target.value)}
-                  placeholder="Để trống để giữ nguyên dang_toan"
-                />
-              </label>
-            </div>
+            <BankTaxonomyFields
+              mode="json"
+              bankLabel={bankLabel}
+              allowCustomGrade={isTeacherBank}
+              tree={taxonomyTree}
+              loadingHierarchy={loadingHierarchy}
+              grade={importGrade}
+              chapter={importChapter}
+              lesson={importLesson}
+              questionType={importQuestionType}
+              onChangeGrade={setImportGrade}
+              onChangeChapter={setImportChapter}
+              onChangeLesson={setImportLesson}
+              onChangeQuestionType={setImportQuestionType}
+            />
 
             <label className="qb-check-label" style={{ width: 'fit-content' }}>
               <input
@@ -990,56 +1480,6 @@ export function D1AddQuestionModal({
                   <strong style={{ color: '#b91c1c', fontSize: '0.85rem' }}>
                     {parsedJson.warnings[0] || 'Chưa nhận diện được câu hỏi hợp lệ.'}
                   </strong>
-                )}
-              </div>
-            )}
-
-            {isEditing && (
-              <div
-                style={{
-                  padding: '0.65rem 0.8rem',
-                  borderRadius: '0.65rem',
-                  background: '#f8fafc',
-                  border: '1px solid #cbd5e1',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.4rem',
-                  fontSize: '0.82rem',
-                }}
-              >
-                <label
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontWeight: 600 }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={syncLinkedExams}
-                    onChange={(e) => {
-                      const next = e.target.checked;
-                      setSyncLinkedExams(next);
-                      if (!next) setIncludeSubmittedOfficial(false);
-                    }}
-                  />
-                  Tự động đồng bộ cập nhật vào các đề thi đang sử dụng câu hỏi này (an toàn cho đề
-                  luyện tập &amp; đề chưa có bài nộp)
-                </label>
-                {syncLinkedExams && (
-                  <label
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.45rem',
-                      marginLeft: '1.3rem',
-                      color: '#475569',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={includeSubmittedOfficial}
-                      onChange={(e) => setIncludeSubmittedOfficial(e.target.checked)}
-                    />
-                    Bao gồm cả đề chính thức đã có học sinh nộp bài (chỉ cập nhật nội dung tại chỗ,
-                    giữ nguyên thứ tự câu)
-                  </label>
                 )}
               </div>
             )}

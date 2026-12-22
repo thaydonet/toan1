@@ -61,6 +61,7 @@ import type {
   QuizBankStatsRow,
   QuizBankSubjectRow,
   QuizBankTypeCountsRow,
+  TaxonomyNodeLevel,
   SessionInsert,
   SessionWithUser,
   TeacherStudentRow,
@@ -134,6 +135,20 @@ export function createMemoryRepository(
   const examAttempts = new Map<string, ExamAttemptRow>();
   const bankQuestions = new Map<string, BankQuestionRow>();
   let nextBankQuestionId = 1;
+  const memDisplayOrders = new Map<string, number>();
+  const memNodeIds = new Map<string, number>();
+  let nextMemSubId = 1;
+  let nextMemChapId = 1;
+  let nextMemLesId = 1;
+  let nextMemQtId = 10000;
+
+  function getOrCreateMemId(key: string, alloc: () => number): number {
+    const existing = memNodeIds.get(key);
+    if (existing !== undefined) return existing;
+    const id = alloc();
+    memNodeIds.set(key, id);
+    return id;
+  }
 
   function toSlug(text: string, fallback: string): string {
     return (
@@ -166,11 +181,7 @@ export function createMemoryRepository(
       QuizBankHierarchySubjectRow['chapters'][number]['lessons'][number]
     >();
     const qtMap = new Map<string, QuizBankQuestionTypeRow>();
-
-    let sSeq = 1;
-    let cSeq = 1;
-    let lSeq = 1;
-    let qtSeq = 1;
+    const claimedQtIds = new Map<number, string>();
 
     for (const q of bankQuestions.values()) {
       if (!isSharedBankRow(q)) continue;
@@ -183,13 +194,14 @@ export function createMemoryRepository(
       let subj = subMap.get(sKey);
       if (!subj) {
         const gradeMatch = /\b(1[0-2]|[1-9])\b/.exec(sName);
+        const sId = getOrCreateMemId(`s:${sKey}`, () => nextMemSubId++);
         subj = {
-          id: sSeq++,
+          id: sId,
           name: sName,
           slug: sKey,
           description: null,
           grade: gradeMatch?.[1] ? Number(gradeMatch[1]) : null,
-          display_order: 0,
+          display_order: memDisplayOrders.get(`subject:${sId}`) ?? 0,
           is_active: 1,
           chapter_count: 0,
           question_count: 0,
@@ -198,16 +210,18 @@ export function createMemoryRepository(
         subMap.set(sKey, subj);
       }
 
-      const cKey = `${sKey}|${toSlug(cName, 'chung')}`;
+      const cSlug = toSlug(cName, 'chung');
+      const cKey = `${sKey}|${cSlug}`;
       let chap = chapMap.get(cKey);
       if (!chap) {
+        const cId = getOrCreateMemId(`c:${cKey}`, () => nextMemChapId++);
         chap = {
-          id: cSeq++,
+          id: cId,
           subject_id: subj.id,
           name: cName,
-          slug: toSlug(cName, 'chung'),
+          slug: cSlug,
           description: null,
-          display_order: 0,
+          display_order: memDisplayOrders.get(`chapter:${cId}`) ?? 0,
           is_active: 1,
           question_count: 0,
           lessons: [],
@@ -217,16 +231,18 @@ export function createMemoryRepository(
         subj.chapter_count = subj.chapters.length;
       }
 
-      const lKey = `${cKey}|${toSlug(lName, 'chung')}`;
+      const lSlug = toSlug(lName, 'chung');
+      const lKey = `${cKey}|${lSlug}`;
       let les = lesMap.get(lKey);
       if (!les) {
+        const lId = getOrCreateMemId(`l:${lKey}`, () => nextMemLesId++);
         les = {
-          id: lSeq++,
+          id: lId,
           chapter_id: chap.id,
           name: lName,
-          slug: toSlug(lName, 'chung'),
+          slug: lSlug,
           description: null,
-          display_order: 0,
+          display_order: memDisplayOrders.get(`lesson:${lId}`) ?? 0,
           is_active: 1,
           question_count: 0,
           question_types: [],
@@ -235,17 +251,31 @@ export function createMemoryRepository(
         chap.lessons.push(les);
       }
 
-      const qtKey = `${lKey}|${toSlug(qtName, 'mac-dinh')}`;
+      const qtSlug = toSlug(qtName, 'mac-dinh');
+      const qtKey = `${lKey}|${qtSlug}`;
       let qt = qtMap.get(qtKey);
       if (!qt) {
+        let qtId = memNodeIds.get(`qt:${qtKey}`);
+        if (qtId === undefined) {
+          const preferred = q.question_type_id && q.question_type_id > 0 ? q.question_type_id : 0;
+          const existingClaim = preferred > 0 ? claimedQtIds.get(preferred) : undefined;
+          const usedValues = new Set(memNodeIds.values());
+          if (preferred > 0 && !existingClaim && !usedValues.has(preferred)) {
+            qtId = preferred;
+          } else {
+            qtId = nextMemQtId++;
+          }
+          memNodeIds.set(`qt:${qtKey}`, qtId);
+        }
+        claimedQtIds.set(qtId, qtKey);
         qt = {
-          id: q.question_type_id && q.question_type_id > 0 ? q.question_type_id : qtSeq++,
+          id: qtId,
           lesson_id: les.id,
           name: qtName,
-          slug: toSlug(qtName, 'mac-dinh'),
+          slug: qtSlug,
           description: null,
           difficulty_level: 'medium',
-          display_order: 0,
+          display_order: memDisplayOrders.get(`question_type:${qtId}`) ?? 0,
           is_active: 1,
           question_count: 0,
         };
@@ -259,7 +289,20 @@ export function createMemoryRepository(
       subj.question_count += 1;
     }
 
-    return [...subMap.values()];
+    const sortByOrder = <T extends { display_order: number; id: number }>(arr: T[]) =>
+      arr.sort((a, b) => a.display_order - b.display_order || a.id - b.id);
+
+    const result = [...subMap.values()];
+    for (const s of result) {
+      for (const c of s.chapters) {
+        for (const l of c.lessons) {
+          sortByOrder(l.question_types);
+        }
+        sortByOrder(c.lessons);
+      }
+      sortByOrder(s.chapters);
+    }
+    return sortByOrder(result);
   }
 
   function getSharedQuizBankItems(): QuizBankQuestionItemRow[] {
@@ -1255,6 +1298,306 @@ export function createMemoryRepository(
         pool[j] = tmp;
       }
       return pool.slice(0, Math.max(1, Math.min(100, options.count)));
+    },
+
+    async renameQuizBankNode(
+      level: TaxonomyNodeLevel,
+      id: number,
+      name: string,
+    ): Promise<{ id: number; name: string; slug: string } | null> {
+      const trimmed = name.trim();
+      if (!trimmed) return null;
+      const hierarchy = buildMemQuizBankHierarchy();
+      const now = new Date().toISOString();
+
+      const updateMatching = (
+        pred: (q: BankQuestionRow) => boolean,
+        apply: (q: BankQuestionRow) => BankQuestionRow,
+      ) => {
+        for (const [k, q] of bankQuestions.entries()) {
+          if (isSharedBankRow(q) && pred(q)) {
+            bankQuestions.set(k, { ...apply(q), updated_at: now });
+          }
+        }
+      };
+
+      for (const s of hierarchy) {
+        if (level === 'subject' && s.id === id) {
+          const slug = toSlug(trimmed, 'toan');
+          memNodeIds.delete(`s:${s.slug}`);
+          memNodeIds.set(`s:${slug}`, id);
+          updateMatching(
+            (q) => toSlug(q.grade.trim() || 'Khác', 'khac') === s.slug,
+            (q) => ({ ...q, grade: trimmed }),
+          );
+          return { id, name: trimmed, slug };
+        }
+        for (const c of s.chapters) {
+          if (level === 'chapter' && c.id === id) {
+            const slug = toSlug(trimmed, 'chung');
+            memNodeIds.delete(`c:${s.slug}|${c.slug}`);
+            memNodeIds.set(`c:${s.slug}|${slug}`, id);
+            updateMatching(
+              (q) =>
+                toSlug(q.grade.trim() || 'Khác', 'khac') === s.slug &&
+                toSlug(q.chapter.trim() || 'Chung', 'chung') === c.slug,
+              (q) => ({ ...q, chapter: trimmed }),
+            );
+            return { id, name: trimmed, slug };
+          }
+          for (const l of c.lessons) {
+            if (level === 'lesson' && l.id === id) {
+              const slug = toSlug(trimmed, 'chung');
+              memNodeIds.delete(`l:${s.slug}|${c.slug}|${l.slug}`);
+              memNodeIds.set(`l:${s.slug}|${c.slug}|${slug}`, id);
+              updateMatching(
+                (q) =>
+                  toSlug(q.grade.trim() || 'Khác', 'khac') === s.slug &&
+                  toSlug(q.chapter.trim() || 'Chung', 'chung') === c.slug &&
+                  toSlug(q.lesson.trim() || 'Chung', 'chung') === l.slug,
+                (q) => ({ ...q, lesson: trimmed }),
+              );
+              return { id, name: trimmed, slug };
+            }
+            for (const qt of l.question_types) {
+              if (level === 'question_type' && qt.id === id) {
+                const slug = toSlug(trimmed, 'mac-dinh');
+                memNodeIds.delete(`qt:${s.slug}|${c.slug}|${l.slug}|${qt.slug}`);
+                memNodeIds.set(`qt:${s.slug}|${c.slug}|${l.slug}|${slug}`, id);
+                updateMatching(
+                  (q) =>
+                    toSlug(q.grade.trim() || 'Khác', 'khac') === s.slug &&
+                    toSlug(q.chapter.trim() || 'Chung', 'chung') === c.slug &&
+                    toSlug(q.lesson.trim() || 'Chung', 'chung') === l.slug &&
+                    toSlug((q.question_type ?? '').trim() || 'Mặc định', 'mac-dinh') === qt.slug,
+                  (q) => ({ ...q, question_type: trimmed }),
+                );
+                return { id, name: trimmed, slug };
+              }
+            }
+          }
+        }
+      }
+      return null;
+    },
+
+    async reorderQuizBankNodes(
+      level: Exclude<TaxonomyNodeLevel, 'subject'>,
+      _parentId: number,
+      orderedIds: readonly number[],
+    ): Promise<boolean> {
+      orderedIds.forEach((nodeId, idx) => {
+        memDisplayOrders.set(`${level}:${nodeId}`, (idx + 1) * 10);
+      });
+      return true;
+    },
+
+    async moveQuizBankNode(
+      level: Exclude<TaxonomyNodeLevel, 'subject'>,
+      id: number,
+      targetParentId: number,
+    ): Promise<boolean> {
+      const hierarchy = buildMemQuizBankHierarchy();
+      const now = new Date().toISOString();
+
+      const locate = () => {
+        for (const s of hierarchy) {
+          for (const c of s.chapters) {
+            if (level === 'chapter' && c.id === id) return { s, c };
+            for (const l of c.lessons) {
+              if (level === 'lesson' && l.id === id) return { s, c, l };
+              for (const qt of l.question_types) {
+                if (level === 'question_type' && qt.id === id) return { s, c, l, qt };
+              }
+            }
+          }
+        }
+        return null;
+      };
+
+      const src = locate();
+      if (!src) return false;
+
+      if (level === 'chapter' && src.c) {
+        const tgtS = hierarchy.find((s) => s.id === targetParentId);
+        if (!tgtS) return false;
+        memNodeIds.delete(`c:${src.s.slug}|${src.c.slug}`);
+        memNodeIds.set(`c:${tgtS.slug}|${src.c.slug}`, src.c.id);
+        for (const [k, q] of bankQuestions.entries()) {
+          if (
+            isSharedBankRow(q) &&
+            toSlug(q.grade.trim() || 'Khác', 'khac') === src.s.slug &&
+            toSlug(q.chapter.trim() || 'Chung', 'chung') === src.c.slug
+          ) {
+            bankQuestions.set(k, { ...q, grade: tgtS.name, updated_at: now });
+          }
+        }
+        return true;
+      }
+
+      if (level === 'lesson' && src.l) {
+        let tgtS: QuizBankHierarchySubjectRow | undefined;
+        let tgtC: QuizBankHierarchySubjectRow['chapters'][number] | undefined;
+        for (const s of hierarchy) {
+          const found = s.chapters.find((c) => c.id === targetParentId);
+          if (found) {
+            tgtS = s;
+            tgtC = found;
+            break;
+          }
+        }
+        if (!tgtS || !tgtC) return false;
+        memNodeIds.delete(`l:${src.s.slug}|${src.c.slug}|${src.l.slug}`);
+        memNodeIds.set(`l:${tgtS.slug}|${tgtC.slug}|${src.l.slug}`, src.l.id);
+        for (const [k, q] of bankQuestions.entries()) {
+          if (
+            isSharedBankRow(q) &&
+            toSlug(q.grade.trim() || 'Khác', 'khac') === src.s.slug &&
+            toSlug(q.chapter.trim() || 'Chung', 'chung') === src.c.slug &&
+            toSlug(q.lesson.trim() || 'Chung', 'chung') === src.l.slug
+          ) {
+            bankQuestions.set(k, {
+              ...q,
+              grade: tgtS.name,
+              chapter: tgtC.name,
+              updated_at: now,
+            });
+          }
+        }
+        return true;
+      }
+
+      if (level === 'question_type' && src.qt) {
+        for (const s of hierarchy) {
+          for (const c of s.chapters) {
+            const tgtL = c.lessons.find((l) => l.id === targetParentId);
+            if (tgtL) {
+              memNodeIds.delete(`qt:${src.s.slug}|${src.c.slug}|${src.l!.slug}|${src.qt.slug}`);
+              memNodeIds.set(`qt:${s.slug}|${c.slug}|${tgtL.slug}|${src.qt.slug}`, src.qt.id);
+              for (const [k, q] of bankQuestions.entries()) {
+                if (
+                  isSharedBankRow(q) &&
+                  toSlug(q.grade.trim() || 'Khác', 'khac') === src.s.slug &&
+                  toSlug(q.chapter.trim() || 'Chung', 'chung') === src.c.slug &&
+                  toSlug(q.lesson.trim() || 'Chung', 'chung') === src.l!.slug &&
+                  toSlug((q.question_type ?? '').trim() || 'Mặc định', 'mac-dinh') === src.qt.slug
+                ) {
+                  bankQuestions.set(k, {
+                    ...q,
+                    grade: s.name,
+                    chapter: c.name,
+                    lesson: tgtL.name,
+                    updated_at: now,
+                  });
+                }
+              }
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    },
+
+    async mergeQuizBankNodes(
+      level: TaxonomyNodeLevel,
+      sourceId: number,
+      targetId: number,
+    ): Promise<{ movedQuestions: number } | null> {
+      if (sourceId === targetId) return null;
+      const hierarchy = buildMemQuizBankHierarchy();
+      const now = new Date().toISOString();
+
+      interface NodePath {
+        s: QuizBankHierarchySubjectRow;
+        c?: QuizBankHierarchySubjectRow['chapters'][number];
+        l?: QuizBankHierarchySubjectRow['chapters'][number]['lessons'][number];
+        qt?: QuizBankQuestionTypeRow;
+      }
+
+      const find = (id: number): NodePath | null => {
+        for (const s of hierarchy) {
+          if (level === 'subject' && s.id === id) return { s };
+          for (const c of s.chapters) {
+            if (level === 'chapter' && c.id === id) return { s, c };
+            for (const l of c.lessons) {
+              if (level === 'lesson' && l.id === id) return { s, c, l };
+              for (const qt of l.question_types) {
+                if (level === 'question_type' && qt.id === id) return { s, c, l, qt };
+              }
+            }
+          }
+        }
+        return null;
+      };
+
+      const src = find(sourceId);
+      const tgt = find(targetId);
+      if (!src || !tgt) return null;
+
+      let movedQuestions = 0;
+      for (const [k, q] of bankQuestions.entries()) {
+        if (!isSharedBankRow(q)) continue;
+        const gs = toSlug(q.grade.trim() || 'Khác', 'khac');
+        const cs = toSlug(q.chapter.trim() || 'Chung', 'chung');
+        const ls = toSlug(q.lesson.trim() || 'Chung', 'chung');
+        const qts = toSlug((q.question_type ?? '').trim() || 'Mặc định', 'mac-dinh');
+
+        if (level === 'subject' && gs === src.s.slug) {
+          bankQuestions.set(k, { ...q, grade: tgt.s.name, updated_at: now });
+          movedQuestions += 1;
+        } else if (level === 'chapter' && src.c && tgt.c && gs === src.s.slug && cs === src.c.slug) {
+          bankQuestions.set(k, {
+            ...q,
+            grade: tgt.s.name,
+            chapter: tgt.c.name,
+            updated_at: now,
+          });
+          movedQuestions += 1;
+        } else if (
+          level === 'lesson' &&
+          src.c &&
+          src.l &&
+          tgt.c &&
+          tgt.l &&
+          gs === src.s.slug &&
+          cs === src.c.slug &&
+          ls === src.l.slug
+        ) {
+          bankQuestions.set(k, {
+            ...q,
+            grade: tgt.s.name,
+            chapter: tgt.c.name,
+            lesson: tgt.l.name,
+            updated_at: now,
+          });
+          movedQuestions += 1;
+        } else if (
+          level === 'question_type' &&
+          src.c &&
+          src.l &&
+          src.qt &&
+          tgt.c &&
+          tgt.l &&
+          tgt.qt &&
+          gs === src.s.slug &&
+          cs === src.c.slug &&
+          ls === src.l.slug &&
+          qts === src.qt.slug
+        ) {
+          bankQuestions.set(k, {
+            ...q,
+            grade: tgt.s.name,
+            chapter: tgt.c.name,
+            lesson: tgt.l.name,
+            question_type: tgt.qt.name,
+            question_type_id: tgt.qt.id,
+            updated_at: now,
+          });
+          movedQuestions += 1;
+        }
+      }
+      return { movedQuestions };
     },
 
     async listTeacherRosterStudents(teacherId: string): Promise<TeacherStudentRow[]> {

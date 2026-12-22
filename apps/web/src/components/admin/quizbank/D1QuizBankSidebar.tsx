@@ -67,8 +67,8 @@ export function D1QuizBankSidebar({
         <div style={{ padding: '0.75rem', fontSize: '0.84rem', color: '#64748b' }}>
           {canManage ? (
             <>
-              Chưa có câu hỏi trong {bankLabel}. Bấm <strong>+ Thêm câu hỏi</strong> hoặc{' '}
-              <strong>Import JSON</strong> để nạp câu hỏi.
+              Chưa có câu hỏi trong {bankLabel}. Bấm <strong>+ Thêm câu hỏi</strong> để nhập câu hỏi
+              hoặc Import JSON.
             </>
           ) : (
             <>Chưa có câu hỏi nào trong {bankLabel}.</>

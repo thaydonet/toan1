@@ -2910,4 +2910,198 @@ describe('Auth, Exams, Results & Bank API', () => {
     );
     expect(blockedEvenIfCorrect.status).toBe(429);
   });
+
+  it('enforces Admin-only access on D1 taxonomy manager and supports rename, reorder, move, and merge', async () => {
+    const { fetch, env } = makeApp();
+
+    // Bootstrap Admin + Teacher
+    const adminReg = await req(fetch, env, '/api/v1/auth/register', {
+      method: 'POST',
+      body: {
+        email: 'admin-tax@toan1.com',
+        password: 'password123',
+        fullName: 'Admin Taxonomy',
+        studentClass: '',
+      },
+    });
+    expect(adminReg.status).toBe(201);
+    const { token: adminToken } = (await adminReg.json()) as { token: string };
+
+    await req(fetch, env, '/api/v1/admin/users', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        email: 'gv-tax@toan1.com',
+        password: 'password123',
+        fullName: 'GV Taxonomy',
+        role: 'teacher',
+      },
+    });
+    const tLogin = await req(fetch, env, '/api/v1/auth/login', {
+      method: 'POST',
+      body: { email: 'gv-tax@toan1.com', password: 'password123' },
+    });
+    const { token: teacherToken } = (await tLogin.json()) as { token: string };
+
+    // Seed questions across chapters, lessons, and a duplicate-style lesson
+    const seed1 = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        scope: 'd1',
+        grade: 'Toán 12',
+        chapter: 'Đề thi 12',
+        lesson: 'HK1 Toán 12',
+        questionType: 'Đề số 1 - HK1 Toán 12',
+        questions: [{ type: 'sa', question: 'Câu 1 HK1', correct_option: '1' }],
+      },
+    });
+    expect(seed1.status).toBe(201);
+
+    const seed2 = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        scope: 'd1',
+        grade: 'Toán 12',
+        chapter: 'Đề thi 12',
+        lesson: 'HK1 Toán 12 (bản cũ)',
+        questionType: 'Tổng hợp Đề HK1 Toán 12',
+        questions: [{ type: 'sa', question: 'Câu 2 HK1', correct_option: '2' }],
+      },
+    });
+    expect(seed2.status).toBe(201);
+
+    const seed3 = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        scope: 'd1',
+        grade: 'Toán 12',
+        chapter: 'Đề thi 12',
+        lesson: 'HK2 Toán 12',
+        questionType: 'Đề số 1 - HK2 Toán 12',
+        questions: [{ type: 'sa', question: 'Câu 1 HK2', correct_option: '3' }],
+      },
+    });
+    expect(seed3.status).toBe(201);
+
+    const seed4 = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        scope: 'd1',
+        grade: 'Toán 12',
+        chapter: 'Chương Khác',
+        lesson: 'Bài Khác',
+        questionType: 'Dạng Khác',
+        questions: [{ type: 'sa', question: 'Câu khác', correct_option: '4' }],
+      },
+    });
+    expect(seed4.status).toBe(201);
+
+    interface HierNode {
+      id: number;
+      name: string;
+      question_count: number;
+      chapters: Array<{
+        id: number;
+        name: string;
+        question_count: number;
+        lessons: Array<{
+          id: number;
+          name: string;
+          question_count: number;
+          question_types: Array<{ id: number; name: string; question_count: number }>;
+        }>;
+      }>;
+    }
+
+    const fetchHier = async () => {
+      const r = await req(fetch, env, '/api/v1/quizbank/hierarchy?nocache=1');
+      expect(r.status).toBe(200);
+      return ((await r.json()) as { data: HierNode[] }).data;
+    };
+
+    let hier = await fetchHier();
+    const subj12 = hier.find((s) => s.name === 'Toán 12')!;
+    const chExam = subj12.chapters.find((c) => c.name === 'Đề thi 12')!;
+    const chOther = subj12.chapters.find((c) => c.name === 'Chương Khác')!;
+    const lHk1Keep = chExam.lessons.find((l) => l.name === 'HK1 Toán 12')!;
+    const lHk1Dup = chExam.lessons.find((l) => l.name === 'HK1 Toán 12 (bản cũ)')!;
+    const lHk2 = chExam.lessons.find((l) => l.name === 'HK2 Toán 12')!;
+
+    // Teacher is blocked (403) on all taxonomy endpoints
+    for (const call of [
+      { method: 'PATCH', path: `/api/v1/admin/bank/taxonomy/lesson/${lHk1Keep.id}`, body: { name: 'Hack' } },
+      { method: 'POST', path: '/api/v1/admin/bank/taxonomy/reorder', body: { level: 'lesson', parentId: chExam.id, orderedIds: [lHk2.id, lHk1Keep.id] } },
+      { method: 'POST', path: '/api/v1/admin/bank/taxonomy/move', body: { level: 'lesson', id: lHk2.id, targetParentId: chOther.id } },
+      { method: 'POST', path: '/api/v1/admin/bank/taxonomy/merge', body: { level: 'lesson', sourceId: lHk1Dup.id, targetId: lHk1Keep.id } },
+    ]) {
+      const forbidden = await req(fetch, env, call.path, {
+        method: call.method,
+        token: teacherToken,
+        body: call.body,
+      });
+      expect(forbidden.status).toBe(403);
+    }
+
+    // 1. Admin reorders HK2 before HK1
+    const reorderRes = await req(fetch, env, '/api/v1/admin/bank/taxonomy/reorder', {
+      method: 'POST',
+      token: adminToken,
+      body: {
+        level: 'lesson',
+        parentId: chExam.id,
+        orderedIds: [lHk2.id, lHk1Keep.id, lHk1Dup.id],
+      },
+    });
+    expect(reorderRes.status).toBe(200);
+    hier = await fetchHier();
+    const chExamAfterReorder = hier
+      .find((s) => s.name === 'Toán 12')!
+      .chapters.find((c) => c.id === chExam.id)!;
+    expect(chExamAfterReorder.lessons[0]?.id).toBe(lHk2.id);
+
+    // 2. Admin merges duplicate lesson into lHk1Keep
+    const mergeRes = await req(fetch, env, '/api/v1/admin/bank/taxonomy/merge', {
+      method: 'POST',
+      token: adminToken,
+      body: { level: 'lesson', sourceId: lHk1Dup.id, targetId: lHk1Keep.id },
+    });
+    expect(mergeRes.status).toBe(200);
+    expect(((await mergeRes.json()) as { movedQuestions: number }).movedQuestions).toBe(1);
+
+    hier = await fetchHier();
+    const chExamAfterMerge = hier
+      .find((s) => s.name === 'Toán 12')!
+      .chapters.find((c) => c.id === chExam.id)!;
+    expect(chExamAfterMerge.lessons.some((l) => l.id === lHk1Dup.id)).toBe(false);
+    const mergedKeep = chExamAfterMerge.lessons.find((l) => l.id === lHk1Keep.id)!;
+    expect(mergedKeep.question_count).toBe(2);
+
+    // 3. Admin renames lesson
+    const renameRes = await req(fetch, env, `/api/v1/admin/bank/taxonomy/lesson/${lHk1Keep.id}`, {
+      method: 'PATCH',
+      token: adminToken,
+      body: { name: 'Học kỳ 1 Toán 12' },
+    });
+    expect(renameRes.status).toBe(200);
+
+    // 4. Admin moves HK2 to Chương Khác
+    const moveRes = await req(fetch, env, '/api/v1/admin/bank/taxonomy/move', {
+      method: 'POST',
+      token: adminToken,
+      body: { level: 'lesson', id: lHk2.id, targetParentId: chOther.id },
+    });
+    expect(moveRes.status).toBe(200);
+
+    hier = await fetchHier();
+    const subjAfter = hier.find((s) => s.name === 'Toán 12')!;
+    const chExamFinal = subjAfter.chapters.find((c) => c.id === chExam.id)!;
+    const chOtherFinal = subjAfter.chapters.find((c) => c.id === chOther.id)!;
+    expect(chExamFinal.lessons.map((l) => l.name)).toEqual(['Học kỳ 1 Toán 12']);
+    expect(chOtherFinal.lessons.some((l) => l.id === lHk2.id)).toBe(true);
+    expect(chOtherFinal.question_count).toBe(2);
+  });
 });

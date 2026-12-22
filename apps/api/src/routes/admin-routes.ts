@@ -29,6 +29,7 @@ import {
   slugifyExamTitle,
 } from '../services/exam-grader.js';
 import {
+  isTaxonomyLevel,
   validateAddTeacherStudentPayload,
   validateAdminCreateUserPayload,
   validateAdminUpdateUserPayload,
@@ -36,6 +37,10 @@ import {
   validateCreateBankQuestionsPayload,
   validateExamPayload,
   validateGradeEssayPayload,
+  validateMergeTaxonomyPayload,
+  validateMoveTaxonomyPayload,
+  validateRenameTaxonomyPayload,
+  validateReorderTaxonomyPayload,
   validateSendNotificationPayload,
   validateUpdateBankQuestionPayload,
 } from '../validators/exam-auth-schemas.js';
@@ -788,36 +793,152 @@ export async function handleAdminRoutes(
     }
 
     const inserted = await ctx.repo.insertBankQuestions(
-      validation.data.questions.map((q) => ({
-        grade: q.grade || validation.data.grade,
-        chapter: q.chapter ?? validation.data.chapter,
-        lesson: q.lesson ?? validation.data.lesson,
-        questionType: q.questionType ?? validation.data.questionType,
-        questionTypeId: validation.data.questionTypeId,
-        type: q.type,
-        question: q.question,
-        optionA: q.option_a ?? '',
-        optionB: q.option_b ?? '',
-        optionC: q.option_c ?? '',
-        optionD: q.option_d ?? '',
-        correctOption: q.correct_option ?? '',
-        explanation: q.explanation ?? '',
-        difficulty: q.difficulty ?? 'medium',
-        isDynamic: q.is_dynamic,
-        source:
-          scope === 'teacher'
-            ? TEACHER_PRIVATE_BANK_SOURCE
-            : q.source === TEACHER_PRIVATE_BANK_SOURCE
-              ? undefined
-              : q.source,
-        createdBy: auth.user.id,
-      })),
+      validation.data.questions.map((q) => {
+        const itemGrade = q.grade || validation.data.grade;
+        const itemChapter = q.chapter ?? validation.data.chapter;
+        const itemLesson = q.lesson ?? validation.data.lesson;
+        const itemQuestionType = q.questionType ?? validation.data.questionType;
+
+        const sameGrade = !q.grade || q.grade === validation.data.grade;
+        const sameChapter = sameGrade && (!q.chapter || q.chapter === validation.data.chapter);
+        const sameLesson = sameChapter && (!q.lesson || q.lesson === validation.data.lesson);
+        const sameQType =
+          sameLesson && (!q.questionType || q.questionType === validation.data.questionType);
+
+        return {
+          grade: itemGrade,
+          chapter: itemChapter,
+          lesson: itemLesson,
+          questionType: itemQuestionType,
+          subjectId: sameGrade ? validation.data.subjectId : undefined,
+          chapterId: sameChapter ? validation.data.chapterId : undefined,
+          lessonId: sameLesson ? validation.data.lessonId : undefined,
+          questionTypeId: sameQType ? validation.data.questionTypeId : undefined,
+          type: q.type,
+          question: q.question,
+          optionA: q.option_a ?? '',
+          optionB: q.option_b ?? '',
+          optionC: q.option_c ?? '',
+          optionD: q.option_d ?? '',
+          correctOption: q.correct_option ?? '',
+          explanation: q.explanation ?? '',
+          difficulty: q.difficulty ?? 'medium',
+          isDynamic: q.is_dynamic,
+          source:
+            scope === 'teacher'
+              ? TEACHER_PRIVATE_BANK_SOURCE
+              : q.source === TEACHER_PRIVATE_BANK_SOURCE
+                ? undefined
+                : q.source,
+          createdBy: auth.user.id,
+        };
+      }),
     );
 
     return jsonResponse(
       { insertedCount: inserted.length, items: inserted.map(toBankQuestionRecord) },
       201,
     );
+  }
+
+  // Admin-only D1 Taxonomy Manager endpoints
+  if (path.startsWith('/api/v1/admin/bank/taxonomy')) {
+    if (auth.user.role !== 'admin') {
+      return jsonResponse(
+        { error: 'Chỉ Admin mới có quyền quản lý chuyên mục Ngân hàng D1.' },
+        403,
+      );
+    }
+
+    const taxRenameMatch = /^\/api\/v1\/admin\/bank\/taxonomy\/([a-z_]+)\/(\d+)$/.exec(path);
+    if (method === 'PATCH' && taxRenameMatch) {
+      const levelRaw = taxRenameMatch[1]!;
+      const nodeId = Number.parseInt(taxRenameMatch[2]!, 10);
+      if (!isTaxonomyLevel(levelRaw) || !Number.isInteger(nodeId) || nodeId <= 0) {
+        return jsonResponse({ error: 'Cấp hoặc ID chuyên mục không hợp lệ.' }, 400);
+      }
+      const parsedBody = await readJsonBodyWithLimit(request);
+      if (!parsedBody.ok) {
+        return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+      }
+      const validation = validateRenameTaxonomyPayload(parsedBody.data);
+      if (!validation.ok) {
+        return jsonResponse({ error: validation.errors[0] ?? 'Tên không hợp lệ.' }, 400);
+      }
+      const updated = await ctx.repo.renameQuizBankNode(levelRaw, nodeId, validation.data.name);
+      if (!updated) {
+        return jsonResponse({ error: 'Không tìm thấy chuyên mục.' }, 404);
+      }
+      return jsonResponse({ item: updated });
+    }
+
+    if (method === 'POST' && path === '/api/v1/admin/bank/taxonomy/reorder') {
+      const parsedBody = await readJsonBodyWithLimit(request);
+      if (!parsedBody.ok) {
+        return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+      }
+      const validation = validateReorderTaxonomyPayload(parsedBody.data);
+      if (!validation.ok) {
+        return jsonResponse(
+          { error: validation.errors[0] ?? 'Dữ liệu sắp xếp không hợp lệ.', details: validation.errors },
+          400,
+        );
+      }
+      await ctx.repo.reorderQuizBankNodes(
+        validation.data.level,
+        validation.data.parentId,
+        validation.data.orderedIds,
+      );
+      return jsonResponse({ reordered: true });
+    }
+
+    if (method === 'POST' && path === '/api/v1/admin/bank/taxonomy/move') {
+      const parsedBody = await readJsonBodyWithLimit(request);
+      if (!parsedBody.ok) {
+        return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+      }
+      const validation = validateMoveTaxonomyPayload(parsedBody.data);
+      if (!validation.ok) {
+        return jsonResponse(
+          { error: validation.errors[0] ?? 'Dữ liệu chuyển chuyên mục không hợp lệ.', details: validation.errors },
+          400,
+        );
+      }
+      const moved = await ctx.repo.moveQuizBankNode(
+        validation.data.level,
+        validation.data.id,
+        validation.data.targetParentId,
+      );
+      if (!moved) {
+        return jsonResponse({ error: 'Không tìm thấy chuyên mục nguồn hoặc mục cha đích.' }, 404);
+      }
+      return jsonResponse({ moved: true });
+    }
+
+    if (method === 'POST' && path === '/api/v1/admin/bank/taxonomy/merge') {
+      const parsedBody = await readJsonBodyWithLimit(request);
+      if (!parsedBody.ok) {
+        return jsonResponse({ error: parsedBody.error }, parsedBody.status);
+      }
+      const validation = validateMergeTaxonomyPayload(parsedBody.data);
+      if (!validation.ok) {
+        return jsonResponse(
+          { error: validation.errors[0] ?? 'Dữ liệu gộp chuyên mục không hợp lệ.', details: validation.errors },
+          400,
+        );
+      }
+      const result = await ctx.repo.mergeQuizBankNodes(
+        validation.data.level,
+        validation.data.sourceId,
+        validation.data.targetId,
+      );
+      if (!result) {
+        return jsonResponse({ error: 'Không tìm thấy chuyên mục nguồn hoặc đích.' }, 404);
+      }
+      return jsonResponse({ merged: true, movedQuestions: result.movedQuestions });
+    }
+
+    return jsonResponse({ error: 'Not Found', path }, 404);
   }
 
   const bankItemMatch = /^\/api\/v1\/admin\/bank\/([a-zA-Z0-9_-]{1,100})$/.exec(path);
@@ -868,6 +989,9 @@ export async function handleAdminRoutes(
         chapter: validation.data.chapter,
         lesson: validation.data.lesson,
         questionType: validation.data.questionType,
+        subjectId: validation.data.subjectId,
+        chapterId: validation.data.chapterId,
+        lessonId: validation.data.lessonId,
         questionTypeId: validation.data.questionTypeId,
         type: q.type,
         question: q.question,

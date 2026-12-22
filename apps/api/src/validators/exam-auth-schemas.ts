@@ -937,8 +937,15 @@ export interface CreateBankQuestionsPayload {
   chapter: string;
   lesson: string;
   questionType?: string;
+  subjectId?: number;
+  chapterId?: number;
+  lessonId?: number;
   questionTypeId?: number;
   questions: BankQuestionCreateItem[];
+}
+
+function asOptionalPositiveInt(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
 }
 
 export function validateCreateBankQuestionsPayload(
@@ -952,12 +959,10 @@ export function validateCreateBankQuestionsPayload(
   const chapter = asTrimmedString(input.chapter).slice(0, 160);
   const lesson = asTrimmedString(input.lesson).slice(0, 160);
   const questionType = asTrimmedString(input.questionType).slice(0, 160);
-  const questionTypeId =
-    typeof input.questionTypeId === 'number' &&
-    Number.isInteger(input.questionTypeId) &&
-    input.questionTypeId > 0
-      ? input.questionTypeId
-      : undefined;
+  const subjectId = asOptionalPositiveInt(input.subjectId);
+  const chapterId = asOptionalPositiveInt(input.chapterId);
+  const lessonId = asOptionalPositiveInt(input.lessonId);
+  const questionTypeId = asOptionalPositiveInt(input.questionTypeId);
   const normalizedQ = normalizeExamQuestions(input.questions);
   if (!normalizedQ.ok) {
     return { ok: false, errors: normalizedQ.errors };
@@ -991,6 +996,9 @@ export function validateCreateBankQuestionsPayload(
       chapter,
       lesson,
       ...(questionType ? { questionType } : {}),
+      ...(subjectId !== undefined ? { subjectId } : {}),
+      ...(chapterId !== undefined ? { chapterId } : {}),
+      ...(lessonId !== undefined ? { lessonId } : {}),
       ...(questionTypeId !== undefined ? { questionTypeId } : {}),
       questions: enrichedQuestions,
     },
@@ -1002,6 +1010,9 @@ export interface UpdateBankQuestionPayload {
   chapter: string;
   lesson: string;
   questionType?: string;
+  subjectId?: number;
+  chapterId?: number;
+  lessonId?: number;
   questionTypeId?: number;
   question: ExamQuestion;
   syncLinkedExams: boolean;
@@ -1020,12 +1031,10 @@ export function validateUpdateBankQuestionPayload(
   const questionType = asTrimmedString(
     input.questionType ?? input.question_type ?? input.dang_toan,
   ).slice(0, 160);
-  const questionTypeId =
-    typeof input.questionTypeId === 'number' &&
-    Number.isInteger(input.questionTypeId) &&
-    input.questionTypeId > 0
-      ? input.questionTypeId
-      : undefined;
+  const subjectId = asOptionalPositiveInt(input.subjectId);
+  const chapterId = asOptionalPositiveInt(input.chapterId);
+  const lessonId = asOptionalPositiveInt(input.lessonId);
+  const questionTypeId = asOptionalPositiveInt(input.questionTypeId);
 
   const normalizedQ = normalizeExamQuestions([input]);
   if (!normalizedQ.ok) {
@@ -1047,6 +1056,9 @@ export function validateUpdateBankQuestionPayload(
       chapter,
       lesson,
       ...(questionType ? { questionType } : {}),
+      ...(subjectId !== undefined ? { subjectId } : {}),
+      ...(chapterId !== undefined ? { chapterId } : {}),
+      ...(lessonId !== undefined ? { lessonId } : {}),
       ...(questionTypeId !== undefined ? { questionTypeId } : {}),
       question: firstQuestion,
       syncLinkedExams,
@@ -1259,4 +1271,116 @@ export function validateAssignmentStatusPayload(
     return { ok: false, errors: ['Trạng thái không hợp lệ.'] };
   }
   return { ok: true, data: { status } };
+}
+
+export type TaxonomyLevel = 'subject' | 'chapter' | 'lesson' | 'question_type';
+export type ChildTaxonomyLevel = Exclude<TaxonomyLevel, 'subject'>;
+
+const CHILD_TAXONOMY_LEVELS: readonly ChildTaxonomyLevel[] = ['chapter', 'lesson', 'question_type'];
+const ALL_TAXONOMY_LEVELS: readonly TaxonomyLevel[] = [
+  'subject',
+  'chapter',
+  'lesson',
+  'question_type',
+];
+
+export function isTaxonomyLevel(value: string): value is TaxonomyLevel {
+  return (ALL_TAXONOMY_LEVELS as readonly string[]).includes(value);
+}
+
+export function validateRenameTaxonomyPayload(
+  input: unknown,
+): ValidationResult<{ name: string }> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const name = asTrimmedString(input.name).slice(0, 160);
+  if (!name) {
+    return { ok: false, errors: ['Tên chuyên mục không được để trống.'] };
+  }
+  return { ok: true, data: { name } };
+}
+
+export function validateReorderTaxonomyPayload(
+  input: unknown,
+): ValidationResult<{ level: ChildTaxonomyLevel; parentId: number; orderedIds: number[] }> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const level = asTrimmedString(input.level);
+  if (!(CHILD_TAXONOMY_LEVELS as readonly string[]).includes(level)) {
+    return { ok: false, errors: ['Cấp chuyên mục không hợp lệ (chapter | lesson | question_type).'] };
+  }
+  const parentId = asOptionalPositiveInt(input.parentId);
+  if (parentId === undefined) {
+    return { ok: false, errors: ['parentId phải là số nguyên dương.'] };
+  }
+  if (!Array.isArray(input.orderedIds) || input.orderedIds.length === 0) {
+    return { ok: false, errors: ['orderedIds phải là mảng ID không rỗng.'] };
+  }
+  if (input.orderedIds.length > 500) {
+    return { ok: false, errors: ['Tối đa 500 chuyên mục mỗi lần sắp xếp.'] };
+  }
+  const seen = new Set<number>();
+  const orderedIds: number[] = [];
+  for (const rawId of input.orderedIds) {
+    const id = asOptionalPositiveInt(rawId);
+    if (id === undefined) {
+      return { ok: false, errors: ['Mỗi ID trong orderedIds phải là số nguyên dương.'] };
+    }
+    if (seen.has(id)) {
+      return { ok: false, errors: ['orderedIds không được chứa ID trùng lặp.'] };
+    }
+    seen.add(id);
+    orderedIds.push(id);
+  }
+  return {
+    ok: true,
+    data: { level: level as ChildTaxonomyLevel, parentId, orderedIds },
+  };
+}
+
+export function validateMoveTaxonomyPayload(
+  input: unknown,
+): ValidationResult<{ level: ChildTaxonomyLevel; id: number; targetParentId: number }> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const level = asTrimmedString(input.level);
+  if (!(CHILD_TAXONOMY_LEVELS as readonly string[]).includes(level)) {
+    return { ok: false, errors: ['Cấp chuyên mục không hợp lệ (chapter | lesson | question_type).'] };
+  }
+  const id = asOptionalPositiveInt(input.id);
+  const targetParentId = asOptionalPositiveInt(input.targetParentId);
+  if (id === undefined || targetParentId === undefined) {
+    return { ok: false, errors: ['id và targetParentId phải là số nguyên dương.'] };
+  }
+  return {
+    ok: true,
+    data: { level: level as ChildTaxonomyLevel, id, targetParentId },
+  };
+}
+
+export function validateMergeTaxonomyPayload(
+  input: unknown,
+): ValidationResult<{ level: TaxonomyLevel; sourceId: number; targetId: number }> {
+  if (!isPlainObject(input)) {
+    return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
+  }
+  const level = asTrimmedString(input.level);
+  if (!isTaxonomyLevel(level)) {
+    return { ok: false, errors: ['Cấp chuyên mục không hợp lệ.'] };
+  }
+  const sourceId = asOptionalPositiveInt(input.sourceId);
+  const targetId = asOptionalPositiveInt(input.targetId);
+  if (sourceId === undefined || targetId === undefined) {
+    return { ok: false, errors: ['sourceId và targetId phải là số nguyên dương.'] };
+  }
+  if (sourceId === targetId) {
+    return { ok: false, errors: ['Không thể gộp chuyên mục vào chính nó.'] };
+  }
+  return {
+    ok: true,
+    data: { level, sourceId, targetId },
+  };
 }

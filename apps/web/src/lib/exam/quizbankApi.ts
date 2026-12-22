@@ -52,6 +52,18 @@ export interface QuizBankQuestionType {
   is_active?: number | boolean;
 }
 
+export interface QuizBankHierarchyLesson extends QuizBankLesson {
+  question_types: QuizBankQuestionType[];
+}
+
+export interface QuizBankHierarchyChapter extends QuizBankChapter {
+  lessons: QuizBankHierarchyLesson[];
+}
+
+export interface QuizBankHierarchySubject extends QuizBankSubject {
+  chapters: QuizBankHierarchyChapter[];
+}
+
 export type QuizBankTypeCounts = Record<ExamQuestionType, number>;
 
 export interface QuizBankStats {
@@ -138,18 +150,28 @@ interface ApiEnvelope<T> {
 }
 
 let subjectsCache: QuizBankSubject[] | null = null;
+let hierarchyCache: QuizBankHierarchySubject[] | null = null;
 let statsCache: QuizBankStats | null = null;
+let cacheBypassVersion = 0;
 const chaptersCache = new Map<number, QuizBankChapter[]>();
 const lessonsCache = new Map<number, QuizBankLesson[]>();
 const questionTypesCache = new Map<number, QuizBankQuestionType[]>();
 const typeCountsCache = new Map<number, QuizBankTypeCounts>();
+
+function withMetaCacheQuery(path: string, forceRefresh = false): string {
+  if (!forceRefresh && cacheBypassVersion === 0) return path;
+  const sep = path.includes('?') ? '&' : '?';
+  return `${path}${sep}nocache=1&_v=${cacheBypassVersion}`;
+}
 
 export function clearQuizBankTypeCountsCache(): void {
   typeCountsCache.clear();
 }
 
 export function clearQuizBankCache(): void {
+  cacheBypassVersion += 1;
   subjectsCache = null;
+  hierarchyCache = null;
   statsCache = null;
   chaptersCache.clear();
   lessonsCache.clear();
@@ -342,7 +364,7 @@ export function detectGradeFromSubjectName(name: string): string {
 
 export async function fetchQuizBankSubjects(forceRefresh = false): Promise<QuizBankSubject[]> {
   if (subjectsCache && !forceRefresh) return subjectsCache;
-  const endpoint = forceRefresh ? '/api/v1/quizbank/subjects?nocache=1' : '/api/v1/quizbank/subjects';
+  const endpoint = withMetaCacheQuery('/api/v1/quizbank/subjects', forceRefresh);
   const res = await apiRequest<ApiEnvelope<QuizBankSubject[]>>(endpoint, {
     token: null,
   });
@@ -351,11 +373,24 @@ export async function fetchQuizBankSubjects(forceRefresh = false): Promise<QuizB
   return sorted;
 }
 
+export async function fetchQuizBankHierarchy(
+  forceRefresh = false,
+): Promise<QuizBankHierarchySubject[]> {
+  if (hierarchyCache && !forceRefresh) return hierarchyCache;
+  const endpoint = withMetaCacheQuery('/api/v1/quizbank/hierarchy', forceRefresh);
+  const res = await apiRequest<ApiEnvelope<QuizBankHierarchySubject[]>>(endpoint, {
+    token: null,
+  });
+  const sorted = sortQuizBankSubjects(res.data ?? []) as QuizBankHierarchySubject[];
+  hierarchyCache = sorted;
+  return sorted;
+}
+
 export async function fetchQuizBankChapters(subjectId: number): Promise<QuizBankChapter[]> {
   const cached = chaptersCache.get(subjectId);
   if (cached) return cached;
   const res = await apiRequest<ApiEnvelope<QuizBankChapter[]>>(
-    `/api/v1/quizbank/subjects/${subjectId}/chapters`,
+    withMetaCacheQuery(`/api/v1/quizbank/subjects/${subjectId}/chapters`),
     { token: null },
   );
   const items = res.data ?? [];
@@ -367,7 +402,7 @@ export async function fetchQuizBankLessons(chapterId: number): Promise<QuizBankL
   const cached = lessonsCache.get(chapterId);
   if (cached) return cached;
   const res = await apiRequest<ApiEnvelope<QuizBankLesson[]>>(
-    `/api/v1/quizbank/chapters/${chapterId}/lessons`,
+    withMetaCacheQuery(`/api/v1/quizbank/chapters/${chapterId}/lessons`),
     { token: null },
   );
   const items = res.data ?? [];
@@ -381,7 +416,7 @@ export async function fetchQuizBankQuestionTypes(
   const cached = questionTypesCache.get(lessonId);
   if (cached) return cached;
   const res = await apiRequest<ApiEnvelope<QuizBankQuestionType[]>>(
-    `/api/v1/quizbank/lessons/${lessonId}/question-types`,
+    withMetaCacheQuery(`/api/v1/quizbank/lessons/${lessonId}/question-types`),
     { token: null },
   );
   const items = res.data ?? [];
@@ -391,9 +426,7 @@ export async function fetchQuizBankQuestionTypes(
 
 export async function fetchQuizBankStats(forceRefresh = false): Promise<QuizBankStats> {
   if (statsCache && !forceRefresh) return statsCache;
-  const endpoint = forceRefresh
-    ? '/api/v1/quizbank/questions/stats?nocache=1'
-    : '/api/v1/quizbank/questions/stats';
+  const endpoint = withMetaCacheQuery('/api/v1/quizbank/questions/stats', forceRefresh);
   const res = await apiRequest<ApiEnvelope<QuizBankStats>>(endpoint, {
     token: null,
   });
