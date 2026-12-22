@@ -22,15 +22,16 @@ describe('seo, sitemap, and rss helpers', () => {
 
   it('generates deduplicated sitemap entries for Primary plus the 12 discovery grade pages, excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(612);
+    expect(entries).toHaveLength(613);
 
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(612);
+    expect(new Set(locs).size).toBe(613);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-5/');
     expect(locs).toContain('https://toan1.com/cong-cu/');
+    expect(locs).toContain('https://toan1.com/cong-cu/ve-do-thi/');
     expect(locs).toContain('https://toan1.com/cong-cu/bo-chuyen-doi/');
     expect(locs).toContain('https://toan1.com/cong-cu/tikz2svg/');
     expect(locs).toContain('https://toan1.com/cong-cu/sua-html/');

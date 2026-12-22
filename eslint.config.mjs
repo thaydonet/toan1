@@ -40,6 +40,25 @@ export default [
     },
   },
   {
+    files: ['apps/web/public/cong-cu/json-pdf/js/**/*.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+        console: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        localStorage: 'readonly',
+        URL: 'readonly',
+        Blob: 'readonly',
+        FileReader: 'readonly',
+        getComputedStyle: 'readonly',
+        requestAnimationFrame: 'readonly',
+        cancelAnimationFrame: 'readonly',
+      },
+    },
+  },
+  {
     files: ['*.mjs', 'scripts/**/*.mjs'],
     languageOptions: {
       globals: {

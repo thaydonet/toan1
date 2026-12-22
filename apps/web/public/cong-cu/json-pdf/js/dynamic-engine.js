@@ -15,6 +15,228 @@
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
+  function tokenizeExpr(expr) {
+    const tokens = [];
+    let i = 0;
+    const s = String(expr || "");
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\s/.test(ch)) {
+        i++;
+        continue;
+      }
+      if (/[0-9.]/.test(ch)) {
+        let num = "";
+        while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+        if (i < s.length && (s[i] === "e" || s[i] === "E")) {
+          num += s[i++];
+          if (i < s.length && (s[i] === "+" || s[i] === "-")) num += s[i++];
+          while (i < s.length && /[0-9]/.test(s[i])) num += s[i++];
+        }
+        const n = Number(num);
+        if (Number.isNaN(n)) throw new Error("Invalid number");
+        tokens.push({ type: "num", value: n });
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        const quote = ch;
+        i++;
+        let str = "";
+        while (i < s.length && s[i] !== quote) {
+          if (s[i] === "\\" && i + 1 < s.length) {
+            i++;
+            str += s[i++];
+          } else {
+            str += s[i++];
+          }
+        }
+        if (s[i] !== quote) throw new Error("Unterminated string");
+        i++;
+        tokens.push({ type: "str", value: str });
+        continue;
+      }
+      if (/[a-zA-Z_]/.test(ch)) {
+        let id = "";
+        while (i < s.length && /[a-zA-Z0-9_.]/.test(s[i])) id += s[i++];
+        tokens.push({ type: "id", value: id });
+        continue;
+      }
+      const three = s.slice(i, i + 3);
+      if (three === "===" || three === "!==") {
+        tokens.push({ type: "op", value: three });
+        i += 3;
+        continue;
+      }
+      const two = s.slice(i, i + 2);
+      if (["==", "!=", "<=", ">=", "&&", "||", "**"].includes(two)) {
+        tokens.push({ type: "op", value: two });
+        i += 2;
+        continue;
+      }
+      if ("+-*/%()?:,<>!".includes(ch)) {
+        tokens.push({ type: "op", value: ch });
+        i++;
+        continue;
+      }
+      throw new Error(`Unexpected char: ${ch}`);
+    }
+    return tokens;
+  }
+
+  function safeEval(expr) {
+    const tokens = tokenizeExpr(expr);
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const next = () => tokens[pos++];
+
+    function parseTernary() {
+      const cond = parseOr();
+      if (peek()?.type === "op" && peek().value === "?") {
+        next();
+        const tVal = parseTernary();
+        if (next()?.value !== ":") throw new Error("Expected ':'");
+        const fVal = parseTernary();
+        return cond ? tVal : fVal;
+      }
+      return cond;
+    }
+
+    function parseOr() {
+      let left = parseAnd();
+      while (peek()?.type === "op" && peek().value === "||") {
+        next();
+        const right = parseAnd();
+        left = left || right;
+      }
+      return left;
+    }
+
+    function parseAnd() {
+      let left = parseEquality();
+      while (peek()?.type === "op" && peek().value === "&&") {
+        next();
+        const right = parseEquality();
+        left = left && right;
+      }
+      return left;
+    }
+
+    function parseEquality() {
+      let left = parseComparison();
+      while (peek()?.type === "op" && ["==", "!=", "===", "!=="].includes(peek().value)) {
+        const op = next().value;
+        const right = parseComparison();
+        if (op === "==") left = left == right;
+        else if (op === "!=") left = left != right;
+        else if (op === "===") left = left === right;
+        else left = left !== right;
+      }
+      return left;
+    }
+
+    function parseComparison() {
+      let left = parseAdd();
+      while (peek()?.type === "op" && ["<", "<=", ">", ">="].includes(peek().value)) {
+        const op = next().value;
+        const right = parseAdd();
+        if (op === "<") left = left < right;
+        else if (op === "<=") left = left <= right;
+        else if (op === ">") left = left > right;
+        else left = left >= right;
+      }
+      return left;
+    }
+
+    function parseAdd() {
+      let left = parseMul();
+      while (peek()?.type === "op" && (peek().value === "+" || peek().value === "-")) {
+        const op = next().value;
+        const right = parseMul();
+        left = op === "+" ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseMul() {
+      let left = parsePow();
+      while (peek()?.type === "op" && ["*", "/", "%"].includes(peek().value)) {
+        const op = next().value;
+        const right = parsePow();
+        if (op === "*") left *= right;
+        else if (op === "/") left /= right;
+        else left %= right;
+      }
+      return left;
+    }
+
+    function parsePow() {
+      const base = parseUnary();
+      if (peek()?.type === "op" && peek().value === "**") {
+        next();
+        return base ** parsePow();
+      }
+      return base;
+    }
+
+    function parseUnary() {
+      if (peek()?.type === "op" && ["+", "-", "!"].includes(peek().value)) {
+        const op = next().value;
+        const val = parseUnary();
+        if (op === "+") return +val;
+        if (op === "-") return -val;
+        return !val;
+      }
+      return parsePrimary();
+    }
+
+    function parsePrimary() {
+      const tok = peek();
+      if (!tok) throw new Error("Unexpected end of expression");
+      if (tok.type === "num" || tok.type === "str") {
+        next();
+        return tok.value;
+      }
+      if (tok.type === "op" && tok.value === "(") {
+        next();
+        const val = parseTernary();
+        if (next()?.value !== ")") throw new Error("Expected ')'");
+        return val;
+      }
+      if (tok.type === "id") {
+        next();
+        if (tok.value === "true") return true;
+        if (tok.value === "false") return false;
+        if (tok.value.startsWith("Math.")) {
+          const prop = tok.value.slice(5);
+          if (!Object.prototype.hasOwnProperty.call(Math, prop)) {
+            throw new Error(`Unknown Math property: ${prop}`);
+          }
+          const member = Math[prop];
+          if (typeof member === "function") {
+            if (next()?.value !== "(") throw new Error("Expected '('");
+            const args = [];
+            if (peek()?.value !== ")") {
+              args.push(parseTernary());
+              while (peek()?.value === ",") {
+                next();
+                args.push(parseTernary());
+              }
+            }
+            if (next()?.value !== ")") throw new Error("Expected ')'");
+            return member(...args);
+          }
+          return member;
+        }
+        throw new Error(`Unknown identifier: ${tok.value}`);
+      }
+      throw new Error(`Unexpected token: ${tok.value}`);
+    }
+
+    const result = parseTernary();
+    if (pos !== tokens.length) throw new Error("Unexpected trailing tokens");
+    return result;
+  }
+
   function resolveDynamicQuestion(q) {
     if (!q || !q.is_dynamic) return q;
 
@@ -47,7 +269,7 @@
       let out = str.replace(defRegex, (_, n) => (vars[n] !== undefined ? vars[n] : _));
       out = out.replace(/\{tinh:\s*([^}]+)\}/gi, (_, expr) => {
         try {
-          const val = Function(`"use strict"; return (${expr});`)();
+          const val = safeEval(expr);
           return Number.isInteger(val) ? val : Math.round(val * 100) / 100;
         } catch {
           return expr;
@@ -55,7 +277,7 @@
       });
       out = out.replace(/iff\(([^,]+),([^,]+),([^)]+)\)/gi, (_, c, t, f) => {
         try {
-          return Function(`"use strict"; return (${c});`)() ? t.trim() : f.trim();
+          return safeEval(c) ? t.trim() : f.trim();
         } catch {
           return t.trim();
         }
@@ -95,7 +317,7 @@
   }
 
   function stripPrefix(text) {
-    return text ? String(text).replace(/^\s*[A-Da-d][\.\)]\s*/, "").trim() : "";
+    return text ? String(text).replace(/^\s*[A-Da-d][.)]\s*/, "").trim() : "";
   }
 
   function parseCssLengthToPx(rawVal) {

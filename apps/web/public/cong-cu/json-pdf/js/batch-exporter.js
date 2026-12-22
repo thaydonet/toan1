@@ -141,7 +141,7 @@
 
   function sanitizeSheetName(name) {
     return String(name || "Sheet")
-      .replace(/[:\\/?*\[\]]/g, "_")
+      .replace(/[:\\/?*[\]]/g, "_")
       .slice(0, 31);
   }
 

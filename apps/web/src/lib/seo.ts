@@ -99,6 +99,7 @@ export function getSitemapEntries(
   }
 
   const congCuPages = [
+    '/cong-cu/ve-do-thi/',
     '/cong-cu/bo-chuyen-doi/',
     '/cong-cu/tikz2svg/',
     '/cong-cu/sua-html/',

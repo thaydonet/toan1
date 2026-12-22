@@ -272,7 +272,7 @@
     }
 
     if (groups.tl.length) {
-      bodyHtml += `<div class="part-heading">PHẦN ${roman[pIdx++ - 1]}. Tự luận. <span class="part-note">Thí sinh trình bày lời giải chi tiết.</span></div>`;
+      bodyHtml += `<div class="part-heading">PHẦN ${roman[pIdx - 1]}. Tự luận. <span class="part-note">Thí sinh trình bày lời giải chi tiết.</span></div>`;
       groups.tl.forEach((q, i) => {
         bodyHtml += `
           <div class="question-item">
