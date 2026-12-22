@@ -1,11 +1,14 @@
 import JSZip from 'jszip';
 import type { ExamDifficulty, ExamQuestion, ExamQuestionType } from '@toan1/shared';
 import { fixDomainSetminus } from '../cong-cu/textHelpers';
+import {
+  CLOUDINARY_CLOUD,
+  CLOUDINARY_FOLDER,
+  CLOUDINARY_PRESET,
+  CLOUDINARY_URL,
+} from './cloudinaryConfig';
 
-export const CLOUDINARY_CLOUD = 'dzakf1xty';
-export const CLOUDINARY_PRESET = 'up2web';
-export const CLOUDINARY_FOLDER = 'word2json';
-export const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`;
+export { CLOUDINARY_CLOUD, CLOUDINARY_FOLDER, CLOUDINARY_PRESET, CLOUDINARY_URL };
 
 export const MAX_FILE_MB = 10;
 export const MAX_QUESTIONS = 200;

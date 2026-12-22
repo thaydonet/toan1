@@ -12,6 +12,7 @@ import {
   formatVietnamDateTime,
 } from '../../lib/exam/formatters';
 import ExamMathContent from '../exam/ExamMathContent';
+import EssayAnswerView from '../exam/EssayAnswerView';
 
 export function TeacherResultsTab() {
   const [submissions, setSubmissions] = useState<AdminSubmissionSummary[]>([]);
@@ -447,7 +448,11 @@ export function TeacherResultsTab() {
                       }}
                     >
                       <strong>Trả lời của học sinh:</strong>{' '}
-                      {userAnswer ? (
+                      {isEssay ? (
+                        <div style={{ marginTop: '0.35rem' }}>
+                          <EssayAnswerView content={userAnswer} />
+                        </div>
+                      ) : userAnswer ? (
                         <ExamMathContent content={userAnswer} inline />
                       ) : (
                         <em style={{ color: '#64748b' }}>(Bỏ trống)</em>

@@ -40,6 +40,7 @@ import {
   type LearningLesson,
 } from '../../lib/hoc-toan/service';
 import ExamMathContent from '../exam/ExamMathContent';
+import EssayAnswerView from '../exam/EssayAnswerView';
 import { NOTIFICATIONS_UPDATED_EVENT } from '../navigation/NotificationBell';
 import './admin.css';
 
@@ -953,7 +954,11 @@ export function StudentPortal({ user, onLogout }: Props) {
                       >
                         <div>
                           <strong>Bài làm của bạn:</strong>{' '}
-                          {studentAnswer ? (
+                          {q.type === 'tl' ? (
+                            <div style={{ marginTop: '0.35rem' }}>
+                              <EssayAnswerView content={studentAnswer} />
+                            </div>
+                          ) : studentAnswer ? (
                             <ExamMathContent content={studentAnswer} inline />
                           ) : (
                             <em style={{ color: '#64748b' }}>(Bỏ trống)</em>

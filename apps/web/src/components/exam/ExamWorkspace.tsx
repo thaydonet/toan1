@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import ExamMathContent from './ExamMathContent';
+import EssayAnswerInput from './EssayAnswerInput';
 import {
   MAX_TAB_VIOLATIONS,
   type SubmitReason,
@@ -71,7 +72,9 @@ interface ExamWorkspaceProps {
   onRetry: () => void;
   onConflict: (useLocal: boolean) => void;
   onChoose: (id: string, value: string) => void;
+  onTransformAnswer?: (id: string, updater: (current: string) => string) => void;
   onChooseBoolean: (id: string, key: string, value: string) => void;
+  onFilePickerActive?: () => void;
   onMark: (id: string) => void;
 }
 
@@ -101,6 +104,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
   const [mapOpen, setMapOpen] = useState(() =>
     typeof window === 'undefined' ? true : window.innerWidth > 760,
   );
+  const [uploadingImages, setUploadingImages] = useState(0);
   const groups = groupExamQuestions(attempt?.questions ?? []);
   const questions = groups.flatMap((g) => g.questions);
   const total = questions.length;
@@ -937,20 +941,22 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                           )}
 
                           {group.type === 'tl' && (
-                            <label className="exam-written-answer">
-                              Bài làm tự luận của bạn
-                              <textarea
-                                value={answer}
-                                onChange={(e) => props.onChoose(id, e.target.value)}
-                                disabled={locked}
-                                maxLength={10000}
-                                placeholder="Trình bày lời giải của bạn tại đây…"
-                              />
-                              <span className="exam-answer-hint">
-                                <span>Trình bày rõ các bước và kết luận.</span>
-                                <span>{answer.length.toLocaleString('vi-VN')} / 10.000</span>
-                              </span>
-                            </label>
+                            <EssayAnswerInput
+                              questionId={id}
+                              answer={answer}
+                              locked={locked}
+                              onUpdateAnswer={(qId, updater) => {
+                                if (props.onTransformAnswer) {
+                                  props.onTransformAnswer(qId, updater);
+                                } else {
+                                  props.onChoose(qId, updater(answer));
+                                }
+                              }}
+                              onUploadCountChange={(delta) =>
+                                setUploadingImages((count) => Math.max(0, count + delta))
+                              }
+                              onFilePickerActive={props.onFilePickerActive}
+                            />
                           )}
 
                           {grade && (
@@ -1179,6 +1185,12 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
             <Flag size={15} /> Bạn có {marked.size} câu đã đánh dấu xem lại.
           </p>
         )}
+        {uploadingImages > 0 && (
+          <p className="exam-confirm-marked" role="status">
+            <LoaderCircle className="exam-spin" size={15} /> Đang tải {uploadingImages} ảnh bài
+            làm lên Cloudinary, vui lòng đợi hoàn tất trước khi xác nhận nộp.
+          </p>
+        )}
         <div className="exam-actions">
           <button
             type="button"
@@ -1191,7 +1203,7 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
           <button
             type="button"
             className="exam-button primary"
-            disabled={busy || Boolean(conflict)}
+            disabled={busy || Boolean(conflict) || uploadingImages > 0}
             onClick={() => {
               confirmRef.current?.close();
               props.onSubmit();

@@ -106,7 +106,32 @@ export function OnlineExamRunner() {
   const isAwayRef = useRef(false);
   const lastViolationAtRef = useRef(0);
   const blurTimerRef = useRef<number | null>(null);
+  const filePickerOpenRef = useRef(false);
+  const filePickerResetTimerRef = useRef<number | null>(null);
+  const filePickerReleaseTimerRef = useRef<number | null>(null);
   const localPeriodicEntryRef = useRef<PrimaryPeriodicExamEntry | null>(null);
+
+  const clearFilePickerTimers = useCallback(() => {
+    if (filePickerResetTimerRef.current !== null) {
+      window.clearTimeout(filePickerResetTimerRef.current);
+      filePickerResetTimerRef.current = null;
+    }
+    if (filePickerReleaseTimerRef.current !== null) {
+      window.clearTimeout(filePickerReleaseTimerRef.current);
+      filePickerReleaseTimerRef.current = null;
+    }
+  }, []);
+
+  const markFilePickerActive = useCallback(() => {
+    clearFilePickerTimers();
+    filePickerOpenRef.current = true;
+    filePickerResetTimerRef.current = window.setTimeout(() => {
+      filePickerResetTimerRef.current = null;
+      filePickerOpenRef.current = false;
+    }, 60_000);
+  }, [clearFilePickerTimers]);
+
+  useEffect(() => () => clearFilePickerTimers(), [clearFilePickerTimers]);
 
   const readSlugFromUrl = () => {
     if (typeof window === 'undefined') return { slug: '', source: '' };
@@ -664,22 +689,39 @@ export function OnlineExamRunner() {
       }
     };
 
+    const scheduleFilePickerRelease = () => {
+      if (!filePickerOpenRef.current) return;
+      if (filePickerResetTimerRef.current !== null) {
+        window.clearTimeout(filePickerResetTimerRef.current);
+        filePickerResetTimerRef.current = null;
+      }
+      if (filePickerReleaseTimerRef.current !== null) {
+        window.clearTimeout(filePickerReleaseTimerRef.current);
+      }
+      filePickerReleaseTimerRef.current = window.setTimeout(() => {
+        filePickerReleaseTimerRef.current = null;
+        filePickerOpenRef.current = false;
+      }, 400);
+    };
+
     const onVisibility = () => {
       if (document.hidden) {
         clearBlurTimer();
+        if (filePickerOpenRef.current) return;
         recordViolation();
       } else {
         clearBlurTimer();
         isAwayRef.current = false;
+        scheduleFilePickerRelease();
       }
     };
 
     const onBlur = () => {
-      if (isAwayRef.current || document.hidden) return;
+      if (isAwayRef.current || document.hidden || filePickerOpenRef.current) return;
       clearBlurTimer();
       blurTimerRef.current = window.setTimeout(() => {
         blurTimerRef.current = null;
-        if (!document.hasFocus() && !document.hidden && !isAwayRef.current) {
+        if (!document.hasFocus() && !document.hidden && !isAwayRef.current && !filePickerOpenRef.current) {
           recordViolation();
         }
       }, BLUR_GRACE_MS);
@@ -688,6 +730,7 @@ export function OnlineExamRunner() {
     const onFocus = () => {
       clearBlurTimer();
       isAwayRef.current = false;
+      scheduleFilePickerRelease();
     };
 
     document.addEventListener('visibilitychange', onVisibility);
@@ -695,11 +738,12 @@ export function OnlineExamRunner() {
     window.addEventListener('focus', onFocus);
     return () => {
       clearBlurTimer();
+      clearFilePickerTimers();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', onFocus);
     };
-  }, [officialExamActive, conflict, flushDraft, submitNow]);
+  }, [officialExamActive, conflict, flushDraft, submitNow, clearFilePickerTimers]);
 
   useEffect(() => {
     if (
@@ -820,6 +864,16 @@ export function OnlineExamRunner() {
     });
   };
 
+  const handleTransformAnswer = (id: string, updater: (current: string) => string) => {
+    const prev = draftRef.current.answers[id] ?? '';
+    const nextValue = updater(prev);
+    if (nextValue === prev) return;
+    updateDraft({
+      ...draftRef.current,
+      answers: { ...draftRef.current.answers, [id]: nextValue },
+    });
+  };
+
   const handleChooseBoolean = (id: string, key: string, value: string) => {
     const current = draftRef.current.answers[id] ?? '';
     const map = new Map<string, string>();
@@ -874,7 +928,9 @@ export function OnlineExamRunner() {
       onRetry={() => setReloadNonce((n) => n + 1)}
       onConflict={handleConflict}
       onChoose={handleChoose}
+      onTransformAnswer={handleTransformAnswer}
       onChooseBoolean={handleChooseBoolean}
+      onFilePickerActive={markFilePickerActive}
       onMark={(id) =>
         setMarked((prev) => {
           const next = new Set(prev);
