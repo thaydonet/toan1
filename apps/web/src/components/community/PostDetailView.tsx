@@ -34,7 +34,6 @@ import {
   DIFFICULTY_META,
   POST_TYPE_META,
   ROLE_META,
-  compressImageToDataUrl,
   createCommunityComment,
   deleteCommunityComment,
   deleteCommunityPost,
@@ -44,6 +43,7 @@ import {
   togglePostVote,
   updateCommunityComment,
   updateCommunityPost,
+  uploadCommunityImageToCloudinary,
 } from '../../lib/community/api';
 import CommunityMathContent from './CommunityMathContent';
 import { MathQuickToolbar } from './MathQuickToolbar';
@@ -63,6 +63,42 @@ interface PostDetailViewProps {
 function isSafeDisplayImageUrl(url: string | null | undefined): url is string {
   if (!url) return false;
   return /^https:\/\//i.test(url) || /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(url);
+}
+
+function getClipboardImageFile(e: ClipboardEvent<HTMLTextAreaElement>): File | undefined {
+  const items = e.clipboardData?.items;
+  if (items) {
+    for (const item of Array.from(items)) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) return file;
+      }
+    }
+  }
+  const files = e.clipboardData?.files;
+  if (files) {
+    for (const file of Array.from(files)) {
+      if (file.type.startsWith('image/')) return file;
+    }
+  }
+  return undefined;
+}
+
+function insertTextAtCursor(
+  el: HTMLTextAreaElement | null,
+  snippet: string,
+  maxLength: number,
+  setter: (updater: (prev: string) => string) => void,
+) {
+  const start = el?.selectionStart ?? null;
+  const end = el?.selectionEnd ?? null;
+  setter((prev) => {
+    const next =
+      start !== null && end !== null
+        ? `${prev.slice(0, start)}${snippet}${prev.slice(end)}`
+        : `${prev}${snippet}`;
+    return next.length > maxLength ? prev : next;
+  });
 }
 
 export function PostDetailView({
@@ -245,28 +281,49 @@ export function PostDetailView({
     setImageBusy(true);
     setActionError('');
     try {
-      const dataUrl = await compressImageToDataUrl(file);
-      setCommentImage(dataUrl);
+      const uploadedUrl = await uploadCommunityImageToCloudinary(file);
+      setCommentImage(uploadedUrl);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Không thể nén ảnh.');
+      setActionError(err instanceof Error ? err.message : 'Không tải ảnh lên Cloudinary được.');
+    } finally {
+      setImageBusy(false);
+    }
+  };
+
+  const handlePasteInlineImage = async (
+    file: File,
+    target: HTMLTextAreaElement | null,
+    maxLength: number,
+    setter: (updater: (prev: string) => string) => void,
+  ) => {
+    setImageBusy(true);
+    setActionError('');
+    try {
+      const uploadedUrl = await uploadCommunityImageToCloudinary(file);
+      insertTextAtCursor(target, `\n![Ảnh minh họa](${uploadedUrl})\n`, maxLength, setter);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Không tải ảnh lên Cloudinary được.');
     } finally {
       setImageBusy(false);
     }
   };
 
   const handlePaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
-    const items = e.clipboardData?.items;
-    if (!items) return;
-    for (const item of Array.from(items)) {
-      if (item.type.startsWith('image/')) {
-        const file = item.getAsFile();
-        if (file) {
-          e.preventDefault();
-          void handleImageFile(file);
-          break;
-        }
-      }
+    const file = getClipboardImageFile(e);
+    if (!file) return;
+    e.preventDefault();
+    if (!commentImage) {
+      void handleImageFile(file);
+    } else {
+      void handlePasteInlineImage(file, e.currentTarget, 12000, setCommentBody);
     }
+  };
+
+  const handleEditCommentPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const file = getClipboardImageFile(e);
+    if (!file) return;
+    e.preventDefault();
+    void handlePasteInlineImage(file, e.currentTarget, 12000, setEditingBody);
   };
 
   const handleSubmitComment = async (e: SyntheticEvent<HTMLFormElement>) => {
@@ -493,8 +550,10 @@ export function PostDetailView({
               <div className="cm-comment__edit">
                 <textarea
                   rows={3}
+                  maxLength={12000}
                   value={editingBody}
                   onChange={(e) => setEditingBody(e.target.value)}
+                  onPaste={handleEditCommentPaste}
                 />
                 <div className="cm-comment__edit-row">
                   {!comment.parentId && (
@@ -1037,7 +1096,7 @@ export function PostDetailView({
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="image/png,image/jpeg,image/webp"
+                  accept="image/*"
                   hidden
                   onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     const file = e.target.files?.[0];
@@ -1051,7 +1110,7 @@ export function PostDetailView({
                   disabled={imageBusy}
                   onClick={() => fileRef.current?.click()}
                 >
-                  <ImagePlus size={14} /> {imageBusy ? 'Đang nén...' : 'Ảnh'}
+                  <ImagePlus size={14} /> {imageBusy ? 'Đang tải ảnh...' : 'Ảnh'}
                 </button>
 
                 <label className="cm-checkbox">

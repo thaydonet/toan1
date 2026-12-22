@@ -177,6 +177,7 @@ export function extractYouTubeEmbedsFromText(text: string, maxEmbeds = 3): YouTu
 function renderSafeMarkdownSegment(text: string): string {
   let html = escapeHtml(text);
   const codeTokens: string[] = [];
+  const imageTokens: string[] = [];
   const linkTokens: string[] = [];
 
   // 1. Protect inline code `...` first so URLs inside code stay literal.
@@ -185,6 +186,21 @@ function renderSafeMarkdownSegment(text: string): string {
     codeTokens.push(`<code class="cm-inline-code">${value}</code>`);
     return token;
   });
+
+  // 1b. Convert Markdown images ![alt](https://...) into safe lazy images.
+  html = html.replace(
+    /!\[([^\]]*)\]\((https:\/\/[^\s<>"')]+)\)/gi,
+    (full, rawAlt: string, rawUrl: string) => {
+      const safeUrl = parseSafeHttpUrl(unescapeHtmlEntities(rawUrl));
+      if (!safeUrl || safeUrl.protocol !== 'https:') return full;
+      const alt = rawAlt.trim() || 'Ảnh minh họa';
+      const token = `\u0000CMIMG${imageTokens.length}\u0000`;
+      imageTokens.push(
+        `<a class="cm-inline-img-link" href="${escapeHtml(safeUrl.href)}" target="_blank" rel="noopener noreferrer"><img class="cm-inline-img" src="${escapeHtml(safeUrl.href)}" alt="${alt}" loading="lazy" /></a>`,
+      );
+      return token;
+    },
+  );
 
   // 2. Convert Markdown links [label](https?://...) into safe target="_blank" links.
   html = html.replace(
@@ -236,7 +252,13 @@ function renderSafeMarkdownSegment(text: string): string {
   html = renderedLines.join('<br>');
   html = html.replace(/(<\/blockquote>|<\/div>)<br>/g, '$1');
 
-  // 7. Restore link & inline-code tokens
+  // 7. Restore image, link & inline-code tokens
+  html = html.replace(
+    // NUL bytes are internal sentinel delimiters for image tokens, not user input.
+    // eslint-disable-next-line no-control-regex
+    /\u0000CMIMG(\d+)\u0000/g,
+    (_match, idx: string) => imageTokens[Number(idx)] ?? '',
+  );
   html = html.replace(
     // NUL bytes are internal sentinel delimiters for link tokens, not user input.
     // eslint-disable-next-line no-control-regex

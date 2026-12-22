@@ -28,9 +28,9 @@ import {
   COMMUNITY_GRADES,
   DIFFICULTY_META,
   POST_TYPE_META,
-  compressImageToDataUrl,
   createCommunityPost,
   updateCommunityPost,
+  uploadCommunityImageToCloudinary,
 } from '../../lib/community/api';
 import CommunityMathContent from './CommunityMathContent';
 import { MathQuickToolbar } from './MathQuickToolbar';
@@ -54,6 +54,42 @@ interface PostComposerModalProps {
 
 const POST_TYPES: readonly CommunityPostType[] = ['exercise', 'question', 'discussion', 'article'];
 const DIFFICULTIES: readonly CommunityDifficulty[] = ['easy', 'medium', 'hard'];
+
+function getClipboardImageFile(e: ClipboardEvent<HTMLTextAreaElement>): File | undefined {
+  const items = e.clipboardData?.items;
+  if (items) {
+    for (const item of Array.from(items)) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) return file;
+      }
+    }
+  }
+  const files = e.clipboardData?.files;
+  if (files) {
+    for (const file of Array.from(files)) {
+      if (file.type.startsWith('image/')) return file;
+    }
+  }
+  return undefined;
+}
+
+function insertTextAtCursor(
+  el: HTMLTextAreaElement | null,
+  snippet: string,
+  maxLength: number,
+  setter: (updater: (prev: string) => string) => void,
+) {
+  const start = el?.selectionStart ?? null;
+  const end = el?.selectionEnd ?? null;
+  setter((prev) => {
+    const next =
+      start !== null && end !== null
+        ? `${prev.slice(0, start)}${snippet}${prev.slice(end)}`
+        : `${prev}${snippet}`;
+    return next.length > maxLength ? prev : next;
+  });
+}
 
 export function PostComposerModal({
   open,
@@ -159,10 +195,28 @@ export function PostComposerModal({
     setImageBusy(true);
     setError('');
     try {
-      const compressed = await compressImageToDataUrl(file);
-      setImageUrl(compressed);
+      const uploadedUrl = await uploadCommunityImageToCloudinary(file);
+      setImageUrl(uploadedUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không xử lý được ảnh tải lên.');
+      setError(err instanceof Error ? err.message : 'Không tải ảnh lên Cloudinary được.');
+    } finally {
+      setImageBusy(false);
+    }
+  };
+
+  const handlePasteInlineImage = async (
+    file: File,
+    target: HTMLTextAreaElement | null,
+    maxLength: number,
+    setter: (updater: (prev: string) => string) => void,
+  ) => {
+    setImageBusy(true);
+    setError('');
+    try {
+      const uploadedUrl = await uploadCommunityImageToCloudinary(file);
+      insertTextAtCursor(target, `\n![Ảnh minh họa](${uploadedUrl})\n`, maxLength, setter);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không tải ảnh lên Cloudinary được.');
     } finally {
       setImageBusy(false);
     }
@@ -175,18 +229,28 @@ export function PostComposerModal({
   };
 
   const handlePaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
-    const items = e.clipboardData?.items;
-    if (!items) return;
-    for (const item of Array.from(items)) {
-      if (item.type.startsWith('image/')) {
-        const file = item.getAsFile();
-        if (file) {
-          e.preventDefault();
-          void handleImageFile(file);
-          break;
-        }
-      }
+    const file = getClipboardImageFile(e);
+    if (!file) return;
+    e.preventDefault();
+    if (!imageUrl) {
+      void handleImageFile(file);
+    } else {
+      void handlePasteInlineImage(file, e.currentTarget, 20000, setBodyMd);
     }
+  };
+
+  const handleHintPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const file = getClipboardImageFile(e);
+    if (!file) return;
+    e.preventDefault();
+    void handlePasteInlineImage(file, e.currentTarget, 5000, setHintMd);
+  };
+
+  const handleSolutionPaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const file = getClipboardImageFile(e);
+    if (!file) return;
+    e.preventDefault();
+    void handlePasteInlineImage(file, e.currentTarget, 15000, setSolutionMd);
   };
 
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
@@ -432,7 +496,7 @@ export function PostComposerModal({
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/png,image/jpeg,image/webp"
+              accept="image/*"
               hidden
               onChange={handleFileChange}
             />
@@ -443,7 +507,7 @@ export function PostComposerModal({
               onClick={() => fileInputRef.current?.click()}
             >
               <ImagePlus size={15} />{' '}
-              {imageBusy ? 'Đang nén...' : imageUrl ? 'Đổi ảnh' : 'Thêm ảnh'}
+              {imageBusy ? 'Đang tải ảnh...' : imageUrl ? 'Đổi ảnh' : 'Thêm ảnh'}
             </button>
 
             {imageUrl && (
@@ -508,6 +572,7 @@ export function PostComposerModal({
                   maxLength={5000}
                   value={hintMd}
                   onChange={(e) => setHintMd(e.target.value)}
+                  onPaste={handleHintPaste}
                   placeholder="VD: Thử biến đổi về $(a - b)^2$..."
                 />
               </label>
@@ -519,6 +584,7 @@ export function PostComposerModal({
                   maxLength={15000}
                   value={solutionMd}
                   onChange={(e) => setSolutionMd(e.target.value)}
+                  onPaste={handleSolutionPaste}
                   placeholder="Nhập các bước giải chi tiết hoặc đáp số..."
                 />
               </label>

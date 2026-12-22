@@ -11,6 +11,7 @@ import type {
   UserRole,
 } from '@toan1/shared';
 import { apiRequest } from '../api-client';
+import { uploadEssayImageToCloudinary } from '../exam/essayImageUpload';
 
 export const COMMUNITY_GRADES: readonly string[] = [
   'Chung',
@@ -248,44 +249,12 @@ export async function toggleAcceptComment(
   );
 }
 
-export async function compressImageToDataUrl(file: File): Promise<string> {
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Vui lòng chọn tệp hình ảnh (PNG, JPEG, WebP).');
-  }
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Không thể đọc hình ảnh đã chọn.'));
-      el.src = objectUrl;
-    });
-
-    const maxWidth = 1200;
-    const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
-    const width = Math.max(1, Math.round(img.naturalWidth * scale));
-    const height = Math.max(1, Math.round(img.naturalHeight * scale));
-
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('Trình duyệt không hỗ trợ nén ảnh.');
-    }
-    ctx.drawImage(img, 0, 0, width, height);
-
-    let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-    if (dataUrl.length > 320_000) {
-      dataUrl = canvas.toDataURL('image/jpeg', 0.62);
-    }
-    if (dataUrl.length > 350_000) {
-      throw new Error('Ảnh quá lớn sau khi nén. Vui lòng chọn ảnh nhỏ hơn.');
-    }
-    return dataUrl;
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
+export async function uploadCommunityImageToCloudinary(
+  file: File,
+  fetchImpl?: typeof fetch,
+): Promise<string> {
+  const filename = file.name?.trim() || 'community-image.png';
+  return uploadEssayImageToCloudinary(file, filename, fetchImpl);
 }
 
 export function formatRelativeTimeVi(iso: string): string {

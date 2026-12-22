@@ -81,4 +81,21 @@ describe('CommunityMathContent renderer', () => {
     expect(embeds).toHaveLength(1);
     expect(embeds[0]?.videoId).toBe('abcDEF12345');
   });
+
+  it('renders HTTPS Markdown images safely and rejects http/javascript/data image URLs', () => {
+    const html = renderCommunityMathHtml(
+      [
+        '![Đề bài](https://res.cloudinary.com/dzakf1xty/image/upload/v1/word2json/a.png)',
+        '![HTTP](http://example.com/a.png)',
+        '![JS](javascript:alert(1))',
+        '![Data](data:image/png;base64,AAAA)',
+      ].join('\n'),
+    );
+    expect(html).toContain(
+      '<a class="cm-inline-img-link" href="https://res.cloudinary.com/dzakf1xty/image/upload/v1/word2json/a.png" target="_blank" rel="noopener noreferrer"><img class="cm-inline-img" src="https://res.cloudinary.com/dzakf1xty/image/upload/v1/word2json/a.png" alt="Đề bài" loading="lazy" /></a>',
+    );
+    expect(html).not.toContain('src="http://example.com/a.png"');
+    expect(html).not.toContain('src="javascript:');
+    expect(html).not.toContain('src="data:image/');
+  });
 });

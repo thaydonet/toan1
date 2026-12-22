@@ -174,6 +174,45 @@ describe('Community Hub API (/api/v1/community)', () => {
     });
     expect(p2Res.status).toBe(201);
 
+    // Post with Cloudinary imageUrl + inline Markdown image sets hasImage and replaces URL in excerpt
+    const cloudRes = await req(fetch, env, '/api/v1/community/posts', {
+      method: 'POST',
+      token: teacher.token,
+      body: {
+        postType: 'exercise',
+        title: 'Bài toán 1 có hình Cloudinary',
+        bodyMd:
+          'Quan sát hình sau: ![Ảnh minh họa](https://res.cloudinary.com/dzakf1xty/image/upload/v1/word2json/sample.png) rồi tính diện tích.',
+        grade: 'Lớp 11',
+        imageUrl: 'https://res.cloudinary.com/dzakf1xty/image/upload/v1/word2json/cover.png',
+      },
+    });
+    expect(cloudRes.status).toBe(201);
+    const cloudPost = ((await cloudRes.json()) as { post: CommunityPostDetail }).post;
+    expect(cloudPost.hasImage).toBe(true);
+    expect(cloudPost.imageUrl).toBe(
+      'https://res.cloudinary.com/dzakf1xty/image/upload/v1/word2json/cover.png',
+    );
+    expect(cloudPost.bodyExcerpt).toContain('[ảnh]');
+    expect(cloudPost.bodyExcerpt).not.toContain('res.cloudinary.com');
+
+    // Inline-only Cloudinary image (no imageUrl) still marks hasImage = true
+    const inlineOnlyRes = await req(fetch, env, '/api/v1/community/posts', {
+      method: 'POST',
+      token: student.token,
+      body: {
+        postType: 'question',
+        title: 'Bài hỏi chỉ có ảnh inline',
+        bodyMd:
+          'Giúp em ![Hình đề](https://res.cloudinary.com/dzakf1xty/image/upload/v1/word2json/inline.png)',
+        grade: 'Lớp 11',
+      },
+    });
+    expect(inlineOnlyRes.status).toBe(201);
+    const inlineOnlyPost = ((await inlineOnlyRes.json()) as { post: CommunityPostDetail }).post;
+    expect(inlineOnlyPost.hasImage).toBe(true);
+    expect(inlineOnlyPost.bodyExcerpt).toBe('Giúp em [ảnh]');
+
     // Student creates question (cannot self-pin)
     const p3Res = await req(fetch, env, '/api/v1/community/posts', {
       method: 'POST',

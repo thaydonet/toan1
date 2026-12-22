@@ -82,8 +82,11 @@ function generateUniquePostSlug(title: string, id: string): string {
   return `${base || 'bai-viet'}-${suffix}`;
 }
 
+const INLINE_HTTPS_IMAGE_RE = /!\[[^\]]*\]\(https:\/\/[^\s<>"')]+\)/gi;
+
 function buildBodyExcerpt(bodyMd: string): string {
   const compact = bodyMd
+    .replace(INLINE_HTTPS_IMAGE_RE, '[ảnh]')
     .replace(/\|\|([^|]+)\|\|/g, '[ẩn]')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/\s+/g, ' ')
@@ -135,7 +138,7 @@ function toPostSummary(row: CommunityPostRow, viewerUpvoted: boolean): Community
     topic: row.topic,
     difficulty: row.difficulty,
     tags: parseTagsJson(row.tags_json),
-    hasImage: Boolean(row.image_url),
+    hasImage: Boolean(row.image_url) || /!\[[^\]]*\]\(https:\/\/[^\s<>"')]+\)/i.test(row.body_md),
     hasHint: row.hint_md.trim().length > 0,
     hasSolution: row.solution_md.trim().length > 0,
     contextType: row.context_type,
