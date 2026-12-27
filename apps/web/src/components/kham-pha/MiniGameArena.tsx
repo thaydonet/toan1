@@ -107,7 +107,6 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
 
   useEffect(() => {
     resetInputsForRound(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.slug]);
 
   const currentPrompt = useMemo(() => {

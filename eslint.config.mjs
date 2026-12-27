@@ -99,6 +99,17 @@ export default [
     },
   },
   {
+    files: ['apps/web/public/sw.js'],
+    languageOptions: {
+      globals: {
+        self: 'readonly',
+        caches: 'readonly',
+        fetch: 'readonly',
+        URL: 'readonly',
+      },
+    },
+  },
+  {
     rules: {
       'no-eval': 'error',
       'no-implied-eval': 'error',

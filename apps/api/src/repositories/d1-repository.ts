@@ -113,7 +113,6 @@ const EXAM_SUMMARY_COLUMN_LIST = [
   'updated_at',
 ] as const;
 
-const EXAM_SUMMARY_COLS = EXAM_SUMMARY_COLUMN_LIST.join(', ');
 const EXAM_SUMMARY_COLS_ALIASED = EXAM_SUMMARY_COLUMN_LIST.map((col) => `e.${col}`).join(', ');
 const EXAM_SUMMARY_COLS_ALIASED_NO_VIEW = EXAM_SUMMARY_COLUMN_LIST.filter(
   (col) => col !== 'view_count',

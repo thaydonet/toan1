@@ -198,7 +198,13 @@ const jsonLd = {
       </aside>
 
       <div class="thpt-content-area">
-        <button type="button" class="thpt-mobile-sidebar-btn" id="thptSidebarToggle">
+        <button
+          type="button"
+          class="thpt-mobile-sidebar-btn"
+          id="thptSidebarToggle"
+          aria-controls="thptSidebar"
+          aria-expanded="true"
+        >
           ☰ Mục lục {gradeName}
         </button>
 
@@ -276,7 +282,12 @@ const jsonLd = {
             </div>
 
             <section id="ngan-hang-d1" style="margin-top:1.5rem;">
-              <ThptBankPracticePanel client:visible grade={safeGrade} />
+              <ThptBankPracticePanel
+                client:visible
+                grade={safeGrade}
+                chapterLabel={chapterLabel}
+                lessonTitle={title}
+              />
             </section>
 
             <p
@@ -322,19 +333,37 @@ const jsonLd = {
     const scope = document.querySelector('.thpt-lesson-scope');
     if (!scope) return;
 
-    // Mobile sidebar toggle
+    // Sidebar toggle (supports both desktop collapse and mobile drawer)
+    const shell = scope.querySelector('.thpt-shell');
     const sidebar = document.getElementById('thptSidebar');
     const backdrop = document.getElementById('thptSidebarBackdrop');
     const openBtn = document.getElementById('thptSidebarToggle');
     const closeBtn = document.getElementById('thptSidebarClose');
+    const isDesktop = () => window.matchMedia('(min-width: 961px)').matches;
     const setOpen = (open) => {
-      sidebar?.classList.toggle('is-open', open);
-      backdrop?.classList.toggle('is-open', open);
-      document.body.style.overflow = open ? 'hidden' : '';
+      if (isDesktop()) {
+        shell?.classList.toggle('is-sidebar-collapsed', !open);
+        sidebar?.classList.remove('is-open');
+        backdrop?.classList.remove('is-open');
+        document.body.style.overflow = '';
+      } else {
+        shell?.classList.remove('is-sidebar-collapsed');
+        sidebar?.classList.toggle('is-open', open);
+        backdrop?.classList.toggle('is-open', open);
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+      openBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
     openBtn?.addEventListener('click', () => setOpen(true));
     closeBtn?.addEventListener('click', () => setOpen(false));
     backdrop?.addEventListener('click', () => setOpen(false));
+    window.addEventListener('resize', () => {
+      if (isDesktop()) {
+        sidebar?.classList.remove('is-open');
+        backdrop?.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+    });
 
     // Local progress toggle
     const STORAGE_KEY = 'toan1:hoc-toan-secondary-progress:v1';

@@ -607,6 +607,7 @@ export async function fetchQuizBankQuestionsByGrade(
   grade: 10 | 11 | 12,
   options: {
     chapterId?: number;
+    lessonId?: number;
     difficulty?: ExamDifficulty;
     onlyMcq?: boolean;
     count?: number;
@@ -627,6 +628,7 @@ export async function fetchQuizBankQuestionsByGrade(
   const result = await searchQuizBankQuestions({
     subjectId: subject.id,
     chapterId: options.chapterId,
+    lessonId: options.lessonId,
     type: options.onlyMcq ? 'mcq' : undefined,
     difficulty: options.difficulty,
     page: 1,

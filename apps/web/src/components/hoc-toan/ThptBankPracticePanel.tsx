@@ -1,21 +1,176 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ExamDifficulty, ExamQuestion } from '@toan1/shared';
 import { Play, RefreshCw } from 'lucide-react';
 import {
   fetchQuizBankChapters,
+  fetchQuizBankHierarchy,
+  fetchQuizBankLessons,
   fetchQuizBankQuestionsByGrade,
   fetchQuizBankSubjects,
-  type QuizBankChapter,
+  type QuizBankHierarchyChapter,
+  type QuizBankLesson,
 } from '../../lib/exam/quizbankApi';
 import ExamMathContent from '../exam/ExamMathContent';
 
 interface ThptBankPracticePanelProps {
   grade: 10 | 11 | 12;
+  chapterLabel?: string;
+  lessonTitle?: string;
 }
 
-export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
-  const [chapters, setChapters] = useState<QuizBankChapter[]>([]);
+const ROMAN_MAP: Record<string, number> = {
+  i: 1,
+  ii: 2,
+  iii: 3,
+  iv: 4,
+  v: 5,
+  vi: 6,
+  vii: 7,
+  viii: 8,
+  ix: 9,
+  x: 10,
+  xi: 11,
+  xii: 12,
+};
+
+function normalizeVi(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function extractNumberAfterKeyword(raw: string, keywordRegex: RegExp): number | null {
+  const norm = normalizeVi(raw);
+  const match = keywordRegex.exec(norm);
+  if (!match?.[1]) return null;
+  const token = match[1];
+  if (/^\d+$/.test(token)) return Number.parseInt(token, 10);
+  return ROMAN_MAP[token] ?? null;
+}
+
+function extractChapterNumber(raw: string): number | null {
+  return extractNumberAfterKeyword(raw, /\bchuong\s+([ivx]+|\d+)\b/);
+}
+
+function extractLessonNumber(raw: string): number | null {
+  return extractNumberAfterKeyword(raw, /\bbai\s+(\d+)\b/);
+}
+
+function isReviewLesson(raw: string): boolean {
+  const norm = normalizeVi(raw);
+  return /\bon\s*(?:tap\s*)?chuong\b/.test(norm) || /\bbai\s*tap\s*cuoi\s*chuong\b/.test(norm);
+}
+
+const STOP_WORDS = new Set([
+  'va',
+  'cua',
+  'cac',
+  'cho',
+  'voi',
+  'trong',
+  'bai',
+  'chuong',
+  'toan',
+  'ham',
+  'so',
+  'tap',
+  'on',
+]);
+
+function tokenize(raw: string): Set<string> {
+  return new Set(
+    normalizeVi(raw)
+      .split(/\s+/)
+      .filter((t) => t.length >= 2 && !STOP_WORDS.has(t)),
+  );
+}
+
+function overlapScore(a: string, b: string): number {
+  const setA = tokenize(a);
+  const setB = tokenize(b);
+  if (setA.size === 0 || setB.size === 0) return 0;
+  let hits = 0;
+  for (const token of setA) {
+    if (setB.has(token)) hits += 1;
+  }
+  return hits / Math.max(setA.size, setB.size);
+}
+
+function findBestChapter(
+  chapters: readonly QuizBankHierarchyChapter[],
+  chapterLabel?: string,
+  lessonTitle?: string,
+): QuizBankHierarchyChapter | null {
+  if (chapters.length === 0) return null;
+  const query = chapterLabel?.trim() || lessonTitle?.trim() || '';
+  if (!query) return null;
+
+  const targetNum = extractChapterNumber(query);
+  let best: QuizBankHierarchyChapter | null = null;
+  let bestScore = 0;
+
+  for (const ch of chapters) {
+    let score = overlapScore(query, ch.name) * 10;
+    const chNum = extractChapterNumber(ch.name);
+    if (targetNum !== null && chNum === targetNum) {
+      score += 20;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = ch;
+    }
+  }
+
+  return bestScore >= 2 ? best : null;
+}
+
+function findBestLesson(
+  lessons: readonly QuizBankLesson[],
+  lessonTitle?: string,
+): QuizBankLesson | null {
+  if (lessons.length === 0 || !lessonTitle?.trim() || isReviewLesson(lessonTitle)) return null;
+
+  const targetNum = extractLessonNumber(lessonTitle);
+  const normTitle = normalizeVi(lessonTitle);
+  let best: QuizBankLesson | null = null;
+  let bestScore = 0;
+
+  for (const lesson of lessons) {
+    const normName = normalizeVi(lesson.name);
+    let score = overlapScore(lessonTitle, lesson.name) * 12;
+    const lessonNum = extractLessonNumber(lesson.name);
+
+    if (targetNum !== null && lessonNum === targetNum) {
+      score += 20;
+    }
+    if (normName === normTitle) {
+      score += 30;
+    } else if (normName.includes(normTitle) || normTitle.includes(normName)) {
+      score += 8;
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = lesson;
+    }
+  }
+
+  return bestScore >= 4 ? best : null;
+}
+
+export function ThptBankPracticePanel({
+  grade,
+  chapterLabel,
+  lessonTitle,
+}: ThptBankPracticePanelProps) {
+  const [chapters, setChapters] = useState<QuizBankHierarchyChapter[]>([]);
   const [selectedChapterId, setSelectedChapterId] = useState<number>(0);
+  const [selectedLessonId, setSelectedLessonId] = useState<number>(0);
   const [difficulty, setDifficulty] = useState<'all' | ExamDifficulty>('all');
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -24,28 +179,94 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
 
   useEffect(() => {
     setSelectedChapterId(0);
+    setSelectedLessonId(0);
     setQuestions([]);
     setAnswers({});
     setError('');
     let active = true;
-    void fetchQuizBankSubjects()
-      .then((subjects) => {
-        const match = subjects.find(
+
+    const loadHierarchy = async (): Promise<QuizBankHierarchyChapter[]> => {
+      try {
+        const hierarchy = await fetchQuizBankHierarchy();
+        const match = hierarchy.find(
           (s) => s.grade === grade || new RegExp(`toán\\s*${grade}\\b`, 'i').test(s.name),
         );
-        if (!match) return [];
-        return fetchQuizBankChapters(match.id);
-      })
+        if (match?.chapters?.length) {
+          return match.chapters;
+        }
+      } catch {
+        // Fallback to chapter/lesson endpoints below
+      }
+
+      const subjects = await fetchQuizBankSubjects();
+      const match = subjects.find(
+        (s) => s.grade === grade || new RegExp(`toán\\s*${grade}\\b`, 'i').test(s.name),
+      );
+      if (!match) return [];
+      const chList = await fetchQuizBankChapters(match.id);
+      const withLessons = await Promise.all(
+        chList.map(async (ch) => {
+          const ls = await fetchQuizBankLessons(ch.id).catch(() => []);
+          return {
+            ...ch,
+            lessons: ls.map((l) => ({ ...l, question_types: [] })),
+          };
+        }),
+      );
+      return withLessons;
+    };
+
+    void loadHierarchy()
       .then((list) => {
-        if (active) setChapters(list);
+        if (!active) return;
+        setChapters(list);
+
+        const matchedChapter = findBestChapter(list, chapterLabel, lessonTitle);
+        if (matchedChapter) {
+          setSelectedChapterId(matchedChapter.id);
+          const matchedLesson = findBestLesson(matchedChapter.lessons, lessonTitle);
+          if (matchedLesson) {
+            setSelectedLessonId(matchedLesson.id);
+          }
+          return;
+        }
+
+        // If chapter wasn't matched directly, try matching lesson across all chapters of the grade
+        if (lessonTitle && !isReviewLesson(lessonTitle)) {
+          const allLessons: Array<{ chapterId: number; lesson: QuizBankLesson }> = [];
+          for (const ch of list) {
+            for (const l of ch.lessons) {
+              allLessons.push({ chapterId: ch.id, lesson: l });
+            }
+          }
+          const bestLesson = findBestLesson(
+            allLessons.map((x) => x.lesson),
+            lessonTitle,
+          );
+          if (bestLesson) {
+            setSelectedChapterId(bestLesson.chapter_id);
+            setSelectedLessonId(bestLesson.id);
+          }
+        }
       })
       .catch(() => {
         if (active) setChapters([]);
       });
+
     return () => {
       active = false;
     };
-  }, [grade]);
+  }, [grade, chapterLabel, lessonTitle]);
+
+  const currentChapter = useMemo(
+    () => chapters.find((ch) => ch.id === selectedChapterId) ?? null,
+    [chapters, selectedChapterId],
+  );
+  const availableLessons = currentChapter?.lessons ?? [];
+  const currentLesson = useMemo(
+    () => availableLessons.find((l) => l.id === selectedLessonId) ?? null,
+    [availableLessons, selectedLessonId],
+  );
 
   const loadPracticeSet = async () => {
     setLoading(true);
@@ -54,12 +275,13 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
     try {
       const res = await fetchQuizBankQuestionsByGrade(grade, {
         chapterId: selectedChapterId || undefined,
+        lessonId: selectedLessonId || undefined,
         difficulty: difficulty !== 'all' ? difficulty : undefined,
         onlyMcq: true,
         count: 10,
       });
       if (res.questions.length === 0) {
-        setError('Chưa tìm thấy câu hỏi trắc nghiệm phù hợp cho mục này.');
+        setError('Chưa tìm thấy câu hỏi trắc nghiệm phù hợp cho bài/mục này.');
         setQuestions([]);
       } else {
         setQuestions(res.questions);
@@ -83,65 +305,39 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
 
   return (
     <section
-      style={{
-        marginTop: '1.25rem',
-        padding: '1.15rem',
-        borderRadius: '1rem',
-        border: '2px solid #c4dfcf',
-        background: '#ffffff',
-      }}
+      className="thpt-d1-panel"
       aria-label={`Luyện tập nhanh Toán ${grade} từ Ngân hàng`}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '0.75rem',
-          marginBottom: '0.85rem',
-        }}
-      >
+      <div className="thpt-d1-head">
         <div>
-          <span
-            style={{
-              display: 'inline-block',
-              fontSize: '0.74rem',
-              fontWeight: 800,
-              color: '#065f46',
-              background: '#d1fae5',
-              padding: '0.2rem 0.6rem',
-              borderRadius: '999px',
-              marginBottom: '0.3rem',
-            }}
-          >
-            ☁️ NGÂN HÀNG CÂU HỎI D1
-          </span>
-          <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800 }}>
-            Luyện tập nhanh Toán {grade} (Trắc nghiệm &amp; Lời giải chi tiết)
+          <div className="thpt-d1-badge-row">
+            <span className="thpt-d1-badge">☁️ NGÂN HÀNG CÂU HỎI D1</span>
+            {(currentLesson || currentChapter) && (
+              <span className="thpt-d1-match-chip">
+                🎯 {currentLesson ? currentLesson.name : currentChapter?.name}
+              </span>
+            )}
+          </div>
+          <h3 className="thpt-d1-title">
+            Luyện tập nhanh{' '}
+            {currentLesson
+              ? currentLesson.name
+              : lessonTitle
+                ? lessonTitle
+                : `Toán ${grade}`}{' '}
+            (Trắc nghiệm &amp; Lời giải chi tiết)
           </h3>
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.6rem',
-          alignItems: 'center',
-          marginBottom: '0.9rem',
-        }}
-      >
+      <div className="thpt-d1-controls">
         <select
+          className="thpt-d1-select"
           aria-label="Chọn chương luyện tập"
           value={selectedChapterId}
-          onChange={(e) => setSelectedChapterId(Number(e.target.value))}
-          style={{
-            flex: '1 1 220px',
-            padding: '0.5rem 0.75rem',
-            borderRadius: '0.6rem',
-            border: '1.5px solid #cbd5e1',
-            background: '#ffffff',
+          onChange={(e) => {
+            setSelectedChapterId(Number(e.target.value));
+            setSelectedLessonId(0);
           }}
         >
           <option value={0}>Tất cả chương Toán {grade}</option>
@@ -152,16 +348,27 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
           ))}
         </select>
 
+        {availableLessons.length > 0 && (
+          <select
+            className="thpt-d1-select"
+            aria-label="Chọn bài học luyện tập"
+            value={selectedLessonId}
+            onChange={(e) => setSelectedLessonId(Number(e.target.value))}
+          >
+            <option value={0}>Tất cả bài trong chương</option>
+            {availableLessons.map((lesson) => (
+              <option key={lesson.id} value={lesson.id}>
+                {lesson.name}
+              </option>
+            ))}
+          </select>
+        )}
+
         <select
+          className="thpt-d1-select thpt-d1-select--compact"
           aria-label="Chọn mức độ"
           value={difficulty}
           onChange={(e) => setDifficulty(e.target.value as 'all' | ExamDifficulty)}
-          style={{
-            padding: '0.5rem 0.75rem',
-            borderRadius: '0.6rem',
-            border: '1.5px solid #cbd5e1',
-            background: '#ffffff',
-          }}
         >
           <option value="all">Tất cả mức độ</option>
           <option value="easy">Dễ</option>
@@ -171,7 +378,7 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
 
         <button
           type="button"
-          className="home-button small"
+          className="thpt-d1-btn-primary"
           disabled={loading}
           onClick={() => void loadPracticeSet()}
         >
@@ -184,35 +391,11 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
         </button>
       </div>
 
-      {error && (
-        <div
-          style={{
-            padding: '0.7rem 0.9rem',
-            borderRadius: '0.65rem',
-            background: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#991b1b',
-            fontSize: '0.86rem',
-            marginBottom: '0.75rem',
-          }}
-        >
-          {error}
-        </div>
-      )}
+      {error && <div className="thpt-d1-error">{error}</div>}
 
       {questions.length > 0 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-          <div
-            style={{
-              padding: '0.6rem 0.85rem',
-              borderRadius: '0.65rem',
-              background: '#f0fdf4',
-              border: '1px solid #bbf7d0',
-              fontSize: '0.86rem',
-              fontWeight: 700,
-              color: '#166534',
-            }}
-          >
+        <div className="thpt-d1-list">
+          <div className="thpt-d1-scorebar">
             Đã trả lời: {answeredCount}/{questions.length} · Số câu đúng: {correctCount}/
             {questions.length}
           </div>
@@ -228,41 +411,23 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
             ];
 
             return (
-              <div
-                key={q.id}
-                style={{
-                  padding: '0.95rem',
-                  borderRadius: '0.85rem',
-                  border: '1.5px solid #e2e8f0',
-                  background: '#fafcfb',
-                }}
-              >
-                <div style={{ fontWeight: 700, marginBottom: '0.6rem', lineHeight: 1.55 }}>
-                  <span style={{ color: '#007f4f', marginRight: '0.4rem' }}>Câu {idx + 1}:</span>
+              <div key={q.id} className="thpt-d1-card">
+                <div className="thpt-d1-question">
+                  <span className="thpt-d1-qnum">Câu {idx + 1}:</span>
                   <ExamMathContent content={q.question} inline />
                 </div>
 
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                    gap: '0.5rem',
-                  }}
-                >
+                <div className="thpt-d1-options">
                   {opts.map((opt) => {
                     const isPicked = picked === opt.key;
                     const isCorrect = opt.key === correctLetter;
-                    let borderColor = '#cbd5e1';
-                    let background = '#ffffff';
-                    if (picked) {
-                      if (isCorrect) {
-                        borderColor = '#16a34a';
-                        background = '#dcfce7';
-                      } else if (isPicked) {
-                        borderColor = '#dc2626';
-                        background = '#fee2e2';
-                      }
-                    }
+                    const stateClass = picked
+                      ? isCorrect
+                        ? ' is-correct'
+                        : isPicked
+                          ? ' is-wrong'
+                          : ' is-dimmed'
+                      : '';
 
                     return (
                       <button
@@ -270,43 +435,26 @@ export function ThptBankPracticePanel({ grade }: ThptBankPracticePanelProps) {
                         type="button"
                         disabled={Boolean(picked)}
                         onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
-                        style={{
-                          padding: '0.55rem 0.75rem',
-                          borderRadius: '0.6rem',
-                          border: `1.5px solid ${borderColor}`,
-                          background,
-                          textAlign: 'left',
-                          cursor: picked ? 'default' : 'pointer',
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: '0.4rem',
-                        }}
+                        className={`thpt-d1-option${stateClass}`}
                       >
-                        <strong>{opt.key}.</strong>
-                        <ExamMathContent content={opt.val} inline />
+                        <span className="thpt-d1-option-key">{opt.key}</span>
+                        <span className="thpt-d1-option-body">
+                          <ExamMathContent content={opt.val} inline />
+                        </span>
                       </button>
                     );
                   })}
                 </div>
 
                 {picked && (
-                  <div
-                    style={{
-                      marginTop: '0.65rem',
-                      padding: '0.65rem 0.8rem',
-                      borderRadius: '0.6rem',
-                      background: '#f8fafc',
-                      border: '1px solid #e2e8f0',
-                      fontSize: '0.86rem',
-                    }}
-                  >
+                  <div className="thpt-d1-explain">
                     <strong>
                       {picked === correctLetter
                         ? '✅ Chính xác!'
                         : `❌ Chưa đúng. Đáp án ${correctLetter}.`}
                     </strong>
                     {q.explanation && (
-                      <div style={{ marginTop: '0.3rem' }}>
+                      <div className="thpt-d1-explain-body">
                         <ExamMathContent content={q.explanation} />
                       </div>
                     )}

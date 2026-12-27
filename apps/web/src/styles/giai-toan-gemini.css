@@ -43,8 +43,9 @@
 
 @media (min-width: 960px) {
   .gm-shell {
-    grid-template-columns: 300px minmax(0, 1fr);
-    height: calc(100vh - 4.2rem);
+    grid-template-columns: clamp(300px, 24vw, 350px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 4.2rem);
     min-height: 620px;
     transition: grid-template-columns 0.2s ease;
   }
@@ -62,6 +63,7 @@
   border-right: 1px solid var(--gm-border);
   overflow: hidden;
   min-width: 0;
+  min-height: 0;
   height: 100%;
 }
 
@@ -200,8 +202,10 @@
 
 .gm-sidebar__scroll {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 0.5rem 0.65rem 1.25rem;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.65rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 .gm-sidebar__scroll::-webkit-scrollbar {
@@ -224,9 +228,13 @@
   border-radius: 12px;
 }
 
+.gm-cmd-group[hidden] {
+  display: none;
+}
+
 .gm-cmd-group__title {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.4rem;
   padding: 0.5rem 0.55rem;
@@ -235,6 +243,7 @@
   list-style: none;
   font-size: 0.77rem;
   font-weight: 700;
+  line-height: 1.35;
   color: var(--gm-ink);
   user-select: none;
   transition: background-color 0.15s ease;
@@ -268,11 +277,15 @@
 
 .gm-cmd-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.25rem;
   border-radius: 10px;
-  padding-right: 0.25rem;
+  padding: 0.08rem 0.25rem 0.08rem 0;
   transition: background-color 0.15s ease;
+}
+
+.gm-cmd-row[hidden] {
+  display: none;
 }
 
 .gm-cmd-row:hover {
@@ -285,7 +298,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.12rem;
+  gap: 0.16rem;
   padding: 0.42rem 0.55rem;
   background: transparent;
   border: none;
@@ -297,9 +310,10 @@
 .gm-cmd-btn code {
   display: block;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.38;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
@@ -307,15 +321,15 @@
   background: var(--gm-code-bg);
   border: 1px solid var(--gm-border);
   border-radius: 6px;
-  padding: 0.08rem 0.38rem;
+  padding: 0.1rem 0.4rem;
 }
 
 .gm-cmd-desc {
   display: block;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.35;
   font-size: 0.72rem;
   color: var(--gm-muted);
 }
@@ -326,6 +340,7 @@
   justify-content: center;
   width: 1.65rem;
   height: 1.65rem;
+  margin-top: 0.42rem;
   border-radius: 999px;
   border: 1px solid var(--gm-border);
   background: var(--gm-bg);
