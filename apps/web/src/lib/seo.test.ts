@@ -44,6 +44,10 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/hoc-toan/trac-nghiem-thcs/lop-6/bai-1-tap-hop/');
     expect(locs).toContain('https://toan1.com/cong-cu/');
     expect(locs).toContain('https://toan1.com/cong-cu/ve-do-thi/');
+    expect(locs).toContain('https://toan1.com/cong-cu/khao-sat-ham-bac-ba/');
+    expect(locs).toContain('https://toan1.com/cong-cu/khao-sat-ham-trung-phuong/');
+    expect(locs).toContain('https://toan1.com/cong-cu/khao-sat-ham-nhat-bien/');
+    expect(locs).toContain('https://toan1.com/cong-cu/khao-sat-ham-bac-2-bac-1/');
     expect(locs).toContain('https://toan1.com/cong-cu/bo-chuyen-doi/');
     expect(locs).toContain('https://toan1.com/cong-cu/tikz2svg/');
     expect(locs).toContain('https://toan1.com/cong-cu/sua-html/');

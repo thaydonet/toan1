@@ -24,6 +24,7 @@ import {
   lessonPath,
   primaryLearningCatalogs,
 } from '../../lib/hoc-toan/service';
+import { ADMIN_PAGE_SIZE, AdminPagination, paginateItems } from './AdminPagination';
 
 interface LessonChoice {
   key: string;
@@ -45,6 +46,7 @@ export function StudentsTab() {
   // Filters & selection
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('all');
+  const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const [expandedAssignmentId, setExpandedAssignmentId] = useState<string | null>(null);
@@ -157,9 +159,18 @@ export function StudentsTab() {
     });
   }, [students, search, classFilter]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [search, classFilter]);
+
+  const pagination = useMemo(
+    () => paginateItems(filteredStudents, page, ADMIN_PAGE_SIZE),
+    [filteredStudents, page],
+  );
+
   const selectableStudents = useMemo(
-    () => filteredStudents.filter((s) => !s.id.startsWith('guest:')),
-    [filteredStudents],
+    () => pagination.items.filter((s) => !s.id.startsWith('guest:')),
+    [pagination.items],
   );
 
   const allSelected =
@@ -943,7 +954,7 @@ export function StudentsTab() {
                 </tr>
               </thead>
               <tbody>
-                {filteredStudents.map((r) => {
+                {pagination.items.map((r) => {
                   const isGuest = r.id.startsWith('guest:');
                   const isChecked = selectedIds.includes(r.id);
                   return (
@@ -1020,6 +1031,13 @@ export function StudentsTab() {
             </table>
           </div>
         )}
+        <AdminPagination
+          page={pagination.page}
+          totalItems={filteredStudents.length}
+          pageSize={ADMIN_PAGE_SIZE}
+          itemLabel="học sinh"
+          onPageChange={setPage}
+        />
       </div>
 
       <div className="admin-card">

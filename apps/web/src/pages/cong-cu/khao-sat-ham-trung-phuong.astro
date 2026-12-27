@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import QuarticFunctionSurvey from '../../components/cong-cu/QuarticFunctionSurvey';
+
+const description =
+  'Công cụ khảo sát sự biến thiên và vẽ đồ thị hàm số trùng phương y = ax⁴ + bx² + c chuẩn SGK Toán 12: tập xác định, đạo hàm, cực trị, bảng biến thiên, đồ thị, nhận xét và in PDF A4.';
+---
+
+<BaseLayout
+  title="Khảo sát hàm số trùng phương Toán 12 chuẩn SGK & Vẽ đồ thị | TOAN1.COM"
+  description={description}
+  keywords={[
+    'khảo sát hàm số trùng phương',
+    'khảo sát hàm bậc bốn trùng phương toán 12',
+    'bảng biến thiên hàm trùng phương',
+    'vẽ đồ thị hàm trùng phương',
+    'in pdf khảo sát hàm số',
+  ]}
+  canonicalPath="/cong-cu/khao-sat-ham-trung-phuong"
+>
+  <section class="section cubic-page-section" style="padding-top: 1rem;">
+    <div class="container">
+      <QuarticFunctionSurvey client:load />
+    </div>
+  </section>
+
+  <style is:global>
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 13mm 14mm;
+      }
+
+      html,
+      body,
+      :root[data-theme='dark'] body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .site-header,
+      .site-footer,
+      .mobile-bottom-nav,
+      .skip-link,
+      .cubic-no-print {
+        display: none !important;
+      }
+
+      .cubic-page-section {
+        padding: 0 !important;
+      }
+
+      .cubic-page-section > .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .cubic-print-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        gap: 1rem !important;
+      }
+
+      .cubic-print-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</BaseLayout>

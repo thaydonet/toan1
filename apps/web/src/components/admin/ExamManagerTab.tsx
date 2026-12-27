@@ -3,6 +3,7 @@ import type { AdminExamDetail, AdminExamSummary } from '@toan1/shared';
 import { Check, Copy, Edit3, ExternalLink, RefreshCw, Trash2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
 import { toVietnamDateTimeLocalInput } from '../../lib/exam/formatters';
+import { ADMIN_PAGE_SIZE, AdminPagination, paginateItems } from './AdminPagination';
 import { ExamDraftEditor, type ExamEditorDraft } from './ExamDraftEditor';
 
 export function ExamManagerTab() {
@@ -11,6 +12,7 @@ export function ExamManagerTab() {
   const [loadingEditId, setLoadingEditId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editingDraft, setEditingDraft] = useState<ExamEditorDraft | null>(null);
 
@@ -41,6 +43,15 @@ export function ExamManagerTab() {
         e.slug.toLowerCase().includes(q),
     );
   }, [exams, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  const pagination = useMemo(
+    () => paginateItems(filtered, page, ADMIN_PAGE_SIZE),
+    [filtered, page],
+  );
 
   const handleDelete = async (exam: AdminExamSummary) => {
     if (!window.confirm(`Bạn có chắc muốn xóa đề "${exam.title}" và toàn bộ bài nộp liên quan?`)) {
@@ -154,7 +165,7 @@ export function ExamManagerTab() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((exam) => {
+              {pagination.items.map((exam) => {
                 const examUrl =
                   typeof window !== 'undefined'
                     ? `${window.location.origin}/thi-toan/lam-bai/?slug=${encodeURIComponent(exam.slug)}`
@@ -235,6 +246,13 @@ export function ExamManagerTab() {
           </table>
         </div>
       )}
+      <AdminPagination
+        page={pagination.page}
+        totalItems={filtered.length}
+        pageSize={ADMIN_PAGE_SIZE}
+        itemLabel="đề thi"
+        onPageChange={setPage}
+      />
 
       {editingDraft && (
         <div

@@ -104,6 +104,10 @@ export function getSitemapEntries(
 
   const congCuPages = [
     '/cong-cu/ve-do-thi/',
+    '/cong-cu/khao-sat-ham-bac-ba/',
+    '/cong-cu/khao-sat-ham-trung-phuong/',
+    '/cong-cu/khao-sat-ham-nhat-bien/',
+    '/cong-cu/khao-sat-ham-bac-2-bac-1/',
     '/cong-cu/bo-chuyen-doi/',
     '/cong-cu/tikz2svg/',
     '/cong-cu/sua-html/',

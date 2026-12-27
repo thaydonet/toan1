@@ -13,6 +13,7 @@ import {
 } from '../../lib/exam/formatters';
 import ExamMathContent from '../exam/ExamMathContent';
 import EssayAnswerView from '../exam/EssayAnswerView';
+import { ADMIN_PAGE_SIZE, AdminPagination, paginateItems } from './AdminPagination';
 
 export function TeacherResultsTab() {
   const [submissions, setSubmissions] = useState<AdminSubmissionSummary[]>([]);
@@ -22,6 +23,7 @@ export function TeacherResultsTab() {
   const [examFilter, setExamFilter] = useState('all');
   const [pendingOnly, setPendingOnly] = useState(false);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
 
   // Grading modal
   const [detail, setDetail] = useState<AdminSubmissionDetail | null>(null);
@@ -66,6 +68,15 @@ export function TeacherResultsTab() {
       );
     });
   }, [submissions, examFilter, pendingOnly, search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [examFilter, pendingOnly, search]);
+
+  const pagination = useMemo(
+    () => paginateItems(filtered, page, ADMIN_PAGE_SIZE),
+    [filtered, page],
+  );
 
   const analytics = useMemo(() => {
     const total = filtered.length;
@@ -303,7 +314,7 @@ export function TeacherResultsTab() {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((s) => (
+                {pagination.items.map((s) => (
                   <tr key={s.id}>
                     <td>
                       <strong>{s.studentCode || '—'}</strong>
@@ -364,6 +375,13 @@ export function TeacherResultsTab() {
             </table>
           </div>
         )}
+        <AdminPagination
+          page={pagination.page}
+          totalItems={filtered.length}
+          pageSize={ADMIN_PAGE_SIZE}
+          itemLabel="bài nộp"
+          onPageChange={setPage}
+        />
       </div>
 
       {detail && (
