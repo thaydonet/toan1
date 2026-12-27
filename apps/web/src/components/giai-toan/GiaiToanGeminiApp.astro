@@ -123,6 +123,44 @@ const QUICK_INSERTS = [
           <span>Giải Toán</span>
         </div>
       </div>
+
+      <div class="gm-topbar__actions">
+        <button
+          type="button"
+          class="gm-ai-pill"
+          id="aiConfigBtn"
+          aria-label="Cấu hình Gemini API Key cho đọc đề và OCR"
+          title="Cấu hình Gemini API Key cá nhân (đọc đề tự nhiên & ảnh OCR)"
+        >
+          <span aria-hidden="true">✨</span>
+          <span>AI</span>
+          <span class="gm-ai-dot" id="aiConfigDot" hidden></span>
+        </button>
+
+        <div
+          class="gm-mode-switch"
+          id="viewModeSwitch"
+          role="group"
+          aria-label="Chế độ hiển thị lời giải"
+        >
+          <button
+            type="button"
+            class="gm-mode-btn is-active"
+            data-view-mode="answer-first"
+            aria-pressed="true"
+          >
+            Đáp án trước
+          </button>
+          <button
+            type="button"
+            class="gm-mode-btn"
+            data-view-mode="steps-first"
+            aria-pressed="false"
+          >
+            Xem từng bước
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="gm-chat-scroll" id="chatArea">
@@ -152,6 +190,8 @@ const QUICK_INSERTS = [
 
     <div class="gm-prompt-dock">
       <div class="sc-input-wrap">
+        <div class="gm-math-preview" id="mathPreview" hidden aria-live="polite"></div>
+
         <div class="gm-prompt-card">
           <button
             type="button"
@@ -175,10 +215,60 @@ const QUICK_INSERTS = [
           <textarea
             id="mathInput"
             class="sc-input"
-            placeholder="Nhập bài toán hoặc gõ / để chọn lệnh... (↑ lệnh cũ)"
+            placeholder="Nhập bài toán, viết đề tiếng Việt hoặc dán ảnh (Ctrl+V)..."
             rows="1"
             autocomplete="off"
             spellcheck="false"></textarea>
+
+          <button
+            type="button"
+            class="gm-input-icon-btn"
+            id="mathKeyboardBtn"
+            aria-label="Mở bàn phím toán học"
+            aria-expanded="false"
+            aria-controls="mathKeyboardPanel"
+            title="Bàn phím toán học"
+          >
+            <svg
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              viewBox="0 0 24 24"
+            >
+              <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+              <path
+                stroke-linecap="round"
+                d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 16h8"
+              ></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="gm-input-icon-btn"
+            id="ocrUploadBtn"
+            aria-label="Tải ảnh hoặc chụp đề toán (OCR)"
+            title="Tải ảnh / chụp đề toán (OCR)"
+          >
+            <svg
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 8a2 2 0 012-2h2l1.5-2h5L16 6h2a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"
+              ></path>
+              <circle cx="12" cy="13" r="3.5"></circle>
+            </svg>
+          </button>
+          <input type="file" id="ocrFileInput" accept="image/*" capture="environment" hidden />
 
           <button
             type="button"
@@ -201,6 +291,8 @@ const QUICK_INSERTS = [
           </button>
         </div>
 
+        <div class="gm-math-kb" id="mathKeyboardPanel" hidden></div>
+
         <div class="gm-quick-row" aria-label="Lệnh chèn nhanh">
           {
             QUICK_INSERTS.map((q) => (
@@ -218,6 +310,43 @@ const QUICK_INSERTS = [
       </div>
     </div>
   </section>
+
+  <!-- Compact AI Key Configuration Modal (shared with toan1:gemini-config) -->
+  <div
+    class="gm-ai-modal"
+    id="aiConfigModal"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="aiModalTitle"
+  >
+    <div class="gm-ai-modal__backdrop" data-ai-close></div>
+    <div class="gm-ai-modal__card">
+      <div class="gm-ai-modal__head">
+        <h2 id="aiModalTitle">Cấu hình AI đọc đề & OCR</h2>
+        <button type="button" class="gm-icon-btn" data-ai-close aria-label="Đóng">✕</button>
+      </div>
+      <p class="gm-ai-modal__desc">
+        AI chỉ dùng để <strong>dịch đề bằng lời / đọc ảnh OCR</strong> sang lệnh chuẩn. Đáp án và lời
+        giải từng bước vẫn do bộ giải toán cục bộ tính chính xác.
+      </p>
+      <label class="gm-ai-label" for="aiKeyInput">Gemini API Key cá nhân (tùy chọn)</label>
+      <input
+        type="password"
+        id="aiKeyInput"
+        class="gm-ai-input"
+        placeholder="AIzaSy... (để trống nếu dùng máy chủ TOAN1)"
+        autocomplete="off"
+      />
+      <p class="gm-ai-note" id="aiModalStatus"></p>
+      <div class="gm-ai-modal__foot">
+        <button type="button" class="gm-ai-btn gm-ai-btn--ghost" id="aiKeyClearBtn">Xóa key</button>
+        <button type="button" class="gm-ai-btn gm-ai-btn--primary" id="aiKeySaveBtn">
+          Lưu cấu hình
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>

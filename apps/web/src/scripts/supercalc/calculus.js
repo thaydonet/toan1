@@ -1,4 +1,10 @@
 import { roundNice } from './format';
+import {
+  buildDefiniteIntegralSteps,
+  buildDerivativeSteps,
+  buildIndefiniteIntegralSteps,
+  buildLimitSteps,
+} from './steps';
 
 export function doLimit(exprStr, varName, valStr) {
   try {
@@ -15,6 +21,7 @@ export function doLimit(exprStr, varName, valStr) {
         value: result.toString(),
         latex: `\\lim_{${varName} \\to ${displayValStr}} \\left( ${parseTex} \\right) = ${result.toTeX()}`,
         detail: `<strong>Giới hạn hàm số</strong> khi $${varName}$ tiến tới $${valStr === 'Infinity' ? '+\\infty' : valStr}$`,
+        steps: buildLimitSteps(exprStr, varName, valStr, result),
       };
     }
     throw new Error('Tính giới hạn cần thư viện Nerdamer.');
@@ -52,9 +59,11 @@ export function doDerivative(exprStr, varName, atValue, order = 1) {
     let parseTex = node.toTex({ parenthesis: 'auto' });
 
     // Calculate taking N derivatives
+    const drvByOrder = [];
     for (let i = 0; i < order; i++) {
       drvNode = math.derivative(drvNode, varName);
       drvNode = math.simplify(drvNode); // Tự động rút gọn sau khi đạo hàm tránh tràn bộ nhớ
+      drvByOrder.push(drvNode);
     }
 
     const simplified = drvNode;
@@ -71,12 +80,14 @@ export function doDerivative(exprStr, varName, atValue, order = 1) {
         value: String(roundNice(val)),
         latex: `\\left. ${derivNotation} \\left( ${parseTex} \\right) \\right|_{${varName}=${atValue}} = ${roundNice(val)}`,
         detail: `<strong>${detailLabel} tại một điểm</strong> ${varName} = ${atValue}`,
+        steps: buildDerivativeSteps(exprStr, varName, order, drvByOrder, atValue, val),
       };
     }
     return {
       value: simplified.toString(),
       latex: `${derivNotation} \\left( ${parseTex} \\right) = ${simplified.toTex()}`,
       detail: `<strong>${detailLabel}</strong> của biểu thức theo <em>${varName}</em>`,
+      steps: buildDerivativeSteps(exprStr, varName, order, drvByOrder),
     };
   } catch (e) {
     throw new Error(`Không tính được đạo hàm cấp ${order}: ` + e.message, { cause: e });
@@ -110,8 +121,32 @@ export function doIntegrate(fStr, varName, aStr, bStr) {
       value: `∫[${aStr} → ${bStr}] ${fStr} d${varName} = ${rounded}`,
       latex: `\\int_{${aStr}}^{${bStr}} ${parseTex} \\,d${varName} = ${rounded}`,
       detail: `<strong>Tích phân xác định</strong> (Simpson's rule, n=${n})`,
+      steps: buildDefiniteIntegralSteps(fStr, varName, aStr, bStr, a, b, rounded),
     };
   } catch (e) {
     throw new Error('Không tính được tích phân: ' + e.message, { cause: e });
+  }
+}
+
+export function doIndefiniteIntegrate(exprStr, varName = 'x') {
+  if (typeof nerdamer === 'undefined') {
+    throw new Error('Tính nguyên hàm cần thư viện Nerdamer.');
+  }
+  try {
+    const result = nerdamer(`integrate(${exprStr}, ${varName})`);
+    let parseTex = '';
+    try {
+      parseTex = math.parse(exprStr).toTex({ parenthesis: 'auto' });
+    } catch {
+      parseTex = nerdamer(exprStr).toTeX();
+    }
+    return {
+      value: result.toString() + ' + C',
+      latex: `\\int ${parseTex} \\,d${varName} = ` + result.toTeX() + ' + C',
+      detail: `<strong>Nguyên hàm</strong> (tích phân bất định)`,
+      steps: buildIndefiniteIntegralSteps(exprStr, varName, result),
+    };
+  } catch (e) {
+    throw new Error('Chưa thể tính nguyên hàm này (chỉ hỗ trợ hàm cơ bản).', { cause: e });
   }
 }

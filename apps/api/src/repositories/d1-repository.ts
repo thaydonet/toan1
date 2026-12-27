@@ -113,6 +113,11 @@ const EXAM_SUMMARY_COLUMN_LIST = [
 
 const EXAM_SUMMARY_COLS = EXAM_SUMMARY_COLUMN_LIST.join(', ');
 const EXAM_SUMMARY_COLS_ALIASED = EXAM_SUMMARY_COLUMN_LIST.map((col) => `e.${col}`).join(', ');
+const EXAM_SUMMARY_COLS_ALIASED_NO_VIEW = EXAM_SUMMARY_COLUMN_LIST.filter(
+  (col) => col !== 'view_count',
+)
+  .map((col) => `e.${col}`)
+  .join(', ');
 
 function slugifySegment(text: string, fallback: string): string {
   const slug = text
@@ -1509,12 +1514,15 @@ export function createD1Repository(db: D1Database): Toan1Repository {
     },
 
     async listPublicExams(gradeFilter?: string): Promise<ExamSummaryRow[]> {
+      const selectCols = `${EXAM_SUMMARY_COLS_ALIASED_NO_VIEW},
+        (e.view_count + (SELECT COUNT(*) FROM exam_attempts a WHERE a.exam_id = e.id)) AS view_count`;
       if (gradeFilter && gradeFilter !== 'all') {
         const res = await db
           .prepare(
-            `SELECT ${EXAM_SUMMARY_COLS} FROM exams
-             WHERE status = 'published' AND is_public = 1 AND grade = ?
-             ORDER BY created_at DESC`,
+            `SELECT ${selectCols}
+             FROM exams e
+             WHERE e.status = 'published' AND e.is_public = 1 AND e.grade = ?
+             ORDER BY e.created_at DESC`,
           )
           .bind(gradeFilter)
           .all<ExamSummaryRow>();
@@ -1523,9 +1531,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
       const res = await db
         .prepare(
-          `SELECT ${EXAM_SUMMARY_COLS} FROM exams
-           WHERE status = 'published' AND is_public = 1
-           ORDER BY created_at DESC`,
+          `SELECT ${selectCols}
+           FROM exams e
+           WHERE e.status = 'published' AND e.is_public = 1
+           ORDER BY e.created_at DESC`,
         )
         .all<ExamSummaryRow>();
       return res.results;

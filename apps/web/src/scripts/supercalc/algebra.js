@@ -1,4 +1,9 @@
 import { roundNice } from './format';
+import {
+  buildGeneralSolveSteps,
+  solveLinearSystemWithSteps,
+  solvePolynomialWithSteps,
+} from './steps';
 
 export function doSolveSystem(eqStr) {
   try {
@@ -41,15 +46,7 @@ export function doSolveSystem(eqStr) {
       B.push([-math.evaluate(expr, scope)]);
     });
 
-    const X = math.lusolve(A, B);
-    const prettyRoots = vars.map((v, i) => `${v} = ${roundNice(X[i][0])}`);
-    const latexRoots = vars.map((v, i) => `${v} = ${roundNice(X[i][0])}`).join('\\\\ ');
-
-    return {
-      value: prettyRoots.join(', '),
-      latex: `\\left\\{ \\begin{aligned} ${latexRoots} \\end{aligned} \\right.`,
-      detail: `<strong>Giải hệ phương trình bậc nhất</strong> ${vars.length} ẩn`,
-    };
+    return solveLinearSystemWithSteps(eqs, vars, A, B);
   } catch (e) {
     if (e.message.includes('matrix is singular') || e.message.includes('singular')) {
       return { value: 'Hệ phương trình vô nghiệm hoặc có vô số nghiệm.', error: true };
@@ -75,6 +72,9 @@ export function doSolve(eqStr, varName) {
       rhs = eqStr.substring(idx + ineqMatch[0].length).trim();
     }
 
+    const polyRes = solvePolynomialWithSteps(lhs, rhs, op, varName);
+    if (polyRes) return polyRes;
+
     const diff = `(${lhs}) - (${rhs})`;
     const diffFn = math.parse(diff).compile();
     const evalDiff = (v) => {
@@ -88,9 +88,11 @@ export function doSolve(eqStr, varName) {
 
     if (op === '=') {
       if (roots.length === 0) {
+        const resLatex = `${varName} \\in \\emptyset`;
         return {
           value: 'Không tìm được nghiệm thực trong khoảng [-200, 200]',
           detail: 'Hãy kiểm tra lại phương trình.',
+          steps: buildGeneralSolveSteps(lhs, rhs, op, varName, roots, [], resLatex),
         };
       }
       const prettyRoots = roots.map((r) => `${varName} = ${roundNice(r)}`);
@@ -103,7 +105,12 @@ export function doSolve(eqStr, varName) {
         roots.length > 1
           ? `\\left[ \\begin{aligned} ${latexRoots} \\end{aligned} \\right.`
           : `\\begin{aligned} ${latexRoots} \\end{aligned}`;
-      return { value: prettyRoots.join(', '), latex: latex, detail };
+      return {
+        value: prettyRoots.join(', '),
+        latex: latex,
+        detail,
+        steps: buildGeneralSolveSteps(lhs, rhs, op, varName, roots, [], latex),
+      };
     }
 
     // Inequality logic
@@ -131,12 +138,19 @@ export function doSolve(eqStr, varName) {
       if (validRoots.length > 0) {
         const prettyRts = validRoots.map((r) => `${varName} = ${roundNice(r)}`).join(', ');
         const ltxRts = validRoots.map((r) => `${varName} = ${roundNice(r)}`).join('\\quad ');
-        return { value: prettyRts, latex: ltxRts, detail: `<strong>Nghiệm điểm duy nhất</strong>` };
+        return {
+          value: prettyRts,
+          latex: ltxRts,
+          detail: `<strong>Nghiệm điểm duy nhất</strong>`,
+          steps: buildGeneralSolveSteps(lhs, rhs, op, varName, roots, intervals, ltxRts),
+        };
       }
+      const emptyTex = `${varName} \\in \\emptyset`;
       return {
         value: 'Bất phương trình vô nghiệm',
-        latex: `${varName} \\in \\emptyset`,
+        latex: emptyTex,
         detail: 'Trong khoảng xét [-200, 200]',
+        steps: buildGeneralSolveSteps(lhs, rhs, op, varName, roots, intervals, emptyTex),
       };
     }
 
@@ -171,6 +185,7 @@ export function doSolve(eqStr, varName) {
       value: strParts.join(' hoặc '),
       latex: latex,
       detail: `<strong>Tập nghiệm BPT</strong> (khoảng xét [-200, 200])`,
+      steps: buildGeneralSolveSteps(lhs, rhs, op, varName, roots, intervals, latex),
     };
   } catch (e) {
     throw new Error('Không thể giải: ' + e.message, { cause: e });

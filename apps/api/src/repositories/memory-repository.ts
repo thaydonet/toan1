@@ -565,7 +565,15 @@ export function createMemoryRepository(
             (!gradeFilter || gradeFilter === 'all' || exam.grade === gradeFilter),
         )
         .sort((a, b) => b.created_at.localeCompare(a.created_at))
-        .map(({ questions_json: _q, ...summary }) => summary);
+        .map(({ questions_json: _q, ...summary }) => {
+          let attemptCount = 0;
+          for (const attempt of examAttempts.values()) {
+            if (attempt.exam_id === summary.id) {
+              attemptCount += 1;
+            }
+          }
+          return { ...summary, view_count: summary.view_count + attemptCount };
+        });
     },
 
     async getExamBySlugOrId(slugOrId: string) {

@@ -56,6 +56,11 @@ export function OnlineExamList() {
 
   useEffect(() => {
     void loadExams();
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void loadExams();
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
 
   const grades = useMemo(() => {

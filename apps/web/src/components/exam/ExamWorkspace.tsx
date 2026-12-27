@@ -580,13 +580,10 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                     Nộp lúc {confirmedAt} (UTC+7)
                     {result.timeSpentSeconds !== undefined &&
                       ` · Thời gian: ${formatDurationMinSec(result.timeSpentSeconds)}`}
-                    {!isPracticeMode
-                      ? ` · ${draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}Lớp ${trimmedStudentClass || '—'} · Mã #${result.id.slice(0, 8)}`
-                      : trimmedStudentClass
-                        ? ` · Lớp ${trimmedStudentClass}`
-                        : ''}
                   </span>
-                  <strong className="exam-certificate-signature">TOAN1.COM</strong>
+                  <strong className="exam-certificate-signature">
+                    {exam?.createdByName?.trim() || 'TOAN1.COM'}
+                  </strong>
                 </div>
               </div>
             </section>

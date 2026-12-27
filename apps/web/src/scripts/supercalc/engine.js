@@ -1,7 +1,8 @@
 import { preprocess } from './preprocess';
+import { normalizeVietnameseMath } from './nlp';
 import { handleVectorCommand, handleMidpointCommand, handleCentroidCommand } from './vectors';
 import { doSolveSystem, doSolve, doEvalAt, doFactor, doSimplify, doExpand } from './algebra';
-import { doLimit, doSum, doDerivative, doIntegrate } from './calculus';
+import { doLimit, doSum, doDerivative, doIntegrate, doIndefiniteIntegrate } from './calculus';
 import { doAsymptote, doMonotonic, doExtremum, doMinMax, doTable } from './analysis';
 import { toVectorArray, formatResult, friendlyError, roundNice } from './format';
 import {
@@ -19,10 +20,18 @@ import {
 } from './stats';
 import { doDegToRad, doRadToDeg, doArithmeticTerm, doGeometricTerm } from './sequences';
 
+/**
+ * @param {string} raw
+ * @returns {import('./types').ComputeResult}
+ */
 export function compute(raw) {
   try {
-    const expr = preprocess(raw);
-    const result = smartEval(expr, raw);
+    const norm = normalizeVietnameseMath(raw);
+    const expr = preprocess(norm.command);
+    const result = smartEval(expr, norm.command);
+    if (norm.changed && result && !result.error && !result.interpretedAs) {
+      return { ...result, interpretedAs: norm.command, aiSource: 'rule' };
+    }
     return result;
   } catch (e) {
     return { value: '⚠️ ' + friendlyError(e.message, raw), error: true };
@@ -142,25 +151,7 @@ function smartEval(expr, raw) {
   const indefIntMatch = expr.match(/^(_?integrate)\(\s*(.+?)\s*(?:,\s*([A-Za-z]+))?\s*\)$/i);
   // If it only has 1 or 2 args, it's indefinite
   if (indefIntMatch) {
-    if (typeof nerdamer !== 'undefined') {
-      try {
-        // ensure implicit multi like 2x is translated if possible or let nerdamer handle it natively
-        const result = nerdamer(`integrate(${indefIntMatch[2]}, ${indefIntMatch[3] || 'x'})`);
-        let parseTex = '';
-        try {
-          parseTex = math.parse(indefIntMatch[2]).toTex({ parenthesis: 'auto' });
-        } catch {
-          parseTex = nerdamer(indefIntMatch[2]).toTeX();
-        }
-        return {
-          value: result.toString() + ' + C',
-          latex: `\\int ${parseTex} \\,d${indefIntMatch[3] || 'x'} = ` + result.toTeX() + ' + C',
-          detail: `<strong>Nguyên hàm</strong> (tích phân bất định)`,
-        };
-      } catch (e) {
-        throw new Error('Chưa thể tính nguyên hàm này (chỉ hỗ trợ hàm cơ bản).', { cause: e });
-      }
-    }
+    return doIndefiniteIntegrate(indefIntMatch[2], indefIntMatch[3] || 'x');
   }
 
   // Equation solve: solve(eq, var) or solve(eq)

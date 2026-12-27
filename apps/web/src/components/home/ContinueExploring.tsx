@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock3,
+  Eye,
   ListChecks,
   MessageSquare,
   ThumbsUp,
@@ -42,17 +43,25 @@ export function ContinueExploring() {
 
   useEffect(() => {
     let active = true;
-    void apiRequest<{ items: PublicExamSummary[] }>('/api/v1/exams', { token: null })
-      .then((res) => {
-        if (!active) return;
-        const { items } = selectRecentExams(res.items ?? [], { limit: 3 });
-        setRecentExams(items);
-      })
-      .catch(() => {
-        if (active) setRecentExams([]);
-      });
+    const loadRecentExams = () => {
+      void apiRequest<{ items: PublicExamSummary[] }>('/api/v1/exams', { token: null })
+        .then((res) => {
+          if (!active) return;
+          const { items } = selectRecentExams(res.items ?? [], { limit: 3 });
+          setRecentExams(items);
+        })
+        .catch(() => {
+          if (active) setRecentExams([]);
+        });
+    };
+    loadRecentExams();
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) loadRecentExams();
+    };
+    window.addEventListener('pageshow', onPageShow);
     return () => {
       active = false;
+      window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
 
@@ -155,6 +164,9 @@ export function ContinueExploring() {
                     <span>
                       <Clock3 size={13} />{' '}
                       {exam.timeLimitMinutes > 0 ? `${exam.timeLimitMinutes} phút` : 'Tự do'}
+                    </span>
+                    <span>
+                      <Eye size={13} /> {exam.viewCount} lượt
                     </span>
                   </div>
 

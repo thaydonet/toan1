@@ -340,6 +340,9 @@ export async function handleExamRoutes(
 
     // Practice mode (not an official scored exam): no student info required, no DB persistence
     if (exam.is_official_exam === 0) {
+      if (data.fresh) {
+        await ctx.repo.incrementExamViewCount(exam.id);
+      }
       const { snapshot, meta } = createAttemptSnapshotWithMeta(
         baseQuestions,
         exam.shuffle_questions === 1,

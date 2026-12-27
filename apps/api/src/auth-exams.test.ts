@@ -1757,6 +1757,13 @@ describe('Auth, Exams, Results & Bank API', () => {
     const { attempt } = (await startRes.json()) as { attempt: SubmissionAttempt };
     expect(attempt.questions).toHaveLength(10);
 
+    // Public exam list reflects official attempt count in viewCount (without extra GET write)
+    const listAfterStartRes = await req(fetch, env, '/api/v1/exams');
+    expect(listAfterStartRes.status).toBe(200);
+    const listedExams = ((await listAfterStartRes.json()) as { items: PublicExamSummary[] }).items;
+    expect(listedExams.find((e) => e.id === officialExam.id)?.viewCount).toBe(1);
+    expect(listedExams.find((e) => e.id === practiceExam.id)?.viewCount).toBe(1);
+
     const storedAttempt = await repo.getExamAttemptById(attempt.attemptId);
     const storedExam = await repo.getExamBySlugOrId(officialExam.id);
     expect(storedAttempt).not.toBeNull();

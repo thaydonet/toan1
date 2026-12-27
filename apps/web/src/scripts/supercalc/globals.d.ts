@@ -2,9 +2,14 @@ interface MathJsNode {
   type?: string;
   op?: string;
   name?: string;
+  value?: unknown;
+  content?: MathJsNode;
   isSymbolNode?: boolean;
   isFunctionNode?: boolean;
-  fn?: { name: string };
+  isOperatorNode?: boolean;
+  isConstantNode?: boolean;
+  isParenthesisNode?: boolean;
+  fn?: { name: string } | string;
   args?: MathJsNode[];
   filter: (cb: (node: MathJsNode) => boolean) => MathJsNode[];
   compile: () => { evaluate: (scope?: Record<string, unknown>) => unknown };
@@ -13,13 +18,28 @@ interface MathJsNode {
   toTex: (opts?: { parenthesis?: string }) => string;
 }
 
+interface MathJsRationalizeDetailed {
+  expression: MathJsNode;
+  variables: string[];
+  coefficients: number[];
+  numerator?: MathJsNode;
+  denominator?: MathJsNode;
+}
+
 interface MathJsInstance {
   [key: string]: unknown;
   parse: (expr: string) => MathJsNode;
   evaluate: (expr: string, scope?: Record<string, unknown>) => number;
   simplify: (expr: string | MathJsNode, rules?: string[]) => MathJsNode;
   derivative: (expr: string | MathJsNode, variable: string) => MathJsNode;
-  rationalize: (expr: string | MathJsNode) => MathJsNode;
+  rationalize: {
+    (expr: string | MathJsNode): MathJsNode;
+    (
+      expr: string | MathJsNode,
+      scope: Record<string, unknown>,
+      detailed: true,
+    ): MathJsRationalizeDetailed;
+  };
   lusolve: (A: number[][], B: number[][]) => number[][];
   format: (val: unknown, opts?: { precision?: number }) => string;
   dot: (a: number[], b: number[]) => number;

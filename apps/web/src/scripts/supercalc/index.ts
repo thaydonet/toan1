@@ -1,7 +1,16 @@
 import { compute } from './engine';
 import { loadCore, loadKatex } from './libs';
 import { createChatUI } from './ui';
+import type { ViewMode } from './types';
 import { setupSlashMenu } from './slash-menu';
+import { setupMathKeyboard } from './keyboard';
+import {
+  compressImageForOcr,
+  hasPersonalAiKey,
+  shouldTryAiFallback,
+  translateMathWithAI,
+} from './ai-translate';
+import { getGeminiUserConfig, saveGeminiUserConfig } from '../../lib/exam/geminiService';
 
 let initialized = false;
 
@@ -37,7 +46,24 @@ function normalizeText(text: string): string {
 }
 
 const HISTORY_KEY = 'toan1_supercalc_history';
+const VIEW_MODE_KEY = 'toan1_supercalc_view_mode';
 const MAX_HISTORY = 50;
+
+function loadViewMode(): ViewMode {
+  try {
+    return localStorage.getItem(VIEW_MODE_KEY) === 'steps-first' ? 'steps-first' : 'answer-first';
+  } catch {
+    return 'answer-first';
+  }
+}
+
+function saveViewMode(mode: ViewMode) {
+  try {
+    localStorage.setItem(VIEW_MODE_KEY, mode);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 function loadCommandHistory(): string[] {
   try {
@@ -84,10 +110,158 @@ function initCalc() {
   const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
   const sidebarSearch = document.getElementById('sidebarSearch') as HTMLInputElement | null;
   const slashTriggerBtn = document.getElementById('slashTriggerBtn');
+  const viewModeSwitch = document.getElementById('viewModeSwitch');
+  const mathKeyboardBtn = document.getElementById('mathKeyboardBtn') as HTMLButtonElement | null;
+  const mathKeyboardPanel = document.getElementById('mathKeyboardPanel');
+  const mathPreview = document.getElementById('mathPreview');
+  const ocrUploadBtn = document.getElementById('ocrUploadBtn');
+  const ocrFileInput = document.getElementById('ocrFileInput') as HTMLInputElement | null;
+  const aiConfigBtn = document.getElementById('aiConfigBtn');
+  const aiConfigDot = document.getElementById('aiConfigDot');
+  const aiConfigModal = document.getElementById('aiConfigModal');
+  const aiKeyInput = document.getElementById('aiKeyInput') as HTMLInputElement | null;
+  const aiKeySaveBtn = document.getElementById('aiKeySaveBtn');
+  const aiKeyClearBtn = document.getElementById('aiKeyClearBtn');
+  const aiModalStatus = document.getElementById('aiModalStatus');
 
   if (!chatArea || !input || !sendBtn) return;
 
-  const chat = createChatUI(chatArea);
+  const initialViewMode = loadViewMode();
+
+  function fillInput(text: string) {
+    if (!input) return;
+    input.value = text;
+    autoResize();
+    input.focus();
+    const end = input.value.length;
+    input.setSelectionRange(end, end);
+    keyboard?.updatePreview();
+  }
+
+  async function runAiTranslation(
+    raw: string,
+    typingEl: HTMLElement,
+    fallbackError?: ReturnType<typeof compute>,
+  ) {
+    try {
+      const tr = await translateMathWithAI({ text: raw });
+      typingEl.remove();
+      if (tr.supported && tr.command) {
+        const solved = compute(tr.command);
+        if (!solved.error) {
+          chat.appendBotMsg(raw, {
+            ...solved,
+            interpretedAs: tr.command,
+            aiSource: 'llm',
+            extractedText: tr.extractedText || undefined,
+            aiNote: tr.note || undefined,
+          });
+          chatArea!.scrollTop = chatArea!.scrollHeight;
+          return;
+        }
+        chat.appendBotMsg(raw, {
+          value: `⚠️ AI đề xuất lệnh "${tr.command}" nhưng bộ giải báo lỗi: ${solved.value}`,
+          error: true,
+        });
+        fillInput(tr.command);
+        chatArea!.scrollTop = chatArea!.scrollHeight;
+        return;
+      }
+      chat.appendBotMsg(
+        raw,
+        fallbackError ?? {
+          value: `⚠️ ${tr.note || 'AI chưa chuyển được đề bài này sang lệnh giải tự động.'}`,
+          error: true,
+        },
+      );
+      chatArea!.scrollTop = chatArea!.scrollHeight;
+    } catch (err) {
+      typingEl.remove();
+      const msg = err instanceof Error ? err.message : String(err);
+      chat.appendBotMsg(
+        raw,
+        fallbackError
+          ? {
+              value: `${fallbackError.value}\n(${msg})`,
+              error: true,
+            }
+          : { value: `⚠️ ${msg}`, error: true },
+      );
+      chatArea!.scrollTop = chatArea!.scrollHeight;
+    }
+  }
+
+  const chat = createChatUI(chatArea, {
+    viewMode: initialViewMode,
+    onFillInput: fillInput,
+    onRetryWithAi: (rawText: string) => {
+      const typingEl = chat.appendTyping('Đang phân tích đề bài bằng AI...');
+      void runAiTranslation(rawText, typingEl);
+    },
+  });
+
+  function syncAiDot() {
+    if (aiConfigDot) {
+      aiConfigDot.hidden = !hasPersonalAiKey();
+    }
+  }
+  syncAiDot();
+
+  function openAiModal() {
+    if (!aiConfigModal || !aiKeyInput) return;
+    aiKeyInput.value = getGeminiUserConfig().apiKey;
+    if (aiModalStatus) {
+      aiModalStatus.textContent = hasPersonalAiKey()
+        ? 'Đang dùng Gemini API Key cá nhân (lưu cục bộ trên trình duyệt).'
+        : 'Chưa nhập key cá nhân — sẽ dùng máy chủ TOAN1 nếu đã cấu hình.';
+    }
+    aiConfigModal.hidden = false;
+    aiKeyInput.focus();
+  }
+
+  function closeAiModal() {
+    if (aiConfigModal) aiConfigModal.hidden = true;
+  }
+
+  aiConfigBtn?.addEventListener('click', openAiModal);
+  aiConfigModal?.querySelectorAll('[data-ai-close]').forEach((el) => {
+    el.addEventListener('click', closeAiModal);
+  });
+  aiKeySaveBtn?.addEventListener('click', () => {
+    const key = aiKeyInput?.value.trim() ?? '';
+    const cfg = getGeminiUserConfig();
+    saveGeminiUserConfig({ apiKey: key, model: cfg.model });
+    syncAiDot();
+    if (aiModalStatus) {
+      aiModalStatus.textContent = key ? '✅ Đã lưu Gemini API Key cá nhân.' : 'Đã xóa key cá nhân.';
+    }
+    setTimeout(closeAiModal, 500);
+  });
+  aiKeyClearBtn?.addEventListener('click', () => {
+    const cfg = getGeminiUserConfig();
+    saveGeminiUserConfig({ apiKey: '', model: cfg.model });
+    if (aiKeyInput) aiKeyInput.value = '';
+    syncAiDot();
+    if (aiModalStatus) aiModalStatus.textContent = 'Đã xóa Gemini API Key cá nhân.';
+  });
+
+  function syncViewModeButtons(mode: ViewMode) {
+    viewModeSwitch?.querySelectorAll<HTMLButtonElement>('[data-view-mode]').forEach((btn) => {
+      const active = btn.dataset.viewMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  syncViewModeButtons(initialViewMode);
+  viewModeSwitch?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-view-mode]');
+    if (!btn) return;
+    const mode: ViewMode = btn.dataset.viewMode === 'steps-first' ? 'steps-first' : 'answer-first';
+    saveViewMode(mode);
+    syncViewModeButtons(mode);
+    chat.setViewMode(mode);
+  });
   const commandHistory = loadCommandHistory();
   let historyIndex = -1;
   let draftInput = '';
@@ -104,6 +278,96 @@ function initCalc() {
   });
 
   const slash = setupSlashMenu(input, { autoResize });
+  const keyboard =
+    mathKeyboardPanel && mathKeyboardBtn && mathPreview
+      ? setupMathKeyboard({
+          container: mathKeyboardPanel,
+          input,
+          toggleBtn: mathKeyboardBtn,
+          previewEl: mathPreview,
+          autoResize,
+          onSubmit: () => handleSend(),
+        })
+      : null;
+
+  async function handleOcrImage(file: Blob) {
+    if (!chatArea) return;
+    if (welcomeHero) welcomeHero.hidden = true;
+    try {
+      const compressed = await compressImageForOcr(file);
+      chat.appendUserImageMsg(compressed.previewUrl, 'Ảnh đề toán');
+      const typingEl = chat.appendTyping('Đang đọc đề từ ảnh...');
+      try {
+        const tr = await translateMathWithAI({
+          image: { mimeType: compressed.mimeType, data: compressed.data },
+        });
+        typingEl.remove();
+        if (tr.supported && tr.command) {
+          const solved = compute(tr.command);
+          if (!solved.error) {
+            chat.appendBotMsg(tr.extractedText || tr.command, {
+              ...solved,
+              interpretedAs: tr.command,
+              aiSource: 'ocr',
+              extractedText: tr.extractedText || undefined,
+              aiNote: tr.note || undefined,
+            });
+            chatArea.scrollTop = chatArea.scrollHeight;
+            return;
+          }
+          fillInput(tr.command);
+          chat.appendBotMsg(tr.extractedText || tr.command, {
+            value: `⚠️ Đã đọc được lệnh "${tr.command}" nhưng chưa giải tự động được: ${solved.value}. Hãy chỉnh lại ở ô nhập bên dưới.`,
+            error: true,
+          });
+          chatArea.scrollTop = chatArea.scrollHeight;
+          return;
+        }
+        if (tr.extractedText) {
+          fillInput(tr.extractedText);
+        }
+        chat.appendBotMsg(tr.extractedText || 'Ảnh đề toán', {
+          value: `⚠️ ${tr.note || 'Chưa chuyển được bài toán trong ảnh thành lệnh giải tự động.'}${tr.extractedText ? `\nĐề đọc được: "${tr.extractedText}"` : ''}`,
+          error: true,
+        });
+        chatArea.scrollTop = chatArea.scrollHeight;
+      } catch (err) {
+        typingEl.remove();
+        const msg = err instanceof Error ? err.message : String(err);
+        chat.appendBotMsg('Ảnh đề toán', { value: `⚠️ ${msg}`, error: true });
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      chat.appendBotMsg('Ảnh đề toán', { value: `⚠️ ${msg}`, error: true });
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+  }
+
+  ocrUploadBtn?.addEventListener('click', () => {
+    ocrFileInput?.click();
+  });
+  ocrFileInput?.addEventListener('change', () => {
+    const file = ocrFileInput.files?.[0];
+    ocrFileInput.value = '';
+    if (file) {
+      void handleOcrImage(file);
+    }
+  });
+  input.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of Array.from(items)) {
+      if (item.type.startsWith('image/')) {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          void handleOcrImage(file);
+          return;
+        }
+      }
+    }
+  });
 
   function closeMobileDrawer() {
     sidebar?.classList.remove('is-mobile-open');
@@ -153,16 +417,28 @@ function initCalc() {
     input.value = '';
     input.style.height = 'auto';
     slash.close();
+    keyboard?.updatePreview();
     input.focus();
 
     const typingEl = chat.appendTyping();
 
     setTimeout(() => {
-      typingEl.remove();
       const result = compute(raw);
+      if (result.error && shouldTryAiFallback(raw, result)) {
+        const lbl = typingEl.querySelector('.sc-typing');
+        if (lbl) {
+          const span = document.createElement('span');
+          span.className = 'sc-typing-label';
+          span.textContent = 'Đang phân tích đề bài bằng AI...';
+          lbl.appendChild(span);
+        }
+        void runAiTranslation(raw, typingEl, result);
+        return;
+      }
+      typingEl.remove();
       chat.appendBotMsg(raw, result);
       chatArea.scrollTop = chatArea.scrollHeight;
-    }, 240);
+    }, 180);
   }
 
   input.addEventListener('keydown', (e) => {
