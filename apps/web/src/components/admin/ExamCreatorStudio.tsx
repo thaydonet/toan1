@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AdminExamDetail, ExamQuestion, ExamSourceType } from '@toan1/shared';
+import {
+  getReplacementCandidates,
+  pickRandomReplacementQuestion,
+  sortQuestionsByMode,
+  type BankReplacementContext,
+} from '../../lib/exam/bankRandomBuilder';
 import { ExamDraftEditor, type ExamEditorDraft } from './ExamDraftEditor';
 import { AiSourcePanel } from './sources/AiSourcePanel';
 import { BankSourcePanel } from './sources/BankSourcePanel';
@@ -47,6 +53,10 @@ export function ExamCreatorStudio({
   const [importMode, setImportMode] = useState<'replace' | 'append'>('replace');
   const [incomingBanner, setIncomingBanner] = useState('');
   const lastImportNonceRef = useRef<number | null>(null);
+  const [replacementContext, setReplacementContext] = useState<BankReplacementContext>({
+    groupsByKey: {},
+    questionGroupById: {},
+  });
   const [draft, setDraft] = useState<ExamEditorDraft>({
     title: '',
     description: '',
@@ -87,9 +97,11 @@ export function ExamCreatorStudio({
     questions: ExamQuestion[],
     titleHint: string,
     gradeHint: string,
+    incomingReplacementContext?: BankReplacementContext,
   ) => {
     setDraft((prev) => {
-      const nextQuestions = importMode === 'append' ? [...prev.questions, ...questions] : questions;
+      const combined = importMode === 'append' ? [...prev.questions, ...questions] : questions;
+      const nextQuestions = sortQuestionsByMode(combined);
       return {
         ...prev,
         title: prev.title.trim() ? prev.title : titleHint,
@@ -98,7 +110,64 @@ export function ExamCreatorStudio({
         questions: nextQuestions,
       };
     });
+    setReplacementContext((prev) => {
+      if (importMode === 'append') {
+        if (!incomingReplacementContext) return prev;
+        return {
+          groupsByKey: {
+            ...prev.groupsByKey,
+            ...incomingReplacementContext.groupsByKey,
+          },
+          questionGroupById: {
+            ...prev.questionGroupById,
+            ...incomingReplacementContext.questionGroupById,
+          },
+        };
+      }
+      return (
+        incomingReplacementContext ?? {
+          groupsByKey: {},
+          questionGroupById: {},
+        }
+      );
+    });
   };
+
+  const getReplacementMeta = useCallback(
+    (question: ExamQuestion) => {
+      const info = getReplacementCandidates(question, draft.questions, replacementContext);
+      if (!info) return null;
+      return {
+        groupLabel: info.groupLabel,
+        remainingCount: info.candidates.length,
+      };
+    },
+    [draft.questions, replacementContext],
+  );
+
+  const handleReplaceQuestion = useCallback(
+    (index: number) => {
+      const target = draft.questions[index];
+      if (!target) return;
+      const result = pickRandomReplacementQuestion(target, draft.questions, replacementContext);
+      if (!result) return;
+
+      setDraft((prev) => {
+        const nextQuestions = [...prev.questions];
+        if (!nextQuestions[index]) return prev;
+        nextQuestions[index] = result.replacement;
+        return { ...prev, questions: nextQuestions };
+      });
+      setReplacementContext((prev) => ({
+        ...prev,
+        questionGroupById: {
+          ...prev.questionGroupById,
+          [result.replacement.id]: result.groupKey,
+        },
+      }));
+    },
+    [draft.questions, replacementContext],
+  );
 
   useEffect(() => {
     if (!incomingBankImport || incomingBankImport.questions.length === 0) return;
@@ -188,7 +257,7 @@ export function ExamCreatorStudio({
           isAdmin={isAdmin}
           currentUserName={currentUserName}
           onOpenFullBank={onOpenFullBank}
-          onImportQuestions={(qs, title, grade) => handleImport('bank', qs, title, grade)}
+          onImportQuestions={(qs, title, grade, ctx) => handleImport('bank', qs, title, grade, ctx)}
         />
       )}
       {activeSource === 'json' && (
@@ -237,6 +306,8 @@ export function ExamCreatorStudio({
         draft={draft}
         onChange={setDraft}
         mode="create"
+        getReplacementMeta={getReplacementMeta}
+        onReplaceQuestion={handleReplaceQuestion}
         onSaved={(exam) => onExamSaved(exam)}
       />
     </div>

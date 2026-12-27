@@ -22,6 +22,7 @@ import {
   Plus,
   RefreshCw,
   Save,
+  Shuffle,
   Trash2,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
@@ -75,12 +76,19 @@ export interface ExamEditorDraft {
   jsonBankImport?: JsonBankImportDraft;
 }
 
+interface QuestionReplacementMeta {
+  groupLabel: string;
+  remainingCount: number;
+}
+
 interface ExamDraftEditorProps {
   draft: ExamEditorDraft;
   onChange: (next: ExamEditorDraft) => void;
   mode: 'create' | 'edit';
   onSaved: (exam: AdminExamDetail) => void;
   onCancel?: () => void;
+  getReplacementMeta?: (question: ExamQuestion) => QuestionReplacementMeta | null;
+  onReplaceQuestion?: (index: number) => void;
 }
 
 const GRADE_OPTIONS = [
@@ -120,6 +128,8 @@ export function ExamDraftEditor({
   mode,
   onSaved,
   onCancel,
+  getReplacementMeta,
+  onReplaceQuestion,
 }: ExamDraftEditorProps) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [previewSeedTick, setPreviewSeedTick] = useState(1);
@@ -821,6 +831,8 @@ export function ExamDraftEditor({
             const shownQuestion = previewed?.question ?? q.question;
             const shownCorrect = previewed?.correct_option ?? q.correct_option;
             const shownExplanation = previewed?.explanation ?? q.explanation;
+            const replacementMeta =
+              onReplaceQuestion && getReplacementMeta ? getReplacementMeta(q) : null;
 
             return (
               <article
@@ -847,6 +859,24 @@ export function ExamDraftEditor({
                   </div>
 
                   <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                    {replacementMeta && onReplaceQuestion && (
+                      <button
+                        type="button"
+                        className="admin-btn admin-btn-secondary"
+                        disabled={replacementMeta.remainingCount === 0}
+                        onClick={() => {
+                          if (editingIndex === index) setEditingIndex(null);
+                          onReplaceQuestion(index);
+                        }}
+                        title={
+                          replacementMeta.remainingCount > 0
+                            ? `Lấy ngẫu nhiên câu khác cùng nhóm "${replacementMeta.groupLabel}" (còn ${replacementMeta.remainingCount} câu)`
+                            : `Không còn câu khác cùng loại trong nhóm "${replacementMeta.groupLabel}"`
+                        }
+                      >
+                        <Shuffle size={13} /> Thay câu khác
+                      </button>
+                    )}
                     {isDyn && !isEditing && (
                       <button
                         type="button"

@@ -1,8 +1,31 @@
-import type { BankQuestionRecord, ExamQuestionType } from '@toan1/shared';
+import type { BankQuestionRecord, ExamQuestion, ExamQuestionType } from '@toan1/shared';
 
 export type QuestionMode = ExamQuestionType;
 
 export type SelectionState = Record<QuestionMode, number>;
+
+export interface BankReplacementGroup {
+  key: string;
+  label: string;
+  items: ExamQuestion[];
+}
+
+export interface BankReplacementContext {
+  groupsByKey: Record<string, BankReplacementGroup>;
+  questionGroupById: Record<string, string>;
+}
+
+export interface ReplacementCandidatesInfo {
+  groupKey: string;
+  groupLabel: string;
+  candidates: ExamQuestion[];
+}
+
+export interface PickedReplacementResult {
+  groupKey: string;
+  groupLabel: string;
+  replacement: ExamQuestion;
+}
 
 export const QUESTION_MODES: readonly QuestionMode[] = ['mcq', 'msq', 'sa', 'tl'];
 
@@ -84,6 +107,21 @@ function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {
   return arr;
 }
 
+export function sortQuestionsByMode<T extends { type: ExamQuestionType }>(
+  questions: readonly T[],
+): T[] {
+  const buckets: Record<QuestionMode, T[]> = { mcq: [], msq: [], sa: [], tl: [] };
+  const other: T[] = [];
+  for (const q of questions) {
+    if (q.type in buckets) {
+      buckets[q.type].push(q);
+    } else {
+      other.push(q);
+    }
+  }
+  return [...buckets.mcq, ...buckets.msq, ...buckets.sa, ...buckets.tl, ...other];
+}
+
 export function pickRandomQuestionsByMode<T extends { type: ExamQuestionType }>(
   pool: readonly T[],
   wanted: SelectionState,
@@ -149,4 +187,53 @@ export function groupD1BankQuestions(
       a.chapter.localeCompare(b.chapter, 'vi') ||
       a.title.localeCompare(b.title, 'vi'),
   );
+}
+
+export function getReplacementCandidates(
+  question: ExamQuestion,
+  currentQuestions: readonly ExamQuestion[],
+  context: BankReplacementContext,
+): ReplacementCandidatesInfo | null {
+  const groupKey = context.questionGroupById[question.id];
+  if (!groupKey) return null;
+  const group = context.groupsByKey[groupKey];
+  if (!group) return null;
+
+  const usedIds = new Set<string>();
+  for (const item of currentQuestions) {
+    usedIds.add(item.id);
+  }
+
+  const candidates = group.items.filter(
+    (item) => item.type === question.type && !usedIds.has(item.id),
+  );
+
+  return {
+    groupKey,
+    groupLabel: group.label,
+    candidates,
+  };
+}
+
+export function pickRandomReplacementQuestion(
+  question: ExamQuestion,
+  currentQuestions: readonly ExamQuestion[],
+  context: BankReplacementContext,
+  rng: () => number = Math.random,
+): PickedReplacementResult | null {
+  const info = getReplacementCandidates(question, currentQuestions, context);
+  if (!info || info.candidates.length === 0) return null;
+
+  const pickedIdx = Math.min(
+    info.candidates.length - 1,
+    Math.floor(rng() * info.candidates.length),
+  );
+  const replacement = info.candidates[pickedIdx];
+  if (!replacement) return null;
+
+  return {
+    groupKey: info.groupKey,
+    groupLabel: info.groupLabel,
+    replacement,
+  };
 }

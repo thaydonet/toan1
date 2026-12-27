@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { BankQuestionRecord } from '@toan1/shared';
+import type { BankQuestionRecord, ExamQuestion } from '@toan1/shared';
 import {
   computeTotalStats,
+  getReplacementCandidates,
   groupD1BankQuestions,
   pickRandomQuestionsByMode,
+  pickRandomReplacementQuestion,
+  sortQuestionsByMode,
   validateSelectionConfig,
+  type BankReplacementContext,
 } from './bankRandomBuilder';
 
 function makeSeededRng(seed = 12345): () => number {
@@ -167,5 +171,84 @@ describe('bankRandomBuilder helpers', () => {
     const grade5Hk1 = groupD1BankQuestions(items, { grade: 'Toán 5', term: 'Học kỳ 1' });
     expect(grade5Hk1).toHaveLength(1);
     expect(grade5Hk1[0]?.items.map((i) => i.id)).toEqual(['d1_1', 'd1_2']);
+  });
+
+  it('picks a random replacement from the same group and same type without duplicating current questions', () => {
+    const q1: ExamQuestion = { id: 'q1', type: 'mcq', question: 'MCQ 1' };
+    const q2: ExamQuestion = { id: 'q2', type: 'mcq', question: 'MCQ 2' };
+    const q3: ExamQuestion = { id: 'q3', type: 'mcq', question: 'MCQ 3' };
+    const q4: ExamQuestion = { id: 'q4', type: 'msq', question: 'MSQ 1' };
+    const q5: ExamQuestion = { id: 'q5', type: 'mcq', question: 'Other group MCQ' };
+
+    const context: BankReplacementContext = {
+      groupsByKey: {
+        'd1:10': {
+          key: 'd1:10',
+          label: 'Cực trị hàm số',
+          items: [q1, q2, q3, q4],
+        },
+        'd1:20': {
+          key: 'd1:20',
+          label: 'Tiệm cận',
+          items: [q5],
+        },
+      },
+      questionGroupById: {
+        q1: 'd1:10',
+        q2: 'd1:10',
+        q4: 'd1:10',
+        q5: 'd1:20',
+      },
+    };
+
+    const currentExam = [q1, q2, q4, q5];
+
+    // Only q3 is an unused MCQ in group d1:10
+    const info = getReplacementCandidates(q1, currentExam, context);
+    expect(info).toEqual({
+      groupKey: 'd1:10',
+      groupLabel: 'Cực trị hàm số',
+      candidates: [q3],
+    });
+
+    const picked = pickRandomReplacementQuestion(q1, currentExam, context, makeSeededRng(7));
+    expect(picked).toEqual({
+      groupKey: 'd1:10',
+      groupLabel: 'Cực trị hàm số',
+      replacement: q3,
+    });
+
+    // q4 is the only MSQ in group d1:10 -> no alternatives
+    expect(getReplacementCandidates(q4, currentExam, context)?.candidates).toEqual([]);
+    expect(pickRandomReplacementQuestion(q4, currentExam, context)).toBeNull();
+
+    // Unknown question (not from bank random) -> returns null
+    const manualQ: ExamQuestion = { id: 'manual_1', type: 'mcq', question: 'Manual' };
+    expect(getReplacementCandidates(manualQ, [...currentExam, manualQ], context)).toBeNull();
+    expect(pickRandomReplacementQuestion(manualQ, [...currentExam, manualQ], context)).toBeNull();
+  });
+
+  it('sorts questions stably in order mcq -> msq -> sa -> tl', () => {
+    const mixed: ExamQuestion[] = [
+      { id: 'tl1', type: 'tl', question: 'TL 1' },
+      { id: 'sa1', type: 'sa', question: 'SA 1' },
+      { id: 'mcq1', type: 'mcq', question: 'MCQ 1' },
+      { id: 'msq1', type: 'msq', question: 'MSQ 1' },
+      { id: 'tl2', type: 'tl', question: 'TL 2' },
+      { id: 'mcq2', type: 'mcq', question: 'MCQ 2' },
+      { id: 'sa2', type: 'sa', question: 'SA 2' },
+      { id: 'msq2', type: 'msq', question: 'MSQ 2' },
+    ];
+
+    expect(sortQuestionsByMode(mixed).map((q) => q.id)).toEqual([
+      'mcq1',
+      'mcq2',
+      'msq1',
+      'msq2',
+      'sa1',
+      'sa2',
+      'tl1',
+      'tl2',
+    ]);
   });
 });

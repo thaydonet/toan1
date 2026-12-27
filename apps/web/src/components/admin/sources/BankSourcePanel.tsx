@@ -15,8 +15,11 @@ import {
   hasSelection,
   pickRandomQuestionsByMode,
   QUESTION_MODES,
+  sortQuestionsByMode,
   sumSelection,
   validateSelectionConfig,
+  type BankReplacementContext,
+  type BankReplacementGroup,
   type QuestionMode,
   type SelectionState,
 } from '../../../lib/exam/bankRandomBuilder';
@@ -42,7 +45,12 @@ import {
 interface BankSourcePanelProps {
   isAdmin?: boolean;
   currentUserName?: string;
-  onImportQuestions: (questions: ExamQuestion[], titleHint: string, gradeHint: string) => void;
+  onImportQuestions: (
+    questions: ExamQuestion[],
+    titleHint: string,
+    gradeHint: string,
+    replacementContext?: BankReplacementContext,
+  ) => void;
   onOpenFullBank?: () => void;
 }
 
@@ -91,14 +99,6 @@ function toD1ExamQuestion(item: BankQuestionRecord, bankLabel: string): ExamQues
     ...(item.isDynamic ? { is_dynamic: true } : {}),
     source: [item.grade, item.chapter, item.lesson].filter(Boolean).join(' · ') || bankLabel,
   };
-}
-
-function sortByModeOrder(questions: readonly ExamQuestion[]): ExamQuestion[] {
-  const buckets: Record<QuestionMode, ExamQuestion[]> = { mcq: [], msq: [], sa: [], tl: [] };
-  for (const q of questions) {
-    buckets[q.type].push(q);
-  }
-  return [...buckets.mcq, ...buckets.msq, ...buckets.sa, ...buckets.tl];
 }
 
 interface ModeInputProps {
@@ -505,19 +505,31 @@ export function BankSourcePanel({
 
     try {
       const pickedQuestions: ExamQuestion[] = [];
+      const groupsByKey: Record<string, BankReplacementGroup> = {};
+      const questionGroupById: Record<string, string> = {};
       let detectedSubject = currentMysqlSubjectName;
 
       for (const { key, state } of mysqlSelectedList) {
         if (sumSelection(state) <= 0) continue;
         const typeId = Number(key);
         const pool = await fetchAllQuizBankQuestionsByType(typeId, 500);
-        const chosenRaw = pickRandomQuestionsByMode(pool, state);
+        const convertedPool = pool.map((q) => toExamQuestion(q, { materializeDynamic: false }));
+        const chosen = pickRandomQuestionsByMode(convertedPool, state);
         if (!detectedSubject) {
           detectedSubject =
-            mysqlTypeDetailsCache[key]?.subjectName || chosenRaw[0]?.subjectName || '';
+            mysqlTypeDetailsCache[key]?.subjectName || pool[0]?.subjectName || '';
         }
-        for (const q of chosenRaw) {
-          pickedQuestions.push(toExamQuestion(q, { materializeDynamic: false }));
+
+        const groupKey = `d1:${key}`;
+        const groupLabel = mysqlTypeDetailsCache[key]?.name ?? `Dạng #${key}`;
+        groupsByKey[groupKey] = {
+          key: groupKey,
+          label: groupLabel,
+          items: convertedPool,
+        };
+        for (const q of chosen) {
+          questionGroupById[q.id] = groupKey;
+          pickedQuestions.push(q);
         }
       }
 
@@ -525,9 +537,12 @@ export function BankSourcePanel({
         throw new Error('Không tìm thấy câu hỏi nào phù hợp với lựa chọn của bạn.');
       }
 
-      const ordered = sortByModeOrder(pickedQuestions);
+      const ordered = sortQuestionsByMode(pickedQuestions);
       const gradeHint = detectGradeFromSubjectName(detectedSubject);
-      onImportQuestions(ordered, resolvedTitle, gradeHint);
+      onImportQuestions(ordered, resolvedTitle, gradeHint, {
+        groupsByKey,
+        questionGroupById,
+      });
       setMysqlSuccess(
         `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ Ngân hàng D1 và nạp vào trình soạn đề bên dưới.`,
       );
@@ -641,6 +656,8 @@ export function BankSourcePanel({
 
     try {
       const pickedQuestions: ExamQuestion[] = [];
+      const groupsByKey: Record<string, BankReplacementGroup> = {};
+      const questionGroupById: Record<string, string> = {};
       let detectedGrade = d1GradeFilter !== 'all' ? resolveD1GradeHint(d1GradeFilter) : 'Khác';
 
       for (const { key, state } of d1SelectedList) {
@@ -649,9 +666,18 @@ export function BankSourcePanel({
         if (detectedGrade === 'Khác') {
           detectedGrade = resolveD1GradeHint(group.grade);
         }
-        const chosenRaw = pickRandomQuestionsByMode(group.items, state);
-        for (const q of chosenRaw) {
-          pickedQuestions.push(toD1ExamQuestion(q, localBankLabel));
+        const convertedPool = group.items.map((q) => toD1ExamQuestion(q, localBankLabel));
+        const chosen = pickRandomQuestionsByMode(convertedPool, state);
+
+        const groupKey = `${sourceMode}:${key}`;
+        groupsByKey[groupKey] = {
+          key: groupKey,
+          label: group.title,
+          items: convertedPool,
+        };
+        for (const q of chosen) {
+          questionGroupById[q.id] = groupKey;
+          pickedQuestions.push(q);
         }
       }
 
@@ -659,8 +685,11 @@ export function BankSourcePanel({
         throw new Error(`Không tìm thấy câu hỏi ${localBankLabel} phù hợp với lựa chọn của bạn.`);
       }
 
-      const ordered = sortByModeOrder(pickedQuestions);
-      onImportQuestions(ordered, resolvedTitle, detectedGrade);
+      const ordered = sortQuestionsByMode(pickedQuestions);
+      onImportQuestions(ordered, resolvedTitle, detectedGrade, {
+        groupsByKey,
+        questionGroupById,
+      });
       setD1Success(
         `✅ Đã chọn ngẫu nhiên ${ordered.length} câu hỏi từ ${localBankLabel} và nạp vào trình soạn đề bên dưới.`,
       );

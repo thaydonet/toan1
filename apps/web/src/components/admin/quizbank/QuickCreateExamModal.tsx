@@ -2,6 +2,7 @@ import { useState, type SyntheticEvent } from 'react';
 import type { AdminExamDetail, ExamShowResultsMode } from '@toan1/shared';
 import { CheckCircle2, Copy, ExternalLink, X } from 'lucide-react';
 import { apiRequest } from '../../../lib/api-client';
+import { sortQuestionsByMode } from '../../../lib/exam/bankRandomBuilder';
 import { toExamQuestion, type QuizBankQuestion } from '../../../lib/exam/quizbankApi';
 
 interface QuickCreateExamModalProps {
@@ -49,6 +50,7 @@ export function QuickCreateExamModal({
   const [shuffleOptions, setShuffleOptions] = useState(false);
   const [showResultsMode, setShowResultsMode] = useState<ExamShowResultsMode>('immediate');
   const [showCorrectAnswers, setShowCorrectAnswers] = useState(true);
+  const [isOfficialExam, setIsOfficialExam] = useState(false);
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState<'published' | 'draft'>('published');
   const [busy, setBusy] = useState(false);
@@ -72,8 +74,8 @@ export function QuickCreateExamModal({
     setBusy(true);
     setError('');
     try {
-      const questions = selectedQuestions.map((q) =>
-        toExamQuestion(q, { materializeDynamic: false }),
+      const questions = sortQuestionsByMode(
+        selectedQuestions.map((q) => toExamQuestion(q, { materializeDynamic: false })),
       );
       const payload: Record<string, unknown> = {
         title: title.trim(),
@@ -87,7 +89,7 @@ export function QuickCreateExamModal({
         shuffleOptions,
         showResultsMode,
         showCorrectAnswers,
-        isOfficialExam: true,
+        isOfficialExam,
         status,
         isPublic: true,
         questions,
@@ -252,6 +254,24 @@ export function QuickCreateExamModal({
                   <option value="published">Công khai ngay (Published)</option>
                   <option value="draft">Lưu nháp (Draft)</option>
                 </select>
+              </label>
+            </div>
+
+            <div className="admin-official-box" style={{ margin: 0 }}>
+              <label className="admin-official-toggle">
+                <input
+                  type="checkbox"
+                  checked={isOfficialExam}
+                  onChange={(e) => setIsOfficialExam(e.target.checked)}
+                />
+                <span>
+                  <strong>📝 Đề thi (thi lấy kết quả)</strong>
+                  <small>
+                    Chọn = <strong>Đề thi chính thức</strong> (nhập Họ tên, SBD/Lớp &amp; lưu kết
+                    quả). Bỏ chọn = <strong>Chế độ Thực hành</strong> (luyện tập tự do, không lưu
+                    kết quả).
+                  </small>
+                </span>
               </label>
             </div>
 
