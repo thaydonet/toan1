@@ -5,6 +5,7 @@ import {
   BookOpenCheck,
   Database,
   FilePlus2,
+  Film,
   LayoutDashboard,
   LogOut,
   Users,
@@ -12,6 +13,7 @@ import {
 import { useAuth } from '../../lib/auth';
 import { AdminLoginModal } from './AdminLoginModal';
 import { AdminOverviewTab } from './AdminOverviewTab';
+import { DiscoveryMediaTab } from './DiscoveryMediaTab';
 import { StudentPortal } from './StudentPortal';
 import { StudentsTab } from './StudentsTab';
 import { ExamCreatorStudio } from './ExamCreatorStudio';
@@ -21,7 +23,15 @@ import { UserManagerTab } from './UserManagerTab';
 import { QuizBankTab } from './quizbank/QuizBankTab';
 import './admin.css';
 
-type AdminTab = 'overview' | 'bank' | 'create' | 'exams' | 'results' | 'students' | 'users';
+type AdminTab =
+  | 'overview'
+  | 'bank'
+  | 'create'
+  | 'exams'
+  | 'results'
+  | 'students'
+  | 'discovery'
+  | 'users';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 
 interface PendingBankImport {
@@ -40,6 +50,7 @@ function readInitialTab(): AdminTab {
     param === 'exams' ||
     param === 'results' ||
     param === 'students' ||
+    param === 'discovery' ||
     param === 'users'
   ) {
     return param;
@@ -175,6 +186,15 @@ export function AdminWorkspace() {
         >
           <Users size={16} /> Học sinh
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'discovery'}
+          className={`admin-tab ${activeTab === 'discovery' ? 'is-active' : ''}`}
+          onClick={() => switchTab('discovery')}
+        >
+          <Film size={16} /> Media Khám phá
+        </button>
         {isAdmin && (
           <button
             type="button"
@@ -232,6 +252,7 @@ export function AdminWorkspace() {
       {activeTab === 'exams' && <ExamManagerTab />}
       {activeTab === 'results' && <TeacherResultsTab />}
       {activeTab === 'students' && <StudentsTab />}
+      {activeTab === 'discovery' && <DiscoveryMediaTab />}
       {activeTab === 'users' && isAdmin && <UserManagerTab currentUserId={user.id} />}
     </div>
   );

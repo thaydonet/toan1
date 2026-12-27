@@ -14,6 +14,8 @@ import {
   crossProduct3D,
   pointToPlaneDistance,
   projectPoint3D,
+  projectPointToPlane,
+  sampleSphereGreatCircle,
   sieveOfEratosthenes,
 } from './kham-pha-labs-math.js';
 
@@ -85,5 +87,26 @@ describe('kham-pha labs math core', () => {
     expect(cross).toEqual([0, 0, 1]);
     expect(pointToPlaneDistance([1, 2, 2], [2, 1, -2, 5])).toBeCloseTo(5 / 3, 6);
     expect(projectPoint3D([0, 0, 0], 30, 20)).toEqual({ x: 0, y: 0, depth: 0 });
+
+    const plane = [1, 1, 1, -3] as const;
+    const m = [2, 2, 3] as const;
+    const h = projectPointToPlane(m, plane);
+    expect(h[0] + h[1] + h[2] - 3).toBeCloseTo(0, 6);
+    const mh = Math.hypot(m[0] - h[0], m[1] - h[1], m[2] - h[2]);
+    expect(mh).toBeCloseTo(pointToPlaneDistance(m, plane), 6);
+
+    const center = [1, 1, 1] as const;
+    const radius = 2.5;
+    for (const axis of ['xy', 'yz', 'xz'] as const) {
+      const pts = sampleSphereGreatCircle(center, radius, axis, 24);
+      expect(pts).toHaveLength(25);
+      expect(pts[0]![0]).toBeCloseTo(pts[24]![0], 6);
+      expect(pts[0]![1]).toBeCloseTo(pts[24]![1], 6);
+      expect(pts[0]![2]).toBeCloseTo(pts[24]![2], 6);
+      for (const p of pts) {
+        const dist = Math.hypot(p[0] - center[0], p[1] - center[1], p[2] - center[2]);
+        expect(dist).toBeCloseTo(radius, 6);
+      }
+    }
   });
 });

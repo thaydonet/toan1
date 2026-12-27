@@ -8,9 +8,13 @@ import {
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { experienceRegistry } from '../../experiences/registry';
 import { getExperienceTypeLabel } from '../../lib/catalog';
+import { buildCommunityContextUrl } from '../../lib/community/api';
+import { learningCatalogs, learningTitle } from '../../lib/hoc-toan/service';
 import { getEducationBandForExperience, LEVEL_VI_LABELS } from '../../lib/kham-pha';
+import { gradeCatalogs } from '../../lib/kham-pha/catalog';
 import { SITE_ORIGIN, buildBreadcrumbJsonLd } from '../../lib/seo';
 import { ExperienceHost } from './ExperienceHost';
+import '../kham-pha/kham-pha.css';
 
 interface Props {
   manifest: ExperienceManifest;
@@ -23,6 +27,7 @@ const pillarPath = `${EXPERIENCE_ROUTE_PREFIX[manifest.type]}/`;
 const pillarLabel = getExperienceTypeLabel(manifest.type);
 const educationBand = getEducationBandForExperience(manifest.id);
 const levelLabel = LEVEL_VI_LABELS[manifest.level] ?? manifest.level;
+const primaryGrade = manifest.grades?.[0];
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -44,6 +49,77 @@ const relatedUtilities =
         ...experienceRegistry.list({ type: 'studio', status: 'published' }),
       ].filter((item) => item.id !== manifest.id && !item.id.endsWith('-fixture'))
     : [];
+
+// Resolve cross-links for videos, visuals, and SGK lessons
+const relatedVideos: Array<{ slug: string; title: string; grade: number }> = [];
+const relatedVisuals: Array<{ slug: string; title: string; grade: number }> = [];
+const relatedLessons: Array<{ href: string; title: string; grade: number }> = [];
+
+if (isMathUtility && !isFixture) {
+  const seenVideo = new Set<string>();
+  const seenVisual = new Set<string>();
+  const videoIdSet = new Set(manifest.relatedVideoIds ?? []);
+
+  for (const catalog of gradeCatalogs) {
+    for (const vid of catalog.videos) {
+      if (
+        (videoIdSet.has(vid.id) || vid.relatedLabSlug === manifest.slug) &&
+        !seenVideo.has(vid.slug)
+      ) {
+        seenVideo.add(vid.slug);
+        relatedVideos.push({ slug: vid.slug, title: vid.title, grade: catalog.grade });
+      }
+    }
+
+    const mappedChapter = catalog.labChapters?.[manifest.id];
+    if (mappedChapter) {
+      for (const vis of catalog.visuals) {
+        if (vis.chapterTitle === mappedChapter && !seenVisual.has(vis.slug)) {
+          seenVisual.add(vis.slug);
+          relatedVisuals.push({ slug: vis.slug, title: vis.title, grade: catalog.grade });
+        }
+      }
+    }
+  }
+
+  const lessonSlugSet = new Set(manifest.relatedLessonSlugs ?? []);
+  if (lessonSlugSet.size > 0) {
+    for (const lc of learningCatalogs) {
+      for (const ch of lc.chapters) {
+        for (const lesson of ch.lessons) {
+          if (lessonSlugSet.has(lesson.slug)) {
+            relatedLessons.push({
+              href: `/hoc-toan/lop-${lc.grade}/${lesson.slug}/`,
+              title: `Toán ${lc.grade}: ${learningTitle(lesson)}`,
+              grade: lc.grade,
+            });
+          }
+        }
+      }
+    }
+  }
+  for (const g of manifest.grades ?? []) {
+    if (g >= 6 && relatedLessons.length < 4) {
+      relatedLessons.push({
+        href: `/hoc-toan/?lop=${g}`,
+        title: `Lộ trình Học Toán lớp ${g}`,
+        grade: g,
+      });
+    }
+  }
+}
+
+const topVideos = relatedVideos.slice(0, 3);
+const topVisuals = relatedVisuals.slice(0, 3);
+const topLessons = relatedLessons.slice(0, 4);
+const hasCrossLinks = topVideos.length > 0 || topVisuals.length > 0 || topLessons.length > 0;
+const forumHref = buildCommunityContextUrl({
+  contextType: 'lesson',
+  contextRef: seo.canonicalPath,
+  contextTitle: manifest.title,
+  ...(primaryGrade ? { grade: `Lớp ${primaryGrade}` } : {}),
+  compose: true,
+});
 ---
 
 <BaseLayout
@@ -61,6 +137,14 @@ const relatedUtilities =
         <a href="/">Trang chủ</a>
         <span aria-hidden="true">/</span>
         <a href={pillarPath}>{pillarLabel}</a>
+        {
+          primaryGrade && (
+            <>
+              <span aria-hidden="true">/</span>
+              <a href={`/kham-pha/lop-${primaryGrade}/`}>Lớp {primaryGrade}</a>
+            </>
+          )
+        }
         <span aria-hidden="true">/</span>
         <span aria-current="page">{manifest.title}</span>
       </nav>
@@ -68,11 +152,17 @@ const relatedUtilities =
       <div class="exp-meta-row">
         <span class="badge badge--accent">{pillarLabel}</span>
         {
-          educationBand && (
-            <span class="badge badge--success">
-              {educationBand.label} · {educationBand.gradeRange}
-            </span>
-          )
+          manifest.grades?.length
+            ? manifest.grades.map((g) => (
+                <a class="badge badge--success" href={`/kham-pha/lop-${g}/`}>
+                  Lớp {g}
+                </a>
+              ))
+            : educationBand && (
+                <span class="badge badge--success">
+                  {educationBand.label} · {educationBand.gradeRange}
+                </span>
+              )
         }
         <span class="badge">Cấp độ: {levelLabel}</span>
         {manifest.estimatedMinutes && <span class="badge">~{manifest.estimatedMinutes} phút</span>}
@@ -87,6 +177,85 @@ const relatedUtilities =
   <section class="section" style="padding-top: 0;">
     <div class="container">
       <ExperienceHost manifest={manifest} client:load />
+
+      {
+        hasCrossLinks && (
+          <div class="panel mt-6 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="m-0 text-base font-extrabold text-ink sm:text-lg">
+                🔗 Học tiếp &amp; Khám phá cùng chủ đề
+              </h2>
+              {primaryGrade && (
+                <a
+                  class="btn btn-accent kp-touch-btn"
+                  href={`/dau-truong-toan/lop-${primaryGrade}/`}
+                >
+                  🏆 Đấu trường Toán Lớp {primaryGrade}
+                </a>
+              )}
+              <a class="btn btn-ghost kp-touch-btn" href={forumHref}>
+                💬 Hỏi đáp trên Diễn đàn
+              </a>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-3">
+              {topVideos.length > 0 && (
+                <div>
+                  <h3 class="text-sm font-extrabold mb-2">🎬 Video liên quan</h3>
+                  <ul class="space-y-1.5 m-0 p-0 list-none">
+                    {topVideos.map((v) => (
+                      <li>
+                        <a
+                          class="text-sm font-semibold text-brand hover:underline"
+                          href={`/kham-pha/video/${v.slug}/`}
+                        >
+                          Lớp {v.grade}: {v.title} →
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {topVisuals.length > 0 && (
+                <div>
+                  <h3 class="text-sm font-extrabold mb-2">🖼️ Hình minh họa liên quan</h3>
+                  <ul class="space-y-1.5 m-0 p-0 list-none">
+                    {topVisuals.map((v) => (
+                      <li>
+                        <a
+                          class="text-sm font-semibold text-brand hover:underline"
+                          href={`/kham-pha/hinh-minh-hoa/${v.slug}/`}
+                        >
+                          Lớp {v.grade}: {v.title} →
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {topLessons.length > 0 && (
+                <div>
+                  <h3 class="text-sm font-extrabold mb-2">📚 Bài học SGK liên quan</h3>
+                  <ul class="space-y-1.5 m-0 p-0 list-none">
+                    {topLessons.map((l) => (
+                      <li>
+                        <a
+                          class="text-sm font-semibold text-brand hover:underline"
+                          href={l.href}
+                        >
+                          {l.title} →
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )
+      }
 
       <div class="exp-docs-grid">
         <article class="exp-doc-panel">

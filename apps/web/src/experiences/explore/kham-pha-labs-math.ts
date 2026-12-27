@@ -571,3 +571,39 @@ export function pointToPlaneDistance(
   if (norm < 1e-9) return 0;
   return Math.abs(a * p[0] + b * p[1] + c * p[2] + d) / norm;
 }
+
+export function projectPointToPlane(
+  p: readonly [number, number, number],
+  plane: readonly [number, number, number, number],
+): [number, number, number] {
+  const [a, b, c, d] = plane;
+  const denom = a * a + b * b + c * c;
+  if (denom < 1e-9) return [p[0], p[1], p[2]];
+  const t = (a * p[0] + b * p[1] + c * p[2] + d) / denom;
+  return [p[0] - a * t, p[1] - b * t, p[2] - c * t];
+}
+
+export function sampleSphereGreatCircle(
+  center: readonly [number, number, number],
+  radius: number,
+  axis: 'xy' | 'yz' | 'xz',
+  steps = 48,
+): Array<[number, number, number]> {
+  const safeSteps = Math.max(8, Math.floor(steps));
+  const safeRadius = Math.max(0, radius);
+  const [cx, cy, cz] = center;
+  const pts: Array<[number, number, number]> = [];
+  for (let i = 0; i <= safeSteps; i += 1) {
+    const theta = (2 * Math.PI * i) / safeSteps;
+    const u = Math.cos(theta) * safeRadius;
+    const v = Math.sin(theta) * safeRadius;
+    if (axis === 'xy') {
+      pts.push([cx + u, cy + v, cz]);
+    } else if (axis === 'yz') {
+      pts.push([cx, cy + u, cz + v]);
+    } else {
+      pts.push([cx + u, cy, cz + v]);
+    }
+  }
+  return pts;
+}

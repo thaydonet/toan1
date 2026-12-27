@@ -34,6 +34,8 @@ import type {
   CommunityPostListOptions,
   CommunityPostRow,
   CommunityPostUpdate,
+  DiscoveryMediaRow,
+  DiscoveryMediaUpsert,
   ExamAttemptComplete,
   ExamAttemptInsert,
   ExamAttemptRow,
@@ -123,6 +125,7 @@ export function createMemoryRepository(
   seedChallenges: readonly ChallengeRow[] = DEFAULT_CHALLENGES,
 ): MemoryRepository {
   const experiences = [...seedExperiences];
+  const discoveryMedia = new Map<string, DiscoveryMediaRow>();
   const challenges = [...seedChallenges];
   const attempts: AttemptInsert[] = [];
   const feedbacks: FeedbackInsert[] = [];
@@ -2380,6 +2383,32 @@ export function createMemoryRepository(
       };
       communityPosts.set(postId, updatedPost);
       return { post: updatedPost, comment: acceptedComment };
+    },
+
+    async listDiscoveryMedia(grade?: number): Promise<DiscoveryMediaRow[]> {
+      const items = [...discoveryMedia.values()];
+      const filtered = grade !== undefined ? items.filter((r) => r.grade === grade) : items;
+      return filtered.sort((a, b) => a.grade - b.grade || a.slug.localeCompare(b.slug));
+    },
+
+    async upsertDiscoveryMedia(item: DiscoveryMediaUpsert): Promise<DiscoveryMediaRow> {
+      const row: DiscoveryMediaRow = {
+        slug: item.slug,
+        kind: item.kind,
+        grade: item.grade,
+        provider: item.provider,
+        source_id: item.sourceId,
+        poster_url: item.posterUrl,
+        captions_url: item.captionsUrl,
+        updated_by: item.updatedBy,
+        updated_at: new Date().toISOString(),
+      };
+      discoveryMedia.set(item.slug, row);
+      return row;
+    },
+
+    async deleteDiscoveryMedia(slug: string): Promise<boolean> {
+      return discoveryMedia.delete(slug);
     },
   };
 }

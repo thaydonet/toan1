@@ -123,10 +123,99 @@ export function escHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// Các lệnh/hàm phổ biến dùng để gợi ý "Ý bạn là…?" khi gõ sai tên.
+const KNOWN_NAMES = [
+  'solve',
+  'simplify',
+  'expand',
+  'factor',
+  'derivative',
+  'integrate',
+  'limit',
+  'sqrt',
+  'cbrt',
+  'abs',
+  'sin',
+  'cos',
+  'tan',
+  'asin',
+  'acos',
+  'atan',
+  'log',
+  'log10',
+  'exp',
+  'gcd',
+  'lcm',
+  'dot',
+  'cross',
+  'norm',
+  'distance',
+  'angle',
+  'round',
+  'floor',
+  'ceil',
+  'min',
+  'max',
+  'pow',
+  'mod',
+];
+
+function editDistance(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+/** Trả về tên hàm gần giống nhất (khoảng cách sửa ≤ 2) hoặc null. */
+export function suggestName(name) {
+  const n = String(name || '').toLowerCase();
+  if (!n) return null;
+  let best = null;
+  let bestD = 3;
+  for (const k of KNOWN_NAMES) {
+    if (k === n) return null;
+    const d = editDistance(n, k);
+    if (d < bestD) {
+      bestD = d;
+      best = k;
+    }
+  }
+  return best;
+}
+
+function parenBalance(s) {
+  let bal = 0;
+  for (const ch of String(s)) {
+    if (ch === '(') bal++;
+    else if (ch === ')') bal--;
+  }
+  return bal;
+}
+
 export function friendlyError(msg, raw) {
-  if (msg.includes('Unexpected')) return `Cú pháp lỗi: "${raw}". Kiểm tra lại biểu thức.`;
-  if (msg.includes('Undefined'))
-    return `Hàm hoặc biến không hỗ trợ. Xem hướng dẫn cú pháp bên phải.`;
+  // Hàm/biến lạ: gợi ý tên gần đúng nếu có.
+  const undef = /Undefined (?:function|symbol) ([A-Za-z_]\w*)/.exec(msg);
+  if (undef) {
+    const hint = suggestName(undef[1]);
+    if (hint) return `Không nhận ra "${undef[1]}". Ý bạn là "${hint}"? Ví dụ: ${hint}(...)`;
+    return `Không nhận ra "${undef[1]}". Hàm hoặc biến này chưa được hỗ trợ — xem danh sách lệnh bên trái.`;
+  }
+  const bal = parenBalance(raw);
+  if (bal > 0)
+    return `Thiếu ${bal} dấu ")" trong "${raw}". Hãy kiểm tra lại các dấu ngoặc. Ví dụ: solve(x^2 - 5x + 6 = 0, x)`;
+  if (bal < 0) return `Thừa ${-bal} dấu ")" trong "${raw}". Hãy kiểm tra lại các dấu ngoặc.`;
+  if (msg.includes('Unexpected'))
+    return `Cú pháp lỗi: "${raw}". Kiểm tra lại biểu thức, ví dụ: 2*(3+4) hoặc solve(x^2-4=0, x).`;
+  if (msg.includes('Undefined')) return `Hàm hoặc biến không hỗ trợ. Xem danh sách lệnh bên trái.`;
   if (msg.includes('is not defined'))
     return `Ký hiệu không được nhận dạng. Hãy dùng cú pháp như trong bảng tham khảo.`;
   return msg;

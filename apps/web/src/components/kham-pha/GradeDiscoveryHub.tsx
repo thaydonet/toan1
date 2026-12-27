@@ -8,8 +8,10 @@ import {
   getGradeFormatStatus,
   isDiscoveryCompleted,
   readDiscoveryProgress,
+  writeLastVisitedGrade,
   type DiscoveryProgress,
 } from '../../lib/kham-pha/passport';
+import { useDiscoveryCloudSync } from '../../lib/kham-pha/passport-sync';
 import ManipulativeHost from '../hoc-toan/manipulatives/ManipulativeHost';
 import '../hoc-toan/hoc-toan-h1.css';
 import { DiscoveryRichCard, type DiscoveryCardData } from './DiscoveryRichCard';
@@ -59,8 +61,10 @@ export function GradeDiscoveryHub({
     gradeFormats: {},
     badges: [],
   });
+  const { cloudSynced } = useDiscoveryCloudSync();
 
   useEffect(() => {
+    writeLastVisitedGrade(catalog.grade);
     const sync = () => setProgress(readDiscoveryProgress());
     sync();
     window.addEventListener(DISCOVERY_PROGRESS_EVENT, sync);
@@ -69,7 +73,7 @@ export function GradeDiscoveryHub({
       window.removeEventListener(DISCOVERY_PROGRESS_EVENT, sync);
       window.removeEventListener('storage', sync);
     };
-  }, []);
+  }, [catalog.grade]);
 
   const formatStatus = useMemo(
     () => getGradeFormatStatus(progress, catalog.grade),
@@ -77,18 +81,23 @@ export function GradeDiscoveryHub({
   );
   const hasExplorerBadge = progress.badges.includes(`kham-pha-lop-${catalog.grade}`);
 
-  const allGames = useMemo(() => {
-    const fromCatalog: DiscoveryCardData[] = catalog.games.map((game) => ({
-      id: game.id,
-      grade: catalog.grade,
-      type: 'game',
-      chapterTitle: game.chapterTitle,
-      title: game.title,
-      summary: game.summary,
-      href: game.href,
-      estimatedMinutes: game.estimatedMinutes,
-      rewardStars: game.rewardStars,
-    }));
+  const catalogGameCards = useMemo<DiscoveryCardData[]>(
+    () =>
+      catalog.games.map((game) => ({
+        id: game.id,
+        grade: catalog.grade,
+        type: 'game',
+        chapterTitle: game.chapterTitle,
+        title: game.title,
+        summary: game.summary,
+        href: game.href,
+        estimatedMinutes: game.estimatedMinutes,
+        rewardStars: game.rewardStars,
+      })),
+    [catalog],
+  );
+
+  const allGames = useMemo<DiscoveryCardData[]>(() => {
     const extraRoutes: DiscoveryCardData[] = getGradeGameRoutes(catalog.grade)
       .filter((route) => !catalog.games.some((g) => g.href === route.href))
       .map((route, idx) => ({
@@ -102,8 +111,8 @@ export function GradeDiscoveryHub({
         estimatedMinutes: 5,
         rewardStars: 3,
       }));
-    return [...fromCatalog, ...extraRoutes];
-  }, [catalog]);
+    return [...catalogGameCards, ...extraRoutes];
+  }, [catalog, catalogGameCards]);
 
   const allLabCards = useMemo<DiscoveryCardData[]>(
     () =>
@@ -111,7 +120,8 @@ export function GradeDiscoveryHub({
         id: lab.id,
         grade: catalog.grade,
         type: 'lab',
-        chapterTitle: catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
+        chapterTitle:
+          catalog.labChapters?.[lab.id] ?? catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
         title: lab.title,
         summary: lab.summary,
         href: lab.href,
@@ -121,9 +131,17 @@ export function GradeDiscoveryHub({
     [labs, catalog],
   );
 
-  const allVideoCards = useMemo<DiscoveryCardData[]>(
-    () =>
-      catalog.videos.map((video) => ({
+  const allVideoCards = useMemo<DiscoveryCardData[]>(() => {
+    const firstVisualByChapter = new Map<string, (typeof catalog.visuals)[number]>();
+    for (const v of catalog.visuals) {
+      if (!firstVisualByChapter.has(v.chapterTitle)) {
+        firstVisualByChapter.set(v.chapterTitle, v);
+      }
+    }
+    const fallbackVisual = catalog.visuals[0];
+    return catalog.videos.map((video) => {
+      const matched = firstVisualByChapter.get(video.chapterTitle) ?? fallbackVisual;
+      return {
         id: video.id,
         grade: catalog.grade,
         type: 'video',
@@ -131,11 +149,13 @@ export function GradeDiscoveryHub({
         title: video.title,
         summary: video.summary,
         href: `/kham-pha/video/${video.slug}/`,
+        durationSeconds: video.durationSeconds,
         estimatedMinutes: Math.max(1, Math.ceil(video.durationSeconds / 60)),
         rewardStars: 3,
-      })),
-    [catalog],
-  );
+        ...(matched ? { visualPreview: matched } : {}),
+      };
+    });
+  }, [catalog]);
 
   const allVisualCards = useMemo<DiscoveryCardData[]>(
     () =>
@@ -152,13 +172,6 @@ export function GradeDiscoveryHub({
       })),
     [catalog],
   );
-
-  const recordGameVisit = (game: DiscoveryCardData) => {
-    completeDiscoveryFormat(catalog.grade, 'game', game.id, {
-      stars: game.rewardStars ?? 2,
-      coins: 20,
-    });
-  };
 
   const recordManipulativePractice = (specId: string) => {
     completeDiscoveryFormat(catalog.grade, 'lab', `manip-${catalog.grade}-${specId}`, {
@@ -185,6 +198,7 @@ export function GradeDiscoveryHub({
             ? `🏅 Đã mở khóa: Nhà Thám Hiểm Lớp ${catalog.grade}`
             : `Khám phá đủ 4 định dạng để nhận huy hiệu Lớp ${catalog.grade}`}
         </span>
+        {cloudSynced && <span className="badge badge--success">☁️ Đã đồng bộ D1</span>}
       </div>
 
       {/* 5 Tab chuẩn cảm ứng */}
@@ -214,8 +228,10 @@ export function GradeDiscoveryHub({
             const chapterVideos = allVideoCards.filter(
               (item) => item.chapterTitle === chapterTitle,
             );
-            const chapterGames = allGames.filter((item) => item.chapterTitle === chapterTitle);
-            const chapterLabs = chapterIdx === 0 ? allLabCards : [];
+            const chapterLabs = allLabCards.filter((item) => item.chapterTitle === chapterTitle);
+            const chapterGames = catalogGameCards.filter(
+              (item) => item.chapterTitle === chapterTitle,
+            );
             const combined = [...chapterVisuals, ...chapterVideos, ...chapterLabs, ...chapterGames];
 
             return (
@@ -224,7 +240,18 @@ export function GradeDiscoveryHub({
                   <h2 className="m-0 text-lg sm:text-xl font-extrabold">
                     Chủ đề {chapterIdx + 1}: {chapterTitle}
                   </h2>
-                  <span className="badge badge--success">{combined.length} hoạt động</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="badge badge--success">{combined.length} hoạt động</span>
+                    {manipulatives.length > 0 && chapterIdx === 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary kp-touch-btn"
+                        onClick={() => setTab('lab')}
+                      >
+                        🧰 {manipulatives.length} học cụ tương tác
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="discoveries-grid">
                   {combined.map((item) => (
@@ -232,13 +259,14 @@ export function GradeDiscoveryHub({
                       key={`${item.type}-${item.id}`}
                       item={item}
                       completed={isDiscoveryCompleted(progress, item.type, item.id)}
-                      onActionClick={
+                      actionLabel={
                         item.type === 'game'
-                          ? () => {
-                              recordGameVisit(item);
-                              window.location.href = item.href;
-                            }
-                          : undefined
+                          ? 'Chơi ngay →'
+                          : item.type === 'video'
+                            ? 'Xem video & Quiz →'
+                            : item.type === 'lab'
+                              ? 'Mở Phòng thí nghiệm →'
+                              : 'Khám phá →'
                       }
                     />
                   ))}
@@ -338,10 +366,6 @@ export function GradeDiscoveryHub({
               item={item}
               completed={isDiscoveryCompleted(progress, 'game', item.id)}
               actionLabel="Chơi ngay →"
-              onActionClick={() => {
-                recordGameVisit(item);
-                window.location.href = item.href;
-              }}
             />
           ))}
         </div>

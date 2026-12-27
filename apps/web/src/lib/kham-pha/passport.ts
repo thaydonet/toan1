@@ -3,6 +3,7 @@ import type { DiscoveryFormat } from './schema';
 
 export const DISCOVERY_PROGRESS_KEY = 'toan1:kham-pha-progress:v1';
 export const DISCOVERY_PROGRESS_EVENT = 'toan1:kham-pha-progress-updated';
+export const LAST_GRADE_KEY = 'toan1:kham-pha-last-grade:v1';
 
 const ALL_FORMATS: readonly DiscoveryFormat[] = ['visual', 'video', 'lab', 'game'];
 
@@ -213,4 +214,45 @@ export function getGradeFormatStatus(
     lab: list.includes('lab'),
     game: list.includes('game'),
   };
+}
+
+export function replaceDiscoveryProgress(progress: DiscoveryProgress, storage?: Storage): void {
+  save(progress, storage);
+}
+
+export function readLastVisitedGrade(storage?: Storage): number | null {
+  const store = getSafeStorage(storage);
+  if (!store) return null;
+  try {
+    const raw = store.getItem(LAST_GRADE_KEY);
+    if (!raw) return null;
+    const parsed = Number(raw);
+    if (Number.isInteger(parsed) && parsed >= 1 && parsed <= 12) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLastVisitedGrade(grade: number, storage?: Storage): void {
+  if (!Number.isInteger(grade) || grade < 1 || grade > 12) return;
+  const store = getSafeStorage(storage);
+  if (!store) return;
+  try {
+    store.setItem(LAST_GRADE_KEY, String(grade));
+  } catch {
+    // Ignore storage quota and privacy-mode failures.
+  }
+}
+
+export function markSelfQuizCompleted(
+  itemId: string,
+  grade: number,
+  storage?: Storage,
+): DiscoveryProgress {
+  const progress = readDiscoveryProgress(storage);
+  const key = `selfquiz:${itemId}`;
+  return applyCompletion(progress, key, { stars: 1, coins: 5 }, grade, 'visual', storage);
 }

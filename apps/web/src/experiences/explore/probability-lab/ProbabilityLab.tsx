@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ExperienceComponentProps } from '../../types';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 
 type ExperimentMode = 'coin' | 'die';
 
@@ -253,6 +254,26 @@ export default function ProbabilityLab({ manifest }: ExperienceComponentProps) {
         <strong>Tung 100 lần</strong> (lặp lại vài lần). Bạn sẽ thấy các cột tần suất thực nghiệm
         dần ổn định và tiến sát đường nét đứt lý thuyết (Luật số lớn).
       </div>
+
+      <LabMissionPanel
+        manifest={manifest}
+        missions={
+          [
+            {
+              id: 'coin-100',
+              title: 'Tung đồng xu ít nhất 100 lần để quan sát tần suất tiến về 50%',
+              hint: 'Giữ chế độ "Đồng xu (2 mặt)" rồi nhấn nút "Tung 100 lần".',
+              completed: mode === 'coin' && totalTrials >= 100,
+            },
+            {
+              id: 'die-100',
+              title: 'Chuyển sang Xúc xắc 6 mặt và tung ít nhất 100 lần',
+              hint: 'Chọn nút "Xúc xắc (6 mặt)" rồi nhấn "Tung 100 lần".',
+              completed: mode === 'die' && totalTrials >= 100,
+            },
+          ] satisfies LabMission[]
+        }
+      />
 
       <div className="exp-actions-row">
         <div className="explorer-card__actions">

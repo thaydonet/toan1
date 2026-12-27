@@ -1,4 +1,5 @@
 import { compute } from './engine';
+import { loadCore, loadKatex } from './libs';
 import { createChatUI } from './ui';
 import { setupSlashMenu } from './slash-menu';
 
@@ -8,13 +9,14 @@ function scheduleInit() {
   if (initialized) return;
   if (!document.getElementById('chatArea') || !document.getElementById('mathInput')) return;
 
-  if (typeof math === 'undefined') {
-    setTimeout(scheduleInit, 150);
-    return;
-  }
-
   initialized = true;
-  initCalc();
+  // Thư viện được bundle cục bộ; nạp song song rồi mới khởi tạo giao diện.
+  Promise.all([loadCore(), loadKatex()])
+    .then(initCalc)
+    .catch((e) => {
+      initialized = false;
+      console.error('Không tải được thư viện toán:', e);
+    });
 }
 
 if (document.readyState === 'loading') {

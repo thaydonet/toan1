@@ -13,6 +13,7 @@ import { handleAdminRoutes } from './admin-routes.js';
 import { handleArenaRoutes } from './arena-routes.js';
 import { handleAuthRoutes } from './auth-routes.js';
 import { handleCommunityRoutes } from './community-routes.js';
+import { handleDiscoveryRoutes } from './discovery-routes.js';
 import { handleExamRoutes } from './exam-routes.js';
 import { handleLearningRoutes } from './learning-routes.js';
 import { handleQuizBankRoutes } from './quizbank-routes.js';
@@ -35,6 +36,9 @@ export async function routeRequest(request: Request, deps: RouterDependencies): 
   try {
     const authRes = await handleAuthRoutes(request, path, deps);
     if (authRes) return respond(authRes);
+
+    const discoveryRes = await handleDiscoveryRoutes(request, path, url, deps);
+    if (discoveryRes) return respond(discoveryRes);
 
     const examRes = await handleExamRoutes(request, path, url, deps);
     if (examRes) return respond(examRes);

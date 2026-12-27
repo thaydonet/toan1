@@ -8,6 +8,7 @@ import {
   segmentsToPolylines,
 } from '../../../components/experience/MathBoard2D';
 import type { ExperienceComponentProps } from '../../types';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 import {
   DEFAULT_VIEWPORT,
   computeTangentView,
@@ -299,6 +300,26 @@ export default function TangentDerivative({ manifest }: ExperienceComponentProps
           Khám phá tiếp: Khám phá Vector 2D →
         </a>
       </div>
+
+      <LabMissionPanel
+        manifest={manifest}
+        missions={
+          [
+            {
+              id: 'stationary',
+              title: "Kéo điểm tiếp xúc x₀ tới gần một điểm cực trị (f'(x₀) ≈ 0)",
+              hint: 'Trên đường bậc ba mặc định, kéo x₀ về khoảng ±1.38 (hoặc trên Parabol kéo về x₀ = 0).',
+              completed: view.ok && (view.monotonicity === 'stationary' || Math.abs(view.slope) < 0.08),
+            },
+            {
+              id: 'switch-fn',
+              title: 'Khám phá thêm một hàm số khác mặc định',
+              hint: 'Nhấn chọn Parabol, Sóng lượng giác, Hàm mũ hoặc Logarit tự nhiên.',
+              completed: expression !== DEFAULT_CURVE.expr,
+            },
+          ] satisfies LabMission[]
+        }
+      />
     </div>
   );
 }

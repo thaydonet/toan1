@@ -4,7 +4,10 @@ import {
   DISCOVERY_PROGRESS_EVENT,
   isDiscoveryCompleted,
   readDiscoveryProgress,
+  readLastVisitedGrade,
+  type DiscoveryProgress,
 } from '../../lib/kham-pha/passport';
+import { useDiscoveryCloudSync } from '../../lib/kham-pha/passport-sync';
 import { DiscoveryRichCard, type DiscoveryCardData } from './DiscoveryRichCard';
 
 type BandFilter = 'all' | 'tieu-hoc' | 'thcs' | 'thpt';
@@ -25,6 +28,20 @@ const FORMAT_FILTERS: Array<{ id: FormatFilter; label: string }> = [
   { id: 'game', label: '🎮 Games' },
 ];
 
+function isBandFilter(value: string | null): value is BandFilter {
+  return value === 'tieu-hoc' || value === 'thcs' || value === 'thpt';
+}
+
+function isFormatFilter(value: string | null): value is FormatFilter {
+  return value === 'visual' || value === 'video' || value === 'lab' || value === 'game';
+}
+
+function bandForGrade(grade: number): BandFilter {
+  if (grade <= 5) return 'tieu-hoc';
+  if (grade <= 9) return 'thcs';
+  return 'thpt';
+}
+
 function normalizeVietnamese(input: string): string {
   return input
     .normalize('NFD')
@@ -34,6 +51,13 @@ function normalizeVietnamese(input: string): string {
     .toLowerCase()
     .trim();
 }
+
+const EMPTY_PROGRESS: DiscoveryProgress = {
+  completed: [],
+  visualHotspots: {},
+  gradeFormats: {},
+  badges: [],
+};
 
 export function KhamPhaPortal({
   items,
@@ -47,18 +71,63 @@ export function KhamPhaPortal({
   const [format, setFormat] = useState<FormatFilter>('all');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(12);
-  const [completed, setCompleted] = useState<string[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  const [progress, setProgress] = useState<DiscoveryProgress>(EMPTY_PROGRESS);
+  const [lastGrade, setLastGrade] = useState<number | null>(null);
+  const { cloudSynced } = useDiscoveryCloudSync();
 
   useEffect(() => {
-    const sync = () => setCompleted(readDiscoveryProgress().completed);
-    sync();
-    window.addEventListener(DISCOVERY_PROGRESS_EVENT, sync);
-    window.addEventListener('storage', sync);
+    const syncProgress = () => {
+      setProgress(readDiscoveryProgress());
+      setLastGrade(readLastVisitedGrade());
+    };
+    syncProgress();
+
+    const params = new URLSearchParams(window.location.search);
+    const capParam = params.get('cap');
+    const lopParam = params.get('lop');
+    const loaiParam = params.get('loai');
+    const qParam = params.get('q');
+
+    if (lopParam) {
+      const parsedGrade = Number(lopParam);
+      if (Number.isInteger(parsedGrade) && parsedGrade >= 1 && parsedGrade <= 12) {
+        setSelectedGrade(parsedGrade);
+        setBand(isBandFilter(capParam) ? capParam : bandForGrade(parsedGrade));
+      } else if (isBandFilter(capParam)) {
+        setBand(capParam);
+      }
+    } else if (isBandFilter(capParam)) {
+      setBand(capParam);
+    }
+
+    if (isFormatFilter(loaiParam)) {
+      setFormat(loaiParam);
+    }
+    if (qParam) {
+      setQuery(qParam);
+    }
+    setHydrated(true);
+
+    window.addEventListener(DISCOVERY_PROGRESS_EVENT, syncProgress);
+    window.addEventListener('storage', syncProgress);
     return () => {
-      window.removeEventListener(DISCOVERY_PROGRESS_EVENT, sync);
-      window.removeEventListener('storage', sync);
+      window.removeEventListener(DISCOVERY_PROGRESS_EVENT, syncProgress);
+      window.removeEventListener('storage', syncProgress);
     };
   }, []);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    if (band !== 'all') params.set('cap', band);
+    if (selectedGrade !== 'all') params.set('lop', String(selectedGrade));
+    if (format !== 'all') params.set('loai', format);
+    if (query.trim()) params.set('q', query.trim());
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, '', nextUrl);
+  }, [hydrated, band, selectedGrade, format, query]);
 
   const activeGrades = useMemo(
     () => BANDS.find((entry) => entry.id === band)?.grades ?? [],
@@ -79,16 +148,64 @@ export function KhamPhaPortal({
     });
   }, [items, activeGrades, selectedGrade, format, query]);
 
+  const hasActiveFilter =
+    band !== 'all' || selectedGrade !== 'all' || format !== 'all' || Boolean(query.trim());
+
+  const resetFilters = () => {
+    setBand('all');
+    setSelectedGrade('all');
+    setFormat('all');
+    setQuery('');
+    setLimit(12);
+  };
+
   const visibleItems = filtered.slice(0, limit);
+  const explorerBadgeCount = progress.badges.filter((b) => b.startsWith('kham-pha-lop-')).length;
 
   return (
     <div className="space-y-6">
+      {/* Hộ chiếu Khám phá tổng quan & Tiếp tục nhanh */}
+      <div className="panel p-4 kp-passport-bar">
+        <div className="flex flex-wrap items-center gap-3">
+          <strong className="text-base">🧭 Hộ chiếu Khám phá của bạn</strong>
+          <span className="badge badge--success">
+            {progress.completed.length} hoạt động đã xong
+          </span>
+          <span className="badge badge--accent">
+            🏅 {explorerBadgeCount}/12 huy hiệu Nhà Thám Hiểm
+          </span>
+          {cloudSynced && <span className="badge badge--success">☁️ Đã đồng bộ D1</span>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {lastGrade !== null ? (
+            <a className="btn btn-accent kp-touch-btn" href={`/kham-pha/lop-${lastGrade}/`}>
+              Tiếp tục khám phá Lớp {lastGrade} →
+            </a>
+          ) : (
+            <a className="btn btn-secondary kp-touch-btn" href="/hoc-toan/">
+              📚 Chuyển sang Học Toán SGK →
+            </a>
+          )}
+        </div>
+      </div>
+
       <div className="panel p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="m-0 text-xl font-extrabold">Bộ lọc 4 Cánh cửa Khám phá</h2>
-          <a className="text-sm font-bold text-brand hover:underline" href="/hoc-toan/">
-            Chuyển sang Học Toán SGK →
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            {hasActiveFilter && (
+              <button
+                type="button"
+                className="btn btn-ghost kp-touch-btn"
+                onClick={resetFilters}
+              >
+                ↺ Đặt lại bộ lọc
+              </button>
+            )}
+            <a className="text-sm font-bold text-brand hover:underline" href="/cong-cu/">
+              Kho Công cụ &amp; Casio →
+            </a>
+          </div>
         </div>
 
         {/* Tầng 1: Chọn Cấp học */}
@@ -189,7 +306,7 @@ export function KhamPhaPortal({
       </div>
 
       {/* Khối Khám phá nổi bật hôm nay */}
-      {band === 'all' && selectedGrade === 'all' && format === 'all' && !query.trim() && (
+      {!hasActiveFilter && (
         <div className="panel p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="m-0 text-xl font-extrabold">✨ Khám phá nổi bật hôm nay</h2>
@@ -200,11 +317,7 @@ export function KhamPhaPortal({
               <DiscoveryRichCard
                 key={`feat-${item.type}-${item.id}`}
                 item={item}
-                completed={isDiscoveryCompleted(
-                  { completed, visualHotspots: {}, gradeFormats: {}, badges: [] },
-                  item.type,
-                  item.id,
-                )}
+                completed={isDiscoveryCompleted(progress, item.type, item.id)}
               />
             ))}
           </div>
@@ -223,11 +336,7 @@ export function KhamPhaPortal({
                 <DiscoveryRichCard
                   key={`${item.grade}-${item.type}-${item.id}`}
                   item={item}
-                  completed={isDiscoveryCompleted(
-                    { completed, visualHotspots: {}, gradeFormats: {}, badges: [] },
-                    item.type,
-                    item.id,
-                  )}
+                  completed={isDiscoveryCompleted(progress, item.type, item.id)}
                 />
               ))}
             </div>

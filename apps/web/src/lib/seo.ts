@@ -4,6 +4,7 @@ import { getExperienceTypeLabel } from './catalog.js';
 import { learningCatalogs, learningTitle } from './hoc-toan/service.js';
 import { gradeCatalogs } from './kham-pha/catalog.js';
 import { discoveryIndex } from './kham-pha/discovery-index.js';
+import { DISCOVERY_MINI_GAMES } from './kham-pha/mini-games-engine.js';
 
 export const SITE_ORIGIN = 'https://toan1.com';
 export const SITE_NAME = 'TOAN1.COM';
@@ -144,6 +145,10 @@ export function getSitemapEntries(
     for (const video of catalog.videos) {
       push(`/kham-pha/video/${video.slug}/`, 'monthly', '0.75');
     }
+  }
+
+  for (const game of DISCOVERY_MINI_GAMES) {
+    push(`/kham-pha/tro-choi/${game.slug}/`, 'monthly', '0.8');
   }
 
   return entries;

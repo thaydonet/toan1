@@ -30,3 +30,7 @@ declare module './slash-menu' {
     opts: { autoResize: () => void },
   ): SlashMenuController;
 }
+
+declare module 'nerdamer/nerdamer.core.js';
+declare module 'nerdamer/Algebra.js';
+declare module 'nerdamer/Calculus.js';

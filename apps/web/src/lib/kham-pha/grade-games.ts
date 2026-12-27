@@ -2,7 +2,7 @@ export interface GradeGameRoute {
   grade: number;
   title: string;
   href: string;
-  kind: 'edu-game' | 'play-experience' | 'board-game';
+  kind: 'mini-lab-game' | 'edu-game' | 'play-experience' | 'board-game';
 }
 
 export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
@@ -18,6 +18,18 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
     title: 'Đoàn tàu phép tính 60 giây',
     href: '/dau-truong-toan/lop-1/?format=speed60',
     kind: 'edu-game',
+  },
+  {
+    grade: 1,
+    title: 'Nối cặp phép tính (Math Match)',
+    href: '/games/math-match/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 1,
+    title: 'Ghép cặp số (Number Match)',
+    href: '/games/number-match/',
+    kind: 'board-game',
   },
   {
     grade: 1,
@@ -38,6 +50,24 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
     href: '/dau-truong-toan/lop-2/?format=exam10',
     kind: 'edu-game',
   },
+  {
+    grade: 2,
+    title: 'Nối cặp phép tính (Math Match)',
+    href: '/games/math-match/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 2,
+    title: 'Ghép cặp số (Number Match)',
+    href: '/games/number-match/',
+    kind: 'board-game',
+  },
+  {
+    grade: 2,
+    title: 'Rắn săn mồi Toán học',
+    href: '/games/ran-san-moi/',
+    kind: 'edu-game',
+  },
   { grade: 2, title: 'Câu đố Tư duy Logic', href: '/games/logic-puzzle/', kind: 'play-experience' },
   // Lớp 3
   {
@@ -54,16 +84,46 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   },
   {
     grade: 3,
-    title: 'Sudoku 9×9 & 2048 bội số',
-    href: '/games/?tab=giai-tri&game=sudoku',
+    title: 'Nối cặp phép tính (Math Match)',
+    href: '/games/math-match/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 3,
+    title: 'Ghép cặp số (Number Match)',
+    href: '/games/number-match/',
+    kind: 'board-game',
+  },
+  {
+    grade: 3,
+    title: 'Rắn săn mồi Toán học',
+    href: '/games/ran-san-moi/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 3,
+    title: '2048 Bội số lũy thừa 2',
+    href: '/games/2048/',
+    kind: 'board-game',
+  },
+  {
+    grade: 3,
+    title: 'Sudoku 9×9 tư duy logic',
+    href: '/games/sudoku/',
     kind: 'board-game',
   },
   // Lớp 4
   {
     grade: 4,
-    title: 'Đầu bếp cắt bánh phân số',
-    href: '/dau-truong-toan/lop-4/?format=exam10',
-    kind: 'edu-game',
+    title: 'Đầu bếp Cắt bánh Phân số',
+    href: '/kham-pha/tro-choi/cat-banh-phan-so/',
+    kind: 'mini-lab-game',
+  },
+  {
+    grade: 4,
+    title: 'Bắn cung Góc độ',
+    href: '/kham-pha/tro-choi/ban-cung-goc-do/',
+    kind: 'mini-lab-game',
   },
   {
     grade: 4,
@@ -73,11 +133,29 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   },
   {
     grade: 4,
+    title: 'Nối cặp phép tính (Math Match)',
+    href: '/games/math-match/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 4,
+    title: 'Rắn săn mồi Toán học',
+    href: '/games/ran-san-moi/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 4,
     title: 'Thử thách Góc & Tọa độ 2D',
     href: '/games/geometry-challenge/',
     kind: 'play-experience',
   },
   // Lớp 5
+  {
+    grade: 5,
+    title: 'Đầu bếp Cắt bánh Phân số',
+    href: '/kham-pha/tro-choi/cat-banh-phan-so/',
+    kind: 'mini-lab-game',
+  },
   {
     grade: 5,
     title: 'Nhảy cầu dấu phẩy (Thập phân)',
@@ -92,8 +170,26 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   },
   {
     grade: 5,
-    title: 'Cờ Caro 10×10 & Cờ Vua',
-    href: '/games/?tab=giai-tri&game=caro',
+    title: 'Ghép cặp số (Number Match)',
+    href: '/games/number-match/',
+    kind: 'board-game',
+  },
+  {
+    grade: 5,
+    title: 'Rắn săn mồi Toán học',
+    href: '/games/ran-san-moi/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 5,
+    title: 'Sudoku 9×9 tư duy logic',
+    href: '/games/sudoku/',
+    kind: 'board-game',
+  },
+  {
+    grade: 5,
+    title: 'Cờ Caro 10×10 & 15×15',
+    href: '/games/caro/',
     kind: 'board-game',
   },
   // Lớp 6
@@ -108,6 +204,30 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
     title: 'Đấu trường Số nguyên Lớp 6',
     href: '/dau-truong-toan/lop-6/?format=speed60',
     kind: 'edu-game',
+  },
+  {
+    grade: 6,
+    title: 'Ghép cặp số (Number Match)',
+    href: '/games/number-match/',
+    kind: 'board-game',
+  },
+  {
+    grade: 6,
+    title: 'Rắn săn mồi Toán học',
+    href: '/games/ran-san-moi/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 6,
+    title: '2048 Bội số lũy thừa 2',
+    href: '/games/2048/',
+    kind: 'board-game',
+  },
+  {
+    grade: 6,
+    title: 'Sudoku 9×9 tư duy logic',
+    href: '/games/sudoku/',
+    kind: 'board-game',
   },
   {
     grade: 6,
@@ -128,19 +248,43 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
     href: '/dau-truong-toan/lop-7/?mode=nhom',
     kind: 'edu-game',
   },
+  {
+    grade: 7,
+    title: 'Rắn săn mồi Toán học',
+    href: '/games/ran-san-moi/',
+    kind: 'edu-game',
+  },
+  {
+    grade: 7,
+    title: '2048 Bội số lũy thừa 2',
+    href: '/games/2048/',
+    kind: 'board-game',
+  },
+  {
+    grade: 7,
+    title: 'Cờ Vua chiến lược 8×8',
+    href: '/games/co-vua/',
+    kind: 'board-game',
+  },
   { grade: 7, title: 'Cờ thế Tư duy Logic', href: '/games/co-tuong/co-the/', kind: 'board-game' },
   // Lớp 8
   {
     grade: 8,
-    title: 'Lái tàu qua cổng tọa độ y = ax + b',
-    href: '/dau-truong-toan/lop-8/?format=speed60',
-    kind: 'edu-game',
+    title: 'Lái tàu qua Cổng tọa độ y = ax + b',
+    href: '/kham-pha/tro-choi/lai-tau-toa-do/',
+    kind: 'mini-lab-game',
   },
   {
     grade: 8,
     title: 'Đấu nhóm Hằng đẳng thức Lớp 8',
     href: '/dau-truong-toan/lop-8/?mode=nhom',
     kind: 'edu-game',
+  },
+  {
+    grade: 8,
+    title: 'Sudoku 9×9 tư duy logic',
+    href: '/games/sudoku/',
+    kind: 'board-game',
   },
   {
     grade: 8,
@@ -151,9 +295,9 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   // Lớp 9
   {
     grade: 9,
-    title: 'Tăng tốc 60s Hàm số bậc hai & Xác suất',
-    href: '/dau-truong-toan/lop-9/?format=speed60',
-    kind: 'edu-game',
+    title: 'Bắn bóng Parabol y = ax² trúng rổ',
+    href: '/kham-pha/tro-choi/ban-bong-parabol/',
+    kind: 'mini-lab-game',
   },
   {
     grade: 9,
@@ -161,19 +305,31 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
     href: '/dau-truong-toan/lop-9/?format=exam10',
     kind: 'edu-game',
   },
+  {
+    grade: 9,
+    title: 'Sudoku 9×9 tư duy logic',
+    href: '/games/sudoku/',
+    kind: 'board-game',
+  },
   { grade: 9, title: 'Đấu trường Cờ Tướng 9×10', href: '/games/co-tuong/', kind: 'board-game' },
   // Lớp 10
   {
     grade: 10,
-    title: 'Chiến thuật Vector',
-    href: '/dau-truong-toan/lop-10/?format=speed60',
-    kind: 'edu-game',
+    title: 'Chiến thuật Vector 2D',
+    href: '/kham-pha/tro-choi/chien-thuat-vector/',
+    kind: 'mini-lab-game',
   },
   {
     grade: 10,
     title: 'Nhà hoạch định Tối ưu (BPT 2 ẩn)',
     href: '/games/logic-puzzle/',
     kind: 'play-experience',
+  },
+  {
+    grade: 10,
+    title: '2048 Bội số lũy thừa 2',
+    href: '/games/2048/',
+    kind: 'board-game',
   },
   {
     grade: 10,
@@ -184,9 +340,9 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   // Lớp 11
   {
     grade: 11,
-    title: 'Săn hệ số góc Tiếp tuyến',
-    href: '/dau-truong-toan/lop-11/?format=speed60',
-    kind: 'edu-game',
+    title: 'Săn Hệ số góc Tiếp tuyến',
+    href: '/kham-pha/tro-choi/san-tiep-tuyen/',
+    kind: 'mini-lab-game',
   },
   {
     grade: 11,
@@ -197,10 +353,16 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
   {
     grade: 11,
     title: 'Cờ Vua chiến lược 8×8',
-    href: '/games/?tab=giai-tri&game=chess',
+    href: '/games/co-vua/',
     kind: 'board-game',
   },
   // Lớp 12
+  {
+    grade: 12,
+    title: 'Săn Hệ số góc Tiếp tuyến',
+    href: '/kham-pha/tro-choi/san-tiep-tuyen/',
+    kind: 'mini-lab-game',
+  },
   {
     grade: 12,
     title: 'Đề 10 câu Nguyên hàm & Tích phân',
@@ -212,6 +374,18 @@ export const GRADE_GAME_ROUTES: readonly GradeGameRoute[] = [
     title: 'Thử thách Đọc nhanh Đồ thị',
     href: '/dau-truong-toan/lop-12/?format=speed60',
     kind: 'edu-game',
+  },
+  {
+    grade: 12,
+    title: 'Sudoku 9×9 tư duy logic',
+    href: '/games/sudoku/',
+    kind: 'board-game',
+  },
+  {
+    grade: 12,
+    title: 'Cờ Vua chiến lược 8×8',
+    href: '/games/co-vua/',
+    kind: 'board-game',
   },
   {
     grade: 12,

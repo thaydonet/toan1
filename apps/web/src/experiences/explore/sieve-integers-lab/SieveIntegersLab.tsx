@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ExperienceComponentProps } from '../../types';
 import { computeIntegerOp, sieveOfEratosthenes } from '../kham-pha-labs-math';
-import { completeDiscoveryFormat } from '../../../lib/kham-pha/passport';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 
 const SIEVE_STEPS = [2, 3, 5, 7] as const;
 
@@ -11,7 +11,6 @@ export default function SieveIntegersLab({ manifest }: ExperienceComponentProps)
   const [a, setA] = useState(-3);
   const [b, setB] = useState(5);
   const [op, setOp] = useState<'+' | '-' | '*'>('+');
-  const [rewarded, setRewarded] = useState(false);
 
   const sieve = useMemo(() => sieveOfEratosthenes(100), []);
   const integerView = useMemo(() => computeIntegerOp(a, b, op), [a, b, op]);
@@ -32,46 +31,55 @@ export default function SieveIntegersLab({ manifest }: ExperienceComponentProps)
     );
   };
 
-  const finishMission = () => {
-    completeDiscoveryFormat(6, 'lab', manifest.id, { stars: 3, coins: 15 });
-    setRewarded(true);
-  };
+  const missions = useMemo<LabMission[]>(
+    () => [
+      {
+        id: 'sieve-all',
+        title: 'Lọc đủ 4 bước sàng (2, 3, 5, 7) để hiện đúng 25 số nguyên tố ≤ 100',
+        hint: 'Nhấn nút "Lọc đủ 25 số nguyên tố" hoặc bật lần lượt bội của 2, 3, 5, 7.',
+        completed: SIEVE_STEPS.every((p) => activePrimes.includes(p)),
+      },
+      {
+        id: 'neg-times-neg',
+        title: 'Thử phép nhân hai số âm trên Trục số nguyên',
+        hint: 'Chuyển sang tab "Trục số nguyên", chọn phép × rồi kéo cả a và b về số âm.',
+        completed: tab === 'integers' && op === '*' && a < 0 && b < 0,
+      },
+      {
+        id: 'zero-sum',
+        title: 'Tạo một phép tính có a ≠ 0 cho kết quả đúng bằng 0',
+        hint: 'Trên tab "Trục số nguyên", thử cộng hai số đối nhau (ví dụ −4 + 4 = 0).',
+        completed: tab === 'integers' && a !== 0 && integerView.result === 0,
+      },
+    ],
+    [activePrimes, tab, op, a, b, integerView.result],
+  );
 
   const clampAxis = (n: number) => Math.max(-16, Math.min(16, n));
   const xFor = (n: number) => 40 + ((clampAxis(n) + 16) / 32) * 560;
 
   return (
     <div className="space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'sieve'}
-            className={tab === 'sieve' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('sieve')}
-          >
-            🔢 Sàng Eratosthenes 1–100
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'integers'}
-            className={tab === 'integers' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('integers')}
-          >
-            ↔️ Trục số nguyên
-          </button>
-        </div>
+      <div className="flex flex-wrap gap-2" role="tablist">
         <button
           type="button"
-          className={rewarded ? 'btn btn-secondary' : 'btn btn-accent'}
+          role="tab"
+          aria-selected={tab === 'sieve'}
+          className={tab === 'sieve' ? 'btn btn-primary' : 'btn btn-ghost'}
           style={{ minHeight: 48 }}
-          onClick={finishMission}
+          onClick={() => setTab('sieve')}
         >
-          {rewarded ? '✓ Đã hoàn thành nhiệm vụ' : '⭐ Hoàn thành nhiệm vụ (+3 ⭐)'}
+          🔢 Sàng Eratosthenes 1–100
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'integers'}
+          className={tab === 'integers' ? 'btn btn-primary' : 'btn btn-ghost'}
+          style={{ minHeight: 48 }}
+          onClick={() => setTab('integers')}
+        >
+          ↔️ Trục số nguyên
         </button>
       </div>
 
@@ -249,6 +257,8 @@ export default function SieveIntegersLab({ manifest }: ExperienceComponentProps)
           </div>
         </div>
       )}
+
+      <LabMissionPanel manifest={manifest} missions={missions} />
     </div>
   );
 }

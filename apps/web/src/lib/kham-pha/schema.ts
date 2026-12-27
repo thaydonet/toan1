@@ -25,6 +25,7 @@ export interface VisualIllustrationItem {
   alt: string;
   tags: string[];
   relatedLessonSlug?: string;
+  relatedLabSlug?: string;
 }
 export interface VideoChapterMark {
   timeSec: number;
@@ -80,5 +81,6 @@ export interface GradeDiscoveryCatalog {
   visuals: VisualIllustrationItem[];
   videos: DiscoveryVideoItem[];
   labIds: string[];
+  labChapters?: Record<string, string>;
   games: DiscoveryGameItem[];
 }

@@ -5,20 +5,25 @@ import { VideoCheckpointQuiz } from '../../../components/kham-pha/VideoCheckpoin
 import { renderMathHtml } from '../../../components/hoc-toan/MathContent';
 import '../../../components/kham-pha/kham-pha.css';
 import 'katex/dist/katex.min.css';
+import { buildCommunityContextUrl } from '../../../lib/community/api';
 import { gradeCatalogs } from '../../../lib/kham-pha/catalog';
 import type { DiscoveryVideoItem, GradeDiscoveryCatalog } from '../../../lib/kham-pha/schema';
 import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
 
 export function getStaticPaths() {
   return gradeCatalogs.flatMap((catalog: GradeDiscoveryCatalog) =>
-    catalog.videos.map((item: DiscoveryVideoItem) => ({
-      params: { slug: item.slug },
-      props: { item },
-    })),
+    catalog.videos.map((item: DiscoveryVideoItem) => {
+      const relatedVisual =
+        catalog.visuals.find((v) => v.chapterTitle === item.chapterTitle) ?? catalog.visuals[0];
+      return {
+        params: { slug: item.slug },
+        props: { item, relatedVisual },
+      };
+    }),
   );
 }
 
-const { item } = Astro.props;
+const { item, relatedVisual } = Astro.props;
 const canonicalPath = `/kham-pha/video/${item.slug}/`;
 const lessonHref =
   item.grade <= 5 && item.relatedLessonSlug
@@ -29,6 +34,13 @@ const lessonHref =
 const labHref = item.relatedLabSlug
   ? `/kham-pha/${item.relatedLabSlug}/`
   : `/kham-pha/lop-${item.grade}/`;
+const forumHref = buildCommunityContextUrl({
+  contextType: 'lesson',
+  contextRef: canonicalPath,
+  contextTitle: item.title,
+  grade: `Lớp ${item.grade}`,
+  compose: true,
+});
 
 const r2ContentUrl =
   item.provider === 'r2-mp4'
@@ -83,7 +95,7 @@ const jsonLd = {
         <p class="section-subtitle">{item.summary}</p>
       </div>
 
-      <VideoFacadePlayer client:load video={item} />
+      <VideoFacadePlayer client:load video={item} relatedVisual={relatedVisual} />
 
       <div class="panel p-5">
         <h2 class="text-xl font-bold mb-3">Tóm tắt cần nhớ</h2>
@@ -106,6 +118,9 @@ const jsonLd = {
           <a class="btn btn-secondary kp-touch-btn" href={lessonHref}> 📚 Học bài SGK </a>
           <a class="btn btn-accent kp-touch-btn" href={`/dau-truong-toan/lop-${item.grade}/`}>
             🎮 Thi &amp; Chơi Lớp {item.grade}
+          </a>
+          <a class="btn btn-ghost kp-touch-btn" href={forumHref}>
+            💬 Hỏi đáp trên Diễn đàn
           </a>
         </div>
       </div>

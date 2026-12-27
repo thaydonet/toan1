@@ -14,6 +14,7 @@ import {
 } from '@toan1/visualization';
 import { MathBoard2D, segmentsToPolylines } from '../../../components/experience/MathBoard2D';
 import type { ExperienceComponentProps } from '../../types';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 import {
   createHistory,
   pushHistory,
@@ -312,6 +313,26 @@ export default function GraphStudio({ manifest }: ExperienceComponentProps) {
           Mở Vẽ Hình học 2D tương tác →
         </a>
       </div>
+
+      <LabMissionPanel
+        manifest={manifest}
+        missions={
+          [
+            {
+              id: 'add-curve',
+              title: 'Thêm ít nhất 1 đường cong mới (tổng ≥ 3 đồ thị cùng lúc)',
+              hint: 'Nhấn nút "+ Thêm đường cong" phía trên để vẽ thêm đồ thị thứ 3.',
+              completed: config.curves.length >= 3,
+            },
+            {
+              id: 'change-params',
+              title: 'Điều chỉnh tham số chung a, b hoặc c để cả hệ đồ thị cập nhật',
+              hint: 'Kéo thanh trượt tham số a, b hoặc c khác với giá trị mặc định.',
+              completed: params.a !== 1.5 || params.b !== 1.2 || params.c !== 0,
+            },
+          ] satisfies LabMission[]
+        }
+      />
     </div>
   );
 }

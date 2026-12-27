@@ -20,6 +20,8 @@ export function ExperienceHost({ manifest }: Props) {
   const [resetKey, setResetKey] = useState(0);
   const [support, setSupport] = useState<BrowserSupportResult>({ supported: true, missing: [] });
   const [explored, setExplored] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
 
   const isDiscoveryLab =
     (manifest.type === 'explore' || manifest.type === 'studio') &&
@@ -47,6 +49,15 @@ export function ExperienceHost({ manifest }: Props) {
     };
   }, [manifest, isDiscoveryLab]);
 
+  useEffect(() => {
+    if (!fullscreen) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFullscreen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [fullscreen]);
+
   const handleMarkExplored = () => {
     const grades = manifest.grades?.length ? manifest.grades : [1];
     for (const grade of grades) {
@@ -55,11 +66,22 @@ export function ExperienceHost({ manifest }: Props) {
     setExplored(true);
   };
 
+  const handleShareUrl = async () => {
+    if (typeof window === 'undefined') return;
+    try {
+      await navigator.clipboard?.writeText(window.location.href);
+    } catch {
+      // Clipboard optional in restricted contexts
+    }
+    setCopiedUrl(true);
+    window.setTimeout(() => setCopiedUrl(false), 2000);
+  };
+
   const loader = getExperienceLoader(manifest.component);
   const LazyExperience = useMemo(() => (loader ? lazy(loader) : null), [loader]);
 
   return (
-    <div className="exp-host-card">
+    <div className={fullscreen ? 'exp-host-card exp-host-card--fullscreen' : 'exp-host-card'}>
       <div className="exp-host-toolbar">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
           <span className="badge badge--accent">{getExperienceTypeLabel(manifest.type)}</span>
@@ -69,19 +91,39 @@ export function ExperienceHost({ manifest }: Props) {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
-          {isDiscoveryLab && (
-            <button
-              type="button"
-              className={explored ? 'btn btn-secondary' : 'btn btn-accent'}
-              style={{ minHeight: 44 }}
-              onClick={handleMarkExplored}
-            >
-              {explored ? '✓ Đã khám phá' : '⭐ Đánh dấu đã khám phá (+3 ⭐ · +15 xu)'}
-            </button>
-          )}
+          {isDiscoveryLab &&
+            (explored ? (
+              <span className="badge badge--accent">✓ Đã khám phá (+3 ⭐)</span>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ minHeight: 44 }}
+                onClick={handleMarkExplored}
+              >
+                ⭐ Đánh dấu đã khám phá
+              </button>
+            ))}
           <button
             type="button"
             className="btn btn-ghost"
+            style={{ minHeight: 44 }}
+            onClick={handleShareUrl}
+          >
+            {copiedUrl ? '✓ Đã sao chép link' : '🔗 Chia sẻ'}
+          </button>
+          <button
+            type="button"
+            className={fullscreen ? 'btn btn-accent' : 'btn btn-ghost'}
+            style={{ minHeight: 44 }}
+            onClick={() => setFullscreen((prev) => !prev)}
+          >
+            {fullscreen ? '✕ Thoát toàn màn hình' : '⛶ Toàn màn hình'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ minHeight: 44 }}
             onClick={() => setResetKey((prev) => prev + 1)}
           >
             Đặt lại trạng thái

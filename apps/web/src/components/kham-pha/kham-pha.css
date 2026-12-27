@@ -41,6 +41,68 @@
   text-decoration: underline;
 }
 
+/* Grade quick-navigation pills in /kham-pha/ Hero */
+.kp-grade-pills-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.kp-grade-band-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kp-grade-band-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.92);
+  min-width: 72px;
+}
+
+.kp-grade-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.kp-grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.kp-grade-pill:hover,
+.kp-grade-pill:focus-visible {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+}
+
+/* Passport overview strip */
+.kp-passport-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-left: 4px solid var(--brand, #1d4ed8);
+}
+
+/* Rich discovery cards */
 .kp-rich-card {
   display: flex;
   flex-direction: column;
@@ -78,6 +140,7 @@
   gap: 0.75rem;
 }
 
+/* Hotspot markers + Flashcard self-quiz states */
 .kp-hotspot-dot {
   min-width: 48px;
   min-height: 48px;
@@ -90,16 +153,97 @@
   cursor: pointer;
 }
 
+.kp-hotspot-dot--quiz {
+  animation: kp-quiz-pulse 1.8s ease-in-out infinite;
+}
+
+.kp-hotspot-dot--revealed {
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);
+}
+
+@keyframes kp-quiz-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(124, 58, 237, 0);
+  }
+}
+
 .kp-hotspot-dot:hover,
 .kp-hotspot-dot:focus-visible {
   transform: translate(-50%, -50%) scale(1.08);
 }
 
-.kp-lightbox-backdrop {
+.kp-quiz-hint {
+  background: #f5f3ff;
+  border-color: #c4b5fd;
+}
+
+/* Animated lesson player stage */
+.kp-video-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+  color: #f8fafc;
+  overflow-y: auto;
+}
+
+.kp-video-stage__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.kp-video-stage__art {
+  aspect-ratio: 8 / 5;
+  width: 100%;
+  max-height: 290px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: #ffffff;
+}
+
+.kp-video-stage__card {
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 1.1rem;
+  text-align: center;
+}
+
+.kp-video-timeline {
+  accent-color: #f59e0b;
+  height: 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .kp-video-stage__body {
+    grid-template-columns: 1fr;
+  }
+  .kp-video-stage__art {
+    max-height: 180px;
+  }
+}
+
+/* Lightbox & Fullscreen Classroom Presenter mode */
+.kp-lightbox-backdrop,
+.kp-presenter-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,13 +259,141 @@
   padding: 1.25rem;
 }
 
+.kp-presenter-dialog {
+  width: min(1200px, 100%);
+  max-height: 95vh;
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  border-radius: 18px;
+  padding: 1.5rem;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kp-rich-card,
-  .kp-hotspot-dot {
+  .kp-hotspot-dot,
+  .kp-grade-pill {
     transition: none;
   }
+  .kp-hotspot-dot--quiz {
+    animation: none;
+  }
   .kp-rich-card:hover,
-  .kp-hotspot-dot:hover {
+  .kp-hotspot-dot:hover,
+  .kp-grade-pill:hover {
     transform: none;
   }
 }
+
+/* Interactive Guided Missions panel inside Labs */
+.kp-mission-panel {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid #bfdbfe;
+  background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+}
+
+.kp-mission-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.95rem;
+}
+
+.kp-mission-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.kp-mission-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.kp-mission-item--done {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+.kp-mission-icon {
+  flex-shrink: 0;
+  font-weight: 800;
+}
+
+.kp-mission-hint {
+  margin: 0.65rem 0 0;
+  font-size: 0.85rem;
+  color: #334155;
+}
+
+/* Direct pointer-drag SVG canvases */
+.kp-drag-svg {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.kp-drag-svg:active {
+  cursor: grabbing;
+}
+
+/* Thematic Mini-Game Arena */
+.kp-minigame-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kp-minigame-stage {
+  width: 100%;
+}
+
+.kp-minigame-feedback {
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid transparent;
+}
+
+.kp-minigame-feedback--ok {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.kp-minigame-feedback--warn {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.kp-pizza-slice {
+  cursor: pointer;
+  transition:
+    fill 0.14s ease,
+    opacity 0.14s ease;
+}
+
+.kp-pizza-slice:hover {
+  opacity: 0.86;
+}
+
+

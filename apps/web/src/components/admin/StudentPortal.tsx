@@ -29,6 +29,12 @@ import {
   readGamesRewards,
 } from '../../lib/games/rewards';
 import {
+  DISCOVERY_PROGRESS_EVENT,
+  readDiscoveryProgress,
+  type DiscoveryProgress,
+} from '../../lib/kham-pha/passport';
+import { useDiscoveryCloudSync } from '../../lib/kham-pha/passport-sync';
+import {
   allLearningLessons,
   catalogForTarget,
   findLearningLesson,
@@ -108,6 +114,20 @@ export function StudentPortal({ user, onLogout }: Props) {
   const [progress, setProgress] = useState<GradeProgress[]>([]);
   const [activeLessons, setActiveLessons] = useState<ActiveLessonItem[]>([]);
   const [rewards, setRewards] = useState(() => readGamesRewards());
+  const [discovery, setDiscovery] = useState<DiscoveryProgress>(() => ({
+    completed: [],
+    visualHotspots: {},
+    gradeFormats: {},
+    badges: [],
+  }));
+  const { cloudSynced: discoveryCloudSynced } = useDiscoveryCloudSync();
+
+  useEffect(() => {
+    const syncDiscovery = () => setDiscovery(readDiscoveryProgress());
+    syncDiscovery();
+    window.addEventListener(DISCOVERY_PROGRESS_EVENT, syncDiscovery);
+    return () => window.removeEventListener(DISCOVERY_PROGRESS_EVENT, syncDiscovery);
+  }, []);
 
   // Profile form state
   const [editName, setEditName] = useState(user.fullName);
@@ -766,6 +786,51 @@ export function StudentPortal({ user, onLogout }: Props) {
                 );
               })}
             </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-q-head" style={{ marginBottom: '0.6rem' }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.1rem' }}>
+                  🧭 Hộ chiếu Khám phá 12 lớp
+                </h2>
+                <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem', color: '#4f685d' }}>
+                  Đã hoàn thành <strong>{discovery.completed.length}</strong> hoạt động ·{' '}
+                  <strong>
+                    {discovery.badges.filter((b) => b.startsWith('kham-pha-lop-')).length}/12
+                  </strong>{' '}
+                  huy hiệu Nhà Thám Hiểm
+                  {discoveryCloudSynced ? ' · ☁️ Đã đồng bộ D1' : ''}
+                </p>
+              </div>
+              <a href="/kham-pha/" className="admin-btn admin-btn-secondary">
+                Mở /kham-pha/ →
+              </a>
+            </div>
+            {discovery.badges.filter((b) => b.startsWith('kham-pha-lop-')).length === 0 ? (
+              <p style={{ marginBottom: 0, color: '#4f685d', fontSize: '0.9rem' }}>
+                Khám phá đủ 4 định dạng (Hình, Video, Lab, Game) trong một lớp để mở khóa huy hiệu
+                Nhà Thám Hiểm Lớp N!
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                {discovery.badges
+                  .filter((b) => b.startsWith('kham-pha-lop-'))
+                  .map((b) => {
+                    const gradeNum = b.replace('kham-pha-lop-', '');
+                    return (
+                      <a
+                        key={b}
+                        href={`/kham-pha/lop-${gradeNum}/`}
+                        className="admin-role-pill"
+                        style={{ textDecoration: 'none' }}
+                      >
+                        🏅 Nhà Thám Hiểm Lớp {gradeNum}
+                      </a>
+                    );
+                  })}
+              </div>
+            )}
           </section>
 
           <section className="admin-card">

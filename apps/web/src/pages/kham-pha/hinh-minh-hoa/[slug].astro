@@ -1,7 +1,11 @@
 ---
+import { getExperiencePath } from '@toan1/experience-sdk';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { InteractiveHotspotImage } from '../../../components/kham-pha/InteractiveHotspotImage';
+import { VisualSvgArt } from '../../../components/kham-pha/VisualSvgArt';
 import '../../../components/kham-pha/kham-pha.css';
+import { experienceRegistry } from '../../../experiences/registry';
+import { buildCommunityContextUrl } from '../../../lib/community/api';
 import { gradeCatalogs } from '../../../lib/kham-pha/catalog';
 import type { VisualIllustrationItem, GradeDiscoveryCatalog } from '../../../lib/kham-pha/schema';
 import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
@@ -23,8 +27,30 @@ const lessonHref =
     : item.grade <= 5
       ? `/hoc-toan/lop-${item.grade}/`
       : `/hoc-toan/?lop=${item.grade}`;
-const firstLabId = catalog.labIds[0];
+
+const labBySlug = item.relatedLabSlug
+  ? experienceRegistry
+      .list({ status: 'published' })
+      .find((exp) => exp.slug === item.relatedLabSlug || exp.id === item.relatedLabSlug)
+  : undefined;
+const chapterLabId = Object.entries(catalog.labChapters ?? {}).find(
+  ([, ch]) => ch === item.chapterTitle,
+)?.[0];
+const targetLab =
+  labBySlug ??
+  (chapterLabId ? experienceRegistry.getById(chapterLabId) : undefined) ??
+  (catalog.labIds[0] ? experienceRegistry.getById(catalog.labIds[0]) : undefined);
+const labHref = targetLab ? getExperiencePath(targetLab) : `/kham-pha/lop-${item.grade}/`;
+const labLabel = targetLab ? `🧪 Mở Lab: ${targetLab.title}` : `🧪 Mở Lab Lớp ${item.grade}`;
+
 const siblingVisuals = catalog.visuals.filter((v) => v.id !== item.id).slice(0, 3);
+const forumHref = buildCommunityContextUrl({
+  contextType: 'lesson',
+  contextRef: canonicalPath,
+  contextTitle: item.title,
+  grade: `Lớp ${item.grade}`,
+  compose: true,
+});
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -92,9 +118,8 @@ const jsonLd = {
         </div>
         <div class="flex flex-wrap gap-2">
           <a class="btn btn-primary kp-touch-btn" href={lessonHref}> 📚 Xem bài học liên quan </a>
-          <a class="btn btn-accent kp-touch-btn" href={`/kham-pha/lop-${item.grade}/`}>
-            🧪 Mở Lab Lớp {item.grade}{firstLabId ? '' : ''}
-          </a>
+          <a class="btn btn-accent kp-touch-btn" href={labHref}> {labLabel} </a>
+          <a class="btn btn-ghost kp-touch-btn" href={forumHref}> 💬 Hỏi đáp trên Diễn đàn </a>
         </div>
       </div>
 
@@ -104,14 +129,24 @@ const jsonLd = {
             <h2 class="text-lg font-bold mb-4">Hình minh họa khác của Lớp {item.grade}</h2>
             <div class="discoveries-grid">
               {siblingVisuals.map((v) => (
-                <a class="discovery-card" href={`/kham-pha/hinh-minh-hoa/${v.slug}/`}>
-                  <div>
-                    <span class="badge badge--success">{v.chapterTitle}</span>
-                    <h3 class="discovery-card__title">{v.title}</h3>
-                    <p class="discovery-card__summary">{v.summary}</p>
+                <article class="kp-rich-card" data-grade={v.grade}>
+                  <div class="kp-rich-card__preview">
+                    <VisualSvgArt item={v} className="w-full h-full" />
                   </div>
-                  <span class="portal-card__cta">Xem hình minh họa →</span>
-                </a>
+                  <div class="kp-rich-card__body">
+                    <div>
+                      <span class="badge badge--success">{v.chapterTitle}</span>
+                      <h3 class="discovery-card__title mt-2">{v.title}</h3>
+                      <p class="discovery-card__summary">{v.summary}</p>
+                    </div>
+                    <a
+                      class="portal-card__cta kp-touch-btn"
+                      href={`/kham-pha/hinh-minh-hoa/${v.slug}/`}
+                    >
+                      Xem hình minh họa →
+                    </a>
+                  </div>
+                </article>
               ))}
             </div>
           </div>

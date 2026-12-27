@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { ExperienceComponentProps } from '../../types';
 import { computeConicMetrics } from '../kham-pha-labs-math';
-import { completeDiscoveryFormat } from '../../../lib/kham-pha/passport';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 
 export default function ConicSectionsLab({ manifest }: ExperienceComponentProps) {
   const [kind, setKind] = useState<'ellipse' | 'hyperbola' | 'parabola'>('ellipse');
   const [a, setA] = useState(4.5);
   const [b, setB] = useState(3);
   const [paramDeg, setParamDeg] = useState(40);
-  const [rewarded, setRewarded] = useState(false);
+  const [draggingP, setDraggingP] = useState(false);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
 
   const metrics = useMemo(() => computeConicMetrics(kind, a, b), [kind, a, b]);
 
@@ -35,10 +37,39 @@ export default function ConicSectionsLab({ manifest }: ExperienceComponentProps)
   const cy = 145;
   const toSvg = (x: number, y: number): [number, number] => [cx + x * scale, cy - y * scale];
 
-  const pathD = useMemo(() => {
+  const updatePFromPointer = (clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const sx = ((clientX - rect.left) / rect.width) * 600;
+    const sy = ((clientY - rect.top) / rect.height) * 290;
     if (kind === 'ellipse') {
-      return '';
+      let deg = (Math.atan2(cy - sy, sx - cx) * 180) / Math.PI;
+      if (deg < 0) deg = Math.abs(deg);
+      setParamDeg(Math.max(10, Math.min(170, Math.round(deg))));
+    } else {
+      const yMath = (cy - sy) / scale;
+      const mapped = kind === 'hyperbola' ? 90 + yMath * 26 : 90 + yMath * 22;
+      setParamDeg(Math.max(10, Math.min(170, Math.round(mapped))));
     }
+  };
+
+  const handlePointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    setDraggingP(true);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    updatePFromPointer(e.clientX, e.clientY);
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (!draggingP) return;
+    updatePFromPointer(e.clientX, e.clientY);
+  };
+
+  const handlePointerUp = () => setDraggingP(false);
+
+  const pathD = useMemo(() => {
+    if (kind === 'ellipse') return '';
     if (kind === 'hyperbola') {
       const rightBranch: string[] = [];
       const leftBranch: string[] = [];
@@ -61,43 +92,52 @@ export default function ConicSectionsLab({ manifest }: ExperienceComponentProps)
     return pts.join(' ');
   }, [kind, metrics]);
 
-  const finishMission = () => {
-    completeDiscoveryFormat(10, 'lab', manifest.id, { stars: 3, coins: 15 });
-    setRewarded(true);
-  };
+  const missions = useMemo<LabMission[]>(
+    () => [
+      {
+        id: 'ellipse-ecc',
+        title: 'Trên Elip, chỉnh bán trục a, b sao cho tâm sai e ≥ 0.75',
+        hint: 'Chọn "Elip", tăng a hoặc giảm b (ví dụ a = 4.5, b = 2.5) để thấy e ≥ 0.75.',
+        completed: kind === 'ellipse' && metrics.eccentricity >= 0.75,
+      },
+      {
+        id: 'hyperbola-explore',
+        title: 'Chuyển sang Hypebol và kéo điểm P dọc theo nhánh cong',
+        hint: 'Nhấn nút "Hypebol" rồi kéo điểm xanh P hoặc trượt thanh "Di chuyển điểm P".',
+        completed: kind === 'hyperbola' && Math.abs(paramDeg - 40) >= 15,
+      },
+      {
+        id: 'parabola-focus',
+        title: 'Khám phá Parabol với tham số tiêu p ≥ 3.5',
+        hint: 'Nhấn nút "Parabol" rồi kéo thanh tham số tiêu p lên từ 3.5 trở lên.',
+        completed: kind === 'parabola' && a >= 3.5,
+      },
+    ],
+    [kind, metrics.eccentricity, paramDeg, a],
+  );
 
   const [px, py] = toSvg(pointP[0], pointP[1]);
 
   return (
     <div className="space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ['ellipse', 'Elip'],
-              ['hyperbola', 'Hypebol'],
-              ['parabola', 'Parabol'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={kind === id ? 'btn btn-primary' : 'btn btn-ghost'}
-              style={{ minHeight: 48 }}
-              onClick={() => setKind(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={rewarded ? 'btn btn-secondary' : 'btn btn-accent'}
-          style={{ minHeight: 48 }}
-          onClick={finishMission}
-        >
-          {rewarded ? '✓ Đã hoàn thành nhiệm vụ' : '⭐ Hoàn thành nhiệm vụ (+3 ⭐)'}
-        </button>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ['ellipse', 'Elip'],
+            ['hyperbola', 'Hypebol'],
+            ['parabola', 'Parabol'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={kind === id ? 'btn btn-primary' : 'btn btn-ghost'}
+            style={{ minHeight: 48 }}
+            onClick={() => setKind(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -130,7 +170,7 @@ export default function ConicSectionsLab({ manifest }: ExperienceComponentProps)
           </label>
         )}
         <label className="block">
-          <span className="font-semibold">Di chuyển điểm P</span>
+          <span className="font-semibold">Di chuyển/kéo điểm P</span>
           <input
             type="range"
             min={10}
@@ -142,7 +182,16 @@ export default function ConicSectionsLab({ manifest }: ExperienceComponentProps)
         </label>
       </div>
 
-      <svg viewBox="0 0 600 290" className="w-full rounded-lg bg-slate-50 border border-slate-200">
+      <svg
+        ref={svgRef}
+        viewBox="0 0 600 290"
+        className="w-full rounded-lg bg-slate-50 border border-slate-200 kp-drag-svg"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        aria-label="Kéo trực tiếp điểm P dọc theo đường Conic"
+      >
         <line x1="20" y1={cy} x2="580" y2={cy} stroke="#94a3b8" />
         <line x1={cx} y1="15" x2={cx} y2="275" stroke="#94a3b8" />
         {kind === 'ellipse' ? (
@@ -179,9 +228,10 @@ export default function ConicSectionsLab({ manifest }: ExperienceComponentProps)
             </g>
           );
         })}
-        <circle cx={px} cy={py} r="6" fill="#059669" />
-        <text x={px + 8} y={py - 8} fontWeight="700" fill="#059669">
-          P
+        <circle cx={px} cy={py} r="14" fill="rgba(5, 150, 105, 0.18)" />
+        <circle cx={px} cy={py} r="6.5" fill="#059669" />
+        <text x={px + 10} y={py - 10} fontWeight="700" fill="#059669">
+          P (kéo)
         </text>
       </svg>
 
@@ -200,6 +250,8 @@ export default function ConicSectionsLab({ manifest }: ExperienceComponentProps)
           {kind === 'parabola' && `PF = ${pf1.toFixed(2)} = d(P, Δ)`}
         </div>
       </div>
+
+      <LabMissionPanel manifest={manifest} missions={missions} />
     </div>
   );
 }

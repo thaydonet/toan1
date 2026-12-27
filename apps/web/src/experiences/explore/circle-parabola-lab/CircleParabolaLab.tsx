@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { ExperienceComponentProps } from '../../types';
 import { analyzeQuadratic, computeInscribedAngle } from '../kham-pha-labs-math';
-import { completeDiscoveryFormat } from '../../../lib/kham-pha/passport';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 
 export default function CircleParabolaLab({ manifest }: ExperienceComponentProps) {
   const [tab, setTab] = useState<'circle' | 'parabola'>('circle');
@@ -10,7 +10,9 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
   const [a, setA] = useState(1);
   const [b, setB] = useState(-2);
   const [c, setC] = useState(-3);
-  const [rewarded, setRewarded] = useState(false);
+  const [draggingC, setDraggingC] = useState(false);
+
+  const circleSvgRef = useRef<SVGSVGElement | null>(null);
 
   const circle = useMemo(
     () => computeInscribedAngle(centralDeg, cPosDeg, 90),
@@ -18,13 +20,36 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
   );
   const quad = useMemo(() => analyzeQuadratic(a, b, c), [a, b, c]);
 
-  const finishMission = () => {
-    completeDiscoveryFormat(9, 'lab', manifest.id, { stars: 3, coins: 15 });
-    setRewarded(true);
-  };
-
   const cx = 300;
   const cy = 135;
+
+  const updateCFromPointer = (clientX: number, clientY: number) => {
+    const svg = circleSvgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const sx = ((clientX - rect.left) / rect.width) * 600;
+    const sy = ((clientY - rect.top) / rect.height) * 270;
+    let deg = (Math.atan2(sy - cy, sx - cx) * 180) / Math.PI;
+    if (deg < 0) deg += 360;
+    const clamped = Math.max(35, Math.min(145, Math.round(deg)));
+    setCPosDeg(clamped);
+  };
+
+  const handlePointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    setDraggingC(true);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    updateCFromPointer(e.clientX, e.clientY);
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (!draggingC) return;
+    updateCFromPointer(e.clientX, e.clientY);
+  };
+
+  const handlePointerUp = () => {
+    setDraggingC(false);
+  };
 
   const parabolaPath = useMemo(() => {
     const pts: string[] = [];
@@ -38,38 +63,52 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
     return pts.join(' ');
   }, [a, b, c]);
 
+  const missions = useMemo<LabMission[]>(
+    () => [
+      {
+        id: 'central-120',
+        title: 'Chỉnh góc ở tâm ∠AOB = 120° để thấy ∠ACB = 60°',
+        hint: 'Trên tab "Góc nội tiếp", kéo thanh góc ở tâm tới 120°.',
+        completed: tab === 'circle' && circle.centralDeg === 120,
+      },
+      {
+        id: 'drag-c',
+        title: 'Kéo điểm C sang góc ≤ 65° hoặc ≥ 130° để kiểm chứng ∠ACB không đổi',
+        hint: 'Chạm và kéo trực tiếp chấm xanh C trên cung lớn đường tròn (hoặc dùng thanh trượt).',
+        completed: tab === 'circle' && (cPosDeg <= 65 || cPosDeg >= 130),
+      },
+      {
+        id: 'double-root',
+        title: 'Tạo nghiệm kép Δ = 0 trên Parabol (a ≠ 0)',
+        hint: 'Sang tab "Parabol & Δ Vi-ét", thử chỉnh a = 1, b = −2, c = 1 (hoặc b = 0, c = 0).',
+        completed: tab === 'parabola' && Math.abs(a) >= 0.25 && Math.abs(quad.delta) < 1e-6,
+      },
+    ],
+    [tab, circle.centralDeg, cPosDeg, a, quad.delta],
+  );
+
   return (
     <div className="space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'circle'}
-            className={tab === 'circle' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('circle')}
-          >
-            ⭕ Góc nội tiếp &amp; Góc ở tâm
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'parabola'}
-            className={tab === 'parabola' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('parabola')}
-          >
-            📈 Parabol &amp; Δ Vi-ét
-          </button>
-        </div>
+      <div className="flex flex-wrap gap-2" role="tablist">
         <button
           type="button"
-          className={rewarded ? 'btn btn-secondary' : 'btn btn-accent'}
+          role="tab"
+          aria-selected={tab === 'circle'}
+          className={tab === 'circle' ? 'btn btn-primary' : 'btn btn-ghost'}
           style={{ minHeight: 48 }}
-          onClick={finishMission}
+          onClick={() => setTab('circle')}
         >
-          {rewarded ? '✓ Đã hoàn thành nhiệm vụ' : '⭐ Hoàn thành nhiệm vụ (+3 ⭐)'}
+          ⭕ Góc nội tiếp &amp; Góc ở tâm
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'parabola'}
+          className={tab === 'parabola' ? 'btn btn-primary' : 'btn btn-ghost'}
+          style={{ minHeight: 48 }}
+          onClick={() => setTab('parabola')}
+        >
+          📈 Parabol &amp; Δ Vi-ét
         </button>
       </div>
 
@@ -88,7 +127,7 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
               />
             </label>
             <label className="block">
-              <span className="font-semibold">Trượt điểm C trên cung lớn ({cPosDeg}°)</span>
+              <span className="font-semibold">Trượt/kéo điểm C trên cung lớn ({cPosDeg}°)</span>
               <input
                 type="range"
                 min={35}
@@ -101,8 +140,14 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
           </div>
 
           <svg
+            ref={circleSvgRef}
             viewBox="0 0 600 270"
-            className="w-full rounded-lg bg-slate-50 border border-slate-200"
+            className="w-full rounded-lg bg-slate-50 border border-slate-200 kp-drag-svg"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            aria-label="Kéo trực tiếp điểm C trên cung lớn đường tròn"
           >
             <circle cx={cx} cy={cy} r={90} fill="#ffffff" stroke="#1d4ed8" strokeWidth="2.5" />
             <line
@@ -140,7 +185,13 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
             <circle cx={cx} cy={cy} r="4" fill="#0f172a" />
             <circle cx={cx + circle.aPos[0]} cy={cy + circle.aPos[1]} r="5" fill="#1d4ed8" />
             <circle cx={cx + circle.bPos[0]} cy={cy + circle.bPos[1]} r="5" fill="#1d4ed8" />
-            <circle cx={cx + circle.cPos[0]} cy={cy + circle.cPos[1]} r="6" fill="#059669" />
+            <circle
+              cx={cx + circle.cPos[0]}
+              cy={cy + circle.cPos[1]}
+              r="14"
+              fill="rgba(5, 150, 105, 0.18)"
+            />
+            <circle cx={cx + circle.cPos[0]} cy={cy + circle.cPos[1]} r="7" fill="#059669" />
             <text x={cx + 6} y={cy + 4} fontWeight="700">
               O
             </text>
@@ -151,12 +202,12 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
               B
             </text>
             <text
-              x={cx + circle.cPos[0] + 8}
-              y={cy + circle.cPos[1] + 14}
+              x={cx + circle.cPos[0] + 10}
+              y={cy + circle.cPos[1] + 16}
               fontWeight="700"
               fill="#059669"
             >
-              C
+              C (kéo)
             </text>
           </svg>
           <div className="panel p-4">
@@ -232,6 +283,8 @@ export default function CircleParabolaLab({ manifest }: ExperienceComponentProps
           </div>
         </div>
       )}
+
+      <LabMissionPanel manifest={manifest} missions={missions} />
     </div>
   );
 }

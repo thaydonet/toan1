@@ -22,6 +22,7 @@ import {
 } from '../../../components/experience/MathBoard2D';
 import { DEFAULT_VIEWPORT } from '../../explore/explore-math';
 import type { ExperienceComponentProps } from '../../types';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 import {
   createHistory,
   pushHistory,
@@ -470,6 +471,26 @@ export default function GeometryStudio({ manifest }: ExperienceComponentProps) {
           Mở Vẽ Đồ thị hàm số 2D →
         </a>
       </div>
+
+      <LabMissionPanel
+        manifest={manifest}
+        missions={
+          [
+            {
+              id: 'edit-point',
+              title: 'Kéo di chuyển ít nhất 1 điểm hoặc thêm điểm mới trên mặt phẳng',
+              hint: 'Ở chế độ "Kéo điểm", chạm và kéo điểm A, B hoặc C sang vị trí mới.',
+              completed: history.past.length >= 1,
+            },
+            {
+              id: 'add-shape',
+              title: 'Dựng thêm 1 hình mới (đoạn thẳng, đường tròn hoặc vector)',
+              hint: 'Chọn công cụ "Đoạn thẳng", "Đường tròn" hoặc "Vector" rồi chạm lần lượt 2 điểm.',
+              completed: config.shapes.length > DEFAULT_GEO.shapes.length,
+            },
+          ] satisfies LabMission[]
+        }
+      />
     </div>
   );
 }

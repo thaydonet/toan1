@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ExperienceComponentProps } from '../../types';
 import { computeIdentityAreas, computeThalesRatios } from '../kham-pha-labs-math';
-import { completeDiscoveryFormat } from '../../../lib/kham-pha/passport';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 
 export default function IdentitiesThalesLab({ manifest }: ExperienceComponentProps) {
   const [tab, setTab] = useState<'identity' | 'thales'>('identity');
@@ -9,15 +9,33 @@ export default function IdentitiesThalesLab({ manifest }: ExperienceComponentPro
   const [a, setA] = useState(5);
   const [b, setB] = useState(3);
   const [ratio, setRatio] = useState(0.5);
-  const [rewarded, setRewarded] = useState(false);
 
   const identity = useMemo(() => computeIdentityAreas(mode, a, b), [mode, a, b]);
   const thales = useMemo(() => computeThalesRatios(ratio, 10, 12, 14), [ratio]);
 
-  const finishMission = () => {
-    completeDiscoveryFormat(8, 'lab', manifest.id, { stars: 3, coins: 15 });
-    setRewarded(true);
-  };
+  const missions = useMemo<LabMission[]>(
+    () => [
+      {
+        id: 'sum-sq-100',
+        title: 'Chỉnh a, b sao cho (a + b)² = 100 (tổng a + b = 10)',
+        hint: 'Ở chế độ (a + b)², thử kéo a = 6 và b = 4 (hoặc a = 7, b = 3).',
+        completed: tab === 'identity' && mode === 'sum-sq' && Math.abs(a + b - 10) < 0.01,
+      },
+      {
+        id: 'diff-two-sq',
+        title: 'Khám phá cắt ghép hiệu hai bình phương a² − b²',
+        hint: 'Nhấn nút "a² − b²" trong tab Hằng đẳng thức diện tích.',
+        completed: tab === 'identity' && mode === 'diff-two-sq' && a > b,
+      },
+      {
+        id: 'thales-06',
+        title: 'Trên Định lí Thales, kéo tỉ số t = AD/AB = 0.60',
+        hint: 'Chuyển sang tab "Định lí Thales" và kéo thanh tỉ số t tới 0.60.',
+        completed: tab === 'thales' && Math.abs(thales.ratio - 0.6) < 0.01,
+      },
+    ],
+    [tab, mode, a, b, thales.ratio],
+  );
 
   const totalSide = Math.max(1, a + b);
   const unitPx = 220 / (mode === 'sum-sq' ? totalSide : Math.max(a, b + 1));
@@ -37,36 +55,26 @@ export default function IdentitiesThalesLab({ manifest }: ExperienceComponentPro
 
   return (
     <div className="space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'identity'}
-            className={tab === 'identity' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('identity')}
-          >
-            🟩 Hằng đẳng thức diện tích
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'thales'}
-            className={tab === 'thales' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('thales')}
-          >
-            📐 Định lí Thales
-          </button>
-        </div>
+      <div className="flex flex-wrap gap-2" role="tablist">
         <button
           type="button"
-          className={rewarded ? 'btn btn-secondary' : 'btn btn-accent'}
+          role="tab"
+          aria-selected={tab === 'identity'}
+          className={tab === 'identity' ? 'btn btn-primary' : 'btn btn-ghost'}
           style={{ minHeight: 48 }}
-          onClick={finishMission}
+          onClick={() => setTab('identity')}
         >
-          {rewarded ? '✓ Đã hoàn thành nhiệm vụ' : '⭐ Hoàn thành nhiệm vụ (+3 ⭐)'}
+          🟩 Hằng đẳng thức diện tích
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'thales'}
+          className={tab === 'thales' ? 'btn btn-primary' : 'btn btn-ghost'}
+          style={{ minHeight: 48 }}
+          onClick={() => setTab('thales')}
+        >
+          📐 Định lí Thales
         </button>
       </div>
 
@@ -237,6 +245,8 @@ export default function IdentitiesThalesLab({ manifest }: ExperienceComponentPro
           </div>
         </div>
       )}
+
+      <LabMissionPanel manifest={manifest} missions={missions} />
     </div>
   );
 }

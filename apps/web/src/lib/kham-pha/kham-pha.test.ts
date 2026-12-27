@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SUPPORTED_VISUAL_PRESETS } from '../../components/kham-pha/visual-presets';
 import { experienceRegistry } from '../../experiences/registry';
 import { readGamesRewards } from '../games/rewards';
 import { learningCatalogs } from '../hoc-toan/service';
@@ -11,7 +12,10 @@ import {
   completeDiscoveryFormat,
   getGradeFormatStatus,
   markHotspot,
+  markSelfQuizCompleted,
   readDiscoveryProgress,
+  readLastVisitedGrade,
+  writeLastVisitedGrade,
 } from './passport';
 
 function memoryStorage(): Storage {
@@ -61,9 +65,15 @@ describe('kham-pha discovery catalog', () => {
         const exp = experienceRegistry.getById(labId);
         expect(exp).toBeDefined();
         expect(exp?.status).toBe('published');
+        expect(catalog.labChapters?.[labId]).toBeTruthy();
+        expect(catalog.chapters).toContain(catalog.labChapters?.[labId]);
       }
 
+      const presetSet = new Set<string>(SUPPORTED_VISUAL_PRESETS);
       for (const v of catalog.visuals) {
+        if (v.svgPreset) {
+          expect(presetSet.has(v.svgPreset)).toBe(true);
+        }
         for (const h of v.hotspots) {
           expect(h.xPct).toBeGreaterThanOrEqual(0);
           expect(h.xPct).toBeLessThanOrEqual(100);
@@ -101,9 +111,19 @@ describe('kham-pha discovery catalog', () => {
   it('provides at least 36 playable game routes across all 12 grades and primary manipulatives', () => {
     expect(GRADE_GAME_ROUTES.length).toBeGreaterThanOrEqual(36);
     expect(new Set(GRADE_GAME_ROUTES.map((game) => game.grade)).size).toBe(12);
-    for (const game of GRADE_GAME_ROUTES) {
-      expect(game.href).toMatch(/^\/(games|play|dau-truong-toan)\//);
+    const hrefs = GRADE_GAME_ROUTES.map((game) => game.href);
+    for (const href of hrefs) {
+      expect(href).toMatch(/^\/(games|play|dau-truong-toan|kham-pha\/tro-choi)\//);
     }
+    expect(hrefs).toContain('/games/math-match/');
+    expect(hrefs).toContain('/games/number-match/');
+    expect(hrefs).toContain('/games/ran-san-moi/');
+    expect(hrefs).toContain('/kham-pha/tro-choi/ban-cung-goc-do/');
+    expect(hrefs).toContain('/kham-pha/tro-choi/cat-banh-phan-so/');
+    expect(hrefs).toContain('/kham-pha/tro-choi/lai-tau-toa-do/');
+    expect(hrefs).toContain('/kham-pha/tro-choi/ban-bong-parabol/');
+    expect(hrefs).toContain('/kham-pha/tro-choi/chien-thuat-vector/');
+    expect(hrefs).toContain('/kham-pha/tro-choi/san-tiep-tuyen/');
     expect(GRADE_MANIPULATIVES.length).toBeGreaterThanOrEqual(12);
   });
 
@@ -135,5 +155,22 @@ describe('kham-pha discovery catalog', () => {
     completeDiscoveryFormat(5, 'game', 'g5-decimal', { stars: 3, coins: 20 }, storage);
     expect(readDiscoveryProgress(storage).badges).toEqual(['kham-pha-lop-5']);
     expect(readGamesRewards(storage).unlockedBadges).toContain('kham-pha-lop-5');
+  });
+
+  it('persists last visited grade safely and awards self-quiz completion only once', () => {
+    const storage = memoryStorage();
+    expect(readLastVisitedGrade(storage)).toBeNull();
+    writeLastVisitedGrade(8, storage);
+    expect(readLastVisitedGrade(storage)).toBe(8);
+    writeLastVisitedGrade(99, storage);
+    expect(readLastVisitedGrade(storage)).toBe(8);
+
+    markSelfQuizCompleted('g8-vis-1', 8, storage);
+    const afterFirst = readDiscoveryProgress(storage);
+    expect(afterFirst.completed).toContain('selfquiz:g8-vis-1');
+    const coinsAfterFirst = readGamesRewards(storage).coins;
+
+    markSelfQuizCompleted('g8-vis-1', 8, storage);
+    expect(readGamesRewards(storage).coins).toBe(coinsAfterFirst);
   });
 });

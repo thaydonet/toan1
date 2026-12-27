@@ -2,29 +2,38 @@
 import { getExperiencePath } from '@toan1/experience-sdk';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { KhamPhaPortal } from '../../components/kham-pha/KhamPhaPortal';
-import type { DiscoveryCardData } from '../../components/kham-pha/DiscoveryRichCard';
+import type {
+  DiscoveryCardData,
+  DiscoveryVisualPreview,
+} from '../../components/kham-pha/DiscoveryRichCard';
 import '../../components/kham-pha/kham-pha.css';
 import { experienceRegistry } from '../../experiences/registry';
-import { KHAM_PHA_GROUPS, LEVEL_VI_LABELS } from '../../lib/kham-pha';
 import { gradeCatalogs } from '../../lib/kham-pha/catalog';
 import { discoveryIndex } from '../../lib/kham-pha/discovery-index';
 import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../lib/seo';
 
-const resolvedGroups = KHAM_PHA_GROUPS.map((group) => {
-  const items = group.experienceIds
-    .map((id) => experienceRegistry.getById(id))
-    .filter((item): item is NonNullable<typeof item> =>
-      Boolean(item && item.status === 'published'),
-    );
-  return {
-    ...group,
-    items,
-  };
+const toVisualPreview = (
+  v: (typeof gradeCatalogs)[number]['visuals'][number],
+): DiscoveryVisualPreview => ({
+  grade: v.grade,
+  title: v.title,
+  alt: v.alt,
+  width: v.width,
+  height: v.height,
+  ...(v.svgPreset ? { svgPreset: v.svgPreset } : {}),
+  ...(v.svgParams ? { svgParams: v.svgParams } : {}),
+  ...(v.assetUrl ? { assetUrl: v.assetUrl } : {}),
 });
 
-const allItems = resolvedGroups.flatMap((g) => g.items);
-
 const portalItems: DiscoveryCardData[] = gradeCatalogs.flatMap((catalog) => {
+  const firstVisualByChapter = new Map<string, DiscoveryVisualPreview>();
+  for (const v of catalog.visuals) {
+    if (!firstVisualByChapter.has(v.chapterTitle)) {
+      firstVisualByChapter.set(v.chapterTitle, toVisualPreview(v));
+    }
+  }
+  const fallbackPreview = catalog.visuals[0] ? toVisualPreview(catalog.visuals[0]) : undefined;
+
   const visuals: DiscoveryCardData[] = catalog.visuals.map((v) => ({
     id: v.id,
     grade: catalog.grade,
@@ -34,24 +43,25 @@ const portalItems: DiscoveryCardData[] = gradeCatalogs.flatMap((catalog) => {
     summary: v.summary,
     href: `/kham-pha/hinh-minh-hoa/${v.slug}/`,
     rewardStars: 1,
-    visualItem: {
-      ...v,
-      hotspots: [],
-      tags: [],
-    },
+    visualPreview: toVisualPreview(v),
   }));
 
-  const videos: DiscoveryCardData[] = catalog.videos.map((vid) => ({
-    id: vid.id,
-    grade: catalog.grade,
-    type: 'video',
-    chapterTitle: vid.chapterTitle,
-    title: vid.title,
-    summary: vid.summary,
-    href: `/kham-pha/video/${vid.slug}/`,
-    estimatedMinutes: Math.max(1, Math.ceil(vid.durationSeconds / 60)),
-    rewardStars: 3,
-  }));
+  const videos: DiscoveryCardData[] = catalog.videos.map((vid) => {
+    const preview = firstVisualByChapter.get(vid.chapterTitle) ?? fallbackPreview;
+    return {
+      id: vid.id,
+      grade: catalog.grade,
+      type: 'video',
+      chapterTitle: vid.chapterTitle,
+      title: vid.title,
+      summary: vid.summary,
+      href: `/kham-pha/video/${vid.slug}/`,
+      durationSeconds: vid.durationSeconds,
+      estimatedMinutes: Math.max(1, Math.ceil(vid.durationSeconds / 60)),
+      rewardStars: 3,
+      ...(preview ? { visualPreview: preview } : {}),
+    };
+  });
 
   const labs: DiscoveryCardData[] = catalog.labIds
     .map((labId) => experienceRegistry.getById(labId))
@@ -60,7 +70,7 @@ const portalItems: DiscoveryCardData[] = gradeCatalogs.flatMap((catalog) => {
       id: exp.id,
       grade: catalog.grade,
       type: 'lab' as const,
-      chapterTitle: catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
+      chapterTitle: catalog.labChapters?.[exp.id] ?? catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
       title: exp.title,
       summary: exp.summary,
       href: getExperiencePath(exp),
@@ -90,6 +100,12 @@ const featured: DiscoveryCardData[] = [
   portalItems.find((i) => i.type === 'game' && i.grade === 4),
 ].filter((item): item is DiscoveryCardData => Boolean(item));
 
+const gradeBands = [
+  { id: 'tieu-hoc', label: 'Tiểu học', grades: discoveryIndex.filter((e) => e.levelId === 'tieu-hoc') },
+  { id: 'thcs', label: 'THCS', grades: discoveryIndex.filter((e) => e.levelId === 'thcs') },
+  { id: 'thpt', label: 'THPT', grades: discoveryIndex.filter((e) => e.levelId === 'thpt') },
+];
+
 const khamPhaJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -106,12 +122,11 @@ const khamPhaJsonLd = {
       inLanguage: 'vi',
       mainEntity: {
         '@type': 'ItemList',
-        itemListElement: allItems.map((item, index) => ({
+        itemListElement: discoveryIndex.map((entry, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          name: item.title,
-          description: item.summary,
-          url: toAbsoluteUrl(getExperiencePath(item)),
+          name: `Khám phá Toán lớp ${entry.grade} — ${entry.headline}`,
+          url: toAbsoluteUrl(`/kham-pha/lop-${entry.grade}/`),
         })),
       },
     },
@@ -121,7 +136,7 @@ const khamPhaJsonLd = {
 
 <BaseLayout
   title="Khám phá Toán học Lớp 1–12 — Hình minh họa, Video, Labs & Games | TOAN1.COM"
-  description="Khám phá bản chất Toán học từ Lớp 1 đến Lớp 12 qua 4 định dạng trực quan: Hình minh họa có hotspot, Video ngắn kèm quiz, Phòng thí nghiệm tương tác và Games theo lớp."
+  description="Khám phá bản chất Toán học từ Lớp 1 đến Lớp 12 qua 4 định dạng trực quan: Hình minh họa có hotspot, Video bài giảng trực quan kèm quiz, Phòng thí nghiệm tương tác và Games theo lớp."
   keywords={[
     'khám phá toán học lớp 1-12',
     'vẽ hình học 2d',
@@ -139,45 +154,28 @@ const khamPhaJsonLd = {
         <span class="badge badge--accent">Cổng · 4 Cánh cửa Khám phá Toán học (Lớp 1–12)</span>
         <h1 class="section-title" style="margin-top: 0.75rem;">Khám phá Toán học Lớp 1–12</h1>
         <p class="section-subtitle">
-          Chọn đúng lớp để khám phá Hình minh họa tương tác, Video ngắn, Phòng thí nghiệm mô phỏng
-          và Games theo từng chủ đề.
+          Chọn đúng lớp để khám phá Hình minh họa tương tác, Bài giảng video trực quan, Phòng thí
+          nghiệm mô phỏng và Games theo từng chủ đề SGK.
         </p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a class="btn btn-accent kp-touch-btn" href="#tieu-hoc">Tiểu học · Lớp 1–5 ↓</a>
-          <a class="btn btn-outline-light kp-touch-btn" href="#thcs">THCS · Lớp 6–9 ↓</a>
-          <a class="btn btn-outline-light kp-touch-btn" href="#thpt">THPT · Lớp 10–12 ↓</a>
-          <a class="btn btn-outline-light kp-touch-btn" href="/cong-cu/"
-            >Kho Công cụ &amp; Casio →</a
-          >
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <section class="section" style="padding-bottom: 0;">
-    <div class="container">
-      <div class="panel p-5">
-        <h2 class="section-title" style="font-size:1.5rem">
-          Khám phá theo từng lớp (Lớp 1 → Lớp 12)
-        </h2>
-        <div class="discoveries-grid">
+        <div class="kp-grade-pills-wrap mt-5" aria-label="Chọn nhanh trang khám phá theo lớp">
           {
-            discoveryIndex.map((grade) => (
-              <a
-                class="discovery-card"
-                href={`/kham-pha/lop-${grade.grade}/`}
-                data-grade={grade.grade}
-              >
-                <div>
-                  <span class="badge badge--success">Lớp {grade.grade}</span>
-                  <h3 class="discovery-card__title">{grade.headline}</h3>
-                  <p class="discovery-card__summary">
-                    {grade.counts.visual} hình · {grade.counts.video} video · {grade.counts.lab} lab
-                    · {grade.counts.game} game
-                  </p>
+            gradeBands.map((band) => (
+              <div class="kp-grade-band-group" id={band.id}>
+                <span class="kp-grade-band-label">{band.label}:</span>
+                <div class="kp-grade-pills">
+                  {band.grades.map((entry) => (
+                    <a
+                      class="kp-grade-pill"
+                      href={`/kham-pha/lop-${entry.grade}/`}
+                      data-grade={entry.grade}
+                      title={`${entry.headline} (${entry.counts.visual} hình · ${entry.counts.video} video · ${entry.counts.lab} lab · ${entry.counts.game} game)`}
+                    >
+                      Lớp {entry.grade}
+                    </a>
+                  ))}
                 </div>
-                <span class="portal-card__cta">Mở trang Lớp {grade.grade} →</span>
-              </a>
+              </div>
             ))
           }
         </div>
@@ -185,54 +183,9 @@ const khamPhaJsonLd = {
     </div>
   </section>
 
-  <section class="section" style="padding-bottom: 0;">
+  <section class="section" style="padding-top: 1.5rem;">
     <div class="container">
       <KhamPhaPortal client:load items={portalItems} featured={featured} />
     </div>
   </section>
-
-  {
-    resolvedGroups.map((group) => (
-      <section class="section scroll-mt-20" id={group.id}>
-        <div class="container">
-          <div class="panel">
-            <div class="panel-bar">
-              <div>
-                <h2 class="m-0 text-base font-bold text-white sm:text-lg">{group.title}</h2>
-                <p class="mt-1 mb-0 text-xs text-on-brand-muted">{group.description}</p>
-              </div>
-              <span class="badge badge--accent">
-                {group.gradeRange} · {group.items.length} phòng thí nghiệm
-              </span>
-            </div>
-
-            <div class="discoveries-grid p-5">
-              {group.items.map((item) => (
-                <a class="discovery-card" href={getExperiencePath(item)}>
-                  <div>
-                    <div class="discovery-card__top">
-                      <span class="badge badge--success">
-                        {item.grades?.length ? `Lớp ${item.grades.join(', ')}` : group.gradeRange}
-                      </span>
-                      <span class="badge">{LEVEL_VI_LABELS[item.level] ?? item.level}</span>
-                    </div>
-                    <h3 class="discovery-card__title">{item.title}</h3>
-                    <p class="discovery-card__summary">{item.summary}</p>
-                  </div>
-                  <div class="flex flex-col gap-3">
-                    <div class="discovery-card__tags">
-                      {item.topics.map((topic) => (
-                        <span class="badge">{topic}</span>
-                      ))}
-                    </div>
-                    <span class="portal-card__cta">Mở phòng thí nghiệm →</span>
-                  </div>
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    ))
-  }
 </BaseLayout>

@@ -7,6 +7,7 @@ import {
   mathToSvgY,
 } from '../../../components/experience/MathBoard2D';
 import type { ExperienceComponentProps } from '../../types';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 import {
   DEFAULT_VIEWPORT,
   computeVectorView,
@@ -461,6 +462,26 @@ export default function VectorPlayground({ manifest }: ExperienceComponentProps)
           Khám phá tiếp: Khám phá Hàm số &amp; Tham số →
         </a>
       </div>
+
+      <LabMissionPanel
+        manifest={manifest}
+        missions={
+          [
+            {
+              id: 'orthogonal',
+              title: 'Kéo hai vector u và v vuông góc nhau để thấy u · v = 0',
+              hint: 'Thử đặt u = (2; 0) và v = (0; 3), hoặc bất kỳ cặp nào có tích vô hướng xấp xỉ 0.',
+              completed: Math.abs(view.dot) < 0.05 && view.magU > 0.5 && view.magV > 0.5,
+            },
+            {
+              id: 'diff-mode',
+              title: 'Chuyển sang chế độ hiển thị hiệu u − v',
+              hint: 'Nhấn nút chế độ "Hiệu u − v" phía trên mặt phẳng tọa độ.',
+              completed: mode === 'difference',
+            },
+          ] satisfies LabMission[]
+        }
+      />
     </div>
   );
 }

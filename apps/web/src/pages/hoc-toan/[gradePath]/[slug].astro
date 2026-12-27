@@ -1,11 +1,14 @@
 ---
+import { getExperiencePath } from '@toan1/experience-sdk';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { MathLearningView } from '../../../components/hoc-toan/MathLearningView';
+import { experienceRegistry } from '../../../experiences/registry';
 import {
   learningCatalogs,
   learningTitle,
   type LearningCatalog,
 } from '../../../lib/hoc-toan/service';
+import { gradeCatalogs } from '../../../lib/kham-pha/catalog';
 import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
 
 export function getStaticPaths() {
@@ -70,6 +73,25 @@ interface Props {
 const { grade, catalog, slug, shortTitle, pageTitle, pageDescription } = Astro.props;
 const canonicalPath = `/hoc-toan/lop-${grade}/${slug}/`;
 
+// Reverse bridge: find related /kham-pha/ Visuals, Videos & Labs for this lesson
+const isLessonPage = !slug.startsWith('chuong-');
+const discoveryGrade = isLessonPage
+  ? gradeCatalogs.find((entry) => entry.grade === grade)
+  : undefined;
+const relatedVisuals = discoveryGrade
+  ? discoveryGrade.visuals.filter((v) => v.relatedLessonSlug === slug)
+  : [];
+const relatedVideos = discoveryGrade
+  ? discoveryGrade.videos.filter((v) => v.relatedLessonSlug === slug)
+  : [];
+const relatedLabs = isLessonPage
+  ? experienceRegistry
+      .list({ status: 'published' })
+      .filter((exp) => !exp.id.endsWith('-fixture') && exp.relatedLessonSlugs?.includes(slug))
+  : [];
+const hasDiscoveryBridge =
+  relatedVisuals.length > 0 || relatedVideos.length > 0 || relatedLabs.length > 0;
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -101,4 +123,64 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <MathLearningView client:load grade={grade} catalog={catalog} slug={slug} />
+
+  {
+    hasDiscoveryBridge && (
+      <section class="section" style="padding-top: 0;">
+        <div class="container">
+          <div class="panel p-5 space-y-4" style="border-left: 4px solid #0f766e;">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="m-0 text-lg font-extrabold">
+                  🔭 Khám phá trực quan cho bài học này
+                </h2>
+                <p class="m-0 text-sm text-muted">
+                  Xem hình minh họa tương tác, video bài giảng và phòng thí nghiệm gắn với{' '}
+                  <strong>{shortTitle}</strong>.
+                </p>
+              </div>
+              <a class="btn btn-secondary" href={`/kham-pha/lop-${grade}/`}>
+                Mở /kham-pha/ Lớp {grade} →
+              </a>
+            </div>
+
+            <div class="grid gap-3 md:grid-cols-3">
+              {relatedVisuals.map((v) => (
+                <a class="discovery-card" href={`/kham-pha/hinh-minh-hoa/${v.slug}/`}>
+                  <div>
+                    <span class="badge badge--success">🖼️ Hình minh họa</span>
+                    <h3 class="discovery-card__title">{v.title}</h3>
+                    <p class="discovery-card__summary">{v.summary}</p>
+                  </div>
+                  <span class="portal-card__cta">Xem &amp; tự ôn →</span>
+                </a>
+              ))}
+
+              {relatedVideos.map((vid) => (
+                <a class="discovery-card" href={`/kham-pha/video/${vid.slug}/`}>
+                  <div>
+                    <span class="badge badge--accent">🎬 Video khám phá</span>
+                    <h3 class="discovery-card__title">{vid.title}</h3>
+                    <p class="discovery-card__summary">{vid.summary}</p>
+                  </div>
+                  <span class="portal-card__cta">Xem &amp; làm Quiz →</span>
+                </a>
+              ))}
+
+              {relatedLabs.map((lab) => (
+                <a class="discovery-card" href={getExperiencePath(lab)}>
+                  <div>
+                    <span class="badge">🧪 Phòng thí nghiệm</span>
+                    <h3 class="discovery-card__title">{lab.title}</h3>
+                    <p class="discovery-card__summary">{lab.summary}</p>
+                  </div>
+                  <span class="portal-card__cta">Mở thực hành →</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>

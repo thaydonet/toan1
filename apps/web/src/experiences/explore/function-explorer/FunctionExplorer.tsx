@@ -8,6 +8,7 @@ import {
   segmentsToPolylines,
 } from '../../../components/experience/MathBoard2D';
 import type { ExperienceComponentProps } from '../../types';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 import {
   DEFAULT_VIEWPORT,
   computeFunctionView,
@@ -331,6 +332,27 @@ export default function FunctionExplorer({ manifest }: ExperienceComponentProps)
           Khám phá tiếp: Tiếp tuyến &amp; Đạo hàm →
         </a>
       </div>
+
+      <LabMissionPanel
+        manifest={manifest}
+        missions={
+          [
+            {
+              id: 'change-param',
+              title: 'Thay đổi tham số a, b hoặc c để quan sát đồ thị biến đổi',
+              hint: 'Kéo bất kỳ thanh trượt a, b hoặc c khác với giá trị mặc định.',
+              completed:
+                a !== DEFAULT_PRESET.a || b !== DEFAULT_PRESET.b || c !== DEFAULT_PRESET.c,
+            },
+            {
+              id: 'switch-preset',
+              title: 'Khám phá một hàm mẫu khác (Parabol, Bậc ba, Phân thức...)',
+              hint: 'Chọn một nút hàm mẫu khác hoặc tự nhập biểu thức mới.',
+              completed: expression !== DEFAULT_PRESET.expr,
+            },
+          ] satisfies LabMission[]
+        }
+      />
     </div>
   );
 }

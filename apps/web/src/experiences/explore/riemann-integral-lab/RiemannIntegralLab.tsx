@@ -6,7 +6,7 @@ import {
   evalRiemannFn,
   type RiemannFnId,
 } from '../kham-pha-labs-math';
-import { completeDiscoveryFormat } from '../../../lib/kham-pha/passport';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 
 const FUNCTIONS: Record<RiemannFnId, { label: string; a: number; b: number; yMax: number }> = {
   x2: { label: 'f(x) = x² trên [0; 2]', a: 0, b: 2, yMax: 4.5 },
@@ -19,7 +19,6 @@ export default function RiemannIntegralLab({ manifest }: ExperienceComponentProp
   const [fnId, setFnId] = useState<RiemannFnId>('x2');
   const [n, setN] = useState(6);
   const [method, setMethod] = useState<'left' | 'right' | 'mid' | 'trap'>('mid');
-  const [rewarded, setRewarded] = useState(false);
 
   const cfg = FUNCTIONS[fnId];
   const riemann = useMemo(
@@ -27,6 +26,30 @@ export default function RiemannIntegralLab({ manifest }: ExperienceComponentProp
     [fnId, cfg, n, method],
   );
   const volume = useMemo(() => computeRevolutionVolume(fnId, cfg.a, cfg.b), [fnId, cfg]);
+
+  const missions = useMemo<LabMission[]>(
+    () => [
+      {
+        id: 'small-error',
+        title: 'Tăng số lát cắt n sao cho sai số Riemann < 0.01',
+        hint: 'Kéo thanh trượt n lên cao (khoảng 18–40 tùy phương pháp) để thấy sai số nhỏ hơn 0.01.',
+        completed: riemann.error < 0.01,
+      },
+      {
+        id: 'trapezoid',
+        title: 'Thử phương pháp Hình thang với n ≥ 10',
+        hint: 'Chọn nút "Hình thang" và đặt n từ 10 trở lên.',
+        completed: method === 'trap' && n >= 10,
+      },
+      {
+        id: 'parabola-vol',
+        title: 'Khám phá diện tích & thể tích tròn xoay của f(x) = 4 − x²',
+        hint: 'Nhấn nút hàm "f(x) = 4 − x² trên [-2; 2]".',
+        completed: fnId === 'parabola',
+      },
+    ],
+    [riemann.error, method, n, fnId],
+  );
 
   const padL = 50;
   const padR = 570;
@@ -45,35 +68,20 @@ export default function RiemannIntegralLab({ manifest }: ExperienceComponentProp
     return pts.join(' ');
   }, [fnId, cfg]);
 
-  const finishMission = () => {
-    completeDiscoveryFormat(12, 'lab', manifest.id, { stars: 3, coins: 15 });
-    setRewarded(true);
-  };
-
   return (
     <div className="space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(FUNCTIONS) as RiemannFnId[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              className={fnId === key ? 'btn btn-primary' : 'btn btn-ghost'}
-              style={{ minHeight: 48 }}
-              onClick={() => setFnId(key)}
-            >
-              {FUNCTIONS[key].label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className={rewarded ? 'btn btn-secondary' : 'btn btn-accent'}
-          style={{ minHeight: 48 }}
-          onClick={finishMission}
-        >
-          {rewarded ? '✓ Đã hoàn thành nhiệm vụ' : '⭐ Hoàn thành nhiệm vụ (+3 ⭐)'}
-        </button>
+      <div className="flex flex-wrap gap-2">
+        {(Object.keys(FUNCTIONS) as RiemannFnId[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            className={fnId === key ? 'btn btn-primary' : 'btn btn-ghost'}
+            style={{ minHeight: 48 }}
+            onClick={() => setFnId(key)}
+          >
+            {FUNCTIONS[key].label}
+          </button>
+        ))}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 items-center">
@@ -156,6 +164,8 @@ export default function RiemannIntegralLab({ manifest }: ExperienceComponentProp
           <strong>Thể tích tròn xoay V:</strong> {volume.toFixed(3)}
         </div>
       </div>
+
+      <LabMissionPanel manifest={manifest} missions={missions} />
     </div>
   );
 }

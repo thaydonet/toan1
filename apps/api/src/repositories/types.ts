@@ -809,6 +809,36 @@ export interface CommunityCommentUpdate {
   isSpoiler?: number;
 }
 
+export type DiscoveryMediaKind = 'video' | 'visual';
+export type DiscoveryMediaProvider =
+  | 'youtube-nocookie'
+  | 'r2-mp4'
+  | 'cloudflare-stream'
+  | 'asset-url';
+
+export interface DiscoveryMediaRow {
+  slug: string;
+  kind: DiscoveryMediaKind;
+  grade: number;
+  provider: DiscoveryMediaProvider;
+  source_id: string;
+  poster_url: string;
+  captions_url: string;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export interface DiscoveryMediaUpsert {
+  slug: string;
+  kind: DiscoveryMediaKind;
+  grade: number;
+  provider: DiscoveryMediaProvider;
+  sourceId: string;
+  posterUrl: string;
+  captionsUrl: string;
+  updatedBy: string | null;
+}
+
 export interface Toan1Repository {
   listPublishedExperiences(typeFilter?: string): Promise<ExperienceRow[]>;
   experienceExists(id: string): Promise<boolean>;
@@ -1029,4 +1059,9 @@ export interface Toan1Repository {
     postId: string,
     commentId: string | null,
   ): Promise<{ post: CommunityPostRow | null; comment: CommunityCommentRow | null }>;
+
+  // Discovery Media Overrides (/kham-pha/)
+  listDiscoveryMedia(grade?: number): Promise<DiscoveryMediaRow[]>;
+  upsertDiscoveryMedia(item: DiscoveryMediaUpsert): Promise<DiscoveryMediaRow>;
+  deleteDiscoveryMedia(slug: string): Promise<boolean>;
 }

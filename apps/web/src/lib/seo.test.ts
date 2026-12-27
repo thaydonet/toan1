@@ -22,10 +22,10 @@ describe('seo, sitemap, and rss helpers', () => {
 
   it('generates deduplicated sitemap entries for Primary plus the 12 discovery grade pages, excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(613);
+    expect(entries).toHaveLength(619);
 
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(613);
+    expect(new Set(locs).size).toBe(619);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
@@ -62,6 +62,12 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/kham-pha/khong-gian-3d-oxyz/');
     expect(locs).toContain('https://toan1.com/kham-pha/hinh-minh-hoa/ngoi-nha-tach-gop-10/');
     expect(locs).toContain('https://toan1.com/kham-pha/video/vi-sao-so-0-quan-trong/');
+    expect(locs).toContain('https://toan1.com/kham-pha/tro-choi/ban-cung-goc-do/');
+    expect(locs).toContain('https://toan1.com/kham-pha/tro-choi/cat-banh-phan-so/');
+    expect(locs).toContain('https://toan1.com/kham-pha/tro-choi/lai-tau-toa-do/');
+    expect(locs).toContain('https://toan1.com/kham-pha/tro-choi/ban-bong-parabol/');
+    expect(locs).toContain('https://toan1.com/kham-pha/tro-choi/chien-thuat-vector/');
+    expect(locs).toContain('https://toan1.com/kham-pha/tro-choi/san-tiep-tuyen/');
     expect(locs).toContain('https://toan1.com/gioi-thieu/');
     expect(locs).toContain('https://toan1.com/huong-dan/');
     expect(locs).toContain('https://toan1.com/sitemap/');

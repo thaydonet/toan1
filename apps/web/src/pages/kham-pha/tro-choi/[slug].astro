@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { MiniGameArena } from '../../../components/kham-pha/MiniGameArena';
+import '../../../components/kham-pha/kham-pha.css';
+import { buildCommunityContextUrl } from '../../../lib/community/api';
+import {
+  DISCOVERY_MINI_GAMES,
+  type DiscoveryMiniGameMeta,
+} from '../../../lib/kham-pha/mini-games-engine';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
+
+export function getStaticPaths() {
+  return DISCOVERY_MINI_GAMES.map((game: DiscoveryMiniGameMeta) => ({
+    params: { slug: game.slug },
+    props: { game },
+  }));
+}
+
+const { game } = Astro.props;
+const canonicalPath = `/kham-pha/tro-choi/${game.slug}/`;
+const forumHref = buildCommunityContextUrl({
+  contextType: 'lesson',
+  contextRef: canonicalPath,
+  contextTitle: game.title,
+  grade: `Lớp ${game.primaryGrade}`,
+  compose: true,
+});
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Khám phá Toán học', path: '/kham-pha/' },
+      { name: `Lớp ${game.primaryGrade}`, path: `/kham-pha/lop-${game.primaryGrade}/` },
+      { name: game.title, path: canonicalPath },
+    ]),
+    {
+      '@type': 'LearningResource',
+      name: game.title,
+      description: game.description,
+      learningResourceType: 'Interactive Game',
+      educationalLevel: game.grades.map((g) => `Lớp ${g}`).join(', '),
+      inLanguage: 'vi',
+      url: toAbsoluteUrl(canonicalPath),
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${game.title} — Mini-game Toán Lớp ${game.grades.join(', ')} | TOAN1.COM`}
+  description={game.description}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <section class="section" data-grade={game.primaryGrade}>
+    <div class="container space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href={`/kham-pha/lop-${game.primaryGrade}/`} class="kp-back-link">
+          ← Khám phá Toán Lớp {game.primaryGrade}
+        </a>
+        <div class="flex flex-wrap gap-2">
+          {
+            game.grades.map((g) => (
+              <a class="badge badge--success" href={`/kham-pha/lop-${g}/`}>
+                Lớp {g}
+              </a>
+            ))
+          }
+          <span class="badge">{game.difficulty}</span>
+          <span class="badge badge--accent">+{game.rewardStars} ⭐ · +{game.rewardCoins} xu</span>
+        </div>
+      </div>
+
+      <div>
+        <h1 class="section-title mt-1">
+          {game.icon} {game.title}
+        </h1>
+        <p class="section-subtitle">{game.description}</p>
+      </div>
+
+      <MiniGameArena client:load game={game} />
+
+      <div class="panel p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="m-0 text-lg font-bold">Luyện thêm cùng chủ đề</h2>
+          <p class="mb-0 text-sm text-muted">
+            Hoàn thành tối thiểu 3/5 vòng để tự nhận thưởng sao vào Hộ chiếu Khám phá.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-primary kp-touch-btn" href={`/kham-pha/${game.relatedLabSlug}/`}>
+            🧪 Mở Lab tương ứng
+          </a>
+          <a class="btn btn-secondary kp-touch-btn" href={game.relatedLessonHref}>
+            📚 Học bài SGK
+          </a>
+          <a class="btn btn-ghost kp-touch-btn" href="/games/">
+            🎮 Kho Games Toán
+          </a>
+          <a class="btn btn-ghost kp-touch-btn" href={forumHref}>
+            💬 Hỏi đáp trên Diễn đàn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

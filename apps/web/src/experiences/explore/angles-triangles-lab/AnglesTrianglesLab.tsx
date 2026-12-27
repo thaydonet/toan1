@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ExperienceComponentProps } from '../../types';
 import { checkTriangleCongruence, computeTransversalAngles } from '../kham-pha-labs-math';
-import { completeDiscoveryFormat } from '../../../lib/kham-pha/passport';
+import { LabMissionPanel, type LabMission } from '../../../components/kham-pha/LabMissionPanel';
 
 export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProps) {
   const [tab, setTab] = useState<'parallel' | 'triangle'>('parallel');
@@ -10,7 +10,6 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
   const [v1, setV1] = useState(4);
   const [v2, setV2] = useState(5);
   const [v3, setV3] = useState(6);
-  const [rewarded, setRewarded] = useState(false);
 
   const parallel = useMemo(() => computeTransversalAngles(alpha), [alpha]);
   const tri = useMemo(() => checkTriangleCongruence(mode, [v1, v2, v3]), [mode, v1, v2, v3]);
@@ -35,10 +34,29 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
     }
   };
 
-  const finishMission = () => {
-    completeDiscoveryFormat(7, 'lab', manifest.id, { stars: 3, coins: 15 });
-    setRewarded(true);
-  };
+  const missions = useMemo<LabMission[]>(
+    () => [
+      {
+        id: 'right-transversal',
+        title: 'Chỉnh góc cắt tuyến vuông góc (α = 90°)',
+        hint: 'Ở tab "Góc & Song song", kéo thanh α đúng tới 90°.',
+        completed: tab === 'parallel' && parallel.alphaDeg === 90,
+      },
+      {
+        id: 'invalid-triangle',
+        title: 'Tạo một bộ 3 yếu tố vi phạm bất đẳng thức tam giác',
+        hint: 'Sang tab "Tam giác bằng nhau", thử đặt AB = 2, BC = 3, AC = 10.',
+        completed: tab === 'triangle' && !tri.valid,
+      },
+      {
+        id: 'cgc-or-gcg',
+        title: 'Dựng tam giác hợp lệ theo trường hợp c-g-c hoặc g-c-g',
+        hint: 'Chọn nút "c - g - c" hoặc "g - c - g" và đảm bảo tam giác hợp lệ.',
+        completed: tab === 'triangle' && tri.valid && mode !== 'ccc',
+      },
+    ],
+    [tab, parallel.alphaDeg, tri.valid, mode],
+  );
 
   const scaledTriangle = useMemo(() => {
     if (!tri.valid) return '';
@@ -55,36 +73,26 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
 
   return (
     <div className="space-y-5 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'parallel'}
-            className={tab === 'parallel' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('parallel')}
-          >
-            ∥ Góc &amp; Song song
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'triangle'}
-            className={tab === 'triangle' ? 'btn btn-primary' : 'btn btn-ghost'}
-            style={{ minHeight: 48 }}
-            onClick={() => setTab('triangle')}
-          >
-            △ Tam giác bằng nhau
-          </button>
-        </div>
+      <div className="flex flex-wrap gap-2" role="tablist">
         <button
           type="button"
-          className={rewarded ? 'btn btn-secondary' : 'btn btn-accent'}
+          role="tab"
+          aria-selected={tab === 'parallel'}
+          className={tab === 'parallel' ? 'btn btn-primary' : 'btn btn-ghost'}
           style={{ minHeight: 48 }}
-          onClick={finishMission}
+          onClick={() => setTab('parallel')}
         >
-          {rewarded ? '✓ Đã hoàn thành nhiệm vụ' : '⭐ Hoàn thành nhiệm vụ (+3 ⭐)'}
+          ∥ Góc &amp; Song song
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'triangle'}
+          className={tab === 'triangle' ? 'btn btn-primary' : 'btn btn-ghost'}
+          style={{ minHeight: 48 }}
+          onClick={() => setTab('triangle')}
+        >
+          △ Tam giác bằng nhau
         </button>
       </div>
 
@@ -217,6 +225,8 @@ export default function AnglesTrianglesLab({ manifest }: ExperienceComponentProp
           )}
         </div>
       )}
+
+      <LabMissionPanel manifest={manifest} missions={missions} />
     </div>
   );
 }

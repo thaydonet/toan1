@@ -105,6 +105,18 @@ for (const file of files) {
     if (!knownLabIds.has(labId)) errors.push(`${file}: labId chưa đăng ký ${labId}`);
   }
 
+  if (catalog.labChapters && typeof catalog.labChapters === 'object') {
+    const chapterSet = new Set(catalog.chapters ?? []);
+    for (const labId of catalog.labIds) {
+      const mapped = catalog.labChapters[labId];
+      if (!mapped) {
+        errors.push(`${file}: labChapters thiếu mapping cho labId ${labId}`);
+      } else if (!chapterSet.has(mapped)) {
+        errors.push(`${file}: labChapters[${labId}] không thuộc chapters (${mapped})`);
+      }
+    }
+  }
+
   for (const item of catalog.visuals) {
     if (visualSlugs.has(item.slug)) errors.push(`${file}: slug hình minh họa trùng ${item.slug}`);
     visualSlugs.add(item.slug);
