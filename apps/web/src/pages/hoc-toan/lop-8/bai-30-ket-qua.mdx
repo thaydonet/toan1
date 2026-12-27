@@ -1,0 +1,386 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 30: Kết quả có thể và kết quả thuận lợi"
+description: "Khái niệm phép thử ngẫu nhiên, các kết quả có thể, các kết quả đồng khả năng và kết quả thuận lợi cho một biến cố - Toán 8 KNTT Chương 8"
+grade: "Lớp 8"
+chapter: "Chương 8: Mở đầu về tính xác suất của biến cố"
+currentSlug: "lop8/bai-30-ket-qua"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import KetQuaThuanLoiInteractive from '../../../components/hoc-toan/thcs/interactive/KetQuaThuanLoiInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Gieo một con xúc xắc cân đối 6 mặt. Tập hợp tất cả các kết quả có thể xảy ra là:",
+    option_a: "$\\{1; 2; 3; 4; 5; 6\\}$",
+    option_b: "$\\{1; 2; 3\\}$",
+    option_c: "$\\{2; 4; 6\\}$",
+    option_d: "$\\{1; 3; 5\\}$",
+    correct_option: "A",
+    explanation: "Xúc xắc có 6 mặt ứng với các số chấm từ 1 đến 6.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tung một đồng xu cân đối 1 lần. Có bao nhiêu kết quả có thể xảy ra?",
+    option_a: "$2$ (Sấp, Ngửa)",
+    option_b: "$1$",
+    option_c: "$4$",
+    option_d: "$6$",
+    correct_option: "A",
+    explanation: "Đồng xu có 2 mặt: Sấp (S) và Ngửa (N).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Gieo 1 con xúc xắc 6 mặt. Kết quả nào sau đây là KHÔNG THỂ?",
+    option_a: "Xuất hiện mặt 7 chấm",
+    option_b: "Xuất hiện mặt 6 chấm",
+    option_c: "Xuất hiện mặt 1 chấm",
+    option_d: "Xuất hiện mặt 3 chấm",
+    correct_option: "A",
+    explanation: "Xúc xắc chỉ có từ 1 đến 6 chấm nên mặt 7 chấm là không thể.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Rút ngẫu nhiên 1 tấm thẻ từ hộp chứa 10 tấm thẻ đánh số từ 1 đến 10. Số kết quả thuận lợi cho biến cố \"Tấm thẻ ghi số lẻ\" là:",
+    option_a: "$5$",
+    option_b: "$4$",
+    option_c: "$6$",
+    option_d: "$10$",
+    correct_option: "A",
+    explanation: "Các số lẻ từ 1 đến 10 là $\{1, 3, 5, 7, 9\}$ gồm 5 kết quả thuận lợi.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Các kết quả có cùng khả năng xuất hiện trong một phép thử được gọi là:",
+    option_a: "Các kết quả đồng khả năng",
+    option_b: "Các kết quả không thể",
+    option_c: "Các kết quả chắc chắn",
+    option_d: "Các kết quả thực nghiệm",
+    correct_option: "A",
+    explanation: "Định nghĩa các kết quả đồng khả năng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Khi gieo một con xúc xắc 6 mặt cân đối, những biến cố nào sau đây là BIẾN CỐ NGẪU NHIÊN?",
+    option_a: "Xuất hiện mặt chẵn chấm",
+    option_b: "Xuất hiện mặt có số chấm lớn hơn 4",
+    option_c: "Xuất hiện mặt có số chấm nhỏ hơn 10",
+    option_d: "Xuất hiện mặt 8 chấm",
+    correct_option: "A,B",
+    explanation: "A, B là biến cố ngẫu nhiên. C là chắc chắn, D là không thể.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Một hộp chứa 4 quả bóng xanh và 6 quả bóng đỏ. Lấy ngẫu nhiên 1 quả bóng. Có bao nhiêu kết quả có thể xảy ra?",
+    correct_option: "10",
+    explanation: "Tổng số quả bóng trong hộp là $4 + 6 = 10$ kết quả có thể.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tung 2 đồng xu cân đối đồng thời. Biến cố \"Cả hai đồng xu đều ngửa\" có mấy kết quả thuận lợi?",
+    option_a: "$1$ (kết quả (N, N))",
+    option_b: "$2$",
+    option_c: "$3$",
+    option_d: "$4$",
+    correct_option: "A",
+    explanation: "Tất cả kết quả: (S,S), (S,N), (N,S), (N,N). Biến cố cả hai ngửa chỉ có (N,N) $\Rightarrow 1$ kết quả thuận lợi.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một lớp có 15 nam và 20 nữ. Chọn ngẫu nhiên 1 học sinh. Số kết quả thuận lợi cho việc chọn được học sinh nam là:",
+    option_a: "$15$",
+    option_b: "$20$",
+    option_c: "$35$",
+    option_d: "$5$",
+    correct_option: "A",
+    explanation: "Có 15 học sinh nam nên có 15 kết quả thuận lợi.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Gieo 1 con xúc xắc 6 mặt. Tập hợp các kết quả thuận lợi cho biến cố \"Số chấm là số chia hết cho 3\" là:",
+    option_a: "$\\{3; 6\\}$",
+    option_b: "$\\{3\\}$",
+    option_c: "$\\{6\\}$",
+    option_d: "$\\{1; 3; 6\\}$",
+    correct_option: "A",
+    explanation: "Các số từ 1 đến 6 chia hết cho 3 là 3 và 6.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Xác suất là công cụ toán học giúp ta lượng hóa sự may rủi. Để tính được xác suất, bước nền tảng đầu tiên là phải liệt kê và đếm đúng **các kết quả có thể** của phép thử và **các kết quả thuận lợi** cho biến cố!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Phép thử ngẫu nhiên & Kết quả có thể
+
+- **Phép thử ngẫu nhiên:** Là một hành động hay thực nghiệm mà ta không thể biết trước chính xác kết quả nào sẽ xảy ra, nhưng ta biết trước được tập hợp tất cả các kết quả có thể của nó.
+- **Tập hợp các kết quả có thể:** Ký hiệu $N$ là tổng số các kết quả có thể xảy ra.
+- **Kết quả đồng khả năng:** Trong các phép thử lý tưởng (như đồng xu hay xúc xắc cân đối và đồng chất), mỗi kết quả có khả năng xảy ra như nhau.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="360" height="150" viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="320" height="110" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="180" y="55" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e40af">PHÉP THỬ NGẪU NHIÊN</text>
+  <text x="180" y="85" text-anchor="middle" font-size="14" fill="#334155">Các kết quả có thể (Tổng N)</text>
+  <text x="180" y="110" text-anchor="middle" font-size="14" fill="#059669">Kết quả đồng khả năng (khả năng như nhau)</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Khái niệm phép thử ngẫu nhiên và các kết quả có thể</em></p>
+</div>
+
+**Ví dụ 1:** Liệt kê các kết quả có thể khi gieo một con xúc xắc 6 mặt.  
+*Lời giải:* Tập các kết quả có thể là $\{1; 2; 3; 4; 5; 6\} \Rightarrow N = 6$.
+
+**Ví dụ 2:** Rút 1 lá bài từ bộ bài 52 lá. Có bao nhiêu kết quả có thể?  
+*Lời giải:* Có $N = 52$ kết quả có thể tương ứng với 52 lá bài.
+
+**Ví dụ 3:** Tung 2 đồng xu phân biệt. Liệt kê các kết quả có thể.  
+*Lời giải:* Ký hiệu S (Sấp), N (Ngửa). Tất cả kết quả có thể là $\{(S,S); (S,N); (N,S); (N,N)\} \Rightarrow N = 4$.
+
+---
+
+#### 2. Biến cố & Kết quả thuận lợi cho một biến cố
+
+- **Biến cố ngẫu nhiên:** Là sự kiện có thể xảy ra hoặc không xảy ra tùy thuộc vào kết quả của phép thử.
+- **Kết quả thuận lợi:** Là những kết quả của phép thử làm cho biến cố đó xảy ra. Số kết quả thuận lợi ký hiệu là $n(A)$.
+
+**Ví dụ 1:** Cho phép thử gieo 1 con xúc xắc 6 mặt. Tìm số kết quả thuận lợi cho biến cố $A$: "Xuất hiện mặt có số chấm là số nguyên tố".  
+*Lời giải:* Các số nguyên tố từ 1 đến 6 là $\{2; 3; 5\} \Rightarrow$ Số kết quả thuận lợi là $n(A) = 3$.
+
+**Ví dụ 2:** Chọn ngẫu nhiên 1 học sinh từ danh sách có 18 nam và 22 nữ. Biến cố $B$: "Chọn được học sinh nữ".  
+*Lời giải:* Tổng số kết quả có thể $N = 18 + 22 = 40$. Số kết quả thuận lợi $n(B) = 22$.
+
+**Ví dụ 3:** Rút 1 thẻ từ 10 thẻ đánh số $1 \rightarrow 10$. Biến cố $C$: "Thẻ ghi số chia hết cho 4".  
+*Lời giải:* Các số chia hết cho 4 là $\{4; 8\} \Rightarrow n(C) = 2$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Kết quả có thể & Thuận lợi</h3>
+
+<KetQuaThuanLoiInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Liệt kê và đếm tổng số kết quả có thể của phép thử**
+**Phương pháp:** Liệt kê đầy đủ theo bảng hoặc sơ đồ hình cây để không bị thiếu/lặp $\rightarrow$ Đếm $N$.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Xác định và đếm số kết quả thuận lợi cho một biến cố**
+**Phương pháp:** Lọc các kết quả thỏa mãn điều kiện biến cố $A \rightarrow$ Đếm $n(A)$.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Bốc thăm trúng thưởng trong hội chợ):** Một thùng phiếu chứa 100 vé bốc thăm gồm: 5 vé giải Nhất, 10 vé giải Nhì, 20 vé giải Ba và các vé khuyến khích (còn lại).
+
+a) Có bao nhiêu kết quả có thể xảy ra khi một khách hàng rút ngẫu nhiên 1 vé?  
+b) Tính số kết quả thuận lợi cho biến cố "Khách hàng rút được vé trúng giải Nhất hoặc giải Nhì".
+
+**Lời giải:**  
+a) Tổng số vé trong thùng là $N = 100$ kết quả có thể.  
+b) Số kết quả thuận lợi $= 5 \text{ (giải Nhất)} + 10 \text{ (giải Nhì)} = 15$ kết quả thuận lợi.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Kết quả có thể**: Tập hợp tất cả khả năng ($N$).
+- **Kết quả thuận lợi**: Khả năng làm biến cố xảy ra ($n(A)$).
+- **Đồng khả năng**: Khả năng xảy ra như nhau.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Đếm kết quả có thể):** Đếm tổng số kết quả có thể trong các phép thử sau:
+
+a) Gieo một con xúc xắc 6 mặt cân đối.  
+b) Tung một đồng xu 1 lần.  
+c) Chọn ngẫu nhiên 1 học sinh từ lớp 8A có 42 học sinh.  
+d) Rút 1 tấm thẻ từ hộp chứa 15 tấm thẻ đánh số từ 1 đến 15.  
+e) Chọn 1 ngày bất kỳ trong tuần.  
+f) Chọn 1 tháng bất kỳ trong năm.
+
+**Bài 2 (Dễ — Đếm kết quả thuận lợi cho biến cố):** Gieo 1 con xúc xắc 6 mặt. Đếm số kết quả thuận lợi cho các biến cố:
+
+a) $A$: "Số chấm xuất hiện là số lẻ".  
+b) $B$: "Số chấm xuất hiện nhỏ hơn 4".  
+c) $C$: "Số chấm xuất hiện chia hết cho 2".  
+d) $D$: "Số chấm xuất hiện là số chẵn lớn hơn 2".  
+e) $E$: "Số chấm xuất hiện là bội của 3".  
+f) $F$: "Số chấm xuất hiện là số chính phương".
+
+**Bài 3 (Trung bình — Rút bóng / thẻ ngẫu nhiên):** Một hộp chứa 5 quả bóng đỏ, 3 quả bóng xanh và 2 quả bóng vàng có kích thước giống nhau. Lấy ngẫu nhiên 1 quả bóng.
+
+a) Có bao nhiêu kết quả có thể xảy ra?  
+b) Tìm số kết quả thuận lợi cho biến cố "Lấy được bóng đỏ".  
+c) Tìm số kết quả thuận lợi cho biến cố "Lấy được bóng xanh hoặc bóng vàng".  
+d) Tìm số kết quả thuận lợi cho biến cố "Lấy được bóng không phải màu xanh".  
+e) Biến cố "Lấy được bóng màu tím" là biến cố gì?  
+f) Biến cố "Lấy được bóng màu đỏ, xanh hoặc vàng" là biến cố gì?
+
+**Bài 4 (Trung bình — Tung hai đồng xu / gieo hai xúc xắc):**
+
+a) Tung 2 đồng xu phân biệt. Liệt kê tất cả các kết quả có thể và tìm số kết quả thuận lợi cho biến cố "Có ít nhất 1 đồng xu ngửa".  
+b) Gieo 2 con xúc xắc 6 mặt. Có tất cả bao nhiêu kết quả có thể xảy ra?  
+c) Trong phép thử gieo 2 con xúc xắc, đếm số kết quả thuận lợi cho biến cố "Tổng số chấm bằng 7".  
+d) Đếm số kết quả thuận lợi cho biến cố "Số chấm ở 2 con xúc xắc giống nhau".
+
+**Bài 5 (Trung bình — Rút thẻ đánh số):** Một hộp chứa 20 tấm thẻ được đánh số từ 1 đến 20. Rút ngẫu nhiên 1 tấm thẻ.
+
+a) Đếm số kết quả thuận lợi cho biến cố "Số ghi trên thẻ là số chia hết cho 5".  
+b) Đếm số kết quả thuận lợi cho biến cố "Số ghi trên thẻ là số có 2 chữ số".  
+c) Đếm số kết quả thuận lợi cho biến cố "Số ghi trên thẻ vừa chia hết cho 2 vừa chia hết cho 3".
+
+**Bài 6 (Khá — Liệt kê bằng sơ đồ hình cây):** Bạn An có 3 chiếc áo (Đỏ, Xanh, Trắng) và 2 chiếc quần (Đen, Xám). An chọn ngẫu nhiên 1 bộ quần áo.
+
+a) Vẽ sơ đồ hình cây liệt kê tất cả các kết quả có thể.  
+b) Có tất cả bao nhiêu bộ quần áo có thể chọn?  
+c) Đếm số kết quả thuận lợi cho biến cố "An chọn bộ quần áo có chiếc quần màu Đen".
+
+**Bài 7 (Khá — Chọn cặp học sinh đại diện):** Chọn ngẫu nhiên 2 học sinh từ một nhóm gồm 3 bạn An, Bình, Cường.
+
+a) Liệt kê tất cả các kết quả có thể khi chọn cặp 2 bạn.  
+b) Tìm số kết quả thuận lợi cho biến cố "Trong 2 bạn được chọn có bạn An".
+
+**Bài 8 (Khá - Nâng cao — Đếm kết quả chọn số ngẫu nhiên 3 chữ số):** Lập một số tự nhiên có 3 chữ số ngẫu nhiên từ các chữ số $\{1; 2; 3; 4\}$.
+
+a) Có bao nhiêu kết quả có thể xảy ra (các chữ số có thể lặp lại)?  
+b) Đếm số kết quả thuận lợi cho biến cố "Số được lập là số chẵn".
+
+**Bài 9 (Ứng dụng thực tế 1 — Kiểm tra chất lượng lô sản phẩm):** Một kiện hàng chứa 50 sản phẩm điện tử, trong đó có 48 sản phẩm đạt chuẩn và 2 sản phẩm bị lỗi. Kĩ thuật viên lấy ngẫu nhiên 1 sản phẩm để kiểm tra.
+
+a) Có bao nhiêu kết quả có thể xảy ra?  
+b) Tìm số kết quả thuận lợi cho biến cố "Sản phẩm kiểm tra đạt chuẩn".
+
+**Bài 10 (Ứng dụng thực tế 2 — Vòng quay may mắn siêu thị):** Vòng quay may mắn gồm 8 hình quạt bằng nhau đánh số từ 1 đến 8. Khách hàng quay 1 lần.
+
+a) Liệt kê các kết quả thuận lợi cho biến cố "Mũi tên chỉ vào hình quạt ghi số nguyên tố".  
+b) Tính tỉ số giữa số kết quả thuận lợi của biến cố trên và tổng số kết quả có thể.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $6$.
+b) $2$.
+c) $42$.
+d) $15$.
+e) $7$.
+f) $12$.
+
+**Bài 2:**
+a) $\{1; 3; 5\} \Rightarrow 3$.
+b) $\{1; 2; 3\} \Rightarrow 3$.
+c) $\{2; 4; 6\} \Rightarrow 3$.
+d) $\{4; 6\} \Rightarrow 2$.
+e) $\{3; 6\} \Rightarrow 2$.
+f) $\{1; 4\} \Rightarrow 2$.
+
+**Bài 3:**
+a) Tổng số bóng $N = 5 + 3 + 2 = 10$.
+b) $5$ (bóng đỏ).
+c) $3 + 2 = 5$ (bóng xanh hoặc vàng).
+d) $10 - 3 = 7$ (không phải xanh).
+e) Biến cố không thể (vì không có bóng màu tím).
+f) Biến cố chắc chắn (vì tất cả bóng đều thuộc 3 màu này).
+
+**Bài 4:**
+a) Các kết quả: $(S,S), (S,N), (N,S), (N,N) \Rightarrow N = 4$. Có ít nhất 1 ngửa: $(S,N), (N,S), (N,N) \Rightarrow 3$ kết quả thuận lợi.
+b) $6 \times 6 = 36$ kết quả có thể.
+c) Các cặp có tổng bằng 7: $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1) \Rightarrow 6$ kết quả thuận lợi.
+d) Các cặp số chấm giống nhau: $(1,1), (2,2), (3,3), (4,4), (5,5), (6,6) \Rightarrow 6$ kết quả thuận lợi.
+
+**Bài 5:**
+a) Các số chia hết cho 5: $\{5; 10; 15; 20\} \Rightarrow 4$ kết quả thuận lợi.
+b) Các số có 2 chữ số từ 10 đến 20 $\Rightarrow 11$ kết quả thuận lợi.
+c) Các số chia hết cho 6 (vừa chia hết cho 2 và 3): $\{6; 12; 18\} \Rightarrow 3$ kết quả thuận lợi.
+
+**Bài 6:**
+a) Sơ đồ cây kết hợp 3 áo với 2 quần.
+b) Tổng số bộ $= 3 \times 2 = 6$ kết quả có thể.
+c) Có 3 bộ đi với quần Đen $\Rightarrow 3$ kết quả thuận lợi.
+
+**Bài 7:**
+a) Các cặp: (An, Bình), (An, Cường), (Bình, Cường) $\Rightarrow 3$ kết quả có thể.
+b) Cặp có An: (An, Bình), (An, Cường) $\Rightarrow 2$ kết quả thuận lợi.
+
+**Bài 8:**
+a) Mỗi vị trí có 4 cách chọn $\Rightarrow 4 \times 4 \times 4 = 64$ kết quả có thể.
+b) Chữ số hàng đơn vị phải chẵn (chọn 2 hoặc 4 có 2 cách). Hàng trăm (4 cách), hàng chục (4 cách) $\Rightarrow 4 \times 4 \times 2 = 32$ kết quả thuận lợi.
+
+**Bài 9:**
+a) $N = 50$ kết quả có thể.
+b) Số sản phẩm đạt chuẩn $= 48$ kết quả thuận lợi.
+
+**Bài 10:**
+a) Các số nguyên tố từ 1 đến 8 là $\{2; 3; 5; 7\} \Rightarrow 4$ kết quả thuận lợi.
+b) Tỉ số $= \dfrac{4}{8} = \dfrac{1}{2} = 0.5$.
+
+</div>
+</details>

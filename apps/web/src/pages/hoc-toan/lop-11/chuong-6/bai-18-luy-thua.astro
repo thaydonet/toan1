@@ -1,0 +1,647 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-6-bai-18-luy-thua.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-18-luy-thua'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-18-luy-thua');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-luỹ-thừa",
+    "title": "I. Khái niệm luỹ thừa",
+    "level": 2
+  },
+  {
+    "id": "ii-khái-niệm-căn-bậc-n",
+    "title": "II. Khái niệm căn bậc n",
+    "level": 2
+  },
+  {
+    "id": "iii-tính-chất-của-luỹ-thừa-với-số-mũ-thực",
+    "title": "III. Tính chất của luỹ thừa với số mũ thực",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-giá-trị-và-rút-gọn-biểu-thức-luỹ-thừa",
+    "title": "🔷 Dạng 1: Tính giá trị & Rút gọn lũy thừa",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-chuyển-biểu-thức-chứa-căn-về-dạng-luỹ-thừa-hữu-tỉ",
+    "title": "🔷 Dạng 2: Căn thức về lũy thừa mũ hữu tỉ",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-so-sánh-các-luỹ-thừa",
+    "title": "🔷 Dạng 3: So sánh các lũy thừa",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-tính-lãi-kép-và-tăng-trưởng-thực-tế",
+    "title": "🔷 Dạng 4: Bài toán lãi kép & Tăng trưởng thực tế",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-luỹ-thừa">I. Khái niệm luỹ thừa</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Luỹ thừa với số mũ thực</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Số mũ nguyên dương:</strong> $a^n = a \\cdot a \\dots a$ ($n$ thừa số $a$).</li>
+      <li><strong>Số mũ 0 và nguyên âm:</strong> Với $a \\ne 0$, $a^0 = 1$ và $a^{-n} = \\dfrac{1}{a^n}$.</li>
+      <li><strong>Số mũ hữu tỉ:</strong> Cho $a > 0$ và $r = \\dfrac{m}{n}$ ($m \\in \\mathbb{Z}, n \\in \\mathbb{N}^*$):
+        $$a^{\\frac{m}{n}} = \\sqrt[n]{a^m}$$
+      </li>
+      <li><strong>Số mũ thực:</strong> Cho $a > 0$ và $\\alpha \\in \\mathbb{R}$. Giả sử $(\\ r_n \\)$ là dãy số hữu tỉ có $\\lim r_n = \\alpha$, khi đó $a^\\alpha = \\lim a^{r_n}$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-khái-niệm-căn-bậc-n">II. Khái niệm căn bậc n</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Căn bậc n</div>
+  <div class="content-box__body">
+    <p>Cho số thực $a$ và số nguyên dương $n \\ge 2$. Số $b$ được gọi là căn bậc $n$ của số $a$ nếu $b^n = a$.</p>
+    <ul>
+      <li>Nếu $n$ lẻ: Mỗi số thực $a$ có đúng một căn bậc $n$, kí hiệu $\\sqrt[n]{a}$.</li>
+      <li>Nếu $n$ chẵn:
+        <ul>
+          <li>Số âm không có căn bậc $n$.</li>
+          <li>Số 0 có duy nhất 1 căn bậc $n$ là 0.</li>
+          <li>Số dương $a$ có đúng 2 căn bậc $n$ đối nhau là $\\sqrt[n]{a}$ và $-\\sqrt[n]{a}$.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tính-chất-của-luỹ-thừa-với-số-mũ-thực">III. Tính chất của luỹ thừa với số mũ thực</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các tính chất cơ bản ($a, b > 0$)</div>
+  <div class="content-box__body">
+    <ul>
+      <li>$a^\\alpha \\cdot a^\\beta = a^{\\alpha + \\beta}$</li>
+      <li>$\\dfrac{a^\\alpha}{a^\\beta} = a^{\\alpha - \\beta}$</li>
+      <li>$(a^\\alpha)^\\beta = a^{\\alpha \\beta}$</li>
+      <li>$(a \\cdot b)^\\alpha = a^\\alpha \\cdot b^\\alpha$</li>
+      <li>$\\left(\\dfrac{a}{b}\\right)^\\alpha = \\dfrac{a^\\alpha}{b^\\alpha}$</li>
+      <li>So sánh luỹ thừa:
+        <ul>
+          <li>Nếu $a > 1$ thì $a^\\alpha > a^\\beta \\Leftrightarrow \\alpha > \\beta$.</li>
+          <li>Nếu $0 < a < 1$ thì $a^\\alpha > a^\\beta \\Leftrightarrow \\alpha < \\beta$.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-giá-trị-và-rút-gọn-biểu-thức-luỹ-thừa">🔷 Dạng 1: Tính giá trị & Rút gọn lũy thừa</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Đưa các cơ số về cùng một cơ số nguyên tố (2, 3, 5...).</li>
+      <li>Áp dụng các công thức tính chất lũy thừa để rút gọn số mũ.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Rút gọn biểu thức $A = \\dfrac{a^{\\frac{4}{3}} \\cdot \\left(a^{-\\frac{1}{3}} + a^{\\frac{2}{3}}\\right)}{a^{\\frac{1}{4}} \\cdot \\left(a^{\\frac{3}{4}} + a^{-\\frac{1}{4}}\\right)}$ với $a > 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tử số: $a^{\\frac{4}{3}} \\cdot a^{-\\frac{1}{3}} + a^{\\frac{4}{3}} \\cdot a^{\\frac{2}{3}} = a^1 + a^2 = a(1 + a)$.</p>
+        <p>• Mẫu số: $a^{\\frac{1}{4}} \\cdot a^{\\frac{3}{4}} + a^{\\frac{1}{4}} \\cdot a^{-\\frac{1}{4}} = a^1 + a^0 = a + 1$.</p>
+        <p>Do đó $A = \\dfrac{a(1 + a)}{a + 1} = a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $P = 16^{0.75} + 27^{\\frac{2}{3}} - 25^{0.5}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $16^{0.75} = (2^4)^{\\frac{3}{4}} = 2^3 = 8$.</p>
+        <p>• $27^{\\frac{2}{3}} = (3^3)^{\\frac{2}{3}} = 3^2 = 9$.</p>
+        <p>• $25^{0.5} = (5^2)^{\\frac{1}{2}} = 5$.</p>
+        <p>$P = 8 + 9 - 5 = 12$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính $P = 81^{\\frac{3}{4}} - 8^{\\frac{4}{3}}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$81^{\\frac{3}{4}} = 3^3 = 27$, $8^{\\frac{4}{3}} = 2^4 = 16 \\Rightarrow P = 27 - 16 = 11$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Rút gọn $P = \\dfrac{x^{\\frac{1}{2}} \\cdot x^{\\frac{1}{3}}}{\\sqrt[6]{x}}$ với $x > 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tử số $= x^{5/6}$, Mẫu số $= x^{1/6} \\Rightarrow P = x^{5/6 - 1/6} = x^{4/6} = x^{2/3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-chuyển-biểu-thức-chứa-căn-về-dạng-luỹ-thừa-hữu-tỉ">🔷 Dạng 2: Căn thức về lũy thừa mũ hữu tỉ</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng quy tắc $\\sqrt[n]{a^m} = a^{\\frac{m}{n}}$ biến đổi lần lượt từ căn trong cùng ra ngoài.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Biểu diễn $P = x \\cdot \\sqrt{x \\cdot \\sqrt[3]{x}}$ ($x > 0$) dưới dạng luỹ thừa với số mũ hữu tỉ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong cùng: $x \\cdot \\sqrt[3]{x} = x \\cdot x^{\\frac{1}{3}} = x^{\\frac{4}{3}}$.</p>
+        <p>• Căn bậc hai: $\\sqrt{x^{\\frac{4}{3}}} = \\left(x^{\\frac{4}{3}}\\right)^{\\frac{1}{2}} = x^{\\frac{2}{3}}$.</p>
+        <p>• Nhân với $x$: $P = x \\cdot x^{\\frac{2}{3}} = x^{1 + \\frac{2}{3}} = x^{\\frac{5}{3}}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Biểu diễn $P = \\sqrt[3]{a^2 \\sqrt{a}}$ dưới dạng $a^k$. Tìm $k$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$a^2 \\sqrt{a} = a^2 \\cdot a^{\\frac{1}{2}} = a^{\\frac{5}{2}}$.</p>
+        <p>$P = \\sqrt[3]{a^{\\frac{5}{2}}} = a^{\\frac{5}{6}} \\Rightarrow k = \\dfrac{5}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Biểu diễn $P = \\sqrt{x \\sqrt{x \\sqrt{x}}}$ ($x > 0$) dưới dạng $x^k$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = x^{\\frac{1}{2} + \\frac{1}{4} + \\frac{1}{8}} = x^{\\frac{7}{8}} \\Rightarrow k = \\dfrac{7}{8}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Biểu diễn $P = \\sqrt[4]{x^3}$ dưới dạng số mũ hữu tỉ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = x^{\\frac{3}{4}}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-so-sánh-các-luỹ-thừa">🔷 Dạng 3: So sánh các lũy thừa</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Đưa về cùng cơ số hoặc cùng số mũ.</li>
+      <li>Nếu $a > 1$: $a^m > a^n \\Leftrightarrow m > n$.</li>
+      <li>Nếu $0 < a < 1$: $a^m > a^n \\Leftrightarrow m < n$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>So sánh $A = (0.5)^{\\sqrt{3}}$ và $B = (0.5)^{\\sqrt{2}}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cơ số $a = 0.5$ có $0 < 0.5 < 1$.</p>
+        <p>• Số mũ: $\\sqrt{3} > \\sqrt{2}$.</p>
+        <p>Vì cơ số nhỏ hơn 1 nên luỹ thừa đổi chiều $\\Rightarrow (0.5)^{\\sqrt{3}} < (0.5)^{\\sqrt{2}}$, hay $A < B$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>So sánh $a = 3^{200}$ và $b = 2^{300}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a = 3^{200} = (3^2)^{100} = 9^{100}$.</p>
+        <p>• $b = 2^{300} = (2^3)^{100} = 8^{100}$.</p>
+        <p>Vì $9 > 8 \\Rightarrow 9^{100} > 8^{100} \\Rightarrow a > b$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>So sánh $\\pi^{\\sqrt{2}}$ và $\\pi^{1.4}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì cơ số $\\pi \\approx 3.14 > 1$ và $\\sqrt{2} \\approx 1.414 > 1.4 \\Rightarrow \\pi^{\\sqrt{2}} > \\pi^{1.4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Biết $a^{\\frac{1}{3}} > a^{\\frac{1}{2}}$. Tìm điều kiện của cơ số $a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\dfrac{1}{3} < \\dfrac{1}{2}$ nhưng $a^{\\frac{1}{3}} > a^{\\frac{1}{2}} \\Rightarrow 0 < a < 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-tính-lãi-kép-và-tăng-trưởng-thực-tế">🔷 Dạng 4: Bài toán lãi kép & Tăng trưởng thực tế</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Công thức lãi kép gửi ngân hàng vốn $A$, lãi suất $r$/kỳ hạn, sau $N$ kỳ hạn số tiền thu được là:</p>
+    $$T = A(1 + r)^N$$
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một người gửi 100 triệu đồng vào ngân hàng với lãi suất $6\\%/năm$ theo hình thức lãi kép. Hỏi sau 3 năm người đó thu được bao nhiêu tiền cả vốn lẫn lãi?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng công thức lãi kép $T = A(1 + r)^N$ với $A = 100$, $r = 0.06$, $N = 3$:</p>
+        $$T = 100 \\times (1 + 0.06)^3 = 100 \\times (1.06)^3 = 119.1016 \\text{ triệu đồng}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Dân số một thành phố hiện nay là 1 triệu người. Tốc độ tăng dân số là $1.2\\%/năm$. Tính dân số sau 5 năm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$N = 1 \\times (1 + 0.012)^5 = 1 \\times (1.012)^5 \\approx 1.0614 \\text{ triệu người}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Gửi 50 triệu lãi suất $0.5\\%/tháng$ lãi kép. Sau 12 tháng nhận được bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$T = 50 \\times (1 + 0.005)^{12} \\approx 53.08 \\text{ triệu}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Số tiền lãi nhận được sau $N$ năm theo lãi kép bằng công thức nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Lãi $= T - A = A[(1 + r)^N - 1]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Luỹ thừa với số mũ thực (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Tính $A = 27^{\\frac{1}{3}} + 16^{\\frac{1}{4}}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$3 + 2 = 5$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Rút gọn $B = \\dfrac{x^{\\frac{7}{3}}}{\\sqrt[3]{x}}$ với $x > 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x^{7/3 - 1/3} = x^{6/3} = x^2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Viết $P = \\sqrt[5]{a^3 \\sqrt{a}}$ ($a > 0$) dưới dạng luỹ thừa $a^k$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$a^3 \\cdot a^{1/2} = a^{7/2} \\Rightarrow P = a^{7/10} \\Rightarrow k = \\dfrac{7}{10}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> So sánh $2^{300}$ và $3^{200}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2^{300} = 8^{100} < 9^{100} = 3^{200}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> So sánh $(0.2)^{-\\sqrt{2}}$ và $(0.2)^{-\\sqrt{3}}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Cơ số $0.2 < 1$. Do $-\\sqrt{2} > -\\sqrt{3} \\Rightarrow (0.2)^{-\\sqrt{2}} < (0.2)^{-\\sqrt{3}}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính $P = \\left(\\dfrac{1}{16}\\right)^{-0.75} + \\left(\\dfrac{1}{8}\\right)^{-\\frac{4}{3}}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$16^{0.75} + 8^{4/3} = 8 + 16 = 24$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho $a^m > a^n$ với $m < n$. Hỏi $a$ nằm trong khoảng nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$0 < a < 1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Gửi 200 triệu đồng lãi suất $7\\%/năm$ lãi kép. Sau 5 năm nhận bao nhiêu tiền?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$200 \\times (1.07)^5 \\approx 280.51 \\text{ triệu}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Điều kiện để biểu thức $x^{\\sqrt{2}}$ có nghĩa là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Vì số mũ không nguyên $\\sqrt{2}$ nên điều kiện là $x > 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Rút gọn biểu thức $K = (a^{\\sqrt{2}} - 1)(a^{\\sqrt{2}} + 1)$ với $a > 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$K = (a^{\\sqrt{2}})^2 - 1^2 = a^{2\\sqrt{2}} - 1$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 18: Luỹ thừa với số mũ thực'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Luỹ thừa với số mũ thực'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số mũ và hàm số lôgarit'}
+  activeSlug="chuong-6/bai-18-luy-thua"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Luỹ thừa với số mũ thực. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Luỹ thừa với số mũ thực</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-5/on-tap-chuong-5/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương V</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-6/bai-19-logarit/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 19: Lôgarit</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,560 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-2-bai-4-he-bpt-bac-nhat-hai-an.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-2/bai-4-he-bpt-bac-nhat-hai-an'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-2/bai-4-he-bpt-bac-nhat-hai-an');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Hệ bất phương trình bậc nhất hai ẩn", "level": 2 },
+  { "id": "1-khai-niem-he-bpt", "title": "1. Khái niệm & Nghiệm của Hệ BPT bậc nhất hai ẩn", "level": 3 },
+  { "id": "2-mien-nghiem-he-bpt", "title": "2. Biểu diễn miền nghiệm của Hệ BPT", "level": 3 },
+  { "id": "3-bai-toan-toi-uu", "title": "3. Giá trị lớn nhất & Giá trị nhỏ nhất của biểu thức F(x, y)", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Nhận biết Hệ BPT & Kiểm tra điểm thuộc miền nghiệm", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Biểu diễn miền nghiệm trên mặt phẳng tọa độ", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Xác định tọa độ các đỉnh của đa giác miền nghiệm", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Tìm GTLN, GTNN của biểu thức F(x, y) trên miền đa giác", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Bài toán thực tế Tối ưu hóa lợi nhuận sản xuất", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán thực tế Tối thiểu hóa chi phí dinh dưỡng & Vận tải", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Hệ bất phương trình bậc nhất hai ẩn</h2>
+
+<h3 id="1-khai-niem-he-bpt">1. Khái niệm & Nghiệm của Hệ BPT bậc nhất hai ẩn</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Hệ BPT bậc nhất hai ẩn</div>
+  <div class="content-box__body">
+    <p>• <strong>Hệ bất phương trình bậc nhất hai ẩn</strong> gồm hai hay nhiều bất phương trình bậc nhất hai ẩn $x, y$.</p>
+    <p>• <strong>Nghiệm:</strong> Cặp số $(x_0; y_0)$ đồng thời là nghiệm của tất cả các bất phương trình trong hệ.</p>
+    <p>• <strong>Miền nghiệm:</strong> Là giao các miền nghiệm của các bất phương trình thành phần trong hệ.</p>
+  </div>
+</div>
+
+<h3 id="2-mien-nghiem-he-bpt">2. Biểu diễn miền nghiệm của Hệ BPT</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các bước xác định miền nghiệm của Hệ BPT</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Vẽ tất cả các đường thẳng bờ của từng BPT trong hệ trên cùng một hệ trục $Oxy$.</li>
+      <li>Gạch bỏ các phần mặt phẳng không thuộc miền nghiệm của từng BPT.</li>
+      <li>Phần mặt phẳng không bị gạch bỏ (thường là miền tam giác, tứ giác, đa giác) chính là miền nghiệm chung của hệ BPT.</li>
+    </ol>
+  </div>
+</div>
+
+<h3 id="3-bai-toan-toi-uu">3. Giá trị lớn nhất & Giá trị nhỏ nhất của biểu thức F(x, y)</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lý về Bài toán tối ưu hóa tuyến tính</div>
+  <div class="content-box__body">
+    <p>Cho miền nghiệm của hệ BPT là một đa giác $A_1 A_2 \\dots A_k$. Khi đó biểu thức $F(x, y) = a x + b y$ đạt giá trị lớn nhất (GTLN) và giá trị nhỏ nhất (GTNN) trên miền nghiệm này <strong>tại một trong các đỉnh $A_1, A_2, \\dots, A_k$ của đa giác</strong>.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đa giác miền nghiệm tạo bởi hệ BPT $x \ge 0, y \ge 0, x + y \le 4$ là tam giác vuông $OAB$ tại $O(0,0), A(4,0), B(0,4)$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-sys-ineq" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Miền tam giác OAB khép kín biểu diễn nghiệm của hệ BPT.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Nhận biết Hệ BPT & Kiểm tra điểm thuộc miền nghiệm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Thay $(x_0, y_0)$ vào tất cả các BPT trong hệ. Nếu thỏa mãn toàn bộ thì thuộc miền nghiệm.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Kiểm tra điểm thuộc miền nghiệm của hệ 3 BPT)</div>
+  <div class="content-box__body">
+    <p>Cho hệ BPT $\\begin{cases} x + y \\le 3 \\\\ 2x - y > 0 \\\\ x \\ge 0 \\end{cases}$. Kiểm tra xem điểm $M(1; 1)$ có thuộc miền nghiệm không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $x = 1, y = 1$: $1 + 1 = 2 \\le 3$ (đúng); $2(1) - 1 = 1 > 0$ (đúng); $1 \\ge 0$ (đúng).</p>
+        <p>• Điểm $M(1; 1)$ thuộc miền nghiệm của hệ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Kiểm tra điểm không thuộc miền nghiệm)</div>
+  <div class="content-box__body">
+    <p>Trong Ví dụ 1.1, kiểm tra điểm $N(0; 2)$ có thuộc miền nghiệm không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $x = 0, y = 2$: BPT thứ hai $2(0) - 2 = -2 > 0$ (SAI).</p>
+        <p>• Điểm $N(0; 2)$ không thuộc miền nghiệm của hệ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Gốc tọa độ thuộc hệ BPT)</div>
+  <div class="content-box__body">
+    <p>Điểm $O(0; 0)$ thuộc miền nghiệm của hệ BPT nào sau đây?</p>
+    <p>a) $\\begin{cases} x + y \\le 2 \\\\ 3x - y \\le 1 \\end{cases}$; b) $\\begin{cases} x + y > 1 \\\\ x - y < 0 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ a): $0 \\le 2$ (đúng) và $0 \\le 1$ (đúng) $\\Rightarrow O$ thuộc miền nghiệm hệ a.</p>
+        <p>• Hệ b): $0 > 1$ (sai) $\\Rightarrow O$ không thuộc hệ b.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Biểu diễn miền nghiệm trên mặt phẳng tọa độ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Vẽ từng bờ đường thẳng và gạch bỏ các nửa mặt phẳng sai để giữ lại miền nghiệm khép kín.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Biểu diễn miền nghiệm tam giác vuông)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của hệ BPT $\\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ x + y \\le 4 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $x \\ge 0$: nửa mặt phẳng bên phải $Oy$.</p>
+        <p>• $y \\ge 0$: nửa mặt phẳng phía trên $Ox$.</p>
+        <p>• $x + y \\le 4$: nửa mặt phẳng phía dưới $d: x + y = 4$.</p>
+        <p>• Miền nghiệm là tam giác vuông $OAB$ với $O(0; 0), A(4; 0), B(0; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Biểu diễn miền nghiệm hình chữ nhật)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của hệ BPT $\\begin{cases} 0 \\le x \\le 3 \\\\ 0 \\le y \\le 2 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Miền nghiệm là hình chữ nhật $OABC$ với các đỉnh $O(0; 0), A(3; 0), B(3; 2), C(0; 2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Biểu diễn miền nghiệm hình tứ giác)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của hệ BPT $\\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ x + y \\le 5 \\\\ 2x + y \\le 6 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Miền nghiệm là hình tứ giác có các đỉnh $O(0; 0), A(3; 0), B(1; 4), C(0; 5)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Xác định tọa độ các đỉnh của đa giác miền nghiệm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Giải các hệ phương trình đường thẳng giao nhau để tìm tọa độ các đỉnh.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tìm đỉnh của miền tam giác)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ các đỉnh của miền nghiệm tạo bởi hệ BPT $\\begin{cases} x - y \\le 0 \\\\ x + 2y \\le 6 \\\\ x \\ge 0 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Giao của $x = 0$ và $x - y = 0 \\Rightarrow O(0; 0)$.</p>
+        <p>• Giao của $x = 0$ và $x + 2y = 6 \\Rightarrow C(0; 3)$.</p>
+        <p>• Giao của $x - y = 0$ và $x + 2y = 6 \\Rightarrow B(2; 2)$.</p>
+        <p>• Tọa độ 3 đỉnh: $O(0; 0), B(2; 2), C(0; 3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Tìm đỉnh giao giữa 2 đường xiên)</div>
+  <div class="content-box__body">
+    <p>Tìm giao điểm $B$ của hai đường thẳng $d_1: x + y = 5$ và $d_2: 2x + y = 6$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Giải hệ $\\begin{cases} x + y = 5 \\\\ 2x + y = 6 \\end{cases} \\Rightarrow x = 1, y = 4$. Tọa độ $B(1; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Tìm các đỉnh miền tứ giác)</div>
+  <div class="content-box__body">
+    <p>Tìm các đỉnh của miền nghiệm $\\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ x + 2y \\le 8 \\\\ 3x + 2y \\le 12 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $O(0; 0)$. $A(4; 0)$ (giao $3x+2y=12$ với $Ox$).</p>
+        <p>• $B(2; 3)$ (giải hệ $x+2y=8$ và $3x+2y=12$). $C(0; 4)$ (giao $x+2y=8$ với $Oy$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Tìm GTLN, GTNN của biểu thức F(x, y) trên miền đa giác</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>1. Tìm tọa độ tất cả các đỉnh $A_1, A_2, \\dots, A_k$ của miền đa giác nghiệm.</p>
+    <p>2. Tính các giá trị $F(A_1), F(A_2), \\dots, F(A_k)$. So sánh để tìm $F_{max}$ và $F_{min}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tìm GTLN trên miền tam giác)</div>
+  <div class="content-box__body">
+    <p>Tìm GTLN và GTNN của $F(x, y) = 2x + 3y$ trên miền nghiệm là tam giác có các đỉnh $O(0; 0), A(4; 0), B(0; 3)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $F(O) = 0$. $F(A) = 2(4) + 0 = 8$. $F(B) = 0 + 3(3) = 9$.</p>
+        <p>• $F_{max} = 9$ tại $B(0; 3)$ và $F_{min} = 0$ tại $O(0; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Tìm GTLN trên miền tứ giác)</div>
+  <div class="content-box__body">
+    <p>Tìm GTLN của $F(x, y) = 300x + 400y$ trên miền tứ giác $O(0; 0), A(4; 0), B(2; 3), C(0; 4)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $F(O) = 0$. $F(A) = 1200$. $F(B) = 300(2) + 400(3) = 1800$. $F(C) = 400(4) = 1600$.</p>
+        <p>• $F_{max} = 1800$ tại $B(2; 3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Tìm GTNN của biểu thức chi phí)</div>
+  <div class="content-box__body">
+    <p>Tìm GTNN của $F(x, y) = 20x + 15y$ trên miền tứ giác $A(1; 4), B(3; 2), C(4; 5), D(2; 6)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $F(A) = 20(1) + 15(4) = 80$. $F(B) = 20(3) + 15(2) = 90$.</p>
+        <p>• $F(C) = 20(4) + 15(5) = 155$. $F(D) = 20(2) + 15(6) = 130$.</p>
+        <p>• $F_{min} = 80$ tại $A(1; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Bài toán thực tế Tối ưu hóa lợi nhuận sản xuất</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>1. Lập hệ BPT ràng buộc nguyên liệu/thời gian sản xuất.</p>
+    <p>2. Lập biểu thức lợi nhuận $F(x, y) = c_1 x + c_2 y$. Tìm $F_{max}$ tại các đỉnh.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Tối ưu lợi nhuận đúc hai loại sản phẩm)</div>
+  <div class="content-box__body">
+    <p>Một xưởng sản xuất 2 loại sản phẩm X và Y. Để làm 1 sản phẩm X cần 2 giờ máy và lợi nhuận 40 USD. Làm 1 sản phẩm Y cần 1 giờ máy và lợi nhuận 30 USD. Tổng thời gian máy không quá 40 giờ. Xưởng sản xuất tối đa 15 sản phẩm X và 20 sản phẩm Y. Tìm phương án sản xuất cho lợi nhuận cao nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ ràng buộc: $\\begin{cases} 0 \\le x \\le 15 \\\\ 0 \\le y \\le 20 \\\\ 2x + y \\le 40 \\end{cases}$.</p>
+        <p>• Các đỉnh miền nghiệm: $O(0; 0), A(15; 0), B(15; 10), C(10; 20), D(0; 20)$.</p>
+        <p>• $F(x, y) = 40x + 30y$. $F(O)=0, F(A)=600, F(B)=900, F(C)=1000, F(D)=600$.</p>
+        <p>• Lợi nhuận cao nhất là 1000 USD khi sản xuất 10 sản phẩm X và 20 sản phẩm Y.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Tối ưu lợi nhuận cửa hàng bánh)</div>
+  <div class="content-box__body">
+    <p>Cửa hàng làm 2 loại bánh A và B. Bánh A lãi 20 nghìn đồng, bánh B lãi 15 nghìn đồng. Nguồn nguyên liệu cho phép $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ x + y \\le 50 \\\\ 2x + y \\le 80 \\end{cases}$. Tìm lợi nhuận lớn nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Đỉnh miền nghiệm: $O(0;0), A(40;0), B(30;20), C(0;50)$.</p>
+        <p>• $F(x, y) = 20x + 15y$. $F(A)=800, F(B)=900, F(C)=750$.</p>
+        <p>• Lợi nhuận tối đa = 900 nghìn đồng tại 30 bánh A và 20 bánh B.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Lập bảng so sánh doanh thu tại các đỉnh)</div>
+  <div class="content-box__body">
+    <p>Trong Ví dụ 5.2, nếu giá lãi bánh B tăng lên 25 nghìn đồng/cái, phương án tối ưu thay đổi thế nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $F'(x, y) = 20x + 25y$. $F'(A)=800, F'(B)=20(30)+25(20)=1100, F'(C)=25(50)=1250$.</p>
+        <p>• Phương án tối ưu chuyển sang sản xuất 0 bánh A và 50 bánh B để lãi 1250 nghìn đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán thực tế Tối thiểu hóa chi phí dinh dưỡng & Vận tải</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Lập hệ BPT nhu cầu dinh dưỡng tối thiểu $a x + b y \\ge C$. Tìm $F_{min} = c_1 x + c_2 y$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Tối thiểu hóa chi phí khẩu phần ăn)</div>
+  <div class="content-box__body">
+    <p>Bệnh nhân cần nạp tối thiểu 600 đơn vị Vitamin A và 500 đơn vị Vitamin B từ 2 loại thực phẩm F1 và F2. Mỗi kg F1 chứa 200 đơn vị A, 100 đơn vị B, giá 50 USD. Mỗi kg F2 chứa 100 đơn vị A, 100 đơn vị B, giá 40 USD. Tìm chi phí thấp nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ BPT: $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ 200x + 100y \\ge 600 \\Leftrightarrow 2x + y \\ge 6 \\\\ 100x + 100y \\ge 500 \\Leftrightarrow x + y \\ge 5 \\end{cases}$.</p>
+        <p>• Các đỉnh giới hạn miền nghiệm: $A(0; 6), B(1; 4), C(5; 0)$.</p>
+        <p>• Chi phí $F(x, y) = 50x + 40y$. $F(A)=240, F(B)=50(1)+40(4)=210, F(C)=250$.</p>
+        <p>• Chi phí thấp nhất là 210 USD khi dùng 1kg F1 và 4kg F2.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tối thiểu hóa chi phí thuê xe vận chuyển)</div>
+  <div class="content-box__body">
+    <p>Cần chở 140 người và 9 tấn hàng. Thuê xe lớn giá 4 triệu đồng (chở 20 người, 0.6 tấn), xe nhỏ giá 3 triệu đồng (chở 10 người, 1.5 tấn). Thuê tối đa 10 xe lớn, 8 xe nhỏ. Tìm chi phí thuê nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Chi phí tối thiểu đạt tại phương án thuê 5 xe lớn và 4 xe nhỏ với chi phí 32 triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Đánh giá mức độ tiết kiệm)</div>
+  <div class="content-box__body">
+    <p>Trong Ví dụ 6.2, nếu giá thuê xe nhỏ giảm xuống còn 2 triệu đồng/xe, phương án tối ưu có thay đổi không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $F'(x, y) = 4x + 2y$. Khi đó phương án thuê xe nhỏ tối đa (4 xe lớn, 6 xe nhỏ) sẽ tiết kiệm chi phí hơn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Hệ bất phương trình bậc nhất hai ẩn (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Biểu diễn miền nghiệm của hệ BPT $\\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ 2x + y \\le 6 \\end{cases}$ và xác định tọa độ các đỉnh của miền tam giác nghiệm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Các đỉnh là $O(0; 0), A(3; 0), B(0; 6)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu).</strong> Tìm GTLN của $F(x, y) = x + 2y$ trên miền nghiệm của hệ $\\begin{cases} 0 \\le x \\le 4 \\\\ 0 \\le y \\le 3 \\\\ x + y \\le 5 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Đỉnh miền nghiệm: $O(0;0), A(4;0), B(4;1), C(2;3), D(0;3)$.</p>
+        <p>• $F(O)=0, F(A)=4, F(B)=6, F(C)=8, F(D)=6$. GTLN bằng 8 tại $C(2; 3)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng).</strong> Cho miền nghiệm là tứ giác $ABCD$ với $A(0; 2), B(3; 0), C(4; 3), D(1; 5)$. Tìm GTNN của $F(x, y) = 3x - 2y + 5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $F(A) = 1, F(B) = 14, F(C) = 11, F(D) = -2$. GTNN bằng $-2$ tại $D(1; 5)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao).</strong> Một hộ nông dân định trồng mì và khoai lang trên diện tích 8 ha. Chi phí trồng 1 ha mì là 2 triệu đồng, 1 ha khoai lang là 3 triệu đồng. Nông dân có tối đa 18 triệu đồng. Sau vụ mùa, 1 ha mì lãi 3 triệu đồng, 1 ha khoai lang lãi 4 triệu đồng. Hỏi nên trồng bao nhiêu ha mỗi loại để lợi nhuận thu được lớn nhất?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $x, y$ là ha mì và khoai lang: $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ x + y \\le 8 \\\\ 2x + 3y \\le 18 \\end{cases}$.</p>
+        <p>• Đỉnh miền nghiệm: $O(0;0), A(8;0), B(6;2), C(0;6)$.</p>
+        <p>• $F(x, y) = 3x + 4y$. $F(A)=24, F(B)=26, F(C)=24$.</p>
+        <p>• Trồng 6 ha mì và 2 ha khoai lang để đạt lãi cao nhất 26 triệu đồng.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế).</strong> Một công ty cần nhập hai loại nguyên liệu N1 và N2 từ đối tác. Chi phí vận chuyển 1 tấn N1 là 100 USD, 1 tấn N2 là 150 USD. Kho chứa tối đa 50 tấn. Nhu cầu sản xuất bắt buộc phải có ít nhất 20 tấn N1 và 15 tấn N2. Tìm chi phí vận chuyển nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• BPT: $\\begin{cases} x \\ge 20 \\\\ y \\ge 15 \\\\ x + y \\le 50 \\end{cases}$. Đỉnh: $A(20; 15), B(35; 15), C(20; 30)$.</p>
+        <p>• $F(x, y) = 100x + 150y$. $F(A) = 4250, F(B) = 5750, F(C) = 6500$.</p>
+        <p>• Chi phí vận chuyển nhỏ nhất là 4250 USD khi nhập 20 tấn N1 và 15 tấn N2.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 4: Hệ bất phương trình bậc nhất hai ẩn'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn'}
+  activeSlug="chuong-2/bai-4-he-bpt-bac-nhat-hai-an"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Hệ bất phương trình bậc nhất hai ẩn</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-2/bai-3-bpt-bac-nhat-hai-an/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 3: Bất phương trình bậc nhất hai ẩn</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-2/on-tap-chuong-2/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 2</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C2B4JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C2B4JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-sys-ineq')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-sys-ineq', {
+        boundingbox: [-1, 5, 5, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const O = b.create('point', [0, 0], {name: 'O(0,0)', color: '#2563eb', fixed: true});
+      const A = b.create('point', [4, 0], {name: 'A(4,0)', color: '#2563eb', fixed: true});
+      const B = b.create('point', [0, 4], {name: 'B(0,4)', color: '#2563eb', fixed: true});
+      b.create('polygon', [O, A, B], {fillColor: '#34d399', fillOpacity: 0.4});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C2B4JSXGraph);
+  } else {
+    initToan10C2B4JSXGraph();
+  }
+</script>

@@ -1,0 +1,276 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-6-bai-16-ham-so-bac-hai.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-16-ham-so-bac-hai'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-16-ham-so-bac-hai');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-khái-niệm-hàm-số-bậc-hai", "title": "1. Khái niệm hàm số bậc hai", "level": 3 },
+  { "id": "2-đồ-thị-hàm-số-bậc-hai-parabol", "title": "2. Đồ thị hàm số bậc hai (Parabol)", "level": 3 },
+  { "id": "3-sự-biến-thiên-của-hàm-số-bậc-hai", "title": "3. Sự biến thiên & Giá trị lớn nhất/nhỏ nhất", "level": 3 },
+  { "id": "-dạng-1-khảo-sát-sự-biến-thiên-và-vẽ-đồ-thị-parabol", "title": "🔷 Dạng 1: Khảo sát sự biến thiên & Vẽ Parabol", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-xác-định-hàm-số-bậc-hai", "title": "🔷 Dạng 2: Xác định hàm số bậc hai y = ax² + bx + c", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-bài-toán-ứng-dụng-thực-tế-parabol", "title": "🔷 Dạng 3: Bài toán ứng dụng thực tế Parabol", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-khái-niệm-hàm-số-bậc-hai">1. Khái niệm hàm số bậc hai</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Hàm số bậc hai</div>
+  <div class="content-box__body">
+    <p>• <strong>Hàm số bậc hai</strong> là hàm số được cho bởi công thức dạng:</p>
+    <p style="text-align: center;">$y = ax^2 + bx + c \\quad (a \\ne 0)$</p>
+    <p>trong đó $a, b, c$ là các số thực cho trước, $a \\ne 0$.</p>
+    <p>• Tập xác định của hàm số bậc hai là $D = \\mathbb{R}$.</p>
+  </div>
+</div>
+
+<h3 id="2-đồ-thị-hàm-số-bậc-hai-parabol">2. Đồ thị hàm số bậc hai (Parabol)</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tính chất của Parabol $y = ax^2 + bx + c$</div>
+  <div class="content-box__body">
+    <p>Đồ thị hàm số bậc hai $y = ax^2 + bx + c$ ($a \\ne 0$) là một đường đường cong gọi là <strong>parabol $(P)$</strong> có các đặc điểm:</p>
+    <ul>
+      <li><strong>Đỉnh:</strong> $I\\left(-\\frac{b}{2a}; -\\frac{\\Delta}{4a}\\right)$ với $\\Delta = b^2 - 4ac$.</li>
+      <li><strong>Trục đối xứng:</strong> Là đường thẳng $x = -\\frac{b}{2a}$.</li>
+      <li><strong>Bề lõm:</strong>
+        <ul>
+          <li>Nếu $a > 0$: Bề lõm quay lên trên. Đỉnh $I$ là điểm thấp nhất của đồ thị.</li>
+          <li>Nếu $a < 0$: Bề lõm quay xuống dưới. Đỉnh $I$ là điểm cao nhất của đồ thị.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="3-sự-biến-thiên-của-hàm-số-bậc-hai">3. Sự biến thiên & Giá trị lớn nhất/nhỏ nhất</h3>
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Bảng biến thiên và GTLN/GTNN</div>
+  <div class="content-box__body">
+    <p>• <strong>Trường hợp $a > 0$:</strong></p>
+    <p>Hàm số nghịch biến trên $\\left(-\\infty; -\\frac{b}{2a}\\right)$ và đồng biến trên $\\left(-\\frac{b}{2a}; +\\infty\\right)$. Giá trị nhỏ nhất (GTNN) của hàm số bằng $-\\frac{\\Delta}{4a}$ tại $x = -\\frac{b}{2a}$.</p>
+    <p>• <strong>Trường hợp $a < 0$:</strong></p>
+    <p>Hàm số đồng biến trên $\\left(-\\infty; -\\frac{b}{2a}\\right)$ và nghịch biến trên $\\left(-\\frac{b}{2a}; +\\infty\\right)$. Giá trị lớn nhất (GTLN) của hàm số bằng $-\\frac{\\Delta}{4a}$ tại $x = -\\frac{b}{2a}$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-khảo-sát-sự-biến-thiên-và-vẽ-đồ-thị-parabol">🔷 Dạng 1: Khảo sát sự biến thiên & Vẽ Parabol</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Xác định đỉnh, trục đối xứng và khoảng đồng biến, nghịch biến của hàm số $y = x^2 - 4x + 3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ số $a = 1 > 0, b = -4, c = 3$.</p>
+        <p>• Hoành độ đỉnh: $x_I = -\\frac{-4}{2(1)} = 2$. Tung độ đỉnh: $y_I = 2^2 - 4(2) + 3 = -1$. Vậy đỉnh $I(2; -1)$.</p>
+        <p>• Trục đối xứng: đường thẳng $x = 2$.</p>
+        <p>• Vì $a = 1 > 0$ nên hàm số nghịch biến trên khoảng $(-\\infty; 2)$ và đồng biến trên khoảng $(2; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm GTLN của hàm số $y = -2x^2 + 4x + 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a = -2 < 0 \\implies$ Hàm số đạt GTLN tại đỉnh.</p>
+        <p>• Hoành độ đỉnh $x = -\\frac{4}{2(-2)} = 1$.</p>
+        <p>• GTLN của hàm số là $y(1) = -2(1)^2 + 4(1) + 1 = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-xác-định-hàm-số-bậc-hai">🔷 Dạng 2: Xác định hàm số bậc hai y = ax² + bx + c</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Xác định parabol $(P): y = ax^2 + bx + 2$ biết rằng $(P)$ đi qua $A(1; 5)$ và có trục đối xứng $x = 2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(P)$ qua $A(1; 5) \\implies a(1)^2 + b(1) + 2 = 5 \\iff a + b = 3$.</p>
+        <p>• Trục đối xứng $x = 2 \\implies -\\frac{b}{2a} = 2 \\iff b = -4a$.</p>
+        <p>• Thay $b = -4a$ vào $a + b = 3$: $a - 4a = 3 \\iff -3a = 3 \\iff a = -1 \\implies b = 4$.</p>
+        <p>• Vậy phương trình parabol là $y = -x^2 + 4x + 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình parabol $y = ax^2 + bx + c$ có đỉnh $I(1; 4)$ và cắt trục tung tại điểm có tung độ bằng $3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cắt $Oy$ tại $(0; 3) \\implies c = 3$.</p>
+        <p>• Đỉnh $I(1; 4): -\\frac{b}{2a} = 1 \\implies b = -2a$.</p>
+        <p>• Tung độ đỉnh $a(1)^2 + b(1) + 3 = 4 \\iff a + b = 1 \\iff a - 2a = 1 \\iff a = -1 \\implies b = 2$.</p>
+        <p>• Vậy $y = -x^2 + 2x + 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-bài-toán-ứng-dụng-thực-tế-parabol">🔷 Dạng 3: Bài toán ứng dụng thực tế Parabol</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Quả bóng được đá lên từ độ cao $0,5$m theo quỹ đạo parabol $h(t) = -5t^2 + 10t + 0,5$ ($h$ tính bằng mét, $t$ tính bằng giây). Hỏi quả bóng đạt độ cao tối đa là bao nhiêu mét và sau bao lâu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hàm số $h(t) = -5t^2 + 10t + 0,5$ có $a = -5 < 0$ nên đạt giá trị lớn nhất tại đỉnh của parabol.</p>
+        <p>• Thời gian bóng đạt độ cao tối đa là $t = -\\frac{10}{2(-5)} = 1$ giây.</p>
+        <p>• Độ cao tối đa của quả bóng là $h(1) = -5(1)^2 + 10(1) + 0,5 = 5,5$ mét.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Cổng của một công viên có dạng parabol $y = -x^2 + 6x$. Tính chiều cao của cổng (mét) biết khoảng cách giữa hai chân cổng là 6m.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hai chân cổng ứng với $y = 0 \\iff -x^2 + 6x = 0 \\iff x = 0$ hoặc $x = 6$.</p>
+        <p>• Chiều cao của cổng chính là tung độ đỉnh của parabol tại $x = 3$.</p>
+        <p>• Chiều cao $y(3) = -(3)^2 + 6(3) = 9$ mét.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Hàm số bậc hai</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Một cửa hàng kinh doanh mặt hàng A. Nếu bán với giá 50 nghìn đồng/chiếc thì mỗi tháng bán được 100 chiếc. Cứ mỗi lần tăng giá thêm 5 nghìn đồng/chiếc thì số lượng bán ra giảm đi 5 chiếc. Tìm giá bán để doanh thu của cửa hàng trong tháng là lớn nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $x$ là số lần tăng giá thêm 5 nghìn đồng ($x \\ge 0$).</p>
+        <p>• Giá bán một chiếc là $50 + 5x$ (nghìn đồng).</p>
+        <p>• Số lượng bán ra là $100 - 5x$ (chiếc).</p>
+        <p>• Doanh thu $f(x) = (50 + 5x)(100 - 5x) = -25x^2 + 250x + 5000$.</p>
+        <p>• Doanh thu đạt GTLN tại đỉnh $x = -\\frac{250}{2(-25)} = 5$.</p>
+        <p>• Vậy giá bán để doanh thu lớn nhất là $50 + 5(5) = 75$ nghìn đồng/chiếc.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 16: Hàm số bậc hai'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Hàm số bậc hai'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số, đồ thị và ứng dụng'}
+  activeSlug="chuong-6/bai-16-ham-so-bac-hai"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Hàm số bậc hai. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Hàm số bậc hai</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-6/bai-15-ham-so-do-thi/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 15: Hàm số và đồ thị</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-6/bai-17-dau-tam-thuc-bac-hai/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 17: Dấu của tam thức bậc hai</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

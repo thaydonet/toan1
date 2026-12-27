@@ -3,8 +3,11 @@ import { grade2 } from './catalogs/grade-2';
 import { grade3 } from './catalogs/grade-3';
 import { grade4 } from './catalogs/grade-4';
 import { grade5 } from './catalogs/grade-5';
-import thcsLinksRaw from '../../data/hoc-toan/thcs-links.json';
-import thptLinksRaw from '../../data/hoc-toan/thpt-links.json';
+import {
+  secondaryGradeCatalogs,
+  thcsGradeCatalogs,
+  thptGradeCatalogs,
+} from './secondary-index';
 import { createSeededRng } from '../games/edu-games-engine';
 import { getQuestionGenerator } from './generators/registry';
 import {
@@ -43,12 +46,9 @@ export const math5 = grade5;
 
 export const primaryLearningCatalogs: LearningCatalog[] = [math1, math2, math3, math4, math5];
 export const learningCatalogs: LearningCatalog[] = [...primaryLearningCatalogs];
-export const thcsExternalCatalogs: ExternalGradeCatalog[] = thcsLinksRaw as ExternalGradeCatalog[];
-export const thptExternalCatalogs: ExternalGradeCatalog[] = thptLinksRaw as ExternalGradeCatalog[];
-export const externalGradeCatalogs: ExternalGradeCatalog[] = [
-  ...thcsExternalCatalogs,
-  ...thptExternalCatalogs,
-];
+export const thcsExternalCatalogs: ExternalGradeCatalog[] = thcsGradeCatalogs;
+export const thptExternalCatalogs: ExternalGradeCatalog[] = thptGradeCatalogs;
+export const externalGradeCatalogs: ExternalGradeCatalog[] = secondaryGradeCatalogs;
 
 export function getLearningCatalog(grade: number): LearningCatalog | undefined {
   return learningCatalogs.find((c) => c.grade === grade);

@@ -1,0 +1,620 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-2-bai-8-khai-niem-do-thi.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-2-bai-8-khai-niem-do-thi'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-2-bai-8-khai-niem-do-thi');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-đồ-thị",
+    "title": "I. Khái niệm đồ thị",
+    "level": 2
+  },
+  {
+    "id": "ii-bậc-của-đỉnh-và-định-lí-bắt-tay",
+    "title": "II. Bậc của đỉnh và Định lí bắt tay",
+    "level": 2
+  },
+  {
+    "id": "iii-đường-đi-chu-trình-và-tính-liên-thông",
+    "title": "III. Đường đi, chu trình và tính liên thông",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-xác-định-tập-đỉnh-tập-cạnh-và-bậc-của-đỉnh",
+    "title": "🔷 Dạng 1: Xác định tập đỉnh, tập cạnh & Bậc của đỉnh",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-áp-dụng-định-lí-bắt-tay-tính-số-cạnh-và-tổng-bậc",
+    "title": "🔷 Dạng 2: Áp dụng Định lí bắt tay $\\sum deg(v) = 2|E|$",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-xét-tính-liên-thông-tìm-đường-đi-và-chu-trình",
+    "title": "🔷 Dạng 3: Xét tính liên thông, Tìm đường đi & Chu trình",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-thực-tế-biểu-diễn-bằng-đồ-thị",
+    "title": "🔷 Dạng 4: Mô hình hóa thực tế bằng đồ thị",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-đồ-thị">I. Khái niệm đồ thị</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Đồ thị</div>
+  <div class="content-box__body">
+    <p>Một <strong>đồ thị</strong> $G = (V, E)$ bao gồm hai tập hợp:</p>
+    <ul>
+      <li>$V$ là tập hợp các điểm gọi là <strong>các đỉnh</strong> của đồ thị $G$.</li>
+      <li>$E$ là tập hợp các đoạn thẳng hoặc đường cong nối các cặp đỉnh gọi là <strong>các cạnh</strong> của $G$.</li>
+    </ul>
+    <p>• <strong>Đồ thị đơn:</strong> Đồ thị không có khuyên (cạnh nối 1 đỉnh với chính nó) và không có cạnh bội (nhiều cạnh cùng nối 1 cặp đỉnh).</p>
+    <p>• <strong>Đồ thị đầy đủ $K_n$:</strong> Đồ thị đơn gồm $n$ đỉnh mà giữa hai đỉnh bất kì luôn có một cạnh nối.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-bậc-của-đỉnh-và-định-lí-bắt-tay">II. Bậc của đỉnh và Định lí bắt tay</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí bắt tay</div>
+  <div class="content-box__body">
+    <p>• <strong>Bậc của đỉnh $v$:</strong> Số cạnh nối với đỉnh $v$ được gọi là bậc của đỉnh $v$, kí hiệu là $deg(v)$.</p>
+    <p>• <strong>Định lí bắt tay:</strong> Trong mọi đồ thị vô hướng $G = (V, E)$, tổng bậc của tất cả các đỉnh bằng hai lần số cạnh:</p>
+    $$\\sum_{v \\in V} deg(v) = 2|E|$$
+    <p>• <strong>Hệ quả:</strong> Số đỉnh bậc lẻ trong một đồ thị luôn là một số chẵn.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-đường-đi-chu-trình-và-tính-liên-thông">III. Đường đi, chu trình và tính liên thông</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Đường đi, Chu trình & Đồ thị liên thông</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Đường đi:</strong> Dãy các đỉnh $v_0, v_1, \\dots, v_k$ sao cho $(v_i, v_{i+1})$ là cạnh của đồ thị. Độ dài đường đi là $k$ (số cạnh).</li>
+      <li><strong>Chu trình:</strong> Đường đi kín có đỉnh đầu trùng đỉnh cuối ($v_0 = v_k$).</li>
+      <li><strong>Đồ thị liên thông:</strong> Đồ thị mà giữa hai đỉnh bất kì luôn có ít nhất một đường đi nối chúng.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-tập-đỉnh-tập-cạnh-và-bậc-của-đỉnh">🔷 Dạng 1: Xác định tập đỉnh, tập cạnh & Bậc của đỉnh</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Liệt kê $V = \\{v_1, v_2...\\}$ và $E = \\{e_1, e_2...\\}$. Đếm số cạnh gắn vào từng đỉnh để suy ra $deg(v)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho đồ thị $G$ gồm các đỉnh $V = \\{A, B, C, D\\}$ và các cạnh $E = \\{AB, BC, CD, DA, AC\\}$. Tìm bậc của từng đỉnh.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Các cạnh nối với $A$: $AB, DA, AC \\Rightarrow deg(A) = 3$.</p>
+        <p>• Các cạnh nối với $B$: $AB, BC \\Rightarrow deg(B) = 2$.</p>
+        <p>• Các cạnh nối với $C$: $BC, CD, AC \\Rightarrow deg(C) = 3$.</p>
+        <p>• Các cạnh nối với $D$: $CD, DA \\Rightarrow deg(D) = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Đồ thị đầy đủ $K_5$ có mấy đỉnh và mấy cạnh? Bậc của mỗi đỉnh bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $K_5$ có 5 đỉnh.</p>
+        <p>• Số cạnh $|E| = C_5^2 = \\dfrac{5 \\times 4}{2} = 10$ cạnh.</p>
+        <p>• Mỗi đỉnh nối với 4 đỉnh còn lại $\\Rightarrow deg(v) = 4$ với mọi đỉnh $v$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho đồ thị $K_4$. Tổng bậc của 4 đỉnh bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mỗi đỉnh có bậc 3 $\\Rightarrow$ Tổng bậc $= 4 \\times 3 = 12$ (bằng $2 \\times 6$ cạnh).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Có tồn tại đơn đồ thị nào có 5 đỉnh mà bậc của các đỉnh là $2, 3, 3, 4, 4$ không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tổng bậc $= 2 + 3 + 3 + 4 + 4 = 16$ (chẵn), số đỉnh bậc lẻ là 2 (chẵn) $\\Rightarrow$ Tồn tại đồ thị như vậy.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-áp-dụng-định-lí-bắt-tay-tính-số-cạnh-và-tổng-bậc">🔷 Dạng 2: Áp dụng Định lí bắt tay $\\sum deg(v) = 2|E|$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Dùng công thức $|E| = \\dfrac{1}{2} \\sum_{v \\in V} deg(v)$ để tính số cạnh của đồ thị.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một đồ thị có 6 đỉnh, mỗi đỉnh đều có bậc bằng 3. Hỏi đồ thị đó có bao nhiêu cạnh?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng bậc tất cả các đỉnh $= 6 \\times 3 = 18$.</p>
+        <p>• Số cạnh $|E| = \\dfrac{18}{2} = 9$ cạnh.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Đồ thị $G$ có 10 cạnh. Biết $G$ có 4 đỉnh bậc 3 và các đỉnh còn lại bậc 2. Tìm tổng số đỉnh của $G$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng bậc $= 2 |E| = 2 \\times 10 = 20$.</p>
+        <p>• Gọi $x$ là số đỉnh bậc 2. Tổng bậc $= 4(3) + x(2) = 12 + 2x = 20 \\Rightarrow 2x = 8 \\Rightarrow x = 4$.</p>
+        <p>• Tổng số đỉnh của $G$ là $4 + 4 = 8$ đỉnh.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Có thể có một nhóm gồm 9 người mà mỗi người bắt tay đúng với 3 người khác không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tổng bậc $= 9 \\times 3 = 27$ (lẻ) $\\Rightarrow$ Không thể xảy ra theo định lí bắt tay.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Một đồ thị có 8 cạnh, 3 đỉnh bậc 4, các đỉnh còn lại bậc 1. Đồ thị có bao nhiêu đỉnh?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$3(4) + x(1) = 2(8) = 16 \\Rightarrow 12 + x = 16 \\Rightarrow x = 4 \\Rightarrow$ Tổng cộng $3 + 4 = 7$ đỉnh.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xét-tính-liên-thông-tìm-đường-đi-và-chu-trình">🔷 Dạng 3: Xét tính liên thông, Tìm đường đi & Chu trình</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Liệt kê dãy các đỉnh kề nhau để chỉ ra đường đi hoặc chu trình. Kiểm tra xem có cặp đỉnh nào không nối với nhau qua bất kì đường đi nào không để xét tính liên thông.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho đồ thị $G$ gồm các đỉnh $\\{A, B, C, D, E\\}$ và cạnh $\\{AB, BC, CD, DA\\}$. Đồ thị này có liên thông không? Đỉnh $E$ là loại đỉnh gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $deg(E) = 0 \\Rightarrow E$ là <strong>đỉnh cô lập</strong>.</p>
+        <p>• Không có đường đi từ $E$ đến $A, B, C, D \\Rightarrow$ Đồ thị $G$ **không liên thông**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm một chu trình có độ dài 4 trong hình vuông $ABCD$ (đồ thị $G$ với các đỉnh $A, B, C, D$ và các cạnh nối các đỉnh kề).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chu trình $A \\to B \\to C \\to D \\to A$ có độ dài 4 cạnh.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Đồ thị đầy đủ $K_n$ với $n \\ge 3$ có luôn liên thông không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, vì hai đỉnh bất kì luôn có cạnh nối trực tiếp.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Độ dài nhỏ nhất của một chu trình trong đơn đồ thị vô hướng bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng 3 (tam giác).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-thực-tế-biểu-diễn-bằng-đồ-thị">🔷 Dạng 4: Mô hình hóa thực tế bằng đồ thị</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Quy đổi các đối tượng thực tế (người, thành phố, máy tính...) thành các đỉnh và các mối quan hệ (quen biết, đường giao thông, kết nối mạng...) thành các cạnh.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Có 5 thành phố A, B, C, D, E. Có các chuyến bay nối: A-B, A-C, B-C, C-D, D-E. Vẽ đồ thị biểu diễn và cho biết thành phố nào có nhiều đường bay nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Bậc của các đỉnh: $deg(A) = 2, deg(B) = 2, deg(C) = 3, deg(D) = 2, deg(E) = 1$.</p>
+        <p>• Thành phố C có nhiều đường bay nhất (3 tuyến bay).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Có thể nối 7 máy tính sao cho mỗi máy tính được nối trực tiếp với đúng 3 máy tính khác không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không thể, vì nếu có thì tổng bậc sẽ là $7 \\times 3 = 21$ (số lẻ), vi phạm định lí bắt tay.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Một giải bóng đá có 6 đội thi đấu vòng tròn 1 lượt (mỗi đội đá với 5 đội khác đúng 1 trận). Hỏi giải có tất cả bao nhiêu trận đấu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mô hình đồ thị đầy đủ $K_6 \\Rightarrow |E| = C_6^2 = 15$ trận đấu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Trong một hội nghị có 20 người. Chứng minh luôn tìm được ít nhất 2 người có cùng số người quen trong hội nghị.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đồ thị có 20 đỉnh, bậc của mỗi đỉnh $\\in \\{0, 1, ..., 19\\}$. Không thể đồng thời có đỉnh bậc 0 và đỉnh bậc 19. Áp dụng nguyên lí Dirichlet cho 20 đỉnh vào 19 giá trị bậc $\\Rightarrow$ Tồn tại 2 đỉnh có cùng bậc.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Khái niệm đồ thị (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa đồ thị đơn vô hướng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đồ thị $G=(V,E)$ không có khuyên và không có cạnh bội.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Phát biểu Định lí bắt tay.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\sum deg(v) = 2|E|$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Số đỉnh bậc lẻ trong một đồ thị là số chẵn hay lẻ?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Luôn là một số chẵn.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Đồ thị đầy đủ $K_n$ có bao nhiêu cạnh?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{n(n-1)}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Một đồ thị có 5 đỉnh, bậc lần lượt là $3, 3, 2, 2, 4$. Tính số cạnh.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tổng bậc $= 14 \\Rightarrow |E| = 7$ cạnh.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Thế nào là đồ thị liên thông?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Mọi cặp đỉnh đều có đường đi nối với nhau.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Đỉnh cô lập là đỉnh như thế nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là đỉnh có bậc bằng 0 (không nối với cạnh nào).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Chu trình là đường đi thỏa mãn điều kiện gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là đường đi có đỉnh đầu và đỉnh cuối trùng nhau.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Đồ thị $K_4$ có bao nhiêu cạnh?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$C_4^2 = 6$ cạnh.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu đồ thị có 10 đỉnh và mỗi đỉnh có bậc 4 thì đồ thị có mấy cạnh?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$10 \\times 4 / 2 = 20$ cạnh.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ2 - Bài 8: Khái niệm đồ thị'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Khái niệm đồ thị'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 2: Lí thuyết đồ thị'}
+  activeSlug="chuyen-de/chuyen-de-2-bai-8-khai-niem-do-thi"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Khái niệm đồ thị. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Khái niệm đồ thị</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-7-phep-dong-dang/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 7: Phép đồng dạng</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-2-bai-9-euler-hamilton/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ2 - Bài 9: Euler và Hamilton</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

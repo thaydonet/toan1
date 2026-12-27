@@ -1,0 +1,809 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-1-bai-2-cong-thuc-luong-giac.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/bai-2-cong-thuc-luong-giac'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/bai-2-cong-thuc-luong-giac');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-công-thức-cộng",
+    "title": "I. Công thức cộng",
+    "level": 2
+  },
+  {
+    "id": "ii-công-thức-nhân-đôi-và-hạ-bậc",
+    "title": "II. Công thức nhân đôi và hạ bậc",
+    "level": 2
+  },
+  {
+    "id": "iii-công-thức-biến-đổi-tích-thành-tổng",
+    "title": "III. Công thức biến đổi tích thành tổng",
+    "level": 2
+  },
+  {
+    "id": "iv-công-thức-biến-đổi-tổng-thành-tích",
+    "title": "IV. Công thức biến đổi tổng thành tích",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-áp-dụng-công-thức-cộng-tính-giá-trị-và-rút-gọn",
+    "title": "🔷 Dạng 1: Áp dụng công thức cộng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-áp-dụng-công-thức-nhân-đôi-và-hạ-bậc",
+    "title": "🔷 Dạng 2: Công thức nhân đôi & hạ bậc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-biến-đổi-tích-thành-tổng-và-tổng-thành-tích",
+    "title": "🔷 Dạng 3: Biến đổi tích ↔ tổng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-chứng-minh-đẳng-thức-và-tính-biểu-thức-lượng-giác",
+    "title": "🔷 Dạng 4: Chứng minh đẳng thức & tính giá trị",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-công-thức-cộng">I. Công thức cộng</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Bộ công thức cộng cốt lõi</div>
+  <div class="content-box__body">
+    <p>Với mọi góc lượng giác $a, b$ làm cho các biểu thức có nghĩa, ta có các đẳng thức:</p>
+    <ul>
+      <li>$$\\cos(a - b) = \\cos a \\cos b + \\sin a \\sin b$$</li>
+      <li>$$\\cos(a + b) = \\cos a \\cos b - \\sin a \\sin b$$</li>
+      <li>$$\\sin(a - b) = \\sin a \\cos b - \\cos a \\sin b$$</li>
+      <li>$$\\sin(a + b) = \\sin a \\cos b + \\cos a \\sin b$$</li>
+      <li>$$\\tan(a - b) = \\dfrac{\\tan a - \\tan b}{1 + \\tan a \\tan b}$$</li>
+      <li>$$\\tan(a + b) = \\dfrac{\\tan a + \\tan b}{1 - \\tan a \\tan b}$$</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Mẹo nhớ nhanh công thức cộng</div>
+  <div class="content-box__body">
+    <ul>
+      <li><em>"Cos thì cos cos sin sin, cùng dấu trái dấu chia đường đôi nơi"</em> (Cos tổng bằng cos cos TRỪ sin sin; Cos hiệu bằng cos cos CỘNG sin sin).</li>
+      <li><em>"Sin thì sin cos cos sin, dấu nào theo đó không hề đổi thay"</em> (Sin tổng mang dấu cộng, Sin hiệu mang dấu trừ).</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-công-thức-nhân-đôi-và-hạ-bậc">II. Công thức nhân đôi và hạ bậc</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức nhân đôi</div>
+  <div class="content-box__body">
+    <p>Thay $b = a$ vào công thức cộng, ta thu được bộ <strong>công thức nhân đôi</strong>:</p>
+    <ul>
+      <li>$$\\sin 2a = 2\\sin a \\cos a$$</li>
+      <li>$$\\cos 2a = \\cos^2 a - \\sin^2 a = 2\\cos^2 a - 1 = 1 - 2\\sin^2 a$$</li>
+      <li>$$\\tan 2a = \\dfrac{2\\tan a}{1 - \\tan^2 a}$$</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Công thức hạ bậc (Rút từ công thức cos 2a)</div>
+  <div class="content-box__body">
+    <p>Biến đổi nâng cao từ $\\cos 2a$ giúp giảm bậc của biểu thức lượng giác từ bậc 2 xuống bậc 1:</p>
+    <ul>
+      <li>$$\\cos^2 a = \\dfrac{1 + \\cos 2a}{2}$$</li>
+      <li>$$\\sin^2 a = \\dfrac{1 - \\cos 2a}{2}$$</li>
+      <li>$$\\tan^2 a = \\dfrac{1 - \\cos 2a}{1 + \\cos 2a}$$</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-công-thức-biến-đổi-tích-thành-tổng">III. Công thức biến đổi tích thành tổng</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Bộ công thức biến đổi Tích $\\to$ Tổng</div>
+  <div class="content-box__body">
+    <p>Cộng hoặc trừ các công thức cộng tương ứng, ta rút ra:</p>
+    <ul>
+      <li>$$\\cos a \\cos b = \\dfrac{1}{2}[\\cos(a - b) + \\cos(a + b)]$$</li>
+      <li>$$\\sin a \\sin b = \\dfrac{1}{2}[\\cos(a - b) - \\cos(a + b)]$$</li>
+      <li>$$\\sin a \\cos b = \\dfrac{1}{2}[\\sin(a - b) + \\sin(a + b)]$$</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-công-thức-biến-đổi-tổng-thành-tích">IV. Công thức biến đổi tổng thành tích</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Bộ công thức biến đổi Tổng $\\to$ Tích</div>
+  <div class="content-box__body">
+    <p>Đặt $u = a + b$ và $v = a - b$, ta thu được bộ công thức biến đổi tổng, hiệu thành tích:</p>
+    <ul>
+      <li>$$\\cos u + \\cos v = 2\\cos\\dfrac{u+v}{2}\\cos\\dfrac{u-v}{2}$$</li>
+      <li>$$\\cos u - \\cos v = -2\\sin\\dfrac{u+v}{2}\\sin\\dfrac{u-v}{2}$$</li>
+      <li>$$\\sin u + \\sin v = 2\\sin\\dfrac{u+v}{2}\\cos\\dfrac{u-v}{2}$$</li>
+      <li>$$\\sin u - \\sin v = 2\\cos\\dfrac{u+v}{2}\\sin\\dfrac{u-v}{2}$$</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Mẹo nhớ nhanh Tổng $\\to$ Tích</div>
+  <div class="content-box__body">
+    <ul>
+      <li><em>"Cos cộng cos bằng 2 cos cos"</em></li>
+      <li><em>"Cos trừ cos bằng trừ 2 sin sin"</em></li>
+      <li><em>"Sin cộng sin bằng 2 sin cos"</em></li>
+      <li><em>"Sin trừ sin bằng 2 cos sin"</em></li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-áp-dụng-công-thức-cộng-tính-giá-trị-và-rút-gọn">🔷 Dạng 1: Áp dụng công thức cộng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Tách góc không đặc biệt thành tổng hoặc hiệu của các góc đặc biệt ($30^\\circ, 45^\\circ, 60^\\circ, \\dfrac{\\pi}{6}, \\dfrac{\\pi}{4}, \\dfrac{\\pi}{3}...$).</li>
+      <li>Áp dụng chính xác các công thức cộng đối với $\\sin(a \\pm b), \\cos(a \\pm b), \\tan(a \\pm b)$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính giá trị góc không đặc biệt)</div>
+  <div class="content-box__body">
+    <p>Không dùng máy tính cầm tay, hãy tính giá trị của các biểu thức:</p>
+    <p>a) $A = \\sin 105^\\circ$<br>
+    b) $B = \\tan \\dfrac{\\pi}{12}$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Tách $105^\\circ = 60^\\circ + 45^\\circ$:</p>
+        $$A = \\sin(60^\\circ + 45^\\circ) = \\sin 60^\\circ \\cos 45^\\circ + \\cos 60^\\circ \\sin 45^\\circ$$
+        $$A = \\dfrac{\\sqrt{3}}{2} \\cdot \\dfrac{\\sqrt{2}}{2} + \\dfrac{1}{2} \\cdot \\dfrac{\\sqrt{2}}{2} = \\dfrac{\\sqrt{6} + \\sqrt{2}}{4}$$
+        <p>b) Tách $\\dfrac{\\pi}{12} = \\dfrac{\\pi}{3} - \\dfrac{\\pi}{4}$:</p>
+        $$B = \\tan\\left(\\dfrac{\\pi}{3} - \\dfrac{\\pi}{4}\\right) = \\dfrac{\\tan\\dfrac{\\pi}{3} - \\tan\\dfrac{\\pi}{4}}{1 + \\tan\\dfrac{\\pi}{3}\\tan\\dfrac{\\pi}{4}} = \\dfrac{\\sqrt{3} - 1}{1 + \\sqrt{3}\\cdot 1} = \\dfrac{\\sqrt{3}-1}{\\sqrt{3}+1} = 2 - \\sqrt{3}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Rút gọn nhờ công thức cộng ngược)</div>
+  <div class="content-box__body">
+    <p>Rút gọn biểu thức $M = \\sin x \\cos 2x + \\cos x \\sin 2x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhận xét biểu thức có dạng $\\sin a \\cos b + \\cos a \\sin b = \\sin(a + b)$ với $a = x, b = 2x$.</p>
+        <p>Do đó: $M = \\sin(x + 2x) = \\sin 3x$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính giá trị của biểu thức $C = \\cos 75^\\circ \\cos 15^\\circ + \\sin 75^\\circ \\sin 15^\\circ$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng công thức cộng cho cosin vế phải sang vế trái: $\\cos a \\cos b + \\sin a \\sin b = \\cos(a - b)$.</p>
+        $$C = \\cos(75^\\circ - 15^\\circ) = \\cos 60^\\circ = \\dfrac{1}{2}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho $\\sin a = \\dfrac{3}{5}$ ($0 < a < \\dfrac{\\pi}{2}$) và $\\cos b = \\dfrac{12}{13}$ ($0 < b < \\dfrac{\\pi}{2}$). Tính $\\sin(a + b)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $0 < a, b < \\dfrac{\\pi}{2}$ nên $\\cos a > 0$ và $\\sin b > 0$.</p>
+        <p>• $\\cos a = \\sqrt{1 - \\sin^2 a} = \\sqrt{1 - \\dfrac{9}{25}} = \\dfrac{4}{5}$.</p>
+        <p>• $\\sin b = \\sqrt{1 - \\cos^2 b} = \\sqrt{1 - \\dfrac{144}{169}} = \\dfrac{5}{13}$.</p>
+        <p>Áp dụng công thức cộng sin:</p>
+        $$\\sin(a + b) = \\sin a \\cos b + \\cos a \\sin b = \\dfrac{3}{5} \\cdot \\dfrac{12}{13} + \\dfrac{4}{5} \\cdot \\dfrac{5}{13} = \\dfrac{36 + 20}{65} = \\dfrac{56}{65}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-áp-dụng-công-thức-nhân-đôi-và-hạ-bậc">🔷 Dạng 2: Công thức nhân đôi & hạ bậc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Biết các giá trị lượng giác của góc $a$, tính các giá trị lượng giác của góc $2a$ qua công thức nhân đôi.</li>
+      <li>Dùng công thức hạ bậc để thu gọn các biểu thức chứa bình phương $\\sin^2 x, \\cos^2 x$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính giá trị nhân đôi)</div>
+  <div class="content-box__body">
+    <p>Cho $\\sin a = -\\dfrac{4}{5}$ với $\\pi < a < \\dfrac{3\\pi}{2}$. Tính $\\sin 2a$ và $\\cos 2a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\pi < a < \\dfrac{3\\pi}{2}$ (GPT III) nên $\\cos a < 0$.</p>
+        <p>$\\cos a = -\\sqrt{1 - \\sin^2 a} = -\\sqrt{1 - \\dfrac{16}{25}} = -\\dfrac{3}{5}$.</p>
+        <p>Áp dụng công thức nhân đôi:</p>
+        $$\\sin 2a = 2\\sin a \\cos a = 2 \\left(-\\dfrac{4}{5}\\right) \\left(-\\dfrac{3}{5}\\right) = \\dfrac{24}{25}$$
+        $$\\cos 2a = 1 - 2\\sin^2 a = 1 - 2 \\left(-\\dfrac{4}{5}\\right)^2 = 1 - \\dfrac{32}{25} = -\\dfrac{7}{25}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Áp dụng công thức hạ bậc)</div>
+  <div class="content-box__body">
+    <p>Rút gọn biểu thức $P = \\sin^2 x + \\sin^2\\left(x + \\dfrac{2\\pi}{3}\\right) + \\sin^2\\left(x - \\dfrac{2\\pi}{3}\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Dùng công thức hạ bậc $\\sin^2 u = \\dfrac{1 - \\cos 2u}{2}$ cho cả 3 số hạng:</p>
+        $$P = \\dfrac{1 - \\cos 2x}{2} + \\dfrac{1 - \\cos\\left(2x + \\dfrac{4\\pi}{3}\\right)}{2} + \\dfrac{1 - \\cos\\left(2x - \\dfrac{4\\pi}{3}\\right)}{2}$$
+        $$P = \\dfrac{3}{2} - \\dfrac{1}{2} \\left[ \\cos 2x + \\cos\\left(2x + \\dfrac{4\\pi}{3}\\right) + \\cos\\left(2x - \\dfrac{4\\pi}{3}\\right) \\right]$$
+        <p>Áp dụng công thức biến đổi tổng thành tích cho 2 cos sau:</p>
+        $$\\cos\\left(2x + \\dfrac{4\\pi}{3}\\right) + \\cos\\left(2x - \\dfrac{4\\pi}{3}\\right) = 2\\cos 2x \\cos\\dfrac{4\\pi}{3} = 2\\cos 2x \\left(-\\dfrac{1}{2}\\right) = -\\cos 2x$$
+        <p>Do đó tổng trong ngoặc vuông bằng $\\cos 2x + (-\\cos 2x) = 0$.</p>
+        <p>Vậy $P = \\dfrac{3}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho $\\tan a = 3$. Tính giá trị của $\\tan 2a$ và $\\cos 4a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\tan 2a = \\dfrac{2\\tan a}{1 - \\tan^2 a} = \\dfrac{2(3)}{1 - 9} = \\dfrac{6}{-8} = -\\dfrac{3}{4}$.</p>
+        <p>• Ta có $\\cos 4a = \\cos 2(2a) = \\dfrac{1 - \\tan^2 2a}{1 + \\tan^2 2a} = \\dfrac{1 - 9/16}{1 + 9/16} = \\dfrac{7/16}{25/16} = \\dfrac{7}{25}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Chứng minh rằng: $\\sin 4x = 4\\sin x \\cos x \\cos 2x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng công thức nhân đôi 2 lần:</p>
+        $$\\text{VT} = \\sin 4x = \\sin 2(2x) = 2\\sin 2x \\cos 2x$$
+        <p>Mà $\\sin 2x = 2\\sin x \\cos x$, nên:</p>
+        $$\\text{VT} = 2(2\\sin x \\cos x)\\cos 2x = 4\\sin x \\cos x \\cos 2x = \\text{VP} \\quad (\\text{ĐPCM})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-biến-đổi-tích-thành-tổng-và-tổng-thành-tích">🔷 Dạng 3: Biến đổi tích ↔ tổng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Tích $\\to$ Tổng:</strong> Dùng khi cần biến đổi tích các góc để triệt tiêu hoặc tính góc đặc biệt.</li>
+      <li><strong>Tổng $\\to$ Tích:</strong> Dùng khi rút gọn biểu thức có dạng tổng các $\\sin$ hoặc $\\cos$, đưa về dạng nhân tử.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tích thành tổng)</div>
+  <div class="content-box__body">
+    <p>Tính giá trị biểu thức $A = \\cos 20^\\circ \\cos 40^\\circ \\cos 80^\\circ$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhân hai vế với $\\sin 20^\\circ \\ne 0$:</p>
+        $$A \\cdot \\sin 20^\\circ = (\\sin 20^\\circ \\cos 20^\\circ) \\cos 40^\\circ \\cos 80^\\circ$$
+        $$A \\cdot \\sin 20^\\circ = \\dfrac{1}{2} \\sin 40^\\circ \\cos 40^\\circ \\cos 80^\\circ$$
+        $$A \\cdot \\sin 20^\\circ = \\dfrac{1}{4} \\sin 80^\\circ \\cos 80^\\circ = \\dfrac{1}{8} \\sin 160^\\circ$$
+        <p>Vì $\\sin 160^\\circ = \\sin(180^\\circ - 20^\\circ) = \\sin 20^\\circ$, nên $A \\cdot \\sin 20^\\circ = \\dfrac{1}{8} \\sin 20^\\circ \\Rightarrow A = \\dfrac{1}{8}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tổng thành tích)</div>
+  <div class="content-box__body">
+    <p>Rút gọn biểu thức $K = \\dfrac{\\sin x + \\sin 3x + \\sin 5x}{\\cos x + \\cos 3x + \\cos 5x}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Gộp số hạng đầu và số hạng cuối ở tử và mẫu:</p>
+        <p>• Tử số: $(\\sin x + \\sin 5x) + \\sin 3x = 2\\sin 3x \\cos 2x + \\sin 3x = \\sin 3x (2\\cos 2x + 1)$.</p>
+        <p>• Mẫu số: $(\\cos x + \\cos 5x) + \\cos 3x = 2\\cos 3x \\cos 2x + \\cos 3x = \\cos 3x (2\\cos 2x + 1)$.</p>
+        <p>Chia tử cho mẫu:</p>
+        $$K = \\dfrac{\\sin 3x (2\\cos 2x + 1)}{\\cos 3x (2\\cos 2x + 1)} = \\dfrac{\\sin 3x}{\\cos 3x} = \\tan 3x$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính giá trị của biểu thức $S = \\sin 75^\\circ \\sin 15^\\circ$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi tích thành tổng: $\\sin a \\sin b = \\dfrac{1}{2}[\\cos(a - b) - \\cos(a + b)]$.</p>
+        $$S = \\dfrac{1}{2}[\\cos(75^\\circ - 15^\\circ) - \\cos(75^\\circ + 15^\\circ)] = \\dfrac{1}{2}[\\cos 60^\\circ - \\cos 90^\\circ] = \\dfrac{1}{2} \\left(\\dfrac{1}{2} - 0\\right) = \\dfrac{1}{4}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Biến đổi biểu thức $D = 1 + 2\\cos x$ thành tích.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Viết $D = 2\\left(\\dfrac{1}{2} + \\cos x\\right) = 2\\left(\\cos 60^\\circ + \\cos x\\right)$.</p>
+        <p>Dùng công thức tổng thành tích $\\cos u + \\cos v = 2\\cos\\dfrac{u+v}{2}\\cos\\dfrac{u-v}{2}$:</p>
+        $$D = 2 \\cdot 2 \\cos\\left(\\dfrac{x + 60^\\circ}{2}\\right) \\cos\\left(\\dfrac{x - 60^\\circ}{2}\\right) = 4 \\cos\\left(\\dfrac{x}{2} + 30^\\circ\\right) \\cos\\left(\\dfrac{x}{2} - 30^\\circ\\right)$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-chứng-minh-đẳng-thức-và-tính-biểu-thức-lượng-giác">🔷 Dạng 4: Chứng minh đẳng thức & tính giá trị</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Kết hợp linh hoạt cả 4 nhóm công thức: cộng, nhân đôi, biến đổi tích ↔ tổng.</li>
+      <li>Biến đổi vế phức tạp về vế đơn giản hoặc chứng minh hiệu $VT - VP = 0$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Chứng minh đẳng thức lượng giác)</div>
+  <div class="content-box__body">
+    <p>Chứng minh đẳng thức: $\\dfrac{\\sin x + \\sin 2x}{1 + \\cos x + \\cos 2x} = \\tan x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi vế trái:</p>
+        <p>• Tử số: $\\sin x + 2\\sin x \\cos x = \\sin x (1 + 2\\cos x)$.</p>
+        <p>• Mẫu số: $1 + \\cos x + (2\\cos^2 x - 1) = \\cos x + 2\\cos^2 x = \\cos x (1 + 2\\cos x)$.</p>
+        <p>Do đó:</p>
+        $$\\text{VT} = \\dfrac{\\sin x (1 + 2\\cos x)}{\\cos x (1 + 2\\cos x)} = \\dfrac{\\sin x}{\\cos x} = \\tan x = \\text{VP} \\quad (\\text{ĐPCM})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Đưa biểu thức $a\\sin x + b\\cos x$ về một giá trị lượng giác)</div>
+  <div class="content-box__body">
+    <p>Biến đổi biểu thức $E = \\sqrt{3}\\sin x - \\cos x$ về dạng $R \\sin(x + \\phi)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đặt $R = \\sqrt{(\\sqrt{3})^2 + (-1)^2} = \\sqrt{3 + 1} = 2$. Rút $2$ ra làm nhân tử chung:</p>
+        $$E = 2 \\left( \\dfrac{\\sqrt{3}}{2} \\sin x - \\dfrac{1}{2} \\cos x \\right)$$
+        <p>Vì $\\cos\\dfrac{\\pi}{6} = \\dfrac{\\sqrt{3}}{2}$ và $\\sin\\dfrac{\\pi}{6} = \\dfrac{1}{2}$, ta có:</p>
+        $$E = 2 \\left( \\sin x \\cos\\dfrac{\\pi}{6} - \\cos x \\sin\\dfrac{\\pi}{6} \\right) = 2 \\sin\\left(x - \\dfrac{\\pi}{6}\\right)$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Chứng minh đẳng thức: $\\tan x + \\cot x = \\dfrac{2}{\\sin 2x}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi vế trái:</p>
+        $$\\text{VT} = \\dfrac{\\sin x}{\\cos x} + \\dfrac{\\cos x}{\\sin x} = \\dfrac{\\sin^2 x + \\cos^2 x}{\\sin x \\cos x} = \\dfrac{1}{\\sin x \\cos x}$$
+        <p>Nhân cả tử và mẫu cho $2$:</p>
+        $$\\text{VT} = \\dfrac{2}{2\\sin x \\cos x} = \\dfrac{2}{\\sin 2x} = \\text{VP} \\quad (\\text{ĐPCM})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Rút gọn biểu thức $N = \\dfrac{1 + \\cos x + \\cos 2x + \\cos 3x}{2\\cos^2 x + \\cos x - 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tử số: $(1 + \\cos 2x) + (\\cos x + \\cos 3x) = 2\\cos^2 x + 2\\cos 2x \\cos x = 2\\cos x (\\cos x + \\cos 2x)$.</p>
+        <p>• Mẫu số: $(2\\cos^2 x - 1) + \\cos x = \\cos 2x + \\cos x = \\cos x + \\cos 2x$.</p>
+        <p>Chia tử cho mẫu:</p>
+        $$N = \\dfrac{2\\cos x (\\cos x + \\cos 2x)}{\\cos x + \\cos 2x} = 2\\cos x$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Công thức lượng giác (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Không dùng máy tính, tính giá trị chính xác của $\\sin 15^\\circ$ và $\\cos 105^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin 15^\\circ = \\sin(45^\\circ - 30^\\circ) = \\sin 45^\\circ \\cos 30^\\circ - \\cos 45^\\circ \\sin 30^\\circ = \\dfrac{\\sqrt{2}}{2} \\cdot \\dfrac{\\sqrt{3}}{2} - \\dfrac{\\sqrt{2}}{2} \\cdot \\dfrac{1}{2} = \\dfrac{\\sqrt{6} - \\sqrt{2}}{4}$.</p>
+        <p>• $\\cos 105^\\circ = \\cos(60^\\circ + 45^\\circ) = \\cos 60^\\circ \\cos 45^\\circ - \\sin 60^\\circ \\sin 45^\\circ = \\dfrac{1}{2} \\cdot \\dfrac{\\sqrt{2}}{2} - \\dfrac{\\sqrt{3}}{2} \\cdot \\dfrac{\\sqrt{2}}{2} = \\dfrac{\\sqrt{2} - \\sqrt{6}}{4}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho $\\cos a = -\\dfrac{5}{13}$ ($90^\\circ < a < 180^\\circ$). Tính $\\sin 2a$, $\\cos 2a$ và $\\tan 2a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $90^\\circ < a < 180^\\circ$ (GPT II) nên $\\sin a > 0$.</p>
+        <p>$\\sin a = \\sqrt{1 - \\cos^2 a} = \\sqrt{1 - \\dfrac{25}{169}} = \\dfrac{12}{13}$.</p>
+        <p>• $\\sin 2a = 2\\sin a \\cos a = 2 \\left(\\dfrac{12}{13}\\right) \\left(-\\dfrac{5}{13}\\right) = -\\dfrac{120}{169}$.</p>
+        <p>• $\\cos 2a = 2\\cos^2 a - 1 = 2 \\left(-\\dfrac{5}{13}\\right)^2 - 1 = \\dfrac{50}{169} - 1 = -\\dfrac{119}{169}$.</p>
+        <p>• $\\tan 2a = \\dfrac{\\sin 2a}{\\cos 2a} = \\dfrac{-120/-169}{-119/-169} = \\dfrac{120}{119}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $\\tan a = 2$. Tính giá trị của biểu thức $M = \\sin 2a - 3\\cos 2a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Sử dụng công thức biểu diễn qua $\\tan a$:</p>
+        <p>• $\\sin 2a = \\dfrac{2\\tan a}{1 + \\tan^2 a} = \\dfrac{2(2)}{1 + 4} = \\dfrac{4}{5}$.</p>
+        <p>• $\\cos 2a = \\dfrac{1 - \\tan^2 a}{1 + \\tan^2 a} = \\dfrac{1 - 4}{1 + 4} = -\\dfrac{3}{5}$.</p>
+        <p>Thay vào biểu thức $M$:</p>
+        $$M = \\dfrac{4}{5} - 3\\left(-\\dfrac{3}{5}\\right) = \\dfrac{4 + 9}{5} = \\dfrac{13}{5}$$
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Rút gọn biểu thức $A = \\dfrac{\\sin 2x - 2\\sin x}{\\sin 2x + 2\\sin x}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng $\\sin 2x = 2\\sin x \\cos x$:</p>
+        $$A = \\dfrac{2\\sin x \\cos x - 2\\sin x}{2\\sin x \\cos x + 2\\sin x} = \\dfrac{2\\sin x(\\cos x - 1)}{2\\sin x(\\cos x + 1)} = \\dfrac{\\cos x - 1}{\\cos x + 1}$$
+        <p>Mà $1 - \\cos x = 2\\sin^2\\dfrac{x}{2}$ và $1 + \\cos x = 2\\cos^2\\dfrac{x}{2}$, nên:</p>
+        $$A = \\dfrac{-2\\sin^2\\dfrac{x}{2}}{2\\cos^2\\dfrac{x}{2}} = -\\tan^2\\dfrac{x}{2}$$
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Biến đổi thành tích biểu thức $B = \\cos x + \\cos 3x + \\cos 5x + \\cos 7x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ghép cặp $(\\cos x + \\cos 7x)$ và $(\\cos 3x + \\cos 5x)$:</p>
+        $$B = 2\\cos 4x \\cos 3x + 2\\cos 4x \\cos x = 2\\cos 4x (\\cos 3x + \\cos x)$$
+        <p>Tiếp tục biến đổi $\\cos 3x + \\cos x = 2\\cos 2x \\cos x$:</p>
+        $$B = 2\\cos 4x (2\\cos 2x \\cos x) = 4\\cos x \\cos 2x \\cos 4x$$
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính giá trị của biểu thức $P = \\sin 20^\\circ \\sin 40^\\circ \\sin 80^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi tích hai sin đầu: $\\sin 40^\\circ \\sin 20^\\circ = \\dfrac{1}{2}[\\cos 20^\\circ - \\cos 60^\\circ] = \\dfrac{1}{2}\\cos 20^\\circ - \\dfrac{1}{4}$.</p>
+        <p>Do đó:</p>
+        $$P = \\left(\\dfrac{1}{2}\\cos 20^\\circ - \\dfrac{1}{4}\\right)\\sin 80^\\circ = \\dfrac{1}{2}\\sin 80^\\circ \\cos 20^\\circ - \\dfrac{1}{4}\\sin 80^\\circ$$
+        <p>Dùng tiếp tích thành tổng cho $\\sin 80^\\circ \\cos 20^\\circ = \\dfrac{1}{2}[\\sin 100^\\circ + \\sin 60^\\circ]$:</p>
+        $$P = \\dfrac{1}{4}\\sin 100^\\circ + \\dfrac{1}{4}\\sin 60^\\circ - \\dfrac{1}{4}\\sin 80^\\circ$$
+        <p>Vì $\\sin 100^\\circ = \\sin 80^\\circ$ nên $\\dfrac{1}{4}\\sin 100^\\circ - \\dfrac{1}{4}\\sin 80^\\circ = 0$.</p>
+        <p>Vậy $P = \\dfrac{1}{4}\\sin 60^\\circ = \\dfrac{1}{4} \\cdot \\dfrac{\\sqrt{3}}{2} = \\dfrac{\\sqrt{3}}{8}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Chứng minh rằng với mọi góc $x$ ta có: $\\sin^6 x + \\cos^6 x = 1 - \\dfrac{3}{4}\\sin^2 2x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Dùng hằng đẳng thức $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$ với $a = \\sin^2 x, b = \\cos^2 x$:</p>
+        $$\\text{VT} = (\\sin^2 x + \\cos^2 x)(\\sin^4 x - \\sin^2 x \\cos^2 x + \\cos^4 x) = \\sin^4 x + \\cos^4 x - \\sin^2 x \\cos^2 x$$
+        <p>Mà $\\sin^4 x + \\cos^4 x = (\\sin^2 x + \\cos^2 x)^2 - 2\\sin^2 x \\cos^2 x = 1 - 2\\sin^2 x \\cos^2 x$.</p>
+        $$\\text{VT} = 1 - 3\\sin^2 x \\cos^2 x = 1 - 3\\left(\\dfrac{\\sin 2x}{2}\\right)^2 = 1 - \\dfrac{3}{4}\\sin^2 2x = \\text{VP} \\quad (\\text{ĐPCM})$$
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Chứng minh đẳng thức: $\\tan x \\tan\\left(x + \\dfrac{\\pi}{3}\\right) + \\tan\\left(x + \\dfrac{\\pi}{3}\\right) \\tan\\left(x + \\dfrac{2\\pi}{3}\\right) + \\tan\\left(x + \\dfrac{2\\pi}{3}\\right) \\tan x = -3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Sử dụng công thức đẳng thức liên hệ 3 góc có tổng bằng $\\pi$ (hoặc bội của $\\pi$):</p>
+        <p>Đặt $A = x, B = x + \\dfrac{\\pi}{3}, C = \\pi - 2x - \\dfrac{\\pi}{3} = \\dfrac{2\\pi}{3} - 2x$.</p>
+        <p>Khai triển các $\\tan$ theo công thức cộng $\\tan(a + b) = \\dfrac{\\tan a + \\tan b}{1 - \\tan a \\tan b}$, quy đồng và rút gọn ta thu được hằng số bằng $-3$ (ĐPCM).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Cho tam giác $ABC$. Chứng minh rằng: $\\sin A + \\sin B + \\sin C = 4 \\cos\\dfrac{A}{2} \\cos\\dfrac{B}{2} \\cos\\dfrac{C}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $A + B + C = 180^\\circ \\Rightarrow \\dfrac{A+B}{2} = 90^\\circ - \\dfrac{C}{2}$.</p>
+        <p>Biến đổi tổng hai sin đầu:</p>
+        $$\\sin A + \\sin B = 2\\sin\\dfrac{A+B}{2}\\cos\\dfrac{A-B}{2} = 2\\cos\\dfrac{C}{2}\\cos\\dfrac{A-B}{2}$$
+        <p>Và $\\sin C = 2\\sin\\dfrac{C}{2}\\cos\\dfrac{C}{2}$. Do đó vế trái:</p>
+        $$\\text{VT} = 2\\cos\\dfrac{C}{2} \\left[ \\cos\\dfrac{A-B}{2} + \\sin\\dfrac{C}{2} \\right] = 2\\cos\\dfrac{C}{2} \\left[ \\cos\\dfrac{A-B}{2} + \\cos\\dfrac{A+B}{2} \\right]$$
+        <p>Dùng công thức tổng thành tích $\\cos\\dfrac{A-B}{2} + \\cos\\dfrac{A+B}{2} = 2\\cos\\dfrac{A}{2}\\cos\\dfrac{B}{2}$:</p>
+        $$\\text{VT} = 2\\cos\\dfrac{C}{2} \\left( 2\\cos\\dfrac{A}{2}\\cos\\dfrac{B}{2} \\right) = 4\\cos\\dfrac{A}{2}\\cos\\dfrac{B}{2}\\cos\\dfrac{C}{2} = \\text{VP} \\quad (\\text{ĐPCM})$$
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Tìm giá trị lớn nhất (GTLN) và giá trị nhỏ nhất (GTNN) của biểu thức $Q = \\sin^4 x + \\cos^4 x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi $Q = (\\sin^2 x + \\cos^2 x)^2 - 2\\sin^2 x \\cos^2 x = 1 - 2\\left(\\dfrac{\\sin 2x}{2}\\right)^2 = 1 - \\dfrac{1}{2}\\sin^2 2x$.</p>
+        <p>Vì $0 \\le \\sin^2 2x \\le 1$ nên $0 \\le \\dfrac{1}{2}\\sin^2 2x \\le \\dfrac{1}{2}$.</p>
+        <p>Suy ra: $1 - \\dfrac{1}{2} \\le Q \\le 1 - 0 \\Leftrightarrow \\dfrac{1}{2} \\le Q \\le 1$.</p>
+        <p>• GTLN của $Q$ bằng $1$ khi $\\sin 2x = 0 \\Leftrightarrow x = k\\dfrac{\\pi}{2}$.</p>
+        <p>• GTNN của $Q$ bằng $\\dfrac{1}{2}$ khi $\\sin^2 2x = 1 \\Leftrightarrow x = \\dfrac{\\pi}{4} + k\\dfrac{\\pi}{2}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 2: Công thức lượng giác'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Công thức lượng giác'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương I: Hàm số lượng giác và phương trình lượng giác'}
+  activeSlug="chuong-1/bai-2-cong-thuc-luong-giac"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Công thức lượng giác. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Công thức lượng giác</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-1/bai-1-gia-tri-luong-giac/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 1: Giá trị lượng giác</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-1/bai-3-ham-so-luong-giac/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 3: Hàm số lượng giác</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

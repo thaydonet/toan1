@@ -1,0 +1,305 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-1-bai-5-ung-dung-thuc-tien.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/bai-5-ung-dung-thuc-tien'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/bai-5-ung-dung-thuc-tien');
+
+const chips = ['📖 Lý thuyết', '✍️ Ví dụ đủ dạng', '🎯 Trắc nghiệm (10 MCQ)', '📝 Bài tập tự luận'];
+const toc = [
+  { "id": "i-ung-dung-dao-ham-trong-vat-ly", "title": "I. Ứng dụng đạo hàm trong Vật lý (Vận tốc, Gia tốc, Chuyển động)", "level": 2 },
+  { "id": "ii-ung-dung-dao-ham-trong-kinh-te", "title": "II. Ứng dụng đạo hàm trong Kinh tế (Chi phí, Doanh thu, Lợi nhuận biên)", "level": 2 },
+  { "id": "iii-bai-toan-toi-uu-hoa-hinh-hoc", "title": "III. Bài toán tối ưu hóa Hình học & Đời sống (5 Ví dụ nâng cao)", "level": 2 },
+  { "id": "iv-do-thi-tuong-tac-jsxgraph", "title": "IV. Đồ thị tương tác JSXGraph mô phỏng chuyển động & tối ưu", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 V. Bài tập trắc nghiệm tự luyện (10 MCQ động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 VI. Bài tập tự luận rèn luyện tư duy (5 Bài lớn — 20 câu hỏi nhỏ)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ung-dung-dao-ham-trong-vat-ly">I. Ứng dụng đạo hàm trong Vật lý (Vận tốc, Gia tốc, Chuyển động)</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Vận tốc tức thời và Gia tốc tức thời</div>
+  <div class="content-box__body">
+    <p>Cho một vật chuyển động có phương trình quãng đường theo thời gian $t$ là $s = s(t)$ ($t \\ge 0$):</p>
+    <ul>
+      <li><strong>Vận tốc tức thời</strong> tại thời điểm $t$ là đạo hàm bậc nhất của quãng đường theo thời gian:
+        $$v(t) = s'(t)$$
+      </li>
+      <li><strong>Gia tốc tức thời</strong> tại thời điểm $t$ là đạo hàm bậc hai của quãng đường (hoặc đạo hàm của vận tốc):
+        $$a(t) = v'(t) = s''(t)$$
+      </li>
+      <li>📌 <em>Điều kiện vật dừng lại:</em> $v(t) = 0$. Vận tốc đạt giá trị cực đại khi $v'(t) = a(t) = 0$.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- VD 1: Vật lý chuyển động -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính thời điểm vận tốc đạt cực đại)</div>
+  <div class="content-box__body">
+    <p>Một ô tô bắt đầu tăng tốc từ trạng thái nghỉ với quãng đường đi được sau $t$ giây tính theo phương trình $s(t) = -t^3 + 12t^2 + 5t$ (mét, với $0 \\le t \\le 8$). Tìm thời điểm $t$ mà vận tốc ô tô đạt giá trị lớn nhất và tính vận tốc lớn nhất đó.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vận tốc tức thời của ô tô: $v(t) = s'(t) = -3t^2 + 24t + 5$ (m/s).</p>
+        <p>• Xét hàm vận tốc $v(t)$ trên $[0; 8]$. Đạo hàm của vận tốc (gia tốc): $v'(t) = -6t + 24$.</p>
+        <p>• Cho $v'(t) = 0 \\Leftrightarrow -6t + 24 = 0 \\Leftrightarrow t = 4$ giây (thỏa mãn $0 \\le t \\le 8$).</p>
+        <p>• Vì $v''(t) = -6 < 0$ nên $v(t)$ đạt GTLN tại $t = 4$ s.</p>
+        <p>• Vận tốc lớn nhất: $v_{max} = v(4) = -3(4)^2 + 24(4) + 5 = -48 + 96 + 5 = 53$ m/s ($190{,}8$ km/h).</p>
+        <p>• <strong>Kết luận:</strong> Sau $4$ giây kể từ khi bắt đầu tăng tốc, ô tô đạt vận tốc lớn nhất là $53$ m/s.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-ung-dung-dao-ham-trong-kinh-te">II. Ứng dụng đạo hàm trong Kinh tế (Chi phí, Doanh thu, Lợi nhuận biên)</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Khái niệm Các đại lượng biên trong Kinh tế</div>
+  <div class="content-box__body">
+    <p>Khi một doanh nghiệp sản xuất và kinh doanh $x$ đơn vị sản phẩm ($x \\ge 0$):</p>
+    <ul>
+      <li><strong>Chi phí biên (Marginal Cost):</strong> $C'(x)$ — Xấp xỉ chi phí gia tăng thêm khi sản xuất thêm sản phẩm thứ $(x+1)$.</li>
+      <li><strong>Doanh thu biên (Marginal Revenue):</strong> $R'(x)$ — Xấp xỉ doanh thu tăng thêm khi bán được thêm sản phẩm thứ $(x+1)$.</li>
+      <li><strong>Lợi nhuận biên (Marginal Profit):</strong> $P'(x) = R'(x) - C'(x)$ — Lợi nhuận thu thêm khi bán sản phẩm thứ $(x+1)$.</li>
+      <li>📌 <em>Nguyên lý tối đa hóa lợi nhuận:</em> Doanh nghiệp đạt lợi nhuận $P(x)$ tối đa khi Doanh thu biên bằng Chi phí biên:
+        $$P'(x) = 0 \\Leftrightarrow R'(x) = C'(x)$$
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- VD 2: Kinh tế -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tối ưu hóa lợi nhuận sản xuất thiết bị)</div>
+  <div class="content-box__body">
+    <p>Chi phí tổng cộng để sản xuất $x$ máy tính trong một tháng là $C(x) = 0{,}1x^2 + 30x + 2000$ (triệu đồng). Giá bán mỗi máy tính phụ thuộc vào quy mô sản xuất: $p(x) = 150 - 0{,}2x$ (triệu đồng/máy). Tìm số máy tính công ty nên sản xuất mỗi tháng để lợi nhuận thu được là lớn nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Doanh thu bán $x$ máy tính: $R(x) = x \\cdot p(x) = x(150 - 0{,}2x) = 150x - 0{,}2x^2$ (triệu đồng).</p>
+        <p>• Lợi nhuận thu được: $P(x) = R(x) - C(x) = (150x - 0{,}2x^2) - (0{,}1x^2 + 30x + 2000) = -0{,}3x^2 + 120x - 2000$.</p>
+        <p>• Lợi nhuận biên: $P'(x) = -0{,}6x + 120$.</p>
+        <p>• Cho $P'(x) = 0 \\Leftrightarrow -0{,}6x + 120 = 0 \\Leftrightarrow x = 200$ máy tính.</p>
+        <p>• Vì $P''(x) = -0{,}6 < 0$ nên $P(x)$ đạt giá trị lớn nhất tại $x = 200$.</p>
+        <p>• <strong>Kết luận:</strong> Công ty nên sản xuất $200$ máy tính/tháng để đạt lợi nhuận tối đa $P(200) = 10.000$ triệu đồng ($10$ tỷ đồng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-bai-toan-toi-uu-hoa-hinh-hoc">III. Bài toán tối ưu hóa Hình học & Đời sống (5 Ví dụ nâng cao)</h2>
+
+<!-- VD 3: Hộp chữ nhật -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Tối ưu thể tích thùng chứa hình hộp chữ nhật)</div>
+  <div class="content-box__body">
+    <p>Một tấm tôn hình vuông cạnh $a = 60$ cm. Người ta cắt bỏ 4 hình vuông bằng nhau cạnh $x$ ở 4 góc rồi gập các mép lại để tạo thành một thùng chứa không nắp dạng hình hộp chữ nhật. Tìm $x$ để thể tích thùng chứa thu được là lớn nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đáy thùng chứa là hình vuông có cạnh bằng $60 - 2x$ (cm). Chiều cao thùng là $x$ (cm).</p>
+        <p>• Miền xác định của $x$: $0 < x < 30$.</p>
+        <p>• Thể tích thùng chứa: $V(x) = x(60 - 2x)^2 = 4x(30 - x)^2 = 4x(900 - 60x + x^2) = 4(x^3 - 60x^2 + 900x)$.</p>
+        <p>• Đạo hàm thể tích: $V'(x) = 4(3x^2 - 120x + 900) = 12(x^2 - 40x + 300) = 12(x - 10)(x - 30)$.</p>
+        <p>• Cho $V'(x) = 0 \\Leftrightarrow x = 10$ cm (thỏa mãn $0 < x < 30$) hoặc $x = 30$ (loại).</p>
+        <p>• Bảng biến thiên cho thấy $V(x)$ đạt GTLN tại $x = 10$ cm.</p>
+        <p>• <strong>Kết luận:</strong> Cần cắt 4 góc các hình vuông cạnh $x = 10$ cm để thùng đạt thể tích lớn nhất $V_{max} = 16.000$ cm³ ($16$ lít).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h2 id="iv-do-thi-tuong-tac-jsxgraph">IV. Đồ thị tương tác JSXGraph mô phỏng chuyển động & tối ưu</h2>
+
+<!-- JSXGraph Assets & Board -->
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b5-sec1" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: Đường cong thể tích V(x) = 4x(30 - x)² đạt giá trị lớn nhất tại x = 10 cm.</em></p>
+</div>`;
+
+const tuLuanHtml = `
+<hr />
+<h2 id="bai-tap-tu-luan">📝 VI. Bài tập tự luận rèn luyện tư duy (5 Bài lớn — 20 câu hỏi nhỏ)</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Ứng dụng thực tiễn của Đạo hàm (5 Bài lớn — 20 câu hỏi nhỏ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- BÀI 1 -->
+    <p><strong>Bài 1 (Vật lý — Chuyển động ném ngang & rơi tự do).</strong></p>
+    <p>a) Phương trình chuyển động của một vật là $s(t) = -2t^3 + 18t^2 + 10t$ (mét, $t \\ge 0$). Tìm thời điểm $t$ mà vận tốc đạt cực đại và giá trị vận tốc đó.</p>
+    <p>b) Một chất điểm chuyển động theo phương trình $s(t) = t^3 - 6t^2 + 9t$. Tìm gia tốc tại thời điểm vận tốc bằng $0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $v(t) = -6t^2 + 36t + 10$. $v'(t) = -12t + 36 = 0 \\Leftrightarrow t = 3$ s. Vận tốc cực đại $v_{max} = v(3) = 64$ m/s.</p>
+        <p><strong>b)</strong> $v(t) = 3t^2 - 12t + 9 = 0 \\Leftrightarrow t = 1$ s hoặc $t = 3$ s. $a(t) = 6t - 12$. Tại $t = 1 \\Rightarrow a(1) = -6$ m/s²; tại $t = 3 \\Rightarrow a(3) = 6$ m/s².</p>
+      </div>
+    </details>
+
+    <!-- BÀI 2 -->
+    <p><strong>Bài 2 (Kinh tế — Tối đa hóa lợi nhuận).</strong> Đơn vị sản xuất độc quyền có hàm chi phí $C(x) = 2x^2 + 40x + 500$ và giá bán $p(x) = 200 - x$ (nghìn đồng/sản phẩm).</p>
+    <p>a) Lập biểu thức hàm lợi nhuận $P(x)$.</p>
+    <p>b) Tìm số lượng sản phẩm $x$ để thu về lợi nhuận tối đa.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $R(x) = x(200 - x) = 200x - x^2$. Lợi nhuận $P(x) = R(x) - C(x) = -3x^2 + 160x - 500$.</p>
+        <p><strong>b)</strong> $P'(x) = -6x + 160 = 0 \\Leftrightarrow x = \\frac{80}{3} \\approx 27$ sản phẩm. Lợi nhuận lớn nhất $P(27) = 1633$ nghìn đồng.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 3 -->
+    <p><strong>Bài 3 (Tối ưu hóa diện tích & thể tích).</strong> Một chiếc hũ thủy tinh không nắp dạng hình trụ có thể tích $V = 250\\pi$ cm³. Tìm bán kính đáy $r$ để diện tích thủy tinh dùng chế tạo hũ là nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $V = \\pi r^2 h = 250\\pi \\Rightarrow h = \\frac{250}{r^2}$.</p>
+        <p>• $S(r) = \\pi r^2 + 2\\pi rh = \\pi r^2 + \\frac{500\\pi}{r}$. $S'(r) = 2\\pi r - \\frac{500\\pi}{r^2} = 0 \\Leftrightarrow r^3 = 250 \\Leftrightarrow r = 5\\sqrt[3]{2} \\approx 6{,}3$ cm.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 4 -->
+    <p><strong>Bài 4 (Hóa học & Sinh học — Tốc độ phản ứng).</strong> Tốc độ của một phản ứng hóa học tạo ra chất $P$ phụ thuộc vào nồng độ chất $x$ theo phương trình $v(x) = k x (a - x)$ ($0 \\le x \\le a$). Tìm $x$ để tốc độ phản ứng là lớn nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $v(x) = k(ax - x^2)$. Đạo hàm $v'(x) = k(a - 2x) = 0 \\Leftrightarrow x = \\frac{a}{2}$.</p>
+        <p>• Vậy khi nồng độ chất bằng một nửa nồng độ ban đầu ($x = a/2$) thì tốc độ phản ứng đạt giá trị cao nhất.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 5 -->
+    <p><strong>Bài 5 (Xây dựng & Kiến trúc — Chi phí làm bể chứa).</strong> Cần xây một hồ bơi dạng hình hộp chữ nhật có thể tích $288$ m³, chiều sâu $2$ m. Đáy hồ bơi là hình chữ nhật. Chi phí xây dựng đáy là $1000$ nghìn đồng/m², chi phí xây thành hồ là $600$ nghìn đồng/m². Tìm kích thước đáy để chi phí xây dựng hồ bơi là rẻ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Chiều cao $h = 2$ m $\\Rightarrow$ Diện tích đáy $S_{đáy} = \\frac{288}{2} = 144$ m².</p>
+        <p>• Gọi kích thước đáy là $x$ và $\\frac{144}{x}$ ($x > 0$). Chu vi đáy $P = 2\\left(x + \\frac{144}{x}\\right)$.</p>
+        <p>• Tổng chi phí $C(x) = 1000 \\cdot 144 + 600 \\cdot 2 \\cdot 2\\left(x + \\frac{144}{x}\\right) = 144.000 + 2400\\left(x + \\frac{144}{x}\\right) \\ge 144.000 + 2400(2\\sqrt{144}) = 201.600$ nghìn đồng.</p>
+        <p>• Dấu '=' khi $x = 12$ m (đáy hình vuông $12 \\times 12$ m).</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 5: Ứng dụng đạo hàm để giải quyết một số bài toán thực tiễn'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Ứng dụng đạo hàm giải quyết bài toán thực tiễn'} — SGK Toán 12 Kết nối tri thức.`}
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số'}
+  activeSlug="chuong-1/bai-5-ung-dung-thuc-tien"
+  heroFrom="#7f1d1d"
+  heroTo="#991b1b"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 V. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm 10 câu hỏi trắc nghiệm tuyển chọn về Ứng dụng thực tiễn dưới đây để kiểm tra năng lực. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn chọn đáp án.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+    <div set:html={tuLuanHtml} />
+
+    
+
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ứng dụng thực tiễn</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #7f1d1d, #991b1b); box-shadow: 0 6px 20px rgba(153, 27, 27, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+<nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-1/bai-4-khao-sat-do-thi/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 4: Khảo sát sự biến thiên và vẽ đồ thị của hàm số</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-1/on-tap-chuong-1/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương I: Ứng dụng đạo hàm</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson5JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson5JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-b5-sec1')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-b5-sec1', {
+        boundingbox: [-2, 18000, 32, -2000],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      // V(x) = 4x(30 - x)^2
+      b1.create('functiongraph', [function(x) { return 4*x*(30 - x)*(30 - x); }, 0, 30], {strokeColor: '#0284c7', strokeWidth: 3, name: 'V(x)'});
+      b1.create('point', [10, 16000], {name: 'V_max = 16000 (x = 10)', color: '#dc2626', size: 5, fixed: true, label: {offset: [-30, 15]}});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson5JSXGraph);
+  } else {
+    initLesson5JSXGraph();
+  }
+</script>

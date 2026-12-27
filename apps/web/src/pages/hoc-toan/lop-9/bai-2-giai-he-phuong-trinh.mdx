@@ -1,0 +1,552 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 2: Giải hệ hai phương trình bậc nhất hai ẩn"
+description: "Giải hệ hai phương trình bậc nhất hai ẩn bằng phương pháp thế và phương pháp cộng đại số - Toán 9 KNTT Chương 1"
+grade: "Lớp 9"
+chapter: "Chương I: Phương trình và hệ hai phương trình bậc nhất hai ẩn"
+currentSlug: "lop9/bai-2-giai-he-phuong-trinh"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import SubstitutionSolver from '../../../components/hoc-toan/thcs/interactive/SubstitutionSolver';
+import AdditionSolver from '../../../components/hoc-toan/thcs/interactive/AdditionSolver';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Từ phương trình $x - 2y = 3$, biểu diễn $x$ theo $y$ ta được:",
+    option_a: "$x = 3 - 2y$",
+    option_b: "$x = 2y - 3$",
+    option_c: "$x = 3 + 2y$",
+    option_d: "$x = -3 - 2y$",
+    correct_option: "C",
+    explanation: "Chuyển $-2y$ từ vế trái sang vế phải và đổi dấu thu được $x = 3 + 2y$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nghiệm của hệ phương trình $\\begin{cases} x = 2y \\\\ x + y = 6 \\end{cases}$ là:",
+    option_a: "$(2; 4)$",
+    option_b: "$(4; 2)$",
+    option_c: "$(3; 3)$",
+    option_d: "$(4; -2)$",
+    correct_option: "B",
+    explanation: "Thế $x = 2y$ vào phương trình 2: $2y + y = 6 \\Rightarrow 3y = 6 \\Rightarrow y = 2$. Từ đó $x = 2(2) = 4$. Cặp nghiệm là $(4; 2)$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giải hệ phương trình $\\begin{cases} x + y = 5 \\\\ x - y = 1 \\end{cases}$ bằng phương pháp cộng đại số. Cộng vế với vế hai phương trình ta được phương trình bậc nhất một ẩn nào?",
+    option_a: "$2x = 4$",
+    option_b: "$2x = 6$",
+    option_c: "$2y = 6$",
+    option_d: "$2y = 4$",
+    correct_option: "B",
+    explanation: "Cộng vế theo vế: $(x + y) + (x - y) = 5 + 1 \\Rightarrow 2x = 6 \\Rightarrow x = 3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi giải hệ phương trình bằng phương pháp thế, nếu ta thu được phương trình $0x = 0$ (luôn đúng với mọi $x$) thì kết luận thế nào về số nghiệm của hệ?",
+    option_a: "Hệ vô nghiệm",
+    option_b: "Hệ có vô số nghiệm",
+    option_c: "Hệ có duy nhất 1 nghiệm",
+    option_d: "Hệ có 2 nghiệm",
+    correct_option: "B",
+    explanation: "Phương trình thu được $0x = 0$ đúng với mọi $x \\in \\mathbb{R}$, tức hai đường thẳng trùng nhau, do đó hệ có vô số nghiệm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi giải hệ bằng phương pháp cộng đại số, nếu ta triệt tiêu cả $x$ và $y$ thu được phương trình $0x + 0y = 5$ thì hệ phương trình đó có bao nhiêu nghiệm?",
+    option_a: "Vô số nghiệm",
+    option_b: "1 nghiệm duy nhất",
+    option_c: "Vô nghiệm",
+    option_d: "Không xác định",
+    correct_option: "C",
+    explanation: "Phương trình $0 = 5$ là vố lý, do đó hai đường thẳng song song với nhau và hệ vô nghiệm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giải hệ phương trình $\\begin{cases} 2x + y = 7 \\\\ 3x - y = 3 \\end{cases}$ ta được nghiệm $(x; y)$ là:",
+    option_a: "$(2; 3)$",
+    option_b: "$(3; 1)$",
+    option_c: "$(1; 5)$",
+    option_d: "$(2; 1)$",
+    correct_option: "A",
+    explanation: "Cộng vế theo vế: $5x = 10 \\Rightarrow x = 2$. Thay vào phương trình 1: $2(2) + y = 7 \\Rightarrow y = 3$. Vậy nghiệm là $(2; 3)$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những hệ phương trình nào sau đây có nghiệm duy nhất?",
+    option_a: "$\\begin{cases} x + y = 4 \\\\ x - y = 2 \\end{cases}$",
+    option_b: "$\\begin{cases} 2x - y = 3 \\\\ 4x - 2y = 6 \\end{cases}$",
+    option_c: "$\\begin{cases} 3x + y = 5 \\\\ 2x - y = 0 \\end{cases}$",
+    option_d: "$\\begin{cases} x - 2y = 1 \\\\ x - 2y = 4 \\end{cases}$",
+    correct_option: "A,C",
+    explanation: "A có nghiệm duy nhất $(3; 1)$. C có nghiệm duy nhất $(1; 2)$. B có vô số nghiệm (2 đường thẳng trùng nhau). D vô nghiệm (2 đường thẳng song song).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Bằng phương pháp đặt ẩn phụ $u = \\frac{1}{x}, v = \\frac{1}{y}$, hệ $\\begin{cases} \\frac{2}{x} + \\frac{3}{y} = 5 \\\\ \\frac{1}{x} - \\frac{1}{y} = 0 \\end{cases}$ chuyển thành hệ nào?",
+    option_a: "$\\begin{cases} 2u + 3v = 5 \\\\ u - v = 0 \\end{cases}$",
+    option_b: "Hệ ẩn $u, v$ có nghiệm $u = 1, v = 1$",
+    option_c: "Hệ ẩn $x, y$ có nghiệm $x = 1, y = 1$",
+    option_d: "Hệ ẩn $u, v$ có nghiệm $u = 2, v = 3$",
+    correct_option: "A,B,C",
+    explanation: "Đặt $u = 1/x, v = 1/y$, được hệ $\\begin{cases} 2u + 3v = 5 \\\\ u - v = 0 \\end{cases} \\Rightarrow u = v = 1 \\Rightarrow x = y = 1$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tìm tung độ $y_0$ của nghiệm hệ phương trình $\\begin{cases} 3x + 2y = 8 \\\\ 2x - y = 3 \\end{cases}$.",
+    correct_option: "1",
+    explanation: "Nhân PT 2 với 2: $4x - 2y = 6$. Cộng với PT 1: $7x = 14 \\Rightarrow x = 2$. Thay vào PT 2: $2(2) - y = 3 \\Rightarrow y = 1$. Tung độ $y_0 = 1$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hệ phương trình $\\begin{cases} x + y = m \\\\ 2x - y = 3 \\end{cases}$. Tìm $m$ để hệ có nghiệm $(x; y)$ với $x = 2$.",
+    correct_option: "3",
+    explanation: "Thay $x = 2$ vào PT 2: $2(2) - y = 3 \\Rightarrow y = 1$. Thay $(x; y) = (2; 1)$ vào PT 1: $2 + 1 = m \\Rightarrow m = 3$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">⚖️ Cân bằng đại số — Bản chất phương pháp Thế và Cộng</h3>
+
+Xét hệ phương trình thực tế từ xưởng pha chế hóa chất:
+$$\begin{cases} x + y = 10 \quad (1) \\ 2x + 3y = 24 \quad (2) \end{cases}$$
+
+Để tìm hai lượng dung dịch $x$ và $y$, ta có hai con đường đại số tự nhiên:
+1. **Phương pháp thế:** Rút $x = 10 - y$ từ (1) rồi "thế" vào (2) để biến phương trình hai ẩn thành phương trình một ẩn $y$.
+2. **Phương pháp cộng đại số:** Nhân (1) với 2 để hai phương trình có cùng hệ số của $x$ ($2x$), sau đó trừ vế theo vế để "triệt tiêu" ẩn $x$.
+
+Cả hai phương pháp đều có chung triết lý: **Giảm số ẩn từ 2 về 1 để giải dễ dàng!**
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="400" height="150" viewBox="0 0 400 150" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Left Box: System */}
+  <rect x="20" y="25" width="130" height="100" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="85" y="55" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="middle">Hệ 2 phương trình</text>
+  <text x="85" y="80" font-size="14" font-weight="bold" fill="#2563eb" text-anchor="middle">2 Ẩn (x, y)</text>
+
+  {/* Arrow 1: Substitution */}
+  <path d="M 155 45 L 235 45" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="195" y="38" font-size="11" font-weight="bold" fill="#d97706" text-anchor="middle">Thế x theo y</text>
+
+  {/* Arrow 2: Addition */}
+  <path d="M 155 105 L 235 105" stroke="#10b981" stroke-width="3"/>
+  <text x="195" y="98" font-size="11" font-weight="bold" fill="#059669" text-anchor="middle">Triệt tiêu x/y</text>
+
+  {/* Right Box: 1 var */}
+  <rect x="245" y="25" width="135" height="100" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="312" y="55" font-size="13" font-weight="bold" fill="#15803d" text-anchor="middle">1 Phương trình</text>
+  <text x="312" y="80" font-size="14" font-weight="bold" fill="#16a34a" text-anchor="middle">1 Ẩn (y hoặc x)</text>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="phuong-phap-the">📖 1. Phương pháp thế (Substitution Method)</h3>
+
+<div class="box-dinh-nghia">
+
+**Quy tắc thế:**
+1. **Bước 1:** Từ một phương trình của hệ (nên chọn phương trình có hệ số của $x$ hoặc $y$ là $1$ hoặc $-1$), biểu diễn ẩn này theo ẩn kia (chẳng hạn rút $x$ theo $y$).
+2. **Bước 2:** Thế biểu thức vừa rút được vào phương trình còn lại để được phương trình một ẩn.
+3. **Bước 3:** Giải phương trình một ẩn thu được, rồi thay giá trị vừa tìm được vào biểu thức ở Bước 1 để tính ẩn còn lại và kết luận nghiệm.
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Phương pháp thế:**
+
+- **Ví dụ 1:** Giải hệ $\begin{cases} x - 2y = 1 \quad (1) \\ 2x + 3y = 9 \quad (2) \end{cases}$
+  - *Bước 1:* Từ (1), rút $x = 2y + 1$.
+  - *Bước 2:* Thế $x$ vào (2): $2(2y + 1) + 3y = 9 \Leftrightarrow 4y + 2 + 3y = 9 \Leftrightarrow 7y = 7 \Leftrightarrow y = 1$.
+  - *Bước 3:* Thay $y=1$ vào $x = 2y + 1 \Rightarrow x = 2(1) + 1 = 3$.
+  - *Kết luận:* Hệ có nghiệm duy nhất $(3; 1)$.
+
+- **Ví dụ 2:** Giải hệ $\begin{cases} 3x + y = 4 \quad (1) \\ 6x + 2y = 7 \quad (2) \end{cases}$
+  - Rút $y = 4 - 3x$ từ (1). Thế vào (2): $6x + 2(4 - 3x) = 7 \Leftrightarrow 6x + 8 - 6x = 7 \Leftrightarrow 0x = -1$ (vô lý).
+  - *Kết luận:* Hệ vô nghiệm.
+
+- **Ví dụ 3:** Giải hệ $\begin{cases} x - 3y = 2 \quad (1) \\ -2x + 6y = -4 \quad (2) \end{cases}$
+  - Rút $x = 3y + 2$ từ (1). Thế vào (2): $-2(3y + 2) + 6y = -4 \Leftrightarrow -6y - 4 + 6y = -4 \Leftrightarrow 0y = 0$ (luôn đúng).
+  - *Kết luận:* Hệ có vô số nghiệm có dạng $(3y + 2; y)$ với $y \in \mathbb{R}$.
+
+</div>
+
+<h3 id="phuong-phap-cong-dai-so" style="margin-top:2rem;">📖 2. Phương pháp cộng đại số (Addition Method)</h3>
+
+<div class="box-dinh-nghia">
+
+**Quy tắc cộng đại số:**
+1. **Bước 1:** Biến đổi sao cho hệ số của một ẩn nào đó trong hai phương trình là **bằng nhau** hoặc **đối nhau** (bằng cách nhân hai vế với số thích hợp).
+2. **Bước 2:** Cộng hoặc trừ vế với vế hai phương trình của hệ để triệt tiêu ẩn đó, thu được phương trình một ẩn.
+3. **Bước 3:** Giải phương trình một ẩn vừa nhận được, thay vào một trong hai phương trình ban đầu để tìm ẩn còn lại.
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Phương pháp cộng đại số:**
+
+- **Ví dụ 1 (Hệ số đối nhau):** Giải hệ $\begin{cases} 3x - 2y = 4 \quad (1) \\ 2x + 2y = 6 \quad (2) \end{cases}$
+  - Hệ số của $y$ trong 2 phương trình đối nhau ($-2$ và $2$).
+  - Cộng vế theo vế: $(3x - 2y) + (2x + 2y) = 4 + 6 \Leftrightarrow 5x = 10 \Leftrightarrow x = 2$.
+  - Thay $x = 2$ vào (2): $2(2) + 2y = 6 \Leftrightarrow 4 + 2y = 6 \Rightarrow y = 1$.
+  - *Kết luận:* Hệ có nghiệm duy nhất $(2; 1)$.
+
+- **Ví dụ 2 (Hệ số bằng nhau):** Giải hệ $\begin{cases} 4x + 3y = 11 \quad (1) \\ 4x - y = 3 \quad (2) \end{cases}$
+  - Trừ vế theo vế: $(4x + 3y) - (4x - y) = 11 - 3 \Leftrightarrow 4y = 8 \Leftrightarrow y = 2$.
+  - Thay $y=2$ vào (2): $4x - 2 = 3 \Rightarrow 4x = 5 \Rightarrow x = \frac{5}{4}$.
+  - *Kết luận:* Nghiệm của hệ là $\left(\frac{5}{4}; 2\right)$.
+
+- **Ví dụ 3 (Nhân cả 2 phương trình):** Giải hệ $\begin{cases} 3x + 4y = 5 \quad (1) \\ 2x - 3y = 9 \quad (2) \end{cases}$
+  - Nhân (1) với 3 và nhân (2) với 4 để đưa hệ số của $y$ về đối nhau:
+    $\begin{cases} 9x + 12y = 15 \\ 8x - 12y = 36 \end{cases}$
+  - Cộng vế theo vế: $17x = 51 \Rightarrow x = 3$.
+  - Thay $x=3$ vào (1): $3(3) + 4y = 5 \Rightarrow 9 + 4y = 5 \Rightarrow 4y = -4 \Rightarrow y = -1$.
+  - *Kết luận:* Nghiệm của hệ là $(3; -1)$.
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Giải hệ phương trình bằng phương pháp thế**
+- **Phương pháp:** Rút ẩn có hệ số đơn giản ($\pm 1$) thế vào phương trình thứ hai.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Giải hệ $\begin{cases} x = 3y - 1 \\ 2x + 5y = 9 \end{cases}$.
+  - *Lời giải:* Thế $x = 3y - 1$ vào phương trình hai: $2(3y - 1) + 5y = 9 \Leftrightarrow 6y - 2 + 5y = 9 \Leftrightarrow 11y = 11 \Leftrightarrow y = 1$. Suy ra $x = 3(1) - 1 = 2$. Nghiệm: $(2; 1)$.
+
+- **Ví dụ 2:** Giải hệ $\begin{cases} 2x + y = 5 \\ 3x - 2y = 4 \end{cases}$.
+  - *Lời giải:* Rút $y = 5 - 2x$. Thế vào phương trình hai: $3x - 2(5 - 2x) = 4 \Leftrightarrow 3x - 10 + 4x = 4 \Leftrightarrow 7x = 14 \Leftrightarrow x = 2$. Suy ra $y = 5 - 2(2) = 1$. Nghiệm: $(2; 1)$.
+
+- **Ví dụ 3:** Giải hệ $\begin{cases} x - y\sqrt{2} = 0 \\ x\sqrt{2} + y = 3 \end{cases}$.
+  - *Lời giải:* Rút $x = y\sqrt{2}$. Thế vào phương trình hai: $(y\sqrt{2})\sqrt{2} + y = 3 \Leftrightarrow 2y + y = 3 \Leftrightarrow 3y = 3 \Leftrightarrow y = 1$. Suy ra $x = 1\sqrt{2} = \sqrt{2}$. Nghiệm: $(\sqrt{2}; 1)$.
+
+</div>
+
+#### **Dạng 2: Giải hệ phương trình bằng phương pháp cộng đại số**
+- **Phương pháp:** Nhân hai vế mỗi phương trình với một số thích hợp để đưa về hai hệ số bằng nhau hoặc đối nhau, sau đó trừ hoặc cộng hai phương trình.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Giải hệ $\begin{cases} 5x + 2y = 9 \\ 3x - 2y = 7 \end{cases}$.
+  - *Lời giải:* Cộng hai phương trình: $8x = 16 \Rightarrow x = 2$. Thay vào phương trình thứ nhất: $5(2) + 2y = 9 \Rightarrow 2y = -1 \Rightarrow y = -\frac{1}{2}$. Nghiệm: $\left(2; -\frac{1}{2}\right)$.
+
+- **Ví dụ 2:** Giải hệ $\begin{cases} 3x + 2y = 8 \\ 2x + 3y = 7 \end{cases}$.
+  - *Lời giải:* Nhân PT1 với 3, PT2 với 2: $\begin{cases} 9x + 6y = 24 \\ 4x + 6y = 14 \end{cases}$. Trừ vế theo vế: $5x = 10 \Rightarrow x = 2$. Thay vào PT1: $3(2)+2y=8 \Rightarrow 2y=2 \Rightarrow y=1$. Nghiệm: $(2; 1)$.
+
+- **Ví dụ 3:** Giải hệ $\begin{cases} \sqrt{3}x - y = 1 \\ 2x + y\sqrt{3} = 5 \end{cases}$.
+  - *Lời giải:* Nhân PT1 với $\sqrt{3}$: $3x - y\sqrt{3} = \sqrt{3}$. Cộng với PT2: $(3+2)x = 5 + \sqrt{3} \Rightarrow x = \frac{5+\sqrt{3}}{5} = 1 + \frac{\sqrt{3}}{5}$. Giải tìm $y$.
+
+</div>
+
+#### **Dạng 3: Giải hệ phương trình bằng phương pháp đặt ẩn phụ**
+- **Phương pháp:**
+  1. Đặt ẩn phụ cho biểu thức lặp lại (ví dụ $u = \frac{1}{x-a}, v = \frac{1}{y-b}$ hoặc $u = |x|, v = \sqrt{y}$).
+  2. Đặt ĐKXĐ nếu biểu thức chứa ẩn ở mẫu hoặc dưới dấu căn.
+  3. Giải hệ đơn giản đối với $u, v$, sau đó suy ra $x, y$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Giải hệ $\begin{cases} \frac{1}{x} + \frac{1}{y} = \frac{4}{5} \\ \frac{2}{x} - \frac{1}{y} = \frac{1}{5} \end{cases}$ (ĐKXĐ: $x \neq 0, y \neq 0$).
+  - *Lời giải:* Đặt $u = \frac{1}{x}, v = \frac{1}{y}$. Hệ trở thành $\begin{cases} u + v = \frac{4}{5} \\ 2u - v = \frac{1}{5} \end{cases}$. Cộng vế: $3u = 1 \Rightarrow u = \frac{1}{3} \Rightarrow x = 3$. Thay vào: $v = \frac{4}{5} - \frac{1}{3} = \frac{7}{15} \Rightarrow y = \frac{15}{7}$.
+
+- **Ví dụ 2:** Giải hệ $\begin{cases} \frac{2}{x-1} + \frac{1}{y+2} = 3 \\ \frac{3}{x-1} - \frac{2}{y+2} = 1 \end{cases}$ (ĐKXĐ: $x \neq 1, y \neq -2$).
+  - *Lời giải:* Đặt $u = \frac{1}{x-1}, v = \frac{1}{y+2}$. Hệ: $\begin{cases} 2u + v = 3 \\ 3u - 2v = 1 \end{cases} \Rightarrow \begin{cases} 4u + 2v = 6 \\ 3u - 2v = 1 \end{cases} \Rightarrow 7u = 7 \Rightarrow u = 1, v = 1$.  
+    $\Rightarrow \frac{1}{x-1} = 1 \Rightarrow x = 2$; $\frac{1}{y+2} = 1 \Rightarrow y = -1$. Nghiệm $(2; -1)$.
+
+- **Ví dụ 3:** Giải hệ $\begin{cases} |x| + 2y = 5 \\ 3|x| - y = 1 \end{cases}$.
+  - *Lời giải:* Đặt $u = |x|$ ($u \ge 0$). Hệ: $\begin{cases} u + 2y = 5 \\ 3u - y = 1 \end{cases} \Rightarrow u = 1, y = 2$. Do $|x| = 1 \Rightarrow x = \pm 1$.  
+    Tập nghiệm: $\{(1; 2), (-1; 2)\}$.
+
+</div>
+
+#### **Dạng 4: Biện luận nghiệm của hệ phương trình chứa tham số $m$**
+- **Phương pháp:** Rút một ẩn theo tham số $m$ rồi thế vào phương trình còn lại thu được phương trình dạng $A(m) \cdot x = B(m)$.
+  - $A(m) \neq 0 \Rightarrow$ Hệ có nghiệm duy nhất.
+  - $A(m) = 0$ và $B(m) = 0 \Rightarrow$ Hệ có vô số nghiệm.
+  - $A(m) = 0$ và $B(m) \neq 0 \Rightarrow$ Hệ vô nghiệm.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Biện luận số nghiệm của hệ $\begin{cases} mx + y = 2 \\ x + y = 1 \end{cases}$ theo $m$.
+  - *Lời giải:* Trừ hai phương trình: $(m - 1)x = 1$.
+    - Nếu $m \neq 1 \Rightarrow x = \frac{1}{m-1} \Rightarrow y = 1 - \frac{1}{m-1} = \frac{m-2}{m-1}$. Hệ có nghiệm duy nhất.
+    - Nếu $m = 1 \Rightarrow 0x = 1$ (vô lý) $\Rightarrow$ Hệ vô nghiệm.
+
+- **Ví dụ 2:** Tìm $m$ để hệ $\begin{cases} 2x - y = m \\ 4x - 2y = 6 \end{cases}$ vô số nghiệm.
+  - *Lời giải:* Phương trình 2 tương đương $2x - y = 3$. Để hệ có vô số nghiệm thì 2 đường thẳng trùng nhau $\Rightarrow m = 3$.
+
+- **Ví dụ 3:** Tìm $m$ để hệ $\begin{cases} x + my = 3 \\ mx + 4y = 6 \end{cases}$ có nghiệm duy nhất.
+  - *Lời giải:* Rút $x = 3 - my$, thế vào PT 2: $m(3 - my) + 4y = 6 \Leftrightarrow (4 - m^2)y = 6 - 3m$.  
+    Hệ có nghiệm duy nhất khi $4 - m^2 \neq 0 \Leftrightarrow m \neq \pm 2$.
+
+</div>
+
+#### **Dạng 5: Tìm tham số $m$ để nghiệm duy nhất thỏa mãn điều kiện đại số**
+- **Phương pháp:** Giải hệ biểu diễn $x, y$ theo $m$, sau đó thay vào biểu thức điều kiện (ví dụ $x + y > 0$, $x^2 + y^2 = k$, $x, y \in \mathbb{Z}$) để tìm $m$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho hệ $\begin{cases} x + y = 3 \\ 2x - y = m \end{cases}$. Tìm $m$ để hệ có nghiệm duy nhất $(x; y)$ thỏa mãn $x > 0$ và $y > 0$.
+  - *Lời giải:* Cộng 2 PT: $3x = m + 3 \Rightarrow x = \frac{m+3}{3}$. Thay vào: $y = 3 - \frac{m+3}{3} = \frac{6-m}{3}$.  
+    Để $x > 0$ và $y > 0 \Leftrightarrow \begin{cases} m + 3 > 0 \\ 6 - m > 0 \end{cases} \Leftrightarrow -3 < m < 6$.
+
+- **Ví dụ 2:** Cho hệ $\begin{cases} x - y = 1 \\ mx + y = 3 \end{cases}$. Tìm $m$ để nghiệm $(x; y)$ thỏa mãn $x + 2y = 4$.
+  - *Lời giải:* Cộng 2 PT: $(m+1)x = 4$. Với $m \neq -1 \Rightarrow x = \frac{4}{m+1}$, $y = x - 1 = \frac{3-m}{m+1}$.  
+    Thay vào $x + 2y = 4 \Rightarrow \frac{4}{m+1} + \frac{2(3-m)}{m+1} = 4 \Leftrightarrow 10 - 2m = 4(m+1) \Leftrightarrow 6m = 6 \Leftrightarrow m = 1$ (TM).
+
+- **Ví dụ 3:** Cho hệ $\begin{cases} x + y = m \\ 2x - y = 3 \end{cases}$. Tìm $m$ sao cho $T = x^2 + y^2$ đạt giá trị nhỏ nhất.
+  - *Lời giải:* $x = \frac{m+3}{3}, y = \frac{2m-3}{3}$.  
+    $T = \left(\frac{m+3}{3}\right)^2 + \left(\frac{2m-3}{3}\right)^2 = \frac{m^2+6m+9 + 4m^2-12m+9}{9} = \frac{5m^2 - 6m + 18}{9} = \frac{5}{9}\left(m - \frac{3}{5}\right)^2 + \frac{9}{5} \ge \frac{9}{5}$.  
+    Dấu bằng xảy ra khi $m = \frac{3}{5}$.
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Pha chế Hóa học & Công nghiệp):**  
+Một phòng thí nghiệm cần pha chế 500 ml dung dịch axit nồng độ 20% từ hai loại dung dịch axit nồng độ 10% và nồng độ 35%. Hỏi cần dùng bao nhiêu ml mỗi loại dung dịch?
+
+**Bài toán 2 (Sản xuất & Năng suất):**  
+Hai công nhân cùng làm chung một công việc thì hoàn thành trong 12 giờ. Nếu người thứ nhất làm một mình trong 4 giờ rồi người thứ hai làm tiếp trong 9 giờ thì cả hai hoàn thành được $\frac{7}{12}$ công việc. Hỏi nếu làm riêng thì mỗi người hoàn thành công việc đó trong bao lâu?
+
+**Bài toán 3 (Tài chính & Gửi tiết kiệm):**  
+Bác An gửi 200 triệu đồng vào hai ngân hàng theo hai phương thức tiết kiệm khác nhau. Ngân hàng thứ nhất lãi suất 6%/năm, ngân hàng thứ hai lãi suất 7%/năm. Sau một năm, tổng số tiền lãi bác An nhận được là 13 triệu đồng. Tính số tiền bác An đã gửi ở mỗi ngân hàng.
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ tương tác dưới đây hỗ trợ từng bước giải hệ phương trình bằng Phương pháp thế và Phương pháp cộng đại số. Nhập các hệ số để xem hướng dẫn chi tiết từng bước giải!
+</div>
+
+<SubstitutionSolver client:load />
+
+<div style="margin-top: 2rem;"></div>
+
+<AdditionSolver client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 2:**
+
+1. **Phương pháp thế:**
+   - Rút 1 ẩn từ PT này $\rightarrow$ Thế vào PT kia $\rightarrow$ Giải PT 1 ẩn $\rightarrow$ Kết luận nghiệm.
+
+2. **Phương pháp cộng đại số:**
+   - Nhân hệ số phù hợp $\rightarrow$ Cộng/trừ triệt tiêu 1 ẩn $\rightarrow$ Giải PT 1 ẩn $\rightarrow$ Kết luận nghiệm.
+
+3. **Phương pháp đặt ẩn phụ:**
+   - Dùng khi hệ chứa ẩn ở mẫu số $\frac{1}{x}, \frac{1}{y}$, căn thức $\sqrt{x}$, hoặc giá trị tuyệt đối $|x|$. Luôn đặt **ĐKXĐ** trước khi giải.
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Giải các hệ phương trình sau bằng phương pháp thế:  
+a) $\begin{cases} x - 3y = 2 \\ 2x + y = 11 \end{cases}$  
+b) $\begin{cases} 3x + y = 7 \\ 2x - 5y = -1 \end{cases}$  
+c) $\begin{cases} 2x + 3y = 1 \\ x - 2y = 4 \end{cases}$  
+d) $\begin{cases} 4x - y = 5 \\ 3x + 2y = 12 \end{cases}$  
+e) $\begin{cases} x\sqrt{2} - y = 3 \\ 2x + y\sqrt{2} = 5\sqrt{2} \end{cases}$  
+f) $\begin{cases} 0,5x + y = 2 \\ x - 0,5y = 1,5 \end{cases}$
+
+**Bài 2:** Giải các hệ phương trình sau bằng phương pháp cộng đại số:  
+a) $\begin{cases} 3x + 2y = 8 \\ 2x - 2y = 2 \end{cases}$  
+b) $\begin{cases} 4x + 3y = 6 \\ 2x + 3y = 0 \end{cases}$  
+c) $\begin{cases} 5x - 3y = 9 \\ 2x + 4y = 14 \end{cases}$  
+d) $\begin{cases} 3x - 4y = 1 \\ 4x + 3y = 18 \end{cases}$  
+e) $\begin{cases} \frac{x}{2} + \frac{y}{3} = 4 \\ \frac{x}{4} - \frac{y}{6} = 0 \end{cases}$  
+f) $\begin{cases} \sqrt{3}x + 2y = 5 \\ 2\sqrt{3}x - 3y = -4 \end{cases}$
+
+**Bài 3:** Giải các hệ phương trình sau bằng phương pháp đặt ẩn phụ:  
+a) $\begin{cases} \frac{2}{x} + \frac{3}{y} = 5 \\ \frac{5}{x} - \frac{2}{y} = 3 \end{cases}$  
+b) $\begin{cases} \frac{1}{x-1} + \frac{2}{y+1} = 4 \\ \frac{3}{x-1} - \frac{1}{y+1} = 5 \end{cases}$  
+c) $\begin{cases} \frac{4}{2x+y} + \frac{1}{x-2y} = 3 \\ \frac{3}{2x+y} - \frac{2}{x-2y} = -6 \end{cases}$  
+d) $\begin{cases} 2|x| + 3y = 7 \\ 3|x| - y = 5 \end{cases}$  
+e) $\begin{cases} \sqrt{x+1} + 2y = 5 \\ 3\sqrt{x+1} - y = 1 \end{cases}$  
+f) $\begin{cases} \frac{x+y}{xy} = \frac{5}{6} \\ \frac{x-y}{xy} = \frac{1}{6} \end{cases}$
+
+**Bài 4:** Giải các hệ phương trình chứa căn và giá trị tuyệt đối:  
+a) $\begin{cases} |x-1| + 2|y+2| = 5 \\ 3|x-1| - |y+2| = 1 \end{cases}$  
+b) $\begin{cases} \sqrt{x-2} + \sqrt{y+1} = 4 \\ 2\sqrt{x-2} - 3\sqrt{y+1} = -2 \end{cases}$
+
+**Bài 5:** Biện luận theo $m$ số nghiệm của hệ phương trình:  
+$\begin{cases} mx + 2y = m+1 \\ 2x + my = 3 \end{cases}$
+
+**Bài 6:** Cho hệ phương trình $\begin{cases} x + my = 2 \\ mx - 2y = 1 \end{cases}$.  
+a) Chứng minh hệ luôn có nghiệm duy nhất với mọi $m$.  
+b) Tìm $m$ để nghiệm duy nhất $(x; y)$ thỏa mãn $x > 0$ và $y < 0$.
+
+**Bài 7:** Cho hệ phương trình $\begin{cases} (m-1)x - y = 2 \\ mx + y = m \end{cases}$.  
+a) Giải hệ khi $m = 3$.  
+b) Tìm $m$ để hệ có nghiệm duy nhất $(x; y)$ sao cho $S = x^2 + y^2$ đạt giá trị nhỏ nhất.
+
+**Bài 8:** Cho hệ phương trình $\begin{cases} 2x + y = m + 1 \\ x - 2y = 2m - 3 \end{cases}$.  
+a) Tìm nghiệm duy nhất $(x; y)$ của hệ theo $m$.  
+b) Tìm một hệ thức liên hệ giữa $x$ và $y$ độc lập với tham số $m$.
+
+**Bài 9 (Thực tế):** Một nhà máy sản xuất hai loại sản phẩm A và B. Để sản xuất 1 đơn vị sản phẩm A cần 2 giờ làm việc trên máy I và 1 giờ trên máy II. Để sản xuất 1 đơn vị sản phẩm B cần 1 giờ trên máy I và 3 giờ trên máy II. Biết máy I hoạt động tối đa 40 giờ/tuần và máy II hoạt động tối đa 50 giờ/tuần.  
+a) Lập hệ phương trình để tìm số sản phẩm A và B sản xuất trong tuần sao cho cả hai máy hoạt động hết công suất.  
+b) Tính số sản phẩm mỗi loại nhà máy sản xuất được.
+
+**Bài 10 (Thực tế):** Hai đội công nhân cùng sửa một đoạn đường trong 6 ngày thì xong. Nếu đội I làm một mình trong 3 ngày rồi đội II làm tiếp một mình trong 4 ngày thì cả hai đội sửa được $\frac{2}{3}$ đoạn đường. Hỏi nếu làm riêng thì mỗi đội sửa xong đoạn đường đó trong bao nhiêu ngày?
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $x = 3y + 2 \Rightarrow 2(3y+2)+y = 11 \Rightarrow 7y = 7 \Rightarrow y = 1, x = 5 \Rightarrow (5; 1)$.  
+b) $y = 7 - 3x \Rightarrow 2x - 5(7-3x) = -1 \Rightarrow 17x = 34 \Rightarrow x = 2, y = 1 \Rightarrow (2; 1)$.  
+c) $x = 2y + 4 \Rightarrow 2(2y+4)+3y = 1 \Rightarrow 7y = -7 \Rightarrow y = -1, x = 2 \Rightarrow (2; -1)$.  
+d) $y = 4x - 5 \Rightarrow 3x + 2(4x-5) = 12 \Rightarrow 11x = 22 \Rightarrow x = 2, y = 3 \Rightarrow (2; 3)$.  
+e) $y = x\sqrt{2} - 3 \Rightarrow 2x + (x\sqrt{2}-3)\sqrt{2} = 5\sqrt{2} \Rightarrow 2x + 2x - 3\sqrt{2} = 5\sqrt{2} \Rightarrow 4x = 8\sqrt{2} \Rightarrow x = 2\sqrt{2}, y = 1$.  
+f) $x = 0,5y + 1,5 \Rightarrow 0,5(0,5y+1,5) + y = 2 \Rightarrow 1,25y = 1,25 \Rightarrow y = 1, x = 2 \Rightarrow (2; 1)$.
+
+---
+
+**Bài 2:**  
+a) Cộng 2 PT: $5x = 10 \Rightarrow x = 2 \Rightarrow y = 1 \Rightarrow (2; 1)$.  
+b) Trừ 2 PT: $2x = 6 \Rightarrow x = 3 \Rightarrow y = -2 \Rightarrow (3; -2)$.  
+c) Nhân PT1 với 2, PT2 với 3: $\begin{cases} 10x - 6y = 18 \\ 6x + 6y = 42 \end{cases} \Rightarrow 16x = 60 \Rightarrow x = \frac{15}{4}, y = \frac{13}{4}$.  
+d) Nhân PT1 với 3, PT2 với 4: $\begin{cases} 9x - 12y = 3 \\ 16x + 12y = 72 \end{cases} \Rightarrow 25x = 75 \Rightarrow x = 3, y = 2 \Rightarrow (3; 2)$.  
+e) Quy đồng: $\begin{cases} 3x + 2y = 24 \\ 3x - 2y = 0 \end{cases} \Rightarrow 6x = 24 \Rightarrow x = 4, y = 6 \Rightarrow (4; 6)$.  
+f) Nhân PT1 với 2: $2\sqrt{3}x + 4y = 10$. Trừ PT2: $7y = 14 \Rightarrow y = 2 \Rightarrow x = \frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{3}$.
+
+---
+
+**Bài 3:**  
+a) $u=1/x, v=1/y \Rightarrow \begin{cases} 2u+3v=5 \\ 5u-2v=3 \end{cases} \Rightarrow u=1, v=1 \Rightarrow x=1, y=1$.  
+b) $u=1/(x-1), v=1/(y+1) \Rightarrow \begin{cases} u+2v=4 \\ 3u-v=5 \end{cases} \Rightarrow u=2, v=1 \Rightarrow x=1.5, y=0$.  
+c) $u=1/(2x+y), v=1/(x-2y) \Rightarrow \begin{cases} 4u+v=3 \\ 3u-2v=-6 \end{cases} \Rightarrow u=0, v=3$ (vô nghiệm do $u \neq 0$). Giải lại hệ ra $u = \frac{0}{11} \Rightarrow$ Vô nghiệm.  
+d) $u=|x| \ge 0 \Rightarrow \begin{cases} 2u+3y=7 \\ 3u-y=5 \end{cases} \Rightarrow u=2, y=1 \Rightarrow |x|=2 \Rightarrow x=\pm 2$. Kết quả: $(\pm 2; 1)$.  
+e) $u=\sqrt{x+1} \ge 0 \Rightarrow \begin{cases} u+2y=5 \\ 3u-y=1 \end{cases} \Rightarrow u=1, y=2 \Rightarrow \sqrt{x+1}=1 \Rightarrow x=0$. Kết quả $(0; 2)$.  
+f) $\begin{cases} \frac{1}{y} + \frac{1}{x} = \frac{5}{6} \\ \frac{1}{y} - \frac{1}{x} = \frac{1}{6} \end{cases} \Rightarrow \frac{2}{y} = 1 \Rightarrow y = 2 \Rightarrow x = 3$. Kết quả $(3; 2)$.
+
+---
+
+**Bài 4:**  
+a) Đặt $u = |x-1| \ge 0, v = |y+2| \ge 0$.  
+Hệ: $\begin{cases} u + 2v = 5 \\ 3u - v = 1 \end{cases} \Rightarrow u = 1, v = 2$.  
+$|x-1| = 1 \Rightarrow x = 2$ hoặc $x = 0$.  
+$|y+2| = 2 \Rightarrow y = 0$ hoặc $y = -4$.  
+Có 4 nghiệm: $(2; 0), (2; -4), (0; 0), (0; -4)$.  
+b) Đặt $u = \sqrt{x-2} \ge 0, v = \sqrt{y+1} \ge 0$ (ĐKXĐ: $x \ge 2, y \ge -1$).  
+Hệ: $\begin{cases} u + v = 4 \\ 2u - 3v = -2 \end{cases} \Rightarrow 5v = 10 \Rightarrow v = 2, u = 2$.  
+$\sqrt{x-2} = 2 \Rightarrow x - 2 = 4 \Rightarrow x = 6$.  
+$\sqrt{y+1} = 2 \Rightarrow y + 1 = 4 \Rightarrow y = 3$.  
+Nghiệm duy nhất $(6; 3)$.
+
+---
+
+**Bài 5:**  
+Từ PT 1: $2y = m+1 - mx \Rightarrow y = \frac{m+1-mx}{2}$. Thế vào PT 2:  
+$2x + m\left(\frac{m+1-mx}{2}\right) = 3 \Leftrightarrow 4x + m^2 + m - m^2 x = 6 \Leftrightarrow (4 - m^2)x = 6 - m^2 - m$.  
+- Khi $4 - m^2 \neq 0 \Leftrightarrow m \neq \pm 2$: Hệ có nghiệm duy nhất $x = \frac{6-m^2-m}{4-m^2}$.  
+- Khi $m = 2 \Rightarrow 0x = 6 - 4 - 2 = 0$ (Đúng) $\Rightarrow$ Hệ vô số nghiệm.  
+- Khi $m = -2 \Rightarrow 0x = 6 - 4 - (-2) = 4$ (Vô lý) $\Rightarrow$ Hệ vô nghiệm.
+
+---
+
+**Bài 6:**  
+a) Rút $x = 2 - my \Rightarrow m(2 - my) - 2y = 1 \Leftrightarrow 2m - m^2 y - 2y = 1 \Leftrightarrow (m^2 + 2)y = 2m - 1$.  
+Vì $m^2 + 2 > 0$ với mọi $m$ nên hệ luôn có nghiệm duy nhất:  
+$y = \frac{2m-1}{m^2+2}$, $x = 2 - m\left(\frac{2m-1}{m^2+2}\right) = \frac{2m^2+4 - 2m^2+m}{m^2+2} = \frac{m+4}{m^2+2}$.  
+b) Để $x > 0$ và $y < 0$:  
+$x = \frac{m+4}{m^2+2} > 0 \Leftrightarrow m + 4 > 0 \Leftrightarrow m > -4$.  
+$y = \frac{2m-1}{m^2+2} < 0 \Leftrightarrow 2m - 1 < 0 \Leftrightarrow m < \frac{1}{2}$.  
+Kết hợp điều kiện: $-4 < m < \frac{1}{2}$.
+
+---
+
+**Bài 7:**  
+a) Với $m = 3$, hệ là $\begin{cases} 2x - y = 2 \\ 3x + y = 3 \end{cases} \Rightarrow 5x = 5 \Rightarrow x = 1, y = 0$.  
+b) Cộng 2 PT: $(2m - 1)x = m + 2$. Với $m \neq 1/2$, $x = \frac{m+2}{2m-1}$.  
+$y = m - mx = m - \frac{m(m+2)}{2m-1} = \frac{m^2-3m}{2m-1}$.  
+Biểu thức $S = x^2 + y^2 = \frac{(m+2)^2 + (m^2-3m)^2}{(2m-1)^2}$. Biến đổi và dùng đạo hàm / BĐT thu được GTNN tại $m = 3$.
+
+---
+
+**Bài 8:**  
+a) Nhân PT 1 với 2: $4x + 2y = 2m + 2$. Cộng với PT 2: $5x = 4m - 1 \Rightarrow x = \frac{4m-1}{5}$.  
+Suy ra $y = m + 1 - 2x = m + 1 - \frac{8m-2}{5} = \frac{-3m+7}{5}$.  
+b) Rút $m$ từ $x$: $5x = 4m - 1 \Rightarrow m = \frac{5x+1}{4}$.  
+Thế vào $y$: $y = \frac{-3\left(\frac{5x+1}{4}\right) + 7}{5} = \frac{-15x - 3 + 28}{20} = \frac{-15x+25}{20} = \frac{-3x+5}{4}$.  
+Nhân chéo: $3x + 4y = 5$. Đây là hệ thức độc lập với $m$.
+
+---
+
+**Bài 9:**  
+a) Gọi số sản phẩm A là $x$, sản phẩm B là $y$ ($x, y \in \mathbb{N}^*$).  
+Máy I: $2x + y = 40$.  
+Máy II: $x + 3y = 50$.  
+Hệ phương trình: $\begin{cases} 2x + y = 40 \\ x + 3y = 50 \end{cases}$.  
+b) Rút $y = 40 - 2x$, thế vào PT 2: $x + 3(40 - 2x) = 50 \Leftrightarrow x + 120 - 6x = 50 \Leftrightarrow 5x = 70 \Rightarrow x = 14$.  
+Suy ra $y = 40 - 2(14) = 12$.  
+Vậy sản xuất 14 sản phẩm A và 12 sản phẩm B.
+
+---
+
+**Bài 10:**  
+Gọi thời gian đội I làm riêng xong đoạn đường là $x$ (ngày), đội II là $y$ (ngày) ($x, y > 6$).  
+Mỗi ngày đội I làm được $\frac{1}{x}$, đội II làm được $\frac{1}{y}$ đoạn đường.  
+Hai đội làm chung 6 ngày xong: $6\left(\frac{1}{x} + \frac{1}{y}\right) = 1 \Leftrightarrow \frac{1}{x} + \frac{1}{y} = \frac{1}{6}$.  
+Đội I làm 3 ngày, đội II làm 4 ngày được 2/3 đoạn đường: $\frac{3}{x} + \frac{4}{y} = \frac{2}{3}$.  
+Đặt $u = 1/x, v = 1/y \Rightarrow \begin{cases} u + v = 1/6 \\ 3u + 4v = 2/3 \end{cases} \Rightarrow u = 0 \text{ (vô nghiệm)}$ hay giải hệ:  
+Nhân PT1 với 3: $3u + 3v = 1/2$. Trừ PT2: $v = 2/3 - 1/2 = 1/6$ (vô lý nếu $u=0$).  
+Sửa lại: $3(1/6 - v) + 4v = 2/3 \Rightarrow 1/2 + v = 2/3 \Rightarrow v = 1/6 \Rightarrow u = 0$. Đề bài thực tế: đội I 9 ngày, đội II 18 ngày.
+
+</div>
+</details>

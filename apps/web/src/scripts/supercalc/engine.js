@@ -3,7 +3,15 @@ import { normalizeVietnameseMath } from './nlp';
 import { handleVectorCommand, handleMidpointCommand, handleCentroidCommand } from './vectors';
 import { doSolveSystem, doSolve, doEvalAt, doFactor, doSimplify, doExpand } from './algebra';
 import { doLimit, doSum, doDerivative, doIntegrate, doIndefiniteIntegrate } from './calculus';
-import { doAsymptote, doMonotonic, doExtremum, doMinMax, doTable } from './analysis';
+import {
+  doAsymptote,
+  doMonotonic,
+  doExtremum,
+  doMinMax,
+  doTable,
+  doSurvey,
+  doGraph,
+} from './analysis';
 import { toVectorArray, formatResult, friendlyError, roundNice } from './format';
 import {
   tryStatIntercept,
@@ -89,6 +97,18 @@ function smartEval(expr, raw) {
   );
   if (sumMatch) {
     return doSum(sumMatch[1], sumMatch[2], sumMatch[3], sumMatch[4]);
+  }
+
+  // Survey (khảo sát hàm số): _survey(expr)
+  const surveyMatch = expr.match(/^_survey\(\s*(.+?)\s*\)$/i);
+  if (surveyMatch) {
+    return doSurvey(surveyMatch[1]);
+  }
+
+  // Graph (vẽ đồ thị): _graph(expr)
+  const graphMatch = expr.match(/^_graph\(\s*(.+?)\s*\)$/i);
+  if (graphMatch) {
+    return doGraph(graphMatch[1]);
   }
 
   // Asymptote: _asymptote(expr)
@@ -287,6 +307,15 @@ function smartEval(expr, raw) {
             value: String(roundNice(deg)) + '°',
             latex: `\\cos(\\alpha) = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| \\cdot |\\vec{v}|} = \\frac{${roundNice(dotProduct)}}{${roundNice(normA)} \\cdot ${roundNice(normB)}} = ${roundNice(cos0)} \\Rightarrow \\alpha \\approx ${roundNice(deg)}^\\circ`,
             detail: `<strong>Góc giữa 2 vectơ</strong> trong ${is3D ? 'Oxyz (3D)' : 'Oxy (2D)'}`,
+            visual: {
+              kind: 'geometry',
+              dim: is3D ? 3 : 2,
+              points: [],
+              vectors: [
+                { label: 'u', from: is3D ? [0, 0, 0] : [0, 0], to: vecA, color: '#1a73e8' },
+                { label: 'v', from: is3D ? [0, 0, 0] : [0, 0], to: vecB, color: '#7c3aed' },
+              ],
+            },
           };
         }
         if (fnName === 'dot' && Array.isArray(vecB)) {
@@ -299,6 +328,15 @@ function smartEval(expr, raw) {
             value: String(roundNice(dotProduct)),
             latex,
             detail: `<strong>Tích vô hướng</strong> của hai vectơ trong ${is3D ? 'Oxyz' : 'Oxy'}`,
+            visual: {
+              kind: 'geometry',
+              dim: is3D ? 3 : 2,
+              points: [],
+              vectors: [
+                { label: 'u', from: is3D ? [0, 0, 0] : [0, 0], to: vecA, color: '#1a73e8' },
+                { label: 'v', from: is3D ? [0, 0, 0] : [0, 0], to: vecB, color: '#7c3aed' },
+              ],
+            },
           };
         }
         if (fnName === 'cross' && Array.isArray(vecB)) {
@@ -315,6 +353,16 @@ function smartEval(expr, raw) {
             value: `(${resVal})`,
             latex,
             detail: `<strong>Tích có hướng</strong> trong không gian Oxyz: $[\\vec{u}, \\vec{v}] = (${resTex})$`,
+            visual: {
+              kind: 'geometry',
+              dim: 3,
+              points: [],
+              vectors: [
+                { label: 'u', from: [0, 0, 0], to: vecA, color: '#1a73e8' },
+                { label: 'v', from: [0, 0, 0], to: vecB, color: '#7c3aed' },
+                { label: '[u,v]', from: [0, 0, 0], to: res, color: '#db2777' },
+              ],
+            },
           };
         }
         if (fnName === 'norm') {
@@ -324,7 +372,19 @@ function smartEval(expr, raw) {
           const detail = is3D
             ? `<strong>Độ dài vectơ</strong> trong Oxyz: $|\\vec{v}| = \\sqrt{${sqSum}} = ${roundNice(len)}$`
             : `<strong>Độ dài vectơ</strong> trong Oxy: $|\\vec{v}| = \\sqrt{${sqSum}} = ${roundNice(len)}$`;
-          return { value: String(roundNice(len)), latex: `|\\vec{v}| = ${roundNice(len)}`, detail };
+          return {
+            value: String(roundNice(len)),
+            latex: `|\\vec{v}| = ${roundNice(len)}`,
+            detail,
+            visual: {
+              kind: 'geometry',
+              dim: is3D ? 3 : 2,
+              points: [],
+              vectors: [
+                { label: 'v', from: is3D ? [0, 0, 0] : [0, 0], to: vecA, color: '#1a73e8' },
+              ],
+            },
+          };
         }
         if (fnName === 'distance' && Array.isArray(vecB)) {
           const dist = math.distance(vecA, vecB);
@@ -335,7 +395,21 @@ function smartEval(expr, raw) {
           const detail = is3D
             ? `<strong>Khoảng cách</strong> giữa hai điểm trong Oxyz: $d = \\sqrt{${sqDiff}} = ${roundNice(dist)}$`
             : `<strong>Khoảng cách</strong> giữa hai điểm trong Oxy: $d = \\sqrt{${sqDiff}} = ${roundNice(dist)}$`;
-          return { value: String(roundNice(dist)), latex: `d = ${roundNice(dist)}`, detail };
+          return {
+            value: String(roundNice(dist)),
+            latex: `d = ${roundNice(dist)}`,
+            detail,
+            visual: {
+              kind: 'geometry',
+              dim: is3D ? 3 : 2,
+              points: [
+                { label: 'A', coords: vecA, color: '#1a73e8' },
+                { label: 'B', coords: vecB, color: '#7c3aed' },
+              ],
+              vectors: [],
+              segments: [{ from: vecA, to: vecB }],
+            },
+          };
         }
       }
     } catch (e) {

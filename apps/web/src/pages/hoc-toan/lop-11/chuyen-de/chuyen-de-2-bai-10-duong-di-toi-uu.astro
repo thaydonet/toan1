@@ -1,0 +1,617 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-2-bai-10-duong-di-toi-uu.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-2-bai-10-duong-di-toi-uu'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-2-bai-10-duong-di-toi-uu');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-đồ-thị-có-trọng-số",
+    "title": "I. Đồ thị có trọng số",
+    "level": 2
+  },
+  {
+    "id": "ii-bài-toán-tìm-đường-đi-ngắn-nhất-và-thuật-toán-dijkstra",
+    "title": "II. Thuật toán Dijkstra",
+    "level": 2
+  },
+  {
+    "id": "iii-bài-toán-người-du-lịch-tsp",
+    "title": "III. Bài toán người du lịch (TSP)",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-độ-dài-và-trọng-số-của-đường-đi",
+    "title": "🔷 Dạng 1: Tính trọng số của đường đi",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-áp-dụng-thuật-toán-dijkstra-tìm-đường-đi-ngắn-nhất",
+    "title": "🔷 Dạng 2: Thuật toán Dijkstra tìm đường đi ngắn nhất",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-giải-bài-toán-người-du-lịch-bằng-phương-pháp-liệt-kê",
+    "title": "🔷 Dạng 3: Bài toán người du lịch (TSP)",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-ứng-dụng-thực-tế-mạng-lưới-giao-thông-và-chi-phí",
+    "title": "🔷 Dạng 4: Ứng dụng thực tế mạng lưới giao thông & chi phí",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-đồ-thị-có-trọng-số">I. Đồ thị có trọng số</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Đồ thị có trọng số</div>
+  <div class="content-box__body">
+    <p>Một đồ thị mà mỗi cạnh $e$ của nó được gán cho một số thực $w(e) \\ge 0$ được gọi là <strong>đồ thị có trọng số</strong>. $w(e)$ gọi là <strong>trọng số</strong> (hoặc độ dài, chi phí) của cạnh $e$.</p>
+    <p>• <strong>Trọng số của đường đi:</strong> Tổng trọng số của tất cả các cạnh tạo nên đường đi đó.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-bài-toán-tìm-đường-đi-ngắn-nhất-và-thuật-toán-dijkstra">II. Thuật toán Dijkstra</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Thuật toán Dijkstra tìm đường đi ngắn nhất</div>
+  <div class="content-box__body">
+    <p>Thuật toán gán cho mỗi đỉnh $v$ một nhãn $L(v)$ là độ dài tạm thời của đường đi ngắn nhất từ xuất phát $S$ đến $v$.</p>
+    <ol>
+      <li><strong>Khởi tạo:</strong> $L(S) = 0$, nhãn các đỉnh khác $L(v) = \\infty$. Đánh dấu $S$ chưa cố định.</li>
+      <li><strong>Bước lặp:</strong> Chọn đỉnh $u$ chưa cố định có $L(u)$ nhỏ nhất. Cố định nhãn cho $u$.</li>
+      <li><strong>Cập nhật:</strong> Với mỗi đỉnh $v$ chưa cố định kề với $u$, cập nhật:
+      $$L(v) = \\min\\{L(v), L(u) + w(u, v)\\}$$</li>
+      <li>Lặp lại cho đến khi cố định được đỉnh đích $T$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-bài-toán-người-du-lịch-tsp">III. Bài toán người du lịch (TSP)</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Bài toán người du lịch</div>
+  <div class="content-box__body">
+    <p>Cho $n$ thành phố với chi phí đi lại giữa các cặp thành phố. Một người du lịch xuất phát từ một thành phố, muốn ghé qua tất cả $n-1$ thành phố còn lại đúng một lần rồi quay về thành phố xuất phát sao cho <strong>tổng chi phí là nhỏ nhất</strong>.</p>
+    <p>Đây chính là bài toán tìm <strong>chu trình Hamilton có tổng trọng số nhỏ nhất</strong>.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-độ-dài-và-trọng-số-của-đường-đi">🔷 Dạng 1: Tính trọng số của đường đi</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Cộng tất cả trọng số các cạnh trên dãy đường đi $v_0 \\to v_1 \\to \\dots \\to v_k$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho đồ thị với các cạnh có trọng số: $w(AB) = 4, w(BC) = 3, w(CD) = 5, w(DA) = 2, w(AC) = 6$. Tính trọng số đường đi $A \\to B \\to C \\to D$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trọng số $= w(AB) + w(BC) + w(CD) = 4 + 3 + 5 = 12$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>So sánh độ dài hai đường đi từ $A$ đến $D$: Đường đi 1 ($A \\to B \\to C \\to D$) trọng số 12 và Đường đi 2 ($A \\to C \\to D$) với $w(AC) = 6, w(CD) = 5$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đường đi 2 có trọng số $= w(AC) + w(CD) = 6 + 5 = 11$.</p>
+        <p>• Đường đi 2 ngắn hơn đường đi 1 ($11 < 12$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính độ dài chu trình $A \\to B \\to C \\to A$ với $w(AB)=5, w(BC)=7, w(CA)=4$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$5 + 7 + 4 = 16$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Nếu tất cả các cạnh trong đồ thị đều có trọng số bằng 1 thì bài toán đường đi ngắn nhất trở thành bài toán gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Trở thành bài toán tìm đường đi có ít cạnh nhất (khoảng cách đồ thị).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-áp-dụng-thuật-toán-dijkstra-tìm-đường-đi-ngắn-nhất">🔷 Dạng 2: Thuật toán Dijkstra tìm đường đi ngắn nhất</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các bước thực hiện bảng Dijkstra</div>
+  <div class="content-box__body">
+    <p>Lập bảng gồm các cột tương ứng với các đỉnh, mỗi dòng ghi nhãn $L(v)$ và đỉnh trước đó. Cố định đỉnh có nhãn nhỏ nhất sau mỗi vòng lặp.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm đường đi ngắn nhất từ $A$ đến $D$ trong đồ thị có trọng số: $w(AB)=2, w(AC)=4, w(BC)=1, w(BD)=7, w(CD)=3$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khởi tạo $L(A) = 0$; $L(B) = 2, L(C) = 4, L(D) = \\infty$.</p>
+        <p>• Cố định $B$ ($L(B) = 2$). Cập nhật qua $B$: $L(C) = \\min(4, 2+1) = 3$; $L(D) = \\min(\\infty, 2+7) = 9$.</p>
+        <p>• Cố định $C$ ($L(C) = 3$). Cập nhật qua $C$: $L(D) = \\min(9, 3+3) = 6$.</p>
+        <p>• Đường đi ngắn nhất là $A \\to B \\to C \\to D$ với độ dài bằng $6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>So sánh đường đi trực tiếp $A \\to D$ ($w(AD) = 8$) với đường đi thu được ở Ví dụ 1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đường đi qua $B$ và $C$ có độ dài 6 ngắn hơn đường đi trực tiếp có độ dài 8 ($6 < 8$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm đường đi ngắn nhất từ $S$ đến $T$ biết $w(SA)=1, w(ST)=10, w(AT)=4$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$S \\to A \\to T$ có độ dài $1 + 4 = 5 < 10$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Thuật toán Dijkstra dừng lại khi nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khi đỉnh đích $T$ được cố định nhãn, hoặc tất cả các đỉnh còn lại có nhãn bằng $\\infty$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-giải-bài-toán-người-du-lịch-bằng-phương-pháp-liệt-kê">🔷 Dạng 3: Bài toán người du lịch (TSP)</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải cho n nhỏ</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Liệt kê tất cả các chu trình Hamilton trong đồ thị.</li>
+      <li>Tính tổng trọng số của từng chu trình.</li>
+      <li>Chọn chu trình có tổng trọng số nhỏ nhất.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho 3 thành phố $A, B, C$ với chi phí giữa các cặp: $w(AB) = 10, w(BC) = 15, w(CA) = 20$. Tìm hành trình người du lịch từ $A$ đi qua $B, C$ rồi về $A$ có chi phí nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Các chu trình Hamilton xuất phát từ $A$: $A \\to B \\to C \\to A$ và $A \\to C \\to B \\to A$.</p>
+        <p>• Tổng chi phí cả 2 hành trình $= 10 + 15 + 20 = 45$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Với $n = 4$ thành phố ($A, B, C, D$), đồ thị đầy đủ $K_4$ có bao nhiêu chu trình Hamilton xuất phát từ $A$ (không phân biệt chiều đi)?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Số chu trình Hamilton $= \\dfrac{(n-1)!}{2} = \\dfrac{3!}{2} = 3$ chu trình.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Với $n = 5$ thành phố, có bao nhiêu chu trình Hamilton phân biệt?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{(5-1)!}{2} = \\dfrac{24}{2} = 12$ chu trình.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Bài toán TSP có phải là một bài toán tối ưu tổ hợp kinh điển không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, đây là bài toán NP-khó nổi tiếng trong toán học và tin học.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-ứng-dụng-thực-tế-mạng-lưới-giao-thông-và-chi-phí">🔷 Dạng 4: Ứng dụng thực tế mạng lưới giao thông & chi phí</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Mô hình hóa bài toán giao thông</div>
+  <div class="content-box__body">
+    <p>Các nút giao thông là các đỉnh, thời gian/chi phí/khoảng cách di chuyển là trọng số các cạnh.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một xe giao hàng cần đi từ kho $K$ tới khách hàng $H$. Có 2 tuyến đường: Tuyến 1 qua tuyến đường tránh (dài 15 km, vận tốc 60 km/h); Tuyến 2 qua trung tâm (dài 8 km nhưng tắc đường, vận tốc trung bình 20 km/h). Chọn tuyến đường tốn ít thời gian nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thời gian Tuyến 1: $t_1 = \\dfrac{15}{60} = 0.25 \\text{ giờ} = 15$ phút.</p>
+        <p>• Thời gian Tuyến 2: $t_2 = \\dfrac{8}{20} = 0.4 \\text{ giờ} = 24$ phút.</p>
+        <p>• Chọn **Tuyến 1** (đường tránh) tốn ít thời gian hơn (15 phút < 24 phút).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Trong ứng dụng bản đồ (như Google Maps), thuật toán nào được áp dụng phổ biến để tìm đường đi ngắn nhất giữa hai điểm?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Thuật toán Dijkstra và các biến thể nâng cao như $A^*$ (A-star).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Khi nào đường đi ngắn nhất giữa hai điểm trên đồ thị không phải là đường thẳng nối 2 điểm đó?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khi giữa hai điểm có vật cản hoặc không có tuyến đường trực tiếp trong mạng lưới giao thông.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Trọng số của một cạnh có thể đại diện cho những đại lượng thực tế nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khoảng cách (km), thời gian di chuyển (phút), chi phí cước phí (đồng), dung lượng băng thông (Mbps)...</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Tìm đường đi tối ưu (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Đồ thị có trọng số là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Mỗi cạnh được gán 1 số thực không âm $w(e) \\ge 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Nêu mục tiêu của Thuật toán Dijkstra.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tìm đường đi ngắn nhất từ 1 đỉnh xuất phát đến các đỉnh còn lại.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Yêu cầu quan trọng đối với trọng số cạnh trong thuật toán Dijkstra?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Trọng số phải không âm ($w(e) \\ge 0$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Bài toán người du lịch (TSP) phát biểu như thế nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tìm chu trình Hamilton có tổng chi phí (trọng số) nhỏ nhất.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Có bao nhiêu chu trình Hamilton khác nhau trong đồ thị đầy đủ $K_4$?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{(4-1)!}{2} = 3$ chu trình.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính độ dài đường đi qua 3 cạnh có trọng số lần lượt là $2, 5, 8$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2 + 5 + 8 = 15$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Trong thuật toán Dijkstra, nhãn khởi tạo của đỉnh nguồn $S$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bằng 0 ($L(S) = 0$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Nhãn khởi tạo của các đỉnh còn lại ngoài $S$ trong Dijkstra là bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bằng vô cực ($\\infty$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Thuật toán Dijkstra có áp dụng được cho đồ thị có trọng số âm không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không (phải dùng thuật toán Bellman-Ford).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu 2 đỉnh $A$ và $B$ không có đường đi nối với nhau thì khoảng cách giữa chúng bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bằng vô cực ($\\infty$).</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ2 - Bài 10: Bài toán tìm đường đi tối ưu'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Bài toán tìm đường đi tối ưu'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 2: Lí thuyết đồ thị'}
+  activeSlug="chuyen-de/chuyen-de-2-bai-10-duong-di-toi-uu"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Bài toán tìm đường đi tối ưu. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Bài toán tìm đường đi tối ưu</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-2-bai-9-euler-hamilton/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ2 - Bài 9: Euler và Hamilton</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-3-bai-11-hinh-chieu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ3 - Bài 11: Hình chiếu vuông góc</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

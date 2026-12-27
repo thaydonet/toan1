@@ -1,0 +1,787 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 7: Tập hợp các số thực"
+description: "Tập hợp số thực và các phép toán - Toán 7 KNTT Chương 2"
+grade: "Lớp 7"
+chapter: "Chương II: Số thực"
+currentSlug: "lop7/bai-7-tap-hop-so-thuc"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import SoThucInteractive from '../../../components/hoc-toan/thcs/interactive/SoThucInteractive';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tập hợp số thực được ký hiệu là:",
+    option_a: "$\\mathbb{R}$",
+    option_b: "$\\mathbb{Q}$",
+    option_c: "$\\mathbb{Z}$",
+    option_d: "$\\mathbb{N}$",
+    correct_option: "A",
+    explanation: "Tập hợp số thực được ký hiệu là $\\mathbb{R}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tập hợp số thực bao gồm:",
+    option_a: "Số hữu tỉ và số vô tỉ",
+    option_b: "Chỉ số hữu tỉ",
+    option_c: "Chỉ số vô tỉ",
+    option_d: "Chỉ số nguyên",
+    correct_option: "A",
+    explanation: "Tập hợp số thực $\\mathbb{R}$ gồm toàn bộ số hữu tỉ $\\mathbb{Q}$ và số vô tỉ.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khẳng định nào đúng?",
+    option_a: "$\\mathbb{Q} \\subset \\mathbb{R}$",
+    option_b: "$\\mathbb{R} \\subset \\mathbb{Q}$",
+    option_c: "$\\mathbb{R} = \\mathbb{Q}$",
+    option_d: "$\\mathbb{Q} \\cap \\mathbb{R} = \\emptyset$",
+    correct_option: "A",
+    explanation: "Mọi số hữu tỉ đều là số thực nên tập số hữu tỉ $\\mathbb{Q}$ là tập con của tập số thực $\\mathbb{R}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số nào sau đây không phải là số thực?",
+    option_a: "Không có số nào",
+    option_b: "$\\sqrt{2}$",
+    option_c: "$\\pi$",
+    option_d: "$\\dfrac{1}{3}$",
+    correct_option: "A",
+    explanation: "Tất cả các số đã học (số tự nhiên, số nguyên, số hữu tỉ, số vô tỉ) đều là số thực, nên không có số nào ở đây là không phải số thực.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giá trị tuyệt đối của $-5$ là:",
+    option_a: "$5$",
+    option_b: "$-5$",
+    option_c: "$0$",
+    option_d: "$\\pm 5$",
+    correct_option: "A",
+    explanation: "$|-5| = 5$ (khoảng cách từ $-5$ đến $0$ trên trục số).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những số nào sau đây là số thực?",
+    option_a: "$5$",
+    option_b: "$\\sqrt{3}$",
+    option_c: "$-\\dfrac{2}{7}$",
+    option_d: "$\\pi$",
+    correct_option: "A,B,C,D",
+    explanation: "Cả bốn số đều là số thực: $5$ và $-\\dfrac{2}{7}$ là số hữu tỉ; $\\sqrt{3}$ và $\\pi$ là số vô tỉ.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những số nào sau đây là số vô tỉ?",
+    option_a: "$\\sqrt{2}$",
+    option_b: "$\\sqrt{4}$",
+    option_c: "$\\pi$",
+    option_d: "$0,\\overline{3}$",
+    correct_option: "A,C",
+    explanation: "$\\sqrt{2}$ và $\\pi$ là số vô tỉ. Còn $\\sqrt{4} = 2$ và $0,\\overline{3} = \\dfrac{1}{3}$ là số hữu tỉ.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giá trị tuyệt đối của $!a#-9!$ là:",
+    option_a: "${tinh: abs(!a!)}$",
+    option_b: "$!a!$",
+    option_c: "$0$",
+    option_d: "${tinh: abs(!a!) + 1}$",
+    correct_option: "A",
+    explanation: "Vì $!a! < 0$ nên $|!a!| = -(!a!) = {tinh: abs(!a!)}$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Khẳng định nào sau đây là **đúng** khi so sánh $!a(2,3,4,5,6,7)!$ và $\\sqrt{{tinh: !a!^2}}$?",
+    option_a: "$!a! > \\sqrt{{tinh: !a!^2}}$",
+    option_b: "$!a! = \\sqrt{{tinh: !a!^2}}$",
+    option_c: "$!a! < \\sqrt{{tinh: !a!^2}}$",
+    option_d: "Không so sánh được",
+    correct_option: "B",
+    explanation: "Vì $!a! > 0$ nên $\\sqrt{{tinh: !a!^2}} = |!a!| = !a!$, do đó hai số bằng nhau.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Làm tròn $\\sqrt{2} = 1,\\!41421...$ đến hàng phần trăm được:",
+    option_a: "$1,\\!4$",
+    option_b: "$1,\\!41$",
+    option_c: "$1,\\!414$",
+    option_d: "$2$",
+    correct_option: "B",
+    explanation: "Xét chữ số thứ ba sau dấu phẩy là 4 (nhỏ hơn 5), nên giữ nguyên hàng phần trăm: $1,\\!41$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Số thực — Hoàn thiện hệ thống số</h3>
+
+Tập hợp số thực bao gồm tất cả các số chúng ta đã học!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔢</div>
+    <strong>Số tự nhiên</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$\mathbb{N}$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➖</div>
+    <strong>Số nguyên</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$\mathbb{Z}$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Số hữu tỉ</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$\mathbb{Q}$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fecaca;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">∞</div>
+    <strong>Số thực</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$\mathbb{R}$</p>
+  </div>
+</div>
+
+**Em có biết?** Từ Lớp 6, em đã biết số tự nhiên, số nguyên, số hữu tỉ. Ở Bài 6, em đã gặp thêm số vô tỉ như $\sqrt{2}$, $\pi$. Gộp tất cả lại ta được **số thực** — "thực" ở đây có nghĩa là "có thật", tồn tại thật trên trục số! Người ta dùng trục số để đo mọi khoảng cách, mọi kích thước trong thực tế, và mỗi điểm trên trục số đều tương ứng với đúng một số thực.
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem">📖 1. Khái niệm số thực</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Tập hợp số thực, ký hiệu $\mathbb{R}$, bao gồm tất cả các số hữu tỉ và số vô tỉ.
+
+$$\mathbb{R} = \mathbb{Q} \cup \text{(Tập hợp số vô tỉ)}$$
+
+</div>
+
+**Ví dụ 1:** Nêu các loại số thực đã học.
+
+*Lời giải:* Số thực gồm hai loại: **số hữu tỉ** (số tự nhiên $0, 1, 2, ...$; số nguyên âm $-1, -2, ...$; phân số $\dfrac{1}{2}, -\dfrac{3}{4}$; số thập phân hữu hạn $0,\!5; 1,\!25$; số thập phân vô hạn tuần hoàn $0,\overline{3}; 0,\!1\overline{6}$) và **số vô tỉ** ($\sqrt{2}, \sqrt{3}, \pi, e, ...$).
+
+**Ví dụ 2:** Trong các số $5$; $\sqrt{3}$; $-\dfrac{2}{7}$; $\pi$, số nào là số thực?
+
+*Lời giải:* Cả bốn số đều là số thực: $5$ và $-\dfrac{2}{7}$ là số hữu tỉ; $\sqrt{3}$ và $\pi$ là số vô tỉ.
+
+**Ví dụ 3:** Số nào sau đây không phải là số thực: $-3$; $\sqrt{5}$; $0,\overline{7}$; $\dfrac{9}{4}$?
+
+*Lời giải:* Không có số nào. Vì mọi số đã học đều là số thực: $-3 \in \mathbb{Z}$, $\dfrac{9}{4}$, $0,\overline{7}$ là số hữu tỉ, $\sqrt{5}$ là số vô tỉ.
+
+**Hình vẽ minh họa:** Số thực $\mathbb{R}$ gồm hai phần: số hữu tỉ và số vô tỉ:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="620" height="170" viewBox="0 0 620 170" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <rect x="30" y="25" width="560" height="120" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+  <text x="310" y="18" font-size="17" font-weight="bold" text-anchor="middle" fill="#b45309">ℝ — Tập hợp số thực</text>
+
+  <rect x="55" y="50" width="250" height="70" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <text x="180" y="74" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e40af">Số hữu tỉ ℚ</text>
+  <text x="180" y="98" font-size="13" text-anchor="middle" fill="#1e3a8a">…, -2; 0; 1/2; 0,3̅; …</text>
+
+  <rect x="330" y="50" width="235" height="70" rx="10" fill="#fce7f3" stroke="#ec4899" stroke-width="2"/>
+  <text x="447" y="74" font-size="15" font-weight="bold" text-anchor="middle" fill="#9d174d">Số vô tỉ</text>
+  <text x="447" y="98" font-size="13" text-anchor="middle" fill="#831843">√2; √3; π; e; …</text>
+</svg>
+</div>
+
+<h3 id="moi-quan-he" style="margin-top:2rem;">🔗 2. Mối quan hệ giữa các tập hợp số</h3>
+
+<div class="box-dinh-ly">
+
+**Quan hệ bao hàm:**
+
+$$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$$
+
+Có nghĩa là:
+- Mọi số tự nhiên đều là số nguyên: $\mathbb{N} \subset \mathbb{Z}$
+- Mọi số nguyên đều là số hữu tỉ: $\mathbb{Z} \subset \mathbb{Q}$
+- Mọi số hữu tỉ đều là số thực: $\mathbb{Q} \subset \mathbb{R}$
+- Số vô tỉ cũng là số thực.
+
+</div>
+
+**Ví dụ 1:** Điền ký hiệu $\in$; $\notin$; $\subset$ thích hợp vào chỗ chấm:
+
+*Lời giải:*
+
+- $0$ $\in$ $\mathbb{N}$; $-7$ $\in$ $\mathbb{Z}$; $\dfrac{1}{2}$ $\in$ $\mathbb{Q}$
+- $\sqrt{2}$ $\in$ $\mathbb{R}$ nhưng $\sqrt{2}$ $\notin$ $\mathbb{Q}$
+- $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$
+
+**Ví dụ 2:** Khẳng định $\sqrt{2} \in \mathbb{R}$ đúng hay sai? Vì sao?
+
+*Lời giải:* Đúng, vì $\sqrt{2}$ là số vô tỉ, mà mọi số vô tỉ đều là số thực.
+
+**Ví dụ 3:** Trong các khẳng định sau, khẳng định nào đúng: (1) $-\dfrac{3}{4} \in \mathbb{R}$; (2) $\pi \in \mathbb{Q}$; (3) $\mathbb{N} \subset \mathbb{Q}$?
+
+*Lời giải:* Khẳng định (1) và (3) đúng. Khẳng định (2) sai vì $\pi$ là số vô tỉ, không thuộc $\mathbb{Q}$.
+
+**Hình vẽ minh họa:** Sơ đồ Ven của các tập hợp số:
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="620" height="360" viewBox="0 0 620 360" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <rect x="25" y="20" width="570" height="320" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+  <text x="560" y="52" font-size="20" font-weight="bold" fill="#b45309">ℝ</text>
+
+  <ellipse cx="240" cy="190" rx="185" ry="135" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <text x="380" y="100" font-size="18" font-weight="bold" fill="#2563eb">ℚ</text>
+
+  <ellipse cx="240" cy="190" rx="125" ry="88" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+  <text x="325" y="145" font-size="18" font-weight="bold" fill="#059669">ℤ</text>
+
+  <ellipse cx="240" cy="190" rx="66" ry="44" fill="#fce7f3" stroke="#ec4899" stroke-width="2"/>
+  <text x="270" y="186" font-size="18" font-weight="bold" fill="#db2777">ℕ</text>
+
+  <text x="240" y="172" font-size="12" text-anchor="middle" fill="#1f2937">0,1,2,…</text>
+  <text x="200" y="210" font-size="12" text-anchor="middle" fill="#1f2937">-1,-2,…</text>
+  <text x="170" y="160" font-size="12" text-anchor="middle" fill="#1f2937">1/2; 0,5</text>
+
+  <text x="460" y="290" font-size="14" fill="#1f2937">Số vô tỉ:</text>
+  <text x="460" y="310" font-size="14" fill="#1f2937">√2; π; e; …</text>
+  <text x="460" y="330" font-size="13" fill="#64748b">(nằm trong ℝ, ngoài ℚ)</text>
+</svg>
+</div>
+
+<h3 id="truc-so" style="margin-top:2rem;">📏 3. Trục số thực</h3>
+
+Mọi số thực đều biểu diễn được trên trục số, và ngược lại, mỗi điểm trên trục số đều biểu diễn một số thực.
+
+**Ví dụ 1:** Điểm biểu diễn số $\sqrt{2}$ nằm ở vị trí nào trên trục số?
+
+*Lời giải:* Vì $\sqrt{2} \approx 1,\!414$ nên điểm biểu diễn $\sqrt{2}$ nằm giữa 1 và 2, gần 1 hơn.
+
+**Ví dụ 2:** Điểm biểu diễn số $\dfrac{\pi}{2}$ nằm ở vị trí nào trên trục số?
+
+*Lời giải:* Vì $\dfrac{\pi}{2} \approx 1,\!57$ nên điểm biểu diễn $\dfrac{\pi}{2}$ nằm giữa 1 và 2, gần 2 hơn.
+
+**Ví dụ 3:** Khẳng định "Mỗi điểm trên trục số biểu diễn đúng một số thực" đúng hay sai?
+
+*Lời giải:* Đúng. Đây là tính chất đặc trưng của trục số thực: có sự tương ứng 1–1 giữa các điểm trên trục số và các số thực.
+
+**Hình vẽ minh họa:** Trục số thực — các điểm tương ứng với số vô tỉ:
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="700" height="160" viewBox="0 0 700 160" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="50" y1="85" x2="650" y2="85" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="650,85 640,80 640,90" fill="#1f2937"/>
+
+  <line x1="150" y1="75" x2="150" y2="95" stroke="#1f2937" stroke-width="2"/>
+  <text x="150" y="115" font-size="14" text-anchor="middle" fill="#1f2937">-2</text>
+
+  <line x1="250" y1="75" x2="250" y2="95" stroke="#1f2937" stroke-width="2"/>
+  <text x="250" y="115" font-size="14" text-anchor="middle" fill="#1f2937">-1</text>
+
+  <line x1="350" y1="75" x2="350" y2="95" stroke="#1f2937" stroke-width="2"/>
+  <text x="350" y="115" font-size="14" text-anchor="middle" fill="#1f2937">0</text>
+
+  <line x1="450" y1="75" x2="450" y2="95" stroke="#1f2937" stroke-width="2"/>
+  <text x="450" y="115" font-size="14" text-anchor="middle" fill="#1f2937">1</text>
+
+  <line x1="550" y1="75" x2="550" y2="95" stroke="#1f2937" stroke-width="2"/>
+  <text x="550" y="115" font-size="14" text-anchor="middle" fill="#1f2937">2</text>
+
+  <circle cx="491" cy="85" r="6" fill="#3b82f6"/>
+  <text x="491" y="58" font-size="14" font-weight="bold" text-anchor="middle" fill="#2563eb">√2 ≈ 1,41</text>
+
+  <circle cx="514" cy="85" r="6" fill="#10b981"/>
+  <text x="514" y="140" font-size="14" font-weight="bold" text-anchor="middle" fill="#059669">π/2 ≈ 1,57</text>
+
+  <text x="350" y="152" font-size="13" text-anchor="middle" fill="#475569">Giữa hai số thực bất kỳ còn vô số số thực khác</text>
+</svg>
+</div>
+
+<h3 id="gia-tri-tuyet-doi" style="margin-top:2rem;">📐 4. Giá trị tuyệt đối của số thực</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Giá trị tuyệt đối của số thực $x$, ký hiệu $|x|$, là khoảng cách từ điểm $x$ đến điểm $0$ trên trục số.
+
+$$|x| = \begin{cases} x & \text{nếu } x \geq 0 \\ -x & \text{nếu } x < 0 \end{cases}$$
+
+</div>
+
+**Ví dụ 1:** Tính $|5|$; $|-3|$; $|0|$.
+
+*Lời giải:* $|5| = 5$ (khoảng cách từ 5 đến 0); $|-3| = 3$ (khoảng cách từ $-3$ đến 0); $|0| = 0$.
+
+**Ví dụ 2:** Tính $|\sqrt{2}|$; $|-\pi|$; $\left|\dfrac{-2}{3}\right|$.
+
+*Lời giải:* $|\sqrt{2}| = \sqrt{2}$ (vì $\sqrt{2} > 0$); $|-\pi| = \pi$ (vì $-\pi < 0$); $\left|\dfrac{-2}{3}\right| = \dfrac{2}{3}$.
+
+**Ví dụ 3:** Tính $|3 - \pi|$.
+
+*Lời giải:* Vì $\pi \approx 3,\!14 > 3$ nên $3 - \pi < 0$, do đó $|3 - \pi| = -(3 - \pi) = \pi - 3$.
+
+**Hình vẽ minh họa:** $|-3| = 3$ là khoảng cách từ $-3$ đến 0 trên trục số:
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="620" height="180" viewBox="0 0 620 180" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="90" y1="105" x2="530" y2="105" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="530,105 520,100 520,110" fill="#1f2937"/>
+
+  <line x1="130" y1="97" x2="130" y2="113" stroke="#1f2937" stroke-width="2"/>
+  <text x="130" y="130" font-size="13" text-anchor="middle" fill="#1f2937">-4</text>
+
+  <line x1="210" y1="97" x2="210" y2="113" stroke="#1f2937" stroke-width="2"/>
+  <text x="210" y="130" font-size="13" text-anchor="middle" fill="#1f2937">-3</text>
+
+  <line x1="290" y1="97" x2="290" y2="113" stroke="#1f2937" stroke-width="2"/>
+  <text x="290" y="130" font-size="13" text-anchor="middle" fill="#1f2937">-2</text>
+
+  <line x1="370" y1="97" x2="370" y2="113" stroke="#1f2937" stroke-width="2"/>
+  <text x="370" y="130" font-size="13" text-anchor="middle" fill="#1f2937">-1</text>
+
+  <line x1="450" y1="97" x2="450" y2="113" stroke="#1f2937" stroke-width="2"/>
+  <text x="450" y="130" font-size="13" text-anchor="middle" fill="#1f2937">0</text>
+
+  <circle cx="210" cy="105" r="7" fill="#dc2626"/>
+  <circle cx="450" cy="105" r="7" fill="#2563eb"/>
+
+  <line x1="210" y1="62" x2="450" y2="62" stroke="#dc2626" stroke-width="3"/>
+  <line x1="210" y1="56" x2="210" y2="68" stroke="#dc2626" stroke-width="3"/>
+  <line x1="450" y1="56" x2="450" y2="68" stroke="#dc2626" stroke-width="3"/>
+  <text x="330" y="45" font-size="16" font-weight="bold" text-anchor="middle" fill="#dc2626">|-3| = 3 (khoảng cách từ -3 đến 0)</text>
+
+  <text x="330" y="162" font-size="13" text-anchor="middle" fill="#475569">Giá trị tuyệt đối luôn là một số không âm</text>
+</svg>
+</div>
+
+<div class="box-dinh-ly">
+
+**Tính chất của giá trị tuyệt đối:**
+
+1. $|x| \geq 0$ với mọi $x \in \mathbb{R}$
+2. $|x| = 0 \Leftrightarrow x = 0$
+3. $|x| = |-x|$
+4. $|x \times y| = |x| \times |y|$
+5. $\left|\dfrac{x}{y}\right| = \dfrac{|x|}{|y|}$ (với $y \neq 0$)
+
+</div>
+
+<h3 id="so-sanh" style="margin-top:2rem;">⚖️ 5. So sánh, phép toán và làm tròn số thực</h3>
+
+**So sánh:** So sánh số thực giống như so sánh số hữu tỉ, dựa vào vị trí trên trục số — số nào nằm bên trái thì nhỏ hơn.
+
+**Ví dụ 1:** So sánh $\sqrt{2}$ và $1,\!5$.
+
+*Lời giải:* $\sqrt{2} \approx 1,\!414 < 1,\!5$, nên $\sqrt{2} < 1,\!5$.
+
+**Ví dụ 2:** So sánh $\pi$ và $3,\!2$.
+
+*Lời giải:* $\pi \approx 3,\!14159 < 3,\!2$, nên $\pi < 3,\!2$.
+
+**Ví dụ 3:** So sánh $-\sqrt{3}$ và $-2$.
+
+*Lời giải:* Ta có $\sqrt{3} \approx 1,\!732 < 2$ nên $-\sqrt{3} \approx -1,\!732 > -2$. Vậy $-\sqrt{3} > -2$.
+
+**Hình vẽ minh họa:** So sánh $-\sqrt{2}$ và $-1,\!5$ trên trục số:
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="620" height="170" viewBox="0 0 620 170" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="90" y1="90" x2="560" y2="90" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="560,90 550,85 550,95" fill="#1f2937"/>
+
+  <line x1="140" y1="82" x2="140" y2="98" stroke="#1f2937" stroke-width="2"/>
+  <text x="140" y="115" font-size="14" text-anchor="middle" fill="#1f2937">-2</text>
+
+  <line x1="500" y1="82" x2="500" y2="98" stroke="#1f2937" stroke-width="2"/>
+  <text x="500" y="115" font-size="14" text-anchor="middle" fill="#1f2937">-1</text>
+
+  <circle cx="320" cy="90" r="7" fill="#3b82f6"/>
+  <text x="320" y="58" font-size="15" font-weight="bold" text-anchor="middle" fill="#2563eb">-1,5</text>
+
+  <circle cx="351" cy="90" r="7" fill="#f59e0b"/>
+  <text x="351" y="145" font-size="15" font-weight="bold" text-anchor="middle" fill="#d97706">-√2 ≈ -1,414</text>
+
+  <text x="350" y="162" font-size="13" text-anchor="middle" fill="#475569">-1,5 nằm bên trái -√2 nên -1,5 < -√2</text>
+</svg>
+</div>
+
+**Phép toán với số thực:** Cộng, trừ, nhân, chia số thực có đầy đủ các tính chất như với số hữu tỉ (giao hoán, kết hợp, phân phối...).
+
+**Ví dụ 4:** Tính $\sqrt{2} + \sqrt{2}$ và $3\sqrt{5} - \sqrt{5}$.
+
+*Lời giải:* $\sqrt{2} + \sqrt{2} = 2\sqrt{2}$; $3\sqrt{5} - \sqrt{5} = 2\sqrt{5}$.
+
+**Ví dụ 5:** Tính $\sqrt{3} \times \sqrt{3}$ và $\dfrac{\sqrt{8}}{\sqrt{2}}$.
+
+*Lời giải:* $\sqrt{3} \times \sqrt{3} = (\sqrt{3})^2 = 3$; $\dfrac{\sqrt{8}}{\sqrt{2}} = \sqrt{\dfrac{8}{2}} = \sqrt{4} = 2$.
+
+**Ví dụ 6:** Tính $2\sqrt{2} + 3\sqrt{2} - \sqrt{2}$.
+
+*Lời giải:* $2\sqrt{2} + 3\sqrt{2} - \sqrt{2} = (2 + 3 - 1)\sqrt{2} = 4\sqrt{2}$.
+
+**Làm tròn số thực:** Trong thực tế, ta thường làm tròn số vô tỉ đến một số chữ số thập phân nhất định.
+
+**Ví dụ 7:** Làm tròn $\sqrt{2}$; $\pi$; $\sqrt{3}$ đến hàng phần mười và hàng phần trăm.
+
+*Lời giải:*
+
+| Số | Làm tròn đến hàng phần mười | Làm tròn đến hàng phần trăm |
+|----|----------------------------|------------------------------|
+| $\sqrt{2} = 1,\!41421...$ | $1,\!4$ | $1,\!41$ |
+| $\pi = 3,\!14159...$ | $3,\!1$ | $3,\!14$ |
+| $\sqrt{3} = 1,\!73205...$ | $1,\!7$ | $1,\!73$ |
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac" style="display:none">Thực hành tương tác</h3>
+
+<SoThucInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan" style="display:none">Các dạng toán</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Nhận biết số thực và phân loại hữu tỉ, vô tỉ**
+**Phương pháp giải:** Mọi số tự nhiên, số nguyên, số hữu tỉ, số vô tỉ đều là số thực. Để phân loại: viết số dưới dạng thập phân — hữu hạn hoặc vô hạn tuần hoàn thì là số hữu tỉ, vô hạn không tuần hoàn thì là số vô tỉ. Lưu ý $\sqrt{n}$ là số vô tỉ khi $n$ không phải số chính phương.
+
+</div>
+
+**Ví dụ 1:** Trong các số $-\dfrac{3}{4}$; $\sqrt{7}$; $0,\overline{6}$; $\pi$; $\sqrt{16}$, những số nào là số thực?
+
+*Lời giải:* Cả năm số đều là số thực.
+
+**Ví dụ 2:** Trong các số ở Ví dụ 1, những số nào là số hữu tỉ? Số nào là số vô tỉ?
+
+*Lời giải:* Số hữu tỉ: $-\dfrac{3}{4}$; $0,\overline{6} = \dfrac{2}{3}$; $\sqrt{16} = 4$. Số vô tỉ: $\sqrt{7}$; $\pi$.
+
+**Ví dụ 3:** Viết $\sqrt{n}$ với $n$ lần lượt bằng 2; 4; 9; 10; 16, rồi cho biết giá trị nào là số vô tỉ.
+
+*Lời giải:* $\sqrt{2}$, $\sqrt{10}$ là số vô tỉ. Còn $\sqrt{4} = 2$; $\sqrt{9} = 3$; $\sqrt{16} = 4$ là số hữu tỉ.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Tính giá trị tuyệt đối của số thực**
+**Phương pháp giải:** Áp dụng định nghĩa: $|x| = x$ nếu $x \geq 0$ và $|x| = -x$ nếu $x < 0$. Với biểu thức chứa $\pi$ hoặc căn bậc hai, cần so sánh biểu thức với 0 trước.
+
+</div>
+
+**Ví dụ 1:** Tính $|7|$; $|-5|$; $|0|$; $\left|\dfrac{-2}{5}\right|$.
+
+*Lời giải:* $|7| = 7$; $|-5| = 5$; $|0| = 0$; $\left|\dfrac{-2}{5}\right| = \dfrac{2}{5}$.
+
+**Ví dụ 2:** Tính $|\sqrt{3}|$; $|-\sqrt{2}|$; $|-\pi|$.
+
+*Lời giải:* $|\sqrt{3}| = \sqrt{3}$ (vì $\sqrt{3} > 0$); $|-\sqrt{2}| = \sqrt{2}$; $|-\pi| = \pi$.
+
+**Ví dụ 3:** Tính $|3 - \pi|$ và $|2 - \sqrt{2}|$.
+
+*Lời giải:* Vì $\pi > 3$ nên $3 - \pi < 0$, do đó $|3 - \pi| = \pi - 3$. Vì $\sqrt{2} \approx 1,\!414 < 2$ nên $2 - \sqrt{2} > 0$, do đó $|2 - \sqrt{2}| = 2 - \sqrt{2}$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 3: So sánh và sắp xếp số thực**
+**Phương pháp giải:** So sánh bằng cách xấp xỉ số vô tỉ đến đủ chữ số thập phân, hoặc đưa về so sánh bình phương. Để sắp xếp nhiều số, viết mỗi số về dạng xấp xỉ rồi đặt theo thứ tự tăng dần.
+
+</div>
+
+**Ví dụ 1:** So sánh $\sqrt{3}$ và $1,\!8$.
+
+*Lời giải:* $(\sqrt{3})^2 = 3$ và $(1,\!8)^2 = 3,\!24$. Vì $3 < 3,\!24$ nên $\sqrt{3} < 1,\!8$.
+
+**Ví dụ 2:** So sánh $\pi$ và $3,\!15$.
+
+*Lời giải:* $\pi \approx 3,\!14159 < 3,\!15$, nên $\pi < 3,\!15$.
+
+**Ví dụ 3:** Sắp xếp các số $-2$; $\sqrt{3}$; $0$; $-\sqrt{5}$; $1,\!5$; $\pi$ theo thứ tự tăng dần.
+
+*Lời giải:* Ta có $-\sqrt{5} \approx -2,\!236$; $\sqrt{3} \approx 1,\!732$; $\pi \approx 3,\!14$. Thứ tự tăng dần: $-\sqrt{5} < -2 < 0 < 1,\!5 < \sqrt{3} < \pi$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 4: Tìm $x$ chứa giá trị tuyệt đối**
+**Phương pháp giải:** $|x| = a$ (với $a \geq 0$) suy ra $x = a$ hoặc $x = -a$. Tổng quát: $|f(x)| = a$ suy ra $f(x) = a$ hoặc $f(x) = -a$. Nếu $|x| = 0$ thì $x = 0$.
+
+</div>
+
+**Ví dụ 1:** Tìm $x$, biết $|x| = 5$.
+
+*Lời giải:* $x = 5$ hoặc $x = -5$.
+
+**Ví dụ 2:** Tìm $x$, biết $|x - 2| = 3$.
+
+*Lời giải:* $x - 2 = 3$ hoặc $x - 2 = -3$. Suy ra $x = 5$ hoặc $x = -1$.
+
+**Ví dụ 3:** Tìm $x$, biết $|x + 1| = \sqrt{4}$.
+
+*Lời giải:* $\sqrt{4} = 2$ nên $x + 1 = 2$ hoặc $x + 1 = -2$. Suy ra $x = 1$ hoặc $x = -3$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 5: Tính toán và làm tròn số thực**
+**Phương pháp giải:** Áp dụng các phép toán và tính chất như với số hữu tỉ. Với số vô tỉ, ta có thể làm tròn theo yêu cầu: xét chữ số ngay sau hàng cần làm tròn — nếu từ 5 trở lên thì làm tròn lên, nếu nhỏ hơn 5 thì giữ nguyên.
+
+</div>
+
+**Ví dụ 1:** Tính $\sqrt{2} + \sqrt{2}$ và $3\sqrt{3} - \sqrt{3}$.
+
+*Lời giải:* $\sqrt{2} + \sqrt{2} = 2\sqrt{2}$; $3\sqrt{3} - \sqrt{3} = 2\sqrt{3}$.
+
+**Ví dụ 2:** Tính $\sqrt{5} \times \sqrt{5}$ và $\dfrac{2\sqrt{6}}{\sqrt{6}}$.
+
+*Lời giải:* $\sqrt{5} \times \sqrt{5} = 5$; $\dfrac{2\sqrt{6}}{\sqrt{6}} = 2$.
+
+**Ví dụ 3:** Làm tròn $\sqrt{5} = 2,\!23606...$ đến hàng phần trăm.
+
+*Lời giải:* Chữ số thứ ba sau dấu phẩy là 6 (từ 5 trở lên), nên làm tròn lên: $2,\!24$.
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Hình tròn):** Một hình tròn có bán kính $r = 5$ cm.
+
+a) Tính chu vi hình tròn (công thức $C = 2\pi r$), làm tròn đến hàng phần mười.
+
+b) Tính diện tích hình tròn (công thức $S = \pi r^2$), làm tròn đến hàng đơn vị.
+
+c) Nếu tăng bán kính lên 7 cm, diện tích tăng thêm bao nhiêu?
+
+**Lời giải:** (Lấy $\pi \approx 3,\!14$)
+
+a) Chu vi: $C = 2 \times 3,\!14 \times 5 = 31,\!4$ (cm).
+
+b) Diện tích: $S = 3,\!14 \times 5^2 = 78,\!5 \approx 79$ (cm²).
+
+c) Diện tích mới: $S' = 3,\!14 \times 7^2 = 153,\!86 \approx 154$ (cm²). Diện tích tăng thêm: $154 - 79 = 75$ (cm²).
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 2 (Bánh pizza):** Một chiếc bánh pizza hình tròn có đường kính 30 cm.
+
+a) Tính chu vi của bánh pizza (lấy $\pi \approx 3,\!14$).
+
+b) Tính diện tích mặt bánh pizza.
+
+c) Làm tròn kết quả ở câu a đến hàng đơn vị.
+
+**Lời giải:**
+
+a) Bán kính: $r = 30 : 2 = 15$ (cm). Chu vi: $C = 2 \times 3,\!14 \times 15 = 94,\!2$ (cm).
+
+b) Diện tích: $S = 3,\!14 \times 15^2 = 3,\!14 \times 225 = 706,\!5$ (cm²).
+
+c) Làm tròn $94,\!2$ đến hàng đơn vị: $94$ (cm).
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 3 (Bánh xe đạp):** Bánh xe đạp của An có đường kính 70 cm.
+
+a) Tính chu vi của bánh xe (lấy $\pi \approx 3,\!14$).
+
+b) Khi bánh xe lăn được 100 vòng, xe đi được bao nhiêu mét (làm tròn đến hàng đơn vị)?
+
+**Lời giải:**
+
+a) Chu vi bánh xe: $C = 3,\!14 \times 70 = 219,\!8$ (cm).
+
+b) Quãng đường 100 vòng: $219,\!8 \times 100 = 21980$ (cm) $= 219,\!8$ (m) $\approx 220$ (m).
+
+Vậy xe đi được khoảng **220 m** sau 100 vòng lăn.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Số thực** ($\mathbb{R}$): gồm số hữu tỉ và số vô tỉ, ký hiệu $\mathbb{R} = \mathbb{Q} \cup$ (số vô tỉ).
+- **Quan hệ bao hàm**: $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$.
+- **Trục số thực**: mỗi điểm trên trục số ứng với đúng một số thực và ngược lại.
+- **Giá trị tuyệt đối**: $|x|$ là khoảng cách từ $x$ đến 0; $|x| \geq 0$, $|x| = |{-x}|$.
+- **So sánh**: số nào nằm bên trái trên trục số thì nhỏ hơn.
+- Phép toán với số thực có đầy đủ tính chất như với số hữu tỉ.
+- Số vô tỉ thường được làm tròn khi dùng trong thực tế.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ):** Phân loại các số sau thành số hữu tỉ hoặc số vô tỉ:
+
+a) $5$ &nbsp;&nbsp;&nbsp; b) $\sqrt{7}$ &nbsp;&nbsp;&nbsp; c) $-\dfrac{3}{4}$ &nbsp;&nbsp;&nbsp; d) $\pi$
+
+e) $0,\overline{6}$ &nbsp;&nbsp;&nbsp; f) $\sqrt{16}$ &nbsp;&nbsp;&nbsp; g) $\sqrt{10}$ &nbsp;&nbsp;&nbsp; h) $-2,\!5$
+
+**Bài 2 (Dễ):** Tính giá trị tuyệt đối:
+
+a) $|7|$ &nbsp;&nbsp;&nbsp; b) $|-5|$ &nbsp;&nbsp;&nbsp; c) $|\sqrt{3}|$ &nbsp;&nbsp;&nbsp; d) $|-\pi|$
+
+e) $\left|\dfrac{-2}{5}\right|$ &nbsp;&nbsp;&nbsp; f) $|0|$ &nbsp;&nbsp;&nbsp; g) $|-\sqrt{2}|$ &nbsp;&nbsp;&nbsp; h) $|3 - \pi|$
+
+**Bài 3 (Dễ):** Làm tròn các số sau đến hàng phần trăm:
+
+a) $\sqrt{2} = 1,\!41421...$ &nbsp;&nbsp;&nbsp; b) $\pi = 3,\!14159...$
+
+c) $\sqrt{5} = 2,\!23606...$ &nbsp;&nbsp;&nbsp; d) $\sqrt{7} = 2,\!64575...$
+
+**Bài 4 (Trung bình):** So sánh:
+
+a) $\sqrt{3}$ và $1,\!8$
+
+b) $\pi$ và $3,\!15$
+
+c) $\sqrt{5}$ và $2,\!3$
+
+d) $-\sqrt{2}$ và $-1,\!5$
+
+**Bài 5 (Trung bình):** Sắp xếp các số sau theo thứ tự tăng dần:
+
+$$-2; \quad \sqrt{3}; \quad 0; \quad -\sqrt{5}; \quad 1,\!5; \quad \pi$$
+
+**Bài 6 (Trung bình):** Tính:
+
+a) $\sqrt{2} + \sqrt{2}$
+
+b) $3\sqrt{3} - \sqrt{3}$
+
+c) $\sqrt{5} \times \sqrt{5}$
+
+d) $\dfrac{2\sqrt{6}}{\sqrt{6}}$
+
+**Bài 7 (Trung bình):** Tìm $x$, biết:
+
+a) $|x| = 5$
+
+b) $|x - 2| = 3$
+
+c) $|x + 1| = \sqrt{4}$
+
+d) $|2x| = 6$
+
+**Bài 8 (Khá):** Tìm $x$, biết:
+
+a) $|x| = \sqrt{2}$
+
+b) $|x + \sqrt{3}| = 0$
+
+c) $|2x - 1| = 5$
+
+d) $|x| + 2 = 5$
+
+**Bài 9 (Khá — Thực tế):** Một hình tròn có đường kính $d = 10$ cm.
+
+a) Tính bán kính.
+
+b) Tính chu vi (lấy $\pi \approx 3,\!14$), làm tròn đến hàng phần mười.
+
+c) Tính diện tích (lấy $\pi \approx 3,\!14$), làm tròn đến hàng đơn vị.
+
+**Bài 10 (Khó — Tổng hợp):** Cho các số: $0,\overline{3}$; $\sqrt{2}$; $1,\!5$; $-\sqrt{2}$; $\pi$.
+
+a) Sắp xếp các số theo thứ tự tăng dần.
+
+b) Tính $|-\sqrt{2}|$; $|0,\overline{3}|$; $|1,\!5 - \pi|$.
+
+c) Trong các số đó, số nào là số hữu tỉ? Số nào là số vô tỉ?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số và hướng dẫn</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** Hữu tỉ: a, c, e, f, h (vì $\sqrt{16} = 4$). Vô tỉ: b, d, g.
+
+**Bài 2:** a) 7; b) 5; c) $\sqrt{3}$; d) $\pi$; e) $\dfrac{2}{5}$; f) 0; g) $\sqrt{2}$; h) $\pi - 3$.
+
+**Bài 3:** a) $1,\!41$; b) $3,\!14$; c) $2,\!24$; d) $2,\!65$.
+
+**Bài 4:**
+
+a) $\sqrt{3} < 1,\!8$ (vì $3 < 3,\!24$).
+
+b) $\pi < 3,\!15$ (vì $\pi \approx 3,\!14159$).
+
+c) $\sqrt{5} < 2,\!3$ (vì $(\sqrt{5})^2 = 5 < 2,\!3^2 = 5,\!29$).
+
+d) $-\sqrt{2} > -1,\!5$ (vì $\sqrt{2} \approx 1,\!414 < 1,\!5$).
+
+**Bài 5:** $-\sqrt{5} < -2 < 0 < 1,\!5 < \sqrt{3} < \pi$.
+
+**Bài 6:** a) $2\sqrt{2}$; b) $2\sqrt{3}$; c) 5; d) 2.
+
+**Bài 7:**
+
+a) $x = 5$ hoặc $x = -5$.
+
+b) $x - 2 = 3$ hoặc $x - 2 = -3$, suy ra $x = 5$ hoặc $x = -1$.
+
+c) $|x + 1| = 2$ nên $x + 1 = 2$ hoặc $x + 1 = -2$, suy ra $x = 1$ hoặc $x = -3$.
+
+d) $|2x| = 6$ nên $2x = 6$ hoặc $2x = -6$, suy ra $x = 3$ hoặc $x = -3$.
+
+**Bài 8:**
+
+a) $x = \sqrt{2}$ hoặc $x = -\sqrt{2}$.
+
+b) $|x + \sqrt{3}| = 0$ nên $x + \sqrt{3} = 0$, suy ra $x = -\sqrt{3}$.
+
+c) $2x - 1 = 5$ hoặc $2x - 1 = -5$, suy ra $x = 3$ hoặc $x = -2$.
+
+d) $|x| + 2 = 5$ nên $|x| = 3$, suy ra $x = 3$ hoặc $x = -3$.
+
+**Bài 9:** a) Bán kính $5$ cm; b) $C = 2 \times 3,\!14 \times 5 = 31,\!4$ cm; c) $S = 3,\!14 \times 25 = 78,\!5 \approx 79$ cm².
+
+**Bài 10:**
+
+a) $-\sqrt{2} < 0,\overline{3} < 1,\!5 < \sqrt{2} < \pi$ (vì $0,\overline{3} \approx 0,\!33$; $\sqrt{2} \approx 1,\!414$; $\pi \approx 3,\!14$).
+
+b) $|-\sqrt{2}| = \sqrt{2}$; $|0,\overline{3}| = 0,\overline{3}$; $|1,\!5 - \pi| = \pi - 1,\!5$.
+
+c) Số hữu tỉ: $0,\overline{3}$; $1,\!5$. Số vô tỉ: $\sqrt{2}$; $-\sqrt{2}$; $\pi$.
+
+</div>
+</details>

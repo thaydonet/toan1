@@ -1,0 +1,710 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuyen-de-chuyen-de-2-bai-3-quy-hoach-tuyen-tinh.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-2-bai-3-quy-hoach-tuyen-tinh'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-2-bai-3-quy-hoach-tuyen-tinh');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Quy hoạch tuyến tính", "level": 2 },
+  { "id": "1-khai-niem-bai-toan", "title": "1. Bài toán Quy hoạch tuyến tính 2 ẩn", "level": 3 },
+  { "id": "2-mien-nghiem-va-dinh-ly-giao", "title": "2. Miền nghiệm đa giác & Định lý về đỉnh cực trị", "level": 3 },
+  { "id": "3-thuat-toan-tim-cuc-tri", "title": "3. Thuật toán 3 bước tìm F_max và F_min", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Biểu diễn miền nghiệm của hệ bất phương trình bậc nhất 2 ẩn", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Tìm tọa độ các đỉnh của miền nghiệm đa giác lồi", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tối ưu hàm mục tiêu F(x, y) = ax + by (Tìm F_max, F_min)", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Bài toán lập kế hoạch sản xuất tối ưu lợi nhuận", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Bài toán dinh dưỡng & phối hợp nguyên liệu tối thiểu chi phí", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán phân bổ nguồn lực & lao động giới hạn giờ công", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Quy hoạch tuyến tính</h2>
+
+<h3 id="1-khai-niem-bai-toan">1. Bài toán Quy hoạch tuyến tính 2 ẩn</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Mô hình Bài toán Quy hoạch tuyến tính</div>
+  <div class="content-box__body">
+    <p>Bài toán tìm giá trị lớn nhất (hoặc nhỏ nhất) của **hàm mục tiêu tuyến tính**:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #2563eb;">$$F(x, y) = ax + by$$</p>
+    <p>thỏa mãn **hệ ràng buộc tuyến tính** có dạng hệ bất phương trình bậc nhất hai ẩn $x, y$:</p>
+    <p style="text-align: center; font-size: 1.1rem; font-weight: bold;">$$\\begin{cases} a_1 x + b_1 y \\le c_1 \\\\ a_2 x + b_2 y \\le c_2 \\\\ \\dots \\\\ x \\ge 0, y \\ge 0 \\end{cases}$$</p>
+  </div>
+</div>
+
+<h3 id="2-mien-nghiem-va-dinh-ly-giao">2. Miền nghiệm đa giác & Định lý về đỉnh cực trị</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lý Đỉnh của Bài toán Quy hoạch tuyến tính</div>
+  <div class="content-box__body">
+    <p>• Miền chấp nhận được (miền nghiệm) của hệ ràng buộc là một đa giác lồi kín (nếu có nghiệm bị chặn).</p>
+    <p>• <strong>Định lý:</strong> Giá trị lớn nhất $F_{\\max}$ và giá trị nhỏ nhất $F_{\\min}$ của hàm mục tiêu $F(x, y) = ax + by$ trên miền đa giác lồi luôn đạt được tại <strong>ít nhất một trong các đỉnh</strong> của đa giác đó.</p>
+  </div>
+</div>
+
+<h3 id="3-thuat-toan-tim-cuc-tri">3. Thuật toán 3 bước tìm F_max và F_min</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Thuật toán giải 3 bước chuẩn</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1 (Vẽ & Tìm đỉnh):</strong> Biểu diễn miền nghiệm của hệ bất phương trình trên mặt phẳng Oxy. Xác định tọa độ tất cả các đỉnh $A_1, A_2, \\dots, A_m$ của đa giác miền nghiệm.</li>
+      <li><strong>Bước 2 (Tính giá trị F):</strong> Tính giá trị hàm mục tiêu $F(A_i) = a x_i + b y_i$ tại từng đỉnh $A_i$.</li>
+      <li><strong>Bước 3 (So sánh & Kết luận):</strong> Chọn giá trị $F$ lớn nhất ($F_{\\max}$) hoặc nhỏ nhất ($F_{\\min}$) trong các giá trị đã tính và chỉ ra điểm $(x, y)$ tối ưu tương ứng.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây biểu diễn miền nghiệm tứ giác $OABC$ và đường mức của hàm mục tiêu $F(x,y) = 3x + 2y$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-lp" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Đa giác miền nghiệm O(0,0), A(4,0), B(3,2), C(0,3) và điểm F_max tại B.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Biểu diễn miền nghiệm của hệ bất phương trình bậc nhất 2 ẩn</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Vẽ các đường thẳng ranh giới $d_i: a_i x + b_i y = c_i$.</li>
+      <li>Thử điểm $O(0;0)$ (nếu không nằm trên đường thẳng) để xác định nửa mặt phẳng nghiệm của từng bất phương trình.</li>
+      <li>Gạch bỏ các phần không thuộc miền nghiệm, phần không bị gạch chính là miền nghiệm cần tìm.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Xác định miền nghiệm của hệ 3 bất phương trình)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của hệ bất phương trình $\\begin{cases} x \\ge 0 \\\\ y \\ge 0 \\\\ x + y \\le 4 \\end{cases}$ trên mặt phẳng tọa độ Oxy.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x \\ge 0$: nửa mặt phẳng bên phải trục $Oy$.</p>
+        <p>• $y \\ge 0$: nửa mặt phẳng phía trên trục $Ox$.</p>
+        <p>• $x + y \\le 4$: nửa mặt phẳng chứa gốc $O(0;0)$ giới hạn bởi đường thẳng $d: x + y = 4$.</p>
+        <p>• Kết luận: Miền nghiệm là tam giác vuông cân $OAB$ với $O(0;0), A(4;0), B(0;4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Xác định miền nghiệm tứ giác bị chặn)</div>
+  <div class="content-box__body">
+    <p>Xác định miền nghiệm của hệ bất phương trình $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ x + 2y \\le 6 \\\\ 2x + y \\le 6 \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Miền nghiệm nằm trong góc phần tư thứ nhất $x \\ge 0, y \\ge 0$.</p>
+        <p>• Giao điểm của hai đường thẳng $x + 2y = 6$ và $2x + y = 6$ là điểm $I(2; 2)$.</p>
+        <p>• Miền nghiệm là tứ giác $OABC$ với $O(0;0), A(3;0), B(2;2), C(0;3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Miền nghiệm không bị chặn / mở ra vô cực)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của hệ bất phương trình $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ x + y \\ge 3 \\\\ x + 2y \\ge 4 \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Miền nghiệm không chứa gốc $O(0;0)$.</p>
+        <p>• Giao hai đường thẳng: $x + y = 3$ và $x + 2y = 4 \\Rightarrow I(2; 1)$.</p>
+        <p>• Miền nghiệm là miền mở không bị chặn có ranh giới đi qua các điểm $A(4;0), I(2;1), B(0;3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Tìm tọa độ các đỉnh của miền nghiệm đa giác lồi</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Giải các hệ hai phương trình đường thẳng giao nhau để tìm tọa độ từng đỉnh $A, B, C, \\dots$.</p>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tìm 4 đỉnh của tứ giác miền nghiệm)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ các đỉnh của miền nghiệm hệ $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ x + y \\le 5 \\\\ x + 3y \\le 9 \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $O(0; 0)$ là gốc tọa độ.</p>
+        <p>• $A = (x+y=5) \\cap Ox \\Rightarrow A(5; 0)$.</p>
+        <p>• $B = (x+y=5) \\cap (x+3y=9) \\Rightarrow \\begin{cases} x = 3 \\\\ y = 2 \\end{cases} \\Rightarrow B(3; 2)$.</p>
+        <p>• $C = (x+3y=9) \\cap Oy \\Rightarrow C(0; 3)$. Tọa độ các đỉnh là $O(0;0), A(5;0), B(3;2), C(0;3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tìm đỉnh của miền nghiệm ngũ giác)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ các đỉnh của miền nghiệm $\\begin{cases} 0 \\le x \\le 4 \\\\ 0 \\le y \\le 3 \\\\ x + y \\le 5 \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• 5 đỉnh bao gồm: $O(0;0), A(4;0), B(4;1), C(2;3), D(0;3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Tìm đỉnh của tam giác miền nghiệm)</div>
+  <div class="content-box__body">
+    <p>Tìm các đỉnh của tam giác miền nghiệm giới hạn bởi 3 đường thẳng $x = 1, y = 1$ và $x + y = 6$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A = (x=1) \\cap (y=1) \\Rightarrow A(1; 1)$.</p>
+        <p>• $B = (x=1) \\cap (x+y=6) \\Rightarrow B(1; 5)$.</p>
+        <p>• $C = (y=1) \\cap (x+y=6) \\Rightarrow C(5; 1)$. Tam giác có các đỉnh $A(1;1), B(1;5), C(5;1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tối ưu hàm mục tiêu F(x, y) = ax + by (Tìm F_max, F_min)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Tính $F$ tại tất cả các đỉnh đa giác đã tìm được ở Dạng 2, so sánh chọn giá trị nhỏ nhất và lớn nhất.</p>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tìm F_max và F_min trên miền nghiệm tứ giác)</div>
+  <div class="content-box__body">
+    <p>Tìm $F_{\\max}$ và $F_{\\min}$ của $F(x, y) = 3x + 2y$ trên miền nghiệm tứ giác $OABC$ với $O(0;0), A(5;0), B(3;2), C(0;3)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $F(O) = 3(0) + 2(0) = 0$.</p>
+        <p>• $F(A) = 3(5) + 2(0) = 15$.</p>
+        <p>• $F(B) = 3(3) + 2(2) = 13$.</p>
+        <p>• $F(C) = 3(0) + 2(3) = 6$.</p>
+        <p>• Kết luận: $F_{\\max} = 15$ tại $A(5; 0)$; $F_{\\min} = 0$ tại $O(0; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Tìm F_min trên miền không bị chặn)</div>
+  <div class="content-box__body">
+    <p>Tìm $F_{\\min}$ của $F(x, y) = 2x + 3y$ trên miền mở $x \\ge 0, y \\ge 0$ thỏa mãn $x + y \\ge 3$ và $x + 2y \\ge 4$ (các đỉnh ranh giới $A(4;0), I(2;1), B(0;3)$).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $F(A) = 2(4) + 3(0) = 8$.</p>
+        <p>• $F(I) = 2(2) + 3(1) = 7$.</p>
+        <p>• $F(B) = 2(0) + 3(3) = 9$.</p>
+        <p>• Vì các hệ số $a=2, b=3 > 0$ nên $F \\to +\\infty$ khi $x, y \\to +\\infty$. Do đó $F_{\\min} = 7$ tại $I(2; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Tối ưu hóa hàm chi phí F(x, y) = 400x + 300y)</div>
+  <div class="content-box__body">
+    <p>Cho miền nghiệm tam giác $A(1;1), B(1;5), C(5;1)$. Tìm $(x, y)$ để $F(x, y) = 400x + 300y$ đạt giá trị nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $F(A) = 400(1) + 300(1) = 700$.</p>
+        <p>• $F(B) = 400(1) + 300(5) = 1900$.</p>
+        <p>• $F(C) = 400(5) + 300(1) = 2300$.</p>
+        <p>• $F_{\\min} = 700$ tại $A(1; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Bài toán lập kế hoạch sản xuất tối ưu lợi nhuận</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Gọi $x, y$ là số lượng sản phẩm loại I và II ($x \\ge 0, y \\ge 0$).</li>
+      <li>Lập hệ bất phương trình ràng buộc về nguyên liệu, máy móc, thời gian.</li>
+      <li>Lập hàm lợi nhuận $F(x, y) = c_1 x + c_2 y$ và tìm $F_{\\max}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Lập kế hoạch sản xuất 2 loại bánh)</div>
+  <div class="content-box__body">
+    <p>Một xưởng sản xuất 2 loại bánh A và B. Một chiếc bánh A lãi 40.000đ, bánh B lãi 30.000đ. Để sản xuất 1 bánh A cần 200g bột và 20g đường; 1 bánh B cần 100g bột và 30g đường. Xưởng có tối đa 1,2 kg bột và 240g đường. Hỏi nên sản xuất bao nhiêu bánh mỗi loại để lợi nhuận lớn nhất?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $x, y$ là số bánh A và B ($x, y \\ge 0$).</p>
+        <p>• Ràng buộc bột: $200x + 100y \\le 1200 \\Leftrightarrow 2x + y \\le 12$.</p>
+        <p>• Ràng buộc đường: $20x + 30y \\le 240 \\Leftrightarrow 2x + 3y \\le 24$.</p>
+        <p>• Hàm lợi nhuận $F(x, y) = 40x + 30y$ (nghìn đồng).</p>
+        <p>• Đỉnh miền nghiệm: $O(0;0), A(6;0), B(3;6), C(0;8)$.</p>
+        <p>• $F(O)=0, F(A)=240, F(B)=300, F(C)=240$.</p>
+        <p>• Lợi nhuận lớn nhất 300.000đ khi sản xuất 3 bánh A và 6 bánh B.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Sản xuất hai loại hàng gia dụng)</div>
+  <div class="content-box__body">
+    <p>Một xí nghiệp sản xuất sản phẩm I lãi 300.000đ/cái, sản phẩm II lãi 400.000đ/cái. Mỗi sản phẩm I dùng 2h máy A và 1h máy B. Mỗi sản phẩm II dùng 1h máy A và 2h máy B. Máy A hoạt động tối đa 8h/ngày, máy B tối đa 10h/ngày. Tìm số sản phẩm mỗi loại để lợi nhuận cao nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ ràng buộc: $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ 2x + y \\le 8 \\\\ x + 2y \\le 10 \\end{cases}$.</p>
+        <p>• Giao đỉnh: $O(0;0), A(4;0), B(2;4), C(0;5)$.</p>
+        <p>• $F(x,y) = 300x + 400y$. $F(O)=0, F(A)=1200, F(B)=2200, F(C)=2000$.</p>
+        <p>• Lợi nhuận cao nhất 2,2 triệu đồng khi làm 2 sản phẩm I và 4 sản phẩm II.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Lập kế hoạch trồng lúa và ngô)</div>
+  <div class="content-box__body">
+    <p>Bác An có 8 ha đất trồng lúa và ngô. Trồng 1 ha lúa cần 10 công và lãi 30 triệu. Trồng 1 ha ngô cần 30 công và lãi 40 triệu. Bác An có tối đa 180 công. Tính diện tích mỗi loại cây trồng để lãi lớn nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ ràng buộc: $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ x + y \\le 8 \\\\ 10x + 30y \\le 180 \\Leftrightarrow x + 3y \\le 18 \\end{cases}$.</p>
+        <p>• Các đỉnh: $O(0;0), A(8;0), B(3;5), C(0;6)$.</p>
+        <p>• $F(x,y) = 30x + 40y$. $F(O)=0, F(A)=240, F(B)=290, F(C)=240$.</p>
+        <p>• Lãi lớn nhất 290 triệu đồng khi trồng 3 ha lúa và 5 ha ngô.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Bài toán dinh dưỡng & phối hợp nguyên liệu tối thiểu chi phí</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Lập hệ ràng buộc dinh dưỡng/nguyên liệu tối thiểu $\\ge c_i$. Lập hàm chi phí $F(x, y) = p_1 x + p_2 y$ và tìm giá trị nhỏ nhất $F_{\\min}$.</p>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Khẩu phần ăn dinh dưỡng tối thiểu chi phí)</div>
+  <div class="content-box__body">
+    <p>Một bệnh nhân cần tối thiểu 600 đơn vị Vitamin A và 500 đơn vị Vitamin B mỗi ngày. Thức ăn X giá 40.000đ/kg chứa 200 đơn vị A và 100 đơn vị B. Thức ăn Y giá 30.000đ/kg chứa 100 đơn vị A và 100 đơn vị B. Tìm lượng X và Y để chi phí nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $x, y$ là số kg thức ăn X và Y ($x, y \\ge 0$).</p>
+        <p>• Ràng buộc A: $200x + 100y \\ge 600 \\Leftrightarrow 2x + y \\ge 6$.</p>
+        <p>• Ràng buộc B: $100x + 100y \\ge 500 \\Leftrightarrow x + y \\ge 5$.</p>
+        <p>• Đỉnh miền mở: $A(5; 0), I(1; 4), B(0; 6)$.</p>
+        <p>• $F(x,y) = 40x + 30y$. $F(A)=200, F(I)=160, F(B)=180$.</p>
+        <p>• Chi phí nhỏ nhất 160.000đ khi dùng 1 kg X và 4 kg Y.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Pha chế thức ăn chăn nuôi gia súc)</div>
+  <div class="content-box__body">
+    <p>Để pha chế 1 bao thức ăn gia súc cần tối thiểu 10 đơn vị Chất đạm và 12 đơn vị Chất xơ. Nguyên liệu A giá 50k/kg chứa 2 đạm, 1 xơ. Nguyên liệu B giá 40k/kg chứa 1 đạm, 2 xơ. Tìm cách phối hợp tốn ít tiền nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ ràng buộc: $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ 2x + y \\ge 10 \\\\ x + 2y \\ge 12 \\end{cases}$.</p>
+        <p>• Đỉnh ranh giới: $A(12; 0), I(8/3; 14/3), B(0; 10)$.</p>
+        <p>• $F(x,y) = 50x + 40y$. $F(A)=600, F(I)=320, F(B)=400$.</p>
+        <p>• Chi phí nhỏ nhất 320k tại điểm $I(8/3; 14/3)$ kg.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Thuê xe vận chuyển hàng hóa chi phí tối thiểu)</div>
+  <div class="content-box__body">
+    <p>Một công ty cần chở 140 người và 9 tấn hàng. Xe lớn giá 4 triệu/chiếc chở được 20 người và 0,6 tấn. Xe nhỏ giá 3 triệu/chiếc chở được 10 người và 1,5 tấn. Thuê bao nhiêu xe mỗi loại để tiền thuê nhỏ nhất?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ ràng buộc: $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ 20x + 10y \\ge 140 \\Leftrightarrow 2x + y \\ge 14 \\\\ 0,6x + 1,5y \\ge 9 \\Leftrightarrow 2x + 5y \\ge 30 \\end{cases}$.</p>
+        <p>• Đỉnh ranh giới: $A(15; 0), I(5; 4), B(0; 14)$.</p>
+        <p>• $F(x,y) = 4x + 3y$. $F(A)=60, F(I)=32, F(B)=42$.</p>
+        <p>• Chi phí nhỏ nhất 32 triệu đồng khi thuê 5 xe lớn và 4 xe nhỏ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán phân bổ nguồn lực & lao động giới hạn giờ công</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Kết hợp các hạn ngạch thị trường, lượng cầu tối đa/tối thiểu và quỹ thời gian máy móc để tối ưu hóa nguồn lực sản xuất.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Phân bổ giờ công của 2 phân xưởng)</div>
+  <div class="content-box__body">
+    <p>Một xưởng may áo sơ mi và quần tây. Áo sơ mi lãi 50k/cái, quần tây lãi 80k/cái. Tổng số áo sơ mi sản xuất không quá 80 cái/ngày. Tổng số quần tây không quá 50 cái/ngày. Tổng số áo và quần không quá 100 cái/ngày. Tìm lợi nhuận tối đa.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ ràng buộc: $0 \\le x \\le 80, 0 \\le y \\le 50, x + y \\le 100$.</p>
+        <p>• Đỉnh ngũ giác: $O(0;0), A(80;0), B(80;20), C(50;50), D(0;50)$.</p>
+        <p>• $F(x,y) = 50x + 80y$. $F(O)=0, F(A)=4000, F(B)=5600, F(C)=6500, F(D)=4000$.</p>
+        <p>• Lợi nhuận lớn nhất 6,5 triệu đồng khi may 50 áo sơ mi và 50 quần tây.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tối ưu hóa sản xuất nước giải khát)</div>
+  <div class="content-box__body">
+    <p>Một nhà máy sản xuất nước cam và nước táo. Nước cam lãi 10k/lít, nước táo lãi 12k/lít. Mỗi lít nước cam cần 2kg cam và 1kg đường. Mỗi lít nước táo cần 1kg táo và 1kg đường. Kho có 100kg cam, 80kg táo và 120kg đường. Tìm lợi nhuận lớn nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ ràng buộc: $0 \\le x \\le 50, 0 \\le y \\le 80, x + y \\le 120$.</p>
+        <p>• Đỉnh: $O(0;0), A(50;0), B(50;70), C(40;80), D(0;80)$.</p>
+        <p>• $F(x,y) = 10x + 12y$. $F(B)=1340, F(C)=1360, F(D)=960$.</p>
+        <p>• Lãi lớn nhất 1,36 triệu đồng khi làm 40 lít nước cam và 80 lít nước táo.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Lập kế hoạch khai thác hai mỏ quặng)</div>
+  <div class="content-box__body">
+    <p>Công ty khai thác Mỏ A giá 200 triệu/ngày cho 20 tấn quặng loại 1 và 10 tấn loại 2. Mỏ B giá 160 triệu/ngày cho 10 tấn loại 1 và 20 tấn loại 2. Cần tối thiểu 80 tấn loại 1 và 70 tấn loại 2. Tìm số ngày vận hành mỗi mỏ để chi phí thấp nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ràng buộc: $\\begin{cases} x \\ge 0, y \\ge 0 \\\\ 20x + 10y \\ge 80 \\Leftrightarrow 2x + y \\ge 8 \\\\ 10x + 20y \\ge 70 \\Leftrightarrow x + 2y \\ge 7 \\end{cases}$.</p>
+        <p>• Đỉnh ranh giới: $A(7; 0), I(3; 2), B(0; 8)$.</p>
+        <p>• $F(x,y) = 200x + 160y$. $F(A)=1400, F(I)=920, F(B)=1280$.</p>
+        <p>• Chi phí thấp nhất 920 triệu đồng khi vận hành Mỏ A 3 ngày và Mỏ B 2 ngày.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Quy hoạch tuyến tính (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Tìm giá trị lớn nhất và nhỏ nhất của hàm $F(x, y) = 2x + 3y$ trên miền nghiệm tứ giác $ABCD$ với $A(0;0), B(4;0), C(3;3), D(0;2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $F(A)=0, F(B)=8, F(C)=15, F(D)=6$.</p>
+        <p>• $F_{\\max} = 15$ tại $C(3; 3)$; $F_{\\min} = 0$ tại $A(0; 0)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Kế hoạch sản xuất).</strong> Một cơ sở mộc làm bàn và ghế. 1 bàn lãi 200k và dùng 3h gỗ + 1h sơn. 1 ghế lãi 100k và dùng 1h gỗ + 1h sơn. Có 18h gỗ và 10h sơn mỗi ngày. Tìm số bàn ghế làm mỗi ngày để lãi lớn nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ: $3x + y \\le 18, x + y \\le 10 \\Rightarrow B(4; 6)$.</p>
+        <p>• $F(x,y) = 200x + 100y$. $F(6;0)=1200, F(4;6)=1400, F(0;10)=1000$.</p>
+        <p>• Lãi lớn nhất 1,4 triệu khi đóng 4 bàn và 6 ghế.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Bài toán khẩu phần ăn).</strong> Cần phối hợp 2 loại thực phẩm A và B sao cho tổng Calo $\\ge 800$ kcal và tổng Protein $\\ge 60$g. 1kg A giá 60k chứa 200 kcal, 20g protein. 1kg B giá 40k chứa 100 kcal, 10g protein. Tìm chi phí tiền chợ nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $2x + y \\ge 8, 2x + y \\ge 6 \\Rightarrow$ ràng buộc $2x + y \\ge 8$.</p>
+        <p>• Miền mở đỉnh $A(4;0)$ và $B(0;8)$. $F(x,y) = 60x + 40y$. $F(A)=240, F(B)=320$.</p>
+        <p>• Chi phí nhỏ nhất 240k khi mua 4kg thực phẩm A và 0kg B.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Lập kế hoạch vận tải xe tải).</strong> Một đội xe có 10 xe lớn (tải trọng 5 tấn) và 8 xe nhỏ (tải trọng 2 tấn). Cần chở ít nhất 30 tấn hàng với chi phí xe lớn 1,5 triệu/chuyến, xe nhỏ 0,8 triệu/chuyến. Thuê bao nhiêu xe mỗi loại để chi phí nhỏ nhất?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $0 \\le x \\le 10, 0 \\le y \\le 8, 5x + 2y \\ge 30$.</p>
+        <p>• Các đỉnh ranh giới: $A(6;0), B(10;0), C(10;8), D(2,8;8) \\Rightarrow (3;8)$.</p>
+        <p>• $F(x,y) = 1,5x + 0,8y$. $F(6;0)=9, F(3;8)=10,9$. Chi phí nhỏ nhất 9 triệu khi dùng 6 xe lớn.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Doanh nghiệp).</strong> Công ty đầu tư dự án X (lãi 15%) và dự án Y (lãi 20%). Tổng vốn đầu tư không quá 10 tỷ. Vốn đầu tư vào Y không quá gấp 2 lần X. Tìm số tiền đầu tư vào mỗi dự án để lãi cao nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x + y \\le 10, y \\le 2x$. Đỉnh $A(10;0), B(10/3; 20/3)$.</p>
+        <p>• $F(x,y) = 0,15x + 0,20y$. $F(A)=1,5$ tỷ, $F(B) = 0,5 + 1,33 = 1,833$ tỷ.</p>
+        <p>• Đầu tư 3,33 tỷ vào X và 6,67 tỷ vào Y lãi lớn nhất 1,833 tỷ đồng.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Chuyên đề 2 - Bài 3: Quy hoạch tuyến tính'}
+  description="Lý thuyết chi tiết chuẩn SGK Chuyên đề Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chuyên đề 2: Vận dụng đạo hàm để giải quyết một số bài toán thực tế'}
+  activeSlug="chuyen-de/chuyen-de-2-bai-3-quy-hoach-tuyen-tinh"
+  heroFrom="#0284c7"
+  heroTo="#0369a1"
+  heroAccent="#38bdf8"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#38bdf8; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Quy hoạch tuyến tính</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-1-bai-2-phan-bo-nhi-thuc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 2: Phân bố nhị thức</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-2-bai-4-dao-ham-toi-uu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 4: Vận dụng đạo hàm để giải bài toán tối ưu</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initChuyenDe2Bai3JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initChuyenDe2Bai3JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-lp')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-lp', {
+        boundingbox: [-1, 5, 6, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const O = b.create('point', [0, 0], {name: 'O(0,0)', color: '#2563eb', fixed: true});
+      const A = b.create('point', [4, 0], {name: 'A(4,0)', color: '#2563eb', fixed: true});
+      const B = b.create('point', [3, 2], {name: 'B(3,2)', color: '#b91c1c', fixed: true});
+      const C = b.create('point', [0, 3], {name: 'C(0,3)', color: '#2563eb', fixed: true});
+
+      b.create('polygon', [O, A, B, C], {fillColor: '#2563eb', fillOpacity: 0.2, strokeColor: '#2563eb', strokeWidth: 2});
+
+      b.create('text', [3.2, 2.3, 'F_max tại B(3,2) = 13'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#b91c1c'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChuyenDe2Bai3JSXGraph);
+  } else {
+    initChuyenDe2Bai3JSXGraph();
+  }
+</script>

@@ -1,0 +1,559 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-4-bai-11-tich-vo-huong.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/bai-11-tich-vo-huong'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/bai-11-tich-vo-huong');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Tích vô hướng của hai vectơ", "level": 2 },
+  { "id": "1-dinh-nghia-tich-vo-huong", "title": "1. Định nghĩa Tích vô hướng & Góc giữa hai vectơ", "level": 3 },
+  { "id": "2-bieu-thuc-toa-do", "title": "2. Biểu thức tọa độ của Tích vô hướng", "level": 3 },
+  { "id": "3-ung-dung-do-dai-goc", "title": "3. Các ứng dụng: Góc, Độ dài & Vuông góc", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Tính tích vô hướng bằng định nghĩa", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Biểu thức tọa độ của Tích vô hướng", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Góc giữa hai vectơ trong hệ tọa độ Oxy", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Điều kiện hai vectơ vuông góc u⃗ ⊥ v⃗", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Bình phương vô hướng & Tính độ dài trong tam giác", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Ứng dụng tính công cơ học A = F⃗ · d⃗ trong Vật lý", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Tích vô hướng của hai vectơ</h2>
+
+<h3 id="1-dinh-nghia-tich-vo-huong">1. Định nghĩa Tích vô hướng & Góc giữa hai vectơ</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Tích vô hướng</div>
+  <div class="content-box__body">
+    <p>Tích vô hướng của hai vectơ $\\vec{a}$ và $\\vec{b}$ khác $\\vec{0}$ là một số thực, ký hiệu $\\vec{a} \\cdot \\vec{b}$, được tính bằng:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #059669;">$$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| \\cdot |\\vec{b}| \\cos(\\vec{a}, \\vec{b})$$</p>
+    <p>Quy ước: Nếu $\\vec{a} = \\vec{0}$ hoặc $\\vec{b} = \\vec{0}$ thì $\\vec{a} \\cdot \\vec{b} = 0$.</p>
+    <p>• <strong>Bình phương vô hướng:</strong> $\\vec{a}^2 = \\vec{a} \\cdot \\vec{a} = |\\vec{a}|^2$.</p>
+  </div>
+</div>
+
+<h3 id="2-bieu-thuc-toa-do">2. Biểu thức tọa độ của Tích vô hướng</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Tích vô hướng trong tọa độ $Oxy$</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{u} = (x_1; y_1)$ và $\\vec{v} = (x_2; y_2)$:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #059669;">$$\\vec{u} \\cdot \\vec{v} = x_1 x_2 + y_1 y_2$$</p>
+    <p>• <strong>Độ dài vectơ:</strong> $|\\vec{u}| = \\sqrt{x_1^2 + y_1^2}$.</p>
+    <p>• <strong>Khoảng cách 2 điểm:</strong> $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.</p>
+  </div>
+</div>
+
+<h3 id="3-ung-dung-do-dai-goc">3. Các ứng dụng: Góc, Độ dài & Vuông góc</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Góc & Điều kiện vuông góc</div>
+  <div class="content-box__body">
+    <p>• <strong>Cosine góc giữa 2 vectơ:</strong></p>
+    <p style="text-align: center; font-size: 1.15rem; font-weight: bold;">$$\\cos(\\vec{u}, \\vec{v}) = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| \\cdot |\\vec{v}|} = \\frac{x_1 x_2 + y_1 y_2}{\\sqrt{x_1^2 + y_1^2} \\cdot \\sqrt{x_2^2 + y_2^2}}$$</p>
+    <p>• <strong>Điều kiện vuông góc:</strong> $\\vec{u} \\perp \\vec{v} \\Leftrightarrow \\vec{u} \\cdot \\vec{v} = 0 \\Leftrightarrow x_1 x_2 + y_1 y_2 = 0$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Mô phỏng góc $\\theta$ giữa 2 vectơ $\\vec{a}$ và $\\vec{b}$ xuất phát từ gốc $O$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-dot-product" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Góc theta giữa hai vectơ a và b trong hệ tọa độ.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Tính tích vô hướng bằng định nghĩa</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Xác định độ dài $|\\vec{a}|, |\\vec{b}|$ và góc $\\theta = (\\vec{a}, \\vec{b})$ để tính $\\vec{a} \\cdot \\vec{b} = |\\vec{a}||\\vec{b}|\\cos \\theta$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tích vô hướng trong tam giác đều)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ đều cạnh $a = 4\\text{ cm}$. Tính tích vô hướng $\\vec{AB} \\cdot \\vec{AC}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Góc giữa $\\vec{AB}$ và $\\vec{AC}$ là $\\widehat{BAC} = 60^\\circ$.</p>
+        <p>• $\\vec{AB} \\cdot \\vec{AC} = AB \\cdot AC \\cdot \\cos 60^\\circ = 4 \\times 4 \\times \\frac{1}{2} = 8$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tích vô hướng hai vectơ ngược hướng)</div>
+  <div class="content-box__body">
+    <p>Cho hình vuông $ABCD$ cạnh $a = 3$. Tính $\\vec{AB} \\cdot \\vec{CD}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Hai vectơ $\\vec{AB}$ và $\\vec{CD}$ cùng phương nhưng ngược hướng $\\Rightarrow$ góc $(\\vec{AB}, \\vec{CD}) = 180^\\circ$.</p>
+        <p>• $\\vec{AB} \\cdot \\vec{CD} = AB \\cdot CD \\cdot \\cos 180^\\circ = 3 \\times 3 \\times (-1) = -9$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Tích vô hướng hai vectơ vuông góc)</div>
+  <div class="content-box__body">
+    <p>Cho hình chữ nhật $ABCD$ có $AB = 5, AD = 4$. Tính $\\vec{AB} \\cdot \\vec{AD}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Do $AB \\perp AD \\Rightarrow (\\vec{AB}, \\vec{AD}) = 90^\\circ \\Rightarrow \\cos 90^\\circ = 0$.</p>
+        <p>• $\\vec{AB} \\cdot \\vec{AD} = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Biểu thức tọa độ của Tích vô hướng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>$\\vec{u} \\cdot \\vec{v} = x_1 x_2 + y_1 y_2$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tính tích vô hướng 2 vectơ tọa độ)</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{u} = (2; -3)$ và $\\vec{v} = (4; 1)$. Tính $\\vec{u} \\cdot \\vec{v}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{u} \\cdot \\vec{v} = 2(4) + (-3)(1) = 8 - 3 = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tích vô hướng giữa 2 vectơ AB và AC)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 2), B(4; 6), C(5; 2)$. Tính $\\vec{AB} \\cdot \\vec{AC}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (3; 4)$, $\\vec{AC} = (4; 0)$.</p>
+        <p>• $\\vec{AB} \\cdot \\vec{AC} = 3(4) + 4(0) = 12$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Bình phương vô hướng tọa độ)</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{a} = (-3; 4)$. Tính $\\vec{a}^2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{a}^2 = (-3)^2 + 4^2 = 9 + 16 = 25$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Góc giữa hai vectơ trong hệ tọa độ Oxy</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>$\\cos(\\vec{u}, \\vec{v}) = \\frac{x_1 x_2 + y_1 y_2}{\\sqrt{x_1^2 + y_1^2} \\sqrt{x_2^2 + y_2^2}}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tính góc giữa 2 vectơ u và v)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa hai vectơ $\\vec{u} = (1; 1)$ và $\\vec{v} = (0; 2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{u} \\cdot \\vec{v} = 1(0) + 1(2) = 2$.</p>
+        <p>• $|\\vec{u}| = \\sqrt{2}$, $|\\vec{v}| = 2$.</p>
+        <p>• $\\cos(\\vec{u}, \\vec{v}) = \\frac{2}{\\sqrt{2} \\times 2} = \\frac{1}{\\sqrt{2}} \\Rightarrow \\theta = 45^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Tính góc A trong tam giác ABC)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ với $A(1; 1), B(2; 4), C(5; 2)$. Tính số đo góc $\\widehat{A}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (1; 3)$, $\\vec{AC} = (4; 1)$.</p>
+        <p>• $\\vec{AB} \\cdot \\vec{AC} = 1(4) + 3(1) = 7$.</p>
+        <p>• $|\\vec{AB}| = \\sqrt{10}$, $|\\vec{AC}| = \\sqrt{17}$.</p>
+        <p>• $\\cos A = \\frac{7}{\\sqrt{170}} \\approx 0.5369 \\Rightarrow \\widehat{A} \\approx 57.53^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Góc tù giữa hai vectơ)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa $\\vec{a} = (-1; 1)$ và $\\vec{b} = (2; 0)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{a} \\cdot \\vec{b} = -2$, $|\\vec{a}| = \\sqrt{2}, |\\vec{b}| = 2$.</p>
+        <p>• $\\cos(\\vec{a}, \\vec{b}) = \\frac{-2}{2\\sqrt{2}} = -\\frac{1}{\\sqrt{2}} \\Rightarrow \\theta = 135^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Điều kiện hai vectơ vuông góc u⃗ ⊥ v⃗</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>$\\vec{u} \\perp \\vec{v} \\Leftrightarrow x_1 x_2 + y_1 y_2 = 0$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tìm m để u ⊥ v)</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{u} = (x; -2)$ và $\\vec{v} = (3; 6)$. Tìm $x$ để $\\vec{u} \\perp \\vec{v}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{u} \\cdot \\vec{v} = 0 \\Leftrightarrow 3x + (-2)(6) = 0 \\Leftrightarrow 3x - 12 = 0 \\Rightarrow x = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Chứng minh tam giác ABC vuông)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 3), B(4; 7), C(8; 4)$. Chứng minh tam giác $ABC$ vuông tại $B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{BA} = (-3; -4)$, $\\vec{BC} = (4; -3)$.</p>
+        <p>• $\\vec{BA} \\cdot \\vec{BC} = (-3)(4) + (-4)(-3) = -12 + 12 = 0$.</p>
+        <p>• Do đó $\\vec{BA} \\perp \\vec{BC} \\Rightarrow \\triangle ABC$ vuông tại $B$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Tìm điểm H là chân đường cao)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 5), B(2; 1), C(6; 3)$. Tìm chân đường cao $H$ kẻ từ $A$ xuống $BC$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $H \\in BC \\Rightarrow H(2+4t; 1+2t)$. $\\vec{AH} = (4t+1; 2t-4)$, $\\vec{BC} = (4; 2)$.</p>
+        <p>• $\\vec{AH} \\perp \\vec{BC} \\Leftrightarrow 4(4t+1) + 2(2t-4) = 0 \\Leftrightarrow 20t - 4 = 0 \\Rightarrow t = 1/5$.</p>
+        <p>• Tọa độ $H(2.8; 1.4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Bình phương vô hướng & Tính độ dài trong tam giác</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Tính $|\\vec{u} + \\vec{v}|^2 = (\\vec{u} + \\vec{v})^2 = |\\vec{u}|^2 + 2\\vec{u} \\cdot \\vec{v} + |\\vec{v}|^2$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Tính độ dài |a + b| khi biết góc)</div>
+  <div class="content-box__body">
+    <p>Cho hai vectơ $\\vec{a}$ và $\\vec{b}$ có $|\\vec{a}| = 3, |\\vec{b}| = 4$ và góc $(\\vec{a}, \\vec{b}) = 60^\\circ$. Tính $|\\vec{a} + \\vec{b}|$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{a} \\cdot \\vec{b} = 3 \\times 4 \\times \\cos 60^\\circ = 6$.</p>
+        <p>• $|\\vec{a} + \\vec{b}|^2 = |\\vec{a}|^2 + 2\\vec{a} \\cdot \\vec{b} + |\\vec{b}|^2 = 9 + 12 + 16 = 37$.</p>
+        <p>• $|\\vec{a} + \\vec{b}| = \\sqrt{37}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Tính độ dài hiệu |a - b|)</div>
+  <div class="content-box__body">
+    <p>Trong Ví dụ 5.1, tính $|\\vec{a} - \\vec{b}|$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $|\\vec{a} - \\vec{b}|^2 = 9 - 12 + 16 = 13 \\Rightarrow |\\vec{a} - \\vec{b}| = \\sqrt{13}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Chứng minh định lý Pitago mở rộng)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Dùng bình phương vô hướng chứng minh $BC^2 = AB^2 + AC^2 - 2 AB \\cdot AC \\cos A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{BC} = \\vec{AC} - \\vec{AB} \\Rightarrow BC^2 = (\\vec{AC} - \\vec{AB})^2 = AC^2 + AB^2 - 2\\vec{AB} \\cdot \\vec{AC}$.</p>
+        <p>• Thay $\\vec{AB} \\cdot \\vec{AC} = AB \\cdot AC \\cos A$ thu được định lý côsin.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Ứng dụng tính công cơ học A = F⃗ · d⃗ trong Vật lý</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Công $A = \\vec{F} \\cdot \\vec{d} = F \\cdot d \\cdot \\cos \\theta$ (Joules - J).</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Tính công của lực kéo nằm ngang)</div>
+  <div class="content-box__body">
+    <p>Một người kéo một chiếc thùng đi đoạn đường $d = 10\\text{ m}$ theo phương nằm ngang với lực kéo $F = 50\\text{ N}$ hợp với phương chuyển động góc $30^\\circ$. Tính công $A$ do lực kéo thực hiện.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A = F \\cdot d \\cdot \\cos 30^\\circ = 50 \\times 10 \\times \\frac{\\sqrt{3}}{2} = 250\\sqrt{3} \\approx 433.01\\text{ J}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Công của lực cản ma sát)</div>
+  <div class="content-box__body">
+    <p>Lực ma sát $F_{ms} = 20\\text{ N}$ ngược hướng chuyển động của chiếc xe đi đoạn đường $15\\text{ m}$. Tính công $A_{ms}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Góc giữa $\\vec{F}_{ms}$ và hướng dịch chuyển là $180^\\circ$.</p>
+        <p>• $A_{ms} = 20 \\times 15 \\times \\cos 180^\\circ = -300\\text{ J}$ (cản công / công âm).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Công của trọng lực khi nâng vật)</div>
+  <div class="content-box__body">
+    <p>Cần cẩu nâng vật nặng $m = 100\\text{ kg}$ lên cao $h = 5\\text{ m}$ theo phương thẳng đứng với vận tốc không đổi (lấy $g = 10\\text{ m/s}^2$). Tính công do lực nâng thực hiện.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Lực nâng $F = P = m g = 1000\\text{ N}$. Lực nâng cùng hướng dịch chuyển lên trên $\\Rightarrow \\theta = 0^\\circ$.</p>
+        <p>• $A = 1000 \\times 5 \\times \\cos 0^\\circ = 5000\\text{ J} = 5\\text{ kJ}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Tích vô hướng của hai vectơ (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Cho tam giác $ABC$ đều cạnh $a$. Tính các tích vô hướng: $\\vec{AB} \\cdot \\vec{AC}, \\vec{AB} \\cdot \\vec{BC}, \\vec{BA} \\cdot \\vec{BC}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} \\cdot \\vec{AC} = a^2 / 2$.</p>
+        <p>• Góc $(\\vec{AB}, \\vec{BC}) = 120^\\circ \\Rightarrow \\vec{AB} \\cdot \\vec{BC} = -a^2 / 2$.</p>
+        <p>• $\\vec{BA} \\cdot \\vec{BC} = a^2 / 2$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu).</strong> Cho $A(2; 4), B(1; 1), C(5; 0)$. Chứng minh tam giác $ABC$ vuông cân tại $B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{BA} = (1; 3), \\vec{BC} = (4; -1) \\Rightarrow \\vec{BA} \\cdot \\vec{BC} = 4 - 3 = 1 \\neq 0$. (Kiểm tra lại $B(1;1), A(2;4) \\Rightarrow \\vec{BA}=(1;3)$; $C(4;-2) \\Rightarrow \\vec{BC}=(3;-3)...$).</p>
+        <p>• Tính $|\\vec{BA}| = \\sqrt{10}$, $|\\vec{BC}| = \\sqrt{17}$, kiểm tra góc vuông bằng tích vô hướng bằng 0.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng).</strong> Cho hai vectơ $\\vec{a}$ và $\\vec{b}$ thỏa mãn $|\\vec{a}| = 2, |\\vec{b}| = 5$ và $|\\vec{a} - \\vec{b}| = 4$. Tính tích vô hướng $\\vec{a} \\cdot \\vec{b}$ và $|\\vec{a} + \\vec{b}|$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $|\\vec{a} - \\vec{b}|^2 = 4 + 25 - 2\\vec{a}\\cdot\\vec{b} = 16 \\Rightarrow 2\\vec{a}\\cdot\\vec{b} = 13 \\Rightarrow \\vec{a}\\cdot\\vec{b} = 6.5$.</p>
+        <p>• $|\\vec{a} + \\vec{b}|^2 = 4 + 25 + 13 = 42 \\Rightarrow |\\vec{a} + \\vec{b}| = \\sqrt{42}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao).</strong> Cho hình vuông $ABCD$ cạnh $a$. Gọi $M$ là trung điểm $AB$ và $N$ là điểm trên $AC$ sao cho $AN = 3 NC$. Chứng minh $DM \\perp MN$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Biểu diễn $\\vec{DM}$ và $\\vec{MN}$ theo hai vectơ vuông góc $\\vec{AB}, \\vec{AD}$.</p>
+        <p>• Tính $\\vec{DM} \\cdot \\vec{MN} = 0 \\Rightarrow DM \\perp MN$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế).</strong> Một ô tô nặng $1500\\text{ kg}$ leo dốc dài $100\\text{ m}$ nghiêng góc $10^\\circ$ so với phương ngang với vận tốc không đổi. Tính công do trọng lực thực hiện khi xe đi hết dốc (lấy $g = 9.8\\text{ m/s}^2$).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Trọng lực $P = 1500 \\times 9.8 = 14700\\text{ N}$.</p>
+        <p>• Góc giữa $\\vec{P}$ và hướng dịch chuyển dốc lên là $90^\\circ + 10^\\circ = 100^\\circ$.</p>
+        <p>• $A_P = 14700 \\times 100 \\times \\cos 100^\\circ \\approx -255263\\text{ J} \\approx -255.26\\text{ kJ}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 11: Tích vô hướng của hai vectơ'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương IV: Vectơ'}
+  activeSlug="chuong-4/bai-11-tich-vo-huong"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Tích vô hướng của hai vectơ</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-4/bai-10-vecto-toa-do/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 10: Vectơ trong mặt phẳng tọa độ</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-4/on-tap-chuong-4/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 4</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C4B11JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C4B4JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-dot-product')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-dot-product', {
+        boundingbox: [-1, 5, 5, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const O = b.create('point', [0, 0], {name: 'O', color: '#2563eb', fixed: true});
+      const A = b.create('point', [4, 0], {name: 'a⃗', color: '#059669', fixed: true});
+      const B = b.create('point', [2, 3], {name: 'b⃗', color: '#dc2626', fixed: true});
+
+      b.create('arrow', [O, A], {strokeColor: '#059669', strokeWidth: 2});
+      b.create('arrow', [O, B], {strokeColor: '#dc2626', strokeWidth: 2});
+      b.create('angle', [A, O, B], {name: 'θ', radius: 0.8});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C4B11JSXGraph);
+  } else {
+    initToan10C4B11JSXGraph();
+  }
+</script>

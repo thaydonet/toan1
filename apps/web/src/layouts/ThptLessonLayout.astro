@@ -1,0 +1,392 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { ThptBankPracticePanel } from '../components/hoc-toan/ThptBankPracticePanel';
+import { navigation } from '../lib/hoc-toan/thpt/navigation';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../lib/seo';
+import '../styles/thpt-lesson.css';
+
+interface TocItem {
+  id: string;
+  title: string;
+  level: 2 | 3;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  grade: number;
+  chapterLabel: string;
+  activeSlug: string;
+  heroFrom?: string;
+  heroTo?: string;
+  heroAccent?: string;
+  chips?: string[];
+  toc?: TocItem[];
+  hasJsxGraph?: boolean;
+}
+
+const {
+  title,
+  description = `Lý thuyết, dạng toán, ví dụ minh họa và trắc nghiệm ${title} — Toán ${Astro.props.grade} Kết nối tri thức.`,
+  grade,
+  chapterLabel,
+  activeSlug,
+  heroFrom = '#0f5132',
+  heroTo = '#047857',
+  heroAccent = '#34d399',
+  chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'],
+  toc = [],
+  hasJsxGraph = false,
+} = Astro.props;
+
+const safeGrade = (grade === 10 || grade === 11 || grade === 12 ? grade : 10) as 10 | 11 | 12;
+const cleanActiveSlug = activeSlug.replace(/^\/+|\/+$/g, '');
+const canonicalPath = `/hoc-toan/lop-${safeGrade}/${cleanActiveSlug}/`;
+const gradeHref = `/hoc-toan/lop-${safeGrade}/`;
+const gradeName = `Toán ${safeGrade}`;
+const gradeEmoji = safeGrade === 12 ? '📕' : safeGrade === 11 ? '📗' : '📘';
+const currentGradeNav = navigation.find((g) => g.grade === safeGrade);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'LearningResource',
+      name: `${title} — ${gradeName}`,
+      description,
+      url: toAbsoluteUrl(canonicalPath),
+      inLanguage: 'vi',
+      educationalLevel: `Lớp ${safeGrade}`,
+      learningResourceType: 'lesson',
+      isAccessibleForFree: true,
+      teaches: title,
+      isPartOf: {
+        '@type': 'Course',
+        name: `${gradeName} — ${chapterLabel}`,
+        url: toAbsoluteUrl(gradeHref),
+      },
+    },
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Học Toán', path: '/hoc-toan/' },
+      { name: gradeName, path: gradeHref },
+      { name: title, path: canonicalPath },
+    ]),
+  ],
+};
+---
+
+<BaseLayout
+  title={`${title} — ${gradeName} | TOAN1.COM`}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Fragment slot="head">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+      crossorigin="anonymous"
+    />
+    <script
+      is:inline
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+      crossorigin="anonymous"></script>
+    <script
+      is:inline
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+      crossorigin="anonymous"
+      onload="const root = document.querySelector('.thpt-lesson-scope'); if (root && window.renderMathInElement) { window.renderMathInElement(root, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false }); }"
+    ></script>
+    {
+      hasJsxGraph && (
+        <>
+          <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/jsxgraph@1.12.2/distrib/jsxgraph.css"
+          />
+          <script
+            is:inline
+            src="https://cdn.jsdelivr.net/npm/jsxgraph@1.12.2/distrib/jsxgraphcore.js"
+          />
+        </>
+      )
+    }
+  </Fragment>
+
+  <div class="thpt-lesson-scope" data-grade={safeGrade} data-lesson-key={`thpt-${safeGrade}/${cleanActiveSlug}`}>
+    <div class="thpt-sidebar-backdrop" id="thptSidebarBackdrop"></div>
+
+    <div class="thpt-shell">
+      <aside class="thpt-sidebar" id="thptSidebar" aria-label={`Mục lục ${gradeName}`}>
+        <div class="sidebar-inner">
+          <div style="padding: 0 0.75rem 0.75rem; border-bottom: 1px dashed var(--border); margin-bottom: 0.75rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <a href={gradeHref} style="font-weight:800; font-size:0.95rem; color:var(--text); text-decoration:none;">
+              {gradeEmoji} {gradeName} · KNTT
+            </a>
+            <button
+              type="button"
+              id="thptSidebarClose"
+              aria-label="Đóng mục lục"
+              style="background:none; border:none; font-size:1.1rem; cursor:pointer; color:var(--text-muted); padding:0.15rem 0.4rem;"
+            >
+              ✕
+            </button>
+          </div>
+
+          {
+            currentGradeNav?.chapters.map((chapter) => {
+              const hasActive = chapter.lessons.some(
+                (l) => l.slug === cleanActiveSlug || cleanActiveSlug.endsWith(l.slug),
+              );
+              return (
+                <details class="sidebar-chapter" open={hasActive || undefined} style="margin-bottom:0.55rem;">
+                  <summary
+                    class="sidebar-chapter-label"
+                    style="cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; padding:0.35rem 0.6rem; border-radius:0.45rem; font-weight:700;"
+                  >
+                    <span>{chapter.title}</span>
+                  </summary>
+                  <ul class="sidebar-lessons">
+                    {chapter.lessons.map((lesson) => {
+                      const href = `/hoc-toan/lop-${safeGrade}/${lesson.slug}/`;
+                      const isActive =
+                        cleanActiveSlug === lesson.slug || cleanActiveSlug.endsWith(lesson.slug);
+                      return (
+                        <li>
+                          <a
+                            href={href}
+                            class={`sidebar-lesson${isActive ? ' is-active' : ''}`}
+                          >
+                            <span class="lesson-dot" />
+                            <span>{lesson.title}</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              );
+            })
+          }
+
+          <div style="margin-top:1rem; padding-top:0.75rem; border-top:1px dashed var(--border); display:flex; flex-direction:column; gap:0.35rem;">
+            <a class="sidebar-lesson" href="/hoc-toan/?cap=thpt">← Tất cả lớp THPT</a>
+            <a class="sidebar-lesson" href="/giai-toan/">🧮 Máy tính Super</a>
+            <a class="sidebar-lesson" href={`/dau-truong-toan/lop-${safeGrade}/`}>🏆 Đấu trường {gradeName}</a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="thpt-content-area">
+        <button type="button" class="thpt-mobile-sidebar-btn" id="thptSidebarToggle">
+          ☰ Mục lục {gradeName}
+        </button>
+
+        <div class="thpt-layout-grid">
+          <article class="lmdx-article" style="min-width:0;">
+            <div
+              class="lmdx-hero"
+              style={`--hero-from:${heroFrom};--hero-to:${heroTo};--hero-accent:${heroAccent};`}
+            >
+              <div class="lmdx-hero__content">
+                <nav class="lmdx-breadcrumb" aria-label="Đường dẫn">
+                  <a href="/hoc-toan/">Học Toán</a>
+                  <span aria-hidden="true">›</span>
+                  <a href="/hoc-toan/?cap=thpt">THPT</a>
+                  <span aria-hidden="true">›</span>
+                  <a href={gradeHref}>{gradeName}</a>
+                  <span aria-hidden="true">›</span>
+                  <span>{chapterLabel}</span>
+                </nav>
+                <h1 class="lmdx-hero__title">{title}</h1>
+                {description && <p class="lmdx-hero__desc">{description}</p>}
+                <div class="lmdx-hero__chips">
+                  {chips.map((chip) => <span class="hero-chip">{chip}</span>)}
+                </div>
+              </div>
+              <div class="lmdx-hero__art" aria-hidden="true">
+                <slot name="hero-art" />
+              </div>
+            </div>
+
+            <div class="lmdx-content" id="lessonContent">
+              <div class="prose" id="panel-ly-thuyet">
+                <slot name="ly-thuyet" />
+              </div>
+              {
+                Astro.slots.has('bai-tap') && (
+                  <div class="prose" id="panel-bai-tap" style="margin-top: 2.5rem;">
+                    <slot name="bai-tap" />
+                  </div>
+                )
+              }
+              {
+                Astro.slots.has('trac-nghiem') && (
+                  <div class="prose" id="panel-trac-nghiem" style="margin-top: 2.5rem;">
+                    <slot name="trac-nghiem" />
+                  </div>
+                )
+              }
+            </div>
+
+            <div class="thpt-bridge-card">
+              <div>
+                <strong style="display:block; font-size:0.95rem;">Hoàn thành bài học &amp; khám phá thêm</strong>
+                <span style="font-size:0.84rem; color:var(--text-muted);">
+                  Lưu tiến độ ngay trên trình duyệt, tính nhanh với Máy tính Super hoặc thi thử theo lớp.
+                </span>
+              </div>
+              <div class="thpt-bridge-actions">
+                <button
+                  type="button"
+                  id="thptMarkCompleteBtn"
+                  class="thpt-action-btn thpt-action-btn--primary"
+                  data-key={`thpt-${safeGrade}/${cleanActiveSlug}`}
+                >
+                  ✓ Đánh dấu đã học xong
+                </button>
+                <a class="thpt-action-btn" href="/giai-toan/">🧮 Máy tính Super</a>
+                <a class="thpt-action-btn" href={`/dau-truong-toan/lop-${safeGrade}/`}>🏆 Đấu trường {gradeName}</a>
+              </div>
+            </div>
+
+            <section id="ngan-hang-d1" style="margin-top:1.5rem;">
+              <ThptBankPracticePanel client:visible grade={safeGrade} />
+            </section>
+
+            <p style="margin-top:1.25rem; font-size:0.8rem; color:var(--text-muted); text-align:center;">
+              Tài liệu học tập &amp; tham khảo biên soạn cùng hệ sinh thái{' '}
+              <a
+                href="https://booktoan.com/"
+                target="_blank"
+                rel="noopener"
+                style="color:var(--accent); font-weight:600; text-decoration:underline;"
+              >
+                Booktoan.com
+              </a>
+              .
+            </p>
+          </article>
+
+          {
+            toc.length > 0 && (
+              <aside class="thpt-toc" aria-label="Mục lục bài học">
+                <div class="thpt-toc-title">Mục lục</div>
+                <ul class="thpt-toc-list">
+                  {toc
+                    .filter((item) => item.level === 2)
+                    .map((item) => (
+                      <li>
+                        <a href={`#${item.id}`}>{item.title}</a>
+                      </li>
+                    ))}
+                </ul>
+              </aside>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const scope = document.querySelector('.thpt-lesson-scope');
+    if (!scope) return;
+
+    // Mobile sidebar toggle
+    const sidebar = document.getElementById('thptSidebar');
+    const backdrop = document.getElementById('thptSidebarBackdrop');
+    const openBtn = document.getElementById('thptSidebarToggle');
+    const closeBtn = document.getElementById('thptSidebarClose');
+    const setOpen = (open) => {
+      sidebar?.classList.toggle('is-open', open);
+      backdrop?.classList.toggle('is-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    openBtn?.addEventListener('click', () => setOpen(true));
+    closeBtn?.addEventListener('click', () => setOpen(false));
+    backdrop?.addEventListener('click', () => setOpen(false));
+
+    // Local progress toggle
+    const STORAGE_KEY = 'toan1:hoc-toan-secondary-progress:v1';
+    const doneBtn = document.getElementById('thptMarkCompleteBtn');
+    const key = doneBtn?.getAttribute('data-key');
+    const readMap = () => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    };
+    const syncBtn = () => {
+      if (!doneBtn || !key) return;
+      const done = Boolean(readMap()[key]);
+      doneBtn.classList.toggle('is-done', done);
+      doneBtn.textContent = done ? '✅ Đã học xong bài này' : '✓ Đánh dấu đã học xong';
+    };
+    syncBtn();
+    doneBtn?.addEventListener('click', () => {
+      if (!key) return;
+      const map = readMap();
+      if (map[key]) delete map[key];
+      else map[key] = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      } catch {
+        /* ignore */
+      }
+      syncBtn();
+    });
+
+    // TOC scrollspy
+    const tocLinks = scope.querySelectorAll('.thpt-toc-list a');
+    const headings = scope.querySelectorAll('.lmdx-content h2, .lmdx-content h3');
+    if (tocLinks.length && headings.length && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting && e.target.id) {
+              tocLinks.forEach((a) => a.parentElement?.classList.remove('active'));
+              const active = scope.querySelector(`.thpt-toc-list a[href="#${e.target.id}"]`);
+              active?.parentElement?.classList.add('active');
+            }
+          });
+        },
+        { rootMargin: '-80px 0px -65% 0px' },
+      );
+      headings.forEach((h) => io.observe(h));
+    }
+
+    // Retry KaTeX auto-render if loaded after DOM
+    let tries = 0;
+    const ensureMath = () => {
+      if (window.renderMathInElement) {
+        try {
+          window.renderMathInElement(scope, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      if (tries++ < 25) setTimeout(ensureMath, 150);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureMath);
+    } else {
+      ensureMath();
+    }
+  })();
+</script>

@@ -5,6 +5,40 @@ import {
   exportSolutionToPng,
   extractAnswerLatex,
 } from './export';
+import { renderFunctionGraph, renderVariationTable } from './graph';
+import { renderGeometryVisual } from './geometry-viz';
+import { buildForumAskUrl, buildShareUrl, classifyMathTopic } from './platform-links';
+import {
+  askSocraticTutor,
+  buildProgressiveHints,
+  checkStudentAnswer,
+  fetchTutorQuota,
+} from './tutor';
+
+const TUTOR_MAX_TURNS = 8;
+
+function normalizeViewMode(mode) {
+  if (mode === 'steps-first') return 'steps-first';
+  if (mode === 'hints-only') return 'hints-only';
+  return 'answer-first';
+}
+
+function renderKatexSafe(el) {
+  if (el && window.renderMathInElement && window.katex) {
+    try {
+      window.renderMathInElement(el, {
+        throwOnError: false,
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+        ],
+        trust: true,
+      });
+    } catch {
+      /* ignore katex error */
+    }
+  }
+}
 
 function flashButton(btn, label, isSuccess = true) {
   const original = btn.dataset.label || btn.textContent;
@@ -35,16 +69,32 @@ window.copyText = (btn) => {
 };
 
 export function createChatUI(chatArea, opts = {}) {
-  let currentViewMode = opts.viewMode === 'steps-first' ? 'steps-first' : 'answer-first';
+  let currentViewMode = normalizeViewMode(opts.viewMode);
+  let canAssignClass = Boolean(opts.canAssignClass);
   const onFillInput = typeof opts.onFillInput === 'function' ? opts.onFillInput : null;
   const onRetryWithAi = typeof opts.onRetryWithAi === 'function' ? opts.onRetryWithAi : null;
+  const onToggleFavorite =
+    typeof opts.onToggleFavorite === 'function' ? opts.onToggleFavorite : null;
+  const onAssignClass = typeof opts.onAssignClass === 'function' ? opts.onAssignClass : null;
+
+  function setCanAssignClass(next) {
+    canAssignClass = Boolean(next);
+  }
+
+  function syncFavoriteButton(historyId, isFavorite) {
+    chatArea.querySelectorAll(`.sc-fav-btn[data-history-id="${historyId}"]`).forEach((btn) => {
+      btn.classList.toggle('is-active', isFavorite);
+      btn.textContent = isFavorite ? '⭐ Đã lưu' : '☆ Yêu thích';
+      btn.setAttribute('aria-pressed', isFavorite ? 'true' : 'false');
+    });
+  }
 
   function getViewMode() {
     return currentViewMode;
   }
 
   function setViewMode(mode) {
-    currentViewMode = mode === 'steps-first' ? 'steps-first' : 'answer-first';
+    currentViewMode = normalizeViewMode(mode);
     const isStepsFirst = currentViewMode === 'steps-first';
     chatArea.querySelectorAll('.sc-result[data-has-steps="true"]').forEach((resEl) => {
       resEl.classList.toggle('is-steps-first', isStepsFirst);
@@ -53,6 +103,322 @@ export function createChatUI(chatArea, opts = {}) {
         panel.open = isStepsFirst;
       }
     });
+    if (currentViewMode !== 'hints-only') {
+      chatArea.querySelectorAll('.sc-result.is-hint-locked').forEach((resEl) => {
+        resEl.classList.remove('is-hint-locked');
+      });
+    }
+  }
+
+  function buildTutorDrawer(query, result) {
+    const drawer = document.createElement('div');
+    drawer.className = 'sc-tutor-drawer';
+    drawer.hidden = true;
+
+    let hintLevel = 1;
+    let stuckStepIndex;
+    let initialized = false;
+    let userTurns = 0;
+    const messages = [];
+
+    const head = document.createElement('div');
+    head.className = 'sc-tutor-head';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'sc-tutor-title-wrap';
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = '🎓 Gia sư AI Socratic';
+    const quotaEl = document.createElement('span');
+    quotaEl.className = 'sc-tutor-quota';
+    quotaEl.textContent = 'Đang kiểm tra lượt...';
+    titleWrap.append(titleEl, quotaEl);
+
+    const levelWrap = document.createElement('div');
+    levelWrap.className = 'sc-tutor-levels';
+    [1, 2, 3].forEach((lvl) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `sc-tutor-lvl-btn${lvl === 1 ? ' is-active' : ''}`;
+      btn.textContent = `Mức ${lvl}`;
+      btn.addEventListener('click', () => {
+        hintLevel = lvl;
+        levelWrap.querySelectorAll('.sc-tutor-lvl-btn').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+      });
+      levelWrap.appendChild(btn);
+    });
+    head.append(titleWrap, levelWrap);
+    drawer.appendChild(head);
+
+    const chips = document.createElement('div');
+    chips.className = 'sc-tutor-chips';
+    const stepCount = Math.min(5, Array.isArray(result.steps) ? result.steps.length : 0);
+    for (let i = 1; i <= stepCount; i++) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sc-tutor-chip';
+      chip.textContent = `Em kẹt ở Bước ${i}`;
+      chip.addEventListener('click', () => {
+        stuckStepIndex = i;
+        void sendTutorMsg(`Em bị kẹt ở Bước ${i}, thầy/cô gợi ý giúp em cách làm ạ.`);
+      });
+      chips.appendChild(chip);
+    }
+    const ideaChip = document.createElement('button');
+    ideaChip.type = 'button';
+    ideaChip.className = 'sc-tutor-chip';
+    ideaChip.textContent = 'Giải thích ý tưởng';
+    ideaChip.addEventListener('click', () => {
+      stuckStepIndex = undefined;
+      void sendTutorMsg('Thầy/cô gợi ý ý tưởng chính để giải bài này giúp em ạ.');
+    });
+    chips.appendChild(ideaChip);
+    drawer.appendChild(chips);
+
+    const thread = document.createElement('div');
+    thread.className = 'sc-tutor-thread';
+    const intro = document.createElement('div');
+    intro.className = 'sc-tutor-msg is-tutor';
+    intro.textContent =
+      'Chào em! Em đang vướng ở bước nào? Chọn nhanh bên trên hoặc gõ câu hỏi để thầy/cô gợi mở nhé (dùng kết quả chuẩn của SuperCalc).';
+    thread.appendChild(intro);
+    drawer.appendChild(thread);
+
+    const form = document.createElement('form');
+    form.className = 'sc-tutor-form';
+    const qInput = document.createElement('input');
+    qInput.type = 'text';
+    qInput.className = 'sc-tutor-input';
+    qInput.placeholder = 'Hỏi gia sư: vì sao bước này đổi dấu?...';
+    qInput.maxLength = 600;
+    const sendBtn = document.createElement('button');
+    sendBtn.type = 'submit';
+    sendBtn.className = 'sc-tutor-send';
+    sendBtn.textContent = 'Gửi';
+    form.append(qInput, sendBtn);
+    drawer.appendChild(form);
+
+    function renderQuota(quota) {
+      if (!quota) return;
+      if (quota.usingPersonalKey) {
+        quotaEl.textContent = 'Dùng Key cá nhân';
+        return;
+      }
+      quotaEl.textContent = `Còn ${quota.dailyRemaining}/${quota.dailyLimit} lượt hôm nay`;
+    }
+
+    async function ensureQuotaLoaded() {
+      if (initialized) return;
+      initialized = true;
+      const res = await fetchTutorQuota();
+      renderQuota(res.quota);
+      if (!res.aiConfigured && !res.quota.usingPersonalKey) {
+        quotaEl.textContent = 'Chưa cấu hình AI';
+      }
+    }
+
+    async function sendTutorMsg(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+      if (userTurns >= TUTOR_MAX_TURNS) {
+        const limitEl = document.createElement('div');
+        limitEl.className = 'sc-tutor-msg is-error';
+        limitEl.textContent = `Đã đạt giới hạn ${TUTOR_MAX_TURNS} lượt hỏi cho bài toán này.`;
+        thread.appendChild(limitEl);
+        return;
+      }
+
+      const uMsg = document.createElement('div');
+      uMsg.className = 'sc-tutor-msg is-user';
+      uMsg.textContent = text;
+      thread.appendChild(uMsg);
+      thread.scrollTop = thread.scrollHeight;
+
+      const waiting = document.createElement('div');
+      waiting.className = 'sc-tutor-msg is-tutor is-loading';
+      waiting.textContent = 'Gia sư đang suy nghĩ...';
+      thread.appendChild(waiting);
+      thread.scrollTop = thread.scrollHeight;
+
+      qInput.value = '';
+      sendBtn.disabled = true;
+      qInput.disabled = true;
+
+      try {
+        const res = await askSocraticTutor({
+          problem: query,
+          verifiedAnswer: result.value || result.latex || '',
+          verifiedSteps: Array.isArray(result.steps) ? result.steps : [],
+          hintLevel,
+          stuckStepIndex,
+          messages,
+          studentMessage: text,
+        });
+        waiting.remove();
+        userTurns += 1;
+        messages.push({ role: 'user', text });
+        messages.push({
+          role: 'tutor',
+          text: res.reply,
+          guidingQuestion: res.guidingQuestion,
+        });
+        renderQuota(res.quota);
+
+        const tMsg = document.createElement('div');
+        tMsg.className = 'sc-tutor-msg is-tutor';
+        const replyEl = document.createElement('div');
+        replyEl.textContent = res.reply;
+        renderKatexSafe(replyEl);
+        tMsg.appendChild(replyEl);
+
+        if (res.guidingQuestion) {
+          const gEl = document.createElement('div');
+          gEl.className = 'sc-tutor-question';
+          gEl.textContent = `🤔 ${res.guidingQuestion}`;
+          renderKatexSafe(gEl);
+          tMsg.appendChild(gEl);
+        }
+        thread.appendChild(tMsg);
+      } catch (err) {
+        waiting.remove();
+        const eMsg = document.createElement('div');
+        eMsg.className = 'sc-tutor-msg is-error';
+        eMsg.textContent = err instanceof Error ? err.message : String(err);
+        thread.appendChild(eMsg);
+      } finally {
+        sendBtn.disabled = false;
+        qInput.disabled = false;
+        thread.scrollTop = thread.scrollHeight;
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void sendTutorMsg(qInput.value);
+    });
+
+    return {
+      el: drawer,
+      open() {
+        drawer.hidden = false;
+        void ensureQuotaLoaded();
+        qInput.focus();
+      },
+      toggle() {
+        if (drawer.hidden) {
+          drawer.hidden = false;
+          void ensureQuotaLoaded();
+          qInput.focus();
+        } else {
+          drawer.hidden = true;
+        }
+      },
+    };
+  }
+
+  function buildHintBox(query, result, resultEl, onOpenTutor) {
+    const hints = buildProgressiveHints(query, result);
+    let unlocked = 0;
+
+    const box = document.createElement('div');
+    box.className = 'sc-hint-box';
+
+    const title = document.createElement('div');
+    title.className = 'sc-hint-box__title';
+    title.textContent = '🧩 Chế độ Luyện gợi ý — thử tự giải trước khi xem đáp án';
+    box.appendChild(title);
+
+    const checkRow = document.createElement('form');
+    checkRow.className = 'sc-hint-check';
+    const ansInput = document.createElement('input');
+    ansInput.type = 'text';
+    ansInput.className = 'sc-hint-input';
+    ansInput.placeholder = 'Nhập đáp án của em (VD: 2, 3 hoặc 9)...';
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'submit';
+    checkBtn.className = 'sc-hint-btn is-primary';
+    checkBtn.textContent = 'Kiểm tra';
+    checkRow.append(ansInput, checkBtn);
+    box.appendChild(checkRow);
+
+    const feedbackEl = document.createElement('div');
+    feedbackEl.className = 'sc-hint-feedback';
+    feedbackEl.hidden = true;
+    box.appendChild(feedbackEl);
+
+    const hintsList = document.createElement('div');
+    hintsList.className = 'sc-hint-list';
+    box.appendChild(hintsList);
+
+    const controls = document.createElement('div');
+    controls.className = 'sc-hint-controls';
+
+    const nextHintBtn = document.createElement('button');
+    nextHintBtn.type = 'button';
+    nextHintBtn.className = 'sc-hint-btn';
+    nextHintBtn.textContent = `💡 Mở gợi ý 1/${hints.length}`;
+
+    const revealBtn = document.createElement('button');
+    revealBtn.type = 'button';
+    revealBtn.className = 'sc-hint-btn';
+    revealBtn.textContent = '👁 Hiện đáp án đầy đủ';
+
+    const askTutorBtn = document.createElement('button');
+    askTutorBtn.type = 'button';
+    askTutorBtn.className = 'sc-hint-btn';
+    askTutorBtn.textContent = '🎓 Hỏi gia sư AI';
+    askTutorBtn.addEventListener('click', onOpenTutor);
+
+    controls.append(nextHintBtn, revealBtn, askTutorBtn);
+    box.appendChild(controls);
+
+    function unlockSolution() {
+      resultEl.classList.remove('is-hint-locked');
+      box.remove();
+    }
+
+    nextHintBtn.addEventListener('click', () => {
+      const h = hints[unlocked];
+      if (!h) return;
+      unlocked += 1;
+      const item = document.createElement('div');
+      item.className = 'sc-hint-item';
+      const head = document.createElement('strong');
+      head.textContent = `Gợi ý ${h.level} — ${h.title}: `;
+      const body = document.createElement('span');
+      body.textContent = h.text;
+      item.append(head, body);
+      if (h.latex) {
+        const mathEl = document.createElement('div');
+        mathEl.className = 'sc-hint-math';
+        mathEl.textContent = `$$${h.latex}$$`;
+        item.appendChild(mathEl);
+      }
+      hintsList.appendChild(item);
+      renderKatexSafe(item);
+
+      if (unlocked >= hints.length) {
+        nextHintBtn.disabled = true;
+        nextHintBtn.textContent = `Đã mở hết ${hints.length} gợi ý`;
+      } else {
+        nextHintBtn.textContent = `💡 Mở gợi ý ${unlocked + 1}/${hints.length}`;
+      }
+    });
+
+    revealBtn.addEventListener('click', unlockSolution);
+
+    checkRow.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const check = checkStudentAnswer(ansInput.value, result);
+      feedbackEl.hidden = false;
+      feedbackEl.textContent = check.feedback;
+      feedbackEl.className = `sc-hint-feedback ${check.correct ? 'is-ok' : 'is-err'}`;
+      if (check.correct) {
+        resultEl.classList.remove('is-hint-locked');
+      }
+    });
+
+    return box;
   }
 
   function appendUserMsg(text) {
@@ -177,7 +543,7 @@ export function createChatUI(chatArea, opts = {}) {
     return panel;
   }
 
-  function buildActionsBar(resultEl, query, result, hasSteps) {
+  function buildActionsBar(resultEl, query, result, hasSteps, historyId) {
     const bar = document.createElement('div');
     bar.className = 'sc-actions';
 
@@ -201,6 +567,33 @@ export function createChatUI(chatArea, opts = {}) {
         copyToClipboard(buildSolutionLatex(query, result), copyStepsBtn, '✅ Đã chép');
       });
       bar.appendChild(copyStepsBtn);
+    }
+
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'sc-action-btn';
+    shareBtn.textContent = '🔗 Chia sẻ';
+    shareBtn.title = 'Sao chép link chia sẻ bài toán này';
+    shareBtn.addEventListener('click', () => {
+      const url = buildShareUrl(query, {
+        origin: window.location.origin,
+        stepsFirst: currentViewMode === 'steps-first',
+      });
+      copyToClipboard(url, shareBtn, '✅ Đã chép link');
+    });
+    bar.appendChild(shareBtn);
+
+    if (onToggleFavorite) {
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = 'sc-action-btn sc-fav-btn';
+      favBtn.textContent = '☆ Yêu thích';
+      favBtn.setAttribute('aria-pressed', 'false');
+      if (historyId) favBtn.dataset.historyId = historyId;
+      favBtn.addEventListener('click', () => {
+        onToggleFavorite(query, result, favBtn, historyId);
+      });
+      bar.appendChild(favBtn);
     }
 
     const pngBtn = document.createElement('button');
@@ -239,7 +632,45 @@ export function createChatUI(chatArea, opts = {}) {
     return bar;
   }
 
-  function appendBotMsg(query, result) {
+  function buildPlatformLinks(query, result, onToggleTutor) {
+    const meta = classifyMathTopic(query, result);
+    const wrap = document.createElement('div');
+    wrap.className = 'sc-platform-links';
+
+    if (onToggleTutor) {
+      const tutorBtn = document.createElement('button');
+      tutorBtn.type = 'button';
+      tutorBtn.className = 'sc-platform-link sc-tutor-trigger';
+      tutorBtn.textContent = '🎓 Gia sư AI (Socratic)';
+      tutorBtn.addEventListener('click', onToggleTutor);
+      wrap.appendChild(tutorBtn);
+    }
+
+    const practiceLink = document.createElement('a');
+    practiceLink.className = 'sc-platform-link';
+    practiceLink.href = meta.practiceUrl;
+    practiceLink.textContent = `🎯 Luyện ${meta.label}`;
+    wrap.appendChild(practiceLink);
+
+    const forumLink = document.createElement('a');
+    forumLink.className = 'sc-platform-link';
+    forumLink.href = buildForumAskUrl(query, result, window.location.origin);
+    forumLink.textContent = '💬 Hỏi diễn đàn';
+    wrap.appendChild(forumLink);
+
+    if (canAssignClass && onAssignClass) {
+      const assignBtn = document.createElement('button');
+      assignBtn.type = 'button';
+      assignBtn.className = 'sc-platform-link';
+      assignBtn.textContent = '📋 Giao bài cho lớp';
+      assignBtn.addEventListener('click', () => onAssignClass(query, result));
+      wrap.appendChild(assignBtn);
+    }
+
+    return wrap;
+  }
+
+  function appendBotMsg(query, result, historyId) {
     const div = document.createElement('div');
     div.className = 'sc-msg sc-msg--bot';
 
@@ -312,8 +743,33 @@ export function createChatUI(chatArea, opts = {}) {
       stepsPanel = buildStepsPanel(result.steps, isStepsFirst);
       resultEl.appendChild(stepsPanel);
     }
+    if (!isError && result.visual && resultEl) {
+      const vizWrap = document.createElement('div');
+      vizWrap.className = 'sc-visual-block';
+      try {
+        if (result.visual.kind === 'function') {
+          const vt = renderVariationTable(result.visual);
+          if (vt) vizWrap.appendChild(vt);
+          vizWrap.appendChild(renderFunctionGraph(result.visual));
+        } else if (result.visual.kind === 'geometry') {
+          vizWrap.appendChild(renderGeometryVisual(result.visual));
+        }
+        if (vizWrap.childElementCount > 0) {
+          resultEl.appendChild(vizWrap);
+        }
+      } catch (err) {
+        console.error('Visual render error:', err);
+      }
+    }
     if (!isError && resultEl) {
-      resultEl.appendChild(buildActionsBar(resultEl, query, result, hasSteps));
+      const tutor = buildTutorDrawer(query, result);
+      if (currentViewMode === 'hints-only') {
+        resultEl.classList.add('is-hint-locked');
+        resultEl.prepend(buildHintBox(query, result, resultEl, () => tutor.open()));
+      }
+      resultEl.appendChild(buildActionsBar(resultEl, query, result, hasSteps, historyId));
+      resultEl.appendChild(buildPlatformLinks(query, result, () => tutor.toggle()));
+      resultEl.appendChild(tutor.el);
     }
 
     if (isError && resultEl && onRetryWithAi && query.trim().length >= 3) {
@@ -463,5 +919,7 @@ export function createChatUI(chatArea, opts = {}) {
     appendBotMsg,
     setViewMode,
     getViewMode,
+    setCanAssignClass,
+    syncFavoriteButton,
   };
 }

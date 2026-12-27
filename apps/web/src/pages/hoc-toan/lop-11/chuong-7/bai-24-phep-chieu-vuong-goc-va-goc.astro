@@ -1,0 +1,611 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-7-bai-24-phep-chieu-vuong-goc-va-goc.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-24-phep-chieu-vuong-goc-va-goc'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-24-phep-chieu-vuong-goc-va-goc');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-phép-chiếu-vuông-góc",
+    "title": "I. Phép chiếu vuông góc",
+    "level": 2
+  },
+  {
+    "id": "ii-góc-giữa-đường-thẳng-và-mặt-phẳng",
+    "title": "II. Góc giữa đường thẳng và mặt phẳng",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-xác-định-hình-chiếu-vuông-góc",
+    "title": "🔷 Dạng 1: Xác định hình chiếu vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tính-góc-giữa-cạnh-bên-và-mặt-đáy",
+    "title": "🔷 Dạng 2: Góc giữa cạnh bên và mặt đáy",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tính-góc-giữa-đường-thẳng-và-mặt-bên",
+    "title": "🔷 Dạng 3: Góc giữa đường thẳng và mặt bên",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-tối-ưu-và-góc-trong-lăng-trụ",
+    "title": "🔷 Dạng 4: Góc trong lăng trụ & hình hộp",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-phép-chiếu-vuông-góc">I. Phép chiếu vuông góc</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép chiếu vuông góc</div>
+  <div class="content-box__body">
+    <p>Phép chiếu song song lên mặt phẳng $(P)$ theo phương $l$ vuông góc với $(P)$ gọi là <strong>phép chiếu vuông góc</strong> lên $(P)$.</p>
+    <p>Điểm $H \\in (P)$ sao cho $MH \\perp (P)$ được gọi là <strong>hình chiếu vuông góc</strong> của $M$ trên $(P)$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-góc-giữa-đường-thẳng-và-mặt-phẳng">II. Góc giữa đường thẳng và mặt phẳng</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Góc giữa đường thẳng và mặt phẳng</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nếu $d \\perp (P)$ thì góc giữa $d$ và $(P)$ bằng $90^\\circ$.</li>
+      <li>Nếu $d$ không vuông góc với $(P)$ thì góc giữa $d$ và $(P)$ là góc giữa $d$ và hình chiếu $d'$ của $d$ trên $(P)$. Kí hiệu $(d, (P))$.</li>
+    </ul>
+    $$\\varphi = (d, (P)) = (d, d') \\quad (0^\\circ \\le \\varphi \\le 90^\\circ)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-hình-chiếu-vuông-góc">🔷 Dạng 1: Xác định hình chiếu vuông góc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tìm giao điểm $A = d \\cap (P)$.</li>
+      <li>Lấy điểm $M \\in d$ ($M \\ne A$), hạ $MH \\perp (P)$ ($H \\in (P)$).</li>
+      <li>Đường thẳng $AH$ chính là hình chiếu $d'$ của $d$ trên $(P)$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABC$ có $SA \\perp (ABC)$. Xác định hình chiếu vuông góc của đoạn thẳng $SB$ trên $(ABC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hình chiếu của $S$ trên $(ABC)$ là điểm $A$ (do $SA \\perp (ABC)$).</p>
+        <p>• Hình chiếu của $B$ trên $(ABC)$ là điểm $B$ (do $B \\in (ABC)$).</p>
+        <p>Do đó hình chiếu vuông góc của đoạn thẳng $SB$ trên $(ABC)$ là đoạn thẳng $AB$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông tâm $O$, $SO \\perp (ABCD)$. Tìm hình chiếu của $SA$ trên $(ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hình chiếu của $S$ là $O$, $A$ là $A \\Rightarrow$ Hình chiếu của $SA$ trên $(ABCD)$ là $OA$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$. Tìm hình chiếu vuông góc của $A'C$ trên mặt phẳng $(ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chính là đoạn thẳng $AC$ (vì $A'A \\perp (ABCD)$ và $C \\in (ABCD)$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho $SA \\perp (ABC)$. Tìm hình chiếu của tam giác $SBC$ trên mặt phẳng $(ABC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chính là tam giác $ABC$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-góc-giữa-cạnh-bên-và-mặt-đáy">🔷 Dạng 2: Góc giữa cạnh bên và mặt đáy</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Xác định chân đường cao $H$ hạ từ đỉnh $S$ xuống đáy $(P)$.</li>
+      <li>Góc giữa cạnh bên $SA$ và $(P)$ chính là góc $\\widehat{SAH}$.</li>
+      <li>Tính $\\tan \\widehat{SAH} = \\dfrac{SH}{AH}$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABC$ có $SA \\perp (ABC)$, $SA = a\\sqrt{3}$, tam giác $ABC$ vuông cân tại $B$ với $AB = a$. Tính góc giữa $SB$ và $(ABC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hình chiếu của $SB$ trên $(ABC)$ là $AB \\Rightarrow \\alpha = \\widehat{(SB, (ABC))} = \\widehat{SBA}$.</p>
+        <p>• Xét tam giác $SAB$ vuông tại $A$:</p>
+        $$\\tan \\widehat{SBA} = \\dfrac{SA}{AB} = \\dfrac{a\\sqrt{3}}{a} = \\sqrt{3} \\Rightarrow \\widehat{SBA} = 60^\\circ$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp đều $S.ABCD$ có $SA = a\\sqrt{2}$, đáy $ABCD$ hình vuông cạnh $a$. Tính góc giữa cạnh bên $SA$ và mặt đáy $(ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $O = AC \\cap BD \\Rightarrow SO \\perp (ABCD) \\Rightarrow$ Góc là $\\widehat{SAO}$.</p>
+        <p>• $AO = \\dfrac{1}{2} AC = \\dfrac{a\\sqrt{2}}{2}$.</p>
+        <p>• $\\cos \\widehat{SAO} = \\dfrac{AO}{SA} = \\dfrac{a\\sqrt{2}/2}{a\\sqrt{2}} = \\dfrac{1}{2} \\Rightarrow \\widehat{SAO} = 60^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $SA = a, AB = a$. Tính góc giữa $SB$ và $(ABC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\tan \\alpha = SA/AB = 1 \\Rightarrow \\alpha = 45^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ có $SA \\perp (ABCD)$, $SA = a\\sqrt{6}$, $AC = 2a$. Tính góc giữa $SC$ và $(ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\tan \\widehat{SCA} = \\dfrac{a\\sqrt{6}}{2a} = \\dfrac{\\sqrt{6}}{2} \\Rightarrow \\widehat{SCA} = \\arctan\\left(\\dfrac{\\sqrt{6}}{2}\\right) \\approx 50.77^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-góc-giữa-đường-thẳng-và-mặt-bên">🔷 Dạng 3: Góc giữa đường thẳng và mặt bên</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Hạ $AH \\perp (SBC)$ ($H \\in (SBC)$).</li>
+      <li>Góc giữa $SA$ và $(SBC)$ là góc $\\widehat{ASH}$.</li>
+      <li>Tính $\\sin \\widehat{ASH} = \\dfrac{AH}{SA}$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $B$. Tính góc giữa $SC$ và $(SAB)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $BC \\perp (SAB) \\Rightarrow$ Hình chiếu của $SC$ trên $(SAB)$ là $SB$.</p>
+        <p>• Vậy góc giữa $SC$ và $(SAB)$ là $\\widehat{CSB}$.</p>
+        <p>• $\\tan \\widehat{CSB} = \\dfrac{BC}{SB}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA = a\\sqrt{2}$, $SA \\perp (ABCD)$. Tính góc giữa $SD$ và $(SAB)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $AD \\perp (SAB) \\Rightarrow$ Hình chiếu của $SD$ trên $(SAB)$ là $SA \\Rightarrow$ Góc là $\\widehat{DSA}$.</p>
+        <p>• $\\tan \\widehat{DSA} = \\dfrac{AD}{SA} = \\dfrac{a}{a\\sqrt{2}} = \\dfrac{\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $C$. Hình chiếu của $SB$ trên $(SAC)$ là đường nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là đường thẳng $SC$ (do $BC \\perp (SAC)$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tính $\\sin$ góc giữa $SD$ và $(SAB)$ ở Ví dụ 2.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$SD = \\sqrt{SA^2 + AD^2} = a\\sqrt{3} \\Rightarrow \\sin \\widehat{DSA} = \\dfrac{AD}{SD} = \\dfrac{a}{a\\sqrt{3}} = \\dfrac{\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-tối-ưu-và-góc-trong-lăng-trụ">🔷 Dạng 4: Góc trong lăng trụ & hình hộp</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Xác định góc giữa đường chéo lăng trụ và các mặt phẳng đáy hoặc mặt bên.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$. Tính góc giữa đường chéo $A'C$ và mặt phẳng đáy $(ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hình chiếu của $A'C$ trên $(ABCD)$ là $AC \\Rightarrow$ Góc là $\\widehat{A'CA}$.</p>
+        <p>• Cạnh hình vuông bằng $a \\Rightarrow AC = a\\sqrt{2}, A'A = a$.</p>
+        <p>• $\\tan \\widehat{A'CA} = \\dfrac{A'A}{AC} = \\dfrac{a}{a\\sqrt{2}} = \\dfrac{\\sqrt{2}}{2} \\Rightarrow \\widehat{A'CA} = \\arctan\\left(\\dfrac{\\sqrt{2}}{2}\\right) \\approx 35.26^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho lăng trụ đứng $ABC.A'B'C'$ có đáy $ABC$ vuông cân tại $A$, $AB = a, AA' = a\\sqrt{2}$. Tính góc giữa $B'C$ và $(AA'B'B)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $CA \\perp (AA'B'B) \\Rightarrow$ Hình chiếu của $B'C$ trên $(AA'B'B)$ là $B'A \\Rightarrow$ Góc là $\\widehat{CB'A}$.</p>
+        <p>• $B'A = \\sqrt{AA'^2 + AB^2} = \\sqrt{2a^2 + a^2} = a\\sqrt{3}$.</p>
+        <p>• $\\tan \\widehat{CB'A} = \\dfrac{AC}{B'A} = \\dfrac{a}{a\\sqrt{3}} = \\dfrac{\\sqrt{3}}{3} \\Rightarrow \\widehat{CB'A} = 30^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp chữ nhật có 3 kích thước $a, a, a\\sqrt{2}$. Tính góc giữa đường chéo lớn và mặt đáy.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đường chéo mặt đáy $d = a\\sqrt{2}$. Chiều cao $h = a\\sqrt{2} \\Rightarrow \\tan \\alpha = \\dfrac{a\\sqrt{2}}{a\\sqrt{2}} = 1 \\Rightarrow \\alpha = 45^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Góc giữa đường chéo hình lập phương và một mặt bên bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $\\arcsin\\left(\\dfrac{\\sqrt{3}}{3}\\right) \\approx 35.26^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép chiếu vuông góc & Góc (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa góc giữa đường thẳng và mặt phẳng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Góc giữa $d$ và hình chiếu $d'$ của $d$ trên mặt phẳng đó.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho $S.ABC$ có $SA \\perp (ABC), SA = a, AB = a\\sqrt{3}$. Tính góc giữa $SB$ và $(ABC)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\tan \\alpha = \\dfrac{a}{a\\sqrt{3}} = \\dfrac{\\sqrt{3}}{3} \\Rightarrow \\alpha = 30^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD), SA = a\\sqrt{2}$. Tính góc giữa $SC$ và $(ABCD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AC = a\\sqrt{2} \\Rightarrow \\tan \\alpha = \\dfrac{a\\sqrt{2}}{a\\sqrt{2}} = 1 \\Rightarrow \\alpha = 45^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $B$. Góc giữa $SC$ và $(SAB)$ là góc nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Góc $\\widehat{CSB}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Cho hình lập phương $ABCD.A'B'C'D'$. Tính góc giữa $A'B$ và $(ABCD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\widehat{A'BA} = 45^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Góc giữa đường thẳng và mặt phẳng có thể âm hay tù được không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không, góc $\\varphi \\in [0^\\circ; 90^\\circ]$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ đều cạnh $a$, $SA = a$. Tính góc giữa $SB$ và $(ABC)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\tan \\alpha = SA/AB = 1 \\Rightarrow 45^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Cho hình chóp tứ giác đều $S.ABCD$ có các cạnh bằng nhau. Tính góc giữa $SA$ và $(ABCD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AO = a\\sqrt{2}/2, SA = a \\Rightarrow \\cos \\alpha = \\sqrt{2}/2 \\Rightarrow \\alpha = 45^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tìm hình chiếu của $B'$ trên $(ABCD)$ trong lăng trụ đứng $ABC.A'B'C'$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là điểm $B$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu $d // (P)$ thì góc giữa $d$ và $(P)$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $0^\\circ$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 24: Phép chiếu vuông góc. Góc'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép chiếu vuông góc. Góc'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VII: Quan hệ vuông góc trong không gian'}
+  activeSlug="chuong-7/bai-24-phep-chieu-vuong-goc-va-goc"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép chiếu vuông góc & Góc giữa đường thẳng và mặt phẳng. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép chiếu vuông góc. Góc</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-7/bai-23-dt-vuong-goc-voi-mp/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 23: ĐT vuông góc với MP</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-7/bai-25-hai-mp-vuong-goc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 25: Hai MP vuông góc</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

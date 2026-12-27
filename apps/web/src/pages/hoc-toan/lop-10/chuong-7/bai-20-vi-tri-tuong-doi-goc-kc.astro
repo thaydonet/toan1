@@ -1,0 +1,269 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-7-bai-20-vi-tri-tuong-doi-goc-kc.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-20-vi-tri-tuong-doi-goc-kc'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-20-vi-tri-tuong-doi-goc-kc');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-vị-trí-tương-đối-của-hai-đường-thẳng", "title": "1. Vị trí tương đối của hai đường thẳng", "level": 3 },
+  { "id": "2-góc-giữa-hai-đường-thẳng", "title": "2. Góc giữa hai đường thẳng", "level": 3 },
+  { "id": "3-khoảng-cách-từ-một-điểm-đến-một-đường-thẳng", "title": "3. Khoảng cách từ điểm đến đường thẳng", "level": 3 },
+  { "id": "-dạng-1-xét-vị-trí-tương-đối-và-tìm-giao-điểm", "title": "🔷 Dạng 1: Xét vị trí tương đối & Tìm giao điểm", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tính-góc-giữa-hai-đường-thẳng", "title": "🔷 Dạng 2: Tính góc giữa hai đường thẳng", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-tính-khoảng-cách-từ-điểm-đến-đường-thẳng", "title": "🔷 Dạng 3: Tính khoảng cách từ điểm đến đường thẳng", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-vị-trí-tương-đối-của-hai-đường-thẳng">1. Vị trí tương đối của hai đường thẳng</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Điều kiện vị trí tương đối</div>
+  <div class="content-box__body">
+    <p>Cho hai đường thẳng $\\Delta_1: a_1 x + b_1 y + c_1 = 0$ và $\\Delta_2: a_2 x + b_2 y + c_2 = 0$.</p>
+    <p>Tọa độ giao điểm của $\\Delta_1$ và $\\Delta_2$ là nghiệm của hệ phương trình:</p>
+    <p style="text-align: center;">
+      $\\begin{cases} a_1 x + b_1 y + c_1 = 0 \\\\ a_2 x + b_2 y + c_2 = 0 \\end{cases}$
+    </p>
+    <ul>
+      <li>$\\Delta_1$ <strong>cắt</strong> $\\Delta_2 \\iff \\frac{a_1}{a_2} \\ne \\frac{b_1}{b_2}$ (hệ có 1 nghiệm duy nhất).</li>
+      <li>$\\Delta_1 \\parallel \\Delta_2 \\iff \\frac{a_1}{a_2} = \\frac{b_1}{b_2} \\ne \\frac{c_1}{c_2}$ (hệ vô nghiệm).</li>
+      <li>$\\Delta_1 \\equiv \\Delta_2 \\iff \\frac{a_1}{a_2} = \\frac{b_1}{b_2} = \\frac{c_1}{c_2}$ (hệ vô số nghiệm).</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-góc-giữa-hai-đường-thẳng">2. Góc giữa hai đường thẳng</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Công thức tính góc</div>
+  <div class="content-box__body">
+    <p>• Góc $\\varphi$ giữa hai đường thẳng $\\Delta_1$ và $\\Delta_2$ thỏa mãn $0^\\circ \\le \\varphi \\le 90^\\circ$.</p>
+    <p>• Nếu $\\Delta_1$ có VPT $\\vec{n}_1 = (a_1; b_1)$ và $\\Delta_2$ có VPT $\\vec{n}_2 = (a_2; b_2)$ thì:</p>
+    <p style="text-align: center;">
+      $\\cos \\varphi = \\frac{|\\vec{n}_1 \\cdot \\vec{n}_2|}{|\\vec{n}_1| \\cdot |\\vec{n}_2|} = \\frac{|a_1 a_2 + b_1 b_2|}{\\sqrt{a_1^2 + b_1^2} \\cdot \\sqrt{a_2^2 + b_2^2}}$
+    </p>
+    <p>• Đặc biệt: $\\Delta_1 \\perp \\Delta_2 \\iff a_1 a_2 + b_1 b_2 = 0$.</p>
+  </div>
+</div>
+
+<h3 id="3-khoảng-cách-từ-một-điểm-đến-một-đường-thẳng">3. Khoảng cách từ điểm đến đường thẳng</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức khoảng cách</div>
+  <div class="content-box__body">
+    <p>Khoảng cách từ điểm $M_0(x_0; y_0)$ đến đường thẳng $\\Delta: ax + by + c = 0$ được tính bằng công thức:</p>
+    <p style="text-align: center;">
+      $d(M_0, \\Delta) = \\frac{|a x_0 + b y_0 + c|}{\\sqrt{a^2 + b^2}}$
+    </p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xét-vị-trí-tương-đối-và-tìm-giao-điểm">🔷 Dạng 1: Xét vị trí tương đối & Tìm giao điểm</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Xét vị trí tương đối và tìm giao điểm (nếu có) của hai đường thẳng $\\Delta_1: 2x - y + 3 = 0$ và $\\Delta_2: x + 3y - 2 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xét tỉ số hệ số: $\\frac{2}{1} \\ne \\frac{-1}{3} \\implies \\Delta_1$ cắt $\\Delta_2$.</p>
+        <p>• Giao điểm là nghiệm hệ: $\\begin{cases} 2x - y = -3 \\\\ x + 3y = 2 \\end{cases} \\iff \\begin{cases} x = -1 \\\\ y = 1 \\end{cases}$.</p>
+        <p>• Vậy $\\Delta_1$ và $\\Delta_2$ cắt nhau tại điểm $I(-1; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để hai đường thẳng $d_1: mx + 2y - 1 = 0$ và $d_2: (m-1)x + y + 3 = 0$ song song với nhau.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện $d_1 \\parallel d_2 \\iff \\frac{m}{m-1} = \\frac{2}{1} \\ne \\frac{-1}{3}$.</p>
+        <p>• Solve $\\frac{m}{m-1} = 2 \\iff m = 2(m-1) \\iff m = 2m - 2 \\iff m = 2$.</p>
+        <p>Thử lại $m = 2$: $\\frac{2}{1} = \\frac{2}{1} \\ne -1/3$ (Thỏa mãn). Vậy $m = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-góc-giữa-hai-đường-thẳng">🔷 Dạng 2: Tính góc giữa hai đường thẳng</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa hai đường thẳng $d_1: x - 2y + 5 = 0$ và $d_2: 3x - y - 1 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{n}_1 = (1; -2), \\vec{n}_2 = (3; -1)$.</p>
+        <p>• $\\cos \\varphi = \\frac{|1(3) + (-2)(-1)|}{\\sqrt{1^2+(-2)^2}\\sqrt{3^2+(-1)^2}} = \\frac{|3 + 2|}{\\sqrt{5} \\cdot \\sqrt{10}} = \\frac{5}{5\\sqrt{2}} = \\frac{1}{\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$.</p>
+        <p>• Do đó góc giữa hai đường thẳng là $\\varphi = 45^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để hai đường thẳng $\\Delta_1: 2x - 3y + 1 = 0$ và $\\Delta_2: mx + 4y - 5 = 0$ vuông góc với nhau.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\Delta_1 \\perp \\Delta_2 \\iff a_1 a_2 + b_1 b_2 = 0 \\iff 2(m) + (-3)(4) = 0 \\iff 2m - 12 = 0 \\iff m = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-khoảng-cách-từ-điểm-đến-đường-thẳng">🔷 Dạng 3: Tính khoảng cách từ điểm đến đường thẳng</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách từ điểm $A(2; -1)$ đến đường thẳng $\\Delta: 3x - 4y + 5 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Áp dụng công thức khoảng cách:</p>
+        <p>$d(A, \\Delta) = \\frac{|3(2) - 4(-1) + 5|}{\\sqrt{3^2 + (-4)^2}} = \\frac{|6 + 4 + 5|}{5} = \\frac{15}{5} = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách giữa hai đường thẳng song song $\\Delta_1: 3x - 4y + 1 = 0$ và $\\Delta_2: 3x - 4y + 11 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy 1 điểm $M(1; 1) \\in \\Delta_1$ (vì $3(1)-4(1)+1 = 0$).</p>
+        <p>• Khoảng cách giữa 2 đường thẳng là $d(\\Delta_1, \\Delta_2) = d(M, \\Delta_2) = \\frac{|3(1) - 4(1) + 11|}{\\sqrt{3^2+(-4)^2}} = \\frac{|10|}{5} = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Vị trí tương đối, Góc & Khoảng cách</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Cho điểm $A(1; 2)$ và đường thẳng $\\Delta: 2x + y - 1 = 0$.</p>
+    <p>a) Tìm tọa độ hình chiếu vuông góc $H$ của điểm $A$ trên đường thẳng $\\Delta$.</p>
+    <p>b) Tìm tọa độ điểm $A'$ đối xứng với $A$ qua đường thẳng $\\Delta$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Đường thẳng $AH \\perp \\Delta \\implies AH$ nhận $\\vec{u}_\\Delta = (1; -2)$ làm VPT. PTTQ của $AH$: $1(x-1) - 2(y-2) = 0 \\iff x - 2y + 3 = 0$.</p>
+        <p>Tọa độ $H$ là nghiệm hệ: $\\begin{cases} 2x + y = 1 \\\\ x - 2y = -3 \\end{cases} \\iff \\begin{cases} x = -1/5 \\\\ y = 7/5 \\end{cases} \\implies H\\left(-\\frac{1}{5}; \\frac{7}{5}\\right)$.</p>
+        <p>b) $H$ là trung điểm $AA' \\implies x_{A'} = 2x_H - x_A = 2(-1/5) - 1 = -7/5$, $y_{A'} = 2y_H - y_A = 2(7/5) - 2 = 4/5$. Vậy $A'\\left(-\\frac{7}{5}; \\frac{4}{5}\\right)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 20: Vị trí tương đối, Góc & Khoảng cách'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VII: Phương pháp tọa độ trong mặt phẳng'}
+  activeSlug="chuong-7/bai-20-vi-tri-tuong-doi-goc-kc"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Vị trí tương đối, Góc & Khoảng cách. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Vị trí tương đối, Góc & Khoảng cách</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-7/bai-19-pt-duong-thang/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 19: Phương trình đường thẳng</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-7/bai-21-duong-tron-toa-do/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 21: Đường tròn trong MP tọa độ</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

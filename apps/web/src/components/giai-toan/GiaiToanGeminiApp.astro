@@ -1,17 +1,20 @@
 ---
 import '../../styles/giai-toan-gemini.css';
 import { SC_SLASH } from '../../scripts/supercalc/commands';
+import { GIAI_TOAN_TOPICS } from '../../data/giai-toan/topics';
 
 const WELCOME_CHIPS = [
-  { label: 'Khai triển đa thức', expr: 'khai triển (x-2)^2' },
+  { label: 'Khảo sát hàm số', expr: 'khảo sát x^3 - 3x' },
   { label: 'Giải phương trình bậc 2', expr: 'solve(x^2 - 5x + 6 = 0, x)' },
   { label: 'Hệ phương trình 2 ẩn', expr: 'hệ x+y=5, x-y=1' },
   { label: 'Tính đạo hàm', expr: "derivative('x^3 + 2x^2 - 5x + 1', 'x')" },
   { label: 'Tính tích phân xác định', expr: 'integrate(x^2, x, 0, 3)' },
-  { label: 'Vectơ & Tọa độ Oxy', expr: 'vecto A(1,2), B(3,4)' },
+  { label: 'Vectơ & Tọa độ Oxyz', expr: 'vecto A(1,2,3), B(4,5,6)' },
 ];
 
 const QUICK_INSERTS = [
+  { label: 'khảo sát', insert: 'khảo sát ' },
+  { label: 'đồ thị', insert: 'đồ thị ' },
   { label: 'solve()', insert: 'solve(, x)' },
   { label: 'hệ PT', insert: 'hệ x+y=5, x-y=1' },
   { label: 'd/dx', insert: 'đạo hàm ' },
@@ -42,7 +45,28 @@ const QUICK_INSERTS = [
         </button>
       </div>
 
-      <div class="gm-search-wrap">
+      <div class="gm-sidebar-tabs" role="tablist" aria-label="Chế độ thanh bên">
+        <button
+          type="button"
+          class="gm-sidebar-tab is-active"
+          id="sidebarTabCommands"
+          role="tab"
+          aria-selected="true"
+        >
+          Lệnh
+        </button>
+        <button
+          type="button"
+          class="gm-sidebar-tab"
+          id="sidebarTabHistory"
+          role="tab"
+          aria-selected="false"
+        >
+          Lịch sử
+        </button>
+      </div>
+
+      <div class="gm-search-wrap" id="sidebarSearchWrap">
         <span class="gm-search-icon" aria-hidden="true">🔍</span>
         <input
           type="search"
@@ -54,7 +78,7 @@ const QUICK_INSERTS = [
       </div>
     </div>
 
-    <div class="gm-sidebar__scroll">
+    <div class="gm-sidebar__scroll" id="sidebarCommandsPane">
       <p class="gm-sidebar__hint">
         Bấm lệnh để điền vào khung tính, hoặc bấm <strong>▶</strong> để chạy ngay.
       </p>
@@ -93,6 +117,24 @@ const QUICK_INSERTS = [
           </details>
         ))
       }
+    </div>
+
+    <div class="gm-sidebar__scroll gm-history-pane" id="sidebarHistoryPane" hidden>
+      <div class="gm-history-toolbar">
+        <button
+          type="button"
+          class="gm-history-filter is-active"
+          data-hist-filter="all"
+          id="histFilterAll"
+        >
+          Tất cả
+        </button>
+        <button type="button" class="gm-history-filter" data-hist-filter="fav" id="histFilterFav">
+          ⭐ Yêu thích
+        </button>
+      </div>
+      <div class="gm-history-sync" id="historySyncStatus">Đang lưu cục bộ trên thiết bị</div>
+      <div class="gm-history-list" id="historyList"></div>
     </div>
   </aside>
 
@@ -159,6 +201,14 @@ const QUICK_INSERTS = [
           >
             Xem từng bước
           </button>
+          <button
+            type="button"
+            class="gm-mode-btn"
+            data-view-mode="hints-only"
+            aria-pressed="false"
+          >
+            Luyện gợi ý
+          </button>
         </div>
       </div>
     </div>
@@ -181,6 +231,17 @@ const QUICK_INSERTS = [
                   <span class="sc-chip__title">{chip.label}</span>
                   <span class="sc-chip__code">{chip.expr}</span>
                 </button>
+              ))
+            }
+          </div>
+
+          <div class="gm-topic-links" aria-label="Chuyên đề Giải Toán theo dạng">
+            <span class="gm-topic-links__label">Hướng dẫn theo dạng:</span>
+            {
+              GIAI_TOAN_TOPICS.map((topic) => (
+                <a class="gm-topic-link" href={`/giai-toan/${topic.slug}/`}>
+                  {topic.shortTitle}
+                </a>
               ))
             }
           </div>
@@ -343,6 +404,45 @@ const QUICK_INSERTS = [
         <button type="button" class="gm-ai-btn gm-ai-btn--ghost" id="aiKeyClearBtn">Xóa key</button>
         <button type="button" class="gm-ai-btn gm-ai-btn--primary" id="aiKeySaveBtn">
           Lưu cấu hình
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign to Class Modal (teacher/admin only) -->
+  <div
+    class="gm-ai-modal"
+    id="assignClassModal"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="assignModalTitle"
+  >
+    <div class="gm-ai-modal__backdrop" data-assign-close></div>
+    <div class="gm-ai-modal__card">
+      <div class="gm-ai-modal__head">
+        <h2 id="assignModalTitle">Giao bài cho lớp</h2>
+        <button type="button" class="gm-icon-btn" data-assign-close aria-label="Đóng">✕</button>
+      </div>
+      <label class="gm-ai-label" for="assignClassInput">Tên lớp</label>
+      <input
+        type="text"
+        id="assignClassInput"
+        class="gm-ai-input"
+        placeholder="VD: 12A1"
+        autocomplete="off"
+      />
+      <label class="gm-ai-label gm-ai-label--mt" for="assignTitleInput">Tiêu đề bài tập</label>
+      <input type="text" id="assignTitleInput" class="gm-ai-input" autocomplete="off" />
+      <label class="gm-ai-label gm-ai-label--mt" for="assignDueInput">Hạn nộp (tùy chọn)</label>
+      <input type="datetime-local" id="assignDueInput" class="gm-ai-input" />
+      <label class="gm-ai-label gm-ai-label--mt" for="assignDescInput">Ghi chú / Yêu cầu</label>
+      <textarea id="assignDescInput" class="gm-ai-input" rows="3"></textarea>
+      <p class="gm-ai-note" id="assignModalStatus"></p>
+      <div class="gm-ai-modal__foot">
+        <button type="button" class="gm-ai-btn gm-ai-btn--ghost" data-assign-close>Hủy</button>
+        <button type="button" class="gm-ai-btn gm-ai-btn--primary" id="assignSubmitBtn">
+          Giao bài
         </button>
       </div>
     </div>

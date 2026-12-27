@@ -1,0 +1,415 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-3-on-tap-chuong-3.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-3/on-tap-chuong-3'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-3/on-tap-chuong-3');
+
+const chips = ['📖 Hệ thống lý thuyết', '✍️ Dạng toán tổng hợp', '🎯 Trắc nghiệm (10 MCQ)', '📝 Đề kiểm tra tự luận'];
+const toc = [
+  { "id": "i-he-thong-hoa-ly-thuyet-chuong-iii", "title": "I. Sơ đồ hệ thống hóa & Bảng so sánh 4 số đặc trưng", "level": 2 },
+  { "id": "1-bang-tong-hop-cong-thuc", "title": "1. Bảng công thức tổng hợp (R, ΔQ, x̄, S², S)", "level": 3 },
+  { "id": "2-so-do-lua-chon-so-dac-trung", "title": "2. Tiêu chuẩn chọn số đặc trưng phù hợp trong thực tế", "level": 3 },
+  { "id": "ii-do-thi-so-do-tu-duy-tuong-tac", "title": "II. Sơ đồ tư duy tương tác & Đồ thị trực quan (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-trong-tam-thi-thpt", "title": "III. 5 Dạng toán trọng tâm thi THPT Quốc gia", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện tổng hợp (10 MCQ)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Đề kiểm tra tự luận tổng hợp Chương III (Ma trận & Lời giải)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-hoa-ly-thuyet-chuong-iii">I. Sơ đồ hệ thống hóa & Bảng so sánh 4 số đặc trưng</h2>
+
+<p>Chương III cung cấp bộ 4 số đặc trưng đo <strong>độ phân tán (độ biến động, độ rủi ro, độ đồng đều)</strong> của mẫu số liệu ghép nhóm gồm $k$ nhóm $[a_1; a_2), [a_2; a_3), \\dots, [a_k; a_{k+1})$ với tần số tương ứng $n_1, n_2, \\dots, n_k$ (cỡ mẫu $n = \\sum n_i$).</p>
+
+<h3 id="1-bang-tong-hop-cong-thuc">1. Bảng công thức tổng hợp ($R, \\Delta_Q, \\bar{x}, S^2, S$)</h3>
+
+<div style="overflow-x:auto; margin: 16px 0;">
+  <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.92rem;">
+    <thead>
+      <tr style="background:#1e293b; color:#fff;">
+        <th style="padding:10px; border:1px solid #334155;">Tên số đặc trưng</th>
+        <th style="padding:10px; border:1px solid #334155;">Ký hiệu</th>
+        <th style="padding:10px; border:1px solid #334155;">Công thức tính chính xác</th>
+        <th style="padding:10px; border:1px solid #334155;">Ưu điểm / Ý nghĩa cốt lõi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold; color:#b91c1c;">Khoảng biến thiên</td>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">$R$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$R = a_{k+1} - a_1$$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">Đo toàn bộ khoảng giá trị bao phủ. Dễ tính, nhưng rất nhạy cảm với giá trị ngoại lệ.</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold; color:#0284c7;">Khoảng tứ phân vị</td>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">$\\Delta_Q$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$\\Delta_Q = Q_3 - Q_1$$ <br/><small style="color:#64748b;">$Q_1, Q_3$ tính theo công thức nội suy nhóm.</small></td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">Đo độ phân tán của <strong>50% số liệu ở trung tâm</strong>. Không bị ảnh hưởng bởi các giá trị bất thường.</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold; color:#059669;">Số trung bình</td>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">$\\bar{x}$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$\\bar{x} = \\frac{1}{n} \\sum_{i=1}^k n_i x_i$$ <br/><small style="color:#64748b;">$x_i = \\frac{a_i + a_{i+1}}{2}$</small></td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">Đại diện cho vị trí trung tâm của toàn bộ số liệu.</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold; color:#15803d;">Phương sai</td>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">$S^2$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$S^2 = \\frac{1}{n} \\sum_{i=1}^k n_i x_i^2 - \\bar{x}^2$$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">Đo mức độ sai lệch bình phương quanh số trung bình $\\bar{x}$.</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold; color:#7c3aed;">Độ lệch chuẩn</td>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">$S$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$S = \\sqrt{S^2}$$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">Đo độ phân tán cùng đơn vị với số liệu gốc. Dùng đánh giá độ rủi ro, độ ổn định.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 id="2-so-do-lua-chon-so-dac-trung">2. Tiêu chuẩn chọn số đặc trưng phù hợp trong thực tế</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Quy tắc ra quyết định lựa chọn Số đặc trưng</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Trường hợp 1 (Dữ liệu không có giá trị ngoại lệ, phân bố đối xứng):</strong>
+        <br/>• Sử dụng <strong>Số trung bình $\\bar{x}$</strong> đo xu thế trung tâm và <strong>Độ lệch chuẩn $S$ (hoặc $S^2$)</strong> đo độ phân tán. Đây là bộ đôi chuẩn xác nhất trong thống kê toán học.
+      </li>
+      <li><strong>Trường hợp 2 (Dữ liệu có giá trị ngoại lệ hoặc phân bố lệch mạnh):</strong>
+        <br/>• Sử dụng <strong>Số trung vị $M_e$ ($Q_2$)</strong> đo xu thế trung tâm và <strong>Khoảng tứ phân vị $\\Delta_Q$</strong> đo độ phân tán để tránh sai lệch do giá trị ngoại lệ gây ra.
+      </li>
+      <li><strong>Trường hợp 3 (Cần đánh giá nhanh toàn bộ dải biến động):</strong>
+        <br/>• Sử dụng <strong>Khoảng biến thiên $R$</strong>.
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-do-thi-so-do-tu-duy-tuong-tac">II. Sơ đồ tư duy tương tác & Đồ thị trực quan (JSXGraph)</h2>
+
+<p>Đồ thị tương tác dưới đây tổng hợp mối liên hệ giữa 4 số đặc trưng đo độ phân tán ($R, \\Delta_Q, S^2, S$) trên cùng một mô hình phân bố dữ liệu ghép nhóm.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-review" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Sơ đồ tổng hợp: Phân định vùng phủ của R, vùng trung tâm của ΔQ và vùng độ lệch chuẩn x̄ ± S.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-trong-tam-thi-thpt">III. 5 Dạng toán trọng tâm thi THPT Quốc gia</h2>
+
+<!-- Dạng 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 1: Tính trọn bộ 5 số đặc trưng từ bảng số liệu ghép nhóm</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Khảo sát thời gian tự học mỗi ngày (giờ) của 40 học sinh khối 12 thu được bảng số liệu ghép nhóm:</p>
+    <p style="text-align:center;">$[1; 2): 6$, $[2; 3): 14$, $[3; 4): 15$, $[4; 5): 5$.</p>
+    <p>Hãy tính $R, Q_1, Q_3, \\Delta_Q, \\bar{x}, S^2, S$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>1. Khoảng biến thiên: $R = 5 - 1 = 4$ giờ.</p>
+        <p>2. Cỡ mẫu $n = 40$. Tích lũy: $C_1 = 6, C_2 = 20, C_3 = 35, C_4 = 40$.</p>
+        <p>• $n/4 = 10 \\Rightarrow Q_1 \\in [2; 3): Q_1 = 2 + \\frac{10-6}{14} \\cdot 1 = 2,29$ giờ.</p>
+        <p>• $3n/4 = 30 \\Rightarrow Q_3 \\in [3; 4): Q_3 = 3 + \\frac{30-20}{15} \\cdot 1 = 3,67$ giờ.</p>
+        <p>• $\\Delta_Q = 3,67 - 2,29 = 1,38$ giờ.</p>
+        <p>3. Giá trị đại diện $x_1 = 1,5; x_2 = 2,5; x_3 = 3,5; x_4 = 4,5$.</p>
+        <p>• $\\bar{x} = \\frac{6(1,5) + 14(2,5) + 15(3,5) + 5(4,5)}{40} = \\frac{9 + 35 + 52,5 + 22,5}{40} = \\frac{119}{40} = 2,975$ giờ.</p>
+        <p>• $\\sum n_i x_i^2 = 6(2,25) + 14(6,25) + 15(12,25) + 5(20,25) = 13,5 + 87,5 + 183,75 + 101,25 = 386$.</p>
+        <p>• $S^2 = \\frac{386}{40} - (2,975)^2 = 9,65 - 8,8506 = 0,7994 \\text{ giờ}^2$.</p>
+        <p>• $S = \\sqrt{0,7994} \\approx 0,894$ giờ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 2: So sánh độ phân tán / độ ổn định giữa hai mẫu số liệu</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Điểm kiểm tra học kỳ 1 môn Toán của lớp 12A và 12B có kết quả:</p>
+    <ul>
+      <li><strong>Lớp 12A:</strong> $\\bar{x}_A = 7,5$ điểm; $S_A = 0,8$ điểm.</li>
+      <li><strong>Lớp 12B:</strong> $\\bar{x}_B = 7,5$ điểm; $S_B = 1,5$ điểm.</li>
+    </ul>
+    <p>Hãy so sánh chất lượng và độ đồng đều học tập giữa hai lớp.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cả hai lớp có cùng điểm trung bình $\\bar{x} = 7,5$ điểm (mức độ học lực trung bình như nhau).</p>
+        <p>• Lớp 12A có $S_A = 0,8 < S_B = 1,5$, chứng tỏ điểm số học sinh lớp 12A tập trung gần điểm trung bình hơn, học lực đồng đều hơn hẳn lớp 12B.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 3: Xác định giá trị ngoại lệ (Outliers)</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Mẫu số liệu ghép nhóm có $Q_1 = 20$ và $Q_3 = 30$.</p>
+    <p>Các giá trị $x = 2$ và $y = 48$ có phải là giá trị bất thường (outliers) không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1 = 30 - 20 = 10$.</p>
+        <p>• Ngưỡng dưới: $Q_1 - 1,5 \\Delta_Q = 20 - 1,5(10) = 5$.</p>
+        <p>• Ngưỡng trên: $Q_3 + 1,5 \\Delta_Q = 30 + 1,5(10) = 45$.</p>
+        <p>• Giá trị $x = 2 < 5 \\Rightarrow$ là giá trị ngoại lệ phía dưới.</p>
+        <p>• Giá trị $y = 48 > 45 \\Rightarrow$ là giá trị ngoại lệ phía trên.</p>
+        <p>• <strong>Kết luận:</strong> Cả 2 giá trị $x=2$ và $y=48$ đều là giá trị ngoại lệ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 4 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 4: Phép biến đổi tuyến tính y = a*x + b</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Cho mẫu số liệu ghép nhóm $X$ có $\\bar{x} = 40$, $S_x = 5$. Đổi mẫu số liệu sang $Y$ theo công thức $y = 3x - 10$. Tính $\\bar{y}, S_y^2, S_y$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{y} = 3 \\bar{x} - 10 = 3(40) - 10 = 110$.</p>
+        <p>• $S_y = |3| \\cdot S_x = 3 \\cdot 5 = 15$.</p>
+        <p>• $S_y^2 = 15^2 = 225$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 5 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 5: Bài toán thực tế tích hợp dữ liệu Kinh tế — Tài chính</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Doanh thu bán hàng (triệu đồng/ngày) trong 30 ngày của hai cửa hàng sách X và Y:</p>
+    <ul>
+      <li><strong>Cửa hàng X:</strong> $[10; 20): 5$, $[20; 30): 20$, $[30; 40): 5$.</li>
+      <li><strong>Cửa hàng Y:</strong> $[10; 20): 10$, $[20; 30): 10$, $[30; 40): 10$.</li>
+    </ul>
+    <p>Hãy tính độ lệch chuẩn doanh thu từng cửa hàng để tư vấn cho nhà đầu tư chọn cửa hàng có doanh thu ổn định hơn.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giá trị đại diện $x_1 = 15, x_2 = 25, x_3 = 35$. Cỡ mẫu $n = 30$.</p>
+        <p>• Cả hai cửa hàng đều có doanh thu trung bình $\\bar{x} = 25$ triệu đồng/ngày.</p>
+        <p>• Cửa hàng X: $S_X^2 = \\frac{5(15-25)^2 + 20(0)^2 + 5(35-25)^2}{30} = \\frac{500 + 0 + 500}{30} = \\frac{1000}{30} = 33,33 \\Rightarrow S_X \\approx 5,77$ triệu.</p>
+        <p>• Cửa hàng Y: $S_Y^2 = \\frac{10(15-25)^2 + 10(0)^2 + 10(35-25)^2}{30} = \\frac{1000 + 0 + 1000}{30} = \\frac{2000}{30} = 66,67 \\Rightarrow S_Y \\approx 8,16$ triệu.</p>
+        <p>• <strong>Lời khuyên:</strong> Cửa hàng X có độ lệch chuẩn doanh thu nhỏ hơn ($5,77 < 8,16$), nên doanh thu ổn định hơn cửa hàng Y.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Đề kiểm tra tự luận tổng hợp Chương III</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Đề kiểm tra tự luận Chương III (4 Bài toán lớn — Thời gian làm bài 45 phút)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (3,0 điểm — Nhận biết & Thông hiểu).</strong> Cho bảng ghép nhóm chiều cao (cm) của 50 học sinh nam lớp 12:</p>
+    <p style="text-align:center;">$[160; 165): 8$, $[165; 170): 20$, $[170; 175): 16$, $[175; 180): 6$.</p>
+    <p>a) Tính khoảng biến thiên $R$ của mẫu số liệu.</p>
+    <p>b) Xác định tứ phân vị $Q_1, Q_3$ và tính khoảng tứ phân vị $\\Delta_Q$.</p>
+    <p>c) Tính chiều cao trung bình $\\bar{x}$ của 50 học sinh trên.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $R = 180 - 160 = 20$ cm. (1,0 điểm)</p>
+        <p>b) $n = 50$. Tần số tích lũy: $C_1 = 8, C_2 = 28, C_3 = 44, C_4 = 50$. (1,0 điểm)</p>
+        <p>• $n/4 = 12,5 \\Rightarrow Q_1 \\in [165; 170): Q_1 = 165 + \\frac{12,5 - 8}{20} \\cdot 5 = 166,125$ cm.</p>
+        <p>• $3n/4 = 37,5 \\Rightarrow Q_3 \\in [170; 175): Q_3 = 170 + \\frac{37,5 - 28}{16} \\cdot 5 = 172,969$ cm.</p>
+        <p>• $\\Delta_Q = 172,969 - 166,125 = 6,844$ cm.</p>
+        <p>c) $x_1 = 162,5; x_2 = 167,5; x_3 = 172,5; x_4 = 177,5$. (1,0 điểm)</p>
+        <p>• $\\bar{x} = \\frac{8(162,5) + 20(167,5) + 16(172,5) + 6(177,5)}{50} = \\frac{1300 + 3350 + 2760 + 1065}{50} = \\frac{8475}{50} = 169,5$ cm.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (3,0 điểm — Thông hiểu & Vận dụng).</strong> Tiếp tục với bảng số liệu ghép nhóm ở Bài 1:</p>
+    <p>a) Tính phương sai $S^2$ và độ lệch chuẩn $S$ chiều cao của học sinh.</p>
+    <p>b) Một học sinh có chiều cao 188 cm có bị coi là có chiều cao bất thường (outlier) so với các bạn không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $S^2 = \\frac{8(162,5-169,5)^2 + 20(167,5-169,5)^2 + 16(172,5-169,5)^2 + 6(177,5-169,5)^2}{50}$ (2,0 điểm)</p>
+        <p>$$S^2 = \\frac{8(49) + 20(4) + 16(9) + 6(64)}{50} = \\frac{392 + 80 + 144 + 384}{50} = \\frac{1000}{50} = 20 \\text{ cm}^2$$</p>
+        <p>• Độ lệch chuẩn $S = \\sqrt{20} \\approx 4,47$ cm.</p>
+        <p>b) Ngưỡng bất thường phía trên: $Q_3 + 1,5 \\Delta_Q = 172,969 + 1,5(6,844) = 172,969 + 10,266 = 183,235$ cm. (1,0 điểm)</p>
+        <p>• Vì $188 \\text{ cm} > 183,235 \\text{ cm}$ nên chiều cao 188 cm là giá trị bất thường (outlier).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (2,5 điểm — Vận dụng so sánh).</strong> Thời gian chạy 800m (giây) của 40 VĐV thuộc hai câu lạc bộ X và Y:</p>
+    <ul>
+      <li><strong>CLB X:</strong> $[120; 130): 5$, $[130; 140): 30$, $[140; 150): 5$.</li>
+      <li><strong>CLB Y:</strong> $[120; 130): 15$, $[130; 140): 10$, $[140; 150): 15$.</li>
+    </ul>
+    <p>Hãy tính độ lệch chuẩn và nhận xét CLB nào có thành tích đồng đều hơn.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cả 2 CLB đều có thời gian trung bình $\\bar{x} = 135$ giây. (1,0 điểm)</p>
+        <p>• CLB X: $S_X^2 = \\frac{5(-10)^2 + 30(0)^2 + 5(10)^2}{40} = \\frac{1000}{40} = 25 \\Rightarrow S_X = 5$ giây. (1,0 điểm)</p>
+        <p>• CLB Y: $S_Y^2 = \\frac{15(-10)^2 + 10(0)^2 + 15(10)^2}{40} = \\frac{3000}{40} = 75 \\Rightarrow S_Y = \\sqrt{75} \\approx 8,66$ giây.</p>
+        <p>• Vì $S_X (5) < S_Y (8,66)$ nên CLB X có thành tích thi đấu đồng đều hơn CLB Y. (0,5 điểm)</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (1,5 điểm — Vận dụng cao).</strong> Cho mẫu số liệu ghép nhóm $X$ có $\\bar{x} = 10$ và $S_x = 2$. Tìm $a > 0$ và $b$ sao cho mẫu số liệu mới $Y$ được tạo thành theo công thức $y_i = a x_i + b$ có số trung bình $\\bar{y} = 50$ và độ lệch chuẩn $S_y = 6$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ta có hệ phương trình: (1,5 điểm)</p>
+        <p>$$\\begin{cases} S_y = a \\cdot S_x \\\\ \\bar{y} = a \\bar{x} + b \\end{cases} \\Leftrightarrow \\begin{cases} 6 = a \\cdot 2 \\\\ 50 = a(10) + b \\end{cases}$$</p>
+        <p>• $a = 3$. Thay $a = 3$ vào phương trình thứ hai: $50 = 3(10) + b \\Rightarrow b = 20$.</p>
+        <p>• <strong>Kết luận:</strong> $a = 3$ và $b = 20$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương 3: Các số đặc trưng đo độ phân tán của mẫu số liệu ghép nhóm'}
+  description="Hệ thống hóa toàn bộ lý thuyết Chương 3 Toán 12, bảng tổng hợp công thức R, ΔQ, S², S, sơ đồ tư duy JSXGraph, 5 dạng toán thi THPT và đề kiểm tra tự luận có đáp án chi tiết."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương III: Thống kê'}
+  activeSlug="chuong-3/on-tap-chuong-3"
+  heroFrom="#9f1239"
+  heroTo="#e11d48"
+  heroAccent="#fda4af"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện tổng hợp</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm tổng hợp toàn bộ Chương III giúp bạn ôn luyện trước các kỳ thi.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#f43f5e; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng đề thi trắc nghiệm Ôn tập Chương 3</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Ôn luyện tổng hợp trọn bộ câu hỏi trắc nghiệm Thống kê Toán 12!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #e11d48, #be123c); box-shadow: 0 6px 20px rgba(225, 29, 72, 0.4);"> 🚀 Làm đề thi trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-3/bai-10-phuong-sai-do-lech/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#e11d48;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 10: Phương sai & Độ lệch chuẩn</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-4/bai-11-nguyen-ham/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#e11d48;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Chương tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 11: Nguyên hàm (Chương IV)</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLessonReviewJSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLessonReviewJSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-review')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-review', {
+        boundingbox: [0, 5, 20, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      b.create('segment', [[2, 4], [18, 4]], {strokeColor: '#b91c1c', strokeWidth: 3});
+      b.create('text', [10, 4.4, 'Khoảng biến thiên R = aₖ₊₁ - a₁ (Bao phủ toàn bộ)'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#b91c1c'});
+
+      b.create('polygon', [[6, 2], [14, 2], [14, 3.2], [6, 3.2]], {fillColor: '#38bdf8', fillOpacity: 0.3, strokeColor: '#0284c7', strokeWidth: 2});
+      b.create('text', [10, 2.6, 'Khoảng tứ phân vị ΔQ = Q₃ - Q₁ (50% Trung tâm)'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#0284c7'});
+
+      b.create('segment', [[7, 0.8], [13, 0.8]], {strokeColor: '#7c3aed', strokeWidth: 3});
+      b.create('point', [10, 0.8], {name: 'Số trung bình x̄', color: '#7c3aed', size: 4, fixed: true});
+      b.create('text', [10, 0.2, 'Dải độ lệch chuẩn [x̄ - S, x̄ + S]'], {fontSize: 12, strokeColor: '#7c3aed'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLessonReviewJSXGraph);
+  } else {
+    initLessonReviewJSXGraph();
+  }
+</script>

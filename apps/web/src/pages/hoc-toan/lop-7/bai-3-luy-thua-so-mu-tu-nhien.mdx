@@ -1,0 +1,785 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 3: Lũy thừa với số mũ tự nhiên của một số hữu tỉ"
+description: "Định nghĩa lũy thừa, các tính chất của lũy thừa và ứng dụng - Toán 7 KNTT Chương 1"
+grade: "Lớp 7"
+chapter: "Chương I: Số hữu tỉ"
+currentSlug: "lop7/bai-3-luy-thua-so-mu-tu-nhien"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import PhepLuyThuaInteractive from '../../../components/hoc-toan/thcs/interactive/PhepLuyThuaInteractive';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Kết quả của $\\left(\\dfrac{2}{3}\\right)^3$ là:",
+    option_a: "$\\dfrac{8}{27}$",
+    option_b: "$\\dfrac{6}{9}$",
+    option_c: "$\\dfrac{2}{9}$",
+    option_d: "$\\dfrac{8}{9}$",
+    correct_option: "A",
+    explanation: "$\\left(\\dfrac{2}{3}\\right)^3 = \\dfrac{2^3}{3^3} = \\dfrac{8}{27}$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $2^3 \\times 2^4$ là:",
+    option_a: "$2^7$",
+    option_b: "$2^{12}$",
+    option_c: "$4^7$",
+    option_d: "$2^1$",
+    correct_option: "A",
+    explanation: "Khi nhân hai lũy thừa cùng cơ số, ta cộng các số mũ: $2^3 \\times 2^4 = 2^{3+4} = 2^7$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $3^5 : 3^2$ là:",
+    option_a: "$3^3$",
+    option_b: "$3^7$",
+    option_c: "$3^{10}$",
+    option_d: "$1$",
+    correct_option: "A",
+    explanation: "Khi chia hai lũy thừa cùng cơ số, ta trừ các số mũ: $3^5 : 3^2 = 3^{5-2} = 3^3$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $(2^3)^2$ là:",
+    option_a: "$2^6$",
+    option_b: "$2^5$",
+    option_c: "$4^6$",
+    option_d: "$2^9$",
+    correct_option: "A",
+    explanation: "Lũy thừa của lũy thừa: $(2^3)^2 = 2^{3 \\times 2} = 2^6$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "$\\left(-\\dfrac{1}{2}\\right)^4$ bằng:",
+    option_a: "$\\dfrac{1}{16}$",
+    option_b: "$-\\dfrac{1}{16}$",
+    option_c: "$\\dfrac{1}{8}$",
+    option_d: "$-\\dfrac{1}{8}$",
+    correct_option: "A",
+    explanation: "$\\left(-\\dfrac{1}{2}\\right)^4 = \\dfrac{(-1)^4}{2^4} = \\dfrac{1}{16}$ (số mũ chẵn nên kết quả dương)",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những công thức nào sau đây đúng?",
+    option_a: "$a^m \\times a^n = a^{m+n}$",
+    option_b: "$a^m : a^n = a^{m-n}$ (với $a \\neq 0$)",
+    option_c: "$(a^m)^n = a^{m \\times n}$",
+    option_d: "$(a \\times b)^n = a^n \\times b^n$",
+    correct_option: "A,B,C,D",
+    explanation: "Tất cả các công thức trên đều là các tính chất cơ bản của lũy thừa.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $(-!a(3,4,5,6)!)^2$ là:",
+    option_a: "{tinh: !a!^2}",
+    option_b: "-{tinh: !a!^2}",
+    option_c: "{tinh: !a!*2}",
+    option_d: "-{tinh: !a!*2}",
+    correct_option: "A",
+    explanation: "Số mũ 2 là số chẵn nên $(-!a!)^2 = !a!^2 = {tinh: !a!^2}$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Giá trị của $x$ trong ${!a(2,3,5)!}^x = {!a!}^{!n(3,4,5)!}$ là:",
+    option_a: "{tinh: !n!}",
+    option_b: "{tinh: !n!+1}",
+    option_c: "{tinh: !n!-1}",
+    option_d: "{tinh: !n!*2}",
+    correct_option: "A",
+    explanation: "Hai lũy thừa cùng cơ số $!a!$ bằng nhau khi số mũ bằng nhau, nên $x = !n!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $(-3)^3$ là:",
+    option_a: "$-27$",
+    option_b: "$27$",
+    option_c: "$-9$",
+    option_d: "$9$",
+    correct_option: "A",
+    explanation: "Số mũ 3 là số lẻ nên kết quả âm: $(-3)^3 = -27$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "So sánh $2^5$ và $5^2$:",
+    option_a: "$2^5 > 5^2$",
+    option_b: "$2^5 < 5^2$",
+    option_c: "$2^5 = 5^2$",
+    option_d: "Không so sánh được",
+    correct_option: "A",
+    explanation: "$2^5 = 32$ và $5^2 = 25$. Vì $32 > 25$ nên $2^5 > 5^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Lũy thừa — Phép toán mạnh mẽ</h3>
+
+Lũy thừa giúp viết gọn các phép nhân lặp lại và tính toán nhanh hơn!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📐</div>
+    <strong>Lũy thừa bậc 2</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$2^2 = 2 \times 2 = 4$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Lũy thừa bậc 3</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$2^3 = 2 \times 2 \times 2 = 8$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔢</div>
+    <strong>Lũy thừa bậc n</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$2^n = \underbrace{2 \times 2 \times ... \times 2}_{n \text{ thừa số}}$</p>
+  </div>
+</div>
+
+**Em có biết?** Lũy thừa xuất hiện khắp nơi: vi khuẩn phân chia gấp đôi mỗi giờ, độ dày tờ giấy gấp đôi nhiều lần, dung lượng máy tính tính bằng $2^{10}$ bytes, hay khoảng cách vũ trụ tính bằng $10^9$ km. Nắm vững lũy thừa, em sẽ tính toán nhanh và hiểu được những con số khổng lồ!
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem">📖 1. Khái niệm lũy thừa</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Lũy thừa bậc $n$ của số hữu tỉ $a$ là tích của $n$ thừa số bằng nhau, mỗi thừa số là $a$:
+
+$$a^n = \underbrace{a \times a \times a \times ... \times a}_{n \text{ thừa số}}$$
+
+Trong đó:
+- $a$ gọi là **cơ số**
+- $n$ gọi là **số mũ** (với $n \in \mathbb{N}^*$)
+- $a^n$ đọc là "$a$ mũ $n$" hoặc "$a$ lũy thừa $n$"
+
+**Quy ước đặc biệt:**
+- $a^1 = a$ (lũy thừa bậc 1 bằng chính số đó)
+- $a^0 = 1$ (với $a \neq 0$)
+
+</div>
+
+**Ví dụ 1:** Tính các lũy thừa:
+
+a) $2^3 = 2 \times 2 \times 2 = 8$
+
+b) $(-3)^2 = (-3) \times (-3) = 9$
+
+c) $(-2)^3 = (-2) \times (-2) \times (-2) = -8$
+
+**Ví dụ 2:** Tính các lũy thừa của phân số:
+
+a) $\left(\dfrac{1}{2}\right)^4 = \dfrac{1}{2} \times \dfrac{1}{2} \times \dfrac{1}{2} \times \dfrac{1}{2} = \dfrac{1}{16}$
+
+b) $\left(-\dfrac{2}{3}\right)^2 = \left(-\dfrac{2}{3}\right) \times \left(-\dfrac{2}{3}\right) = \dfrac{4}{9}$
+
+c) $\left(\dfrac{3}{4}\right)^2 = \dfrac{3}{4} \times \dfrac{3}{4} = \dfrac{9}{16}$
+
+**Ví dụ 3:** Sử dụng quy ước:
+
+a) $5^1 = 5$; b) $\left(\dfrac{2}{3}\right)^1 = \dfrac{2}{3}$
+
+c) $7^0 = 1$; $\left(-\dfrac{1}{4}\right)^0 = 1$
+
+**Hình vẽ minh họa:** $2^2 = 4$ và $2^3 = 8$ — hai lớp, mỗi lớp là một hình vuông $2 \times 2$:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="460" height="330" viewBox="0 0 460 330" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <rect x="140" y="20" width="40" height="40" fill="#3b82f6"/>
+  <rect x="180" y="20" width="40" height="40" fill="#3b82f6" opacity="0.85"/>
+  <rect x="140" y="60" width="40" height="40" fill="#3b82f6" opacity="0.7"/>
+  <rect x="180" y="60" width="40" height="40" fill="#3b82f6" opacity="0.55"/>
+  <text x="185" y="125" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e3a8a">2² = 2 × 2 = 4</text>
+
+  <rect x="140" y="150" width="40" height="40" fill="#10b981"/>
+  <rect x="180" y="150" width="40" height="40" fill="#10b981" opacity="0.85"/>
+  <rect x="140" y="190" width="40" height="40" fill="#10b981" opacity="0.7"/>
+  <rect x="180" y="190" width="40" height="40" fill="#10b981" opacity="0.55"/>
+  <text x="185" y="255" font-size="15" font-weight="bold" text-anchor="middle" fill="#065f46">2² = 4</text>
+
+  <path d="M 185 128 C 185 138, 185 138, 185 148" stroke="#1f2937" stroke-width="2" fill="none"/>
+  <path d="M 185 255 C 185 265, 185 265, 185 275" stroke="#1f2937" stroke-width="2" fill="none"/>
+
+  <text x="100" y="205" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">×</text>
+  <text x="255" y="205" font-size="14" font-weight="bold" text-anchor="middle" fill="#1f2937">2 lần</text>
+
+  <text x="185" y="305" font-size="17" font-weight="bold" text-anchor="middle" fill="#059669">2³ = 2 × 2 × 2 = 8</text>
+</svg>
+</div>
+
+<h3 id="tinh-chat" style="margin-top:2rem;">⚡ 2. Tính chất của lũy thừa</h3>
+
+<div class="box-dinh-ly">
+
+**Các công thức cơ bản (với $a \in \mathbb{Q}$, $b \in \mathbb{Q}$, $m, n \in \mathbb{N}$):**
+
+1. **Nhân hai lũy thừa cùng cơ số:**
+   $$a^m \times a^n = a^{m+n}$$
+
+2. **Chia hai lũy thừa cùng cơ số:**
+   $$a^m : a^n = a^{m-n} \quad (a \neq 0, m \geq n)$$
+
+3. **Lũy thừa của lũy thừa:**
+   $$(a^m)^n = a^{m \times n}$$
+
+4. **Lũy thừa của một tích:**
+   $$(a \times b)^n = a^n \times b^n$$
+
+5. **Lũy thừa của một thương:**
+   $$\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n} \quad (b \neq 0)$$
+
+</div>
+
+**Ví dụ 1:** Nhân hai lũy thừa cùng cơ số:
+
+a) $2^3 \times 2^4 = 2^{3+4} = 2^7 = 128$
+
+b) $\left(\dfrac{1}{2}\right)^2 \times \left(\dfrac{1}{2}\right)^3 = \left(\dfrac{1}{2}\right)^5 = \dfrac{1}{32}$
+
+**Ví dụ 2:** Chia hai lũy thừa cùng cơ số:
+
+a) $5^6 : 5^2 = 5^{6-2} = 5^4 = 625$
+
+b) $10^7 : 10^3 = 10^4 = 10\,000$
+
+**Ví dụ 3:** Lũy thừa của lũy thừa, của tích, của thương:
+
+a) $(3^2)^3 = 3^{2 \times 3} = 3^6 = 729$
+
+b) $(2 \times 5)^3 = 2^3 \times 5^3 = 8 \times 125 = 1000$
+
+c) $\left(\dfrac{2}{3}\right)^4 = \dfrac{2^4}{3^4} = \dfrac{16}{81}$
+
+**Hình vẽ minh họa:** $2^3 \times 2^2 = 2^5$ — gộp 3 nhóm (mỗi nhóm 2 chấm) với 2 nhóm thành 5 nhóm:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="600" height="240" viewBox="0 0 600 240" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <g>
+    <circle cx="55" cy="40" r="7" fill="#3b82f6"/>
+    <circle cx="85" cy="40" r="7" fill="#3b82f6"/>
+    <circle cx="125" cy="40" r="7" fill="#3b82f6"/>
+    <circle cx="155" cy="40" r="7" fill="#3b82f6"/>
+    <circle cx="195" cy="40" r="7" fill="#3b82f6"/>
+    <circle cx="225" cy="40" r="7" fill="#3b82f6"/>
+    <text x="140" y="70" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e3a8a">2³ (3 nhóm × 2)</text>
+  </g>
+  <text x="270" y="48" font-size="20" font-weight="bold" fill="#1f2937">×</text>
+  <g>
+    <circle cx="315" cy="40" r="7" fill="#10b981"/>
+    <circle cx="345" cy="40" r="7" fill="#10b981"/>
+    <circle cx="385" cy="40" r="7" fill="#10b981"/>
+    <circle cx="415" cy="40" r="7" fill="#10b981"/>
+    <text x="365" y="70" font-size="14" font-weight="bold" text-anchor="middle" fill="#065f46">2² (2 nhóm × 2)</text>
+  </g>
+
+  <line x1="60" y1="95" x2="490" y2="95" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+
+  <g>
+    <circle cx="55" cy="130" r="7" fill="#3b82f6"/>
+    <circle cx="85" cy="130" r="7" fill="#3b82f6"/>
+    <circle cx="125" cy="130" r="7" fill="#3b82f6"/>
+    <circle cx="155" cy="130" r="7" fill="#3b82f6"/>
+    <circle cx="195" cy="130" r="7" fill="#3b82f6"/>
+    <circle cx="225" cy="130" r="7" fill="#3b82f6"/>
+    <circle cx="315" cy="130" r="7" fill="#10b981"/>
+    <circle cx="345" cy="130" r="7" fill="#10b981"/>
+    <circle cx="385" cy="130" r="7" fill="#10b981"/>
+    <circle cx="415" cy="130" r="7" fill="#10b981"/>
+  </g>
+  <text x="245" y="165" font-size="14" font-weight="bold" text-anchor="middle" fill="#334155">2⁵ (3 + 2 = 5 nhóm × 2 = 10 chấm)</text>
+
+  <text x="245" y="210" font-size="17" font-weight="bold" text-anchor="middle" fill="#059669">2³ × 2² = 2³⁺² = 2⁵ = 32</text>
+</svg>
+</div>
+
+<h3 id="luy-thua-so-am" style="margin-top:2rem;">➖ 3. Lũy thừa của số âm</h3>
+
+**Quy tắc quan trọng:**
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+- Nếu số mũ **chẵn**: $(-a)^{2n} = a^{2n}$ (kết quả **dương**)
+- Nếu số mũ **lẻ**: $(-a)^{2n+1} = -a^{2n+1}$ (kết quả **âm**)
+
+**Nói gọn:** *Số mũ chẵn thì dương, số mũ lẻ thì âm.*
+
+</div>
+
+**Ví dụ 1:** Tính:
+
+a) $(-2)^4 = 16$ (số mũ chẵn → kết quả dương)
+
+b) $(-2)^5 = -32$ (số mũ lẻ → kết quả âm)
+
+**Ví dụ 2:** Tính:
+
+a) $\left(-\dfrac{1}{3}\right)^2 = \dfrac{1}{9}$ (số mũ chẵn → kết quả dương)
+
+b) $\left(-\dfrac{1}{2}\right)^3 = -\dfrac{1}{8}$ (số mũ lẻ → kết quả âm)
+
+**Ví dụ 3:** Dựa vào số mũ để xét dấu:
+
+a) $(-1)^{2024} = 1$ vì 2024 là số chẵn
+
+b) $(-1)^{2025} = -1$ vì 2025 là số lẻ
+
+**Hình vẽ minh họa:** Bảng dấu của lũy thừa số âm:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="560" height="190" viewBox="0 0 560 190" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <rect x="40" y="30" width="480" height="52" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="60" y="63" font-size="16" font-weight="bold" fill="#065f46">Số mũ CHẴN:</text>
+  <text x="230" y="63" font-size="16" font-weight="bold" fill="#065f46">$(-a)^{2n} = a^{2n}$</text>
+  <circle cx="430" cy="56" r="14" fill="#10b981"/>
+  <text x="430" y="61" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">DƯƠNG</text>
+  <text x="280" y="75" font-size="12" fill="#059669" text-anchor="middle">Ví dụ: (-2)² = 4 ; (-2)⁴ = 16</text>
+
+  <rect x="40" y="105" width="480" height="52" rx="10" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="60" y="138" font-size="16" font-weight="bold" fill="#7f1d1d">Số mũ LẺ:</text>
+  <text x="218" y="138" font-size="16" font-weight="bold" fill="#7f1d1d">$(-a)^{2n+1} = -a^{2n+1}$</text>
+  <circle cx="430" cy="131" r="14" fill="#ef4444"/>
+  <text x="430" y="136" font-size="13" font-weight="bold" text-anchor="middle" fill="#ffffff">ÂM</text>
+  <text x="280" y="150" font-size="12" fill="#dc2626" text-anchor="middle">Ví dụ: (-2)³ = -8 ; (-2)⁵ = -32</text>
+
+  <text x="280" y="185" font-size="13" fill="#64748b" text-anchor="middle">Mẹo: số mũ là số chẵn hay lẻ quyết định dấu của kết quả!</text>
+</svg>
+</div>
+
+<h3 id="so-sanh" style="margin-top:2rem;">⚖️ 4. So sánh các lũy thừa</h3>
+
+**Quy tắc so sánh:**
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+1. **Cùng cơ số** (cơ số > 1): Số mũ lớn hơn thì lũy thừa lớn hơn
+   - Ví dụ: $2^5 > 2^3$ vì $5 > 3$
+
+2. **Cùng số mũ**: So sánh cơ số
+   - Ví dụ: $5^3 > 3^3$ vì $5 > 3$
+
+3. **Khác cơ số và số mũ**: Tính giá trị rồi so sánh
+   - Ví dụ: $2^5 = 32$ và $3^3 = 27$, nên $2^5 > 3^3$
+
+</div>
+
+**Ví dụ 1:** So sánh hai lũy thừa cùng cơ số:
+
+a) $3^7$ và $3^5$: Vì $7 > 5$ và cơ số $3 > 1$ nên $3^7 > 3^5$
+
+b) $\left(\dfrac{1}{2}\right)^3$ và $\left(\dfrac{1}{2}\right)^5$: Vì $\dfrac{1}{2} < 1$ nên $\left(\dfrac{1}{2}\right)^3 > \left(\dfrac{1}{2}\right)^5$
+
+**Ví dụ 2:** So sánh hai lũy thừa cùng số mũ:
+
+a) $2^4$ và $3^4$: Vì $2 < 3$ nên $2^4 < 3^4$
+
+b) $\left(\dfrac{2}{3}\right)^2$ và $\left(\dfrac{3}{4}\right)^2$: Vì $\dfrac{2}{3} = \dfrac{8}{12} < \dfrac{9}{12} = \dfrac{3}{4}$ nên $\left(\dfrac{2}{3}\right)^2 < \left(\dfrac{3}{4}\right)^2$
+
+**Ví dụ 3:** So sánh bằng cách tính giá trị:
+
+a) $2^{10}$ và $10^2$: $2^{10} = 1024$ và $10^2 = 100$, nên $2^{10} > 10^2$
+
+b) $3^5$ và $5^3$: $3^5 = 243$ và $5^3 = 125$, nên $3^5 > 5^3$
+
+**Hình vẽ minh họa:** So sánh $2^3 = 8$ và $2^5 = 32$ bằng cột độ cao:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="440" height="240" viewBox="0 0 440 240" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="80" y1="200" x2="400" y2="200" stroke="#1f2937" stroke-width="2"/>
+  <line x1="80" y1="200" x2="80" y2="30" stroke="#1f2937" stroke-width="2"/>
+
+  <rect x="130" y="180" width="70" height="20" fill="#3b82f6"/>
+  <text x="165" y="172" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e3a8a">2³ = 8</text>
+
+  <rect x="270" y="90" width="70" height="110" fill="#10b981"/>
+  <text x="305" y="80" font-size="15" font-weight="bold" text-anchor="middle" fill="#065f46">2⁵ = 32</text>
+
+  <line x1="130" y1="180" x2="340" y2="180" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="130" y1="90" x2="340" y2="90" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <text x="235" y="228" font-size="16" font-weight="bold" text-anchor="middle" fill="#059669">cùng cơ số 2: 5 > 3 nên 2⁵ > 2³</text>
+</svg>
+</div>
+
+<h3 id="ung-dung" style="margin-top:2rem;">🔬 5. Ứng dụng của lũy thừa</h3>
+
+Lũy thừa được dùng để viết gọn các số rất lớn hoặc rất nhỏ trong khoa học, công nghệ.
+
+**Ví dụ 1:** Các lũy thừa của 10:
+
+a) $10^2 = 100$ &nbsp;&nbsp; b) $10^3 = 1\,000$ &nbsp;&nbsp; c) $10^6 = 1\,000\,000$ (1 triệu) &nbsp;&nbsp; d) $10^9 = 1\,000\,000\,000$ (1 tỷ)
+
+**Ví dụ 2:** Lũy thừa trong tin học (lũy thừa của 2):
+
+a) $2^{10} = 1024$ — dung lượng máy tính: 1 KB = $2^{10}$ bytes
+
+b) $2^{20} = 1\,048\,576$ — 1 MB = $2^{20}$ bytes
+
+c) $2^{30} = 1\,073\,741\,824$ — 1 GB = $2^{30}$ bytes
+
+**Ví dụ 3:** Viết gọn dưới dạng lũy thừa:
+
+a) $8 = 2^3$ &nbsp;&nbsp;&nbsp; b) $27 = 3^3$ &nbsp;&nbsp;&nbsp; c) $\dfrac{1}{16} = \left(\dfrac{1}{2}\right)^4$
+
+**Hình vẽ minh họa:** Vi khuẩn phân đôi: 1 → 2 → 4 → 8 (sau mỗi giờ gấp đôi):
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="600" height="150" viewBox="0 0 600 150" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <g>
+    <circle cx="60" cy="75" r="16" fill="#ef4444"/>
+    <text x="60" y="80" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+  </g>
+  <text x="100" y="80" font-size="22" font-weight="bold" fill="#1f2937">→</text>
+  <g>
+    <circle cx="140" cy="45" r="14" fill="#f97316"/>
+    <circle cx="140" cy="105" r="14" fill="#f97316"/>
+  </g>
+  <text x="180" y="80" font-size="22" font-weight="bold" fill="#1f2937">→</text>
+  <g>
+    <circle cx="225" cy="35" r="12" fill="#eab308"/>
+    <circle cx="225" cy="75" r="12" fill="#eab308"/>
+    <circle cx="225" cy="115" r="12" fill="#eab308"/>
+    <circle cx="265" cy="75" r="12" fill="#eab308"/>
+  </g>
+  <text x="295" y="80" font-size="22" font-weight="bold" fill="#1f2937">→</text>
+  <g>
+    <circle cx="340" cy="30" r="10" fill="#10b981"/>
+    <circle cx="375" cy="30" r="10" fill="#10b981"/>
+    <circle cx="340" cy="65" r="10" fill="#10b981"/>
+    <circle cx="375" cy="65" r="10" fill="#10b981"/>
+    <circle cx="340" cy="100" r="10" fill="#10b981"/>
+    <circle cx="375" cy="100" r="10" fill="#10b981"/>
+    <circle cx="340" cy="135" r="10" fill="#10b981"/>
+    <circle cx="375" cy="135" r="10" fill="#10b981"/>
+  </g>
+
+  <text x="60" y="28" font-size="12" font-weight="bold" text-anchor="middle" fill="#ef4444">2⁰=1</text>
+  <text x="140" y="22" font-size="12" font-weight="bold" text-anchor="middle" fill="#f97316">2¹=2</text>
+  <text x="245" y="18" font-size="12" font-weight="bold" text-anchor="middle" fill="#ca8a04">2²=4</text>
+  <text x="357" y="17" font-size="12" font-weight="bold" text-anchor="middle" fill="#059669">2³=8</text>
+
+  <text x="440" y="85" font-size="15" font-weight="bold" fill="#1e293b">sau n giờ:</text>
+  <text x="440" y="110" font-size="17" font-weight="bold" fill="#059669">2ⁿ con</text>
+</svg>
+</div>
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac" style="display:none">Thực hành tương tác</h3>
+
+<PhepLuyThuaInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan" style="display:none">Các dạng toán</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Tính giá trị của lũy thừa**
+**Phương pháp giải:** Viết lũy thừa thành tích của các thừa số bằng nhau rồi tính. Với lũy thừa của số âm, xác định dấu theo quy tắc: số mũ chẵn → dương, số mũ lẻ → âm. Với phân số, áp dụng $\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}$.
+
+</div>
+
+**Ví dụ 1:** Tính $2^5$ và $3^4$.
+
+*Lời giải:* $2^5 = 2 \times 2 \times 2 \times 2 \times 2 = 32$; $3^4 = 3 \times 3 \times 3 \times 3 = 81$.
+
+**Ví dụ 2:** Tính $(-3)^3$ và $(-2)^5$.
+
+*Lời giải:* $(-3)^3 = -27$ (số mũ lẻ → âm); $(-2)^5 = -32$ (số mũ lẻ → âm).
+
+**Ví dụ 3:** Tính $\left(\dfrac{1}{3}\right)^4$ và $\left(-\dfrac{1}{2}\right)^3$.
+
+*Lời giải:* $\left(\dfrac{1}{3}\right)^4 = \dfrac{1^4}{3^4} = \dfrac{1}{81}$; $\left(-\dfrac{1}{2}\right)^3 = \dfrac{(-1)^3}{2^3} = -\dfrac{1}{8}$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Viết một số dưới dạng lũy thừa**
+**Phương pháp giải:** Phân tích số đó thành tích của các thừa số bằng nhau. Với phân số, phân tích cả tử và mẫu rồi nhóm thành lũy thừa cùng số mũ.
+
+</div>
+
+**Ví dụ 1:** Viết dưới dạng lũy thừa của một số tự nhiên:
+
+a) $16 = 2 \times 2 \times 2 \times 2 = 2^4$; b) $125 = 5 \times 5 \times 5 = 5^3$; c) $81 = 3^4$.
+
+**Ví dụ 2:** Viết dưới dạng lũy thừa (nhiều cách):
+
+a) $64 = 8^2 = 4^3 = 2^6$; b) $27 = 3^3$; c) $32 = 2^5$.
+
+**Ví dụ 3:** Viết dưới dạng lũy thừa của phân số:
+
+a) $\dfrac{1}{32} = \left(\dfrac{1}{2}\right)^5$; b) $\dfrac{9}{25} = \left(\dfrac{3}{5}\right)^2$; c) $\dfrac{8}{27} = \left(\dfrac{2}{3}\right)^3$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 3: Nhân, chia hai lũy thừa cùng cơ số**
+**Phương pháp giải:** Giữ nguyên cơ số, cộng số mũ khi nhân và trừ số mũ khi chia. Chú ý điều kiện của phép chia: $a \neq 0$, $m \geq n$.
+
+</div>
+
+**Ví dụ 1:** Tính:
+
+a) $3^4 \times 3^5 = 3^{4+5} = 3^9$; b) $7^3 \times 7 = 7^{3+1} = 7^4$.
+
+**Ví dụ 2:** Tính:
+
+a) $2^9 : 2^5 = 2^{9-5} = 2^4 = 16$; b) $10^7 : 10^3 = 10^4 = 10\,000$.
+
+**Ví dụ 3:** Nhân, chia các lũy thừa của phân số:
+
+a) $\left(\dfrac{2}{5}\right)^3 \times \left(\dfrac{2}{5}\right)^2 = \left(\dfrac{2}{5}\right)^5 = \dfrac{32}{3125}$;
+
+b) $\left(\dfrac{3}{4}\right)^5 : \left(\dfrac{3}{4}\right)^2 = \left(\dfrac{3}{4}\right)^3 = \dfrac{27}{64}$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 4: Lũy thừa của lũy thừa, của tích, của thương**
+**Phương pháp giải:** Áp dụng $(a^m)^n = a^{m \times n}$; $(a \times b)^n = a^n \times b^n$; $\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}$ để đưa về phép tính gọn hơn, đặc biệt khi hai cơ số là nghịch đảo của nhau hoặc tích của chúng là lũy thừa "đẹp".
+
+</div>
+
+**Ví dụ 1:** Tính:
+
+a) $(3^2)^3 = 3^6 = 729$; b) $\left[\left(\dfrac{2}{3}\right)^2\right]^3 = \left(\dfrac{2}{3}\right)^6 = \dfrac{64}{729}$.
+
+**Ví dụ 2:** Tính nhanh bằng lũy thừa của tích:
+
+a) $(2 \times 5)^3 = 10^3 = 1000$; b) $25^2 \times 4^2 = (25 \times 4)^2 = 100^2 = 10\,000$.
+
+**Ví dụ 3:** Tính nhanh bằng lũy thừa của thương và cặp nghịch đảo:
+
+a) $\left(\dfrac{2}{3}\right)^4 \times \left(\dfrac{3}{2}\right)^4 = \left(\dfrac{2}{3} \times \dfrac{3}{2}\right)^4 = 1^4 = 1$;
+
+b) $\left(\dfrac{1}{2}\right)^3 \times \left(\dfrac{1}{2}\right)^2 \times 2^5 = \left(\dfrac{1}{2}\right)^5 \times 2^5 = \left(\dfrac{1}{2} \times 2\right)^5 = 1$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 5: So sánh các lũy thừa và tìm số mũ, cơ số chưa biết**
+**Phương pháp giải:** So sánh: cùng cơ số (>1) thì so số mũ; cùng số mũ thì so cơ số; khác cả hai thì biến đổi về cùng cơ số hoặc cùng số mũ rồi so sánh. Tìm $x$: đưa hai vế về cùng cơ số $a^x = a^n \Rightarrow x = n$, hoặc cùng số mũ $x^n = a^n \Rightarrow x = a$ (với $x > 0$).
+
+</div>
+
+**Ví dụ 1:** Tìm $x$, biết $2^x = 32$.
+
+*Lời giải:* $32 = 2^5$ nên $2^x = 2^5$. Vậy $x = 5$.
+
+**Ví dụ 2:** Tìm $x$, biết $3^x = 81$ và $\left(\dfrac{1}{2}\right)^x = \dfrac{1}{16}$.
+
+*Lời giải:* $81 = 3^4$ nên $x = 4$. $\dfrac{1}{16} = \left(\dfrac{1}{2}\right)^4$ nên $x = 4$.
+
+**Ví dụ 3:** So sánh $2^{30}$ và $3^{20}$.
+
+*Lời giải:* Đưa về cùng số mũ: $2^{30} = (2^3)^{10} = 8^{10}$ và $3^{20} = (3^2)^{10} = 9^{10}$.
+
+Vì $8^{10} < 9^{10}$ nên $2^{30} < 3^{20}$.
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Vi khuẩn):** Một vi khuẩn phân chia thành 2 con sau mỗi giờ. Ban đầu có 1 con vi khuẩn.
+
+a) Sau 1 giờ có bao nhiêu con vi khuẩn?
+
+b) Sau 2 giờ có bao nhiêu con vi khuẩn?
+
+c) Sau $n$ giờ có bao nhiêu con vi khuẩn?
+
+d) Sau 10 giờ có bao nhiêu con vi khuẩn?
+
+**Lời giải:**
+
+a) Sau 1 giờ: $2^1 = 2$ con.
+
+b) Sau 2 giờ: $2^2 = 4$ con.
+
+c) Sau $n$ giờ: $2^n$ con.
+
+d) Sau 10 giờ: $2^{10} = 1024$ con.
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 2 (Gấp giấy):** Một tờ giấy có độ dày $0,\!1$ mm. Khi gấp đôi tờ giấy $n$ lần, độ dày mới là $0,\!1 \times 2^n$ mm.
+
+a) Gấp đôi 5 lần thì độ dày là bao nhiêu?
+
+b) Gấp đôi 10 lần thì độ dày là bao nhiêu xăng-ti-mét?
+
+**Lời giải:**
+
+a) Độ dày sau 5 lần gấp: $0,\!1 \times 2^5 = 0,\!1 \times 32 = 3,\!2$ mm.
+
+b) Độ dày sau 10 lần gấp: $0,\!1 \times 2^{10} = 0,\!1 \times 1024 = 102,\!4$ mm $= 10,\!24$ cm.
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 3 (Tin học):** Trong máy tính, 1 byte bằng 8 bit và 1 KB (ki-lô-by) bằng $2^{10}$ bytes.
+
+a) 1 KB bằng bao nhiêu bytes?
+
+b) 1 KB bằng bao nhiêu bit?
+
+c) 1 MB bằng bao nhiêu KB (biết 1 MB = $2^{10}$ KB)?
+
+**Lời giải:**
+
+a) $1\ \text{KB} = 2^{10} = 1024$ bytes.
+
+b) $1\ \text{KB} = 1024 \times 8 = 8192$ bit.
+
+c) $1\ \text{MB} = 2^{10} = 1024$ KB.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Lũy thừa**: $a^n = a \times a \times ... \times a$ ($n$ thừa số); $a^1 = a$; $a^0 = 1$ (với $a \neq 0$).
+- **Nhân cùng cơ số**: $a^m \times a^n = a^{m+n}$.
+- **Chia cùng cơ số**: $a^m : a^n = a^{m-n}$ (với $a \neq 0$, $m \geq n$).
+- **Lũy thừa của lũy thừa**: $(a^m)^n = a^{m \times n}$.
+- **Lũy thừa của tích**: $(a \times b)^n = a^n \times b^n$.
+- **Lũy thừa của thương**: $\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}$.
+- **Số âm**: Số mũ chẵn → kết quả dương; số mũ lẻ → kết quả âm.
+- **So sánh**: cùng cơ số (>1) so số mũ; cùng số mũ so cơ số; khác cả hai thì biến đổi hoặc tính giá trị.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ):** Tính giá trị của các lũy thừa sau:
+
+a) $3^4$ &nbsp;&nbsp;&nbsp; b) $(-2)^5$ &nbsp;&nbsp;&nbsp; c) $\left(\dfrac{1}{2}\right)^3$ &nbsp;&nbsp;&nbsp; d) $\left(-\dfrac{2}{3}\right)^2$
+
+**Bài 2 (Dễ):** Viết dưới dạng lũy thừa:
+
+a) $16$ &nbsp;&nbsp;&nbsp; b) $125$ &nbsp;&nbsp;&nbsp; c) $\dfrac{1}{8}$ &nbsp;&nbsp;&nbsp; d) $\dfrac{9}{25}$
+
+**Bài 3 (Dễ):** Thực hiện phép tính:
+
+a) $2^3 \times 2^5$ &nbsp;&nbsp;&nbsp; b) $5^7 : 5^4$ &nbsp;&nbsp;&nbsp; c) $(3^2)^4$ &nbsp;&nbsp;&nbsp; d) $(2 \times 3)^3$
+
+**Bài 4 (Trung bình):** Tính nhanh:
+
+a) $2^5 \times 2^3 : 2^4$ &nbsp;&nbsp;&nbsp; b) $(5^2)^3 : 5^4$
+
+c) $\left(\dfrac{2}{3}\right)^5 \times \left(\dfrac{3}{2}\right)^5$ &nbsp;&nbsp;&nbsp; d) $5^4 \times 2^4$
+
+**Bài 5 (Trung bình):** So sánh:
+
+a) $2^{10}$ và $10^2$ &nbsp;&nbsp;&nbsp; b) $3^5$ và $5^3$
+
+c) $\left(\dfrac{1}{2}\right)^4$ và $\left(\dfrac{1}{2}\right)^6$ &nbsp;&nbsp;&nbsp; d) $(-2)^4$ và $(-3)^2$
+
+**Bài 6 (Trung bình):** Tìm $x$, biết:
+
+a) $2^x = 32$ &nbsp;&nbsp;&nbsp; b) $3^x = 81$ &nbsp;&nbsp;&nbsp; c) $x^3 = 125$ &nbsp;&nbsp;&nbsp; d) $\left(\dfrac{1}{2}\right)^x = \dfrac{1}{16}$
+
+**Bài 7 (Khá):** Viết kết quả thành một lũy thừa:
+
+a) $8 \times 2^5$ &nbsp;&nbsp;&nbsp; b) $27 : 3^2$ &nbsp;&nbsp;&nbsp; c) $2^6 : 8$ &nbsp;&nbsp;&nbsp; d) $9^3 \times 3^5$ (gợi ý: $9 = 3^2$)
+
+**Bài 8 (Khá):** Tìm $x$, biết:
+
+a) $x \times 2^3 = 2^7$ &nbsp;&nbsp;&nbsp; b) $3^5 : x = 3^2$ &nbsp;&nbsp;&nbsp; c) $(2^x)^2 = 2^6$ &nbsp;&nbsp;&nbsp; d) $2^{x+1} = 32$
+
+**Bài 9 (Khá — Thực tế):** Một loài vi khuẩn cứ sau mỗi giờ lại tăng lên gấp 3 lần. Ban đầu có 2 con vi khuẩn.
+
+a) Sau 1 giờ có bao nhiêu con?
+
+b) Sau 2 giờ có bao nhiêu con?
+
+c) Sau 4 giờ có bao nhiêu con?
+
+**Bài 10 (Khó — Tổng hợp):** So sánh các lũy thừa sau:
+
+a) $2^{30}$ và $3^{20}$ (gợi ý: đưa về cùng số mũ)
+
+b) $2^{100}$ và $10^{30}$ (gợi ý: $2^{10} = 1024$; $10^3 = 1000$)
+
+c) $(-3)^5$ và $(-2)^7$
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số và hướng dẫn</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** a) $81$; b) $-32$; c) $\dfrac{1}{8}$; d) $\dfrac{4}{9}$.
+
+**Bài 2:** a) $16 = 2^4$; b) $125 = 5^3$; c) $\dfrac{1}{8} = \left(\dfrac{1}{2}\right)^3$; d) $\dfrac{9}{25} = \left(\dfrac{3}{5}\right)^2$.
+
+**Bài 3:** a) $2^8 = 256$; b) $5^3 = 125$; c) $3^8 = 6561$; d) $6^3 = 216$.
+
+**Bài 4:** a) $2^{5+3-4} = 2^4 = 16$; b) $5^6 : 5^4 = 5^2 = 25$; c) $\left(\dfrac{2}{3} \times \dfrac{3}{2}\right)^5 = 1^5 = 1$; d) $(5 \times 2)^4 = 10^4 = 10\,000$.
+
+**Bài 5:** a) $2^{10} = 1024 > 100 = 10^2$; b) $3^5 = 243 > 125 = 5^3$; c) $\left(\dfrac{1}{2}\right)^4 > \left(\dfrac{1}{2}\right)^6$ (cơ số $< 1$); d) $(-2)^4 = 16 > 9 = (-3)^2$.
+
+**Bài 6:** a) $x = 5$; b) $x = 4$; c) $x = 5$; d) $x = 4$.
+
+**Bài 7:** a) $8 \times 2^5 = 2^3 \times 2^5 = 2^8$; b) $27 : 3^2 = 3^3 : 3^2 = 3^1$; c) $2^6 : 8 = 2^6 : 2^3 = 2^3$; d) $9^3 \times 3^5 = (3^2)^3 \times 3^5 = 3^6 \times 3^5 = 3^{11}$.
+
+**Bài 8:** a) $x = 2^7 : 2^3 = 2^4 = 16$; b) $x = 3^5 : 3^2 = 3^3 = 27$; c) $(2^x)^2 = 2^{2x} = 2^6$ nên $2x = 6 \Rightarrow x = 3$; d) $2^{x+1} = 2^5$ nên $x + 1 = 5 \Rightarrow x = 4$.
+
+**Bài 9:** a) $2 \times 3 = 6$ con; b) $2 \times 3^2 = 18$ con; c) $2 \times 3^4 = 162$ con.
+
+**Bài 10:**
+
+a) $2^{30} = (2^3)^{10} = 8^{10}$; $3^{20} = (3^2)^{10} = 9^{10}$. Vì $8^{10} < 9^{10}$ nên $2^{30} < 3^{20}$.
+
+b) $2^{100} = (2^{10})^{10} = 1024^{10}$; $10^{30} = (10^3)^{10} = 1000^{10}$. Vì $1024^{10} > 1000^{10}$ nên $2^{100} > 10^{30}$.
+
+c) $(-3)^5 = -243$ và $(-2)^7 = -128$. Vì $-243 < -128$ nên $(-3)^5 < (-2)^7$.
+
+</div>
+</details>

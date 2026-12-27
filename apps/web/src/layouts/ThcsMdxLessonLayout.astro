@@ -1,0 +1,25 @@
+---
+import ThcsLessonLayout from './ThcsLessonLayout.astro';
+import { getPrevNextLesson } from '../lib/hoc-toan/thcs/lessonNav';
+
+const { frontmatter } = Astro.props;
+
+const auto = frontmatter.currentSlug
+  ? getPrevNextLesson(frontmatter.currentSlug)
+  : { prevLesson: undefined, nextLesson: undefined };
+
+const prevLesson = frontmatter.prevLesson ?? auto.prevLesson;
+const nextLesson = frontmatter.nextLesson ?? auto.nextLesson;
+---
+
+<ThcsLessonLayout
+  title={frontmatter.title}
+  description={frontmatter.description}
+  grade={frontmatter.grade}
+  chapter={frontmatter.chapter}
+  currentSlug={frontmatter.currentSlug}
+  prevLesson={prevLesson}
+  nextLesson={nextLesson}
+>
+  <slot />
+</ThcsLessonLayout>

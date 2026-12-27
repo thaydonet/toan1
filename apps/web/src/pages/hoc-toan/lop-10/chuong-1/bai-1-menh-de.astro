@@ -1,0 +1,647 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-1-bai-1-menh-de.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/bai-1-menh-de'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/bai-1-menh-de');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 18 Câu trắc nghiệm động (MCQ, MSQ, SA)', '📝 10 Bài tự luận lớn phân cấp'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Mệnh đề toán học", "level": 2 },
+  { "id": "1-menh-de-toan-hoc", "title": "1. Mệnh đề toán học & Mệnh đề chứa biến", "level": 3 },
+  { "id": "2-menh-de-phu-dinh", "title": "2. Mệnh đề phủ định", "level": 3 },
+  { "id": "3-menh-de-keo-theo-va-dao", "title": "3. Mệnh đề kéo theo, mệnh đề đảo & Điều kiện cần, đủ", "level": 3 },
+  { "id": "4-menh-de-tuong-duong", "title": "4. Mệnh đề tương đương & Mệnh đề chứa ∀, ∃", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Nhận biết mệnh đề toán học & Mệnh đề chứa biến", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Xét tính đúng sai của mệnh đề", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Lập mệnh đề phủ định", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Mệnh đề kéo theo, mệnh đề đảo & Điều kiện cần - đủ", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Mệnh đề tương đương & Điều kiện cần và đủ", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Mệnh đề chứa ký hiệu ∀, ∃ & Phủ định", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (18 câu động đủ type)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (10 bài từ dễ đến khó)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Mệnh đề toán học</h2>
+
+<h3 id="1-menh-de-toan-hoc">1. Mệnh đề toán học & Mệnh đề chứa biến</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Mệnh đề toán học</div>
+  <div class="content-box__body">
+    <p>• <strong>Mệnh đề toán học</strong> (gọi tắt là mệnh đề) là một khẳng định có tính <strong>đúng</strong> hoặc <strong>sai</strong>.</p>
+    <p>• Một khẳng định không thể vừa đúng vừa sai. Những câu cảm thán, câu hỏi, câu mệnh lệnh không phải là mệnh đề.</p>
+    <p>• <strong>Mệnh đề chứa biến:</strong> Là khẳng định chứa biến số $x, y,\\dots$, tính đúng sai phụ thuộc vào giá trị của biến.</p>
+  </div>
+</div>
+
+<h3 id="2-menh-de-phu-dinh">2. Mệnh đề phủ định</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Mệnh đề phủ định $\\bar{P}$</div>
+  <div class="content-box__body">
+    <p>• Mệnh đề "Không phải $P$" gọi là mệnh đề phủ định của $P$, ký hiệu là $\\bar{P}$.</p>
+    <p>• Nếu $P$ đúng thì $\\bar{P}$ sai. Nếu $P$ sai thì $\\bar{P}$ đúng.</p>
+  </div>
+</div>
+
+<h3 id="3-menh-de-keo-theo-va-dao">3. Mệnh đề kéo theo, mệnh đề đảo & Điều kiện cần, đủ</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Mệnh đề kéo theo $P \\Rightarrow Q$</div>
+  <div class="content-box__body">
+    <p>• Mệnh đề "Nếu $P$ thì $Q$" ký hiệu $P \\Rightarrow Q$. Mệnh đề $P \\Rightarrow Q$ <strong>chỉ sai khi $P$ đúng và $Q$ sai</strong>.</p>
+    <p>• Phát biểu theo điều kiện: "$P$ là <strong>điều kiện đủ</strong> để có $Q$"; "$Q$ là <strong>điều kiện cần</strong> để có $P$".</p>
+    <p>• <strong>Mệnh đề đảo:</strong> Mệnh đề $Q \\Rightarrow P$ là mệnh đề đảo của $P \\Rightarrow Q$.</p>
+  </div>
+</div>
+
+<h3 id="4-menh-de-tuong-duong">4. Mệnh đề tương đương & Mệnh đề chứa ∀, ∃</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Mệnh đề tương đương $P \\Leftrightarrow Q$ & Ký hiệu $\\forall, \\exists$</div>
+  <div class="content-box__body">
+    <p>• $P \\Leftrightarrow Q$ đúng khi cả $P$ và $Q$ cùng đúng hoặc cùng sai. Phát biểu: "$P$ là <strong>điều kiện cần và đủ</strong> để có $Q$".</p>
+    <p>• Ký hiệu $\\forall$: "Với mọi". Phủ định của $\\forall x \\in X, P(x)$ là $\\exists x \\in X, \\bar{P}(x)$.</p>
+    <p>• Ký hiệu $\\exists$: "Tồn tại". Phủ định của $\\exists x \\in X, P(x)$ là $\\forall x \\in X, \\bar{P}(x)$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Sơ đồ logic mệnh đề kéo theo và quan hệ bao hàm tập hợp $P \subset Q$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-logic-proposition" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Tập hợp P nằm hoàn toàn trong tập Q thể hiện mệnh đề P ⇒ Q.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Nhận biết mệnh đề toán học & Mệnh đề chứa biến</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Khẳng định toán học đúng hoặc sai là mệnh đề. Câu hỏi, câu cảm thán không phải mệnh đề.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Nhận biết mệnh đề)</div>
+  <div class="content-box__body">
+    <p>Trong các câu sau, câu nào là mệnh đề toán học?</p>
+    <p>a) $2 + 3 = 5$.<br>b) $x + 1 = 0$.<br>c) Hôm nay trời lạnh quá!</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) Là mệnh đề toán học (đúng).</p>
+        <p>• b) Là mệnh đề chứa biến (chưa biết đúng sai khi chưa có $x$).</p>
+        <p>• c) Câu cảm thán $\\Rightarrow$ Không phải mệnh đề toán học.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Mệnh đề số học)</div>
+  <div class="content-box__body">
+    <p>Trong các phát biểu sau, phát biểu nào là mệnh đề?</p>
+    <p>a) $17$ là số nguyên tố.<br>b) Số $\\pi$ có phải là số vô tỉ không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) Mệnh đề toán học đúng.</p>
+        <p>• b) Câu hỏi $\\Rightarrow$ Không là mệnh đề.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Mệnh đề chứa biến thành mệnh đề đúng)</div>
+  <div class="content-box__body">
+    <p>Cho $P(x): "x^2 - 9 = 0"$. Tìm hai giá trị của $x$ để $P(x)$ là mệnh đề đúng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $x^2 - 9 = 0 \\Leftrightarrow x = 3$ hoặc $x = -3$.</p>
+        <p>• $P(3)$ và $P(-3)$ là hai mệnh đề đúng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Xét tính đúng sai của mệnh đề</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Dùng kiến thức toán học kiểm tra tính đúng/sai của khẳng định.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Xét tính đúng sai mệnh đề đại số)</div>
+  <div class="content-box__body">
+    <p>Xét tính đúng sai của mệnh đề $P$: "$3^2 + 4^2 = 5^2$".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $3^2 + 4^2 = 9 + 16 = 25 = 5^2 \\Rightarrow$ Mệnh đề $P$ ĐÚNG.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Xét tính đúng sai mệnh đề hình học)</div>
+  <div class="content-box__body">
+    <p>Xét tính đúng sai của mệnh đề $Q$: "Tổng hai cạnh bất kỳ của một tam giác luôn nhỏ hơn cạnh thứ ba".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Theo bất đẳng thức tam giác, tổng hai cạnh luôn lớn hơn cạnh thứ ba $\\Rightarrow$ Mệnh đề $Q$ SAI.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Xét tính đúng sai mệnh đề số học)</div>
+  <div class="content-box__body">
+    <p>Xét tính đúng sai của mệnh đề $R$: "Số $2024$ chia hết cho 3".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng các chữ số: $2 + 0 + 2 + 4 = 8$ không chia hết cho 3 $\\Rightarrow$ Mệnh đề $R$ SAI.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Lập mệnh đề phủ định</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Thêm hoặc bớt từ "không" / "không phải" trước vị ngữ của mệnh đề $P$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Phủ định mệnh đề đơn giản)</div>
+  <div class="content-box__body">
+    <p>Lập mệnh đề phủ định của $P$: "Số 13 là số chẵn".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{P}$: "Số 13 không phải là số chẵn" (hoặc "Số 13 là số lẻ"). $P$ sai $\\Rightarrow \\bar{P}$ đúng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Phủ định mệnh đề bất đẳng thức)</div>
+  <div class="content-box__body">
+    <p>Lập mệnh đề phủ định của $Q$: "$2^3 > 5$".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Phủ định của $>$ là $\\le \\Rightarrow \\bar{Q}: "2^3 \\le 5"$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Phủ định mệnh đề chia hết)</div>
+  <div class="content-box__body">
+    <p>Lập mệnh đề phủ định của $R$: "Số 15 chia hết cho 5".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{R}$: "Số 15 không chia hết cho 5".</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Mệnh đề kéo theo, mệnh đề đảo & Điều kiện cần - đủ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>• Mệnh đề kéo theo: $P \\Rightarrow Q$. Mệnh đề đảo: $Q \\Rightarrow P$.</p>
+    <p>• $P$ là điều kiện đủ để có $Q$. $Q$ là điều kiện cần để có $P$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Mệnh đề kéo theo và đảo)</div>
+  <div class="content-box__body">
+    <p>Cho $P$: "Tam giác $ABC$ đều", $Q$: "Tam giác $ABC$ cân". Lập mệnh đề $P \\Rightarrow Q$ và mệnh đề đảo $Q \\Rightarrow P$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $P \\Rightarrow Q$: "Nếu tam giác $ABC$ đều thì tam giác $ABC$ cân" (ĐÚNG).</p>
+        <p>• $Q \\Rightarrow P$: "Nếu tam giác $ABC$ cân thì tam giác $ABC$ đều" (SAI).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Phát biểu Điều kiện cần và đủ)</div>
+  <div class="content-box__body">
+    <p>Phát biểu mệnh đề "Nếu $a = b$ thì $a^2 = b^2$" dưới dạng điều kiện đủ và điều kiện cần.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện đủ: "$a = b$ là điều kiện đủ để $a^2 = b^2$".</p>
+        <p>• Điều kiện cần: "$a^2 = b^2$ là điều kiện cần để $a = b$".</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Xét tính đúng sai của mệnh đề kéo theo)</div>
+  <div class="content-box__body">
+    <p>Xét tính đúng sai của mệnh đề: "Nếu $1 > 2$ thì $3 > 4$".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Giả thiết $P: "1 > 2"$ SAI. Theo quy tắc logic, mệnh đề $P \\Rightarrow Q$ có giả thiết sai thì mệnh đề đó luôn ĐÚNG.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Mệnh đề tương đương & Điều kiện cần và đủ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>$P \\Leftrightarrow Q$ đúng khi và chỉ khi cả hai mệnh đề kéo theo $P \\Rightarrow Q$ và $Q \\Rightarrow P$ đều đúng.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Xét mệnh đề tương đương)</div>
+  <div class="content-box__body">
+    <p>Xét tính đúng sai của mệnh đề: "Tam giác $ABC$ vuông tại $A$ khi và chỉ khi $AB^2 + AC^2 = BC^2$".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Theo định lý Pitago thuận và đảo, hai chiều đều đúng $\\Rightarrow$ Mệnh đề tương đương ĐÚNG.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Phát biểu Điều kiện cần và đủ)</div>
+  <div class="content-box__body">
+    <p>Phát biểu định lý: "Số tự nhiên $n$ chia hết cho 2 khi và chỉ khi chữ số tận cùng của $n$ là số chẵn" dưới dạng điều kiện cần và đủ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• "Chữ số tận cùng của $n$ là số chẵn là điều kiện cần và đủ để số tự nhiên $n$ chia hết cho 2".</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Mệnh đề tương đương sai)</div>
+  <div class="content-box__body">
+    <p>Xét mệnh đề: "$x^2 = 4 \\Leftrightarrow x = 2$". Mệnh đề này đúng hay sai?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Mệnh đề đảo "$x^2 = 4 \\Rightarrow x = 2$" là SAI (vì $x$ có thể bằng $-2$). Do đó mệnh đề tương đương là SAI.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Mệnh đề chứa ký hiệu ∀, ∃ & Phủ định</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>• $\\overline{\\forall x \\in X, P(x)} \\equiv \\exists x \\in X, \\bar{P}(x)$.</p>
+    <p>• $\\overline{\\exists x \\in X, P(x)} \\equiv \\forall x \\in X, \\bar{P}(x)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Phủ định mệnh đề chứa ∀)</div>
+  <div class="content-box__body">
+    <p>Lập mệnh đề phủ định của $P: "\\forall x \\in \\mathbb{R}, x^2 + 1 > 0"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{P}: "\\exists x \\in \\mathbb{R}, x^2 + 1 \\le 0"$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Phủ định mệnh đề chứa ∃)</div>
+  <div class="content-box__body">
+    <p>Lập mệnh đề phủ định của $Q: "\\exists n \\in \\mathbb{N}, n^2 + 1 \\text{ chia hết cho } 3"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{Q}: "\\forall n \\in \\mathbb{N}, n^2 + 1 \\text{ không chia hết cho } 3"$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Xét tính đúng sai mệnh đề chứa ∀, ∃)</div>
+  <div class="content-box__body">
+    <p>Xét tính đúng sai của $R: "\\exists x \\in \\mathbb{R}, x^2 = 2"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Vì tồn tại $x = \\sqrt{2} \\in \\mathbb{R}$ sao cho $(\\sqrt{2})^2 = 2 \\Rightarrow$ Mệnh đề $R$ ĐÚNG.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (10 bài từ dễ đến khó)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Mệnh đề toán học (10 Bài phân cấp từ dễ đến khó)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản - Nhận biết).</strong> Trong các phát biểu sau, câu nào là mệnh đề toán học, câu nào là mệnh đề chứa biến, câu nào không phải là mệnh đề? Xét tính đúng sai của các mệnh đề toán học:<br />
+    a) $19$ là số nguyên tố.<br />
+    b) $2x + 1 = 5$.<br />
+    c) Hãy giữ trật tự trong lớp học!<br />
+    d) Tích của hai số chẵn liên tiếp chia hết cho $8$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) Là mệnh đề toán học (ĐÚNG, vì 19 chỉ chia hết cho 1 và 19).</p>
+        <p>• b) Là mệnh đề chứa biến $x$ (chưa khẳng định tính đúng sai khi chưa biết giá trị của $x$).</p>
+        <p>• c) Là câu mệnh lệnh $\\Rightarrow$ Không phải là mệnh đề.</p>
+        <p>• d) Là mệnh đề toán học (ĐÚNG, vì hai số chẵn liên tiếp $2k(2k+2) = 4k(k+1)$, tích $k(k+1)$ chia hết cho 2 nên tổng thể chia hết cho 8).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Cơ bản - Phủ định mệnh đề).</strong> Lập mệnh đề phủ định của các mệnh đề sau và xét tính đúng sai của mệnh đề phủ định đó:<br />
+    a) $P: "2024 \\text{ chia hết cho } 4"$.<br />
+    b) $Q: "5^2 + 12^2 \\ne 13^2"$.<br />
+    c) $R: "2 \\text{ là số nguyên tố nhỏ nhất}"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) $\\bar{P}: "2024 \\text{ không chia hết cho } 4"$. Vì $P$ đúng nên $\\bar{P}$ SAI.</p>
+        <p>• b) $\\bar{Q}: "5^2 + 12^2 = 13^2"$. Vì $25 + 144 = 169 = 13^2$ đúng nên $\\bar{Q}$ ĐÚNG.</p>
+        <p>• c) $\\bar{R}: "2 \\text{ không phải là số nguyên tố nhỏ nhất}"$. Vì $R$ đúng nên $\\bar{R}$ SAI.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Thông hiểu - Mệnh đề chứa ∀, ∃).</strong> Phủ định các mệnh đề sau và xét tính đúng sai của mệnh đề phủ định thu được:<br />
+    a) $P: "\\forall x \\in \\mathbb{R}, x^2 - 4x + 4 \\ge 0"$.<br />
+    b) $Q: "\\exists n \\in \\mathbb{N}, n^2 + 1 \\text{ chia hết cho } 3"$.<br />
+    c) $R: "\\forall x \\in \\mathbb{R}, x^2 + 1 > 0"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) $\\bar{P}: "\\exists x \\in \\mathbb{R}, x^2 - 4x + 4 < 0"$. Vì $x^2 - 4x + 4 = (x-2)^2 \\ge 0$ với mọi $x$ nên $P$ đúng $\\Rightarrow \\bar{P}$ SAI.</p>
+        <p>• b) $\\bar{Q}: "\\forall n \\in \\mathbb{N}, n^2 + 1 \\text{ không chia hết cho } 3"$. Với số tự nhiên $n$, $n^2$ chia 3 dư 0 hoặc 1, do đó $n^2+1$ chia 3 dư 1 hoặc 2 (không bao giờ chia hết cho 3). Vậy $\\bar{Q}$ ĐÚNG.</p>
+        <p>• c) $\\bar{R}: "\\exists x \\in \\mathbb{R}, x^2 + 1 \\le 0"$. Vì $x^2+1 \\ge 1 > 0$ với mọi $x$ nên $R$ đúng $\\Rightarrow \\bar{R}$ SAI.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Thông hiểu - Mệnh đề kéo theo và mệnh đề đảo).</strong> Cho hai cặp mệnh đề sau. Phát biểu mệnh đề kéo theo $P \\Rightarrow Q$, mệnh đề đảo $Q \\Rightarrow P$, và xét tính đúng sai của mỗi mệnh đề:<br />
+    a) $P$: "Tam giác $ABC$ vuông tại $A$", $Q$: "Tam giác $ABC$ có $AB^2 + AC^2 = BC^2$".<br />
+    b) $P$: "Số tự nhiên $n$ có tổng các chữ số chia hết cho $9$", $Q$: "Số tự nhiên $n$ chia hết cho $9$".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) $P \\Rightarrow Q$: "Nếu tam giác $ABC$ vuông tại $A$ thì $AB^2 + AC^2 = BC^2$" (ĐÚNG, Định lý Pitago). Mệnh đề đảo $Q \\Rightarrow P$: "Nếu tam giác $ABC$ có $AB^2 + AC^2 = BC^2$ thì tam giác $ABC$ vuông tại $A$" (ĐÚNG, Định lý Pitago đảo).</p>
+        <p>• b) $P \\Rightarrow Q$: "Nếu số tự nhiên $n$ có tổng các chữ số chia hết cho 9 thì $n$ chia hết cho 9" (ĐÚNG). Mệnh đề đảo $Q \\Rightarrow P$: "Nếu số tự nhiên $n$ chia hết cho 9 thì $n$ có tổng các chữ số chia hết cho 9" (ĐÚNG).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Vận dụng - Điều kiện cần và đủ).</strong> Phát biểu các định lý sau dưới dạng mệnh đề "$P$ là điều kiện đủ để có $Q$" và "$Q$ là điều kiện cần để có $P$":<br />
+    a) Nếu tứ giác $ABCD$ là hình thoi thì $ABCD$ có hai đường chéo vuông góc với nhau.<br />
+    b) Nếu số thực $a > b$ thì $a + c > b + c$ với mọi $c \\in \\mathbb{R}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) Điều kiện đủ: "Tứ giác $ABCD$ là hình thoi là điều kiện đủ để $ABCD$ có hai đường chéo vuông góc".<br />
+        Điều kiện cần: "Tứ giác $ABCD$ có hai đường chéo vuông góc là điều kiện cần để $ABCD$ là hình thoi".</p>
+        <p>• b) Điều kiện đủ: "$a > b$ là điều kiện đủ để $a + c > b + c$".<br />
+        Điều kiện cần: "$a + c > b + c$ là điều kiện cần để $a > b$".</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 6 -->
+    <p><strong>Bài 6 (Vận dụng - Mệnh đề tương đương).</strong> Phát biểu định lý sau sử dụng cụm từ "khi và chỉ khi" hoặc "điều kiện cần và đủ": "Một tứ giác là hình chữ nhật khi nó có ba góc vuông". Mệnh đề tương đương này đúng hay sai? Giải thích.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 6</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Phát biểu: "Tứ giác $ABCD$ là hình chữ nhật khi và chỉ khi $ABCD$ có ba góc vuông" (hoặc "Tứ giác $ABCD$ có ba góc vuông là điều kiện cần và đủ để $ABCD$ là hình chữ nhật").</p>
+        <p>• Mệnh đề tương đương này ĐÚNG vì:<br />
+        - Chiều thuận: Hình chữ nhật có 4 góc vuông $\\Rightarrow$ có 3 góc vuông.<br />
+        - Chiều đảo: Tứ giác có 3 góc vuông thì góc thứ tư bằng $360^\\circ - (90^\\circ \\times 3) = 90^\\circ \\Rightarrow$ Tứ giác có 4 góc vuông $\\Rightarrow$ là hình chữ nhật.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 7 -->
+    <p><strong>Bài 7 (Vận dụng - Chứng minh phản chứng).</strong> Dùng phương pháp phản chứng để chứng minh mệnh đề sau: "Nếu tổng hai số thực $a + b < 2$ thì ít nhất một trong hai số $a, b$ nhỏ hơn $1$".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 7</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Giả sử ngược lại, không có số nào nhỏ hơn 1, tức là cả hai số $a$ và $b$ đều lớn hơn hoặc bằng 1 ($a \\ge 1$ và $b \\ge 1$).</p>
+        <p>• Cộng hai bất đẳng thức cùng chiều: $a + b \\ge 1 + 1 = 2$.</p>
+        <p>• Kết quả $a + b \\ge 2$ mâu thuẫn với giả thiết $a + b < 2$.</p>
+        <p>• Do đó, giả thiết phản chứng là sai. Mệnh đề ban đầu được chứng minh: Ít nhất một trong hai số $a, b$ phải nhỏ hơn 1.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 8 -->
+    <p><strong>Bài 8 (Vận dụng - Mệnh đề số học chia hết).</strong> Cho mệnh đề chứa biến $P(n): "n^3 - n \\text{ chia hết cho } 6"$ với $n \\in \\mathbb{N}^*$. Chứng minh rằng $P(n)$ là mệnh đề đúng với mọi số tự nhiên $n \\ge 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 8</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Ta phân tích biểu thức: $A = n^3 - n = n(n^2 - 1) = (n - 1)n(n + 1)$.</p>
+        <p>• Nhận xét: $A$ là tích của 3 số tự nhiên liên tiếp $(n-1), n, (n+1)$.</p>
+        <p>• Trong 3 số tự nhiên liên tiếp luôn có ít nhất một số chẵn (chia hết cho 2) và đúng một số chia hết cho 3.</p>
+        <p>• Vì $\\gcd(2, 3) = 1$ nên tích $A$ chia hết cho $2 \\times 3 = 6$. Vậy $P(n)$ luôn đúng với mọi $n \\ge 1$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 9 -->
+    <p><strong>Bài 9 (Vận dụng cao - Phản chứng số vô tỉ).</strong> Chứng minh mệnh đề toán học sau bằng phương pháp phản chứng: "$\\sqrt{2}$ là một số vô tỉ".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 9</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Giả sử ngược lại $\\sqrt{2}$ là số hữu tỉ, nghĩa là $\\sqrt{2} = \\frac{a}{b}$ với $a, b \\in \\mathbb{N}^*$ và $\\gcd(a, b) = 1$ (phân số tối giản).</p>
+        <p>• Bình phương 2 vế: $2 = \\frac{a^2}{b^2} \\Rightarrow a^2 = 2b^2 \\Rightarrow a^2$ là số chẵn $\\Rightarrow a$ là số chẵn.</p>
+        <p>• Đặt $a = 2k (k \\in \\mathbb{N}^*)$, thay vào ta có $(2k)^2 = 2b^2 \\Rightarrow 4k^2 = 2b^2 \\Rightarrow b^2 = 2k^2 \\Rightarrow b^2$ chẵn $\\Rightarrow b$ chẵn.</p>
+        <p>• Suy ra cả $a$ và $b$ cùng chia hết cho 2, mâu thuẫn với điều kiện $\\gcd(a, b) = 1$.</p>
+        <p>• Vậy giả thiết phản chứng sai $\\Rightarrow \\sqrt{2}$ là số vô tỉ (ĐPCM).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 10 -->
+    <p><strong>Bài 10 (Vận dụng cao / Thực tế toán học & Logic hệ thống).</strong> Trong hệ thống điều khiển tự động Smart Home, kỹ sư lập trình quy tắc:<br />
+    <em>"Nếu cảm biến phát hiện nhiệt độ phòng vượt quá $30^\\circ\\text{C}$ và có người trong phòng (Mệnh đề $P$) thì máy điều hòa tự động kích hoạt chế độ làm mát $24^\\circ\\text{C}$ (Mệnh đề $Q$)"</em>.<br />
+    a) Phát biểu mệnh đề đảo và mệnh đề phủ định của quy tắc logic trên.<br />
+    b) Cho ví dụ thực tế giải thích tại sao mệnh đề đảo không phải lúc nào cũng đúng trong vận hành hệ thống.<br />
+    c) Phân tích ý nghĩa của "điều kiện cần" và "điều kiện đủ" giúp kỹ sư không vi phạm lỗi logic khi lập trình.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 10</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) Mệnh đề đảo $Q \\Rightarrow P$: "Nếu máy điều hòa kích hoạt làm mát $24^\\circ\\text{C}$ thì nhiệt độ phòng vượt quá $30^\\circ\\text{C}$ và có người trong phòng".<br />
+        Phủ định của quy tắc: "Nhiệt độ phòng vượt quá $30^\\circ\\text{C}$ và có người trong phòng nhưng máy điều hòa không kích hoạt làm mát $24^\\circ\\text{C}$".</p>
+        <p>• b) Trong thực tế, máy điều hòa có thể kích hoạt làm mát khi người dùng chủ động bấm điều khiển từ xa, hoặc theo kịch bản hẹn giờ sẵn, mặc dù nhiệt độ phòng chưa tới $30^\\circ\\text{C}$. Vì vậy mệnh đề đảo $Q \\Rightarrow P$ không đúng hoàn toàn.</p>
+        <p>• c) $P$ là điều kiện đủ để $Q$: chỉ cần thỏa mãn $P$ thì hệ thống bắt buộc bật điều hòa $Q$. Nhưng $Q$ kích hoạt chưa chắc duy nhất do $P$ (vì $Q$ có thể do các điều kiện đủ khác trigger). Việc phân biệt giúp kỹ sư tránh nhầm lẫn giữa điều kiện kích hoạt duy nhất (cần và đủ $\\Leftrightarrow$) với điều kiện kích hoạt một chiều ($\\Rightarrow$).</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 1: Mệnh đề toán học'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương I: Mệnh đề và tập hợp'}
+  activeSlug="chuong-1/bai-1-menh-de"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 18 câu hỏi trắc nghiệm động đủ các dạng (MCQ single choice, MSQ Đúng/Sai, SA Điền đáp án) kèm giải thích chi tiết giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Mệnh đề toán học</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Trang chủ</span>
+            <span class="lmdx-lesson-nav__title">Danh mục Toán 10</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-1/bai-2-tap-hop/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 2: Tập hợp và các phép toán trên tập hợp</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C1B1JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C1B1JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-logic-proposition')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-logic-proposition', {
+        boundingbox: [-1, 5, 5, -1],
+        axis: false,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      b.create('circle', [[2, 2], 1.8], {strokeColor: '#2563eb', fillColor: '#60a5fa', fillOpacity: 0.2, name: 'Q'});
+      b.create('circle', [[2, 2], 0.9], {strokeColor: '#059669', fillColor: '#34d399', fillOpacity: 0.5, name: 'P'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C1B1JSXGraph);
+  } else {
+    initToan10C1B1JSXGraph();
+  }
+</script>

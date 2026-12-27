@@ -1,0 +1,226 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-5-on-tap-chuong-5.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/on-tap-chuong-5'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/on-tap-chuong-5');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-tóm-tắt-lý-thuyết-trọng-tâm", "title": "I. Tóm tắt lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-số-gần-đúng-và-sai-số", "title": "1. Số gần đúng & Sai số", "level": 3 },
+  { "id": "2-các-số-đặc-trưng-đo-xu-thế-trung-tâm", "title": "2. Các số đặc trưng đo xu thế trung tâm", "level": 3 },
+  { "id": "3-các-số-đặc-trưng-đo-độ-phân-tán", "title": "3. Các số đặc trưng đo độ phân tán", "level": 3 },
+  { "id": "ii-dạng-toán-tổng-hợp-chương-v", "title": "II. Dạng toán tổng hợp Chương V", "level": 2 },
+  { "id": "-dạng-1-tính-tất-cả-các-số-đặc-trưng-của-mẫu-số-liệu", "title": "🔷 Dạng 1: Tính các số đặc trưng đo xu thế trung tâm", "level": 3 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tính-các-số-đặc-trưng-đo-độ-phân-tán", "title": "🔷 Dạng 2: Tính các số đặc trưng đo độ phân tán", "level": 3 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp Chương V", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-lý-thuyết-trọng-tâm">I. Tóm tắt lý thuyết trọng tâm Chương V</h2>
+
+<h3 id="1-số-gần-đúng-và-sai-số">1. Số gần đúng & Sai số</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Cần nhớ về Sai số</div>
+  <div class="content-box__body">
+    <p>• Sai số tuyệt đối: $\\Delta_a = |a - \\bar{a}| \\le d$. Sai số tương đối: $\\delta_a \\le \\frac{d}{|\\bar{a}|}$.</p>
+    <p>• Quy tròn: Độ chính xác $d$ ở hàng nào thì quy tròn số gần đúng $\\bar{a}$ ở hàng cao hơn 1 bậc.</p>
+  </div>
+</div>
+
+<h3 id="2-các-số-đặc-trưng-đo-xu-thế-trung-tâm">2. Các số đặc trưng đo xu thế trung tâm</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tổng kết Trung bình, Trung vị, Tứ phân vị, Mốt</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Số trung bình:</strong> $\\bar{x} = \\frac{\\sum x_i}{n}$.</li>
+      <li><strong>Trung vị $M_e$:</strong> Số nằm giữa sau khi sắp xếp số liệu không giảm.</li>
+      <li><strong>Tứ phân vị $Q_1, Q_2, Q_3$:</strong> Chia mẫu số liệu thành 4 phần bằng nhau. $Q_2 = M_e$.</li>
+      <li><strong>Mốt $M_o$:</strong> Giá trị xuất hiện nhiều lần nhất.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="3-các-số-đặc-trưng-đo-độ-phân-tán">3. Các số đặc trưng đo độ phân tán</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tổng kết Khoảng biến thiên, Khoảng TP vị, Phương sai</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Khoảng biến thiên:</strong> $R = x_{max} - x_{min}$.</li>
+      <li><strong>Khoảng tứ phân vị:</strong> $\\Delta_Q = Q_3 - Q_1$.</li>
+      <li><strong>Phương sai:</strong> $s^2 = \\frac{1}{n} \\sum (x_i - \\bar{x})^2$.</li>
+      <li><strong>Độ lệch chuẩn:</strong> $s = \\sqrt{s^2}$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-dạng-toán-tổng-hợp-chương-v">II. Dạng toán tổng hợp Chương V</h2>
+
+<h3 id="-dạng-1-tính-tất-cả-các-số-đặc-trưng-của-mẫu-số-liệu">🔷 Dạng 1: Tính các số đặc trưng đo xu thế trung tâm</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Điểm thi học kì môn Toán của 9 học sinh là: $4, 6, 7, 7, 8, 8, 8, 9, 10$. Tìm số trung bình, trung vị và mốt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{x} = \\frac{4 + 6 + 7 + 7 + 8 + 8 + 8 + 9 + 10}{9} = \\frac{67}{9} \\approx 7,44$.</p>
+        <p>• Số liệu đã sắp xếp ($n = 9$ lẻ): Trung vị $M_e = x_5 = 8$.</p>
+        <p>• Mốt $M_o = 8$ (xuất hiện 3 lần).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm $Q_1, Q_2, Q_3$ của mẫu số liệu ở ví dụ trên ($4, 6, 7, 7, 8, 8, 8, 9, 10$).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $Q_2 = M_e = 8$.</p>
+        <p>• Nửa trái ($4, 6, 7, 7$): $Q_1 = \\frac{6+7}{2} = 6,5$.</p>
+        <p>• Nửa phải ($8, 8, 9, 10$): $Q_3 = \\frac{8+9}{2} = 8,5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h3 id="-dạng-2-tính-các-số-đặc-trưng-đo-độ-phân-tán">🔷 Dạng 2: Tính các số đặc trưng đo độ phân tán</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng biến thiên, khoảng tứ phân vị và độ lệch chuẩn của dãy: $2, 4, 6, 8, 10$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $R = 10 - 2 = 8$.</p>
+        <p>• $Q_2 = 6, Q_1 = 3, Q_3 = 9 \\Rightarrow \\Delta_Q = 9 - 3 = 6$.</p>
+        <p>• $\\bar{x} = 6$. $s^2 = \\frac{(2-6)^2 + (4-6)^2 + (6-6)^2 + (8-6)^2 + (10-6)^2}{5} = \\frac{16 + 4 + 0 + 4 + 16}{5} = 8$.</p>
+        <p>• $s = \\sqrt{8} = 2\\sqrt{2} \\approx 2,83$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Quy tròn số $\\pi \\approx 3,14159265$ đến hàng phần nghìn. Sai số tuyệt đối không vượt quá bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số quy tròn đến hàng phần nghìn: $\\bar{\\pi} = 3,142$.</p>
+        <p>• Sai số tuyệt đối $\\Delta = |3,14159265 - 3,142| = 0,00040735 \\le 0,0005$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp Chương V</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Chương V</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Kết quả điểm thi môn Văn của hai lớp 10A và 10B được thống kê như sau:
+    - Lớp 10A: $\\bar{x}_A = 7,2$; $s_A = 0,8$.
+    - Lớp 10B: $\\bar{x}_B = 7,2$; $s_B = 1,5$.
+    Dựa vào các số đặc trưng, hãy nhận xét về điểm thi môn Văn của học sinh hai lớp này.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điểm trung bình của hai lớp bằng nhau (đều là 7,2).</p>
+        <p>• Vì $s_A = 0,8 < s_B = 1,5$ nên học lực môn Văn của lớp 10A đồng đều hơn hẳn so với lớp 10B.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập chương V'}
+  description={`Tóm tắt lý thuyết và bài tập tự luyện ${lesson?.title || 'Ôn tập chương V'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương V: Thống kê không ghép nhóm'}
+  activeSlug="chuong-5/on-tap-chuong-5"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức Ôn tập chương V. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập chương V</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-5/bai-14-so-dac-trung-phan-tan/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 14: Các số đặc trưng đo độ phân tán</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-6/bai-15-ham-so-do-thi/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 15: Hàm số và đồ thị</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

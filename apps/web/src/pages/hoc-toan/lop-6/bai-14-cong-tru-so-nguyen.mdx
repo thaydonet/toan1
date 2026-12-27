@@ -1,0 +1,609 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 14: Phép cộng và phép trừ số nguyên"
+description: "Quy tắc cộng trừ số nguyên - Toán 6 KNTT Chương 3"
+grade: "Lớp 6"
+chapter: "Chương III: Số nguyên"
+currentSlug: "lop6/bai-14-cong-tru-so-nguyen"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import CongTruSoNguyenInteractive from '../../../components/hoc-toan/thcs/interactive/CongTruSoNguyenInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Tính: $5 + (-3)$",
+    option_a: "$2$",
+    option_b: "$8$",
+    option_c: "$-2$",
+    option_d: "$-8$",
+    correct_option: "A",
+    explanation: "$5 + (-3) = 5 - 3 = 2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $(-7) + (-3)$",
+    option_a: "$-10$",
+    option_b: "$10$",
+    option_c: "$-4$",
+    option_d: "$4$",
+    correct_option: "A",
+    explanation: "$(-7) + (-3) = -(7 + 3) = -10$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $8 - 12$",
+    option_a: "$-4$",
+    option_b: "$4$",
+    option_c: "$20$",
+    option_d: "$-20$",
+    correct_option: "A",
+    explanation: "$8 - 12 = 8 + (-12) = -4$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $(-15) - (-8)$",
+    option_a: "$-7$",
+    option_b: "$7$",
+    option_c: "$-23$",
+    option_d: "$23$",
+    correct_option: "A",
+    explanation: "$(-15) - (-8) = (-15) + 8 = -7$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $(-12) + 25 + (-8)$",
+    option_a: "$5$",
+    option_b: "$-5$",
+    option_c: "$15$",
+    option_d: "$-15$",
+    correct_option: "A",
+    explanation: "$(-12) + 25 + (-8) = 25 + [(-12) + (-8)] = 25 - 20 = 5$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $!a#12! + (!b#-7!)$",
+    option_a: "$!tinh: !a! + !b!!$",
+    option_b: "$!tinh: !a! - !b!!$",
+    option_c: "$!tinh: !a! * !b!!$",
+    option_d: "$!tinh: abs(!a! + !b!)!$",
+    correct_option: "A",
+    explanation: "$!a! + (!b!) = !tinh: !a! + !b!!$.",
+    difficulty_level: "easy",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $!a#-15! - (!b#-8!)$",
+    option_a: "$!tinh: !a! - !b!!$",
+    option_b: "$!tinh: !a! + !b!!$",
+    option_c: "$!tinh: !b! - !a!!$",
+    option_d: "$!tinh: -(!a! + !b!)!$",
+    correct_option: "A",
+    explanation: "$!a! - (!b!) = !a! + (!tinh: -!b!!) = !tinh: !a! - !b!!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  // ─── Phần 2: MSQ (2 câu) ───────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những phép tính nào có kết quả bằng $-5$?",
+    option_a: "$(-3) + (-2)$",
+    option_b: "$(-8) + 3$",
+    option_c: "$2 - 7$",
+    option_d: "$(-10) + 5$",
+    correct_option: "A,B,C,D",
+    explanation: "Tất cả đều bằng $-5$: $(-3)+(-2)=-5$; $(-8)+3=-5$; $2-7=-5$; $(-10)+5=-5$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Pháp tính nào có kết quả dương?",
+    option_a: "$(-3) + 8$",
+    option_b: "$(-5) + 5$",
+    option_c: "$12 - (-3)$",
+    option_d: "$(-7) + 10$",
+    correct_option: "A,C,D",
+    explanation: "$(-3)+8=5$; $(-5)+5=0$; $12-(-3)=15$; $(-7)+10=3$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  // ─── Phần 3: SA (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Tính: $(-20) + 35$",
+    correct_option: "15",
+    explanation: "$(-20) + 35 = 35 - 20 = 15$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tính: $50 - (-15) + (-30)$",
+    correct_option: "35",
+    explanation: "$50 - (-15) + (-30) = 50 + 15 - 30 = 35$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">➕➖ Cộng trừ số nguyên — Mở rộng phép tính</h3>
+
+Phép cộng và phép trừ số nguyên giúp tính toán với cả số âm!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➕</div>
+    <strong>Cộng cùng dấu</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Cộng giá trị, giữ dấu</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➕</div>
+    <strong>Cộng khác dấu</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Trừ giá trị, lấy dấu lớn</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➖</div>
+    <strong>Phép trừ</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Cộng với số đối</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="cong-cung-dau">📖 1. Cộng hai số nguyên cùng dấu</h3>
+
+<div class="box-dinh-nghia">
+
+**Quy tắc:** Để cộng hai số nguyên cùng dấu:
+1. Cộng hai giá trị tuyệt đối
+2. Đặt dấu chung trước kết quả
+
+**Công thức:**
+- Hai số dương: $a + b$ (cộng như số tự nhiên)
+- Hai số âm: $(-a) + (-b) = -(a + b)$
+
+</div>
+
+**Ví dụ 1:** Cộng hai số cùng dấu
+
+a) $7 + 5$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Hai số dương: $7 + 5 = 12$
+
+</div>
+
+b) $(-7) + (-5)$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Cộng giá trị tuyệt đối: $|{-7}| + |{-5}| = 7 + 5 = 12$
+
+**Bước 2:** Đặt dấu âm: $(-7) + (-5) = -12$
+
+</div>
+
+c) $(-15) + (-23)$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$|{-15}| + |{-23}| = 15 + 23 = 38$
+
+$(-15) + (-23) = -38$
+
+</div>
+
+<h3 id="cong-khac-dau" style="margin-top:2rem;">📖 2. Cộng hai số nguyên khác dấu</h3>
+
+<div class="box-dinh-nghia">
+
+**Quy tắc:** Để cộng hai số nguyên khác dấu:
+1. Trừ giá trị tuyệt đối nhỏ cho giá trị tuyệt đối lớn
+2. Đặt dấu của số có giá trị tuyệt đối lớn hơn
+
+**Công thức:**
+- Nếu $|a| > |b|$: $a + (-b) = a - b$ (dấu của $a$)
+- Nếu $|a| < |b|$: $a + (-b) = -(b - a)$ (dấu của $-b$)
+- Nếu $|a| = |b|$: $a + (-b) = 0$
+
+</div>
+
+**Ví dụ 2:** Cộng hai số khác dấu
+
+a) $8 + (-3)$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** So sánh: $|8| = 8 > 3 = |{-3}|$
+
+**Bước 2:** Trừ: $8 - 3 = 5$
+
+**Bước 3:** Lấy dấu của $8$ (dương): $8 + (-3) = 5$
+
+</div>
+
+b) $(-10) + 4$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** So sánh: $|{-10}| = 10 > 4 = |4|$
+
+**Bước 2:** Trừ: $10 - 4 = 6$
+
+**Bước 3:** Lấy dấu của $-10$ (âm): $(-10) + 4 = -6$
+
+</div>
+
+c) $7 + (-7)$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$|7| = |{-7}| = 7$ (bằng nhau)
+
+$7 + (-7) = 0$
+
+</div>
+
+<h3 id="tinh-chat-cong" style="margin-top:2rem;">⚡ 3. Tính chất của phép cộng</h3>
+
+<div class="box-dinh-ly">
+
+**Tính chất 1 (Giao hoán):** $a + b = b + a$
+
+**Tính chất 2 (Kết hợp):** $(a + b) + c = a + (b + c)$
+
+**Tính chất 3 (Cộng với 0):** $a + 0 = 0 + a = a$
+
+**Tính chất 4 (Cộng với số đối):** $a + (-a) = 0$
+
+</div>
+
+**Ví dụ 3:** Áp dụng tính chất
+
+a) $(-5) + 8 + 5$
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$= [(-5) + 5] + 8$ (kết hợp)
+
+$= 0 + 8 = 8$
+
+</div>
+
+b) $12 + (-7) + (-12) + 7$
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$= [12 + (-12)] + [(-7) + 7]$ (kết hợp)
+
+$= 0 + 0 = 0$
+
+</div>
+
+<h3 id="phep-tru" style="margin-top:2rem;">📖 4. Phép trừ số nguyên</h3>
+
+<div class="box-dinh-nghia">
+
+**Quy tắc:** Để trừ số nguyên $b$ cho số nguyên $a$, ta cộng $a$ với số đối của $b$:
+
+$$a - b = a + (-b)$$
+
+**Ví dụ:**
+- $5 - 3 = 5 + (-3) = 2$
+- $5 - (-3) = 5 + 3 = 8$
+- $(-5) - 3 = (-5) + (-3) = -8$
+- $(-5) - (-3) = (-5) + 3 = -2$
+
+</div>
+
+**Ví dụ 4:** Phép trừ số nguyên
+
+a) $10 - 15$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$10 - 15 = 10 + (-15) = -5$
+
+</div>
+
+b) $(-8) - 5$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$(-8) - 5 = (-8) + (-5) = -13$
+
+</div>
+
+c) $7 - (-12)$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$7 - (-12) = 7 + 12 = 19$
+
+</div>
+
+d) $(-20) - (-15)$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$(-20) - (-15) = (-20) + 15 = -5$
+
+</div>
+
+<h3 id="tong-dai-so" style="margin-top:2rem;">🔢 5. Tổng đại số</h3>
+
+<div class="box-dinh-nghia">
+
+**Tổng đại số** là biểu thức chứa các phép cộng và phép trừ số nguyên.
+
+**Quy tắc viết:**
+- Bỏ dấu ngoặc và dấu cộng trước số âm
+- $a + (-b) = a - b$
+- $a - (-b) = a + b$
+
+**Ví dụ:**
+- $5 + (-3) - (-2) + (-7) = 5 - 3 + 2 - 7$
+
+</div>
+
+**Ví dụ 5:** Tính tổng đại số
+
+a) $15 + (-8) - (-5) + (-12)$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$= 15 - 8 + 5 - 12$
+
+$= (15 + 5) - (8 + 12)$
+
+$= 20 - 20 = 0$
+
+</div>
+
+b) $(-20) + 15 - (-10) - 8$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$= -20 + 15 + 10 - 8$
+
+$= (15 + 10) - (20 + 8)$
+
+$= 25 - 28 = -3$
+
+</div>
+
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<CongTruSoNguyenInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Nhiệt độ buổi sáng là $-5°C$, buổi trưa tăng thêm $12°C$.
+
+a) Nhiệt độ buổi trưa là bao nhiêu?
+
+b) Buổi chiều nhiệt độ giảm $8°C$ so với buổi trưa. Nhiệt độ buổi chiều là bao nhiêu?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Nhiệt độ buổi trưa:
+
+$(-5) + 12 = 7°C$
+
+b) Nhiệt độ buổi chiều:
+
+$7 - 8 = 7 + (-8) = -1°C$
+
+</div>
+
+**📝 Bài toán 2:** Tài khoản của An có $500000$ đồng. An mua sách hết $200000$ đồng, sau đó được bố cho thêm $300000$ đồng.
+
+a) Sau khi mua sách, tài khoản của An còn bao nhiêu?
+
+b) Sau khi được bố cho tiền, tài khoản của An có bao nhiêu?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Sau khi mua sách:
+
+$500000 - 200000 = 300000$ (đồng)
+
+b) Sau khi được cho tiền:
+
+$300000 + 300000 = 600000$ (đồng)
+
+**Hoặc tính luôn:**
+
+$500000 - 200000 + 300000 = 600000$ (đồng)
+
+</div>
+
+**📝 Bài toán 3:** Nhiệt độ tại 3 thành phố lúc 6h sáng:
+- Hà Nội: $18°C$
+- Đà Lạt: $12°C$
+- Sa Pa: $8°C$
+
+Đến 12h trưa: Hà Nội tăng $5°C$, Đà Lạt giảm $3°C$, Sa Pa tăng $10°C$.
+
+a) Nhiệt độ lúc 12h trưa của mỗi thành phố?
+
+b) Thành phố nào có sự thay đổi nhiệt độ lớn nhất?
+
+c) Tổng nhiệt độ của 3 thành phố lúc 12h trưa là bao nhiêu?
+
+<div style="background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Nhiệt độ 12h trưa:
+- Hà Nội: $18 + 5 = 23°C$
+- Đà Lạt: $12 + (-3) = 9°C$
+- Sa Pa: $8 + 10 = 18°C$
+
+b) Sự thay đổi:
+- Hà Nội: $|5| = 5°C$
+- Đà Lạt: $|-3| = 3°C$
+- Sa Pa: $|10| = 10°C$
+
+**Sa Pa** có sự thay đổi lớn nhất ($10°C$)
+
+c) Tổng: $23 + 9 + 18 = 50°C$
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Cộng cùng dấu**: Cộng giá trị tuyệt đối, giữ dấu chung
+  - $(-a) + (-b) = -(a + b)$
+- **Cộng khác dấu**: Trừ giá trị tuyệt đối, lấy dấu số lớn hơn
+  - $a + (-b) = a - b$ (nếu $a > b$)
+- **Phép trừ**: $a - b = a + (-b)$
+- **Tính chất**: Giao hoán, kết hợp, cộng với $0$, cộng với số đối
+- **Tổng đại số**: Bỏ ngoặc, viết gọn phép cộng trừ
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ):** Tính: a) $15 + (-8)$　　b) $(-12) + (-7)$　　c) $(-20) + 15$　　d) $25 + (-25)$
+
+**Bài 2 (Dễ):** Tính: a) $10 - 18$　　b) $(-15) - 9$　　c) $12 - (-8)$　　d) $(-20) - (-30)$
+
+**Bài 3 (Dễ):** Tính: a) $(-17) + 25 + 17$　　b) $38 + (-15) + (-38) + 15$
+
+**Bài 4 (Thông hiểu):** Tính tổng đại số: a) $15 + (-8) - (-5) + (-12)$　　b) $(-20) + 15 - 10 + 8$
+
+**Bài 5 (Thông hiểu):** Tìm $x$ biết: a) $x + 15 = 8$　　b) $x - 12 = -5$　　c) $(-20) + x = -8$
+
+**Bài 6 (Vận dụng):** Thang máy từ tầng trệt lên 5 tầng, xuống 8 tầng, lên 12 tầng. Thang máy ở tầng nào?
+
+**Bài 7 (Vận dụng):** Tài khoản có $1000000$ đồng. Chi $350000$ đồng, thu $200000$ đồng, chi $150000$ đồng. Số dư còn lại?
+
+**Bài 8 (Vận dụng):** Cho $a = -8$, $b = 5$, $c = -3$. Tính: a) $a + b + c$　　b) $a - b + c$　　c) $a + b - c$
+
+**Bài 9 (Vận dụng):** Viết biểu thức tính rồi tính: Năm nay An 12 tuổi. Ba năm trước An bao nhiêu tuổi? Năm sau An bao nhiêu tuổi?
+
+**Bài 10 (Vận dụng cao):** Cho $a + b = 0$ và $a - b = 10$. Tìm $a$ và $b$.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:**
+a) $15 + (-8) = 7$
+b) $(-12) + (-7) = -19$
+c) $(-20) + 15 = -5$
+d) $25 + (-25) = 0$
+
+---
+
+**Bài 2:**
+a) $10 - 18 = -8$
+b) $(-15) - 9 = -24$
+c) $12 - (-8) = 20$
+d) $(-20) - (-30) = 10$
+
+---
+
+**Bài 3:**
+a) $(-17) + 25 + 17 = [(-17) + 17] + 25 = 0 + 25 = 25$
+b) $38 + (-15) + (-38) + 15 = [38 + (-38)] + [(-15) + 15] = 0 + 0 = 0$
+
+---
+
+**Bài 4:**
+a) $15 + (-8) - (-5) + (-12) = 15 - 8 + 5 - 12 = 0$
+b) $(-20) + 15 - 10 + 8 = -7$
+
+---
+
+**Bài 5:**
+a) $x = 8 - 15 = -7$
+b) $x = -5 + 12 = 7$
+c) $x = -8 + 20 = 12$
+
+---
+
+**Bài 6:**
+$0 + 5 - 8 + 12 = 9$. Thang máy ở tầng 9.
+
+---
+
+**Bài 7:**
+$1000000 - 350000 + 200000 - 150000 = 700000$ đồng.
+
+---
+
+**Bài 8:**
+a) $a + b + c = -8 + 5 + (-3) = -6$
+b) $a - b + c = -8 - 5 + (-3) = -16$
+c) $a + b - c = -8 + 5 - (-3) = 0$
+
+---
+
+**Bài 9:**
+Ba năm trước: $12 + (-3) = 9$ tuổi.
+Năm sau: $12 + 1 = 13$ tuổi.
+
+---
+
+**Bài 10:**
+$a + b = 0$ và $a - b = 10$.
+Cộng hai vế: $(a + b) + (a - b) = 0 + 10 \Rightarrow 2a = 10 \Rightarrow a = 5$.
+Từ $a + b = 0$: $5 + b = 0 \Rightarrow b = -5$.
+Đáp án: $a = 5, b = -5$.
+
+</div>
+</details>
+

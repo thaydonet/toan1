@@ -1,0 +1,272 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-8-bai-24-hoan-vi-chinh-hop-to-hop.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-8/bai-24-hoan-vi-chinh-hop-to-hop'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-8/bai-24-hoan-vi-chinh-hop-to-hop');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-hoán-vị", "title": "1. Hoán vị (Pn)", "level": 3 },
+  { "id": "2-chỉnh-hợp", "title": "2. Chỉnh hợp (Aₙᵏ)", "level": 3 },
+  { "id": "3-tổ-hợp", "title": "3. Tổ hợp (Cₙᵏ)", "level": 3 },
+  { "id": "-dạng-1-bài-toán-sử-dụng-hoán-vị", "title": "🔷 Dạng 1: Bài toán sử dụng Hoán vị", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-phân-biệt-chỉnh-hợp-và-tổ-hợp", "title": "🔷 Dạng 2: Phân biệt Chỉnh hợp & Tổ hợp", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-giải-phương-trình-và-bất-phương-trình-tổ-hợp", "title": "🔷 Dạng 3: Giải PT & BPT tổ hợp", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-hoán-vị">1. Hoán vị ($P_n$)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Công thức Hoán vị</div>
+  <div class="content-box__body">
+    <p>• Một kết quả của việc sắp xếp thứ tự $n$ phần tử của tập hợp $A$ (gồm $n$ phần tử) gọi là một <strong>hoán vị</strong> của $n$ phần tử đó.</p>
+    <p>• Số các hoán vị của $n$ phần tử được kí hiệu là $P_n$ và có công thức:</p>
+    <p style="text-align: center;">$P_n = n! = 1 \\cdot 2 \\cdot 3 \\dots n$</p>
+    <p>• Quy ước: $0! = 1$.</p>
+  </div>
+</div>
+
+<h3 id="2-chỉnh-hợp">2. Chỉnh hợp ($A_n^k$)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Công thức Chỉnh hợp</div>
+  <div class="content-box__body">
+    <p>• Cho tập hợp $A$ gồm $n$ phần tử. Mỗi kết quả của việc <strong>chọn $k$ phần tử</strong> từ $n$ phần tử và <strong>sắp xếp chúng theo một thứ tự</strong> gọi là một chỉnh hợp chập $k$ của $n$ phần tử.</p>
+    <p>• Số chỉnh hợp chập $k$ của $n$ phần tử ($1 \\le k \\le n$) có công thức:</p>
+    <p style="text-align: center;">$A_n^k = \\frac{n!}{(n-k)!} = n(n-1)...(n-k+1)$</p>
+  </div>
+</div>
+
+<h3 id="3-tổ-hợp">3. Tổ hợp ($C_n^k$)</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa & Tính chất Tổ hợp</div>
+  <div class="content-box__body">
+    <p>• Cho tập hợp $A$ gồm $n$ phần tử. Mỗi tập con gồm $k$ phần tử ($0 \\le k \\le n$) chọn từ $n$ phần tử (<strong>không phân biệt thứ tự</strong>) gọi là một tổ hợp chập $k$ của $n$ phần tử.</p>
+    <p>• Công thức tính số tổ hợp:</p>
+    <p style="text-align: center;">$C_n^k = \\frac{n!}{k!(n-k)!} = \\frac{A_n^k}{k!}$</p>
+    <p>• <strong>Tính chất cơ bản:</strong></p>
+    <ul>
+      <li>$C_n^k = C_n^{n-k} \\quad (0 \\le k \\le n)$</li>
+      <li>$C_n^k = C_{n-1}^k + C_{n-1}^{k-1} \\quad (1 \\le k \\le n-1)$ <em>(Công thức Pascal)</em></li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-bài-toán-sử-dụng-hoán-vị">🔷 Dạng 1: Bài toán sử dụng Hoán vị</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Có 6 học sinh xếp thành một hàng ngang để chụp ảnh. Hỏi có bao nhiêu cách xếp khác nhau?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mỗi cách xếp 6 học sinh thành một hàng ngang là một hoán vị của 6 phần tử.</p>
+        <p>Số cách xếp là $P_6 = 6! = 1 \\cdot 2 \\cdot 3 \\cdot 4 \\cdot 5 \\cdot 6 = 720$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Có 5 cuốn sách khác nhau được xếp lên 1 kệ sách nằm ngang. Hỏi có bao nhiêu cách xếp sao cho 2 cuốn sách Toán luôn nằm cạnh nhau?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Buộc 2 cuốn sách Toán thành 1 khối: có $2! = 2$ cách hoán vị 2 cuốn Toán.</p>
+        <p>• Coi khối này cùng 3 cuốn sách khác là 4 vật thể: có $4! = 24$ cách hoán vị.</p>
+        <p>• Theo quy tắc nhân, tổng số cách xếp là $2! \\times 4! = 2 \\times 24 = 48$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-phân-biệt-chỉnh-hợp-và-tổ-hợp">🔷 Dạng 2: Phân biệt Chỉnh hợp & Tổ hợp</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Cho một lớp có 30 học sinh.</p>
+    <p>a) Có bao nhiêu cách chọn 3 học sinh làm 3 chức vụ: Lớp trưởng, Lớp phó, Bí thư?</p>
+    <p>b) Có bao nhiêu cách chọn 3 học sinh đi trực nhật?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Chọn 3 học sinh và phân công 3 chức vụ khác nhau (CÓ phân biệt thứ tự) $\\implies$ Dùng Chỉnh hợp:</p>
+        <p style="text-align: center;">$A_{30}^3 = 30 \\times 29 \\times 28 = 24360 \\quad \\text{cách}$.</p>
+        <p>b) Chọn 3 học sinh đi trực nhật (KHÔNG phân biệt thứ tự) $\\implies$ Dùng Tổ hợp:</p>
+        <p style="text-align: center;">$C_{30}^3 = \\frac{30 \\times 29 \\times 28}{3!} = 4060 \\quad \\text{cách}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Trong mặt phẳng cho 10 điểm phân biệt trong đó không có 3 điểm nào thẳng hàng. Hỏi lập được bao nhiêu tam giác có các đỉnh là 3 trong số 10 điểm đã cho?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mỗi tam giác được tạo thành bằng cách chọn 3 điểm từ 10 điểm (thứ tự 3 đỉnh không quan trọng).</p>
+        <p>• Số tam giác lập được là $C_{10}^3 = \\frac{10 \\times 9 \\times 8}{3 \\times 2 \\times 1} = 120$ tam giác.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-giải-phương-trình-và-bất-phương-trình-tổ-hợp">🔷 Dạng 3: Giải PT & BPT tổ hợp</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Tìm số nguyên dương $n$ thỏa mãn phương trình: $A_n^2 + C_n^1 = 16$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện: $n \\ge 2, n \\in \\mathbb{N}^*$.</p>
+        <p>• Ta có $A_n^2 = n(n-1)$ và $C_n^1 = n$.</p>
+        <p>• Phương trình $\\iff n(n-1) + n = 16 \\iff n^2 - n + n = 16 \\iff n^2 = 16 \\iff n = 4$ (nhận do $n \\ge 2$).</p>
+        <p>Vậy $n = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $C_n^2 + C_n^1 = 15$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Theo công thức Pascal: $C_n^2 + C_n^1 = C_{n+1}^2$.</p>
+        <p>• $C_{n+1}^2 = 15 \\iff \\frac{(n+1)n}{2} = 15 \\iff n^2 + n - 30 = 0 \\iff n = 5$ hoặc $n = -6$ (loại).</p>
+        <p>Vậy $n = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Hoán vị, chỉnh hợp và tổ hợp</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Đội thanh niên xung kích của trường có 12 học sinh gồm 7 nam và 5 nữ. Chọn ngẫu nhiên 4 học sinh đi làm nhiệm vụ.</p>
+    <p>a) Có bao nhiêu cách chọn 4 học sinh bất kì?</p>
+    <p>b) Có bao nhiêu cách chọn sao cho trong 4 học sinh được chọn có đúng 2 học sinh nữ?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Chọn 4 học sinh từ 12 học sinh: $C_{12}^4 = \\frac{12 \\times 11 \\times 10 \\times 9}{4 \\times 3 \\times 2 \\times 1} = 495$ cách.</p>
+        <p>b) Chọn đúng 2 nữ và 2 nam:</p>
+        <p>• Chọn 2 nữ từ 5 nữ: $C_5^2 = 10$ cách.</p>
+        <p>• Chọn 2 nam từ 7 nam: $C_7^2 = 21$ cách.</p>
+        <p>Theo quy tắc nhân: $10 \\times 21 = 210$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 24: Hoán vị, chỉnh hợp và tổ hợp'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Hoán vị, chỉnh hợp và tổ hợp'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VIII: Đại số tổ hợp'}
+  activeSlug="chuong-8/bai-24-hoan-vi-chinh-hop-to-hop"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Hoán vị, chỉnh hợp và tổ hợp. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Hoán vị, chỉnh hợp và tổ hợp</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-8/bai-23-quy-tac-dem/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 23: Quy tắc đếm</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-8/bai-25-nhi-thuc-newton/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 25: Nhị thức Newton</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

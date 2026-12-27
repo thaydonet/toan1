@@ -1,0 +1,620 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-1-bai-5-phep-doi-hinh.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-5-phep-doi-hinh'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-5-phep-doi-hinh');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-phép-dời-hình",
+    "title": "I. Định nghĩa phép dời hình",
+    "level": 2
+  },
+  {
+    "id": "ii-tính-chất-của-phép-dời-hình",
+    "title": "II. Tính chất của phép dời hình",
+    "level": 2
+  },
+  {
+    "id": "iii-khái-niệm-hai-hình-bằng-nhau",
+    "title": "III. Khái niệm hai hình bằng nhau",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-nhận-biết-phép-dời-hình-và-hợp-thành-các-phép-dời-hình",
+    "title": "🔷 Dạng 1: Nhận biết phép dời hình & Hợp thành",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-ảnh-của-một-hình-qua-hợp-thành-hai-phép-dời-hình",
+    "title": "🔷 Dạng 2: Tìm ảnh qua liên tiếp hai phép dời hình",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-chứng-minh-hai-hình-bằng-nhau",
+    "title": "🔷 Dạng 3: Chứng minh hai hình bằng nhau",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-tối-ưu-và-dựng-hình-dùng-phép-dời-hình",
+    "title": "🔷 Dạng 4: Bài toán dựng hình & Tìm tập hợp điểm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-phép-dời-hình">I. Định nghĩa phép dời hình</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép dời hình</div>
+  <div class="content-box__body">
+    <p>Phép biến hình $F$ được gọi là <strong>phép dời hình</strong> nếu nó bảo toàn khoảng cách giữa hai điểm bất kì.</p>
+    <p>Nếu $F(M) = M'$ và $F(N) = N'$ thì $M'N' = MN$.</p>
+    <p>Các phép biến hình: Phép đồng nhất, phép tịnh tiến, phép đối xứng trục, phép đối xứng tâm, phép quay đều là những <strong>phép dời hình</strong>.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tính-chất-của-phép-dời-hình">II. Tính chất của phép dời hình</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các tính chất cơ bản</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Biến 3 điểm thẳng hàng thành 3 điểm thẳng hàng và bảo toàn thứ tự giữa 3 điểm đó.</li>
+      <li>Biến đường thẳng thành đường thẳng, biến tia thành tia, biến đoạn thẳng thành đoạn thẳng bằng nó.</li>
+      <li>Biến tam giác thành tam giác bằng nó, biến góc thành góc bằng nó.</li>
+      <li>Biến đường tròn thành đường tròn có cùng bán kính.</li>
+      <li>Thực hiện liên tiếp hai phép dời hình ta được một <strong>phép dời hình</strong>.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-khái-niệm-hai-hình-bằng-nhau">III. Khái niệm hai hình bằng nhau</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Hai hình bằng nhau</div>
+  <div class="content-box__body">
+    <p>Hai hình $(H)$ và $(H')$ được gọi là <strong>bằng nhau</strong> nếu có một phép dời hình biến hình $(H)$ thành hình $(H')$, kí hiệu $(H) = (H')$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-nhận-biết-phép-dời-hình-và-hợp-thành-các-phép-dời-hình">🔷 Dạng 1: Nhận biết phép dời hình & Hợp thành</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Kiểm tra xem phép biến hình có thỏa mãn $M'N' = MN$ không, hoặc kiểm tra xem có phải là tích của các phép dời hình cơ bản không.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Phép biến hình $F: M(x; y) \\mapsto M'(x + 1; -y)$ có phải là phép dời hình không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy $A(x_A; y_A)$ và $B(x_B; y_B) \\Rightarrow AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.</p>
+        <p>• $A'(x_A + 1; -y_A), B'(x_B + 1; -y_B) \\Rightarrow A'B' = \\sqrt{(x_B - x_A)^2 + (-y_B + y_A)^2} = AB$.</p>
+        <p>• Vậy $F$ bảo toàn khoảng cách $\\Rightarrow F$ là phép dời hình (chính là hợp thành của $D_{Ox}$ và $T_{(1;0)}$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Phép chiếu vuông góc lên trục $Ox$ có phải là phép dời hình không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy $A(0; 1), B(0; 2) \\Rightarrow AB = 1$.</p>
+        <p>• Hình chiếu $A'(0; 0), B'(0; 0) \\Rightarrow A'B' = 0 \\ne AB$.</p>
+        <p>• Vậy phép chiếu vuông góc **không phải** là phép dời hình.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Phép biến hình $F(x; y) = (2x; 2y)$ có phải phép dời hình không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không, khoảng cách gấp 2 lần ($A'B' = 2 AB$). Đây là phép vị tự.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Hợp thành của phép tịnh tiến và phép quay có là phép dời hình không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, vì hợp thành hai phép dời hình là một phép dời hình.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-ảnh-của-một-hình-qua-hợp-thành-hai-phép-dời-hình">🔷 Dạng 2: Tìm ảnh qua liên tiếp hai phép dời hình</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tìm ảnh $(H_1)$ của $(H)$ qua phép dời hình thứ nhất.</li>
+      <li>Tìm ảnh $(H')$ của $(H_1)$ qua phép dời hình thứ hai.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 2)$. Tìm tọa độ $A''$ thu được bằng cách thực hiện liên tiếp phép tịnh tiến $T_{\\vec{v}}$ với $\\vec{v} = (2; 1)$ và phép đối xứng trục $Ox$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Bước 1: $A' = T_{\\vec{v}}(A) = (1 + 2; 2 + 1) = (3; 3)$.</p>
+        <p>• Bước 2: $A'' = D_{Ox}(A') = (3; -3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình đường thẳng $d''$ là ảnh của $d: x - y + 1 = 0$ qua liên tiếp $D_O$ và $Q_{(O, 90^\\circ)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $D_O$: $x \\to -x_1, y \\to -y_1 \\Rightarrow -x_1 + y_1 + 1 = 0 \\Leftrightarrow x_1 - y_1 - 1 = 0$ ($d_1$).</p>
+        <p>• $Q_{(O, 90^\\circ)}$: $x_1 = -y'', y_1 = x'' \\Rightarrow (-y'') - x'' - 1 = 0 \\Leftrightarrow x'' + y'' + 1 = 0$.</p>
+        <p>• Vậy $d'': x + y + 1 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $B(2; -3)$ qua liên tiếp $D_{Oy}$ và $T_{(1; 2)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B'(-2; -3) \\Rightarrow B''(-1; -1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của đường tròn $(x-1)^2 + y^2 = 4$ qua liên tiếp $T_{(2; 3)}$ và $D_{Ox}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$I(1; 0) \\rightarrow (3; 3) \\rightarrow (3; -3) \\Rightarrow (x-3)^2 + (y+3)^2 = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-chứng-minh-hai-hình-bằng-nhau">🔷 Dạng 3: Chứng minh hai hình bằng nhau</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Chỉ ra một phép dời hình (hoặc hợp thành các phép dời hình) biến hình này thành hình kia.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Chứng minh hai đường tròn $(C_1): (x - 1)^2 + (y - 2)^2 = 9$ và $(C_2): (x + 3)^2 + (y - 5)^2 = 9$ bằng nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(C_1)$ có tâm $I_1(1; 2), R_1 = 3$.</p>
+        <p>• $(C_2)$ có tâm $I_2(-3; 5), R_2 = 3$.</p>
+        <p>• Xét phép tịnh tiến theo $\\vec{v} = \\vec{I_1I_2} = (-4; 3)$. Phép $T_{\\vec{v}}$ biến $I_1$ thành $I_2$ và bảo toàn bán kính $R = 3 \\Rightarrow T_{\\vec{v}}((C_1)) = (C_2)$.</p>
+        <p>• Vậy hai đường tròn bằng nhau.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hai tam giác $\\triangle ABC$ và $\\triangle A'B'C'$ có $AB = A'B', AC = A'C', BC = B'C'$. Chứng minh có một phép dời hình biến $\\triangle ABC$ thành $\\triangle A'B'C'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Theo định lí cơ bản của phép dời hình, hai tam giác bằng nhau theo trường hợp (c-c-c) thì luôn tồn tại duy nhất một phép dời hình biến tam giác này thành tam giác kia.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Chứng minh hai đoạn thẳng $AB$ và $A'B'$ có $AB = A'B'$ luôn bằng nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Sử dụng kết hợp phép tịnh tiến biến $A \\to A'$ rồi phép quay tâm $A'$ góc $\\theta$ biến $B \\to B'$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Hai hình vuông có cùng độ dài cạnh có bằng nhau không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, luôn tồn tại phép dời hình biến hình vuông này thành hình vuông kia.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-tối-ưu-và-dựng-hình-dùng-phép-dời-hình">🔷 Dạng 4: Bài toán dựng hình & Tìm tập hợp điểm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Sử dụng tính chất $M' = F(M)$. Nếu $M$ di động trên hình $(H)$ thì $M'$ di động trên hình $(H') = F((H))$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho điểm $A$ cố định và đường tròn $(C)$ cố định. Điểm $M$ di động trên $(C)$. Tìm tập hợp các điểm $N$ sao cho $\\triangle AMN$ là tam giác đều (theo chiều kim đồng hồ).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $\\triangle AMN$ đều nên phép quay $Q_{(A, -60^\\circ)}$ biến điểm $M$ thành điểm $N$.</p>
+        <p>• Vì $M \\in (C)$ nên $N \\in (C')$ là ảnh của đường tròn $(C)$ qua phép quay $Q_{(A, -60^\\circ)}$.</p>
+        <p>• Vậy tập hợp điểm $N$ là đường tròn $(C')$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tương tự Ví dụ 1, nếu $\\vec{MN} = \\vec{v}$ cố định thì tập hợp điểm $N$ là hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$N = T_{\\vec{v}}(M) \\Rightarrow N$ thuộc đường tròn $(C')$ là ảnh của $(C)$ qua $T_{\\vec{v}}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho $A, B$ cố định và $M$ di động trên đường thẳng $d$. Tìm tập hợp điểm $C$ sao cho $ABC$ là tam giác vuông cân tại $A$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đường thẳng $d'$ là ảnh của $d$ qua phép quay $Q_{(A, 90^\\circ)}$ hoặc $Q_{(A, -90^\\circ)}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Diện tích tam giác có bị thay đổi qua phép dời hình không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không, diện tích tam giác giữ nguyên vì tam giác ảnh bằng tam giác ban đầu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép dời hình (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa phép dời hình.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bảo toàn khoảng cách giữa hai điểm bất kì.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Nêu 4 phép dời hình cơ bản đã học.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Phép đồng nhất, phép tịnh tiến, phép đối xứng trục, phép quay (gồm cả đối xứng tâm).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Hai hình như thế nào thì được gọi là bằng nhau?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có một phép dời hình biến hình này thành hình kia.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Phép dời hình có biến góc thành góc bằng nó không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, bảo toàn độ lớn góc.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm ảnh của $A(1; 3)$ qua hợp thành của $T_{(2; -1)}$ và $D_{Ox}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$A'(3; 2) \\Rightarrow A''(3; -2)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tìm ảnh của $d: 2x - y + 1 = 0$ qua $F(x; y) = (x + 3; y - 2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2(x-3) - (y+2) + 1 = 0 \\Leftrightarrow 2x - y - 7 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Chứng minh hợp thành của 2 phép tịnh tiến là 1 phép tịnh tiến.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$T_{\\vec{u}} \\circ T_{\\vec{v}} = T_{\\vec{u} + \\vec{v}}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Chứng minh hai đường tròn có cùng bán kính luôn bằng nhau.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Phép tịnh tiến $T_{\\vec{I_1I_2}}$ biến $(C_1)$ thành $(C_2)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Phép vị tự tỉ số $k = -1$ có phải là phép dời hình không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, vì $|k| = 1$ (chính là phép đối xứng tâm).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Chu vi tam giác có thay đổi qua phép dời hình không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không, bảo toàn chu vi và diện tích.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ1 - Bài 5: Phép dời hình'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép dời hình'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 1: Phép biến hình trong mặt phẳng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-5-phep-doi-hinh"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép dời hình. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép dời hình</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-4-phep-quay-doi-xung-tam/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 4: Phép quay và đối xứng tâm</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-6-phep-vi-tu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 6: Phép vị tự</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

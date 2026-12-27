@@ -1,0 +1,636 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-7-bai-23-dt-vuong-goc-voi-mp.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-23-dt-vuong-goc-voi-mp'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-23-dt-vuong-goc-voi-mp');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-đường-thẳng-vuông-góc-với-mặt-phẳng",
+    "title": "I. Định nghĩa đường thẳng vuông góc với mặt phẳng",
+    "level": 2
+  },
+  {
+    "id": "ii-định-lí-về-mối-quan-hệ-vuông-góc",
+    "title": "II. Điều kiện đường thẳng vuông góc với mặt phẳng",
+    "level": 2
+  },
+  {
+    "id": "iii-tính-chất-và-mối-liên-hệ-với-quan-hệ-song-song",
+    "title": "III. Tính chất & Liên hệ với quan hệ song song",
+    "level": 2
+  },
+  {
+    "id": "iv-định-lí-ba-đường-vuông-góc",
+    "title": "IV. Định lí ba đường vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-chứng-minh-đường-thẳng-vuông-góc-với-mặt-phẳng",
+    "title": "🔷 Dạng 1: Chứng minh đường thẳng vuông góc mặt phẳng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-chứng-minh-hai-đường-thẳng-vuông-góc-dùng-mặt-phẳng-trung-gian",
+    "title": "🔷 Dạng 2: Chứng minh hai đường thẳng vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-sử-dụng-định-lí-ba-đường-vuông-góc",
+    "title": "🔷 Dạng 3: Sử dụng định lí ba đường vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-xác-định-thiết-diện-vuông-góc",
+    "title": "🔷 Dạng 4: Bài toán thiết diện qua đường vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-đường-thẳng-vuông-góc-với-mặt-phẳng">I. Định nghĩa đường thẳng vuông góc với mặt phẳng</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa $d \\perp (P)$</div>
+  <div class="content-box__body">
+    <p>Đường thẳng $d$ gọi là <strong>vuông góc với mặt phẳng $(P)$</strong> nếu $d$ vuông góc với mọi đường thẳng $a$ nằm trong $(P)$. Kí hiệu $d \\perp (P)$.</p>
+    $$d \\perp (P) \\Leftrightarrow d \\perp a, \\forall a \\subset (P)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-định-lí-về-mối-quan-hệ-vuông-góc">II. Điều kiện đường thẳng vuông góc với mặt phẳng</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí điều kiện vuông góc</div>
+  <div class="content-box__body">
+    <p>Nếu một đường thẳng $d$ vuông góc với hai đường thẳng cắt nhau $a$ và $b$ cùng thuộc mặt phẳng $(P)$ thì đường thẳng $d$ vuông góc với mặt phẳng $(P)$.</p>
+    $$\\begin{cases} a, b \\subset (P), a \\cap b = \\{O\\} \\\\ d \\perp a \\\\ d \\perp b \\end{cases} \\Rightarrow d \\perp (P)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tính-chất-và-mối-liên-hệ-với-quan-hệ-song-song">III. Tính chất & Liên hệ với quan hệ song song</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Các tính chất cơ bản</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Cho $a // b$: $a \\perp (P) \\Rightarrow b \\perp (P)$.</li>
+      <li>Cho $(P) // (Q)$: $a \\perp (P) \\Rightarrow a \\perp (Q)$.</li>
+      <li>Cho $a, b \\perp (P)$: $a // b$ (nếu $a, b$ phân biệt).</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-định-lí-ba-đường-vuông-góc">IV. Định lí ba đường vuông góc</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí ba đường vuông góc</div>
+  <div class="content-box__body">
+    <p>Cho đường thẳng $a$ không vuông góc với $(P)$ và đường thẳng $b$ nằm trong $(P)$. Gọi $a'$ là hình chiếu vuông góc của $a$ trên $(P)$. Khi đó $b$ vuông góc với $a$ khi và chỉ khi $b$ vuông góc với $a'$.</p>
+    $$b \\perp a \\Leftrightarrow b \\perp a'$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-chứng-minh-đường-thẳng-vuông-góc-với-mặt-phẳng">🔷 Dạng 1: Chứng minh đường thẳng vuông góc mặt phẳng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tìm 2 đường thẳng $a, b$ cắt nhau nằm trong mặt phẳng $(P)$.</li>
+      <li>Chứng minh $d \\perp a$ và $d \\perp b$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ có $SA \\perp (ABCD)$ và đáy $ABCD$ là hình vuông. Chứng minh $BC \\perp (SAB)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $ABCD$ là hình vuông $\\Rightarrow BC \\perp AB$ (1).</p>
+        <p>• Do $SA \\perp (ABCD)$ mà $BC \\subset (ABCD) \\Rightarrow SA \\perp BC$, hay $BC \\perp SA$ (2).</p>
+        <p>• Từ (1) và (2), do $AB, SA \\subset (SAB)$ và cắt nhau tại $A \\Rightarrow BC \\perp (SAB)$ (ĐPCM).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình vuông tâm $O$, $SA = SB = SC = SD$. Chứng minh $SO \\perp (ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\triangle SAC$ cân tại $S$ ($SA = SC$) có $O$ là trung điểm $AC \\Rightarrow SO \\perp AC$.</p>
+        <p>• $\\triangle SBD$ cân tại $S$ ($SB = SD$) có $O$ là trung điểm $BD \\Rightarrow SO \\perp BD$.</p>
+        <p>Mà $AC, BD \\subset (ABCD)$ và $AC \\cap BD = \\{O\\} \\Rightarrow SO \\perp (ABCD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ có $SA \\perp (ABCD)$, $ABCD$ là hình vuông. Chứng minh $CD \\perp (SAD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$CD \\perp AD$ và $CD \\perp SA \\Rightarrow CD \\perp (SAD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $B$. Kẻ $AH \\perp SB$. Chứng minh $AH \\perp (SBC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $BC \\perp (SAB) \\Rightarrow BC \\perp AH$.</p>
+        <p>• $AH \\perp SB$ và $AH \\perp BC \\Rightarrow AH \\perp (SBC)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-chứng-minh-hai-đường-thẳng-vuông-góc-dùng-mặt-phẳng-trung-gian">🔷 Dạng 2: Chứng minh hai đường thẳng vuông góc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Để chứng minh $a \\perp b$, ta chứng minh $a \\perp (P)$ chứa $b$ (hoặc ngược lại $b \\perp (Q)$ chứa $a$).</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ có $SA \\perp (ABCD)$ và $ABCD$ là hình vuông. Chứng minh $BD \\perp SC$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $BD \\perp AC$ (hai đường chéo hình vuông).</p>
+        <p>• $BD \\perp SA$ (vì $SA \\perp (ABCD)$).</p>
+        <p>Suy ra $BD \\perp (SAC)$. Vì $SC \\subset (SAC) \\Rightarrow BD \\perp SC$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, tam giác $ABC$ cân tại $A$. Gọi $M$ là trung điểm $BC$. Chứng minh $BC \\perp SM$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $BC \\perp AM$ (trung tuyến tam giác cân).</p>
+        <p>• $BC \\perp SA$ (do $SA \\perp (ABC)$).</p>
+        <p>Suy ra $BC \\perp (SAM) \\Rightarrow BC \\perp SM$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ có $SA \\perp (ABCD)$, $ABCD$ là hình thoi tâm $O$. Chứng minh $AC \\perp SBD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$AC \\perp BD$ và $AC \\perp SA \\Rightarrow AC \\perp (SBD) \\Rightarrow AC \\perp SD$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $OABC$ có $OA, OB, OC$ đôi một vuông góc. Chứng minh $OA \\perp BC$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$OA \\perp OB$ và $OA \\perp OC \\Rightarrow OA \\perp (OBC) \\Rightarrow OA \\perp BC$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-sử-dụng-định-lí-ba-đường-vuông-góc">🔷 Dạng 3: Sử dụng định lí ba đường vuông góc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Xác định hình chiếu $a'$ của $a$ trên mặt phẳng $(P)$. Khi đó $b \\subset (P)$ vuông góc với $a \\Leftrightarrow b \\perp a'$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABC$ có $SA \\perp (ABC)$, tam giác $ABC$ vuông tại $B$. Chứng minh $BC \\perp SB$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hình chiếu của $SB$ trên $(ABC)$ chính là đường thẳng $AB$ (vì $SA \\perp (ABC)$).</p>
+        <p>• Đường thẳng $BC \\subset (ABC)$ vuông góc với $AB$.</p>
+        <p>• Theo định lí ba đường vuông góc $\\Rightarrow BC \\perp SB$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $SA \\perp (ABCD)$ đáy là hình chữ nhật. Chứng minh $CD \\perp SD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hình chiếu của $SD$ trên $(ABCD)$ là $AD$. Vì $CD \\perp AD \\Rightarrow CD \\perp SD$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Áp dụng định lý ba đường vuông góc tìm hình chiếu của $SC$ trên $(ABCD)$ khi $SA \\perp (ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hình chiếu của $S$ là $A$, của $C$ là $C \\Rightarrow$ là đường thẳng $AC$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho $SA \\perp (ABC)$. Tìm điều kiện cần và đủ để $BC \\perp SB$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$BC \\perp AB$ (tức $\\triangle ABC$ vuông tại $B$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-xác-định-thiết-diện-vuông-góc">🔷 Dạng 4: Bài toán thiết diện qua đường vuông góc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Dựng mặt phẳng $(\\alpha)$ qua một điểm cho trước và vuông góc với đường thẳng $d$. Tìm giao tuyến của $(\\alpha)$ với các mặt của hình chóp/tứ diện.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $B$. Mặt phẳng $(\\alpha)$ qua $A$ vuông góc với $SB$. Xác định thiết diện của $S.ABC$ cắt bởi $(\\alpha)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong $(SAB)$, kẻ $AH \\perp SB \\Rightarrow AH \\subset (\\alpha)$.</p>
+        <p>• Do $BC \\perp (SAB) \\Rightarrow BC \\perp SB$. Trong $(SBC)$, kẻ $HK // BC$ ($K \\in SC$) $\\Rightarrow HK \\perp SB$.</p>
+        <p>• Thiết diện là tam giác $AHK$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tam giác $AHK$ ở ví dụ trên có vuông tại $H$ không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có. Vì $AH \\perp (SBC) \\Rightarrow AH \\perp HK \\Rightarrow \\triangle AHK$ vuông tại $H$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Qua $A$ dựng $(\\alpha) \\perp SA$. Thiết diện của $S.ABC$ cắt bởi $(\\alpha)$ là hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chính là mặt phẳng đáy $(ABC)$ (thiết diện là tam giác $ABC$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Nếu $d \\perp (P)$ và $e // d$ thì $e$ có mối quan hệ gì với $(P)$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$e \\perp (P)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp ĐT vuông góc với MP (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Phát biểu điều kiện để đường thẳng vuông góc với mặt phẳng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Vuông góc với 2 đường thẳng cắt nhau nằm trong mặt phẳng đó.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $C$. Chứng minh $SC \\perp BC$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$BC \\perp AC$ và $BC \\perp SA \\Rightarrow BC \\perp (SAC) \\Rightarrow BC \\perp SC$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $S.ABCD$ đáy hình vuông, $SA \\perp (ABCD)$. Chứng minh $BD \\perp (SAC)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$BD \\perp AC$ và $BD \\perp SA \\Rightarrow BD \\perp (SAC)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Phát biểu định lí ba đường vuông góc.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$b \\perp a \\Leftrightarrow b \\perp a'$ (với $a'$ là hình chiếu của $a$ trên $(P)$, $b \\subset (P)$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Cho hình lập phương $ABCD.A'B'C'D'$. Chứng minh $AA' \\perp (ABCD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AA' \\perp AB$ và $AA' \\perp AD \\Rightarrow AA' \\perp (ABCD)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Cho tứ diện $OABC$ có $OA, OB, OC$ đôi một vuông góc. Chứng minh $OA \\perp (OBC)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$OA \\perp OB$ và $OA \\perp OC \\Rightarrow OA \\perp (OBC)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Có bao nhiêu mặt phẳng đi qua 1 điểm cho trước và vuông góc với 1 đường thẳng cho trước?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Duy nhất 1 mặt phẳng.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Cho $SA \\perp (ABCD)$, $ABCD$ hình chữ nhật. Gọi $H$ là hình chiếu của $A$ trên $SB$. Chứng minh $AH \\perp (SBC)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$BC \\perp (SAB) \\Rightarrow BC \\perp AH$. Mà $AH \\perp SB \\Rightarrow AH \\perp (SBC)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Nếu $a \\perp (P)$ và $b \\perp (P)$ thì vị trí tương đối giữa $a$ và $b$ là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Song song với nhau (nếu $a, b$ phân biệt) hoặc trùng nhau.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Trong hình chóp $S.ABCD$ có $SO \\perp (ABCD)$ với $O$ là giao điểm 2 đường chéo hình vuông $ABCD$. So sánh độ dài các cạnh bên $SA, SB, SC, SD$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bằng nhau: $SA = SB = SC = SD$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 23: Đường thẳng vuông góc với mặt phẳng'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Đường thẳng vuông góc với mặt phẳng'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VII: Quan hệ vuông góc trong không gian'}
+  activeSlug="chuong-7/bai-23-dt-vuong-goc-voi-mp"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Đường thẳng vuông góc với mặt phẳng. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Đường thẳng vuông góc với mặt phẳng</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-7/bai-22-hai-dt-vuong-goc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 22: Hai đường thẳng vuông góc</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-7/bai-24-phep-chieu-vuong-goc-va-goc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 24: Phép chiếu vuông góc. Góc</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

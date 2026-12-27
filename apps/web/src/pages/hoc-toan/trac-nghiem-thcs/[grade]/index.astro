@@ -1,0 +1,150 @@
+---
+import ThcsLessonLayout from '../../../../layouts/ThcsLessonLayout.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { grade: 'lop-6' }, props: { gradeKey: 'lop6', gradeNum: 6 } },
+    { params: { grade: 'lop-7' }, props: { gradeKey: 'lop7', gradeNum: 7 } },
+    { params: { grade: 'lop-8' }, props: { gradeKey: 'lop8', gradeNum: 8 } },
+    { params: { grade: 'lop-9' }, props: { gradeKey: 'lop9', gradeNum: 9 } },
+  ];
+}
+
+interface Props {
+  gradeKey: string;
+  gradeNum: number;
+}
+
+const { grade } = Astro.params;
+const { gradeKey, gradeNum } = Astro.props;
+
+const questionFiles = import.meta.glob('../../../../data/hoc-toan/thcs-questions/**/*.json', {
+  eager: true,
+});
+
+interface QuestionMeta {
+  grade: string;
+  lesson: string;
+  title: string;
+  totalQuestions: number;
+}
+
+interface QuestionFile {
+  meta: QuestionMeta;
+  questions: unknown[];
+}
+
+const chapterLastLesson: Record<string, Record<number, number>> = {
+  lop6: { 1: 7, 2: 12, 3: 17, 4: 20, 5: 22, 6: 27, 7: 31, 8: 37, 9: 43 },
+  lop7: { 1: 4, 2: 7, 3: 11, 4: 16, 5: 19, 6: 23, 7: 28, 8: 30, 9: 35, 10: 37 },
+  lop8: { 1: 5, 2: 9, 3: 14, 4: 17, 5: 20, 6: 24, 7: 29, 8: 32, 9: 37, 10: 39 },
+  lop9: { 1: 3, 2: 6, 3: 10, 4: 12, 5: 17, 6: 21, 7: 24, 8: 26, 9: 30, 10: 32 },
+};
+
+function lessonSortKey(lesson: string, gKey: string): number {
+  const ontapMatch = lesson.match(/^bai-on-tap-chuong-(\d+)/);
+  if (ontapMatch) return parseInt(ontapMatch[1]!, 10) * 10000 + 9999;
+  const baiMatch = lesson.match(/^bai-(\d+)/);
+  if (baiMatch) {
+    const n = parseInt(baiMatch[1]!, 10);
+    const lastMap = chapterLastLesson[gKey] ?? {};
+    let ch = 1;
+    const entries = Object.entries(lastMap)
+      .map(([k, v]) => [parseInt(k, 10), v] as [number, number])
+      .sort((a, b) => a[0] - b[0]);
+    for (const [chNum, lastN] of entries) {
+      if (n <= lastN) {
+        ch = chNum;
+        break;
+      }
+      ch = chNum + 1;
+    }
+    return ch * 10000 + n * 10;
+  }
+  return 999999;
+}
+
+const lessons: { meta: QuestionMeta; count: number }[] = [];
+for (const [, mod] of Object.entries(questionFiles)) {
+  const file = mod as QuestionFile;
+  if (!file.meta || file.meta.grade !== gradeKey) continue;
+  lessons.push({ meta: file.meta, count: file.questions?.length ?? 0 });
+}
+
+lessons.sort((a, b) => lessonSortKey(a.meta.lesson, gradeKey) - lessonSortKey(b.meta.lesson, gradeKey));
+
+const gradeInfo: Record<string, { label: string; icon: string; color: string; bg: string; border: string }> = {
+  lop6: { label: 'Lớp 6', icon: '🍕', color: '#1d4ed8', bg: '#dbeafe', border: '#93c5fd' },
+  lop7: { label: 'Lớp 7', icon: '📐', color: '#0f766e', bg: '#ccfbf1', border: '#5eead4' },
+  lop8: { label: 'Lớp 8', icon: '📈', color: '#7e22ce', bg: '#f3e8ff', border: '#d8b4fe' },
+  lop9: { label: 'Lớp 9', icon: '🧠', color: '#c2410c', bg: '#ffedd5', border: '#fdba74' },
+};
+
+const grades = [
+  { slug: 'lop6', route: 'lop-6', label: 'Lớp 6', icon: '🍕', color: '#1d4ed8' },
+  { slug: 'lop7', route: 'lop-7', label: 'Lớp 7', icon: '📐', color: '#0f766e' },
+  { slug: 'lop8', route: 'lop-8', label: 'Lớp 8', icon: '📈', color: '#7e22ce' },
+  { slug: 'lop9', route: 'lop-9', label: 'Lớp 9', icon: '🧠', color: '#c2410c' },
+];
+
+const gInfo = gradeInfo[gradeKey] ?? gradeInfo.lop6!;
+const totalQuestions = lessons.reduce((s, v) => s + v.count, 0);
+---
+
+<ThcsLessonLayout
+  title={`Trắc nghiệm ${gInfo.label} — Toán THCS`}
+  description={`Luyện tập trắc nghiệm Toán ${gInfo.label} theo từng bài học: ${lessons.length} bài với ${totalQuestions} câu hỏi động — Kết nối tri thức với cuộc sống.`}
+  currentSlug="trac-nghiem"
+  canonicalPath={`/hoc-toan/trac-nghiem-thcs/${grade}/`}
+  schemaType="Course"
+>
+  <div slot="home-sidebar">
+    <div class="sidebar-title">📝 Trắc nghiệm THCS</div>
+    <ul class="sidebar-lesson-list">
+      <li><a href="/hoc-toan/trac-nghiem-thcs/">← Tất cả lớp</a></li>
+      {grades.map((g) => (
+        <li>
+          <a
+            href={`/hoc-toan/trac-nghiem-thcs/${g.route}/`}
+            style={`color:${g.color};${g.slug === gradeKey ? ' font-weight:700;' : ''}`}
+            class={g.slug === gradeKey ? 'active' : ''}
+          >
+            <span style="font-size:1.1rem;">{g.icon}</span> {g.label}
+          </a>
+        </li>
+      ))}
+      <li><a href={`/hoc-toan/lop-${gradeNum}/`}>📚 Về bài học Toán {gradeNum}</a></li>
+    </ul>
+  </div>
+
+  <div style={`display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; padding:1.25rem 1.5rem; background:white; border:2px solid ${gInfo.border}; border-radius:16px;`}>
+    <div style="font-size:2.6rem;">{gInfo.icon}</div>
+    <div style="flex:1;">
+      <h1 style={`font-size:1.45rem; font-weight:800; color:${gInfo.color}; margin:0 0 .25rem;`}>
+        Trắc nghiệm Toán {gInfo.label}
+      </h1>
+      <div style="font-size:.86rem; color:#64748b;">
+        {lessons.length} bài · {totalQuestions} câu hỏi · Câu hỏi động tự sinh số
+      </div>
+    </div>
+    <a class="thcs-action-btn" href={`/hoc-toan/lop-${gradeNum}/`}>📚 Lý thuyết</a>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:.6rem;">
+    {lessons.map(({ meta, count }, idx) => (
+      <a
+        href={`/hoc-toan/trac-nghiem-thcs/${grade}/${meta.lesson}/`}
+        style={`display:flex; align-items:center; gap:1rem; padding:.88rem 1.15rem; background:white; border:2px solid #e2e8f0; border-left:4px solid ${gInfo.color}; border-radius:10px; text-decoration:none;`}
+      >
+        <div style={`min-width:2.2rem; height:2.2rem; border-radius:50%; background:${gInfo.bg}; color:${gInfo.color}; font-weight:800; font-size:.82rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;`}>
+          {idx + 1}
+        </div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:.95rem; font-weight:700; color:#1e293b;">{meta.title}</div>
+          <div style="font-size:.78rem; color:#64748b;">📋 {count} câu hỏi</div>
+        </div>
+        <div style={`font-size:.85rem; font-weight:700; color:${gInfo.color}; flex-shrink:0;`}>Bắt đầu →</div>
+      </a>
+    ))}
+  </div>
+</ThcsLessonLayout>

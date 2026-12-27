@@ -1,0 +1,273 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-9-bai-26-bien-co-xac-suat.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-9/bai-26-bien-co-xac-suat'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-9/bai-26-bien-co-xac-suat');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-phép-thử-ngẫu-nhiên-và-không-gian-mẫu", "title": "1. Phép thử ngẫu nhiên & Không gian mẫu", "level": 3 },
+  { "id": "2-biến-cố-và-biến-cố-đối", "title": "2. Biến cố & Biến cố đối", "level": 3 },
+  { "id": "3-định-nghĩa-cổ-điển-của-xác-suất", "title": "3. Định nghĩa cổ điển của xác suất", "level": 3 },
+  { "id": "-dạng-1-xác-định-không-gian-mẫu-và-biến-cố", "title": "🔷 Dạng 1: Xác định Không gian mẫu & Biến cố", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tính-xác-suất-trực-tiếp-bằng-định-nghĩa-cổ-điển", "title": "🔷 Dạng 2: Tính xác suất bằng Định nghĩa cổ điển", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-tính-xác-suất-bằng-biến-cố-đối", "title": "🔷 Dạng 3: Tính xác suất bằng Biến cố đối", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-phép-thử-ngẫu-nhiên-và-không-gian-mẫu">1. Phép thử ngẫu nhiên & Không gian mẫu</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép thử & Không gian mẫu</div>
+  <div class="content-box__body">
+    <p>• <strong>Phép thử ngẫu nhiên</strong> là một thí nghiệm hay một hành động mà kết quả của nó không thể biết trước được, nhưng ta có thể liệt kê được tất cả các kết quả có thể xảy ra.</p>
+    <p>• Tập hợp tất cả các kết quả có thể xảy ra của phép thử ngẫu nhiên gọi là <strong>không gian mẫu</strong>, kí hiệu là $\\Omega$.</p>
+    <p>• Số phần tử của không gian mẫu kí hiệu là $n(\\Omega)$ hay $|\\Omega|$.</p>
+  </div>
+</div>
+
+<h3 id="2-biến-cố-và-biến-cố-đối">2. Biến cố & Biến cố đối</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Biến cố & Biến cố đối</div>
+  <div class="content-box__body">
+    <p>• Mỗi tập con $A \\subset \\Omega$ được gọi là một <strong>biến cố</strong>.</p>
+    <p>• Ta nói biến cố $A$ xảy ra khi kết quả của phép thử thuộc tập $A$.</p>
+    <p>• <strong>Biến cố đối:</strong> Cho biến cố $A$. Biến cố $\\overline{A} = \\Omega \\setminus A$ được gọi là biến cố đối của $A$. Biến cố $\\overline{A}$ xảy ra khi và chỉ khi biến cố $A$ không xảy ra.</p>
+  </div>
+</div>
+
+<h3 id="3-định-nghĩa-cổ-điển-của-xác-suất">3. Định nghĩa cổ điển của xác suất</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức tính Xác suất</div>
+  <div class="content-box__body">
+    <p>Giả sử phép thử ngẫu nhiên có không gian mẫu $\\Omega$ gồm hữu hạn kết quả và các kết quả này có <strong>đồng khả năng</strong> xuất hiện.</p>
+    <p>• Xác suất của biến cố $A$, kí hiệu là $P(A)$, được xác định bởi công thức:</p>
+    <p style="text-align: center;">$P(A) = \\frac{n(A)}{n(\\Omega)}$</p>
+    <p>trong đó $n(A)$ là số phần tử của tập $A$ (số kết quả thuận lợi cho $A$), $n(\\Omega)$ là số kết quả có thể xảy ra của phép thử.</p>
+    <p>• <strong>Tính chất:</strong></p>
+    <ul>
+      <li>$0 \\le P(A) \\le 1$ đối với mọi biến cố $A$.</li>
+      <li>$P(\\emptyset) = 0$ (biến cố không thể), $P(\\Omega) = 1$ (biến cố chắc chắn).</li>
+      <li>$P(\\overline{A}) = 1 - P(A) \\iff P(A) = 1 - P(\\overline{A})$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-không-gian-mẫu-và-biến-cố">🔷 Dạng 1: Xác định Không gian mẫu & Biến cố</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Gieo một con súc sắc cân đối và đồng chất 1 lần. Tính số phần tử của không gian mẫu $\\Omega$ và liệt kê các kết quả thuận lợi cho biến cố $A$: "Mặt xuất hiện có số chấm là số nguyên tố".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Không gian mẫu $\\Omega = \\{1, 2, 3, 4, 5, 6\\} \\implies n(\\Omega) = 6$.</p>
+        <p>• Các số nguyên tố từ 1 đến 6 là $2, 3, 5$.</p>
+        <p>• Biến cố $A = \\{2, 3, 5\\} \\implies n(A) = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Gieo 2 đồng xu cân đối và đồng chất. Tính số phần tử của không gian mẫu $n(\\Omega)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kí hiệu S là mặt sấp, N là mặt ngửa.</p>
+        <p>• Không gian mẫu $\\Omega = \\{SS, SN, NS, NN\\}$.</p>
+        <p>• Số phần tử của không gian mẫu $n(\\Omega) = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-xác-suất-trực-tiếp-bằng-định-nghĩa-cổ-điển">🔷 Dạng 2: Tính xác suất bằng Định nghĩa cổ điển</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Một hộp chứa 5 quả cầu màu đỏ và 3 quả cầu màu xanh có kích thước giống nhau. Chọn ngẫu nhiên 2 quả cầu. Tính xác suất để 2 quả cầu chọn ra có cùng màu đỏ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng số quả cầu là $5 + 3 = 8$.</p>
+        <p>• Chọn 2 quả cầu bất kì từ 8 quả cầu: $n(\\Omega) = C_8^2 = 28$.</p>
+        <p>• Gọi $A$ là biến cố "Chọn được 2 quả màu đỏ". Số cách chọn 2 quả đỏ từ 5 quả đỏ là $n(A) = C_5^2 = 10$.</p>
+        <p>• Xác suất $P(A) = \\frac{n(A)}{n(\\Omega)} = \\frac{10}{28} = \\frac{5}{14}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Rút ngẫu nhiên 1 lá bài từ bộ bài tây 52 lá. Tính xác suất để rút được lá bài là lá Át (Ace).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n(\\Omega) = 52$.</p>
+        <p>• Bộ bài có 4 lá Át $\\implies n(A) = 4$.</p>
+        <p>• Xác suất $P(A) = \\frac{4}{52} = \\frac{1}{13}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-xác-suất-bằng-biến-cố-đối">🔷 Dạng 3: Tính xác suất bằng Biến cố đối</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Một tổ gồm 6 nam và 4 nữ. Chọn ngẫu nhiên 3 học sinh. Tính xác suất để chọn được ít nhất 1 học sinh nữ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số phần tử không gian mẫu: $n(\\Omega) = C_{10}^3 = 120$.</p>
+        <p>• Gọi $A$ là biến cố "Chọn được ít nhất 1 học sinh nữ".</p>
+        <p>• Biến cố đối $\\overline{A}$: "Không chọn được học sinh nữ nào" (cả 3 đều là nam).</p>
+        <p>• Số kết quả thuận lợi cho $\\overline{A}$: $n(\\overline{A}) = C_6^3 = 20$.</p>
+        <p>• Xác suất $P(\\overline{A}) = \\frac{20}{120} = \\frac{1}{6} \\implies P(A) = 1 - P(\\overline{A}) = 1 - \\frac{1}{6} = \\frac{5}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Gieo một con súc sắc cân đối và đồng chất 2 lần. Tính xác suất để tổng số chấm trên 2 mặt gieo ra lớn hơn 3.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n(\\Omega) = 6 \\times 6 = 36$.</p>
+        <p>• Biến cố đối $\\overline{A}$: "Tổng số chấm $\\le 3$".</p>
+        <p>• Các cặp $(x; y)$ có tổng $\\le 3$ là: $(1; 1), (1; 2), (2; 1) \\implies n(\\overline{A}) = 3$.</p>
+        <p>• $P(\\overline{A}) = \\frac{3}{36} = \\frac{1}{12} \\implies P(A) = 1 - \\frac{1}{12} = \\frac{11}{12}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Biến cố và xác suất</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Chọn ngẫu nhiên 2 số tự nhiên phân biệt từ tập hợp các số tự nhiên có 1 chữ số. Tính xác suất để tích của 2 số được chọn là một số chẵn.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập các số tự nhiên có 1 chữ số là $S = \\{0, 1, 2, 3, 4, 5, 6, 7, 8, 9\\}$ gồm 10 số (5 số lẻ: $1, 3, 5, 7, 9$ và 5 số chẵn: $0, 2, 4, 6, 8$).</p>
+        <p>• $n(\\Omega) = C_{10}^2 = 45$.</p>
+        <p>• Biến cố đối $\\overline{A}$: "Tích 2 số là một số lẻ" $\\iff$ cả 2 số chọn ra đều là số lẻ.</p>
+        <p>• $n(\\overline{A}) = C_5^2 = 10 \\implies P(\\overline{A}) = \\frac{10}{45} = \\frac{2}{9}$.</p>
+        <p>• Xác suất cần tìm là $P(A) = 1 - \\frac{2}{9} = \\frac{7}{9}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 26: Biến cố và xác suất'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Biến cố và định nghĩa cổ điển của xác suất'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương IX: Tính xác suất theo định nghĩa cổ điển'}
+  activeSlug="chuong-9/bai-26-bien-co-xac-suat"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Biến cố và xác suất. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Biến cố và xác suất</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-8/on-tap-chuong-8/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 8</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-9/bai-27-thuc-hanh-xac-suat/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 27: Thực hành xác suất</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

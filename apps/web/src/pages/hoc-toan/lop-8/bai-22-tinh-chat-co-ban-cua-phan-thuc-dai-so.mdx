@@ -1,0 +1,393 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 22: Tính chất cơ bản của phân thức đại số"
+description: "Tính chất cơ bản của phân thức, quy tắc đổi dấu, rút gọn phân thức và quy đồng mẫu thức nhiều phân thức - Toán 8 KNTT Chương 6"
+grade: "Lớp 8"
+chapter: "Chương 6: Phân thức đại số"
+currentSlug: "lop8/bai-22-tinh-chat-co-ban-cua-phan-thuc-dai-so"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TinhChatPhanThucInteractive from '../../../components/hoc-toan/thcs/interactive/TinhChatPhanThucInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Rút gọn phân thức $\\dfrac{3x^2 - 6x}{x - 2}$ được kết quả:",
+    option_a: "$3x$",
+    option_b: "$x - 2$",
+    option_c: "$3$",
+    option_d: "$x$",
+    correct_option: "A",
+    explanation: "$\\dfrac{3x(x - 2)}{x - 2} = 3x$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Theo tính chất cơ bản của phân thức, chia cả tử và mẫu cho một nhân tử chung N khác 0 được:",
+    option_a: "Một phân thức bằng phân thức đã cho",
+    option_b: "Một phân thức mới khác phân thức đã cho",
+    option_c: "Đa thức 0",
+    option_d: "Số 1",
+    correct_option: "A",
+    explanation: "Tính chất chia cả tử và mẫu cho cùng một nhân tử chung $N \\neq 0$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Quy tắc đổi dấu phân thức: Đổi dấu cả tử thức và mẫu thức thì:",
+    option_a: "Được phân thức bằng phân thức đã cho: $\\dfrac{A}{B} = \\dfrac{-A}{-B}$",
+    option_b: "Được phân thức đối",
+    option_c: "Được phân thức nghịch đảo",
+    option_d: "Phân thức bị sai",
+    correct_option: "A",
+    explanation: "Quy tắc đổi dấu: $\\dfrac{A}{B} = \\dfrac{-A}{-B}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Quy đồng mẫu thức hai phân thức $\\dfrac{1}{x - 2}$ và $\\dfrac{2}{x + 2}$ thu được mẫu thức chung MTC là:",
+    option_a: "$x^2 - 4$",
+    option_b: "$(x - 2)^2$",
+    option_c: "$x + 2$",
+    option_d: "$x - 2$",
+    correct_option: "A",
+    explanation: "MTC $= (x - 2)(x + 2) = x^2 - 4$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Rút gọn phân thức $\\dfrac{x^2 - 9}{x^2 + 6x + 9}$ được kết quả:",
+    option_a: "$\\dfrac{x - 3}{x + 3}$",
+    option_b: "$\\dfrac{x + 3}{x - 3}$",
+    option_c: "$\\dfrac{-3}{3}$",
+    option_d: "$\\dfrac{x - 3}{x^2 + 3}$",
+    correct_option: "A",
+    explanation: "$\\dfrac{(x - 3)(x + 3)}{(x + 3)^2} = \\dfrac{x - 3}{x + 3}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những phân thức nào sau đây là phân thức tối giản?",
+    option_a: "$\\dfrac{x + 1}{x^2 + 2}$",
+    option_b: "$\\dfrac{x - 2}{x + 3}$",
+    option_c: "$\\dfrac{2x - 4}{x - 2}$",
+    option_d: "$\\dfrac{x^2 - 1}{x - 1}$",
+    correct_option: "A,B",
+    explanation: "A, B không thể rút gọn thêm. C rút gọn bằng 2; D rút gọn bằng $x+1$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Rút gọn phân thức $\\dfrac{5x - 10}{x^2 - 4}$ được phân thức $\\dfrac{a}{x + b}$. Tìm $a + b$.",
+    correct_option: "7",
+    explanation: "$\\dfrac{5(x - 2)}{(x - 2)(x + 2)} = \\dfrac{5}{x + 2} \\Rightarrow a = 5, b = 2 \\Rightarrow a + b = 7$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân thức đối của phân thức $\\dfrac{x - y}{x + y}$ là:",
+    option_a: "$\\dfrac{y - x}{x + y}$",
+    option_b: "$\\dfrac{x - y}{-x - y}$",
+    option_c: "$\\dfrac{x + y}{x - y}$",
+    option_d: "$\\dfrac{y - x}{-x - y}$",
+    correct_option: "A",
+    explanation: "$-\\left(\\dfrac{x - y}{x + y}\\right) = \\dfrac{-(x - y)}{x + y} = \\dfrac{y - x}{x + y}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Mẫu thức chung MTC của hai phân thức $\\dfrac{1}{2x(x - 1)}$ và $\\dfrac{1}{3x^2}$ là:",
+    option_a: "$6x^2(x - 1)$",
+    option_b: "$6x(x - 1)$",
+    option_c: "$5x^2(x - 1)$",
+    option_d: "$6x^3(x - 1)$",
+    correct_option: "A",
+    explanation: "Bội chung nhỏ nhất số là 6. Bậc cao nhất của $x$ là $x^2$. Thừa số chung là $(x - 1) \\Rightarrow MTC = 6x^2(x - 1)$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đâu là bước ĐẦU TIÊN khi thực hiện rút gọn một phân thức?",
+    option_a: "Phân tích tử thức và mẫu thức thành nhân tử",
+    option_b: "Chia tử cho mẫu",
+    option_c: "Đổi dấu mẫu thức",
+    option_d: "Quy đồng mẫu thức",
+    correct_option: "A",
+    explanation: "Bước 1 rút gọn phân thức: Phân tích tử và mẫu thành nhân tử để tìm nhân tử chung.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Tương tự như tính chất cơ bản của phân số, **Tính chất cơ bản của Phân thức đại số** cho phép chúng ta rút gọn phân thức về dạng tối giản và quy đồng mẫu thức các phân thức để thực hiện các phép toán đại số!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Tính chất cơ bản & Quy tắc đổi dấu phân thức
+
+- **Tính chất cơ bản:**
+  - Nếu nhân cả tử và mẫu của một phân thức với cùng một đa thức khác 0 thì được một phân thức bằng phân thức đã cho:
+  $$\dfrac{A}{B} = \dfrac{A \cdot M}{B \cdot M} \quad (M \neq 0)$$
+  - Nếu chia cả tử và mẫu của một phân thức cho cùng một nhân tử chung $N$ khác 0 thì được một phân thức bằng phân thức đã cho:
+  $$\dfrac{A}{B} = \dfrac{A : N}{B : N}$$
+- **Quy tắc đổi dấu:** Đổi dấu cả tử thức và mẫu thức của một phân thức thì được một phân thức bằng phân thức đã cho:
+$$\dfrac{A}{B} = \dfrac{-A}{-B}$$
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="360" height="160" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg">
+  <rect x="30" y="20" width="300" height="120" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="180" y="55" text-anchor="middle" font-size="16" font-weight="bold" fill="#15803d">NHÂN / CHIA CẢ TỬ & MẪU</text>
+  <text x="180" y="85" text-anchor="middle" font-size="15" fill="#334155">A/B = (A · M) / (B · M)</text>
+  <text x="180" y="115" text-anchor="middle" font-size="15" fill="#dc2626">A/B = (-A) / (-B)</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ tính chất cơ bản và quy tắc đổi dấu phân thức</em></p>
+</div>
+
+**Ví dụ 1:** Biến đổi phân thức $\dfrac{x - 1}{x + 2}$ thành phân thức có mẫu là $(x + 2)(x - 3)$.  
+*Lời giải:* Nhân cả tử và mẫu với $(x - 3)$: $\dfrac{(x - 1)(x - 3)}{(x + 2)(x - 3)} = \dfrac{x^2 - 4x + 3}{x^2 - x - 6}$.
+
+**Ví dụ 2:** Đổi dấu phân thức $\dfrac{3 - x}{x + 1}$.  
+*Lời giải:* $\dfrac{3 - x}{x + 1} = \dfrac{-(3 - x)}{-(x + 1)} = \dfrac{x - 3}{-x - 1} = -\dfrac{x - 3}{x + 1}$.
+
+**Ví dụ 3:** Rút gọn nhân tử chung trong $\dfrac{4x^2y}{6xy^2}$.  
+*Lời giải:* Chia cả tử và mẫu cho nhân tử chung $2xy \Rightarrow \dfrac{2x}{3y}$.
+
+---
+
+#### 2. Rút gọn phân thức & Quy đồng mẫu thức nhiều phân thức
+
+- **Rút gọn phân thức:**
+  1. Phân tích tử thức và mẫu thức thành nhân tử (nếu cần) để tìm nhân tử chung.
+  2. Chia cả tử thức và mẫu thức cho nhân tử chung.
+- **Quy đồng mẫu thức:**
+  1. Phân tích các mẫu thức thành nhân tử rồi tìm Mẫu thức chung (MTC).
+  2. Tìm nhân tử phụ của mỗi mẫu thức bằng cách lấy MTC chia cho mẫu thức đó.
+  3. Nhân cả tử và mẫu của mỗi phân thức với nhân tử phụ tương ứng.
+
+**Ví dụ 1:** Rút gọn phân thức $A = \dfrac{x^2 - 4}{x^2 + 4x + 4}$.  
+*Lời giải:* $A = \dfrac{(x - 2)(x + 2)}{(x + 2)^2} = \dfrac{x - 2}{x + 2}$.
+
+**Ví dụ 2:** Quy đồng mẫu thức hai phân thức $\dfrac{1}{x^2 - 1}$ và $\dfrac{2}{x^2 + x}$.  
+*Lời giải:*  
+- $x^2 - 1 = (x - 1)(x + 1)$; $x^2 + x = x(x + 1) \Rightarrow MTC = x(x - 1)(x + 1)$.  
+- Phân thức 1: $\dfrac{1}{(x - 1)(x + 1)} = \dfrac{x}{x(x - 1)(x + 1)}$.  
+- Phân thức 2: $\dfrac{2}{x(x + 1)} = \dfrac{2(x - 1)}{x(x - 1)(x + 1)}$.
+
+**Ví dụ 3:** Rút gọn $B = \dfrac{x^3 - 3x^2 + 3x - 1}{x^2 - 1}$.  
+*Lời giải:* $B = \dfrac{(x - 1)^3}{(x - 1)(x + 1)} = \dfrac{(x - 1)^2}{x + 1}$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Tính chất & Rút gọn phân thức</h3>
+
+<TinhChatPhanThucInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Rút gọn phân thức đại số**
+**Phương pháp:** Phân tích tử & mẫu thành nhân tử $\rightarrow$ Chia cho nhân tử chung.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Quy đồng mẫu thức nhiều phân thức**
+**Phương pháp:** Tìm MTC $\rightarrow$ Tìm nhân tử phụ $\rightarrow$ Nhân cả tử và mẫu với nhân tử phụ.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Rút gọn công thức hiệu suất động cơ):** Hiệu suất làm việc của một hệ thống cơ khí được mô tả bởi phân thức $H(x) = \dfrac{x^3 - 2x^2 + x}{x^2 - x}$, trong đó $x > 1$ là hệ số tải.
+
+a) Rút gọn biểu thức hiệu suất $H(x)$.  
+b) Tính hiệu suất $H(x)$ khi $x = 5$.
+
+**Lời giải:**  
+a) $H(x) = \dfrac{x(x^2 - 2x + 1)}{x(x - 1)} = \dfrac{x(x - 1)^2}{x(x - 1)} = x - 1$.  
+b) Thay $x = 5 \Rightarrow H(5) = 5 - 1 = 4$ (đơn vị hiệu suất).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Tính chất cơ bản**: $\dfrac{A}{B} = \dfrac{A \cdot M}{B \cdot M} = \dfrac{A : N}{B : N}$.
+- **Quy tắc đổi dấu**: $\dfrac{A}{B} = \dfrac{-A}{-B}$.
+- **Rút gọn**: Phân tích thành nhân tử $\rightarrow$ Chia tử và mẫu cho nhân tử chung.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Rút gọn phân thức cơ bản):** Rút gọn các phân thức sau:
+
+a) $\dfrac{6x^2y^3}{8xy^5}$ &nbsp;&nbsp;&nbsp; b) $\dfrac{4x - 8}{x - 2}$ &nbsp;&nbsp;&nbsp; c) $\dfrac{x^2 - 9}{x + 3}$
+
+d) $\dfrac{x^2 + 4x + 4}{2x + 4}$ &nbsp;&nbsp;&nbsp; e) $\dfrac{5x - 15}{x^2 - 9}$ &nbsp;&nbsp;&nbsp; f) $\dfrac{x^2 - y^2}{x^2 + 2xy + y^2}$
+
+**Bài 2 (Dễ — Đổi dấu phân thức):** Đổi dấu tử hoặc mẫu để được phân thức bằng phân thức cho trước:
+
+a) $\dfrac{x - 3}{y - x}$ thành phân thức có mẫu là $x - y$.  
+b) $\dfrac{2 - x}{x^2 - 1}$ thành phân thức có tử là $x - 2$.  
+c) $\dfrac{5}{4 - x^2}$ thành phân thức có mẫu là $x^2 - 4$.  
+d) $\dfrac{x - y}{a - b}$ thành phân thức có mẫu là $b - a$.  
+e) Rút gọn $\dfrac{x - y}{y - x}$.  
+f) Rút gọn $\dfrac{(x - 3)^2}{3 - x}$.
+
+**Bài 3 (Trung bình — Quy đồng mẫu thức):** Quy đồng mẫu thức các phân thức sau:
+
+a) $\dfrac{1}{x^2y}$ và $\dfrac{2}{xy^2}$ &nbsp;&nbsp;&nbsp; b) $\dfrac{2}{x - 3}$ và $\dfrac{3}{x + 3}$
+
+c) $\dfrac{1}{x^2 - 4}$ và $\dfrac{1}{x + 2}$ &nbsp;&nbsp;&nbsp; d) $\dfrac{x}{x^2 - 2x + 1}$ và $\dfrac{1}{x^2 - 1}$
+
+e) $\dfrac{3}{x^2 - 9}$ và $\dfrac{2}{3 - x}$ &nbsp;&nbsp;&nbsp; f) $\dfrac{1}{x}, \dfrac{2}{x + 1}, \dfrac{3}{x - 1}$
+
+**Bài 4 (Trung bình — Rút gọn phân thức nâng cao bằng phân tích đa thức):**
+
+a) $A = \dfrac{x^3 - 3x^2 + 3x - 1}{x^2 - 1}$  
+b) $B = \dfrac{x^2 - 5x + 6}{x^2 - 4}$  
+c) $C = \dfrac{x^3 + 8}{x^2 - 2x + 4}$  
+d) $D = \dfrac{x^4 - 16}{x^2 + 4}$  
+e) $E = \dfrac{ax - bx + ay - by}{ax + bx + ay + by}$  
+f) $F = \dfrac{x^2 + 3x + 2}{x^2 + 4x + 3}$
+
+**Bài 5 (Trung bình — Chứng minh đẳng thức phân thức sau khi rút gọn):**
+
+a) Chứng minh $\dfrac{x^3 - x}{x^2 + x} = x - 1$.  
+b) Chứng minh $\dfrac{x^2 - 25}{x^2 + 10x + 25} = \dfrac{x - 5}{x + 5}$.  
+c) Chứng minh $\dfrac{x^3 + 1}{x^2 - x + 1} = x + 1$.
+
+**Bài 6 (Khá — Tìm x để phân thức nhận giá trị cụ thể):** Cho phân thức $M = \dfrac{x^2 - 4}{x^2 - 2x}$.
+
+a) Tìm ĐKXĐ và rút gọn $M$.  
+b) Tìm $x$ để $M = 3$.  
+c) Tìm $x$ để $M = 0$.
+
+**Bài 7 (Khá — Rút gọn phân thức phụ thuộc nhiều biến):** Rút gọn biểu thức $N = \dfrac{x^2 - 2xy + y^2 - z^2}{x^2 + 2xz + z^2 - y^2}$.
+
+**Bài 8 (Khá - Nâng cao — Phân thức tối giản):** Chứng minh phân thức $\dfrac{2n + 1}{2n + 3}$ là phân thức tối giản với mọi số tự nhiên $n$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Tối ưu hóa nguyên liệu đóng thùng):** Thể tích hình hộp chữ nhật $V = x^3 - x$ (cm³), diện tích đáy $S = x^2 + x$ (cm²).
+
+a) Viết phân thức biểu thị chiều cao $h = \dfrac{V}{S}$.  
+b) Rút gọn phân thức chiều cao $h$.  
+c) Tính chiều cao $h$ khi $x = 10$ cm.
+
+**Bài 10 (Ứng dụng thực tế 2 — Tỉ số truyền bánh răng máy cơ khí):** Tỉ số truyền của bộ bánh răng $i = \dfrac{Z_1^2 - Z_2^2}{Z_1^2 - 2Z_1Z_2 + Z_2^2}$, trong đó $Z_1, Z_2$ là số răng của bánh dẫn và bánh bị dẫn ($Z_1 > Z_2$).
+
+a) Rút gọn phân thức tỉ số truyền $i$.  
+b) Tính tỉ số truyền $i$ khi $Z_1 = 40$ răng, $Z_2 = 20$ răng.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $\dfrac{3x}{4y^2}$.
+b) $\dfrac{4(x - 2)}{x - 2} = 4$.
+c) $\dfrac{(x - 3)(x + 3)}{x + 3} = x - 3$.
+d) $\dfrac{(x + 2)^2}{2(x + 2)} = \dfrac{x + 2}{2}$.
+e) $\dfrac{5(x - 3)}{(x - 3)(x + 3)} = \dfrac{5}{x + 3}$.
+f) $\dfrac{(x - y)(x + y)}{(x + y)^2} = \dfrac{x - y}{x + y}$.
+
+**Bài 2:**
+a) $\dfrac{3 - x}{x - y}$.
+b) $\dfrac{x - 2}{1 - x^2}$.
+c) $\dfrac{-5}{x^2 - 4}$.
+d) $\dfrac{y - x}{b - a}$.
+e) $-1$.
+f) $3 - x$.
+
+**Bài 3:**
+a) MTC $= x^2y^2 \Rightarrow \dfrac{y}{x^2y^2}, \dfrac{2x}{x^2y^2}$.
+b) MTC $= (x - 3)(x + 3) = x^2 - 9 \Rightarrow \dfrac{2(x + 3)}{x^2 - 9}, \dfrac{3(x - 3)}{x^2 - 9}$.
+c) MTC $= (x - 2)(x + 2) \Rightarrow \dfrac{1}{x^2 - 4}, \dfrac{x - 2}{x^2 - 4}$.
+d) MTC $= (x - 1)^2(x + 1) \Rightarrow \dfrac{x(x + 1)}{(x - 1)^2(x + 1)}, \dfrac{x - 1}{(x - 1)^2(x + 1)}$.
+e) MTC $= (x - 3)(x + 3) \Rightarrow \dfrac{3}{x^2 - 9}, \dfrac{-2(x + 3)}{x^2 - 9}$.
+f) MTC $= x(x - 1)(x + 1) \Rightarrow \dfrac{x^2 - 1}{MTC}, \dfrac{2x(x - 1)}{MTC}, \dfrac{3x(x + 1)}{MTC}$.
+
+**Bài 4:**
+a) $A = \dfrac{(x - 1)^3}{(x - 1)(x + 1)} = \dfrac{(x - 1)^2}{x + 1}$.
+b) $B = \dfrac{(x - 2)(x - 3)}{(x - 2)(x + 2)} = \dfrac{x - 3}{x + 2}$.
+c) $C = \dfrac{(x + 2)(x^2 - 2x + 4)}{x^2 - 2x + 4} = x + 2$.
+d) $D = \dfrac{(x^2 - 4)(x^2 + 4)}{x^2 + 4} = x^2 - 4$.
+e) $E = \dfrac{(a - b)(x + y)}{(a + b)(x + y)} = \dfrac{a - b}{a + b}$.
+f) $F = \dfrac{(x + 1)(x + 2)}{(x + 1)(x + 3)} = \dfrac{x + 2}{x + 3}$.
+
+**Bài 5:**
+a) $\dfrac{x(x - 1)(x + 1)}{x(x + 1)} = x - 1$.
+b) $\dfrac{(x - 5)(x + 5)}{(x + 5)^2} = \dfrac{x - 5}{x + 5}$.
+c) $\dfrac{(x + 1)(x^2 - x + 1)}{x^2 - x + 1} = x + 1$.
+
+**Bài 6:**
+a) ĐKXĐ: $x \neq 0, x \neq 2$. $M = \dfrac{(x - 2)(x + 2)}{x(x - 2)} = \dfrac{x + 2}{x}$.
+b) $\dfrac{x + 2}{x} = 3 \Rightarrow x + 2 = 3x \Rightarrow 2x = 2 \Rightarrow x = 1$ (thỏa mãn).
+c) $\dfrac{x + 2}{x} = 0 \Rightarrow x + 2 = 0 \Rightarrow x = -2$ (thỏa mãn).
+
+**Bài 7:**
+$N = \dfrac{(x - y)^2 - z^2}{(x + z)^2 - y^2} = \dfrac{(x - y - z)(x - y + z)}{(x + z - y)(x + z + y)} = \dfrac{x - y - z}{x + y + z}$.
+
+**Bài 8:**
+Gọi $d = \text{UCLN}(2n + 1, 2n + 3) \Rightarrow (2n + 3) - (2n + 1) = 2 \vdots d \Rightarrow d \in \{1, 2\}$.  
+Vì $2n + 1$ lẻ nên $d = 1 \Rightarrow$ Phân thức tối giản.
+
+**Bài 9:**
+a) $h = \dfrac{x^3 - x}{x^2 + x}$.
+b) $h = \dfrac{x(x - 1)(x + 1)}{x(x + 1)} = x - 1$.
+c) Thay $x = 10 \Rightarrow h = 9$ cm.
+
+**Bài 10:**
+a) $i = \dfrac{(Z_1 - Z_2)(Z_1 + Z_2)}{(Z_1 - Z_2)^2} = \dfrac{Z_1 + Z_2}{Z_1 - Z_2}$.
+b) Thay $Z_1 = 40, Z_2 = 20 \Rightarrow i = \dfrac{40 + 20}{40 - 20} = \dfrac{60}{20} = 3$.
+
+</div>
+</details>

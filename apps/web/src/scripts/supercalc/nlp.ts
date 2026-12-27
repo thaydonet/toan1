@@ -60,7 +60,7 @@ const KNOWN_MATH_TOKENS = new Set([
 ]);
 
 const DIRECT_COMMAND_RE =
-  /^\s*(?:solve\s*\(|simplify\s*\(|expand\s*\(|factor\s*\(|derivative\s*\(|integrate\s*\(|hệ\s+(?!phương\s*trình|pt\b)|vecto|vector|vec\s+|trung\s*điểm|midpoint|trọng\s*tâm|centroid|thống\s*kê|trung\s*bình|mean\s+|trung\s*vị|median\s+|tứ\s*phân\s*vị|phương\s*sai|variance\s+|var\s+|độ\s*lệch\s*chuẩn|std\s+|cấp\s*số|hoán\s*vị|chỉnh\s*hợp|tổ\s*hợp|xác\s*suất|điều\s*kiện\s*\(|dieukien\s*\(|xacsuatdieukien\s*\(|toàn\s*phần\s*\(|toanphan\s*\(|bayes\s*\(|tiệm\s*cận|đơn\s*điệu|cực\s*trị|lập\s*bảng|table\s+|góc\s+(?:giữa)?|min\s*\(|max\s*\(|nhỏ\s*nhất|gtnn|lớn\s*nhất|gtln|đổi\s+|\d+(?:\.\d+)?\s*độ\s*(?:ra|sang)?\s*rad|(?:\d+(?:\.\d+)?\s*)?pi(?:\s*\/\s*\d+)?\s*rad|tổng\s+|sum\s+)/i;
+  /^\s*(?:solve\s*\(|simplify\s*\(|expand\s*\(|factor\s*\(|derivative\s*\(|integrate\s*\(|khảo\s*sát|kshs\s+|vẽ\s+|đồ\s*thị\s+|graph\s+|plot\s+|hệ\s+(?!phương\s*trình|pt\b)|vecto|vector|vec\s+|trung\s*điểm|midpoint|trọng\s*tâm|centroid|thống\s*kê|trung\s*bình|mean\s+|trung\s*vị|median\s+|tứ\s*phân\s*vị|phương\s*sai|variance\s+|var\s+|độ\s*lệch\s*chuẩn|std\s+|cấp\s*số|hoán\s*vị|chỉnh\s*hợp|tổ\s*hợp|xác\s*suất|điều\s*kiện\s*\(|dieukien\s*\(|xacsuatdieukien\s*\(|toàn\s*phần\s*\(|toanphan\s*\(|bayes\s*\(|tiệm\s*cận|đơn\s*điệu|cực\s*trị|lập\s*bảng|table\s+|góc\s+(?:giữa)?|min\s*\(|max\s*\(|nhỏ\s*nhất|gtnn|lớn\s*nhất|gtln|đổi\s+|\d+(?:\.\d+)?\s*độ\s*(?:ra|sang)?\s*rad|(?:\d+(?:\.\d+)?\s*)?pi(?:\s*\/\s*\d+)?\s*rad|tổng\s+|sum\s+)/i;
 
 const VIET_DIACRITIC_RE =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴÈÉẸẺẼÊỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠÙÚỤỦŨƯỪỨỰỬỮỲÝỴỶỸĐ]/;

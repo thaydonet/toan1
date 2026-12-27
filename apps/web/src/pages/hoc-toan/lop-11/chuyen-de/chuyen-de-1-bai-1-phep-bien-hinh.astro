@@ -1,0 +1,599 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-1-bai-1-phep-bien-hinh.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-1-phep-bien-hinh'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-1-phep-bien-hinh');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-phép-biến-hình",
+    "title": "I. Khái niệm phép biến hình",
+    "level": 2
+  },
+  {
+    "id": "ii-ảnh-của-một-hình-qua-phép-biến-hình",
+    "title": "II. Ảnh của một hình qua phép biến hình",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-xác-định-ảnh-của-một-điểm-qua-phép-biến-hình-cho-trước",
+    "title": "🔷 Dạng 1: Xác định ảnh của một điểm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-xác-định-ảnh-của-đường-thẳng-đường-tròn",
+    "title": "🔷 Dạng 2: Xác định ảnh của đường thẳng & đường tròn",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-xét-tính-duy-nhất-và-điểm-bất-động",
+    "title": "🔷 Dạng 3: Điểm cố định (bất động) của phép biến hình",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-phép-chiếu-vuông-góc-trong-tọa-độ",
+    "title": "🔷 Dạng 4: Phép chiếu vuông góc lên Ox, Oy",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-phép-biến-hình">I. Khái niệm phép biến hình</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép biến hình</div>
+  <div class="content-box__body">
+    <p>Quy tắc đặt tương ứng mỗi điểm $M$ của mặt phẳng với một điểm $M'$ <strong>duy nhất</strong> của mặt phẳng đó được gọi là <strong>phép biến hình</strong> trong mặt phẳng.</p>
+    <ul>
+      <li>Điểm $M'$ gọi là <strong>ảnh</strong> của điểm $M$ qua phép biến hình $f$, kí hiệu $M' = f(M)$.</li>
+      <li>Phép biến hình biến mỗi điểm $M$ thành chính nó gọi là <strong>phép đồng nhất</strong>.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-ảnh-của-một-hình-qua-phép-biến-hình">II. Ảnh của một hình qua phép biến hình</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Ảnh của một hình (H)</div>
+  <div class="content-box__body">
+    <p>Giả sử $f$ là một phép biến hình và $(H)$ là một hình trong mặt phẳng. Tập hợp $(H')$ gồm tất cả các điểm $M' = f(M)$ với $M \\in (H)$ được gọi là <strong>ảnh của hình $(H)$</strong> qua phép biến hình $f$, kí hiệu $(H') = f((H))$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-ảnh-của-một-điểm-qua-phép-biến-hình-cho-trước">🔷 Dạng 1: Xác định ảnh của một điểm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng quy tắc của phép biến hình $f$ cho tọa độ hoặc tính chất hình học của điểm $M$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Trong mặt phẳng $Oxy$, xét phép biến hình $f$ biến $M(x; y)$ thành $M'(x + 2; y - 3)$. Tìm tọa độ ảnh $A'$ của điểm $A(1; 4)$ qua $f$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hoành độ của $A'$: $x' = 1 + 2 = 3$.</p>
+        <p>• Tung độ của $A'$: $y' = 4 - 3 = 1$.</p>
+        <p>• Vậy $A'(3; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1, tìm tọa độ điểm $B$ biết ảnh của nó qua $f$ là $B'(0; 5)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x + 2 = 0 \\Leftrightarrow x = -2$.</p>
+        <p>• $y - 3 = 5 \\Leftrightarrow y = 8$.</p>
+        <p>• Vậy $B(-2; 8)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Phép biến hình $f$ biến $M(x; y)$ thành $M'(-x; y)$. Tìm ảnh của $C(3; -2)$ qua $f$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$C'(-3; -2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Ở Bài tập 1.1, phép biến hình $f$ chính là phép chiếu/đối xứng nào quen thuộc?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phép đối xứng trục Oy.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-xác-định-ảnh-của-đường-thẳng-đường-tròn">🔷 Dạng 2: Xác định ảnh của đường thẳng & đường tròn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Biểu diễn $x, y$ theo $x', y'$.</li>
+      <li>Thế $x, y$ vào phương trình hình $(H)$ để thu được phương trình của $(H')$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho phép biến hình $f: M(x; y) \\mapsto M'(x + 1; y - 2)$. Tìm phương trình đường thẳng $d'$ là ảnh của $d: 2x - 3y + 5 = 0$ qua $f$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x' = x + 1 \\Rightarrow x = x' - 1$.</p>
+        <p>• $y' = y - 2 \\Rightarrow y = y' + 2$.</p>
+        <p>• Thế vào $d$: $2(x' - 1) - 3(y' + 2) + 5 = 0 \\Leftrightarrow 2x' - 3y' - 3 = 0$.</p>
+        <p>• Vậy $d': 2x - 3y - 3 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1, tìm phương trình đường tròn $(C')$ là ảnh của $(C): x^2 + y^2 = 4$ qua $f$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $(C)$ là $I(0; 0)$, bán kính $R = 2$.</p>
+        <p>• Ảnh tâm $I' = f(I) = (1; -2)$. Bán kính $R' = 2$.</p>
+        <p>• Phương trình $(C'): (x - 1)^2 + (y + 2)^2 = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $d: x + y - 1 = 0$ qua phép biến hình $f(x; y) = (2x; 2y)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$x = x'/2, y = y'/2 \\Rightarrow x'/2 + y'/2 - 1 = 0 \\Leftrightarrow x' + y' - 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Ảnh của đường thẳng song song với $Ox$ qua phép chiếu vuông góc lên $Ox$ là gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Toàn bộ đường thẳng $Ox$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xét-tính-duy-nhất-và-điểm-bất-động">🔷 Dạng 3: Điểm cố định (bất động) của phép biến hình</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Điểm $M(x; y)$ là điểm bất động của phép biến hình $f$ nếu $f(M) = M$, tức là giải hệ $\\begin{cases} x' = x \\\\ y' = y \\end{cases}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm điểm cố định của phép biến hình $f: M(x; y) \\mapsto M'(2x - 1; 3y + 2)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Giải hệ: $\\begin{cases} 2x - 1 = x \\\\ 3y + 2 = y \\end{cases} \\Leftrightarrow \\begin{cases} x = 1 \\\\ y = -1 \\end{cases} \\Rightarrow M(1; -1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Phép tịnh tiến $\\vec{v} = (2; 3)$ có điểm cố định nào không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\begin{cases} x + 2 = x \\\\ y + 3 = y \\end{cases}$ (vô nghiệm) $\\Rightarrow$ Không có điểm cố định nào.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tìm điểm bất động của $f(x; y) = (-x; -y)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$-x = x \\Rightarrow x = 0; -y = y \\Rightarrow y = 0 \\Rightarrow O(0; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tập hợp các điểm bất động của phép chiếu vuông góc lên đường thẳng $d$ là gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Toàn bộ các điểm nằm trên đường thẳng $d$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-phép-chiếu-vuông-góc-trong-tọa-độ">🔷 Dạng 4: Phép chiếu vuông góc lên Ox, Oy</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>• Chiếu lên $Ox$: $M(x; y) \\mapsto M'(x; 0)$.</p>
+    <p>• Chiếu lên $Oy$: $M(x; y) \\mapsto M''(0; y)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $A(3; 5)$. Tìm tọa độ hình chiếu của $A$ lên $Ox$ và $Oy$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trên $Ox$: $A_1(3; 0)$.</p>
+        <p>• Trên $Oy$: $A_2(0; 5)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của đường tròn $(x - 2)^2 + (y - 3)^2 = 1$ qua phép chiếu vuông góc lên $Ox$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ảnh là đoạn thẳng $[1; 3]$ trên trục hoành $Ox$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho $M(-4; 7)$. Tìm tọa độ $M'$ là chiếu của $M$ lên $Oy$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$M'(0; 7)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Phép chiếu vuông góc có phải là một phép dời hình (bảo toàn khoảng cách) không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không, vì khoảng cách giữa hai điểm sau khi chiếu bị giảm đi (hoặc giữ nguyên nếu đoạn thẳng song song với trục chiếu).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép biến hình (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa phép biến hình trong mặt phẳng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Quy tắc đặt tương ứng mỗi điểm $M$ với một điểm $M'$ duy nhất.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Phép đồng nhất là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Phép biến hình biến mỗi điểm thành chính nó.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $f(x; y) = (x + 3; y - 1)$. Tìm ảnh của $A(2; 5)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$A'(5; 4)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Cho $f(x; y) = (x + 3; y - 1)$. Tìm $B$ biết $B'(1; 2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$B(-2; 3)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm ảnh của $d: 3x - y + 1 = 0$ qua $f(x; y) = (x + 1; y - 2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$3(x-1) - (y+2) + 1 = 0 \\Leftrightarrow 3x - y - 4 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tìm điểm bất động của $f(x; y) = (3x - 4; 2y + 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$3x - 4 = x \\Rightarrow x = 2; 2y + 1 = y \\Rightarrow y = -1 \\Rightarrow M(2; -1)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tìm hình chiếu của $P(-3; 8)$ lên $Ox$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$P'(-3; 0)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tìm hình chiếu của $Q(4; -5)$ lên $Oy$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$Q'(0; -5)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Phép chiếu vuông góc lên $Ox$ có biến đoạn thẳng thành đoạn thẳng không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có (hoặc thành 1 điểm nếu đoạn thẳng vuông góc với $Ox$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Thế nào là ảnh của hình $(H)$ qua phép biến hình $f$?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tập hợp tất cả các ảnh của từng điểm $M \\in (H)$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ1 - Bài 1: Phép biến hình'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép biến hình'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 1: Phép biến hình trong mặt phẳng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-1-phep-bien-hinh"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép biến hình. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép biến hình</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-9/on-tap-chuong-9/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương IX</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-2-phep-tinh-tien/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 2: Phép tịnh tiến</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

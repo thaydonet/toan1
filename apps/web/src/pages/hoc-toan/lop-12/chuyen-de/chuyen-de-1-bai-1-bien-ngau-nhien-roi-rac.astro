@@ -1,0 +1,690 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuyen-de-chuyen-de-1-bai-1-bien-ngau-nhien-roi-rac.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-1-bien-ngau-nhien-roi-rac'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-1-bien-ngau-nhien-roi-rac');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Biến ngẫu nhiên rời rạc", "level": 2 },
+  { "id": "1-khai-niem-bnn-roi-rac", "title": "1. Khái niệm & Bảng phân bố xác suất", "level": 3 },
+  { "id": "2-ky-vong", "title": "2. Kỳ vọng E(X) và ý nghĩa thực tế", "level": 3 },
+  { "id": "3-phuong-sai-do-lech-chuan", "title": "3. Phương sai V(X) & Độ lệch chuẩn σ(X)", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Lập bảng phân bố xác suất của biến ngẫu nhiên rời rạc X", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Tính kỳ vọng E(X)", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tính phương sai V(X) và độ lệch chuẩn σ(X)", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Tính chất kỳ vọng & phương sai của Y = aX + b", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Bài toán kỳ vọng tiền thưởng / trò chơi may rủi", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán ứng dụng kiểm soát chất lượng & bảo hiểm", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Biến ngẫu nhiên rời rạc</h2>
+
+<h3 id="1-khai-niem-bnn-roi-rac">1. Khái niệm & Bảng phân bố xác suất</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Biến ngẫu nhiên rời rạc</div>
+  <div class="content-box__body">
+    <p>Một đại lượng $X$ được gọi là <strong>biến ngẫu nhiên rời rạc</strong> nếu giá trị của nó là một số thực tùy thuộc vào kết quả ngẫu nhiên của phép thử và tập hợp các giá trị có thể có của $X$ là hữu hạn (hoặc đếm được).</p>
+    <p>Bảng phân bố xác suất của $X$ nhận các giá trị $x_1, x_2, \\dots, x_n$ với xác suất tương ứng $p_1, p_2, \\dots, p_n$ được biểu diễn:</p>
+    <table style="width: 100%; border-collapse: collapse; margin: 10px 0; text-align: center;">
+      <tr style="background: #f1f5f9;"><th>$X$</th><th>$x_1$</th><th>$x_2$</th><th>...</th><th>$x_n$</th></tr>
+      <tr><td>$P$</td><td>$p_1$</td><td>$p_2$</td><td>...</td><td>$p_n$</td></tr>
+    </table>
+    <p>• Điều kiện: $p_i \\ge 0$ với mọi $i$ và $\\sum_{i=1}^n p_i = p_1 + p_2 + \\dots + p_n = 1$.</p>
+  </div>
+</div>
+
+<h3 id="2-ky-vong">2. Kỳ vọng E(X) và ý nghĩa thực tế</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Kỳ vọng (Giá trị trung bình)</div>
+  <div class="content-box__body">
+    <p>Kỳ vọng (hay giá trị trung bình) của biến ngẫu nhiên $X$, ký hiệu là $E(X)$ hay $\\mu$, được tính bởi:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #2563eb;">$$E(X) = \\sum_{i=1}^n x_i p_i = x_1 p_1 + x_2 p_2 + \\dots + x_n p_n$$</p>
+    <p>• <em>Ý nghĩa:</em> $E(X)$ phản ánh giá trị trung bình tính theo xác suất của $X$ khi phép thử được lặp lại nhiều lần.</p>
+  </div>
+</div>
+
+<h3 id="3-phuong-sai-do-lech-chuan">3. Phương sai V(X) & Độ lệch chuẩn σ(X)</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương sai và Độ lệch chuẩn</div>
+  <div class="content-box__body">
+    <p>• **Phương sai $V(X)$** đo độ rủi ro, phân tán của các giá trị $X$ xung quanh kỳ vọng:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #059669;">$$V(X) = E(X^2) - [E(X)]^2 = \\sum_{i=1}^n x_i^2 p_i - \\mu^2$$</p>
+    <p>• **Độ lệch chuẩn $\\sigma(X)$**: $\\sigma(X) = \\sqrt{V(X)}$ (có cùng đơn vị đo với $X$).</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị hình cột dưới đây biểu diễn bảng phân bố xác suất của số mặt 6 chấm $X$ và giá trị kỳ vọng $E(X)$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-rv1" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Đồ thị phân bố xác suất p_i và đường thẳng kỳ vọng E(X).</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Lập bảng phân bố xác suất của biến ngẫu nhiên rời rạc X</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Xác định tập các giá trị có thể có của biến ngẫu nhiên $X = \\{x_1, x_2, \\dots, x_n\\}$.</li>
+      <li><strong>Bước 2:</strong> Tính xác suất $p_i = P(X = x_i)$ cho từng giá trị $x_i$.</li>
+      <li><strong>Bước 3:</strong> Lập bảng và kiểm tra điều kiện tổng xác suất $\\sum p_i = 1$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Lập bảng phân bố cho số quả cầu đỏ rút ra)</div>
+  <div class="content-box__body">
+    <p>Một hộp chứa 3 bi đỏ và 2 bi xanh. Rút ngẫu nhiên đồng thời 2 viên bi. Gọi $X$ là số bi đỏ rút được. Lập bảng phân bố xác suất của $X$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\in \\{0, 1, 2\\}$. Tổng số cách rút 2 bi từ 5 bi: $n(\\Omega) = C_5^2 = 10$.</p>
+        <p>• $P(X=0) = \\frac{C_3^0 C_2^2}{10} = \\frac{1}{10} = 0,1$.</p>
+        <p>• $P(X=1) = \\frac{C_3^1 C_2^1}{10} = \\frac{6}{10} = 0,6$.</p>
+        <p>• $P(X=2) = \\frac{C_3^2 C_2^0}{10} = \\frac{3}{10} = 0,3$.</p>
+        <p>• Bảng phân bố xác suất của $X$:</p>
+        <table style="width: 100%; border-collapse: collapse; text-align: center; margin: 10px 0;">
+          <tr style="background: #f1f5f9;"><th>$X$</th><th>0</th><th>1</th><th>2</th></tr>
+          <tr><td>$P$</td><td>0,1</td><td>0,6</td><td>0,3</td></tr>
+        </table>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Lập bảng phân bố cho số mặt ngửa khi gieo 3 đồng xu)</div>
+  <div class="content-box__body">
+    <p>Gieo 3 đồng xu cân đối đồng chất. Gọi $Y$ là số mặt ngửa xuất hiện. Lập bảng phân bố xác suất của $Y$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $Y \\in \\{0, 1, 2, 3\\}$. Tổng số trường hợp $n(\\Omega) = 2^3 = 8$.</p>
+        <p>• $P(Y=0) = \\frac{C_3^0}{8} = \\frac{1}{8}$; $P(Y=1) = \\frac{C_3^1}{8} = \\frac{3}{8}$; $P(Y=2) = \\frac{C_3^2}{8} = \\frac{3}{8}$; $P(Y=3) = \\frac{C_3^3}{8} = \\frac{1}{8}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Tìm tham số m trong bảng phân bố xác suất)</div>
+  <div class="content-box__body">
+    <p>Cho biến ngẫu nhiên $X$ có bảng phân bố xác suất $X = \\{1, 2, 3, 4\\}$ với các xác suất tương ứng $p_1 = 0,2; p_2 = m; p_3 = 2m; p_4 = 0,2$. Tìm $m$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng các xác suất bằng 1: $0,2 + m + 2m + 0,2 = 1 \\Leftrightarrow 3m + 0,4 = 1 \\Rightarrow 3m = 0,6 \\Rightarrow m = 0,2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Tính kỳ vọng E(X)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Áp dụng công thức $E(X) = x_1 p_1 + x_2 p_2 + \\dots + x_n p_n$. Nhân từng giá trị $x_i$ với xác suất $p_i$ tương ứng rồi cộng lại.</p>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tính kỳ vọng số bi đỏ ở Ví dụ 1.1)</div>
+  <div class="content-box__body">
+    <p>Tính kỳ vọng số bi đỏ rút được ở Ví dụ 1.1 với bảng phân bố: $P(X=0)=0,1; P(X=1)=0,6; P(X=2)=0,3$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X) = 0 \\times 0,1 + 1 \\times 0,6 + 2 \\times 0,3 = 0 + 0,6 + 0,6 = 1,2$ (viên bi).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tính kỳ vọng số câu hỏi trả lời đúng)</div>
+  <div class="content-box__body">
+    <p>Một học sinh làm bài thi trắc nghiệm gồm 4 câu độc lập, mỗi câu có xác suất chọn đúng là 0,25. Số câu đúng $X$ có bảng phân bố nhị thức $B(4; 0,25)$. Tính kỳ vọng $E(X)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X) = n p = 4 \\times 0,25 = 1,0$ câu đúng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Tính kỳ vọng tuổi thọ thiết bị máy móc)</div>
+  <div class="content-box__body">
+    <p>Tuổi thọ $X$ (năm) của một linh kiện điện tử có bảng phân bố: $P(X=1)=0,1; P(X=2)=0,3; P(X=3)=0,4; P(X=4)=0,2$. Tính tuổi thọ trung bình của linh kiện.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X) = 1(0,1) + 2(0,3) + 3(0,4) + 4(0,2) = 0,1 + 0,6 + 1,2 + 0,8 = 2,7$ năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tính phương sai V(X) và độ lệch chuẩn σ(X)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Tính $E(X) = \\mu$.</li>
+      <li><strong>Bước 2:</strong> Tính $E(X^2) = \\sum x_i^2 p_i = x_1^2 p_1 + x_2^2 p_2 + \\dots + x_n^2 p_n$.</li>
+      <li><strong>Bước 3:</strong> Tính phương sai $V(X) = E(X^2) - \\mu^2$ và độ lệch chuẩn $\\sigma(X) = \\sqrt{V(X)}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tính V(X) và sigma(X) của số bi đỏ)</div>
+  <div class="content-box__body">
+    <p>Tính phương sai và độ lệch chuẩn của số bi đỏ ở Ví dụ 1.1 (có $E(X) = 1,2$).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X^2) = 0^2(0,1) + 1^2(0,6) + 2^2(0,3) = 0 + 0,6 + 1,2 = 1,8$.</p>
+        <p>• Phương sai $V(X) = E(X^2) - [E(X)]^2 = 1,8 - (1,2)^2 = 1,8 - 1,44 = 0,36$.</p>
+        <p>• Độ lệch chuẩn $\\sigma(X) = \\sqrt{0,36} = 0,6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (So sánh độ rủi ro giữa 2 phương án đầu tư)</div>
+  <div class="content-box__body">
+    <p>Phương án A có lợi nhuận $X$ với $E(X) = 10$ triệu, $V(X) = 4$. Phương án B có lợi nhuận $Y$ với $E(Y) = 10$ triệu, $V(Y) = 9$. Hỏi phương án nào ít rủi ro hơn?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cả hai phương án có cùng mức lợi nhuận kỳ vọng 10 triệu đồng.</p>
+        <p>• Vì $V(X) = 4 < V(Y) = 9$ nên phương án A có độ phân tán rủi ro ít hơn, do đó an toàn và ít rủi ro hơn phương án B.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Tính phương sai khi biết E(X) và E(X^2))</div>
+  <div class="content-box__body">
+    <p>Cho biến ngẫu nhiên $X$ có $E(X) = 5$ và $E(X^2) = 34$. Tính phương sai $V(X)$ và độ lệch chuẩn $\\sigma(X)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $V(X) = E(X^2) - [E(X)]^2 = 34 - 5^2 = 34 - 25 = 9$.</p>
+        <p>• $\\sigma(X) = \\sqrt{9} = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Tính chất kỳ vọng & phương sai của Y = aX + b</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Kỳ vọng:</strong> $E(aX + b) = a E(X) + b$.</li>
+      <li><strong>Phương sai:</strong> $V(aX + b) = a^2 V(X)$. (Lưu ý: Hằng số $b$ bị triệt tiêu khi tính phương sai).</li>
+      <li><strong>Độ lệch chuẩn:</strong> $\\sigma(aX + b) = |a| \\sigma(X)$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Biến đổi tuyến tính tiền lương thưởng)</div>
+  <div class="content-box__body">
+    <p>Tiền thưởng $X$ của nhân viên có $E(X) = 5$ triệu và $V(X) = 2$. Công ty quyết định tăng lương thưởng năm mới theo công thức $Y = 1,2X + 1$. Tính $E(Y)$ và $V(Y)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kỳ vọng mới: $E(Y) = E(1,2X + 1) = 1,2 E(X) + 1 = 1,2(5) + 1 = 7,0$ triệu đồng.</p>
+        <p>• Phương sai mới: $V(Y) = V(1,2X + 1) = (1,2)^2 V(X) = 1,44 \\times 2 = 2,88$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Quy đổi đơn vị đo độ F sang độ C)</div>
+  <div class="content-box__body">
+    <p>Nhiệt độ $T_F$ (độ F) tại một trạm quan trắc có kỳ vọng $E(T_F) = 68^\\circ F$ và độ lệch chuẩn $\\sigma(T_F) = 9^\\circ F$. Biết công thức đổi sang độ C là $T_C = \\frac{5}{9}(T_F - 32)$. Tính $E(T_C)$ và $\\sigma(T_C)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(T_C) = \\frac{5}{9}(E(T_F) - 32) = \\frac{5}{9}(68 - 32) = \\frac{5}{9}(36) = 20^\\circ C$.</p>
+        <p>• $\\sigma(T_C) = \\frac{5}{9} \\sigma(T_F) = \\frac{5}{9} \\times 9 = 5^\\circ C$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Trừ đi hằng số khấu trừ thuế)</div>
+  <div class="content-box__body">
+    <p>Cho $V(X) = 16$. Tính phương sai của $Y = 3X - 100$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $V(Y) = V(3X - 100) = 3^2 V(X) = 9 \\times 16 = 144$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Bài toán kỳ vọng tiền thưởng / trò chơi may rủi</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Trò chơi công bằng:</strong> Kỳ vọng số tiền nhận được bằng số tiền bỏ ra chơi ($E(X) = 0$).</li>
+      <li><strong>Tối ưu kinh doanh:</strong> Chọn phương án có $E(X)$ lớn nhất.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Xét tính công bằng của vé số vui chơi)</div>
+  <div class="content-box__body">
+    <p>Một vé số giá 10.000đ. Có 100 vé gồm: 1 giải nhất 500.000đ, 2 giải nhì 100.000đ, 5 giải ba 20.000đ, còn lại không trúng. Tính kỳ vọng tiền thưởng nhận được khi mua 1 vé và cho biết trò chơi có công bằng không.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X) = 500.000 \\times \\frac{1}{100} + 100.000 \\times \\frac{2}{100} + 20.000 \\times \\frac{5}{100} + 0 \\times \\frac{92}{100} = 5.000 + 2.000 + 1.000 = 8.000$đ.</p>
+        <p>• Kỳ vọng trúng thưởng là 8.000đ, nhỏ hơn giá mua vé 10.000đ (trung bình người chơi lỗ 2.000đ/vé) nên trò chơi này không công bằng cho người chơi.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Kỳ vọng tiền bồi thường hợp đồng vận chuyển)</div>
+  <div class="content-box__body">
+    <p>Một chuyến xe giao hàng trị giá 50 triệu. Nếu giao đúng hạn (xác suất 0,9), người vận chuyển nhận 5 triệu. Nếu giao trễ (xác suất 0,1), người vận chuyển phải bồi thường 10 triệu. Tính kỳ vọng tiền công người vận chuyển.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X) = 5 \\times 0,9 + (-10) \\times 0,1 = 4,5 - 1,0 = 3,5$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Lựa chọn thầu công trình xây dựng)</div>
+  <div class="content-box__body">
+    <p>Công ty dự thầu 2 dự án: Dự án 1 lời 100 triệu với xác suất 0,6 (thua lỗ 20 triệu với xác suất 0,4). Dự án 2 lời 150 triệu với xác suất 0,4 (thua lỗ 30 triệu với xác suất 0,6). Công ty nên chọn dự án nào theo kỳ vọng lợi nhuận?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X_1) = 100(0,6) + (-20)(0,4) = 60 - 8 = 52$ triệu.</p>
+        <p>• $E(X_2) = 150(0,4) + (-30)(0,6) = 60 - 18 = 42$ triệu.</p>
+        <p>• Nên chọn Dự án 1 vì kỳ vọng lợi nhuận cao hơn (52 triệu > 42 triệu).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán ứng dụng kiểm soát chất lượng & bảo hiểm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Tính kỳ vọng phí bảo hiểm $m$ cần thu từ khách hàng sao cho công ty bảo hiểm thu được lợi nhuận kỳ vọng dương lớn hơn 0.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Định giá hợp đồng bảo hiểm tai nạn)</div>
+  <div class="content-box__body">
+    <p>Một công ty bảo hiểm bán hợp đồng bảo hiểm xe máy 1 năm với số tiền bồi thường 20 triệu khi xảy ra tai nạn. Tỷ lệ tai nạn trong năm là 0,5%. Hỏi công ty phải thu phí bảo hiểm tối thiểu bao nhiêu để hòa vốn kỳ vọng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kỳ vọng tiền bồi thường công ty phải trả cho 1 hợp đồng: $E(B) = 20.000.000 \\times 0,005 = 100.000$đ.</p>
+        <p>• Công ty hòa vốn kỳ vọng khi phí thu vào bằng kỳ vọng bồi thường $m = 100.000$đ/năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tính lợi nhuận kỳ vọng của công ty bảo hiểm)</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 6.1, nếu công ty thu phí 150.000đ/hợp đồng và quản lý 10.000 hợp đồng thì lợi nhuận kỳ vọng của công ty trong năm là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lợi nhuận kỳ vọng trên 1 hợp đồng: $E(L) = 150.000 - 100.000 = 50.000$đ.</p>
+        <p>• Tổng lợi nhuận kỳ vọng từ 10.000 hợp đồng: $10.000 \\times 50.000 = 500.000.000$đ (500 triệu đồng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Bài toán bảo hành sản phẩm điện tử)</div>
+  <div class="content-box__body">
+    <p>Một máy tính bán ra có xác suất hỏng phải bảo hành trong 1 năm đầu là 2%. Chi phí sửa chữa bảo hành mỗi máy hỏng là 3 triệu. Nhà sản xuất cần cộng thêm bao nhiêu tiền phí bảo hành vào giá bán mỗi sản phẩm để kỳ vọng lãi 40.000đ/máy từ tiền bảo hành?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kỳ vọng chi phí bảo hành cho 1 máy: $E(C) = 3.000.000 \\times 0,02 = 60.000$đ.</p>
+        <p>• Số tiền cần cộng vào giá bán: $m = E(C) + 40.000 = 60.000 + 40.000 = 100.000$đ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Biến ngẫu nhiên rời rạc (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Cho biến ngẫu nhiên $X$ có bảng phân bố xác suất: $P(X=1)=0,2; P(X=2)=0,3; P(X=3)=0,4; P(X=4)=0,1$.</p>
+    <p>a) Tính kỳ vọng $E(X)$.</p>
+    <p>b) Tính phương sai $V(X)$ và độ lệch chuẩn $\\sigma(X)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $E(X) = 1(0,2) + 2(0,3) + 3(0,4) + 4(0,1) = 2,4$.</p>
+        <p>b) $E(X^2) = 1(0,2) + 4(0,3) + 9(0,4) + 16(0,1) = 6,6 \\Rightarrow V(X) = 6,6 - 2,4^2 = 0,84 \\Rightarrow \\sigma(X) \\approx 0,9165$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Lập bảng phân bố).</strong> Một túi có 4 bi xanh và 3 bi vàng. Chọn ngẫu nhiên 3 viên bi. Gọi $X$ là số bi vàng chọn được.</p>
+    <p>a) Lập bảng phân bố xác suất của $X$.</p>
+    <p>b) Tính $E(X)$ và $V(X)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(X=0) = 4/35; P(X=1) = 18/35; P(X=2) = 12/35; P(X=3) = 1/35$.</p>
+        <p>b) $E(X) = 9/7 \\approx 1,286$; $V(X) = 36/49 \\approx 0,7347$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Biến đổi tuyến tính).</strong> Cho $E(X) = 4$ và $V(X) = 3$. Đặt $Y = -2X + 5$. Tính $E(Y), V(Y)$ và $\\sigma(Y)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(Y) = -2(4) + 5 = -3$.</p>
+        <p>• $V(Y) = (-2)^2 V(X) = 4 \\times 3 = 12 \\Rightarrow \\sigma(Y) = \\sqrt{12} = 2\\sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Định giá trò chơi quay số).</strong> Một vòng quay may mắn có 10 ô bằng nhau: 1 ô 100k, 2 ô 50k, 3 ô 20k và 4 ô mất lượt (0k). Mỗi lượt quay giá 30.000đ. Tính kỳ vọng tiền lãi thu được của ban tổ chức trên mỗi lượt quay.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kỳ vọng tiền thưởng $E(X) = 100(0,1) + 50(0,2) + 20(0,3) + 0 = 10 + 10 + 6 = 26$k.</p>
+        <p>• Kỳ vọng lãi ban tổ chức: $30 - 26 = 4$k (tức 4.000đ/lượt quay).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Bảo hiểm).</strong> Công ty bảo hiểm bán hợp đồng 1 năm giá $m$ cho thiết bị trị giá 10 triệu. Tỷ lệ hỏng trong năm là 1%. Tìm $m$ để kỳ vọng tiền lãi của công ty là 50.000đ/hợp đồng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(Bồi thường) = 10.000.000 \\times 0,01 = 100.000$đ.</p>
+        <p>• Phí thu $m = 100.000 + 50.000 = 150.000$đ.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Chuyên đề 1 - Bài 1: Biến ngẫu nhiên rời rạc'}
+  description="Lý thuyết chi tiết chuẩn SGK Chuyên đề Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chuyên đề 1: Biến ngẫu nhiên rời rạc và các đại lượng đặc trưng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-1-bien-ngau-nhien-roi-rac"
+  heroFrom="#2563eb"
+  heroTo="#1d4ed8"
+  heroAccent="#60a5fa"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#60a5fa; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Biến ngẫu nhiên rời rạc</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-6/on-tap-chuong-6/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 6</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-1-bai-2-phan-bo-nhi-thuc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 2: Phân bố nhị thức</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initChuyenDe1Bai1JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initChuyenDe1Bai1JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-rv1')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-rv1', {
+        boundingbox: [-1, 1, 4, -0.2],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      // Probability bars for X = 0, 1, 2
+      b.create('polygon', [[-0.2, 0], [0.2, 0], [0.2, 0.1], [-0.2, 0.1]], {fillColor: '#94a3b8', strokeColor: '#64748b'});
+      b.create('polygon', [[0.8, 0], [1.2, 0], [1.2, 0.6], [0.8, 0.6]], {fillColor: '#2563eb', strokeColor: '#1d4ed8'});
+      b.create('polygon', [[1.8, 0], [2.2, 0], [2.2, 0.3], [1.8, 0.3]], {fillColor: '#059669', strokeColor: '#047857'});
+
+      // Expectation line E(X) = 1.2
+      b.create('line', [[1.2, 0], [1.2, 0.8]], {strokeColor: '#b91c1c', dash: 2, strokeWidth: 2, name: 'E(X)=1.2'});
+
+      b.create('text', [0, 0.15, 'P(0)=0.1'], {fontSize: 11});
+      b.create('text', [1, 0.65, 'P(1)=0.6'], {fontSize: 11});
+      b.create('text', [2, 0.35, 'P(2)=0.3'], {fontSize: 11});
+      b.create('text', [1.3, 0.75, 'Kỳ vọng E(X) = 1.2'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#b91c1c'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChuyenDe1Bai1JSXGraph);
+  } else {
+    initChuyenDe1Bai1JSXGraph();
+  }
+</script>

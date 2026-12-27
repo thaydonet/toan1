@@ -66,7 +66,7 @@ const PORTAL_META: Record<PillarId, Omit<PortalItem, 'id'>> = {
     label: 'Học Toán',
     title: 'Học Toán Lớp 1–12',
     description:
-      'Lộ trình 3 cấp: Tiểu học (Toán 1–5 Kết nối tri thức), THCS (booktoan.com/toanc2/) và THPT (booktoan.com/sachtoan/).',
+      'Lộ trình 3 cấp trực tiếp trên TOAN1.COM theo sách Kết nối tri thức: Tiểu học (Toán 1–5), THCS (Toán 6–9 kèm 179 đề trắc nghiệm động) và THPT (Toán 10–12 kèm đồ thị JSXGraph).',
     ctaLabel: 'Vào Học Toán',
     href: '/hoc-toan/',
   },
@@ -264,7 +264,7 @@ export const DISCOVERIES: readonly DiscoveryItem[] = [
     level: 'Phổ thông',
     formatLabel: 'Lớp 1–12 · 3 cấp',
     summary:
-      'Tiểu học (Toán 1–5) theo sách Kết nối tri thức; THCS (Toán 6–9) liên kết booktoan.com/toanc2/ và THPT (Toán 10–12) liên kết booktoan.com/sachtoan/.',
+      'Học Toán trọn gói Lớp 1–12 trực tiếp trên TOAN1.COM theo sách Kết nối tri thức: bài học tương tác, đồ thị JSXGraph, 179 bộ đề trắc nghiệm động THCS và ngân hàng câu hỏi THPT.',
     tags: [
       'học toán',
       'tiểu học',

@@ -1,0 +1,55 @@
+---
+import type { TopicExample } from '../../data/giai-toan/topics';
+
+interface Props {
+  defaultExpr: string;
+  placeholder: string;
+  examples: readonly TopicExample[];
+  topicTitle: string;
+}
+
+const { defaultExpr, placeholder, examples, topicTitle } = Astro.props;
+---
+
+<section class="gt-solver" data-embedded-solver aria-label={`Máy tính nhúng: ${topicTitle}`}>
+  <div class="gt-solver__head">
+    <span class="gt-solver__badge">✦ Máy tính Super · Tải nhanh</span>
+    <a
+      class="gt-solver__full-link"
+      data-embed-full-link
+      href={`/giai-toan/?q=${encodeURIComponent(defaultExpr)}&mode=steps`}
+    >
+      Mở toàn màn hình →
+    </a>
+  </div>
+
+  <div class="gt-solver__form">
+    <textarea
+      class="gt-solver__input"
+      data-embed-input
+      rows="2"
+      placeholder={placeholder}
+      spellcheck="false"
+      autocomplete="off">{defaultExpr}</textarea
+    >
+    <button type="button" class="gt-solver__btn" data-embed-solve> Giải ngay </button>
+  </div>
+
+  <div class="gt-solver__examples">
+    <span class="gt-solver__ex-label">Ví dụ nhanh:</span>
+    {
+      examples.map((ex) => (
+        <button type="button" class="gt-solver__chip" data-embed-example={ex.command}>
+          {ex.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <p class="gt-solver__status" data-embed-status hidden aria-live="polite"></p>
+  <div class="gt-solver__output gm-shell-embed" data-embed-output hidden></div>
+</section>
+
+<script>
+  import '../../scripts/supercalc/embed';
+</script>

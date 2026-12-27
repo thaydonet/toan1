@@ -1,0 +1,607 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-9-bai-33-dao-ham-cap-hai.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-9/bai-33-dao-ham-cap-hai'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-9/bai-33-dao-ham-cap-hai');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-đạo-hàm-cấp-hai",
+    "title": "I. Định nghĩa đạo hàm cấp hai",
+    "level": 2
+  },
+  {
+    "id": "ii-ý-nghĩa-vật-lí-của-đạo-hàm-cấp-hai",
+    "title": "II. Ý nghĩa vật lí của đạo hàm cấp hai",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-đạo-hàm-cấp-hai-của-hàm-đa-thức-và-phân-thức",
+    "title": "🔷 Dạng 1: Đạo hàm cấp hai đa thức & phân thức",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tính-đạo-hàm-cấp-hai-của-hàm-lượng-giác",
+    "title": "🔷 Dạng 2: Đạo hàm cấp hai hàm lượng giác",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-bài-toán-gia-tốc-tức-thời-trong-vật-lí",
+    "title": "🔷 Dạng 3: Tính gia tốc tức thời $a(t) = s''(t)$",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-chứng-minh-đẳng-thức-chứa-đạo-hàm-cấp-hai",
+    "title": "🔷 Dạng 4: Chứng minh đẳng thức chứa $y''$",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-đạo-hàm-cấp-hai">I. Định nghĩa đạo hàm cấp hai</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Đạo hàm cấp hai</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ có đạo hàm $f'(x)$. Đạo hàm của đạo hàm $f'(x)$ được gọi là <strong>đạo hàm cấp hai</strong> của hàm số $y = f(x)$, kí hiệu là $f''(x)$ hoặc $y''$.</p>
+    $$f''(x) = (f'(x))'$$
+    <p>Tổng quát, đạo hàm cấp $n$ ($n \\in \\mathbb{N}^*, n \\ge 2$) là đạo hàm của đạo hàm cấp $n-1$:</p>
+    $$f^{(n)}(x) = (f^{(n-1)}(x))'$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-ý-nghĩa-vật-lí-của-đạo-hàm-cấp-hai">II. Ý nghĩa vật lí của đạo hàm cấp hai</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Gia tốc tức thời của chuyển động</div>
+  <div class="content-box__body">
+    <p>Cho một chuyển động thẳng xác định bởi phương trình $s = s(t)$.</p>
+    <p>• Vận tốc tức thời tại thời điểm $t$ là $v(t) = s'(t)$.</p>
+    <p>• <strong>Gia tốc tức thời</strong> $a(t)$ tại thời điểm $t$ là đạo hàm cấp hai của phương trình quãng đường $s(t)$ (hay đạo hàm cấp 1 của vận tốc $v(t)$):</p>
+    $$a(t) = v'(t) = s''(t)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-đạo-hàm-cấp-hai-của-hàm-đa-thức-và-phân-thức">🔷 Dạng 1: Đạo hàm cấp hai đa thức & phân thức</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy trình 2 bước</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tính đạo hàm cấp một $y' = f'(x)$.</li>
+      <li>Lấy đạo hàm thêm một lần nữa $y'' = (y')'$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của hàm số $y = 2x^4 - 5x^3 + 3x^2 - 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = 8x^3 - 15x^2 + 6x$.</p>
+        <p>• $y'' = (8x^3 - 15x^2 + 6x)' = 24x^2 - 30x + 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của hàm số $y = \\dfrac{1}{x}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = -\\dfrac{1}{x^2} = -x^{-2}$.</p>
+        <p>• $y'' = -(-2) x^{-3} = \\dfrac{2}{x^3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của $y = x^5 - 3x^2 + 7$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 5x^4 - 6x \\Rightarrow y'' = 20x^3 - 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của $y = \\dfrac{2x + 1}{x - 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = \\dfrac{-3}{(x-1)^2} = -3(x-1)^{-2} \\Rightarrow y'' = 6(x-1)^{-3} = \\dfrac{6}{(x-1)^3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-đạo-hàm-cấp-hai-của-hàm-lượng-giác">🔷 Dạng 2: Đạo hàm cấp hai hàm lượng giác</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng quy tắc đạo hàm lượng giác lần lượt cho $y'$ và $y''$. Chú ý dấu và các quy tắc biến đổi lượng giác.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của $y = \\sin(2x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = 2 \\cos(2x)$.</p>
+        <p>• $y'' = 2 (-2\\sin(2x)) = -4 \\sin(2x)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của $y = \\cos^2 x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = 2 \\cos x (-\\sin x) = -\\sin(2x)$.</p>
+        <p>• $y'' = -2 \\cos(2x)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của $y = \\cos(3x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = -3\\sin(3x) \\Rightarrow y'' = -9\\cos(3x)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm cấp hai của $y = \\sin x + \\cos x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = \\cos x - \\sin x \\Rightarrow y'' = -\\sin x - \\cos x = -y$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-bài-toán-gia-tốc-tức-thời-trong-vật-lí">🔷 Dạng 3: Tính gia tốc tức thời $a(t) = s''(t)$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tính vận tốc $v(t) = s'(t)$.</li>
+      <li>Tính gia tốc $a(t) = v'(t) = s''(t)$.</li>
+      <li>Thay $t_0$ vào $a(t)$ để tìm gia tốc tại thời điểm $t_0$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một vật chuyển động theo phương trình $s(t) = t^3 - 6t^2 + 15t + 2$ (m). Tính gia tốc của vật tại thời điểm $t = 4$ s.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $v(t) = s'(t) = 3t^2 - 12t + 15$.</p>
+        <p>• $a(t) = s''(t) = 6t - 12$.</p>
+        <p>• Gia tốc tại $t = 4$ s: $a(4) = 6(4) - 12 = 12 \\text{ m/s}^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1, gia tốc của vật bằng $0$ tại thời điểm nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$a(t) = 6t - 12 = 0 \\Leftrightarrow t = 2$ s.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Một vật dao động điều hòa $s(t) = 4 \\cos(2\\pi t + \\pi/3)$. Tính gia tốc tại thời điểm $t = 0.5$ s.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$a(t) = -16\\pi^2 \\cos(2\\pi t + \\pi/3) \\Rightarrow a(0.5) = -16\\pi^2 \\cos(4\\pi/3) = 8\\pi^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho $s(t) = 2t^3 - 9t^2 + 12t$. Tính gia tốc của vật khi vận tốc bằng 0.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$v(t) = 6t^2 - 18t + 12 = 0 \\Leftrightarrow t = 1$ hoặc $t = 2$. $a(t) = 12t - 18$. TH1 ($t=1$): $a = -6$. TH2 ($t=2$): $a = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-chứng-minh-đẳng-thức-chứa-đạo-hàm-cấp-hai">🔷 Dạng 4: Chứng minh đẳng thức chứa $y''$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tính $y'$ và $y''$.</li>
+      <li>Thay $y, y', y''$ vào vế trái của đẳng thức và biến đổi rút gọn về vế phải.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = \\sin x$. Chứng minh rằng $y'' + y = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = \\cos x$.</p>
+        <p>• $y'' = -\\sin x = -y$.</p>
+        <p>• Suy ra $y'' + y = -y + y = 0$ (đpcm).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = \\sqrt{2x - x^2}$. Chứng minh rằng $y^3 y'' + 1 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = \\dfrac{1-x}{\\sqrt{2x-x^2}} = \\dfrac{1-x}{y}$.</p>
+        <p>• $y'' = \\dfrac{-y - (1-x)y'}{y^2} = \\dfrac{-y - \\dfrac{(1-x)^2}{y}}{y^2} = \\dfrac{-y^2 - (1-2x+x^2)}{y^3} = \\dfrac{-(2x-x^2) - 1 + 2x - x^2}{y^3} = -\\dfrac{1}{y^3}$.</p>
+        <p>• Suy ra $y^3 y'' = -1 \\Rightarrow y^3 y'' + 1 = 0$ (đpcm).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho $y = \\cos x$. Chứng minh $y'' + y = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = -\\sin x \\Rightarrow y'' = -\\cos x = -y \\Rightarrow y'' + y = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Cho $y = x^3 - 3x$. Chứng minh $y'' - 6x = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 3x^2 - 3 \\Rightarrow y'' = 6x \\Rightarrow y'' - 6x = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Đạo hàm cấp hai (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa đạo hàm cấp hai.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$f''(x) = (f'(x))'$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Nêu ý nghĩa vật lí của đạo hàm cấp hai.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$a(t) = s''(t)$ (gia tốc tức thời).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tính đạo hàm cấp hai của $y = 3x^3 - 2x^2 + 5x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 9x^2 - 4x + 5 \\Rightarrow y'' = 18x - 4$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính đạo hàm cấp hai của $y = \\sin(3x)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 3\\cos(3x) \\Rightarrow y'' = -9\\sin(3x)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Cho $s(t) = t^3 - 3t$. Tính gia tốc tại $t = 2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$v(t) = 3t^2 - 3 \\Rightarrow a(t) = 6t \\Rightarrow a(2) = 12$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính đạo hàm cấp hai của $y = (2x - 1)^4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 8(2x-1)^3 \\Rightarrow y'' = 48(2x-1)^2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tính đạo hàm cấp ba $y'''$ của $y = x^4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 4x^3, y'' = 12x^2 \\Rightarrow y''' = 24x$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Cho $y = \\tan x$. Tính $y''$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 1 + \\tan^2 x \\Rightarrow y'' = 2\\tan x (1 + \\tan^2 x) = \\dfrac{2\\sin x}{\\cos^3 x}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Giải phương trình $y'' = 0$ với $y = x^3 - 6x^2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 3x^2 - 12x \\Rightarrow y'' = 6x - 12 = 0 \\Leftrightarrow x = 2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu $y = \\cos(2x)$ thì $y'' + 4y$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y'' = -4\\cos(2x) = -4y \\Rightarrow y'' + 4y = 0$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 33: Đạo hàm cấp hai'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Đạo hàm cấp hai'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương IX: Đạo hàm'}
+  activeSlug="chuong-9/bai-33-dao-ham-cap-hai"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Đạo hàm cấp hai. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Đạo hàm cấp hai</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-9/bai-32-cac-quy-tac-tinh-dao-ham/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 32: Các quy tắc tính đạo hàm</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-9/on-tap-chuong-9/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương IX</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,388 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 35: Định lí Pythagore và ứng dụng"
+description: "Định lí Pythagore thuận, định lí Pythagore đảo, chứng minh định lí Pythagore bằng tam giác đồng dạng và ứng dụng thực tế - Toán 8 KNTT Chương 9"
+grade: "Lớp 8"
+chapter: "Chương 9: Tam giác đồng dạng"
+currentSlug: "lop8/bai-35-pythagore"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import PythagoreInteractive from '../../../components/hoc-toan/thcs/interactive/PythagoreInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Phát biểu nào sau đây ĐÚNG về Định lí Pythagore?",
+    option_a: "Trong một tam giác vuông, bình phương của cạnh huyền bằng tổng bình phương của hai cạnh góc vuông",
+    option_b: "Trong một tam giác vuông, cạnh huyền bằng tổng hai cạnh góc vuông",
+    option_c: "Trong một tam giác bất kỳ, bình phương một cạnh bằng tổng bình phương hai cạnh còn lại",
+    option_d: "Bình phương cạnh góc vuông bằng tổng bình phương cạnh huyền",
+    correct_option: "A",
+    explanation: "Nội dung định lí Pythagore thuận: $c^2 = a^2 + b^2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ vuông tại $A$ có $AB = 9$ cm, $AC = 12$ cm. Độ dài cạnh $BC$ là:",
+    option_a: "$15\\text{ cm}$",
+    option_b: "$21\\text{ cm}$",
+    option_c: "$18\\text{ cm}$",
+    option_d: "$225\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$BC = \\sqrt{9^2 + 12^2} = \\sqrt{81 + 144} = \\sqrt{225} = 15\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ có $AB = 5$ cm, $AC = 12$ cm, $BC = 13$ cm. Tam giác $ABC$ là tam giác gì?",
+    option_a: "Tam giác vuông tại A",
+    option_b: "Tam giác vuông tại B",
+    option_c: "Tam giác nhọn",
+    option_d: "Tam giác tù",
+    correct_option: "A",
+    explanation: "$BC^2 = 13^2 = 169$; $AB^2 + AC^2 = 5^2 + 12^2 = 25 + 144 = 169 \\Rightarrow \\Delta ABC$ vuông tại A.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường chéo của một hình vuông cạnh $a$ bằng:",
+    option_a: "$a\\sqrt{2}$",
+    option_b: "$2a$",
+    option_c: "$a^2$",
+    option_d: "$\\dfrac{a\\sqrt{2}}{2}$",
+    correct_option: "A",
+    explanation: "$d = \\sqrt{a^2 + a^2} = \\sqrt{2a^2} = a\\sqrt{2}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường cao của tam giác đều cạnh $a$ có độ dài bằng:",
+    option_a: "$\\dfrac{a\\sqrt{3}}{2}$",
+    option_b: "$a\\sqrt{3}$",
+    option_c: "$\\dfrac{a}{2}$",
+    option_d: "$\\dfrac{a\\sqrt{2}}{2}$",
+    correct_option: "A",
+    explanation: "$h = \\sqrt{a^2 - (a/2)^2} = \\sqrt{a^2 - a^2/4} = \\sqrt{3a^2/4} = \\dfrac{a\\sqrt{3}}{2}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những bộ ba số nào sau đây là BỘ SỐ PYTHAGORE (tạo thành tam giác vuông)?",
+    option_a: "$(3, 4, 5)$",
+    option_b: "$(5, 12, 13)$",
+    option_c: "$(8, 15, 17)$",
+    option_d: "$(6, 7, 8)$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng vì thỏa mãn $a^2 + b^2 = c^2$. D sai vì $6^2 + 7^2 = 85 \\neq 8^2 = 64$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho tam giác $ABC$ vuông tại $A$ có $BC = 25$ cm, $AB = 7$ cm. Tính độ dài $AC$ (cm).",
+    correct_option: "24",
+    explanation: "$AC = \\sqrt{25^2 - 7^2} = \\sqrt{625 - 49} = \\sqrt{576} = 24\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong tam giác vuông $ABC$ ($A = 90^\\circ$), đường cao $AH$. Khẳng định nào ĐÚNG?",
+    option_a: "$BC^2 = AB^2 + AC^2$",
+    option_b: "$AH^2 = HB \\cdot HC$",
+    option_c: "$AB^2 = BH \\cdot BC$",
+    option_d: "Cả A, B, C đều đúng",
+    correct_option: "D",
+    explanation: "Tất cả các công thức trên đều đúng theo Định lí Pythagore và Hệ thức lượng tam giác vuông.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nhà toán học Pythagore là người quốc gia nào?",
+    option_a: "Hy Lạp",
+    option_b: "Ai Cập",
+    option_c: "La Mã",
+    option_d: "Ấn Độ",
+    correct_option: "A",
+    explanation: "Pythagoras (Khoảng 570 - 495 TCN) là nhà toán học, triết học nổi tiếng người Hy Lạp cổ đại.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một chiếc thang dài $5$m tựa vào tường. Chân thang cách tường $3$m. Độ cao đầu thang chạm tường là:",
+    option_a: "$4\\text{ m}$",
+    option_b: "$2\\text{ m}$",
+    option_c: "$3.5\\text{ m}$",
+    option_d: "$8\\text{ m}$",
+    correct_option: "A",
+    explanation: "$h = \\sqrt{5^2 - 3^2} = \\sqrt{25 - 9} = \\sqrt{16} = 4\\text{ m}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+**Định lí Pythagore** là một trong những phát minh vĩ đại nhất của lịch sử toán học nhân loại. Định lí này mở ra mối liên hệ tuyệt đẹp giữa **Số học (Bình phương)** và **Hình học (Tam giác vuông)**, làm nền tảng cho đo đạc đất đai, xây dựng và hệ tọa độ!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Định lí Pythagore thuận & Đảo
+
+- **Định lí Pythagore (Thuận):** Trong một tam giác vuông, bình phương của cạnh huyền bằng tổng bình phương của hai cạnh góc vuông.
+$$\Delta ABC \text{ vuông tại } A \Rightarrow BC^2 = AB^2 + AC^2$$
+
+- **Định lí Pythagore đảo:** Nếu một tam giác có bình phương của một cạnh bằng tổng bình phương của hai cạnh còn lại thì tam giác đó là tam giác vuông.
+$$\Delta ABC \text{ có } BC^2 = AB^2 + AC^2 \Rightarrow \Delta ABC \text{ vuông tại } A$$
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="360" height="150" viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="320" height="110" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="180" y="55" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e40af">ĐỊNH LÍ PYTHAGORE</text>
+  <text x="180" y="85" text-anchor="middle" font-size="15" font-weight="bold" fill="#059669">c² = a² + b²</text>
+  <text x="180" y="110" text-anchor="middle" font-size="13" fill="#334155">(Cạnh huyền)² = Sum(Cạnh góc vuông)²</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Công thức định lí Pythagore trong tam giác vuông</em></p>
+</div>
+
+**Ví dụ 1:** Cho $\Delta ABC$ vuông tại $A$ có $AB = 6$ cm, $AC = 8$ cm. Tính độ dài cạnh huyền $BC$.  
+*Lời giải:* $BC^2 = AB^2 + AC^2 = 6^2 + 8^2 = 36 + 64 = 100 \Rightarrow BC = \sqrt{100} = 10$ cm.
+
+**Ví dụ 2:** Cho $\Delta MNP$ có độ dài ba cạnh là $MN = 7$ cm, $NP = 24$ cm, $MP = 25$ cm. Tam giác $MNP$ có phải là tam giác vuông không?  
+*Lời giải:* Ta có $MP^2 = 25^2 = 625$.  
+$MN^2 + NP^2 = 7^2 + 24^2 = 49 + 576 = 625$.  
+Vì $MP^2 = MN^2 + NP^2 = 625 \Rightarrow \Delta MNP$ vuông tại $N$ (Định lí Pythagore đảo).
+
+**Ví dụ 3:** Tính độ dài đường chéo hình chữ nhật $ABCD$ có $AB = 12$ cm, $BC = 5$ cm.  
+*Lời giải:* Áp dụng Pythagore cho $\Delta ABC$ vuông tại $B$:  
+$AC = \sqrt{AB^2 + BC^2} = \sqrt{12^2 + 5^2} = \sqrt{144 + 25} = \sqrt{169} = 13$ cm.
+
+---
+
+#### 2. Chứng minh Định lí Pythagore bằng Tam giác đồng dạng
+
+- Cho tam giác $ABC$ vuông tại $A$, kẻ đường cao $AH \perp BC$.
+- Ta có $\Delta HBA \sim \Delta ABC$ (g.g) $\Rightarrow \dfrac{HB}{AB} = \dfrac{AB}{BC} \Rightarrow AB^2 = BH \cdot BC$.
+- Ta có $\Delta HAC \sim \Delta ABC$ (g.g) $\Rightarrow \dfrac{HC}{AC} = \dfrac{AC}{BC} \Rightarrow AC^2 = CH \cdot BC$.
+- Cộng hai vế lại:
+$$AB^2 + AC^2 = BH \cdot BC + CH \cdot BC = (BH + CH) \cdot BC = BC \cdot BC = BC^2$$
+*(Đây là chứng minh đại số vô cùng thanh thoát của Định lí Pythagore!)*
+
+**Ví dụ 1:** Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Biết $BH = 4$ cm, $CH = 9$ cm. Tính $AB, AC$ và $BC$.  
+*Lời giải:* $BC = BH + CH = 4 + 9 = 13$ cm.  
+$AB^2 = BH \cdot BC = 4 \times 13 = 52 \Rightarrow AB = \sqrt{52} = 2\sqrt{13}$ cm.  
+$AC^2 = CH \cdot BC = 9 \times 13 = 117 \Rightarrow AC = \sqrt{117} = 3\sqrt{13}$ cm.
+
+**Ví dụ 2:** Tính đường cao của tam giác đều cạnh $a$.  
+*Lời giải:* Kẻ đường cao $AH$. Vì tam giác đều nên $H$ là trung điểm $BC \Rightarrow BH = \dfrac{a}{2}$.  
+$AH = \sqrt{AB^2 - BH^2} = \sqrt{a^2 - \left(\dfrac{a}{2}\right)^2} = \sqrt{\dfrac{3a^2}{4}} = \dfrac{a\sqrt{3}}{2}$.
+
+**Ví dụ 3:** Tính độ dài cạnh huyền của tam giác vuông cân có cạnh góc vuông bằng $a$.  
+*Lời giải:* $c = \sqrt{a^2 + a^2} = \sqrt{2a^2} = a\sqrt{2}$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Định lí Pythagore</h3>
+
+<PythagoreInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Tính độ dài một cạnh tam giác vuông khi biết hai cạnh còn lại**
+**Phương pháp:** Cạnh huyền $c = \sqrt{a^2 + b^2}$; Cạnh góc vuông $a = \sqrt{c^2 - b^2}$.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Kiểm tra tam giác vuông (Nhận biết bộ số Pythagore)**
+**Phương pháp:** So sánh bình phương cạnh lớn nhất với tổng bình phương hai cạnh nhỏ hơn.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Đo kích thước màn hình Tivi):** Kích thước màn hình Tivi (tính bằng inch, 1 inch $\approx 2.54$ cm) là độ dài đường chéo màn hình. Một Tivi có chiều rộng $96$ cm và chiều cao $54$ cm.
+
+a) Tính độ dài đường chéo màn hình Tivi (cm).  
+b) Tivi này có kích thước khoảng bao nhiêu inch?
+
+**Lời giải:**  
+a) Đường chéo $d = \sqrt{96^2 + 54^2} = \sqrt{9.216 + 2.916} = \sqrt{12.132} \approx 110.14$ cm.  
+b) Kích thước inch $= 110.14 \div 2.54 \approx 43.36 \Rightarrow$ Tivi thuộc loại $43$ inch.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Pythagore thuận**: $c^2 = a^2 + b^2$ (Tam giác vuông).
+- **Pythagore đảo**: $c^2 = a^2 + b^2 \Rightarrow$ Tam giác vuông.
+- **Bộ số hay gặp**: $(3, 4, 5)$, $(5, 12, 13)$, $(6, 8, 10)$, $(8, 15, 17)$, $(9, 12, 15)$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Tính cạnh tam giác vuông):**
+
+a) Cho tam giác $ABC$ vuông tại $A$ có $AB = 5$ cm, $AC = 12$ cm. Tính $BC$.  
+b) Cho tam giác $DEF$ vuông tại $D$ có $EF = 10$ cm, $DE = 6$ cm. Tính $DF$.  
+c) Cho tam giác $MNP$ vuông tại $M$ có $MN = 8$ cm, $MP = 15$ cm. Tính $NP$.  
+d) Tính đường chéo của hình vuông có cạnh $6$ cm.  
+e) Tính chiều cao của tam giác đều có cạnh $8$ cm.  
+f) Tính độ dài đường chéo hình chữ nhật có hai kích thước $9$ cm và $12$ cm.
+
+**Bài 2 (Dễ — Nhận biết tam giác vuông):** Kiểm tra xem các tam giác có độ dài ba cạnh sau có phải là tam giác vuông không:
+
+a) $6\text{ cm}, 8\text{ cm}, 10\text{ cm}$.  
+b) $7\text{ cm}, 10\text{ cm}, 12\text{ cm}$.  
+c) $9\text{ cm}, 40\text{ cm}, 41\text{ cm}$.  
+d) $11\text{ cm}, 60\text{ cm}, 61\text{ cm}$.  
+e) $1.5\text{ m}, 2\text{ m}, 2.5\text{ m}$.  
+f) $5\text{ cm}, 5\text{ cm}, 5\sqrt{2}\text{ cm}$.
+
+**Bài 3 (Trung bình — Tam giác cân và tam giác thường):**
+
+a) Cho tam giác $ABC$ cân tại $A$ có $AB = AC = 13$ cm, $BC = 10$ cm. Tính độ dài đường cao $AH$ hạ từ $A$.  
+b) Cho tam giác $ABC$ cân tại $A$ có đường cao $AH = 12$ cm, $BC = 18$ cm. Tính chu vi tam giác $ABC$.  
+c) Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Biết $AB = 15$ cm, $BH = 9$ cm. Tính $BC, AH, AC$.  
+d) Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Biết $AH = 12$ cm, $BH = 9$ cm. Tính $CH, AB, AC$.  
+e) Tính diện tích tam giác cân $ABC$ ($AB = AC = 10$ cm, $BC = 12$ cm).  
+f) Cho hình thoi $ABCD$ có hai đường chéo $AC = 16$ cm, $BD = 12$ cm. Tính độ dài cạnh hình thoi.
+
+**Bài 4 (Trung bình — Hình học tổng hợp Pythagore):** Cho hình thang vuông $ABCD$ ($\widehat{A} = \widehat{D} = 90^\circ$) có $AB = 4$ cm, $CD = 9$ cm, $AD = 12$ cm.
+
+a) Tính độ dài cạnh bên $BC$.  
+b) Tính độ dài đường chéo $AC$ và $BD$.  
+c) Chứng minh $AC \perp BD$.
+
+**Bài 5 (Trung bình — Tìm điểm thỏa mãn hệ thức Pythagore):** Cho tam giác $ABC$ vuông tại $A$. Lấy điểm $M$ bất kỳ trên cạnh $AC$.
+
+a) Chứng minh $BM^2 - BC^2 = AM^2 - AC^2$.  
+b) Chứng minh $BM^2 + AC^2 = BC^2 + AM^2$.
+
+**Bài 6 (Khá — Chứng minh đẳng thức Pythagore trong hình học):** Cho tam giác $ABC$ nhọn, các đường cao $AD, BE, CF$.
+
+a) Chứng minh $AB^2 + CD^2 = AC^2 + BD^2$.  
+b) Chứng minh $AB^2 + BC^2 + CA^2 = 2(AD^2 + BE^2 + CF^2)$ (trong tam giác đều).
+
+**Bài 7 (Khá — Tính khoảng cách không gian phẳng):** Cho điểm $A(1; 2)$ và $B(4; 6)$ trên mặt phẳng tọa độ Oxy.
+
+a) Vẽ tam giác vuông có cạnh huyền AB và các cạnh song song với các trục tọa độ.  
+b) Tính độ dài đoạn thẳng AB sử dụng công thức Pythagore.
+
+**Bài 8 (Khá - Nâng cao — Bất đẳng thức tam giác và Pythagore):** Cho hình chữ nhật $ABCD$ và điểm $M$ nằm bất kỳ trong hình chữ nhật. Chứng minh $MA^2 + MC^2 = MB^2 + MD^2$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Chiều dài chiếc thang an toàn):** Một chiếc thang dựa vào tường rào cao $3.6$m. Để thang đứng an toàn không bị lật, chân thang phải đặt cách chân tường một khoảng $1.5$m.
+
+a) Tính chiều dài tối thiểu của chiếc thang.  
+b) Nếu thang dài $4.5$m thì chân thang phải cách chân tường bao nhiêu mét?
+
+**Bài 10 (Ứng dụng thực tế 2 — Khoảng cách bay của máy bay):** Một máy bay cất cánh từ sân bay A bay thẳng theo hướng Đông $300$ km, sau đó đổi hướng bay về hướng Bắc $400$ km đến điểm B.
+
+a) Vẽ sơ đồ đường bay của máy bay.  
+b) Tính khoảng cách theo đường thẳng từ điểm B về lại sân bay A.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $BC = \sqrt{5^2 + 12^2} = 13$ cm.
+b) $DF = \sqrt{10^2 - 6^2} = 8$ cm.
+c) $NP = \sqrt{8^2 + 15^2} = 17$ cm.
+d) $d = \sqrt{6^2 + 6^2} = 6\sqrt{2}$ cm.
+e) $h = \dfrac{8\sqrt{3}}{2} = 4\sqrt{3}$ cm.
+f) $d = \sqrt{9^2 + 12^2} = 15$ cm.
+
+**Bài 2:**
+a) $6^2 + 8^2 = 36 + 64 = 100 = 10^2 \Rightarrow$ Tam giác vuông.
+b) $7^2 + 10^2 = 149 \neq 12^2 = 144 \Rightarrow$ Không vuông.
+c) $9^2 + 40^2 = 81 + 1.600 = 1.681 = 41^2 \Rightarrow$ Tam giác vuông.
+d) $11^2 + 60^2 = 121 + 3.600 = 3.721 = 61^2 \Rightarrow$ Tam giác vuông.
+e) $1.5^2 + 2^2 = 2.25 + 4 = 6.25 = 2.5^2 \Rightarrow$ Tam giác vuông.
+f) $5^2 + 5^2 = 50 = (5\sqrt{2})^2 \Rightarrow$ Tam giác vuông cân.
+
+**Bài 3:**
+a) $H$ là trung điểm $BC \Rightarrow BH = 5$ cm. $AH = \sqrt{13^2 - 5^2} = 12$ cm.
+b) $BH = 9$ cm $\Rightarrow AB = \sqrt{12^2 + 9^2} = 15$ cm. Chu vi $= 15 + 15 + 18 = 48$ cm.
+c) $AB^2 = BH \cdot BC \Rightarrow BC = \dfrac{15^2}{9} = 25$ cm. $AH = \sqrt{15^2 - 9^2} = 12$ cm. $AC = \sqrt{25^2 - 15^2} = 20$ cm.
+d) $AH^2 = BH \cdot CH \Rightarrow CH = \dfrac{12^2}{9} = 16$ cm. $AB = \sqrt{9^2 + 12^2} = 15$ cm. $AC = \sqrt{16^2 + 12^2} = 20$ cm.
+e) $BH = 6$ cm $\Rightarrow AH = \sqrt{10^2 - 6^2} = 8$ cm. $S = \dfrac{1}{2} \cdot 12 \cdot 8 = 48$ cm².
+f) Hai đường chéo vuông góc tại trung điểm $O \Rightarrow OA = 8, OB = 6 \Rightarrow AB = \sqrt{8^2 + 6^2} = 10$ cm.
+
+**Bài 4:**
+a) Kẻ $BE \perp CD \Rightarrow DE = AB = 4 \Rightarrow EC = CD - DE = 9 - 4 = 5$ cm. $BE = AD = 12$ cm. $BC = \sqrt{12^2 + 5^2} = 13$ cm.
+b) $AC = \sqrt{12^2 + 9^2} = 15$ cm. $BD = \sqrt{12^2 + 4^2} = \sqrt{160} = 4\sqrt{10}$ cm.
+c) Sử dụng tích các đoạn hoặc tỉ số góc vuông.
+
+**Bài 5:**
+a) $BM^2 = AB^2 + AM^2$, $BC^2 = AB^2 + AC^2 \Rightarrow BM^2 - BC^2 = AM^2 - AC^2$.
+b) Chuyển vế vế âm từ câu a $\Rightarrow BM^2 + AC^2 = BC^2 + AM^2$.
+
+**Bài 6:**
+a) $AB^2 - BD^2 = AD^2 = AC^2 - CD^2 \Rightarrow AB^2 + CD^2 = AC^2 + BD^2$.
+b) Cộng các hệ thức tương tự từ 3 đường cao trong tam giác đều.
+
+**Bài 7:**
+a) Cạnh ngang $\Delta x = 4 - 1 = 3$, Cạnh đứng $\Delta y = 6 - 2 = 4$.
+b) $AB = \sqrt{3^2 + 4^2} = 5$.
+
+**Bài 8:**
+Qua $M$ kẻ các đường thẳng song song với các cạnh hình chữ nhật. Áp dụng Pythagore cho 4 tam giác vuông tại 4 góc $\Rightarrow MA^2 + MC^2 = MB^2 + MD^2$.
+
+**Bài 9:**
+a) Thang $L = \sqrt{3.6^2 + 1.5^2} = \sqrt{12.96 + 2.25} = \sqrt{15.21} = 3.9$ mét.
+b) Khoảng cách $x = \sqrt{4.5^2 - 3.6^2} = \sqrt{20.25 - 12.96} = \sqrt{7.29} = 2.7$ mét.
+
+**Bài 10:**
+a) Tam giác $OAB$ vuông tại A.
+b) Khoảng cách $AB = \sqrt{300^2 + 400^2} = \sqrt{90.000 + 160.000} = \sqrt{250.000} = 500$ km.
+
+</div>
+</details>

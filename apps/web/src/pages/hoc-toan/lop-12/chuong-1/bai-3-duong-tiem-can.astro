@@ -1,0 +1,628 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-1-bai-3-duong-tiem-can.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/bai-3-duong-tiem-can'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/bai-3-duong-tiem-can');
+
+const chips = ['📖 Lý thuyết', '✍️ 9 Ví dụ đủ dạng', '🎯 Trắc nghiệm (10 MCQ)', '📝 Bài tập tự luận'];
+const toc = [
+  { "id": "i-duong-tiem-can-dung", "title": "I. Đường tiệm cận đứng (Lý thuyết, Đồ thị minh họa & 3 Ví dụ)", "level": 2 },
+  { "id": "1-dinh-nghia-tcd", "title": "1. Định nghĩa & Quy tắc tìm TCĐ", "level": 3 },
+  { "id": "2-do-thi-tcd", "title": "2. Đồ thị tương tác JSXGraph minh họa TCĐ", "level": 3 },
+  { "id": "3-vi-du-tcd", "title": "3. 3 Ví dụ mẫu Tiệm cận đứng", "level": 3 },
+  { "id": "ii-duong-tiem-can-ngang", "title": "II. Đường tiệm cận ngang (Lý thuyết, Đồ thị minh họa & 3 Ví dụ)", "level": 2 },
+  { "id": "1-dinh-nghia-tcn", "title": "1. Định nghĩa & Quy tắc tìm TCN", "level": 3 },
+  { "id": "2-do-thi-tcn", "title": "2. Đồ thị tương tác JSXGraph minh họa TCN", "level": 3 },
+  { "id": "3-vi-du-tcn", "title": "3. 3 Ví dụ mẫu Tiệm cận ngang", "level": 3 },
+  { "id": "iii-duong-tiem-can-xien", "title": "III. Đường tiệm cận xiên (Lý thuyết, Đồ thị minh họa & 3 Ví dụ)", "level": 2 },
+  { "id": "1-dinh-nghia-tcx", "title": "1. Định nghĩa & Quy tắc tìm TCX", "level": 3 },
+  { "id": "2-do-thi-tcx", "title": "2. Đồ thị tương tác JSXGraph minh họa TCX", "level": 3 },
+  { "id": "3-vi-du-tcx", "title": "3. 3 Ví dụ mẫu Tiệm cận xiên", "level": 3 },
+  { "id": "iv-phuong-phap-bai-toan-tham-so-m", "title": "IV. Phương pháp tổng quát & Bài toán tham số m (3 Ví dụ Dễ - TB - Khó)", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 V. Bài tập trắc nghiệm tự luyện (10 MCQ động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 VI. Bài tập tự luận rèn luyện tư duy (5 Bài lớn — 20 câu hỏi nhỏ)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-duong-tiem-can-dung">I. Đường tiệm cận đứng</h2>
+
+<h3 id="1-dinh-nghia-tcd">1. Định nghĩa & Quy tắc tìm tiệm cận đứng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Đường tiệm cận đứng (TCĐ)</div>
+  <div class="content-box__body">
+    <p>Đường thẳng $x = x_0$ được gọi là <strong>đường tiệm cận đứng</strong> của đồ thị hàm số $y = f(x)$ nếu thỏa mãn ít nhất một trong bốn điều kiện giới hạn sau:</p>
+    <p style="text-align: center;">
+      $\\lim_{x \\to x_0^+} f(x) = +\\infty, \\quad \\lim_{x \\to x_0^+} f(x) = -\\infty, \\quad \\lim_{x \\to x_0^-} f(x) = +\\infty, \\quad \\lim_{x \\to x_0^-} f(x) = -\\infty$
+    </p>
+    <p>📌 <strong>Quy tắc tìm TCĐ với hàm phân thức $y = \\frac{P(x)}{Q(x)}$:</strong></p>
+    <ul>
+      <li><strong>Bước 1:</strong> Giải phương trình mẫu số $Q(x) = 0 \\Rightarrow$ các nghiệm $x = x_0$.</li>
+      <li><strong>Bước 2:</strong> Tính giá trị tử số $P(x_0)$. Nếu $P(x_0) \\ne 0$ thì $x = x_0$ chắc chắn là đường tiệm cận đứng.</li>
+      <li><strong>Bước 3 (Trường hợp bẫy nghiệm trùng):</strong> Nếu $P(x_0) = 0$, ta phân tích thành nhân tử để khử nghiệm chung $(x - x_0)$ rồi tính giới hạn hai bên $\\lim_{x \\to x_0^\\pm} y$. Nếu giới hạn vẫn ra $\\pm\\infty$ thì $x = x_0$ mới là tiệm cận đứng.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-do-thi-tcd">2. Đồ thị tương tác JSXGraph minh họa Tiệm cận đứng</h3>
+
+<!-- JSXGraph Assets & Board 1 -->
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b3-tcd" class="jxgbox" style="width: 100%; height: 340px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: Minh họa đường tiệm cận đứng x = 1 (nét đỏ). Khi x → 1⁺ thì y → +∞; khi x → 1⁻ thì y → -∞.</em></p>
+</div>
+
+<h3 id="3-vi-du-tcd">3. 3 Ví dụ mẫu Tiệm cận đứng</h3>
+
+<!-- VD 1: TCĐ nhất biến -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (TCĐ hàm nhất biến cơ bản)</div>
+  <div class="content-box__body">
+    <p>Tìm đường tiệm cận đứng của đồ thị hàm số $y = \\frac{3x - 1}{x - 2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R} \\setminus \\{2\\}$.</p>
+        <p>• Xét nghiệm mẫu số: $x - 2 = 0 \\Leftrightarrow x = 2$. Thay $x = 2$ vào tử số được $3(2) - 1 = 5 \\ne 0$.</p>
+        <p>• Xét giới hạn hai bên tại điểm $x = 2$:</p>
+        <p>$$\\lim_{x \\to 2^+} \\frac{3x - 1}{x - 2} = +\\infty \\quad (\\text{do tử } 5 > 0 \\text{ và mẫu } x-2 \\to 0^+)$$</p>
+        <p>$$\\lim_{x \\to 2^-} \\frac{3x - 1}{x - 2} = -\\infty \\quad (\\text{do tử } 5 > 0 \\text{ và mẫu } x-2 \\to 0^-)$$</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số có đúng 1 đường tiệm cận đứng là $x = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2: TCĐ có 2 tiệm cận -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Đồ thị hàm số có 2 đường tiệm cận đứng)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các đường tiệm cận đứng của đồ thị hàm số $y = \\frac{2x + 1}{x^2 - 4}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R} \\setminus \\{-2; 2\\}$.</p>
+        <p>• Cho mẫu số $x^2 - 4 = 0 \\Leftrightarrow x = 2$ hoặc $x = -2$.</p>
+        <p>• Thử các nghiệm vào tử số $P(x) = 2x + 1$:</p>
+        <p>- Tại $x = 2 \\Rightarrow P(2) = 5 \\ne 0 \\Rightarrow \\lim_{x \\to 2^+} y = +\\infty \\Rightarrow x = 2$ là TCĐ.</p>
+        <p>- Tại $x = -2 \\Rightarrow P(-2) = -3 \\ne 0 \\Rightarrow \\lim_{x \\to -2^+} y = +\\infty \\Rightarrow x = -2$ là TCĐ.</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số có 2 đường tiệm cận đứng là $x = 2$ và $x = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3: TCĐ bẫy triệt tiêu -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Bẫy triệt tiêu nghiệm tử số — Tìm TCĐ chuẩn xác)</div>
+  <div class="content-box__body">
+    <p>Tìm số đường tiệm cận đứng của đồ thị hàm số $y = \\frac{x^2 - 3x + 2}{x^2 - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R} \\setminus \\{-1; 1\\}$.</p>
+        <p>• Mẫu số $x^2 - 1 = 0 \\Leftrightarrow x = 1$ hoặc $x = -1$.</p>
+        <p>• Biến đổi phân tích nhân tử:</p>
+        <p>$$y = \\frac{(x - 1)(x - 2)}{(x - 1)(x + 1)} = \\frac{x - 2}{x + 1} \\quad (\\text{với } x \\ne 1)$$</p>
+        <p>• Xét tại $x = 1$: $\\lim_{x \\to 1} y = \\lim_{x \\to 1} \\frac{x - 2}{x + 1} = \\frac{-1}{2} \\ne \\pm\\infty \\Rightarrow x = 1$ <strong>không phải</strong> là tiệm cận đứng!</p>
+        <p>• Xét tại $x = -1$: $\\lim_{x \\to -1^+} y = \\lim_{x \\to -1^+} \\frac{x - 2}{x + 1} = -\\infty \\Rightarrow x = -1$ <strong>là đường tiệm cận đứng duy nhất</strong>.</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số chỉ có đúng 1 đường tiệm cận đứng là $x = -1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-duong-tiem-can-ngang">II. Đường tiệm cận ngang</h2>
+
+<h3 id="1-dinh-nghia-tcn">1. Định nghĩa & Quy tắc tìm tiệm cận ngang</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Đường tiệm cận ngang (TCN)</div>
+  <div class="content-box__body">
+    <p>Đường thẳng $y = y_0$ được gọi là <strong>đường tiệm cận ngang</strong> của đồ thị hàm số $y = f(x)$ nếu thỏa mãn ít nhất một trong hai điều kiện giới hạn sau:</p>
+    <p style="text-align: center;">
+      $\\lim_{x \\to +\\infty} f(x) = y_0 \\quad \\text{hoặc} \\quad \\lim_{x \\to -\\infty} f(x) = y_0$
+    </p>
+    <p>📌 <strong>Quy tắc xét nhanh TCN cho hàm phân thức $y = \\frac{a_n x^n + ...}{b_m x^m + ...}$:</strong></p>
+    <ul>
+      <li><strong>Bậc tử < bậc mẫu ($n < m$):</strong> $\\lim_{x \\to \\pm\\infty} y = 0 \\Rightarrow$ Tiệm cận ngang là đường thẳng $y = 0$ (trục hoành $Ox$).</li>
+      <li><strong>Bậc tử = bậc mẫu ($n = m$):</strong> $\\lim_{x \\to \\pm\\infty} y = \\frac{a_n}{b_m} \\Rightarrow$ Tiệm cận ngang là đường thẳng $y = \\frac{a_n}{b_m}$ (tỉ số 2 hệ số cao nhất).</li>
+      <li><strong>Bậc tử > bậc mẫu ($n > m$):</strong> $\\lim_{x \\to \\pm\\infty} y = \\pm\\infty \\Rightarrow$ Đồ thị <strong>không có</strong> tiệm cận ngang.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-do-thi-tcn">2. Đồ thị tương tác JSXGraph minh họa Tiệm cận ngang</h3>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b3-tcn" class="jxgbox" style="width: 100%; height: 340px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: Minh họa tiệm cận ngang y = 2 (nét xanh lá) của hàm số y = (2x - 1)/(x + 1). Khi x → ±∞ thì y tiến sát về 2.</em></p>
+</div>
+
+<h3 id="3-vi-du-tcn">3. 3 Ví dụ mẫu Tiệm cận ngang</h3>
+
+<!-- VD 4: TCN nhất biến -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (TCN hàm nhất biến bậc tử bằng bậc mẫu)</div>
+  <div class="content-box__body">
+    <p>Tìm tiệm cận ngang của đồ thị hàm số $y = \\frac{4x + 1}{2x - 3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tính giới hạn khi $x \\to +\\infty$ và $x \\to -\\infty$:</p>
+        <p>$$\\lim_{x \\to +\\infty} \\frac{4x + 1}{2x - 3} = \\lim_{x \\to +\\infty} \\frac{4 + \\frac{1}{x}}{2 - \\frac{3}{x}} = \\frac{4}{2} = 2$$</p>
+        <p>$$\\lim_{x \\to -\\infty} \\frac{4x + 1}{2x - 3} = 2$$</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số có đúng 1 đường tiệm cận ngang là đường thẳng $y = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5: TCN 2 tiệm cận chứa căn -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Hàm số chứa căn thức có 2 đường tiệm cận ngang)</div>
+  <div class="content-box__body">
+    <p>Tìm các đường tiệm cận ngang của đồ thị hàm số $y = \\frac{\\sqrt{9x^2 + 2}}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định $D = \\mathbb{R} \\setminus \\{1\\}$.</p>
+        <p>• <em>Trường hợp 1:</em> Khi $x \\to +\\infty$ ($x > 0 \\Rightarrow \\sqrt{x^2} = x$):</p>
+        <p>$$\\lim_{x \\to +\\infty} \\frac{\\sqrt{9x^2 + 2}}{x - 1} = \\lim_{x \\to +\\infty} \\frac{x\\sqrt{9 + \\frac{2}{x^2}}}{x\\left(1 - \\frac{1}{x}\\right)} = \\frac{\\sqrt{9}}{1} = 3 \\Rightarrow y = 3 \\text{ là TCN thứ nhất.}$$</p>
+        <p>• <em>Trường hợp 2:</em> Khi $x \\to -\\infty$ ($x < 0 \\Rightarrow \\sqrt{x^2} = |x| = -x$):</p>
+        <p>$$\\lim_{x \\to -\\infty} \\frac{\\sqrt{9x^2 + 2}}{x - 1} = \\lim_{x \\to -\\infty} \\frac{-x\\sqrt{9 + \\frac{2}{x^2}}}{x\\left(1 - \\frac{1}{x}\\right)} = \\frac{-3}{1} = -3 \\Rightarrow y = -3 \\text{ là TCN thứ hai.}$$</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số có 2 đường tiệm cận ngang phân biệt là $y = 3$ và $y = -3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6: TCN bậc tử < bậc mẫu -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Hàm phân thức bậc tử nhỏ hơn bậc mẫu)</div>
+  <div class="content-box__body">
+    <p>Tìm đường tiệm cận ngang của đồ thị hàm số $y = \\frac{3x + 5}{x^2 - 2x + 3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = \\mathbb{R}$ (vì $x^2 - 2x + 3 = (x-1)^2 + 2 > 0, \\forall x$).</p>
+        <p>• Tính giới hạn khi $x \\to \\pm\\infty$:</p>
+        <p>$$\\lim_{x \\to \\pm\\infty} \\frac{3x + 5}{x^2 - 2x + 3} = \\lim_{x \\to \\pm\\infty} \\frac{\\frac{3}{x} + \\frac{5}{x^2}}{1 - \\frac{2}{x} + \\frac{3}{x^2}} = \\frac{0}{1} = 0$$</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số có 1 tiệm cận ngang duy nhất là trục hoành $y = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-duong-tiem-can-xien">III. Đường tiệm cận xiên</h2>
+
+<h3 id="1-dinh-nghia-tcx">1. Định nghĩa & Quy tắc tìm tiệm cận xiên</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Đường tiệm cận xiên (TCX)</div>
+  <div class="content-box__body">
+    <p>Đường thẳng $y = ax + b$ ($a \\ne 0$) gọi là <strong>đường tiệm cận xiên</strong> của đồ thị hàm số $y = f(x)$ nếu thỏa mãn một trong hai điều kiện giới hạn:</p>
+    <p style="text-align: center;">
+      $\\lim_{x \\to +\\infty} [f(x) - (ax + b)] = 0 \\quad \\text{hoặc} \\quad \\lim_{x \\to -\\infty} [f(x) - (ax + b)] = 0$
+    </p>
+    <p>📌 <strong>Phương pháp xác định các hệ số $a$ và $b$:</strong></p>
+    <ul>
+      <li><strong>Cách 1 (Tách phép chia đa thức cho hàm bậc 2 / bậc 1):</strong>
+        $$\\text{Nếu } y = \\frac{P(x)}{Q(x)} = ax + b + \\frac{r}{px + q} \\quad (r = \\text{const}) \\Rightarrow \\text{TCX là } y = ax + b$$
+      </li>
+      <li><strong>Cách 2 (Công thức giới hạn tổng quát cho hàm số bất kỳ):</strong>
+        $$a = \\lim_{x \\to \\pm\\infty} \\frac{f(x)}{x}, \\quad b = \\lim_{x \\to \\pm\\infty} [f(x) - ax]$$
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-do-thi-tcx">2. Đồ thị tương tác JSXGraph minh họa Tiệm cận xiên</h3>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b3-tcx" class="jxgbox" style="width: 100%; height: 340px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: Minh họa tiệm cận xiên y = x + 1 (nét tím) và tiệm cận đứng x = 1 (nét đỏ) của y = (x² + 1)/(x - 1).</em></p>
+</div>
+
+<h3 id="3-vi-du-tcx">3. 3 Ví dụ mẫu Tiệm cận xiên</h3>
+
+<!-- VD 7: TCX phép chia -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (TCX hàm bậc 2 trên bậc 1 bằng phép chia đa thức)</div>
+  <div class="content-box__body">
+    <p>Tìm tiệm cận xiên của đồ thị hàm số $y = \\frac{x^2 + 3x - 1}{x + 2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R} \\setminus \\{-2\\}$.</p>
+        <p>• Chia tử số $x^2 + 3x - 1$ cho mẫu số $x + 2$:</p>
+        <p>$$y = \\frac{x^2 + 3x - 1}{x + 2} = x + 1 - \\frac{3}{x + 2}$$</p>
+        <p>• Ta có $\\lim_{x \\to \\pm\\infty} [y - (x + 1)] = \\lim_{x \\to \\pm\\infty} \\frac{-3}{x + 2} = 0$.</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số có tiệm cận xiên là đường thẳng $y = x + 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8: Bẫy triệt tiêu không có TCX -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Bẫy triệt tiêu nhân tử — Kiểm tra điều kiện tồn tại TCX)</div>
+  <div class="content-box__body">
+    <p>Tìm các đường tiệm cận xiên của đồ thị hàm số $y = \\frac{2x^2 - 5x + 3}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R} \\setminus \\{1\\}$.</p>
+        <p>• Phân tích tử số thành nhân tử: $2x^2 - 5x + 3 = (x - 1)(2x - 3)$.</p>
+        <p>• Biến đổi rút gọn:</p>
+        <p>$$y = \\frac{(x - 1)(2x - 3)}{x - 1} = 2x - 3 \\quad (\\text{với } x \\ne 1)$$</p>
+        <p>• Đồ thị hàm số này chính là đường thẳng $y = 2x - 3$ bị khuyết (bị đục lỗ) tại điểm $(1; -1)$.</p>
+        <p>• Vì $y - (2x - 3) = 0, \\forall x \\ne 1$ nên hiệu số bằng $0$ triệt để chứ không phải giới hạn tiệm cận dần về $0$.</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số <strong>không có</strong> tiệm cận xiên (và cũng không có tiệm cận đứng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 9: TCX hàm căn thức -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 9 (TCX của hàm số chứa căn thức $y = \\sqrt{x^2 - 4x + 3}$)</div>
+  <div class="content-box__body">
+    <p>Tìm các đường tiệm cận xiên của đồ thị hàm số $y = \\sqrt{x^2 - 4x + 3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $x^2 - 4x + 3 \\ge 0 \\Leftrightarrow x \\in (-\\infty; 1] \\cup [3; +\\infty)$.</p>
+        <p>• <em>Trường hợp 1:</em> Khi $x \\to +\\infty$:</p>
+        <p>$$a_1 = \\lim_{x \\to +\\infty} \\frac{\\sqrt{x^2 - 4x + 3}}{x} = \\lim_{x \\to +\\infty} \\frac{x\\sqrt{1 - \\frac{4}{x} + \\frac{3}{x^2}}}{x} = 1$$</p>
+        <p>$$b_1 = \\lim_{x \\to +\\infty} [\\sqrt{x^2 - 4x + 3} - x] = \\lim_{x \\to +\\infty} \\frac{-4x + 3}{\\sqrt{x^2 - 4x + 3} + x} = \\frac{-4}{1 + 1} = -2$$</p>
+        <p>$$\\Rightarrow \\text{TCX thứ nhất khi } x \\to +\\infty \\text{ là } y = x - 2$$</p>
+
+        <p>• <em>Trường hợp 2:</em> Khi $x \\to -\\infty$ ($x < 0 \\Rightarrow \\sqrt{x^2} = -x$):</p>
+        <p>$$a_2 = \\lim_{x \\to -\\infty} \\frac{\\sqrt{x^2 - 4x + 3}}{x} = \\lim_{x \\to -\\infty} \\frac{-x\\sqrt{1 - \\frac{4}{x} + \\frac{3}{x^2}}}{x} = -1$$</p>
+        <p>$$b_2 = \\lim_{x \\to -\\infty} [\\sqrt{x^2 - 4x + 3} - (-x)] = \\lim_{x \\to -\\infty} \\frac{-4x + 3}{\\sqrt{x^2 - 4x + 3} - x} = \\frac{-4}{-1 - 1} = 2$$</p>
+        <p>$$\\Rightarrow \\text{TCX thứ hai khi } x \\to -\\infty \\text{ là } y = -x + 2$$</p>
+        <p>• <strong>Kết luận:</strong> Đồ thị hàm số có 2 đường tiệm cận xiên là $y = x - 2$ và $y = -x + 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-phuong-phap-bai-toan-tham-so-m">IV. Phương pháp tổng quát & Bài toán tham số m (3 Ví dụ Dễ - TB - Khó)</h2>
+
+<h3 id="1-phuong-phap-tham-so">1. Phương pháp tìm m liên quan số đường tiệm cận</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các dạng bài toán chứa tham số m liên quan đến tiệm cận</div>
+  <div class="content-box__body">
+    <p><strong>Dạng 1: Tìm $m$ để đồ thị $y = \\frac{P(x)}{Q(x)}$ có $k$ đường tiệm cận đứng</strong></p>
+    <ul>
+      <li>$Q(x) = 0$ có $k$ nghiệm phân biệt thỏa mãn điều kiện xác định.</li>
+      <li>Các nghiệm đó không phải là nghiệm của tử số $P(x) = 0$.</li>
+    </ul>
+    <p><strong>Dạng 2: Tìm $m$ để tiệm cận đứng/ngang đi qua một điểm $M(x_0, y_0)$ cho trước</strong></p>
+    <ul>
+      <li>Viết phương trình tiệm cận theo $m$ rồi thay tọa độ điểm $M$ vào để giải $m$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-vi-du-tham-so">2. 3 Ví dụ bài toán tham số m (Mức Dễ - TB - Khó)</h3>
+
+<!-- VD 10: Tham số m Dễ -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 10 (Mức Dễ — Tìm m để TCN đi qua điểm cho trước)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để đường tiệm cận ngang của đồ thị hàm số $y = \\frac{(m-1)x + 2}{2x + 1}$ đi qua điểm $A(1; 3)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đồ thị hàm số có tiệm cận ngang là đường thẳng $y = \\frac{m-1}{2}$.</p>
+        <p>• Tiệm cận ngang đi qua $A(1; 3) \\Leftrightarrow 3 = \\frac{m-1}{2} \\Leftrightarrow m - 1 = 6 \\Leftrightarrow m = 7$.</p>
+        <p>• <strong>Kết luận:</strong> $m = 7$ là giá trị cần tìm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 11: Tham số m TB -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 11 (Mức Trung bình — Tìm m để đồ thị có đúng 2 đường tiệm cận đứng)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các giá trị của tham số $m$ để đồ thị hàm số $y = \\frac{x + 1}{x^2 - 2mx + 4}$ có đúng 2 đường tiệm cận đứng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đồ thị có đúng 2 tiệm cận đứng $\\Leftrightarrow$ Phương trình mẫu số $g(x) = x^2 - 2mx + 4 = 0$ có 2 nghiệm phân biệt khác $-1$ (nghiệm của tử số).</p>
+        <p>• Điều kiện tương đương:</p>
+        <p>$$\\begin{cases} \\Delta' = m^2 - 4 > 0 \\\\ g(-1) = (-1)^2 - 2m(-1) + 4 \\ne 0 \\end{cases} \\Leftrightarrow \\begin{cases} m > 2 \\text{ hoặc } m < -2 \\\\ 2m + 5 \\ne 0 \\Rightarrow m \\ne -\\frac{5}{2} \\end{cases}$$</p>
+        <p>• <strong>Kết luận:</strong> $m \\in (-\\infty; -2) \\cup (2; +\\infty) \\setminus \\left\\{-\\frac{5}{2}\\right\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 12: Tham số m Khó -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 12 (Mức Khó — Tìm m để giao điểm của 2 tiệm cận thuộc đường thẳng cho trước)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để giao điểm $I$ của hai đường tiệm cận của đồ thị hàm số $y = \\frac{2x - m}{x + m}$ nằm trên đường thẳng $d: y = 3x + 10$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện tồn tại hàm nhất biến: $2(m) - (-m)(1) \\ne 0 \\Leftrightarrow 3m \\ne 0 \\Leftrightarrow m \\ne 0$.</p>
+        <p>• Tiệm cận đứng: $x = -m$; Tiệm cận ngang: $y = 2$.</p>
+        <p>• Giao điểm hai đường tiệm cận là $I(-m; 2)$.</p>
+        <p>• Điểm $I \\in d: y = 3x + 10 \\Leftrightarrow 2 = 3(-m) + 10 \\Leftrightarrow -3m = -8 \\Leftrightarrow m = \\frac{8}{3}$ (thỏa mãn $m \\ne 0$).</p>
+        <p>• <strong>Kết luận:</strong> $m = \\frac{8}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>`;
+
+const tuLuanHtml = `
+<hr />
+<h2 id="bai-tap-tu-luan">📝 VI. Bài tập tự luận rèn luyện tư duy (5 Bài lớn — 20 câu hỏi nhỏ)</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Tiệm cận đồ thị hàm số (5 Bài lớn — 20 câu hỏi nhỏ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- BÀI 1 -->
+    <p><strong>Bài 1 (Xác định tiệm cận đứng và tiệm cận ngang).</strong> Tìm tất cả các đường tiệm cận đứng và tiệm cận ngang của các đồ thị hàm số sau:</p>
+    <p>a) $y = \\frac{3x - 2}{x + 1}$</p>
+    <p>b) $y = \\frac{x^2 - 4}{x^2 - 1}$</p>
+    <p>c) $y = \\frac{x - 1}{x^2 - 3x + 2}$</p>
+    <p>d) $y = \\frac{\\sqrt{x^2 + 4}}{x - 2}$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> TCĐ: $x = -1$; TCN: $y = 3$.</p>
+        <p><strong>b)</strong> TCĐ: $x = 1$ và $x = -1$; TCN: $y = 1$.</p>
+        <p><strong>c)</strong> $y = \\frac{x-1}{(x-1)(x-2)} = \\frac{1}{x-2}$ (với $x \\ne 1$). TCĐ: $x = 2$; TCN: $y = 0$.</p>
+        <p><strong>d)</strong> TCĐ: $x = 2$; TCN: $y = 1$ (khi $x \\to +\\infty$) và $y = -1$ (khi $x \\to -\\infty$).</p>
+      </div>
+    </details>
+
+    <!-- BÀI 2 -->
+    <p><strong>Bài 2 (Xác định tiệm cận xiên).</strong> Tìm đường tiệm cận xiên của các đồ thị hàm số sau:</p>
+    <p>a) $y = \\frac{x^2 + 2x - 1}{x + 1}$</p>
+    <p>b) $y = \\frac{3x^2 - 5x + 2}{x - 2}$</p>
+    <p>c) $y = x + 1 + \\frac{4}{x - 3}$</p>
+    <p>d) $y = \\sqrt{x^2 - 4x + 3}$ khi $x \\to +\\infty$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $y = x + 1 - \\frac{2}{x+1} \\Rightarrow$ TCX: $y = x + 1$.</p>
+        <p><strong>b)</strong> $y = 3x + 1 + \\frac{4}{x-2} \\Rightarrow$ TCX: $y = 3x + 1$.</p>
+        <p><strong>c)</strong> $\\lim_{x \\to \\pm\\infty} [y - (x+1)] = 0 \\Rightarrow$ TCX: $y = x + 1$.</p>
+        <p><strong>d)</strong> Khi $x \\to +\\infty$: $a = \\lim \\frac{\\sqrt{x^2-4x+3}}{x} = 1$, $b = \\lim [\\sqrt{x^2-4x+3} - x] = -2 \\Rightarrow$ TCX: $y = x - 2$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 3 -->
+    <p><strong>Bài 3 (Bài toán tham số m về tiệm cận).</strong></p>
+    <p>a) Tìm $m$ để đồ thị $y = \\frac{mx - 1}{x + m}$ có tiệm cận đứng $x = 3$.</p>
+    <p>b) Tìm $m$ để đồ thị $y = \\frac{2x + 1}{x^2 - 4x + m}$ có đúng 2 đường tiệm cận đứng.</p>
+    <p>c) Tìm $m$ để giao điểm hai tiệm cận của $y = \\frac{x + 2}{x - m}$ nằm trên parabol $y = x^2 - 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> TCĐ: $x = -m = 3 \\Leftrightarrow m = -3$. Thỏa mãn tử $3(-3)-1 = -10 \\ne 0$.</p>
+        <p><strong>b)</strong> Mẫu có 2 nghiệm phân biệt khác $-\\frac{1}{2} \\Leftrightarrow \\begin{cases} \\Delta' = 4 - m > 0 \\\\ \\left(-\\frac{1}{2}\\right)^2 - 4\\left(-\\frac{1}{2}\\right) + m \\ne 0 \\end{cases} \\Leftrightarrow \\begin{cases} m < 4 \\\\ m \\ne -\\frac{9}{4} \\end{cases}$.</p>
+        <p><strong>c)</strong> Giao điểm $I(m; 1)$. $I$ thuộc $y = x^2 - 1 \\Leftrightarrow 1 = m^2 - 1 \\Leftrightarrow m^2 = 2 \\Leftrightarrow m = \\pm \\sqrt{2}$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 4 -->
+    <p><strong>Bài 4 (Ứng dụng tiệm cận trong khảo sát đồ thị & khoảng cách).</strong></p>
+    <p>a) Cho hàm số $y = \\frac{2x + 1}{x - 1}$. Tìm điểm $M$ thuộc đồ thị sao cho tổng khoảng cách từ $M$ đến hai đường tiệm cận đạt giá trị nhỏ nhất.</p>
+    <p>b) Chứng minh tích khoảng cách từ một điểm bất kỳ trên đồ thị $y = \\frac{ax+b}{cx+d}$ đến 2 đường tiệm cận là một hằng số không đổi.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> TCĐ: $x = 1$, TCN: $y = 2$. Gọi $M\\left(x_0; 2 + \\frac{3}{x_0-1}\\right)$. Tổng khoảng cách $d = |x_0 - 1| + \\frac{3}{|x_0 - 1|} \\ge 2\\sqrt{3}$. Dấu '=' khi $|x_0 - 1| = \\sqrt{3} \\Rightarrow x_0 = 1 \\pm \\sqrt{3}$.</p>
+        <p><strong>b)</strong> Với $y = \\frac{a}{c} + \\frac{k}{cx+d}$, $d_1 = |x + \\frac{d}{c}|$, $d_2 = |y - \\frac{a}{c}| = \\frac{|k|}{|cx+d|}$. Tích $d_1 \\cdot d_2 = \\frac{|cx+d|}{c} \\cdot \\frac{|k|}{|cx+d|} = \\frac{|k|}{c}$ không đổi.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 5 -->
+    <p><strong>Bài 5 (Ứng dụng thực tế tiệm cận trong Kinh tế & Kỹ thuật).</strong></p>
+    <p>a) Một công ty sản xuất có tổng chi phí $C(x) = 50x + 5000$ (nghìn đồng). Chi phí trung bình cho 1 sản phẩm là $\\bar{C}(x) = \\frac{C(x)}{x} = 50 + \\frac{5000}{x}$. Tìm tiệm cận ngang của $\\bar{C}(x)$ và giải thích ý nghĩa kinh tế.</p>
+    <p>b) Nồng độ muối trong bể chứa nước theo thời gian $t$ là $S(t) = \\frac{30t}{t + 10}$ (g/L). Tìm tiệm cận ngang và ý nghĩa thực tế khi $t \\to +\\infty$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\lim_{x \\to +\\infty} \\bar{C}(x) = 50$. Ý nghĩa: Khi quy mô sản xuất càng lớn ($x \\to +\\infty$), chi phí trung bình sản xuất 1 sản phẩm tiệm cận về mức tối thiểu $50$ nghìn đồng (chi phí biến đổi sản xuất).</p>
+        <p><strong>b)</strong> $\\lim_{t \\to +\\infty} S(t) = 30$. Ý nghĩa: Sau thời gian rất dài, nồng độ muối bão hòa trong bể sẽ ổn định ở mức $30$ g/L.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 3: Đường tiệm cận của đồ thị hàm số'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Đường tiệm cận của đồ thị hàm số'} — SGK Toán 12 Kết nối tri thức.`}
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số'}
+  activeSlug="chuong-1/bai-3-duong-tiem-can"
+  heroFrom="#7f1d1d"
+  heroTo="#991b1b"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 V. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm 10 câu hỏi trắc nghiệm tuyển chọn về Đường tiệm cận dưới đây để kiểm tra năng lực. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn chọn đáp án.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+    <div set:html={tuLuanHtml} />
+
+    
+
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Đường tiệm cận</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #7f1d1d, #991b1b); box-shadow: 0 6px 20px rgba(153, 27, 27, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+<nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-1/bai-2-gtln-gtnn/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 2: Giá trị lớn nhất và giá trị nhỏ nhất của hàm số</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-1/bai-4-khao-sat-do-thi/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 4: Khảo sát sự biến thiên và vẽ đồ thị của hàm số</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson3JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson3JSXGraph, 100);
+      return;
+    }
+
+    // Board 1: Tiệm cận đứng (Phần I)
+    if (document.getElementById('jxg-board-b3-tcd')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-b3-tcd', {
+        boundingbox: [-3, 6, 5, -6],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      // y = 1/(x - 1)
+      b1.create('functiongraph', [function(x) { return 1/(x - 1); }, -3, 0.9], {strokeColor: '#0284c7', strokeWidth: 3, name: 'y = 1/(x-1)'});
+      b1.create('functiongraph', [function(x) { return 1/(x - 1); }, 1.1, 5], {strokeColor: '#0284c7', strokeWidth: 3});
+      // TCĐ x = 1 (nét đỏ)
+      b1.create('line', [[1, -6], [1, 6]], {strokeColor: '#dc2626', dash: 3, strokeWidth: 2, name: 'TCĐ x = 1'});
+      b1.create('point', [1, 0], {name: 'TCĐ x = 1', color: '#dc2626', size: 4, fixed: true, label: {offset: [10, 15]}});
+    }
+
+    // Board 2: Tiệm cận ngang (Phần II)
+    if (document.getElementById('jxg-board-b3-tcn')) {
+      const b2 = JXG.JSXGraph.initBoard('jxg-board-b3-tcn', {
+        boundingbox: [-6, 6, 6, -4],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      // y = (2x - 1)/(x + 1)
+      b2.create('functiongraph', [function(x) { return (2*x - 1)/(x + 1); }, -6, -1.1], {strokeColor: '#0284c7', strokeWidth: 3, name: 'y = f(x)'});
+      b2.create('functiongraph', [function(x) { return (2*x - 1)/(x + 1); }, -0.9, 6], {strokeColor: '#0284c7', strokeWidth: 3});
+      // TCN y = 2 (nét xanh lá)
+      b2.create('line', [[-6, 2], [6, 2]], {strokeColor: '#16a34a', dash: 3, strokeWidth: 2, name: 'TCN y = 2'});
+      b2.create('point', [0, 2], {name: 'TCN y = 2', color: '#16a34a', size: 4, fixed: true, label: {offset: [-40, 12]}});
+    }
+
+    // Board 3: Tiệm cận xiên (Phần III)
+    if (document.getElementById('jxg-board-b3-tcx')) {
+      const b3 = JXG.JSXGraph.initBoard('jxg-board-b3-tcx', {
+        boundingbox: [-4, 7, 6, -5],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      // f(x) = (x^2 + 1)/(x - 1) = x + 1 + 2/(x - 1)
+      b3.create('functiongraph', [function(x) { return (x*x + 1)/(x - 1); }, -4, 0.9], {strokeColor: '#0284c7', strokeWidth: 3, name: 'y = f(x)'});
+      b3.create('functiongraph', [function(x) { return (x*x + 1)/(x - 1); }, 1.1, 6], {strokeColor: '#0284c7', strokeWidth: 3});
+      // TCĐ x = 1 (nét đỏ)
+      b3.create('line', [[1, -5], [1, 7]], {strokeColor: '#dc2626', dash: 3, strokeWidth: 1.8});
+      // TCX y = x + 1 (nét tím)
+      b3.create('functiongraph', [function(x) { return x + 1; }, -4, 6], {strokeColor: '#9333ea', dash: 3, strokeWidth: 2, name: 'TCX y = x + 1'});
+      b3.create('point', [0, 1], {name: 'TCX y = x + 1', color: '#9333ea', size: 4, fixed: true, label: {offset: [-70, 15]}});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson3JSXGraph);
+  } else {
+    initLesson3JSXGraph();
+  }
+</script>

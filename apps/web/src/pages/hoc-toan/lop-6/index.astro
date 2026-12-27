@@ -1,0 +1,40 @@
+---
+import ThcsLessonLayout from '../../../layouts/ThcsLessonLayout.astro';
+import { curriculumData } from '../../../lib/hoc-toan/thcs/curriculum';
+
+const grade = curriculumData['lop6'];
+---
+
+<ThcsLessonLayout schemaType="Course"
+  title={grade.title}
+  currentSlug="lop6"
+>
+  <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border-radius: 20px; padding: 3rem 2rem; margin-bottom: 2rem; text-align: center; border: 2px solid #bfdbfe;">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem; color: #1e3a8a;">Toán Lớp 6</h1>
+    <p style="font-size: 1.1rem; color: #1e40af; max-width: 600px; margin: 0 auto;">
+      Chào mừng bạn đến với chương trình Toán Lớp 6! Bắt đầu hành trình bằng cách chọn một bài học trong thanh điều hướng bên trái.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+    {grade.volumes.map(vol => (
+      <div style="background: white; border-radius: 16px; border: 1px solid #e2e8f0; padding: 1.5rem;">
+        <h3 style="color: #3b82f6; margin-bottom: 1rem; border-bottom: 2px dashed #e2e8f0; padding-bottom: 0.5rem;">{vol.title}</h3>
+        {vol.chapters.map(chap => (
+          <div style="margin-bottom: 1rem;">
+            <div class="grade-chapter-title">{chap.title}</div>
+            <ul class="grade-lesson-list">
+              {chap.lessons.map(lesson => (
+                <li class="grade-lesson-item">
+                  <a href={lesson.href} class="grade-lesson-link">
+                    {lesson.title.replace(' (Demo)', '')}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</ThcsLessonLayout>

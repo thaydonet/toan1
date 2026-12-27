@@ -1,0 +1,215 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-9-on-tap-chuong-9.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-9/on-tap-chuong-9'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-9/on-tap-chuong-9');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-tóm-tắt-lý-thuyết-trọng-tâm", "title": "I. Tóm tắt lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-không-gian-mẫu-và-biến-cố", "title": "1. Không gian mẫu & Biến cố", "level": 3 },
+  { "id": "2-xác-suất-của-biến-cố", "title": "2. Xác suất của biến cố", "level": 3 },
+  { "id": "3-tính-chất-của-xác-suất", "title": "3. Tính chất của xác suất & Biến cố đối", "level": 3 },
+  { "id": "ii-dạng-toán-tổng-hợp-chương-ix", "title": "II. Dạng toán tổng hợp Chương IX", "level": 2 },
+  { "id": "-dạng-1-tính-xác-suất-của-biến-cố-bằng-tổ-hợp-và-chỉnh-hợp", "title": "🔷 Dạng 1: Tính xác suất bằng Tổ hợp & Chỉnh hợp", "level": 3 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tính-xác-suất-bằng-phương-pháp-biến-cố-đối", "title": "🔷 Dạng 2: Tính xác suất bằng Biến cố đối", "level": 3 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp Chương IX", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-lý-thuyết-trọng-tâm">I. Tóm tắt lý thuyết trọng tâm Chương IX</h2>
+
+<h3 id="1-không-gian-mẫu-và-biến-cố">1. Không gian mẫu & Biến cố</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Cần nhớ về Phép thử & Biến cố</div>
+  <div class="content-box__body">
+    <p>• Không gian mẫu $\\Omega$ là tập hợp tất cả các kết quả có thể xảy ra của phép thử.</p>
+    <p>• Biến cố $A$ là tập con của $\\Omega$ ($A \\subset \\Omega$).</p>
+    <p>• Biến cố đối $\\overline{A} = \\Omega \\setminus A$.</p>
+  </div>
+</div>
+
+<h3 id="2-xác-suất-của-biến-cố">2. Xác suất của biến cố</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức cổ điển</div>
+  <div class="content-box__body">
+    <p style="text-align: center;">$P(A) = \\frac{n(A)}{n(\\Omega)}$</p>
+    <p>trong đó $n(A)$ là số kết quả thuận lợi cho $A$, $n(\\Omega)$ là số kết quả đồng khả năng.</p>
+  </div>
+</div>
+
+<h3 id="3-tính-chất-của-xác-suất">3. Tính chất của xác suất & Biến cố đối</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tính chất quan trọng</div>
+  <div class="content-box__body">
+    <p>• $0 \\le P(A) \\le 1$; $P(\\emptyset) = 0$, $P(\\Omega) = 1$.</p>
+    <p>• Công thức biến cố đối: $P(A) = 1 - P(\\overline{A})$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-dạng-toán-tổng-hợp-chương-ix">II. Dạng toán tổng hợp Chương IX</h2>
+
+<h3 id="-dạng-1-tính-xác-suất-của-biến-cố-bằng-tổ-hợp-và-chỉnh-hợp">🔷 Dạng 1: Tính xác suất bằng Tổ hợp & Chỉnh hợp</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Một bình chứa 7 viên bi đỏ và 5 viên bi xanh. Lấy ngẫu nhiên 4 viên bi. Tính xác suất để lấy được đúng 2 viên bi đỏ và 2 viên bi xanh.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng số bi là $7 + 5 = 12$ viên.</p>
+        <p>• $n(\\Omega) = C_{12}^4 = 495$.</p>
+        <p>• $n(A) = C_7^2 \\times C_5^2 = 21 \\times 10 = 210$.</p>
+        <p>• Xác suất $P(A) = \\frac{210}{495} = \\frac{14}{33}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Từ một hộp chứa 10 thẻ được đánh số từ 1 đến 10, chọn ngẫu nhiên 2 thẻ. Tính xác suất để tổng 2 số ghi trên 2 thẻ là một số lẻ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Có 5 thẻ lẻ ($1, 3, 5, 7, 9$) và 5 thẻ chẵn ($2, 4, 6, 8, 10$).</p>
+        <p>• $n(\\Omega) = C_{10}^2 = 45$.</p>
+        <p>• Tổng 2 số là số lẻ $\\iff$ chọn 1 thẻ lẻ và 1 thẻ chẵn: $n(A) = C_5^1 \\times C_5^1 = 5 \\times 5 = 25$.</p>
+        <p>• Xác suất $P(A) = \\frac{25}{45} = \\frac{5}{9}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h3 id="-dạng-2-tính-xác-suất-bằng-phương-pháp-biến-cố-đối">🔷 Dạng 2: Tính xác suất bằng Biến cố đối</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Chọn ngẫu nhiên 3 học sinh từ một nhóm gồm 5 học sinh giỏi Toán và 4 học sinh giỏi Văn. Tính xác suất để trong 3 học sinh chọn ra có ít nhất 1 học sinh giỏi Toán.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n(\\Omega) = C_9^3 = 84$.</p>
+        <p>• Biến cố đối $\\overline{A}$: "Không có học sinh giỏi Toán nào được chọn" (cả 3 đều giỏi Văn).</p>
+        <p>• $n(\\overline{A}) = C_4^3 = 4 \\implies P(\\overline{A}) = \\frac{4}{84} = \\frac{1}{21}$.</p>
+        <p>• Xác suất $P(A) = 1 - \\frac{1}{21} = \\frac{20}{21}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Gieo một con súc sắc 3 lần. Tính xác suất để có ít nhất 1 lần xuất hiện mặt 6 chấm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n(\\Omega) = 6^3 = 216$.</p>
+        <p>• Biến cố đối $\\overline{A}$: "Cả 3 lần đều không xuất hiện mặt 6 chấm". Mỗi lần gieo có 5 mặt không phải 6.</p>
+        <p>• $n(\\overline{A}) = 5^3 = 125 \\implies P(\\overline{A}) = \\frac{125}{216}$.</p>
+        <p>• $P(A) = 1 - \\frac{125}{216} = \\frac{91}{216}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp Chương IX</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Chương IX</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Chọn ngẫu nhiên một số tự nhiên có 3 chữ số khác nhau lập từ các chữ số $1, 2, 3, 4, 5, 6$. Tính xác suất để số chọn được là một số chia hết cho 5.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Không gian mẫu: Số các số có 3 chữ số khác nhau chọn từ 6 chữ số: $n(\\Omega) = A_6^3 = 120$.</p>
+        <p>• Gọi $A$ là biến cố số chọn được chia hết cho 5. Dạng $\\overline{abc}$ chia hết cho 5 $\\implies c = 5$ (1 cách).</p>
+        <p>• $a$ và $b$ được chọn từ 5 chữ số còn lại: $A_5^2 = 20$ cách $\\implies n(A) = 20$.</p>
+        <p>• Xác suất $P(A) = \\frac{20}{120} = \\frac{1}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập chương IX'}
+  description={`Tóm tắt lý thuyết và bài tập tự luyện ${lesson?.title || 'Ôn tập chương IX'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương IX: Tính xác suất theo định nghĩa cổ điển'}
+  activeSlug="chuong-9/on-tap-chuong-9"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức Ôn tập chương IX. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập chương IX</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-9/bai-27-thuc-hanh-xac-suat/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 27: Thực hành xác suất</span>
+          </span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { ThptBankPracticePanel } from '../ThptBankPracticePanel';
+import { navigation } from '../../../lib/hoc-toan/thpt/navigation';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../../../lib/seo';
+import '../../../styles/thpt-lesson.css';
+
+interface Props {
+  grade: 10 | 11 | 12;
+}
+
+const { grade } = Astro.props;
+const gradeNav = navigation.find((g) => g.grade === grade)!;
+const canonicalPath = `/hoc-toan/lop-${grade}/`;
+const lessonCount = gradeNav.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0);
+const regularChapters = gradeNav.chapters.filter((ch) => !ch.title.includes('Chuyên đề'));
+const specialChapters = gradeNav.chapters.filter((ch) => ch.title.includes('Chuyên đề'));
+
+const colors: Record<10 | 11 | 12, { heroCls: string; cardCls: string; dotCls: string; textCls: string }> = {
+  10: {
+    heroCls: 'background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;',
+    cardCls: 'background: #eff6ff; border-bottom: 1px solid #bfdbfe;',
+    dotCls: 'background: #2563eb; color: #fff;',
+    textCls: 'color: #1d4ed8;',
+  },
+  11: {
+    heroCls: 'background: linear-gradient(135deg, #065f46, #059669); color: #fff;',
+    cardCls: 'background: #ecfdf5; border-bottom: 1px solid #a7f3d0;',
+    dotCls: 'background: #059669; color: #fff;',
+    textCls: 'color: #047857;',
+  },
+  12: {
+    heroCls: 'background: linear-gradient(135deg, #7f1d1d, #dc2626); color: #fff;',
+    cardCls: 'background: #fef2f2; border-bottom: 1px solid #fecaca;',
+    dotCls: 'background: #dc2626; color: #fff;',
+    textCls: 'color: #b91c1c;',
+  },
+};
+const theme = colors[grade];
+const firstLessonSlug = gradeNav.chapters[0]?.lessons[0]?.slug ?? '';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Course',
+      name: `Học Toán ${grade} Kết nối tri thức`,
+      description: `Toàn bộ ${lessonCount} bài học Toán ${grade} Kết nối tri thức (${regularChapters.length} chương${specialChapters.length > 0 ? ` và ${specialChapters.length} chuyên đề` : ''}) gồm lý thuyết, dạng toán, ví dụ minh họa, đồ thị JSXGraph và trắc nghiệm động.`,
+      url: toAbsoluteUrl(canonicalPath),
+      educationalLevel: `Toán ${grade}`,
+      isAccessibleForFree: true,
+      inLanguage: 'vi',
+    },
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Học Toán', path: '/hoc-toan/' },
+      { name: `Toán ${grade}`, path: canonicalPath },
+    ]),
+  ],
+};
+---
+
+<BaseLayout
+  title={`Học Toán ${grade} Kết nối tri thức — ${lessonCount} bài học | TOAN1.COM`}
+  description={`Lộ trình Học Toán ${grade} Kết nối tri thức gồm ${regularChapters.length} chương${specialChapters.length > 0 ? `, ${specialChapters.length} chuyên đề` : ''} và ${lessonCount} bài học có lý thuyết, ví dụ chi tiết, đồ thị tương tác JSXGraph và trắc nghiệm động.`}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <div class="thpt-lesson-scope" style="padding: 1.5rem 1rem 3rem;">
+    <div style="max-width: 1080px; margin: 0 auto;">
+      <nav
+        style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;"
+        aria-label="Đường dẫn"
+      >
+        <a href="/hoc-toan/" style="color:var(--accent); font-weight:600; text-decoration:none;">Học Toán</a>
+        <span aria-hidden="true">›</span>
+        <a href="/hoc-toan/?cap=thpt" style="color:var(--accent); font-weight:600; text-decoration:none;">THPT</a>
+        <span aria-hidden="true">›</span>
+        <span>Toán {grade}</span>
+      </nav>
+
+      <section style={`${theme.heroCls} border-radius: 1.25rem; padding: 2.25rem 2rem; margin-bottom: 1.75rem;`}>
+        <div style="display:inline-block; padding:0.25rem 0.75rem; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); border-radius:999px; font-size:0.8rem; font-weight:700; margin-bottom:0.75rem;">
+          {gradeNav.emoji} THPT · KẾT NỐI TRI THỨC
+        </div>
+        <h1 style="font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight:800; margin:0 0 0.5rem; color:#fff;">
+          Toán {grade}
+        </h1>
+        <p style="opacity:0.92; line-height:1.65; margin:0 0 1.25rem; max-width:720px;">
+          {regularChapters.length} chương chính
+          {specialChapters.length > 0 ? ` + ${specialChapters.length} chuyên đề học tập` : ''} ·{' '}
+          {lessonCount} bài học đầy đủ lý thuyết, dạng toán, ví dụ từng bước, đồ thị tương tác
+          JSXGraph và bài tập trắc nghiệm động.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+          {
+            firstLessonSlug && (
+              <a
+                href={`/hoc-toan/lop-${grade}/${firstLessonSlug}/`}
+                style="display:inline-block; padding:0.65rem 1.35rem; background:rgba(255,255,255,0.22); border:1.5px solid rgba(255,255,255,0.45); border-radius:999px; font-weight:700; font-size:0.9rem; color:#fff; text-decoration:none;"
+              >
+                Bắt đầu Bài 1 →
+              </a>
+            )
+          }
+          <a
+            href="/giai-toan/"
+            style="display:inline-block; padding:0.65rem 1.2rem; background:rgba(15,23,42,0.22); border:1px solid rgba(255,255,255,0.35); border-radius:999px; font-weight:700; font-size:0.88rem; color:#fff; text-decoration:none;"
+          >
+            🧮 Máy tính Super
+          </a>
+          <a
+            href={`/dau-truong-toan/lop-${grade}/`}
+            style="display:inline-block; padding:0.65rem 1.2rem; background:rgba(15,23,42,0.22); border:1px solid rgba(255,255,255,0.35); border-radius:999px; font-weight:700; font-size:0.88rem; color:#fff; text-decoration:none;"
+          >
+            🏆 Đấu trường Toán {grade}
+          </a>
+        </div>
+      </section>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.15rem;">
+        {
+          gradeNav.chapters.map((chapter, ci) => (
+            <section
+              style="background:var(--bg-card); border:1px solid var(--border); border-radius:1rem; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.05);"
+            >
+              <div style={`${theme.cardCls} display:flex; align-items:center; gap:0.7rem; padding:0.85rem 1.1rem;`}>
+                <span
+                  style={`${theme.dotCls} display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; font-size:0.78rem; font-weight:800; flex-shrink:0;`}
+                >
+                  {ci + 1}
+                </span>
+                <h2 style={`${theme.textCls} font-size:0.96rem; font-weight:800; margin:0;`}>
+                  {chapter.title}
+                </h2>
+              </div>
+              <ul style="list-style:none; margin:0; padding:0.65rem 1.1rem 0.9rem; display:flex; flex-direction:column; gap:0.35rem;">
+                {chapter.lessons.map((lesson) => (
+                  <li>
+                    <a
+                      href={`/hoc-toan/lop-${grade}/${lesson.slug}/`}
+                      style="display:flex; align-items:center; gap:0.5rem; color:var(--text); font-size:0.88rem; padding:0.32rem 0.4rem; border-radius:0.45rem; text-decoration:none;"
+                    >
+                      <span style={`${theme.textCls} font-weight:700;`}>›</span>
+                      <span>{lesson.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+
+      <section id="ngan-hang-d1" style="margin-top: 2rem;">
+        <ThptBankPracticePanel client:visible grade={grade} />
+      </section>
+    </div>
+  </div>
+</BaseLayout>

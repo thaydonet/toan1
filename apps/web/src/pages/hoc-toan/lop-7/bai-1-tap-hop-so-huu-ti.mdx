@@ -1,0 +1,848 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 1: Tập hợp các số hữu tỉ"
+description: "Khái niệm số hữu tỉ, biểu diễn trên trục số, số đối và so sánh số hữu tỉ - Toán 7 KNTT Chương 1"
+grade: "Lớp 7"
+chapter: "Chương I: Số hữu tỉ"
+currentSlug: "lop7/bai-1-tap-hop-so-huu-ti"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import FractionPie from '../../../components/hoc-toan/thcs/interactive/FractionPie';
+import SoHuuTiInteractive from '../../../components/hoc-toan/thcs/interactive/SoHuuTiInteractive';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Số hữu tỉ là số có thể viết dưới dạng:",
+    option_a: "$\\dfrac{a}{b}$ với $a, b \\in \\mathbb{Z}$, $b \\neq 0$",
+    option_b: "$\\dfrac{a}{b}$ với $a, b \\in \\mathbb{N}$",
+    option_c: "$\\dfrac{a}{b}$ với $a, b \\in \\mathbb{N}^*$",
+    option_d: "$a + b$ với $a, b \\in \\mathbb{Z}$",
+    correct_option: "A",
+    explanation: "Số hữu tỉ là số viết được dưới dạng phân số $\\dfrac{a}{b}$ với $a, b$ là các số nguyên và $b \\neq 0$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tập hợp các số hữu tỉ được ký hiệu là:",
+    option_a: "$\\mathbb{Q}$",
+    option_b: "$\\mathbb{N}$",
+    option_c: "$\\mathbb{Z}$",
+    option_d: "$\\mathbb{R}$",
+    correct_option: "A",
+    explanation: "Tập hợp các số hữu tỉ được ký hiệu là $\\mathbb{Q}$ (chữ cái đầu của từ *quotient* - thương).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số nào sau đây **KHÔNG** là số hữu tỉ?",
+    option_a: "$-\\dfrac{3}{4}$",
+    option_b: "$\\sqrt{2}$",
+    option_c: "$0,\\!5$",
+    option_d: "$0$",
+    correct_option: "B",
+    explanation: "$\\sqrt{2} \\approx 1,4142135...$ là số thập phân vô hạn không tuần hoàn nên không viết được dưới dạng $\\dfrac{a}{b}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những số nào sau đây là số hữu tỉ?",
+    option_a: "$\\dfrac{2}{3}$",
+    option_b: "$-7$",
+    option_c: "$0$",
+    option_d: "$0,\\!5$",
+    correct_option: "A,B,C,D",
+    explanation: "Tất cả đều là số hữu tỉ: $\\dfrac{2}{3}$; $-7 = \\dfrac{-7}{1}$; $0 = \\dfrac{0}{1}$; $0,\\!5 = \\dfrac{1}{2}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khẳng định nào đúng về mối quan hệ giữa các tập hợp số?",
+    option_a: "$\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q}$",
+    option_b: "$\\mathbb{Q} \\subset \\mathbb{Z} \\subset \\mathbb{N}$",
+    option_c: "$\\mathbb{Z} \\subset \\mathbb{N} \\subset \\mathbb{Q}$",
+    option_d: "$\\mathbb{N} \\subset \\mathbb{Q} \\subset \\mathbb{Z}$",
+    correct_option: "A",
+    explanation: "Mọi số tự nhiên đều là số nguyên và mọi số nguyên đều là số hữu tỉ, nên $\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số đối của $-\\dfrac{3}{5}$ là:",
+    option_a: "$\\dfrac{3}{5}$",
+    option_b: "$-\\dfrac{5}{3}$",
+    option_c: "$\\dfrac{5}{3}$",
+    option_d: "$-\\dfrac{3}{5}$",
+    correct_option: "A",
+    explanation: "Số đối của $-\\dfrac{3}{5}$ là $\\dfrac{3}{5}$ vì $-\\dfrac{3}{5} + \\dfrac{3}{5} = 0$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số đối của số hữu tỉ $x = \\dfrac{!a!}{!b!}$ là:",
+    option_a: "$-\\dfrac{!a!}{!b!}$",
+    option_b: "$\\dfrac{!b!}{!a!}$",
+    option_c: "$\\dfrac{!a!}{!b!}$",
+    option_d: "$-\\dfrac{!b!}{!a!}$",
+    correct_option: "A",
+    explanation: "Số đối của $\\dfrac{!a!}{!b!}$ là $-\\dfrac{!a!}{!b!}$ vì $\\dfrac{!a!}{!b!} + \\left(-\\dfrac{!a!}{!b!}\\right) = 0$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "So sánh hai số hữu tỉ cùng mẫu: $x = \\dfrac{!a!}{7}$ và $y = \\dfrac{{tinh: !a! + 1}}{7}$ (với $!a!$ nguyên dương). Kết quả đúng là:",
+    option_a: "$x > y$",
+    option_b: "$x < y$",
+    option_c: "$x = y$",
+    option_d: "Không so sánh được",
+    correct_option: "B",
+    explanation: "Hai phân số cùng mẫu dương $7$, so sánh tử số: $!a! < {tinh: !a! + 1}$ nên $x < y$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Trong các số sau, số hữu tỉ nào là số hữu tỉ âm?",
+    option_a: "$\\dfrac{5}{6}$",
+    option_b: "$0$",
+    option_c: "$-\\dfrac{3}{4}$",
+    option_d: "$2,\\!5$",
+    correct_option: "C",
+    explanation: "Số hữu tỉ âm là số nhỏ hơn $0$. $-\\dfrac{3}{4} < 0$ nên là số hữu tỉ âm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trên trục số, điểm biểu diễn số hữu tỉ $\\dfrac{3}{4}$ nằm giữa hai số nguyên nào?",
+    option_a: "$-1$ và $0$",
+    option_b: "$0$ và $1$",
+    option_c: "$1$ và $2$",
+    option_d: "$3$ và $4$",
+    correct_option: "B",
+    explanation: "Vì $0 < \\dfrac{3}{4} < 1$ nên điểm biểu diễn $\\dfrac{3}{4}$ nằm giữa hai số nguyên $0$ và $1$ trên trục số.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Số hữu tỉ — Mở rộng thế giới số</h3>
+
+Từ số tự nhiên đến số nguyên, giờ đây chúng ta tiếp tục khám phá thế giới số với số hữu tỉ!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔢</div>
+    <strong>Số tự nhiên</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$\mathbb{N} = \{0, 1, 2, 3, ...\}$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➖</div>
+    <strong>Số nguyên</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$\mathbb{Z} = \{..., -2, -1, 0, 1, 2, ...\}$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Số hữu tỉ</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$\mathbb{Q} = \{\dfrac{a}{b} \mid a, b \in \mathbb{Z}, b \neq 0\}$</p>
+  </div>
+</div>
+
+**Em có biết?** Trong cuộc sống, em gặp rất nhiều số hữu tỉ: nửa chiếc bánh ($\dfrac{1}{2}$), nhiệt độ $-5°C$, giá $12,\!5$ nghìn đồng, vận tốc $60$ km/h... Tất cả đều có thể viết dưới dạng phân số $\dfrac{a}{b}$.
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem">📖 1. Khái niệm số hữu tỉ</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Số hữu tỉ là số viết được dưới dạng phân số $\dfrac{a}{b}$ với $a, b \in \mathbb{Z}$ và $b \neq 0$.
+
+Tập hợp các số hữu tỉ được ký hiệu là $\mathbb{Q}$.
+
+</div>
+
+**Ví dụ 1:** Trong các số $\dfrac{3}{4}$; $-7$; $0$; $0,\!5$, số nào là số hữu tỉ?
+
+*Lời giải:* Cả bốn số đều là số hữu tỉ, vì:
+
+- $\dfrac{3}{4}$ là một phân số nên là số hữu tỉ.
+- $-7 = \dfrac{-7}{1}$ (viết được dưới dạng phân số).
+- $0 = \dfrac{0}{1}$.
+- $0,\!5 = \dfrac{5}{10} = \dfrac{1}{2}$.
+
+**Ví dụ 2:** Các số $\sqrt{2}$ và $\pi$ có phải là số hữu tỉ không?
+
+*Lời giải:* Không. Vì $\sqrt{2} = 1,4142135...$ và $\pi = 3,14159...$ là những số thập phân vô hạn **không tuần hoàn**, không thể viết được dưới dạng phân số $\dfrac{a}{b}$ với $a, b \in \mathbb{Z}$, $b \neq 0$.
+
+**Ví dụ 3:** Viết mỗi số sau dưới dạng phân số $\dfrac{a}{b}$ với $a, b \in \mathbb{Z}$, $b > 0$:
+
+*Lời giải:*
+
+- $5 = \dfrac{5}{1}$
+- $-3 = \dfrac{-3}{1}$
+- $0,\!25 = \dfrac{25}{100} = \dfrac{1}{4}$
+- $-1,\!5 = \dfrac{-15}{10} = \dfrac{-3}{2}$
+
+**Hình vẽ minh họa:** Mỗi số đã cho đều "đổi dạng" về phân số:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="560" height="200" viewBox="0 0 560 200" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <rect x="30" y="18" width="140" height="36" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="100" y="41" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a">5</text>
+  <rect x="240" y="18" width="160" height="36" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="320" y="41" font-size="17" font-weight="bold" text-anchor="middle" fill="#065f46">5/1</text>
+
+  <rect x="30" y="66" width="140" height="36" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="100" y="89" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a">-3</text>
+  <rect x="240" y="66" width="160" height="36" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="320" y="89" font-size="17" font-weight="bold" text-anchor="middle" fill="#065f46">-3/1</text>
+
+  <rect x="30" y="114" width="140" height="36" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="100" y="137" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a">0,25</text>
+  <rect x="240" y="114" width="160" height="36" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="320" y="137" font-size="17" font-weight="bold" text-anchor="middle" fill="#065f46">1/4</text>
+
+  <rect x="30" y="162" width="140" height="36" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="100" y="185" font-size="17" font-weight="bold" text-anchor="middle" fill="#1e3a8a">-1,5</text>
+  <rect x="240" y="162" width="160" height="36" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="320" y="185" font-size="17" font-weight="bold" text-anchor="middle" fill="#065f46">-3/2</text>
+
+  <line x1="180" y1="36" x2="228" y2="36" stroke="#94a3b8" stroke-width="2"/>
+  <polygon points="228,36 220,31 220,41" fill="#94a3b8"/>
+  <line x1="180" y1="84" x2="228" y2="84" stroke="#94a3b8" stroke-width="2"/>
+  <polygon points="228,84 220,79 220,89" fill="#94a3b8"/>
+  <line x1="180" y1="132" x2="228" y2="132" stroke="#94a3b8" stroke-width="2"/>
+  <polygon points="228,132 220,127 220,137" fill="#94a3b8"/>
+  <line x1="180" y1="180" x2="228" y2="180" stroke="#94a3b8" stroke-width="2"/>
+  <polygon points="228,180 220,175 220,185" fill="#94a3b8"/>
+</svg>
+</div>
+
+**Nhận xét quan trọng:**
+
+- Mọi số nguyên đều là số hữu tỉ (viết được với mẫu số là 1).
+- Mọi số tự nhiên đều là số hữu tỉ.
+- Mọi phân số đều là số hữu tỉ.
+- Mọi số thập phân hữu hạn đều là số hữu tỉ.
+
+<h3 id="cac-cach-viet" style="margin-top:2rem;">✍️ 2. Cách viết khác nhau của số hữu tỉ</h3>
+
+<div class="box-dinh-nghia">
+
+**Tính chất của phân số bằng nhau:** Nếu nhân (hoặc chia) cả tử và mẫu của một phân số với cùng một số nguyên khác 0, ta được một phân số bằng phân số đã cho.
+
+$$\dfrac{a}{b} = \dfrac{a \cdot m}{b \cdot m} = \dfrac{a : n}{b : n} \quad (m, n \in \mathbb{Z}^*; \ b \neq 0)$$
+
+</div>
+
+Vì thế, **mỗi số hữu tỉ có nhiều cách viết khác nhau**, nhưng chúng đều biểu diễn cùng một giá trị.
+
+**Ví dụ 1:** Số hữu tỉ $\dfrac{1}{2}$ có thể viết dưới nhiều dạng:
+
+$$\dfrac{1}{2} = \dfrac{2}{4} = \dfrac{3}{6} = \dfrac{4}{8} = \dfrac{-1}{-2} = 0,\!5$$
+
+**Ví dụ 2:** Số nguyên $-2$ có thể viết thành:
+
+$$-2 = \dfrac{-2}{1} = \dfrac{-4}{2} = \dfrac{2}{-1} = \dfrac{-6}{3}$$
+
+**Ví dụ 3:** Viết ba phân số bằng phân số $\dfrac{2}{3}$.
+
+*Lời giải:* $\dfrac{2}{3} = \dfrac{4}{6} = \dfrac{6}{9} = \dfrac{8}{12}$ (nhân cả tử và mẫu lần lượt với 2, 3, 4).
+
+**Hình vẽ minh họa:** Phân số $\dfrac{1}{2} = \dfrac{2}{4} = \dfrac{3}{6}$ đều chiếm nửa hình tròn:
+
+<div style="display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;margin:1.5rem 0;">
+  <FractionPie client:load numerator={1} denominator={2} size={120} />
+  <FractionPie client:load numerator={2} denominator={4} size={120} />
+  <FractionPie client:load numerator={3} denominator={6} size={120} />
+</div>
+
+<h3 id="bieu-dien" style="margin-top:2rem;">📏 3. Biểu diễn số hữu tỉ trên trục số</h3>
+
+Giống như số nguyên, mỗi số hữu tỉ được biểu diễn bởi **một điểm duy nhất** trên trục số.
+
+**Cách làm:** Để biểu diễn số hữu tỉ $\dfrac{a}{b}$ ($b > 0$), ta chia đoạn thẳng đơn vị thành $b$ phần bằng nhau, rồi lấy điểm cách điểm 0 một khoảng bằng $\lvert a \rvert$ phần (về bên phải nếu $a > 0$, về bên trái nếu $a < 0$).
+
+**Ví dụ 1:** Biểu diễn $\dfrac{3}{4}$ trên trục số.
+
+Chia đoạn thẳng đơn vị thành 4 phần bằng nhau, lấy 3 phần về phía bên phải điểm 0:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="600" height="120" viewBox="0 0 600 120" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="50" y1="60" x2="550" y2="60" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="550,60 540,55 540,65" fill="#1f2937"/>
+
+  <line x1="150" y1="50" x2="150" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="150" y="90" font-size="16" text-anchor="middle" fill="#1f2937">0</text>
+
+  <line x1="450" y1="50" x2="450" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="450" y="90" font-size="16" text-anchor="middle" fill="#1f2937">1</text>
+
+  <line x1="225" y1="55" x2="225" y2="65" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="300" y1="55" x2="300" y2="65" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="375" y1="55" x2="375" y2="65" stroke="#94a3b8" stroke-width="1"/>
+
+  <circle cx="375" cy="60" r="6" fill="#3b82f6"/>
+  <text x="375" y="35" font-size="16" font-weight="bold" text-anchor="middle" fill="#3b82f6">3/4</text>
+</svg>
+</div>
+
+**Ví dụ 2:** Biểu diễn $-\dfrac{1}{2}$ trên trục số.
+
+Chia đoạn thẳng đơn vị thành 2 phần bằng nhau, lấy 1 phần về phía bên trái điểm 0:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="600" height="120" viewBox="0 0 600 120" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="50" y1="60" x2="550" y2="60" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="550,60 540,55 540,65" fill="#1f2937"/>
+
+  <line x1="150" y1="50" x2="150" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="150" y="90" font-size="16" text-anchor="middle" fill="#1f2937">-1</text>
+
+  <line x1="300" y1="50" x2="300" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="300" y="90" font-size="16" text-anchor="middle" fill="#1f2937">0</text>
+
+  <line x1="450" y1="50" x2="450" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="450" y="90" font-size="16" text-anchor="middle" fill="#1f2937">1</text>
+
+  <line x1="225" y1="55" x2="225" y2="65" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="375" y1="55" x2="375" y2="65" stroke="#94a3b8" stroke-width="1"/>
+
+  <circle cx="225" cy="60" r="6" fill="#3b82f6"/>
+  <text x="225" y="35" font-size="16" font-weight="bold" text-anchor="middle" fill="#3b82f6">-1/2</text>
+</svg>
+</div>
+
+**Ví dụ 3:** Biểu diễn $\dfrac{5}{2}$ trên trục số.
+
+Ta có $\dfrac{5}{2} = 2,\!5$. Chia mỗi đoạn đơn vị thành 2 phần bằng nhau, lấy 5 phần bắt đầu từ 0 về bên phải:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="600" height="120" viewBox="0 0 600 120" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="50" y1="60" x2="560" y2="60" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="560,60 550,55 550,65" fill="#1f2937"/>
+
+  <line x1="80" y1="50" x2="80" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="80" y="90" font-size="16" text-anchor="middle" fill="#1f2937">0</text>
+
+  <line x1="240" y1="50" x2="240" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="240" y="90" font-size="16" text-anchor="middle" fill="#1f2937">1</text>
+
+  <line x1="400" y1="50" x2="400" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="400" y="90" font-size="16" text-anchor="middle" fill="#1f2937">2</text>
+
+  <line x1="560" y1="50" x2="560" y2="70" stroke="#1f2937" stroke-width="2"/>
+  <text x="560" y="90" font-size="16" text-anchor="middle" fill="#1f2937">3</text>
+
+  <line x1="160" y1="55" x2="160" y2="65" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="320" y1="55" x2="320" y2="65" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="480" y1="55" x2="480" y2="65" stroke="#94a3b8" stroke-width="1"/>
+
+  <circle cx="480" cy="60" r="6" fill="#3b82f6"/>
+  <text x="480" y="35" font-size="16" font-weight="bold" text-anchor="middle" fill="#3b82f6">5/2</text>
+</svg>
+</div>
+
+<div class="box-dinh-ly">
+
+**Chú ý:** Trên trục số, **điểm biểu diễn số hữu tỉ $x$** được gọi là điểm $x$. Mỗi số hữu tỉ ứng với đúng một điểm trên trục số, và ngược lại mỗi điểm trên trục số biểu diễn đúng một số hữu tỉ.
+
+</div>
+
+<h3 id="so-doi" style="margin-top:2rem;">↔️ 4. Số đối của số hữu tỉ</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Hai số hữu tỉ gọi là đối nhau nếu tổng của chúng bằng 0.
+
+Số đối của số hữu tỉ $x$ được ký hiệu là $-x$.
+
+</div>
+
+**Ví dụ 1:** Số đối của $\dfrac{3}{4}$ là $-\dfrac{3}{4}$, vì $\dfrac{3}{4} + \left(-\dfrac{3}{4}\right) = 0$.
+
+**Ví dụ 2:** Số đối của $-\dfrac{2}{5}$ là $\dfrac{2}{5}$, vì $-\dfrac{2}{5} + \dfrac{2}{5} = 0$.
+
+**Ví dụ 3:**
+
+- Số đối của $0$ là $0$.
+- Số đối của $1,\!5$ là $-1,\!5$.
+- Số đối của $-1,\!5$ lại là $1,\!5$.
+
+**Hình vẽ minh họa:** Trên trục số, hai số đối nhau nằm **đối xứng với nhau qua điểm 0**:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="600" height="140" viewBox="0 0 600 140" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="50" y1="75" x2="550" y2="75" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="550,75 540,70 540,80" fill="#1f2937"/>
+
+  <line x1="150" y1="65" x2="150" y2="85" stroke="#1f2937" stroke-width="2"/>
+  <text x="150" y="105" font-size="15" text-anchor="middle" fill="#1f2937">-1</text>
+
+  <line x1="300" y1="60" x2="300" y2="90" stroke="#10b981" stroke-width="3"/>
+  <text x="300" y="118" font-size="16" font-weight="bold" text-anchor="middle" fill="#10b981">0</text>
+
+  <line x1="450" y1="65" x2="450" y2="85" stroke="#1f2937" stroke-width="2"/>
+  <text x="450" y="105" font-size="15" text-anchor="middle" fill="#1f2937">1</text>
+
+  <line x1="200" y1="70" x2="200" y2="80" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="250" y1="70" x2="250" y2="80" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="350" y1="70" x2="350" y2="80" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="400" y1="70" x2="400" y2="80" stroke="#94a3b8" stroke-width="1"/>
+
+  <line x1="200" y1="75" x2="400" y2="75" stroke="#a7f3d0" stroke-width="2" stroke-dasharray="5,4"/>
+
+  <circle cx="200" cy="75" r="6" fill="#059669"/>
+  <text x="200" y="45" font-size="15" font-weight="bold" text-anchor="middle" fill="#059669">-2/3</text>
+
+  <circle cx="400" cy="75" r="6" fill="#3b82f6"/>
+  <text x="400" y="45" font-size="15" font-weight="bold" text-anchor="middle" fill="#3b82f6">2/3</text>
+</svg>
+</div>
+
+**Tính chất:** $x + (-x) = 0$ với mọi $x \in \mathbb{Q}$.
+
+<h3 id="so-sanh" style="margin-top:2rem;">⚖️ 5. So sánh hai số hữu tỉ</h3>
+
+<div class="box-dinh-nghia">
+
+**Cách so sánh hai số hữu tỉ:**
+
+- Viết hai số hữu tỉ dưới dạng hai phân số có **cùng mẫu số dương**, rồi so sánh hai tử số.
+- Trên trục số, **số hữu tỉ nhỏ hơn nằm bên trái** số hữu tỉ lớn hơn.
+
+</div>
+
+<div class="box-dinh-nghia" style="margin-top:1rem;">
+
+**Số hữu tỉ dương, âm:**
+
+- Số hữu tỉ **lớn hơn 0** gọi là số hữu tỉ dương.
+- Số hữu tỉ **nhỏ hơn 0** gọi là số hữu tỉ âm.
+- Số $0$ không là số hữu tỉ dương cũng không là số hữu tỉ âm.
+
+</div>
+
+**Ví dụ 1:** So sánh $\dfrac{1}{2}$ và $\dfrac{3}{4}$.
+
+*Lời giải:* Quy đồng mẫu dương: MSC = 4, ta có $\dfrac{1}{2} = \dfrac{2}{4}$.
+
+Vì $2 < 3$ nên $\dfrac{2}{4} < \dfrac{3}{4}$, tức là $\dfrac{1}{2} < \dfrac{3}{4}$.
+
+**Ví dụ 2:** So sánh $-\dfrac{1}{2}$ và $-\dfrac{3}{4}$.
+
+*Lời giải:* Quy đồng mẫu dương: MSC = 4, ta có $-\dfrac{1}{2} = -\dfrac{2}{4}$.
+
+Vì $-2 > -3$ (trên trục số, $-2$ nằm bên phải $-3$) nên $-\dfrac{2}{4} > -\dfrac{3}{4}$, tức là $-\dfrac{1}{2} > -\dfrac{3}{4}$.
+
+> 💡 **Lưu ý:** Với hai số âm, số nào có giá trị tuyệt đối lớn hơn thì số đó **nhỏ hơn**.
+
+**Ví dụ 3:** So sánh $\dfrac{3}{5}$ và $0,\!7$.
+
+*Lời giải:* Ta có $0,\!7 = \dfrac{7}{10}$ và $\dfrac{3}{5} = \dfrac{6}{10}$.
+
+Vì $6 < 7$ nên $\dfrac{6}{10} < \dfrac{7}{10}$, tức là $\dfrac{3}{5} < 0,\!7$.
+
+**Hình vẽ minh họa:** Trên trục số, điểm nào nằm bên trái thì biểu diễn số nhỏ hơn:
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="600" height="150" viewBox="0 0 600 150" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="50" y1="80" x2="550" y2="80" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="550,80 540,75 540,85" fill="#1f2937"/>
+
+  <line x1="150" y1="70" x2="150" y2="90" stroke="#1f2937" stroke-width="2"/>
+  <text x="150" y="112" font-size="15" text-anchor="middle" fill="#1f2937">-1</text>
+
+  <line x1="300" y1="70" x2="300" y2="90" stroke="#1f2937" stroke-width="2"/>
+  <text x="300" y="112" font-size="15" text-anchor="middle" fill="#1f2937">0</text>
+
+  <line x1="450" y1="70" x2="450" y2="90" stroke="#1f2937" stroke-width="2"/>
+  <text x="450" y="112" font-size="15" text-anchor="middle" fill="#1f2937">1</text>
+
+  <line x1="112.5" y1="75" x2="112.5" y2="85" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="225" y1="75" x2="225" y2="85" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="337.5" y1="75" x2="337.5" y2="85" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="375" y1="75" x2="375" y2="85" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="412.5" y1="75" x2="412.5" y2="85" stroke="#94a3b8" stroke-width="1"/>
+  <line x1="487.5" y1="75" x2="487.5" y2="85" stroke="#94a3b8" stroke-width="1"/>
+
+  <circle cx="112.5" cy="80" r="6" fill="#ef4444"/>
+  <text x="112.5" y="50" font-size="14" font-weight="bold" text-anchor="middle" fill="#ef4444">-3/4</text>
+
+  <circle cx="225" cy="80" r="6" fill="#f59e0b"/>
+  <text x="225" y="50" font-size="14" font-weight="bold" text-anchor="middle" fill="#f59e0b">-1/2</text>
+
+  <circle cx="375" cy="80" r="6" fill="#3b82f6"/>
+  <text x="375" y="50" font-size="14" font-weight="bold" text-anchor="middle" fill="#3b82f6">1/2</text>
+
+  <circle cx="487.5" cy="80" r="6" fill="#059669"/>
+  <text x="487.5" y="50" font-size="14" font-weight="bold" text-anchor="middle" fill="#059669">3/4</text>
+</svg>
+</div>
+
+<h3 id="moi-quan-he" style="margin-top:2rem;">🔗 6. Mối quan hệ giữa các tập hợp số</h3>
+
+<div class="box-dinh-ly">
+
+**Quan hệ bao hàm:**
+
+$$\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q}$$
+
+Có nghĩa là:
+- Mọi số tự nhiên đều là số nguyên.
+- Mọi số nguyên đều là số hữu tỉ.
+- Mọi số tự nhiên đều là số hữu tỉ.
+
+</div>
+
+**Hình vẽ minh họa (sơ đồ Ven):**
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="420" height="300" viewBox="0 0 420 300" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <ellipse cx="210" cy="150" rx="190" ry="135" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="340" y="38" font-size="18" font-weight="bold" fill="#f59e0b">ℚ</text>
+
+  <ellipse cx="210" cy="150" rx="135" ry="92" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  <text x="295" y="78" font-size="18" font-weight="bold" fill="#3b82f6">ℤ</text>
+
+  <ellipse cx="210" cy="150" rx="82" ry="50" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+  <text x="252" y="130" font-size="18" font-weight="bold" fill="#10b981">ℕ</text>
+
+  <text x="210" y="158" font-size="14" text-anchor="middle" fill="#1f2937">0, 1, 2, 3, ...</text>
+  <text x="158" y="205" font-size="14" text-anchor="middle" fill="#1f2937">-1, -2, -3, ...</text>
+  <text x="102" y="120" font-size="14" text-anchor="middle" fill="#1f2937">-1/2, 2/3, ...</text>
+</svg>
+</div>
+
+**Ví dụ 1:** Điền ký hiệu $\in$ hoặc $\notin$ vào chỗ trống:
+
+- $\dfrac{1}{2} \ \ldots \ \mathbb{Q}$ &nbsp;&nbsp;→&nbsp;&nbsp; $\dfrac{1}{2} \in \mathbb{Q}$
+- $-5 \ \ldots \ \mathbb{N}$ &nbsp;&nbsp;→&nbsp;&nbsp; $-5 \notin \mathbb{N}$ (vì $-5$ là số nguyên âm)
+- $3 \ \ldots \ \mathbb{Z}$ &nbsp;&nbsp;→&nbsp;&nbsp; $3 \in \mathbb{Z}$
+- $0 \ \ldots \ \mathbb{Q}$ &nbsp;&nbsp;→&nbsp;&nbsp; $0 \in \mathbb{Q}$
+
+**Ví dụ 2:** Với các số $\dfrac{3}{4}$; $-2$; $1,\!5$; $\sqrt{2}$, hãy cho biết mỗi số thuộc những tập hợp nào trong các tập hợp $\mathbb{N}$, $\mathbb{Z}$, $\mathbb{Q}$.
+
+*Lời giải:*
+
+- $\dfrac{3}{4} \in \mathbb{Q}$ (không thuộc $\mathbb{N}$, $\mathbb{Z}$).
+- $-2 \in \mathbb{Z}$, $-2 \in \mathbb{Q}$.
+- $1,\!5 = \dfrac{3}{2} \in \mathbb{Q}$.
+- $\sqrt{2}$ không thuộc tập hợp nào trong ba tập hợp trên (vì không phải số hữu tỉ).
+
+**Ví dụ 3:** Viết các số sau dưới dạng phân số rồi xét xem chúng lớn hơn, nhỏ hơn hay bằng 0: $\dfrac{2}{3}$; $-\dfrac{5}{4}$; $0$; $-7$.
+
+*Lời giải:* $\dfrac{2}{3} > 0$ (số hữu tỉ dương); $-\dfrac{5}{4} < 0$ và $-7 < 0$ (số hữu tỉ âm); $0 = 0$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac" style="display:none">Thực hành tương tác</h3>
+
+<SoHuuTiInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan" style="display:none">Các dạng toán</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Nhận biết số hữu tỉ**
+**Phương pháp giải:** Kiểm tra xem số đã cho có viết được dưới dạng phân số $\dfrac{a}{b}$ với $a, b \in \mathbb{Z}$, $b \neq 0$ hay không. Các số nguyên, số tự nhiên, số thập phân hữu hạn, phân số đều là số hữu tỉ.
+
+</div>
+
+**Ví dụ 1:** Trong các số $-\dfrac{3}{4}$; $\dfrac{2}{3}$; $\sqrt{5}$; $0,\!75$; $-2,\!25$, những số nào là số hữu tỉ?
+
+*Lời giải:* $-\dfrac{3}{4}$, $\dfrac{2}{3}$, $0,\!75 = \dfrac{3}{4}$, $-2,\!25 = -\dfrac{9}{4}$ là số hữu tỉ. Còn $\sqrt{5} \approx 2,236...$ không là số hữu tỉ.
+
+**Ví dụ 2:** Cho các số: $-5$; $0$; $\dfrac{7}{2}$; $3,\!14$; $\pi$; $\dfrac{-1}{100}$. Hãy tìm các số là số hữu tỉ.
+
+*Lời giải:* $-5 = \dfrac{-5}{1}$, $0 = \dfrac{0}{1}$, $\dfrac{7}{2}$, $3,\!14 = \dfrac{314}{100} = \dfrac{157}{50}$, $\dfrac{-1}{100}$ đều là số hữu tỉ. $\pi$ không là số hữu tỉ.
+
+**Ví dụ 3:** Khẳng định "Mọi số nguyên đều là số hữu tỉ" đúng hay sai? Vì sao?
+
+*Lời giải:* Đúng. Vì mọi số nguyên $n$ đều viết được dưới dạng $n = \dfrac{n}{1}$ với $n \in \mathbb{Z}$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Viết số hữu tỉ dưới dạng phân số / tìm phân số bằng nhau**
+**Phương pháp giải:** Dùng tính chất: nhân hoặc chia cả tử và mẫu của một phân số với cùng một số nguyên khác 0 thì được phân số bằng phân số đã cho.
+
+</div>
+
+**Ví dụ 1:** Viết các số sau dưới dạng phân số với mẫu số dương: $6$; $-9$; $0$; $0,\!2$; $-1,\!25$.
+
+*Lời giải:* $6 = \dfrac{6}{1}$; $-9 = \dfrac{-9}{1}$; $0 = \dfrac{0}{1}$; $0,\!2 = \dfrac{2}{10} = \dfrac{1}{5}$; $-1,\!25 = \dfrac{-125}{100} = \dfrac{-5}{4}$.
+
+**Ví dụ 2:** Viết ba phân số bằng mỗi phân số sau: $\dfrac{3}{4}$; $-\dfrac{2}{5}$.
+
+*Lời giải:* $\dfrac{3}{4} = \dfrac{6}{8} = \dfrac{9}{12} = \dfrac{12}{16}$; $-\dfrac{2}{5} = \dfrac{-4}{10} = \dfrac{-6}{15} = \dfrac{-8}{20}$.
+
+**Ví dụ 3:** Tìm $x$ biết $\dfrac{x}{7} = \dfrac{-2}{1}$.
+
+*Lời giải:* $\dfrac{x}{7} = \dfrac{-2}{1} \Rightarrow \dfrac{x}{7} = \dfrac{-14}{7} \Rightarrow x = -14$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 3: Biểu diễn số hữu tỉ trên trục số**
+**Phương pháp giải:** Viết số hữu tỉ dưới dạng phân số $\dfrac{a}{b}$ ($b > 0$), chia đoạn đơn vị thành $b$ phần bằng nhau, lấy $\lvert a \rvert$ phần về phía phải (nếu $a > 0$) hoặc phía trái (nếu $a < 0$).
+
+</div>
+
+**Ví dụ 1:** Biểu diễn $\dfrac{2}{3}$ trên trục số.
+
+*Lời giải:* Chia đoạn thẳng đơn vị thành 3 phần bằng nhau, lấy 2 phần về phía bên phải điểm 0.
+
+**Ví dụ 2:** Biểu diễn $\dfrac{-3}{2}$ trên trục số.
+
+*Lời giải:* $\dfrac{-3}{2} = -1,\!5$. Chia đoạn thẳng đơn vị thành 2 phần bằng nhau, lấy 3 phần về phía bên trái điểm 0 (từ $0$ qua $-1$ đến $-1,\!5$).
+
+**Ví dụ 3:** Biểu diễn các số $\dfrac{1}{2}$ và $\dfrac{-3}{4}$ trên cùng một trục số rồi so sánh chúng.
+
+*Lời giải:* Trên trục số, điểm $-3/4$ nằm bên trái điểm $1/2$ nên $\dfrac{-3}{4} < \dfrac{1}{2}$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 4: So sánh hai số hữu tỉ**
+**Phương pháp giải:** Bước 1: Viết hai số dưới dạng phân số có cùng mẫu dương. Bước 2: So sánh hai tử số (tử số lớn hơn thì phân số lớn hơn). Có thể dùng trục số để kiểm chứng.
+
+</div>
+
+**Ví dụ 1:** So sánh $\dfrac{5}{6}$ và $\dfrac{7}{9}$.
+
+*Lời giải:* MSC = 18. $\dfrac{5}{6} = \dfrac{15}{18}$; $\dfrac{7}{9} = \dfrac{14}{18}$. Vì $15 > 14$ nên $\dfrac{5}{6} > \dfrac{7}{9}$.
+
+**Ví dụ 2:** So sánh $-\dfrac{2}{5}$ và $-\dfrac{3}{7}$.
+
+*Lời giải:* MSC = 35. $-\dfrac{2}{5} = \dfrac{-14}{35}$; $-\dfrac{3}{7} = \dfrac{-15}{35}$. Vì $-14 > -15$ nên $-\dfrac{2}{5} > -\dfrac{3}{7}$.
+
+**Ví dụ 3:** So sánh $\dfrac{3}{8}$ và $0,\!35$.
+
+*Lời giải:* $0,\!35 = \dfrac{35}{100} = \dfrac{7}{20}$. MSC = 40. $\dfrac{3}{8} = \dfrac{15}{40}$; $\dfrac{7}{20} = \dfrac{14}{40}$. Vì $15 > 14$ nên $\dfrac{3}{8} > 0,\!35$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 5: Tìm số đối của số hữu tỉ**
+**Phương pháp giải:** Số đối của $x$ là $-x$, với $x + (-x) = 0$. Để tìm số đối, ta chỉ cần đổi dấu của số hữu tỉ đó.
+
+</div>
+
+**Ví dụ 1:** Tìm số đối của các số: $\dfrac{5}{7}$; $-\dfrac{9}{11}$; $0$; $-4$; $2,\!5$.
+
+*Lời giải:* Số đối tương ứng là: $-\dfrac{5}{7}$; $\dfrac{9}{11}$; $0$; $4$; $-2,\!5$.
+
+**Ví dụ 2:** Tìm $x$ biết $x + \dfrac{2}{3} = 0$.
+
+*Lời giải:* $x + \dfrac{2}{3} = 0 \Rightarrow x = -\dfrac{2}{3}$.
+
+**Ví dụ 3:** Trên trục số, điểm $A$ biểu diễn số $\dfrac{3}{4}$, điểm $B$ là số đối của số hữu tỉ biểu diễn bởi điểm $A$. Hỏi điểm $B$ biểu diễn số nào?
+
+*Lời giải:* Số đối của $\dfrac{3}{4}$ là $-\dfrac{3}{4}$, vậy điểm $B$ biểu diễn số $-\dfrac{3}{4}$ (điểm $B$ nằm đối xứng với điểm $A$ qua điểm 0).
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Chia bánh):** Một chiếc bánh pizza được chia thành 8 phần bằng nhau. Bạn An ăn 3 phần, bạn Bình ăn 2 phần.
+
+a) Viết phần bánh mỗi bạn đã ăn dưới dạng số hữu tỉ.
+
+b) Cả hai bạn đã ăn bao nhiêu phần của chiếc bánh?
+
+c) So sánh phần bánh An ăn và phần bánh Bình ăn.
+
+d) Còn lại bao nhiêu phần bánh?
+
+**Lời giải:**
+
+a) An ăn $\dfrac{3}{8}$ chiếc bánh; Bình ăn $\dfrac{2}{8} = \dfrac{1}{4}$ chiếc bánh.
+
+b) Cả hai ăn: $\dfrac{3}{8} + \dfrac{2}{8} = \dfrac{5}{8}$ chiếc bánh.
+
+c) Vì $3 > 2$ nên $\dfrac{3}{8} > \dfrac{2}{8}$, vậy An ăn nhiều bánh hơn Bình.
+
+d) Còn lại: $1 - \dfrac{5}{8} = \dfrac{3}{8}$ chiếc bánh.
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 2 (Nhiệt độ):** Dự báo nhiệt độ ban đêm (đơn vị °C) tại một số địa điểm: Hà Nội $-2$; Sa Pa $-5$; Đà Lạt $10$; TP. Hồ Chí Minh $24$.
+
+a) Trong các số trên, số nào là số hữu tỉ âm, số hữu tỉ dương?
+
+b) Sắp xếp nhiệt độ các địa điểm theo thứ tự tăng dần.
+
+c) Địa điểm nào lạnh nhất? Vì sao?
+
+**Lời giải:**
+
+a) Số hữu tỉ âm: $-2$, $-5$. Số hữu tỉ dương: $10$, $24$.
+
+b) $-5 < -2 < 10 < 24$. Vậy thứ tự tăng dần: Sa Pa, Hà Nội, Đà Lạt, TP. Hồ Chí Minh.
+
+c) Sa Pa lạnh nhất vì có nhiệt độ $-5°C$ nhỏ nhất.
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 3 (Tàu ngầm và máy bay):** Một chiếc tàu ngầm đang lặn ở độ sâu $-120$ m so với mực nước biển. Một chiếc máy bay đang bay ở độ cao $120$ m so với mực nước biển (coi mực nước biển là điểm 0 trên trục số).
+
+a) Số $-120$ có phải là số hữu tỉ không? Vì sao?
+
+b) Tìm số đối của $-120$. So sánh độ cao của tàu ngầm và máy bay trên trục số.
+
+c) Nói rõ vị trí của tàu ngầm và máy bay so với mực nước biển.
+
+**Lời giải:**
+
+a) $-120 = \dfrac{-120}{1}$ nên $-120$ là số hữu tỉ.
+
+b) Số đối của $-120$ là $120$. Trên trục số, $-120$ nằm bên trái điểm 0, còn $120$ nằm bên phải điểm 0 và hai điểm này cách đều điểm 0.
+
+c) Tàu ngầm ở dưới mực nước biển (độ cao âm), máy bay ở trên mực nước biển (độ cao dương).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Số hữu tỉ**: số viết được dưới dạng $\dfrac{a}{b}$ với $a, b \in \mathbb{Z}$, $b \neq 0$.
+- **Ký hiệu**: $\mathbb{Q}$ — tập hợp các số hữu tỉ.
+- **Quan hệ tập hợp**: $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q}$.
+- **Biểu diễn trục số**: mỗi số hữu tỉ ứng với đúng một điểm trên trục số.
+- **Số đối**: $x$ và $-x$ là hai số đối nhau, $x + (-x) = 0$. Hai điểm biểu diễn đối xứng qua điểm 0.
+- **So sánh**: quy đồng mẫu dương rồi so sánh tử số; trên trục số, số nhỏ hơn nằm bên trái.
+- **Số hữu tỉ dương** ($x > 0$), **số hữu tỉ âm** ($x < 0$), số 0 không dương không âm.
+- Mọi số nguyên, số tự nhiên, phân số, số thập phân hữu hạn đều là số hữu tỉ.
+- Một số hữu tỉ có nhiều cách viết khác nhau (phân số bằng nhau).
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ):** Trong các số sau, số nào là số hữu tỉ?
+
+a) $\dfrac{5}{7}$ &nbsp;&nbsp;&nbsp; b) $-3$ &nbsp;&nbsp;&nbsp; c) $0$ &nbsp;&nbsp;&nbsp; d) $2,\!5$ &nbsp;&nbsp;&nbsp; e) $\dfrac{-4}{9}$ &nbsp;&nbsp;&nbsp; f) $\sqrt{3}$ &nbsp;&nbsp;&nbsp; g) $\pi$
+
+**Bài 2 (Dễ):** Viết các số sau dưới dạng phân số với mẫu số là số nguyên dương:
+
+a) $5$ &nbsp;&nbsp;&nbsp; b) $-7$ &nbsp;&nbsp;&nbsp; c) $0$ &nbsp;&nbsp;&nbsp; d) $0,\!25$ &nbsp;&nbsp;&nbsp; e) $-1,\!5$
+
+**Bài 3 (Dễ):** Tìm số đối của các số sau:
+
+a) $\dfrac{3}{5}$ &nbsp;&nbsp;&nbsp; b) $-\dfrac{7}{8}$ &nbsp;&nbsp;&nbsp; c) $0$ &nbsp;&nbsp;&nbsp; d) $4$ &nbsp;&nbsp;&nbsp; e) $-2,\!5$
+
+**Bài 4 (Trung bình):** Điền ký hiệu $\in$ hoặc $\notin$ vào chỗ trống:
+
+a) $\dfrac{1}{2} \ \ldots \ \mathbb{Q}$ &nbsp;&nbsp;&nbsp; b) $-5 \ \ldots \ \mathbb{N}$ &nbsp;&nbsp;&nbsp; c) $3 \ \ldots \ \mathbb{Z}$ &nbsp;&nbsp;&nbsp; d) $0 \ \ldots \ \mathbb{Q}$ &nbsp;&nbsp;&nbsp; e) $\sqrt{2} \ \ldots \ \mathbb{Q}$ &nbsp;&nbsp;&nbsp; f) $\dfrac{2}{3} \ \ldots \ \mathbb{Z}$
+
+**Bài 5 (Trung bình):** Biểu diễn các số hữu tỉ sau trên trục số:
+
+a) $\dfrac{1}{2}$ &nbsp;&nbsp;&nbsp; b) $-\dfrac{3}{4}$ &nbsp;&nbsp;&nbsp; c) $\dfrac{5}{2}$ &nbsp;&nbsp;&nbsp; d) $-2$
+
+**Bài 6 (Trung bình):** So sánh các cặp số hữu tỉ sau:
+
+a) $\dfrac{1}{2}$ và $\dfrac{3}{4}$ &nbsp;&nbsp;&nbsp; b) $-\dfrac{2}{3}$ và $-\dfrac{5}{6}$ &nbsp;&nbsp;&nbsp; c) $0,\!7$ và $\dfrac{4}{5}$ &nbsp;&nbsp;&nbsp; d) $-1$ và $-\dfrac{3}{2}$
+
+**Bài 7 (Trung bình):** Sắp xếp các số sau theo thứ tự tăng dần:
+
+$$-\dfrac{1}{2}; \quad 0; \quad \dfrac{3}{4}; \quad -2; \quad \dfrac{5}{2}$$
+
+**Bài 8 (Khá):** Viết ba phân số bằng mỗi phân số sau:
+
+a) $\dfrac{2}{3}$ &nbsp;&nbsp;&nbsp; b) $-\dfrac{4}{5}$ &nbsp;&nbsp;&nbsp; c) $1$
+
+**Bài 9 (Khá):** Trong các số $\dfrac{3}{4}$; $-7$; $0$; $1,\!5$; $-\dfrac{2}{3}$; $0,\!25$, số nào là số hữu tỉ dương, số hữu tỉ âm, số không là số hữu tỉ dương cũng không là số hữu tỉ âm?
+
+**Bài 10 (Khó — Tổng hợp):** Cho các số hữu tỉ: $a = \dfrac{3}{4}$; $b = -\dfrac{5}{6}$; $c = 0$; $d = -\dfrac{1}{2}$.
+
+a) Sắp xếp các số trên theo thứ tự tăng dần.
+
+b) Tìm số đối của $a$, $b$, $d$.
+
+c) Số nào là số hữu tỉ dương, số nào là số hữu tỉ âm? Vì sao?
+
+d) Viết mỗi số $a$ và $b$ dưới ba dạng phân số khác nhau.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số và hướng dẫn</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** Các số hữu tỉ là: $\dfrac{5}{7}$; $-3 = \dfrac{-3}{1}$; $0 = \dfrac{0}{1}$; $2,\!5 = \dfrac{5}{2}$; $\dfrac{-4}{9}$. $\sqrt{3}$ và $\pi$ không là số hữu tỉ.
+
+**Bài 2:** a) $\dfrac{5}{1}$; b) $\dfrac{-7}{1}$; c) $\dfrac{0}{1}$; d) $\dfrac{1}{4}$; e) $\dfrac{-3}{2}$.
+
+**Bài 3:** a) $-\dfrac{3}{5}$; b) $\dfrac{7}{8}$; c) $0$; d) $-4$; e) $2,\!5$.
+
+**Bài 4:** a) $\in$; b) $\notin$; c) $\in$; d) $\in$; e) $\notin$; f) $\notin$.
+
+**Bài 5:** a) Nằm giữa $0$ và $1$ (chia đôi đoạn đơn vị, lấy 1 phần); b) Nằm giữa $-1$ và $0$; c) $= 2,\!5$, nằm giữa $2$ và $3$; d) Điểm $-2$ trùng với số nguyên $-2$.
+
+**Bài 6:**
+
+a) MSC = 4: $\dfrac{1}{2} = \dfrac{2}{4} < \dfrac{3}{4}$.
+
+b) MSC = 6: $-\dfrac{2}{3} = \dfrac{-4}{6} > \dfrac{-5}{6}$.
+
+c) $0,\!7 = \dfrac{7}{10}$; $\dfrac{4}{5} = \dfrac{8}{10}$, nên $0,\!7 < \dfrac{4}{5}$.
+
+d) $-1 = \dfrac{-2}{2} > \dfrac{-3}{2}$.
+
+**Bài 7:** $-2 < -\dfrac{1}{2} < 0 < \dfrac{3}{4} < \dfrac{5}{2}$.
+
+**Bài 8:** a) $\dfrac{4}{6}$, $\dfrac{6}{9}$, $\dfrac{8}{12}$ (hoặc các phân số khác bằng $\dfrac{2}{3}$); b) $\dfrac{-8}{10}$, $\dfrac{-12}{15}$, $\dfrac{-16}{20}$; c) $\dfrac{2}{2}$, $\dfrac{5}{5}$, $\dfrac{10}{10}$.
+
+**Bài 9:** Số hữu tỉ dương: $\dfrac{3}{4}$, $1,\!5$, $0,\!25$. Số hữu tỉ âm: $-7$, $-\dfrac{2}{3}$. Số $0$ không dương không âm.
+
+**Bài 10:**
+
+a) Quy đồng mẫu 12: $-\dfrac{5}{6} = \dfrac{-10}{12}$; $-\dfrac{1}{2} = \dfrac{-6}{12}$; $0$; $\dfrac{3}{4} = \dfrac{9}{12}$. Sắp xếp tăng dần: $-\dfrac{5}{6} < -\dfrac{1}{2} < 0 < \dfrac{3}{4}$.
+
+b) Số đối: của $a$ là $-\dfrac{3}{4}$; của $b$ là $\dfrac{5}{6}$; của $d$ là $\dfrac{1}{2}$.
+
+c) Số hữu tỉ dương: $a = \dfrac{3}{4}$ (vì $\dfrac{3}{4} > 0$). Số hữu tỉ âm: $b = -\dfrac{5}{6}$, $d = -\dfrac{1}{2}$ (vì chúng nhỏ hơn 0). Số $c = 0$ không dương không âm.
+
+d) $\dfrac{3}{4} = \dfrac{6}{8} = \dfrac{9}{12} = \dfrac{12}{16}$; $-\dfrac{5}{6} = \dfrac{-10}{12} = \dfrac{10}{-12} = \dfrac{-15}{18}$.
+
+</div>
+</details>

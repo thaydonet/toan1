@@ -1,0 +1,453 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 38: Dữ liệu và thu thập dữ liệu"
+description: "Khái niệm dữ liệu, cách thu thập và phân loại dữ liệu - Toán 6 KNTT Chương IX"
+grade: "Lớp 6"
+chapter: "Chương IX: Dữ liệu và xác suất thực nghiệm"
+currentSlug: "lop6/bai-38-du-lieu-thu-thap"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import BaiTapTuLuan from '../../../components/hoc-toan/thcs/sections/BaiTapTuLuan.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import ThuThapDuLieuInteractive from '../../../components/hoc-toan/thcs/interactive/ThuThapDuLieuInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Dữ liệu là gì?",
+    option_a: "Thông tin được thu thập từ các quan sát hoặc điều tra",
+    option_b: "Chỉ là những con số",
+    option_c: "Những câu chuyện kể lại",
+    option_d: "Những dự đoán về tương lai",
+    correct_option: "A",
+    explanation: "Dữ liệu là thông tin được thu thập từ các quan sát, điều tra hoặc thí nghiệm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cách nào là cách thu thập dữ liệu?",
+    option_a: "Quan sát trực tiếp",
+    option_b: "Phỏng vấn, khảo sát",
+    option_c: "Thí nghiệm",
+    option_d: "Tất cả các cách trên",
+    correct_option: "D",
+    explanation: "Dữ liệu có thể được thu thập bằng quan sát, phỏng vấn, khảo sát hoặc thí nghiệm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dữ liệu định tính là gì?",
+    option_a: "Dữ liệu mô tả tính chất, đặc điểm",
+    option_b: "Dữ liệu là những con số",
+    option_c: "Dữ liệu về thời gian",
+    option_d: "Dữ liệu về địa điểm",
+    correct_option: "A",
+    explanation: "Dữ liệu định tính mô tả tính chất, đặc điểm (ví dụ: màu sắc, hình dạng).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dữ liệu định lượng là gì?",
+    option_a: "Dữ liệu mô tả tính chất",
+    option_b: "Dữ liệu là những con số, có thể đo lường được",
+    option_c: "Dữ liệu về tên gọi",
+    option_d: "Dữ liệu về màu sắc",
+    correct_option: "B",
+    explanation: "Dữ liệu định lượng là những con số, có thể đo lường và so sánh được.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Màu sắc của xe ô tô thuộc loại dữ liệu nào?",
+    option_a: "Dữ liệu định tính",
+    option_b: "Dữ liệu định lượng",
+    option_c: "Không phải dữ liệu",
+    option_d: "Dữ liệu thời gian",
+    correct_option: "A",
+    explanation: "Màu sắc mô tả tính chất (đỏ, xanh, vàng...) nên là dữ liệu định tính.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Chiều cao của học sinh thuộc loại dữ liệu nào?",
+    option_a: "Dữ liệu định lượng",
+    option_b: "Dữ liệu định tính",
+    option_c: "Không phải dữ liệu",
+    option_d: "Dữ liệu thời gian",
+    correct_option: "A",
+    explanation: "Chiều cao là con số đo được (150 cm, 160 cm...) nên là dữ liệu định lượng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cách thu thập dữ liệu nào phù hợp để biết số lượng học sinh lớp 6?",
+    option_a: "Đếm trực tiếp",
+    option_b: "Phỏng vấn",
+    option_c: "Thí nghiệm",
+    option_d: "Quan sát",
+    correct_option: "A",
+    explanation: "Để biết số lượng học sinh, cách chính xác nhất là đếm trực tiếp.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Điểm số bài kiểm tra thuộc loại dữ liệu nào?",
+    option_a: "Dữ liệu định lượng",
+    option_b: "Dữ liệu định tính",
+    option_c: "Không phải dữ liệu",
+    option_d: "Dữ liệu thời gian",
+    correct_option: "A",
+    explanation: "Điểm số là con số (8, 9, 10...) nên là dữ liệu định lượng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những cách nào dùng để thu thập dữ liệu?",
+    option_a: "Quan sát trực tiếp",
+    option_b: "Phỏng vấn hoặc khảo sát",
+    option_c: "Thí nghiệm",
+    option_d: "Đoán mò",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D sai vì đoán mò không phải là cách thu thập dữ liệu khoa học.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những dữ liệu nào sau đây là dữ liệu định tính?",
+    option_a: "Màu sắc của hoa",
+    option_b: "Hình dạng của lá",
+    option_c: "Loại trái cây yêu thích",
+    option_d: "Nhiệt độ trong phòng",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng vì đều mô tả tính chất. D sai vì nhiệt độ là con số (định lượng).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Phân loại dữ liệu sau: Số lượng sách trong thư viện (định tính hay định량?).",
+    correct_option: "Định lượng",
+    explanation: "Số lượng sách là con số (50 quyển, 100 quyển...) nên là dữ liệu định lượng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Phân loại dữ liệu sau: Loại hoa yêu thích (định tính hay định lượng?).",
+    correct_option: "Định tính",
+    explanation: "Loại hoa mô tả tính chất (hồng, lan, cúc...) nên là dữ liệu định tính.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🔷 Dữ liệu — Thông tin quanh ta</h3>
+
+Mỗi ngày, chúng ta tiếp xúc với rất nhiều thông tin: điểm số, chiều cao, màu sắc, số lượng... Tất cả những thông tin này gọi là **dữ liệu**!
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Dữ liệu</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Thông tin được thu thập</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔍</div>
+    <strong>Thu thập</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Quá trình lấy thông tin</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem-du-lieu">📖 1. Khái niệm dữ liệu</h3>
+
+<div class="box-dinh-nghia">
+
+**Dữ liệu** là những thông tin được thu thập từ các quan sát, điều tra, thí nghiệm hoặc các nguồn khác.
+
+**Ví dụ dữ liệu:**
+- Chiều cao của các học sinh
+- Điểm số bài kiểm tra
+- Màu sắc của các bông hoa
+- Số lượng sách trong thư viện
+- Nhiệt độ hàng ngày
+
+</div>
+
+<h3 id="phan-loai-du-lieu" style="margin-top:2rem;">📖 2. Phân loại dữ liệu</h3>
+
+Dữ liệu được chia thành hai loại chính:
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Dữ liệu định tính (Qualitative Data)**
+
+Mô tả tính chất, đặc điểm, không phải là con số.
+
+**Ví dụ:**
+- Màu sắc: đỏ, xanh, vàng
+- Hình dạng: tròn, vuông, tam giác
+- Loại: nam, nữ
+- Cảm nhận: đẹp, xấu, tốt
+
+</div>
+
+<div style="background:#dbeafe;border-left:4px solid #1e40af;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Dữ liệu định lượng (Quantitative Data)**
+
+Là những con số, có thể đo lường và so sánh được.
+
+**Ví dụ:**
+- Chiều cao: 150 cm, 160 cm, 170 cm
+- Điểm số: 8, 9, 10
+- Số lượng: 5 quyển sách, 20 học sinh
+- Nhiệt độ: 25°C, 30°C
+
+</div>
+
+<h3 id="cach-thu-thap-du-lieu" style="margin-top:2rem;">📖 3. Cách thu thập dữ liệu</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Cách 1: Quan sát trực tiếp**
+
+Quan sát và ghi lại những gì nhìn thấy.
+
+**Ví dụ:** Quan sát số lượng xe ô tô đi qua một ngã tư trong 1 giờ.
+
+</div>
+
+<div style="background:#dbeafe;border-left:4px solid #1e40af;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Cách 2: Phỏng vấn / Khảo sát**
+
+Hỏi những người liên quan để thu thập thông tin.
+
+**Ví dụ:** Hỏi các học sinh về môn học yêu thích nhất.
+
+</div>
+
+<div style="background:#fecaca;border-left:4px solid #dc2626;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Cách 3: Thí nghiệm**
+
+Tiến hành thí nghiệm để thu thập dữ liệu.
+
+**Ví dụ:** Đo chiều cao của các học sinh bằng thước đo.
+
+</div>
+
+<div style="background:#d1fae5;border-left:4px solid #059669;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Cách 4: Từ các nguồn có sẵn**
+
+Lấy dữ liệu từ các tài liệu, báo cáo, thống kê có sẵn.
+
+**Ví dụ:** Lấy dữ liệu dân số từ tổng cục thống kê.
+
+</div>
+
+<h3 id="vi-du-thu-thap" style="margin-top:2rem;">📖 4. Ví dụ thu thập dữ liệu</h3>
+
+**Ví dụ 1: Điều tra sở thích ăn uống**
+
+Để biết loại trái cây yêu thích nhất của các học sinh lớp 6, ta có thể:
+
+1. Hỏi từng học sinh: "Bạn thích ăn trái cây nào nhất?"
+2. Ghi lại câu trả lời: cam, xoài, chuối, dâu tây...
+3. Đây là dữ liệu định tính
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Dữ liệu thu thập:**
+- Cam: 8 học sinh
+- Xoài: 12 học sinh
+- Chuối: 5 học sinh
+- Dâu tây: 10 học sinh
+
+</div>
+
+**Ví dụ 2: Điều tra chiều cao học sinh**
+
+Để biết chiều cao của các học sinh lớp 6, ta có thể:
+
+1. Đo chiều cao từng học sinh bằng thước đo
+2. Ghi lại kết quả: 150 cm, 155 cm, 160 cm...
+3. Đây là dữ liệu định lượng
+
+<div style="background:#dbeafe;border-left:4px solid #1e40af;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Dữ liệu thu thập:**
+- 150 cm: 3 học sinh
+- 155 cm: 8 học sinh
+- 160 cm: 12 học sinh
+- 165 cm: 5 học sinh
+
+</div>
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<ThuThapDuLieuInteractive client:load />
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Một lớp học muốn điều tra về sở thích xem phim của các học sinh.
+
+a) Dữ liệu cần thu thập là gì?
+
+b) Dữ liệu này là định tính hay định lượng?
+
+c) Nên dùng cách nào để thu thập dữ liệu?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Dữ liệu cần thu thập: Loại phim yêu thích của các học sinh
+
+b) Đây là dữ liệu định tính (mô tả loại phim)
+
+c) Nên dùng phỏng vấn/khảo sát
+
+</div>
+
+**📝 Bài toán 2:** Một cửa hàng muốn biết loại sản phẩm bán chạy nhất trong tháng.
+
+a) Dữ liệu cần thu thập là gì?
+
+b) Dữ liệu này là định tính hay định lượng?
+
+c) Nên dùng cách nào để thu thập dữ liệu?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Dữ liệu cần thu thập: Loại sản phẩm và số lượng bán được
+
+b) Loại sản phẩm là dữ liệu định tính, số lượng bán là dữ liệu định lượng
+
+c) Nên xem sổ sách bán hàng hoặc sử dụng phần mềm quản lý bán hàng
+
+</div>
+
+**📝 Bài toán 3:** Em muốn tìm hiểu thời gian chơi thể thao mỗi ngày của các bạn trong lớp.
+
+a) Dữ liệu cần thu thập là gì?
+
+b) Dữ liệu này là định tính hay định lượng?
+
+c) Nên dùng cách nào để thu thập dữ liệu?
+
+d) Dự đoán cách trình bày dữ liệu phù hợp.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Dữ liệu cần thu thập: Thời gian chơi thể thao (tính bằng phút hoặc giờ) của từng học sinh
+
+b) Đây là dữ liệu định lượng (con số đo được)
+
+c) Nên dùng phiếu khảo sát hoặc phỏng vấn trực tiếp
+
+d) Có thể trình bày bằng bảng thống kê hoặc biểu đồ cột
+
+</div>
+
+</VanDung>
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Câu 1 (Easy):** Dữ liệu là gì? Cho ví dụ.
+
+**Câu 2 (Easy):** Màu sắc của hoa thuộc loại dữ liệu nào?
+
+**Câu 3 (Easy):** Chiều cao của học sinh thuộc loại dữ liệu nào?
+
+**Câu 4 (Easy):** Nêu 2 cách thu thập dữ liệu.
+
+**Câu 5 (Medium):** Phân loại: Số lượng sách trong thư viện (định tính hay định lượng?).
+
+**Câu 6 (Medium):** Phân loại: Loại hoa yêu thích (định tính hay định lượng?).
+
+**Câu 7 (Medium):** Em muốn biết sở thích đọc sách của các bạn trong lớp. Hãy thiết kế 3 câu hỏi khảo sát.
+
+**Câu 8 (Hard):** Một lớp học có 35 học sinh. Em hãy thiết kế phiếu khảo sát để thu thập dữ liệu về phương tiện đi học.
+
+**Câu 9 (Hard):** Phân loại và giải thích: Nhiệt độ trong phòng, hình dạng của lá cây, số lượng học sinh.
+
+**Câu 10 (Hard):** Em muốn tìm hiểu thời gian chơi thể thao mỗi ngày của các bạn. Hãy nêu cách thu thập dữ liệu và cách trình bày kết quả.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Câu 1:** Dữ liệu là thông tin được thu thập từ các quan sát, điều tra hoặc thí nghiệm. Ví dụ: chiều cao, điểm số, màu sắc.
+
+**Câu 2:** Màu sắc của hoa là **dữ liệu định tính** (mô tả tính chất: đỏ, hồng, trắng...)
+
+**Câu 3:** Chiều cao của học sinh là **dữ liệu định lượng** (con số đo được: 150 cm, 160 cm...)
+
+**Câu 4:** 2 cách thu thập dữ liệu: **Quan sát trực tiếp** và **Phỏng vấn/khảo sát**
+
+**Câu 5:** Số lượng sách trong thư viện là **dữ liệu định lượng** (con số: 50 quyển, 100 quyển...)
+
+**Câu 6:** Loại hoa yêu thích là **dữ liệu định tính** (mô tả loại: hồng, lan, cúc...)
+
+**Câu 7:** 3 câu hỏi khảo sát:
+1. Bạn có thích đọc sách không? (Có/Không)
+2. Bạn thích đọc thể loại sách nào nhất? (Truyện tranh/Tiểu thuyết/Sách khoa học...)
+3. Bạn đọc sách bao nhiêu lần mỗi tuần? (Không đọc/1-2 lần/3-4 lần/Hàng ngày)
+
+**Câu 8:** **PHIẾU KHẢO SÁT PHƯƠNG TIỆN ĐI HỌC**
+Họ tên: _________________  Lớp: _______
+Bạn đi học bằng phương tiện nào? (☐ Xe đạp ☐ Xe máy ☐ Đi bộ ☐ Ô tô ☐ Xe buýt ☐ Khác: ______)
+
+**Câu 9:**
+- Nhiệt độ trong phòng → **Định lượng** (25°C, 30°C...)
+- Hình dạng của lá cây → **Định tính** (tròn, dài, răng cưa...)
+- Số lượng học sinh → **Định lượng** (30, 35, 40 học sinh...)
+
+**Câu 10:** **Cách thu thập:** Dùng phiếu khảo sát hỏi từng học sinh về thời gian chơi thể thao mỗi ngày. **Cách trình bày:** Lập bảng thống kê hoặc vẽ biểu đồ cột thể hiện số lượng học sinh theo khoảng thời gian chơi.
+
+</div>
+</details>
+
+<GhiNho>
+
+- **Dữ liệu** là thông tin được thu thập từ quan sát, điều tra, thí nghiệm
+- **Dữ liệu định tính:** Mô tả tính chất (màu sắc, hình dạng, loại...)
+- **Dữ liệu định lượng:** Là những con số (chiều cao, điểm số, số lượng...)
+- **Cách thu thập:** Quan sát, phỏng vấn, thí nghiệm, từ nguồn có sẵn
+
+</GhiNho>

@@ -1,0 +1,285 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-6-bai-15-ham-so-do-thi.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-15-ham-so-do-thi'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-15-ham-so-do-thi');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-khái-niệm-hàm-số", "title": "1. Khái niệm hàm số", "level": 3 },
+  { "id": "2-tập-xác-định-của-hàm-số", "title": "2. Tập xác định của hàm số", "level": 3 },
+  { "id": "3-đồ-thị-hàm-số", "title": "3. Đồ thị hàm số", "level": 3 },
+  { "id": "4-sự-biến-thiên-của-hàm-số", "title": "4. Sự biến thiên của hàm số", "level": 3 },
+  { "id": "-dạng-1-tìm-tập-xác-định-của-hàm-số", "title": "🔷 Dạng 1: Tìm tập xác định của hàm số", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tính-giá-trị-và-kiểm-tra-điểm-thuộc-đồ-thị", "title": "🔷 Dạng 2: Tính giá trị & Kiểm tra điểm thuộc đồ thị", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-xét-sự-biến-thiên-đồng-biến-nghịch-biến", "title": "🔷 Dạng 3: Xét sự biến thiên của hàm số", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-khái-niệm-hàm-số">1. Khái niệm hàm số</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Hàm số</div>
+  <div class="content-box__body">
+    <p>• Nếu với mỗi giá trị $x \\in D$ có tương ứng một và chỉ một giá trị $y \\in \\mathbb{R}$ thì ta có một <strong>hàm số</strong> $y = f(x)$.</p>
+    <p>• $x$ được gọi là <em>biến số</em> (hay đối số), $y$ được gọi là <em>hàm số</em> của $x$.</p>
+    <p>• $D$ được gọi là <strong>tập xác định</strong> của hàm số.</p>
+    <p>• Tập hợp tất cả các giá trị $y$ tương ứng gọi là <strong>tập giá trị</strong> của hàm số.</p>
+  </div>
+</div>
+
+<h3 id="2-tập-xác-định-của-hàm-số">2. Tập xác định của hàm số</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy tắc tìm tập xác định $D$</div>
+  <div class="content-box__body">
+    <p>Tập xác định của hàm số $y = f(x)$ cho bởi công thức là tập hợp tất cả các số thực $x$ sao cho biểu thức $f(x)$ có nghĩa.</p>
+    <ul>
+      <li>Biểu thức dạng phân thức $\\frac{P(x)}{Q(x)}$ có nghĩa $\\iff Q(x) \\ne 0$.</li>
+      <li>Biểu thức dạng căn thức bậc hai $\\sqrt{P(x)}$ có nghĩa $\\iff P(x) \\ge 0$.</li>
+      <li>Biểu thức dạng $\\frac{P(x)}{\\sqrt{Q(x)}}$ có nghĩa $\\iff Q(x) > 0$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="3-đồ-thị-hàm-số">3. Đồ thị hàm số</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Khái niệm Đồ thị</div>
+  <div class="content-box__body">
+    <p>• <strong>Đồ thị của hàm số</strong> $y = f(x)$ xác định trên tập $D$ là tập hợp tất cả các điểm $M(x; f(x))$ trên mặt phẳng tọa độ $Oxy$ với mọi $x \\in D$.</p>
+    <p>• Điểm $M(x_0; y_0)$ thuộc đồ thị $(C)$ của hàm số $y = f(x) \\iff x_0 \\in D$ và $y_0 = f(x_0)$.</p>
+  </div>
+</div>
+
+<h3 id="4-sự-biến-thiên-của-hàm-số">4. Sự biến thiên của hàm số</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Hàm số Đồng biến / Nghịch biến</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ xác định trên khoảng $K$:</p>
+    <ul>
+      <li>Hàm số được gọi là <strong>đồng biến</strong> (tăng) trên $K$ nếu:
+        <p style="text-align: center;">$\\forall x_1, x_2 \\in K, x_1 < x_2 \\implies f(x_1) < f(x_2)$</p>
+        <em>(Đồ thị đi lên từ trái sang phải).</em>
+      </li>
+      <li>Hàm số được gọi là <strong>nghịch biến</strong> (giảm) trên $K$ nếu:
+        <p style="text-align: center;">$\\forall x_1, x_2 \\in K, x_1 < x_2 \\implies f(x_1) > f(x_2)$</p>
+        <em>(Đồ thị đi xuống từ trái sang phải).</em>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tìm-tập-xác-định-của-hàm-số">🔷 Dạng 1: Tìm tập xác định của hàm số</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Tìm tập xác định của các hàm số sau:</p>
+    <p>a) $y = \\frac{2x + 1}{x - 3}$ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; b) $y = \\sqrt{2x - 4}$</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Biểu thức $\\frac{2x+1}{x-3}$ xác định $\\iff x - 3 \\ne 0 \\iff x \\ne 3$. Tập xác định $D = \\mathbb{R} \\setminus \\{3\\}$.</p>
+        <p>b) Biểu thức $\\sqrt{2x-4}$ xác định $\\iff 2x - 4 \\ge 0 \\iff x \\ge 2$. Tập xác định $D = [2; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm tập xác định của hàm số $y = \\frac{\\sqrt{x + 1}}{x^2 - 4}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hàm số xác định khi và chỉ khi: $\\begin{cases} x + 1 \\ge 0 \\\\ x^2 - 4 \\ne 0 \\end{cases} \\iff \\begin{cases} x \\ge -1 \\\\ x \\ne \\pm 2 \\end{cases}$.</p>
+        <p>Vì $x \\ge -1$ nên điều kiện $x \\ne -2$ luôn đúng. Do đó $x \\ge -1$ và $x \\ne 2$.</p>
+        <p>Tập xác định $D = [-1; +\\infty) \\setminus \\{2\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-giá-trị-và-kiểm-tra-điểm-thuộc-đồ-thị">🔷 Dạng 2: Tính giá trị & Kiểm tra điểm thuộc đồ thị</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x) = \\begin{cases} 2x + 1 & \\text{khi } x \\ge 1 \\\\ x^2 - 3 & \\text{khi } x < 1 \\end{cases}$.</p>
+    <p>a) Tính $f(2)$ và $f(-1)$.<br>
+    b) Điểm $M(2; 5)$ có thuộc đồ thị hàm số hay không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) • Vì $2 \\ge 1$ nên dùng công thức nhánh 1: $f(2) = 2(2) + 1 = 5$.</p>
+        <p>• Vì $-1 < 1$ nên dùng công thức nhánh 2: $f(-1) = (-1)^2 - 3 = 1 - 3 = -2$.</p>
+        <p>b) Vì $f(2) = 5$ nên điểm $M(2; 5)$ thuộc đồ thị hàm số.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để đồ thị hàm số $y = (m - 1)x + 3$ đi qua điểm $A(2; 7)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $x = 2, y = 7$ vào phương trình hàm số:</p>
+        <p>$7 = (m-1)(2) + 3 \\iff 2m - 2 + 3 = 7 \\iff 2m + 1 = 7 \\iff m = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xét-sự-biến-thiên-đồng-biến-nghịch-biến">🔷 Dạng 3: Xét sự biến thiên của hàm số</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Xét tính đồng biến, nghịch biến của hàm số $y = 3x - 5$ trên $\\mathbb{R}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy 2 số $x_1, x_2 \\in \\mathbb{R}$ tùy ý sao cho $x_1 < x_2$.</p>
+        <p>• Xét hiệu $f(x_1) - f(x_2) = (3x_1 - 5) - (3x_2 - 5) = 3(x_1 - x_2)$.</p>
+        <p>• Do $x_1 < x_2 \\implies x_1 - x_2 < 0 \\implies 3(x_1 - x_2) < 0 \\implies f(x_1) < f(x_2)$.</p>
+        <p>• Vậy hàm số đồng biến trên $\\mathbb{R}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Xét sự biến thiên của hàm số $y = \\frac{1}{x}$ trên khoảng $(0; +\\infty)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Với mọi $x_1, x_2 \\in (0; +\\infty)$ sao cho $0 < x_1 < x_2$:</p>
+        <p>$f(x_1) - f(x_2) = \\frac{1}{x_1} - \\frac{1}{x_2} = \\frac{x_2 - x_1}{x_1 x_2} > 0$ (vì $x_2 > x_1 > 0$).</p>
+        <p>• Suy ra $f(x_1) > f(x_2) \\implies$ hàm số nghịch biến trên khoảng $(0; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Hàm số và đồ thị</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Tìm tập xác định của các hàm số sau:</p>
+    <p>a) $y = \\frac{x - 1}{x^2 - 5x + 6}$.</p>
+    <p>b) $y = \\sqrt{3 - x} + \\frac{1}{\\sqrt{x + 1}}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $x^2 - 5x + 6 \\ne 0 \\iff (x-2)(x-3) \\ne 0 \\iff x \\ne 2$ và $x \\ne 3$. Tập xác định $D = \\mathbb{R} \\setminus \\{2; 3\\}$.</p>
+        <p>b) $\\begin{cases} 3 - x \\ge 0 \\\\ x + 1 > 0 \\end{cases} \\iff \\begin{cases} x \\le 3 \\\\ x > -1 \\end{cases} \\iff -1 < x \\le 3$. Tập xác định $D = (-1; 3]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 15: Hàm số và đồ thị'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Hàm số và đồ thị'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số, đồ thị và ứng dụng'}
+  activeSlug="chuong-6/bai-15-ham-so-do-thi"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Hàm số và đồ thị. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Hàm số và đồ thị</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-5/on-tap-chuong-5/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 5</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-6/bai-16-ham-so-bac-hai/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 16: Hàm số bậc hai</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

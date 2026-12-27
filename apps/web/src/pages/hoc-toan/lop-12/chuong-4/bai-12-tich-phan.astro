@@ -1,0 +1,476 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-4-bai-12-tich-phan.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/bai-12-tich-phan'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/bai-12-tich-phan');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 8 Dạng ví dụ đủ loại', '🎯 Trắc nghiệm (10 MCQ)', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-khái-niệm-tích-phân", "title": "I. Khái niệm Tích phân", "level": 2 },
+  { "id": "1-dinh-nghia-tich-phan", "title": "1. Định nghĩa Tích phân & Công thức Newton - Leibniz", "level": 3 },
+  { "id": "2-y-nghia-hinh-hoc", "title": "2. Ý nghĩa hình học của Tích phân (Hình thang cong)", "level": 3 },
+  { "id": "ii-tính-chất-của-tích-phân", "title": "II. Tính chất của Tích phân", "level": 2 },
+  { "id": "iii-các-phương-pháp-tính-tích-phân", "title": "III. Các phương pháp tính Tích phân", "level": 2 },
+  { "id": "1-phuong-phap-doi-bien-can", "title": "1. Phương pháp Đổi biến số cận a -> b", "level": 3 },
+  { "id": "2-phuong-phap-tung-phan-can", "title": "2. Phương pháp Tích phân từng phần xác định", "level": 3 },
+  { "id": "iv-do-thi-tuong-tac-minh-hoa", "title": "IV. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "v-vi-du-mau-chon-loc", "title": "V. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 VI. Bài tập trắc nghiệm tự luyện (10 MCQ có đáp án)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 VII. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-tích-phân">I. Khái niệm Tích phân</h2>
+
+<h3 id="1-dinh-nghia-tich-phan">1. Định nghĩa Tích phân & Công thức Newton - Leibniz</h3>
+<p>Cho hàm số $f(x)$ liên tục trên đoạn $[a; b]$. Giả sử $F(x)$ là một nguyên hàm của $f(x)$ trên đoạn $[a; b]$.</p>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Tích phân & Công thức Newton - Leibniz</div>
+  <div class="content-box__body">
+    <p>Hiệu số $F(b) - F(a)$ được gọi là <strong>tích phân</strong> của hàm số $f(x)$ từ $a$ đến $b$, ký hiệu là $\\int_a^b f(x) dx$:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #b91c1c;">$$\\int_a^b f(x) dx = F(x) \\Big|_a^b = F(b) - F(a)$$</p>
+    <p>Trong đó:</p>
+    <ul>
+      <li>$a$: Cận dưới của tích phân; $b$: Cận trên của tích phân ($a < b$).</li>
+      <li>$f(x)dx$: Biểu thức dưới dấu tích phân; $x$: Biến lấy tích phân.</li>
+      <li><em>Chú ý quan trọng:</em> Tích phân chỉ phụ thuộc vào hàm $f$ và các cận $a, b$, <strong>hoàn toàn không phụ thuộc vào biến số</strong>:</li>
+    </ul>
+    <p style="text-align: center; font-weight: bold; color: #0284c7;">$$\\int_a^b f(x) dx = \\int_a^b f(t) dt = \\int_a^b f(u) du$$</p>
+  </div>
+</div>
+
+<h3 id="2-y-nghia-hinh-hoc">2. Ý nghĩa hình học của Tích phân (Hình thang cong)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Diện tích hình thang cong</div>
+  <div class="content-box__body">
+    <p>Nếu hàm số $y = f(x)$ liên tục và **không âm** ($f(x) \\ge 0$) trên đoạn $[a; b]$ thì tích phân $\\int_a^b f(x) dx$ chính là **diện tích $S$** của hình thang cong giới hạn bởi đồ thị $y = f(x)$, trục hoành $Ox$ và hai đường thẳng $x = a, x = b$:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #059669;">$$S = \\int_a^b f(x) dx$$</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tính-chất-của-tích-phân">II. Tính chất của Tích phân</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ 6 Tính chất cốt lõi của Tích phân xác định</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>1. Cận bằng nhau:</strong> $\\int_a^a f(x) dx = 0$.</li>
+      <li><strong>2. Đổi cận:</strong> $\\int_a^b f(x) dx = - \\int_b^a f(x) dx$.</li>
+      <li><strong>3. Tương thích với phép nhân hằng số:</strong> $\\int_a^b k f(x) dx = k \\int_a^b f(x) dx$ ($k \\in \\mathbb{R}$).</li>
+      <li><strong>4. Tương thích với phép cộng/trừ:</strong> $\\int_a^b [f(x) \\pm g(x)] dx = \\int_a^b f(x) dx \\pm \\int_a^b g(x) dx$.</li>
+      <li><strong>5. Tính chất chèn điểm (cận nối tiếp):</strong> Với mọi $c \\in [a; b]$:
+        <p style="text-align: center; font-weight: bold; color: #d97706;">$$\\int_a^b f(x) dx = \\int_a^c f(x) dx + \\int_c^b f(x) dx$$</p>
+      </li>
+      <li><strong>6. Tính chất so sánh:</strong> Nếu $f(x) \\le g(x)$ với mọi $x \\in [a; b]$ thì $\\int_a^b f(x) dx \\le \\int_a^b g(x) dx$. Đặc biệt $\\left| \\int_a^b f(x) dx \\right| \\le \\int_a^b |f(x)| dx$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-các-phương-pháp-tính-tích-phân">III. Các phương pháp tính Tích phân</h2>
+
+<h3 id="1-phuong-phap-doi-bien-can">1. Phương pháp Đổi biến số cận $a \\to b$</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy trình 4 bước Đổi biến số trong tích phân</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Đặt $u = u(x)$ và tính vi phân $du = u'(x)dx$.</li>
+      <li><strong>Bước 2: ĐỔI CẬN (BẮT BUỘC):</strong> Khi $x = a \\Rightarrow u = u(a) = \\alpha$; khi $x = b \\Rightarrow u = u(b) = \\beta$.</li>
+      <li><strong>Bước 3:</strong> Biến đổi tích phân ban đầu $\\int_a^b f(u(x)) u'(x) dx$ thành $\\int_{\\alpha}^{\\beta} f(u) du$.</li>
+      <li><strong>Bước 4:</strong> Tính nguyên hàm theo $u$ và thay cận $\\alpha, \\beta$ để ra kết quả số cụ thể (không cần đổi trả lại biến $x$).</li>
+    </ol>
+  </div>
+</div>
+
+<h3 id="2-phuong-phap-tung-phan-can">2. Phương pháp Tích phân từng phần xác định</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Tích phân từng phần có cận</div>
+  <div class="content-box__body">
+    <p>Cho hai hàm số $u(x)$ và $v(x)$ có đạo hàm liên tục trên $[a; b]$:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #7c3aed;">$$\\int_a^b u dv = (u \\cdot v) \\Big|_a^b - \\int_a^b v du$$</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-do-thi-tuong-tac-minh-hoa">IV. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây thể hiện hình thang cong giới hạn bởi đường cong $y = x^2 + 1$, trục hoành $Ox$, $x = 0$ và $x = 2$, cùng các hình chữ nhật tổng Riemann xấp xỉ diện tích tích phân $\\int_0^2 (x^2+1)dx = \\frac{14}{3} \\approx 4,67$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-integral" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #b91c1c; box-shadow: 0 4px 14px rgba(185,28,28,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Diện tích hình thang cong S = ∫₀² (x² + 1) dx = 14/3.</em></p>
+</div>
+
+<hr />
+
+<h2 id="v-vi-du-mau-chon-loc">V. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)</h2>
+
+<!-- VD 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Dạng 1: Tính tích phân dùng công thức Newton - Leibniz)</div>
+  <div class="content-box__body">
+    <p>Tính tích phân $I = \\int_1^2 \\left( 3x^2 - 2x + \\frac{1}{x} \\right) dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nguyên hàm $F(x) = x^3 - x^2 + \\ln|x|$.</p>
+        <p>• Áp dụng công thức Newton-Leibniz:</p>
+        <p>$$I = (x^3 - x^2 + \\ln|x|) \\Big|_1^2 = (2^3 - 2^2 + \\ln 2) - (1^3 - 1^2 + \\ln 1)$$</p>
+        <p>$$= (8 - 4 + \\ln 2) - (1 - 1 + 0) = 4 + \\ln 2$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Dạng 2: Tích phân chứa giá trị tuyệt đối |f(x)|)</div>
+  <div class="content-box__body">
+    <p>Tính tích phân $I = \\int_0^3 |x^2 - 2x| dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cho $x^2 - 2x = 0 \\Leftrightarrow x = 0$ hoặc $x = 2$. Nối điểm $x = 2 \\in (0; 3)$.</p>
+        <p>• Dùng tính chất chèn điểm $x = 2$ để phá dấu giá trị tuyệt đối:</p>
+        <ul>
+          <li>Trên $[0; 2]$: $x^2 - 2x \\le 0 \\Rightarrow |x^2 - 2x| = -(x^2 - 2x) = 2x - x^2$.</li>
+          <li>Trên $[2; 3]$: $x^2 - 2x \\ge 0 \\Rightarrow |x^2 - 2x| = x^2 - 2x$.</li>
+        </ul>
+        <p>$$I = \\int_0^2 (2x - x^2) dx + \\int_2^3 (x^2 - 2x) dx$$</p>
+        <p>$$= \\left( x^2 - \\frac{x^3}{3} \\right) \\Big|_0^2 + \\left( \\frac{x^3}{3} - x^2 \\right) \\Big|_2^3$$</p>
+        <p>$$= \\left( 4 - \\frac{8}{3} \\right) + \\left[ (9 - 9) - \\left( \\frac{8}{3} - 4 \\right) \\right] = \\frac{4}{3} + \\frac{4}{3} = \\frac{8}{3}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Dạng 3: Tích phân hàm chắp vá / nhiều công thức)</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $f(x) = \\begin{cases} 3x^2 & \\text{khi } x \\ge 1 \\\\ 2x + 1 & \\text{khi } x < 1 \\end{cases}$. Tính tích phân $I = \\int_{-1}^2 f(x) dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Dùng tính chất chèn điểm $x = 1$ chia khoảng tích phân làm hai đoạn $[-1; 1]$ và $[1; 2]$:</p>
+        <p>$$I = \\int_{-1}^1 (2x + 1) dx + \\int_1^2 3x^2 dx$$</p>
+        <p>$$= (x^2 + x) \\Big|_{-1}^1 + (x^3) \\Big|_1^2 = [(1+1) - (1-1)] + (8 - 1) = 2 + 7 = 9$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Dạng 4: Tích phân Đổi biến số - Hàm căn thức)</div>
+  <div class="content-box__body">
+    <p>Tính tích phân $I = \\int_0^{\\sqrt{3}} x \\sqrt{x^2 + 1} dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đặt $t = \\sqrt{x^2 + 1} \\Rightarrow t^2 = x^2 + 1 \\Rightarrow t dt = x dx$.</p>
+        <p>• <strong>Đổi cận:</strong> Khi $x = 0 \\Rightarrow t = 1$; khi $x = \\sqrt{3} \\Rightarrow t = \\sqrt{3+1} = 2$.</p>
+        <p>• Chuyển tích phân theo biến $t$:</p>
+        <p>$$I = \\int_1^2 t \\cdot t dt = \\int_1^2 t^2 dt = \\frac{t^3}{3} \\Big|_1^2 = \\frac{8}{3} - \\frac{1}{3} = \\frac{7}{3}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Dạng 5: Tích phân Đổi biến số - Lượng giác & Mũ)</div>
+  <div class="content-box__body">
+    <p>Tính tích phân $I = \\int_0^{\\pi/2} \\frac{\\cos x}{1 + \\sin x} dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đặt $u = 1 + \\sin x \\Rightarrow du = \\cos x dx$.</p>
+        <p>• Đổi cận: $x = 0 \\Rightarrow u = 1$; $x = \\pi/2 \\Rightarrow u = 2$.</p>
+        <p>$$I = \\int_1^2 \\frac{du}{u} = \\ln|u| \\Big|_1^2 = \\ln 2 - \\ln 1 = \\ln 2$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Dạng 6: Tích phân từng phần)</div>
+  <div class="content-box__body">
+    <p>Tính tích phân $I = \\int_0^1 x e^x dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đặt $\\begin{cases} u = x \\\\ dv = e^x dx \\end{cases} \\Rightarrow \\begin{cases} du = dx \\\\ v = e^x \\end{cases}$.</p>
+        <p>• Áp dụng công thức từng phần cận $[0; 1]$:</p>
+        <p>$$I = (x e^x) \\Big|_0^1 - \\int_0^1 e^x dx = (1 \\cdot e^1 - 0) - (e^x) \\Big|_0^1 = e - (e - 1) = 1$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 7 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Dạng 7: Tích phân hàm ẩn / Tính chất đối xứng)</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $f(x)$ liên tục trên đoạn $[-1; 1]$ và thỏa mãn $f(x) + f(-x) = x^2 + 1$ với mọi $x \\in [-1; 1]$. Tính tích phân $I = \\int_{-1}^1 f(x) dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đổi biến $t = -x \\Rightarrow dx = -dt$. Khi $x = -1 \\Rightarrow t = 1$; khi $x = 1 \\Rightarrow t = -1$.</p>
+        <p>$$I = \\int_1^{-1} f(-t) (-dt) = \\int_{-1}^1 f(-t) dt = \\int_{-1}^1 f(-x) dx$$</p>
+        <p>• Cộng hai tích phân lại:</p>
+        <p>$$2I = I + I = \\int_{-1}^1 f(x) dx + \\int_{-1}^1 f(-x) dx = \\int_{-1}^1 [f(x) + f(-x)] dx = \\int_{-1}^1 (x^2 + 1) dx$$</p>
+        <p>$$2I = \\left( \\frac{x^3}{3} + x \\right) \\Big|_{-1}^1 = \\left( \\frac{1}{3} + 1 \\right) - \\left( -\\frac{1}{3} - 1 \\right) = \\frac{4}{3} + \\frac{4}{3} = \\frac{8}{3}$$</p>
+        <p>• Suy ra $I = \\frac{4}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Dạng 8: Bài toán thực tế Ứng dụng Quãng đường & Thể tích nước)</div>
+  <div class="content-box__body">
+    <p>Một ô tô đang chạy với vận tốc $v_0 = 20$ m/s thì người lái xe đạp phanh. Từ thời điểm đó, ô tô chuyển động chậm dần đều với vận tốc $v(t) = -4t + 20$ (m/s), trong đó $t$ là thời gian tính bằng giây kể từ lúc đạp phanh.</p>
+    <p>a) Sau bao lâu kể từ lúc đạp phanh thì ô tô dừng hẳn?</p>
+    <p>b) Tính quãng đường ô tô đi được từ lúc đạp phanh cho đến khi dừng lại.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Ô tô dừng hẳn khi $v(t) = 0 \\Leftrightarrow -4t + 20 = 0 \\Leftrightarrow t = 5$ giây.</p>
+        <p>b) Quãng đường ô tô đi được chính là tích phân của vận tốc từ $t = 0$ đến $t = 5$:</p>
+        <p>$$S = \\int_0^5 v(t) dt = \\int_0^5 (-4t + 20) dt = (-2t^2 + 20t) \\Big|_0^5 = (-2 \\cdot 25 + 20 \\cdot 5) - 0 = -50 + 100 = 50 \\text{ (m)}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Tích phân (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Tính các tích phân sau:</p>
+    <p>a) $I_1 = \\int_0^1 (4x^3 - 3x^2 + 2) dx$.</p>
+    <p>b) $I_2 = \\int_0^{\\pi/4} \\frac{1}{\\cos^2 x} dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $I_1 = (x^4 - x^3 + 2x) \\Big|_0^1 = 1 - 1 + 2 = 2$.</p>
+        <p>b) $I_2 = \\tan x \\Big|_0^{\\pi/4} = \\tan(\\pi/4) - \\tan 0 = 1 - 0 = 1$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Đổi biến số).</strong> Tính các tích phân:</p>
+    <p>a) $J_1 = \\int_0^1 2x e^{x^2} dx$.</p>
+    <p>b) $J_2 = \\int_1^e \\frac{\\sqrt{1 + 3\\ln x}}{x} dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Đặt $u = x^2 \\Rightarrow du = 2x dx$. Cận: $x=0 \\to u=0; x=1 \\to u=1 \\Rightarrow J_1 = \\int_0^1 e^u du = e^u \\Big|_0^1 = e - 1$.</p>
+        <p>b) Đặt $t = \\sqrt{1 + 3\\ln x} \\Rightarrow t^2 = 1 + 3\\ln x \\Rightarrow 2t dt = \\frac{3}{x} dx$. Cận: $x=1 \\to t=1; x=e \\to t=2$.</p>
+        <p>$$J_2 = \\int_1^2 t \\cdot \\frac{2t dt}{3} = \\frac{2}{3} \\int_1^2 t^2 dt = \\frac{2}{3} \\cdot \\frac{t^3}{3} \\Big|_1^2 = \\frac{2}{9} (8 - 1) = \\frac{14}{9}$$</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Tích phân từng phần).</strong> Tính các tích phân:</p>
+    <p>a) $K_1 = \\int_1^e x \\ln x dx$.</p>
+    <p>b) $K_2 = \\int_0^{\\pi/2} x \\cos x dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $u = \\ln x, dv = x dx \\Rightarrow K_1 = \\left( \\frac{x^2}{2}\\ln x \\right) \\Big|_1^e - \\int_1^e \\frac{x}{2} dx = \\frac{e^2}{2} - \\frac{e^2-1}{4} = \\frac{e^2+1}{4}$.</p>
+        <p>b) $u = x, dv = \\cos x dx \\Rightarrow K_2 = (x \\sin x) \\Big|_0^{\\pi/2} - \\int_0^{\\pi/2} \\sin x dx = \\frac{\\pi}{2} + \\cos x \\Big|_0^{\\pi/2} = \\frac{\\pi}{2} - 1$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Tích phân chèn điểm & Giá trị tuyệt đối).</strong> Tính tích phân $L = \\int_{-1}^3 |x^2 - 1| dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Các nghiệm của $x^2 - 1 = 0$ trên $[-1; 3]$ là $x = 1$. Chèn điểm $x = 1$:</p>
+        <p>• Trên $[-1; 1]$: $x^2 - 1 \\le 0 \\Rightarrow |x^2-1| = 1 - x^2$. Trên $[1; 3]$: $|x^2-1| = x^2 - 1$.</p>
+        <p>$$L = \\int_{-1}^1 (1 - x^2) dx + \\int_1^3 (x^2 - 1) dx = \\left( x - \\frac{x^3}{3} \\right) \\Big|_{-1}^1 + \\left( \\frac{x^3}{3} - x \\right) \\Big|_1^3$$</p>
+        <p>$$= \\frac{4}{3} + \\left[ (9-3) - \\left( \\frac{1}{3}-1 \\right) \\right] = \\frac{4}{3} + 6 + \\frac{2}{3} = 8$$</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Vật lí — Điện lượng dịch chuyển).</strong> Cường độ dòng điện chạy qua một mạch điện thay đổi theo thời gian $i(t) = 4 \\sin(100\\pi t)$ (A). Tính điện lượng $q$ dịch chuyển qua tiết diện thẳng của dây dẫn từ thời điểm $t = 0$ đến $t = \\frac{1}{200}$ giây.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điện lượng $q = \\int_0^{1/200} i(t) dt = \\int_0^{1/200} 4 \\sin(100\\pi t) dt$.</p>
+        <p>$$q = \\left( -\\frac{4}{100\\pi} \\cos(100\\pi t) \\right) \\Big|_0^{1/200} = -\\frac{1}{25\\pi} \\left( \\cos \\frac{\\pi}{2} - \\cos 0 \\right) = -\\frac{1}{25\\pi} (0 - 1) = \\frac{1}{25\\pi} \\text{ (C)}$$</p>
+        <p>• Giá trị điện lượng $q \\approx \\frac{1}{78,54} \\approx 0,0127$ Coulomb.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 12: Tích phân'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, công thức Newton-Leibniz, tính chất tích phân, phương pháp đổi biến số & từng phần, đồ thị JSXGraph, bài tập trắc nghiệm và tự luận có lời giải."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương IV: Nguyên hàm & Tích phân'}
+  activeSlug="chuong-4/bai-12-tich-phan"
+  heroFrom="#991b1b"
+  heroTo="#b91c1c"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 VI. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm khách quan giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#fca5a5; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Tích phân</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #b91c1c, #991b1b); box-shadow: 0 6px 20px rgba(185, 28, 28, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-4/bai-11-nguyen-ham/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#b91c1c;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 11: Nguyên hàm</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-4/bai-13-ung-dung-tich-phan/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#b91c1c;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 13: Ứng dụng hình học của tích phân</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson12JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson12JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-integral')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-integral', {
+        boundingbox: [-1, 6, 3, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const f = function(x) { return x*x + 1; };
+      b.create('functiongraph', [f, -0.5, 2.5], {strokeColor: '#b91c1c', strokeWidth: 3, name: 'y = x² + 1'});
+
+      // Shaded area under curve from 0 to 2
+      b.create('integral', [[0, 2], f], {fillColor: '#fca5a5', fillOpacity: 0.4, strokeColor: '#b91c1c'});
+
+      b.create('line', [[0, 0], [0, 1]], {strokeColor: '#64748b', dash: 2});
+      b.create('line', [[2, 0], [2, 5]], {strokeColor: '#64748b', dash: 2});
+
+      b.create('text', [0.8, 2, 'S = ∫₀² (x² + 1) dx = 14/3'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#b91c1c'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson12JSXGraph);
+  } else {
+    initLesson12JSXGraph();
+  }
+</script>

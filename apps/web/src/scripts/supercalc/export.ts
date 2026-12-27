@@ -73,9 +73,14 @@ export function cloneForExport(resultEl: HTMLElement, query: string): HTMLElemen
   `;
 
   const body = resultEl.cloneNode(true) as HTMLElement;
-  body.querySelectorAll('.sc-actions, .sc-steps-toggle-all, .sc-copy-btn').forEach((el) => {
-    el.remove();
-  });
+  body.classList.remove('is-hint-locked');
+  body
+    .querySelectorAll(
+      '.sc-actions, .sc-platform-links, .sc-hint-box, .sc-tutor-drawer, .sc-graph-controls, .sc-graph-tooltip, .sc-steps-toggle-all, .sc-copy-btn',
+    )
+    .forEach((el) => {
+      el.remove();
+    });
   body.querySelectorAll('details').forEach((d) => {
     d.setAttribute('open', '');
   });

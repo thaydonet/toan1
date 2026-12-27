@@ -58,6 +58,8 @@ interface HubUrlState {
   sort: CommunitySortMode;
   context: ComposerContextInfo | null;
   openCompose: boolean;
+  prefillTitle: string;
+  prefillBody: string;
 }
 
 const VALID_TYPES = new Set<string>(['exercise', 'question', 'discussion', 'article']);
@@ -77,6 +79,8 @@ function readUrlState(): HubUrlState {
       sort: 'newest',
       context: null,
       openCompose: false,
+      prefillTitle: '',
+      prefillBody: '',
     };
   }
 
@@ -109,10 +113,14 @@ function readUrlState(): HubUrlState {
     sort: VALID_SORTS.has(rawSort) ? (rawSort as CommunitySortMode) : 'newest',
     context,
     openCompose: sp.get('compose') === '1',
+    prefillTitle: (sp.get('prefillTitle') ?? '').trim().slice(0, 160),
+    prefillBody: (sp.get('prefillBody') ?? '').trim().slice(0, 2000),
   };
 }
 
-function buildUrlFromState(state: Omit<HubUrlState, 'openCompose'>): string {
+function buildUrlFromState(
+  state: Omit<HubUrlState, 'openCompose' | 'prefillTitle' | 'prefillBody'>,
+): string {
   const sp = new URLSearchParams();
   if (state.postSlug) sp.set('post', state.postSlug);
   if (state.postType !== 'all') sp.set('type', state.postType);
@@ -136,6 +144,8 @@ export function CommunityHub() {
   const { user } = useAuth();
   const [hydrated, setHydrated] = useState(false);
   const [pendingAutoCompose, setPendingAutoCompose] = useState(false);
+  const [prefillTitle, setPrefillTitle] = useState('');
+  const [prefillBody, setPrefillBody] = useState('');
 
   const [postSlug, setPostSlug] = useState<string | null>(null);
   const [postType, setPostType] = useState<FilterPostType>('all');
@@ -182,13 +192,15 @@ export function CommunityHub() {
     setSort(initial.sort);
     setContext(initial.context);
     setPendingAutoCompose(initial.openCompose);
+    setPrefillTitle(initial.prefillTitle);
+    setPrefillBody(initial.prefillBody);
     if (initial.search) setSearchOpen(true);
     setHydrated(true);
   }, []);
 
   const syncUrl = useCallback(
     (
-      overrides: Partial<Omit<HubUrlState, 'openCompose'>> = {},
+      overrides: Partial<Omit<HubUrlState, 'openCompose' | 'prefillTitle' | 'prefillBody'>> = {},
       mode: 'push' | 'replace' = 'replace',
     ) => {
       if (typeof window === 'undefined') return;
@@ -430,7 +442,9 @@ export function CommunityHub() {
     }
   };
 
-  const applyFilter = (patch: Partial<Omit<HubUrlState, 'openCompose'>>) => {
+  const applyFilter = (
+    patch: Partial<Omit<HubUrlState, 'openCompose' | 'prefillTitle' | 'prefillBody'>>,
+  ) => {
     if (patch.postType !== undefined) setPostType(patch.postType);
     if (patch.grade !== undefined) setGrade(patch.grade);
     if (patch.authorRole !== undefined) setAuthorRole(patch.authorRole);
@@ -973,6 +987,8 @@ export function CommunityHub() {
           initialPost={editingPost}
           defaultType={composeDefaultType}
           defaultGrade={grade === 'all' ? 'Chung' : grade}
+          defaultTitle={prefillTitle}
+          defaultBodyMd={prefillBody}
           defaultContext={context}
           onClose={() => {
             setComposerOpen(false);

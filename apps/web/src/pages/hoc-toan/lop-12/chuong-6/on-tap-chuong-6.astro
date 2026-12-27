@@ -1,0 +1,660 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-6-on-tap-chuong-6.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/on-tap-chuong-6'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/on-tap-chuong-6');
+
+const chips = ['📑 Sơ đồ hệ thống công thức', '✍️ 6 Dạng toán trọng tâm THPT', '🎯 Trắc nghiệm động', '📝 Đề kiểm tra 45 phút'];
+const toc = [
+  { "id": "i-he-thong-cong-thuc", "title": "I. Sơ đồ hệ thống công thức Xác suất Chương VI", "level": 2 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán ôn tập tổng hợp (Mỗi dạng 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Xác suất có điều kiện P(A|B) & Đếm số phần tử", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Công thức nhân xác suất P(AB)", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Bài toán Công thức Xác suất toàn phần", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Bài toán Công thức Bayes truy xuất nguồn gốc", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Chẩn đoán y tế & Đánh giá rủi ro Bảo hiểm/Tài chính", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán Tổng hợp nâng cao THPT Quốc Gia", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "de-thi-kiem-tra", "title": "📝 V. Đề kiểm tra tổng hợp Chương 6 (45 Phút - Ma trận chuẩn)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-cong-thuc">I. Sơ đồ hệ thống công thức Xác suất Chương VI</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">📊 Bảng tổng hợp công thức Chương VI (Xác suất có điều kiện & Bayes)</div>
+  <div class="content-box__body" style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+      <thead>
+        <tr style="background-color: #0f172a; color: #fff;">
+          <th style="padding: 10px; border: 1px solid #475569;">Tên công thức</th>
+          <th style="padding: 10px; border: 1px solid #475569;">Biểu thức toán học</th>
+          <th style="padding: 10px; border: 1px solid #475569;">Điều kiện / Phạm vi áp dụng</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: bold; color: #2563eb;">Xác suất có điều kiện</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$P(A|B) = \\frac{P(AB)}{P(B)}$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$P(B) > 0$. Tính xác suất $A$ khi biết $B$ đã xảy ra.</td>
+        </tr>
+        <tr style="background-color: #f8fafc;">
+          <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: bold; color: #059669;">Công thức nhân xác suất</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$P(AB) = P(B) \\cdot P(A|B) = P(A) \\cdot P(B|A)$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">Hai biến cố bất kỳ (hoặc $P(AB) = P(A)P(B)$ nếu $A, B$ độc lập).</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: bold; color: #d97706;">Xác suất toàn phần</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$P(A) = \\sum_{i=1}^n P(B_i) \\cdot P(A|B_i)$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$B_1, \\dots, B_n$ là hệ biến cố đầy đủ ($B_i \\cap B_j = \\varnothing, \\bigcup B_i = \\Omega$).</td>
+        </tr>
+        <tr style="background-color: #f8fafc;">
+          <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: bold; color: #b91c1c;">Công thức Bayes</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$P(B_k|A) = \\frac{P(B_k) \\cdot P(A|B_k)}{\\sum_{i=1}^n P(B_i) \\cdot P(A|B_i)}$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">Truy xuất nguồn gốc / cập nhật xác suất giả thuyết khi biết $A$ xảy ra.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây tổng hợp mối quan hệ giữa Xác suất toàn phần và Công thức Bayes trong cây quyết định xác suất.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-review6" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #0f172a; box-shadow: 0 4px 14px rgba(15,23,42,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng tổng hợp: Sơ đồ dòng chảy xác suất Toàn phần và quy trình Bayes.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán ôn tập tổng hợp (Mỗi dạng 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Xác suất có điều kiện P(A|B) & Đếm số phần tử</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Thu hẹp không gian mẫu về phần tử thuộc $B$ với số lượng $n(B)$. Đếm số phần tử giao $n(AB)$. Tính $P(A|B) = \\frac{n(AB)}{n(B)}$.</p>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tính xác suất có điều kiện từ bảng học sinh giỏi)</div>
+  <div class="content-box__body">
+    <p>Một trường THPT có 200 học sinh khối 12. Số học sinh đăng ký thi môn Lý là 120, môn Hóa là 100, và chọn cả hai môn là 60. Chọn 1 học sinh thi Lý, tính xác suất học sinh đó cũng thi Hóa.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Không gian mẫu thu hẹp thi Lý là $n(L) = 120$.</p>
+        <p>• Số học sinh thi cả Lý và Hóa $n(L \\cap H) = 60$.</p>
+        <p>• $P(H|L) = \\frac{60}{120} = 0,5$ (tức 50%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Gieo súc sắc khi tổng chấm cho trước)</div>
+  <div class="content-box__body">
+    <p>Gieo hai con súc sắc cân đối. Biết tổng số chấm bằng 9, tính xác suất con súc sắc thứ nhất xuất hiện số chấm lớn hơn 4.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Các cặp có tổng bằng 9: $S = \\{(3,6), (4,5), (5,4), (6,3)\\} \\Rightarrow n(S) = 4$.</p>
+        <p>• Các cặp có con thứ nhất $> 4$: $E = \\{(5,4), (6,3)\\} \\Rightarrow n(E) = 2$.</p>
+        <p>• Xác suất có điều kiện: $P = \\frac{2}{4} = 0,5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Rút 2 sản phẩm không hoàn lại)</div>
+  <div class="content-box__body">
+    <p>Hộp có 8 sản phẩm tốt và 2 phế phẩm. Lấy lần lượt 2 sản phẩm không hoàn lại. Biết sản phẩm thứ nhất là phế phẩm, tính xác suất sản phẩm thứ hai là tốt.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Sau khi lấy 1 phế phẩm ở lần 1, trong hộp còn 9 sản phẩm với 8 sản phẩm tốt.</p>
+        <p>• Xác suất có điều kiện: $P = \\frac{8}{9} \\approx 0,8889$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Công thức nhân xác suất P(AB)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Áp dụng $P(AB) = P(A) \\cdot P(B|A)$ cho các quá trình xảy ra theo nhiều giai đoạn nối tiếp nhau.</p>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Rút 3 quả cầu khác màu liên tiếp)</div>
+  <div class="content-box__body">
+    <p>Hộp chứa 6 bi đỏ và 4 bi xanh. Rút 3 bi không hoàn lại. Tính xác suất để 2 bi đầu là đỏ và bi thứ 3 là xanh.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(Đ_1) = 6/10 = 3/5$. $P(Đ_2|Đ_1) = 5/9$. $P(X_3|Đ_1 Đ_2) = 4/8 = 1/2$.</p>
+        <p>• $P = \\frac{3}{5} \\cdot \\frac{5}{9} \\cdot \\frac{1}{2} = \\frac{1}{6} \\approx 0,1667$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Bắn đạn 2 giai đoạn độc lập)</div>
+  <div class="content-box__body">
+    <p>Hai máy bay phát hiện mục tiêu độc lập. Xác suất ra-đa máy bay 1 phát hiện là 0,85 và máy bay 2 là 0,90. Tính xác suất cả 2 máy bay cùng phát hiện mục tiêu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do độc lập nên $P = P(M_1) \\cdot P(M_2) = 0,85 \\cdot 0,90 = 0,765$ (tức 76,5%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Kiểm tra chất lượng dây chuyền 3 công đoạn)</div>
+  <div class="content-box__body">
+    <p>Sản phẩm đi qua 3 công đoạn với tỷ lệ đạt tương ứng là 95%, 90%, 85%. Tính xác suất một sản phẩm đạt tiêu chuẩn sau cả 3 công đoạn.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P = 0,95 \\cdot 0,90 \\cdot 0,85 = 0,72675$ (tức 72,675%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Bài toán Công thức Xác suất toàn phần</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Phân tích các trường hợp của hệ biến cố đầy đủ $B_1, \\dots, B_n$. Tính $P(A) = \\sum P(B_i)P(A|B_i)$.</p>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tỷ lệ sản phẩm lỗi của 3 máy)</div>
+  <div class="content-box__body">
+    <p>Máy A, B, C sản xuất tương ứng 40%, 35%, 25% số lượng linh kiện. Tỷ lệ lỗi tương ứng là 2%, 3%, 4%. Chọn ngẫu nhiên 1 linh kiện, tính xác suất linh kiện bị lỗi.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(L) = 0,40(0,02) + 0,35(0,03) + 0,25(0,04) = 0,008 + 0,0105 + 0,0100 = 0,0285$ (tức 2,85%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Chọn 1 trong 2 chiếc hộp rồi lấy bi)</div>
+  <div class="content-box__body">
+    <p>Hộp I có 5 đỏ, 5 xanh. Hộp II có 8 đỏ, 2 xanh. Gieo đồng xu: nếu sấp chọn Hộp I, nếu ngửa chọn Hộp II, sau đó rút 1 bi. Tính xác suất rút được bi đỏ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(H_1) = P(H_2) = 0,5$. $P(Đ|H_1) = 0,5; P(Đ|H_2) = 0,8$.</p>
+        <p>• $P(Đ) = 0,5(0,5) + 0,5(0,8) = 0,25 + 0,40 = 0,65$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Xác suất đỗ đại học của lớp học sinh)</div>
+  <div class="content-box__body">
+    <p>Một lớp gồm 60% học sinh nam và 40% học sinh nữ. Tỷ lệ học sinh nam đỗ đại học là 70%, học sinh nữ đỗ đại học là 80%. Chọn ngẫu nhiên 1 học sinh, tính xác suất học sinh đó đỗ đại học.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(D) = 0,60(0,70) + 0,40(0,80) = 0,42 + 0,32 = 0,74$ (tức 74%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Bài toán Công thức Bayes truy xuất nguồn gốc</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Áp dụng $P(B_k|A) = \\frac{P(B_k)P(A|B_k)}{P(A)}$ để tính xác suất nguyên nhân khi biết kết quả $A$ đã xảy ra.</p>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Truy xuất nguồn gốc linh kiện lỗi)</div>
+  <div class="content-box__body">
+    <p>Trở lại Ví dụ 3.1: Máy A (40%, lỗi 2%), Máy B (35%, lỗi 3%), Máy C (25%, lỗi 4%). Lấy 1 linh kiện thấy lỗi, tính xác suất linh kiện đó do máy C sản xuất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đã có $P(L) = 0,0285$. Tích $P(C \\cap L) = 0,25 \\times 0,04 = 0,0100$.</p>
+        <p>• $P(C|L) = \\frac{0,0100}{0,0285} = \\frac{20}{57} \\approx 35,09\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Tìm hộp ban đầu khi biết bi rút ra)</div>
+  <div class="content-box__body">
+    <p>Trở lại Ví dụ 3.2: Rút được bi đỏ. Tính xác suất bi đỏ này xuất phát từ Hộp II.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đã có $P(Đ) = 0,65$. $P(H_2 \\cap Đ) = 0,5 \\times 0,8 = 0,40$.</p>
+        <p>• $P(H_2|Đ) = \\frac{0,40}{0,65} = \\frac{8}{13} \\approx 61,54\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Xác định giới tính học sinh khi biết kết quả đỗ đại học)</div>
+  <div class="content-box__body">
+    <p>Biết một học sinh đỗ đại học (ở Ví dụ 3.3), tính xác suất học sinh đó là nữ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(N \\cap D) = 0,40 \\times 0,80 = 0,32$. Đã có $P(D) = 0,74$.</p>
+        <p>• $P(N|D) = \\frac{0,32}{0,74} = \\frac{16}{37} \\approx 43,24\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Chẩn đoán y tế & Đánh giá rủi ro Bảo hiểm/Tài chính</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Mô hình hóa các bài toán độ nhạy y tế, lọc email rác Spam, phân loại nợ xấu ngân hàng dựa vào Bayes.</p>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Chẩn đoán bệnh với độ nhạy 98% và độ đặc hiệu 95%)</div>
+  <div class="content-box__body">
+    <p>Tỷ lệ mắc bệnh viêm phổi trong cộng đồng là 2%. Xét nghiệm có độ nhạy 98% và độ đặc hiệu 95%. Chọn 1 người xét nghiệm ra dương tính (+), tính xác suất người đó thực sự mắc bệnh.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(+) = 0,02 \\times 0,98 + 0,98 \\times 0,05 = 0,0196 + 0,0490 = 0,0686$.</p>
+        <p>• $P(B|+) = \\frac{0,0196}{0,0686} = \\frac{2}{7} \\approx 28,57\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Bộ lọc Spam lọc email khuyến mãi)</div>
+  <div class="content-box__body">
+    <p>Email rác Spam chiếm 35% tổng thư. Từ "Giảm giá" xuất hiện trong 80% thư Spam và 4% thư hợp lệ. Nếu thư có chứa từ "Giảm giá", tính xác suất đó là thư rác.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(K) = 0,35 \\times 0,80 + 0,65 \\times 0,04 = 0,280 + 0,026 = 0,306$.</p>
+        <p>• $P(Spam|K) = \\frac{0,280}{0,306} = \\frac{140}{153} \\approx 91,50\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Rủi ro chi trả bảo hiểm tai nạn giao thông)</div>
+  <div class="content-box__body">
+    <p>Khách hàng bảo hiểm gồm 80% tài xế lái xe dưới 10.000 km/năm (tỷ lệ tai nạn 2%) và 20% lái xe trên 10.000 km/năm (tỷ lệ tai nạn 10%). Một khách hàng gặp tai nạn, tính xác suất người đó thuộc nhóm lái xe trên 10.000 km/năm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(TN) = 0,80 \\times 0,02 + 0,20 \\times 0,10 = 0,016 + 0,020 = 0,036$.</p>
+        <p>• $P(Nhóm > 10k|TN) = \\frac{0,020}{0,036} = \\frac{5}{9} \\approx 55,56\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán Tổng hợp nâng cao THPT Quốc Gia</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Kết hợp công thức xác suất toàn phần, công thức nhân và Bayes cho các mô hình xác suất biến đổi nhiều bước.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Bài toán chuyển bi liên tiếp qua 2 hộp)</div>
+  <div class="content-box__body">
+    <p>Hộp I có 4 bi đỏ, 2 bi xanh. Hộp II có 3 bi đỏ, 3 bi xanh. Chuyển ngẫu nhiên 1 bi từ Hộp I sang Hộp II, sau đó rút 1 bi từ Hộp II thấy bi đỏ. Tính xác suất bi chuyển từ Hộp I sang Hộp II là bi xanh.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(Đ_1) = 4/6 = 2/3$; $P(X_1) = 1/3$.</p>
+        <p>• Nếu chuyển đỏ: Hộp II có 4 đỏ, 3 xanh $\\Rightarrow P(Đ_2|Đ_1) = 4/7$.</p>
+        <p>• Nếu chuyển xanh: Hộp II có 3 đỏ, 4 xanh $\\Rightarrow P(Đ_2|X_1) = 3/7$.</p>
+        <p>• $P(Đ_2) = \\frac{2}{3} \\cdot \\frac{4}{7} + \\frac{1}{3} \\cdot \\frac{3}{7} = \\frac{8+3}{21} = \\frac{11}{21}$.</p>
+        <p>• $P(X_1|Đ_2) = \\frac{\\frac{3}{21}}{\\frac{11}{21}} = \\frac{3}{11} \\approx 27,27\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Xét nghiệm lại 2 lần độc lập khi nghi ngờ kết quả)</div>
+  <div class="content-box__body">
+    <p>Tỷ lệ mắc bệnh là 1%. Xét nghiệm có độ nhạy 95% và độ đặc hiệu 90%. Một bệnh nhân xét nghiệm lần 1 ra dương tính. Bác sĩ cho xét nghiệm lại lần 2 độc lập cũng ra dương tính. Tính xác suất bệnh nhân thực sự mắc bệnh.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Sau lần 1 (+): $P(B|+_1) = \\frac{0,01 \\times 0,95}{0,01 \\times 0,95 + 0,99 \\times 0,10} = \\frac{0,0095}{0,0095 + 0,099} = \\frac{95}{1085} \\approx 0,08756$.</p>
+        <p>• Coi $P(B) = 0,08756$ cho lần 2 (+):</p>
+        <p>$$P(B|++ ) = \\frac{0,08756 \\times 0,95}{0,08756 \\times 0,95 + (1 - 0,08756) \\times 0,10} = \\frac{0,08318}{0,08318 + 0,09124} \\approx 47,69\\%$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Bài toán thi trắc nghiệm đoán mò phương án)</div>
+  <div class="content-box__body">
+    <p>Một học sinh làm 1 câu trắc nghiệm 4 phương án. Học sinh thuộc bài (xác suất 70%) thì chọn đúng 100%. Nếu không thuộc bài (xác suất 30%) thì chọn mò ngẫu nhiên 1 trong 4 phương án. Biết học sinh trả lời đúng câu hỏi, tính xác suất học sinh đó thực sự thuộc bài.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(\\text{Đúng}) = 0,70 \\times 1 + 0,30 \\times 0,25 = 0,70 + 0,075 = 0,775$.</p>
+        <p>• $P(\\text{Thuộc bài}|\\text{Đúng}) = \\frac{0,70}{0,775} = \\frac{28}{31} \\approx 90,32\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="de-thi-kiem-tra">📝 Đề kiểm tra tổng hợp Chương 6 (45 Phút - Ma trận chuẩn)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Đề kiểm tra 45 phút Xác suất có điều kiện & Bayes (Phân loại 4 mức độ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Câu 1 -->
+    <p><strong>Câu 1 (Nhận biết - 2.0 điểm).</strong> Cho hai biến cố $A$ và $B$ với $P(A) = 0,5; P(B) = 0,6; P(AB) = 0,3$.</p>
+    <p>a) Tính xác suất có điều kiện $P(A|B)$ và $P(B|A)$.</p>
+    <p>b) Hai biến cố $A$ và $B$ có độc lập với nhau không? Vì sao?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(A|B) = \\frac{0,3}{0,6} = 0,5$; $P(B|A) = \\frac{0,3}{0,5} = 0,6$.</p>
+        <p>b) Độc lập vì $P(AB) = 0,3 = 0,5 \\times 0,6 = P(A) \\cdot P(B)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Câu 2 -->
+    <p><strong>Câu 2 (Thông hiểu - 3.0 điểm).</strong> Một hộp chứa 6 bi đỏ và 4 bi xanh. Rút ngẫu nhiên lần lượt 2 bi không hoàn lại.</p>
+    <p>a) Tính xác suất để bi thứ nhất màu đỏ và bi thứ hai màu xanh.</p>
+    <p>b) Tính xác suất để bi thứ hai màu xanh.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(Đ_1 X_2) = \\frac{6}{10} \\cdot \\frac{4}{9} = \\frac{4}{15} \\approx 0,2667$.</p>
+        <p>b) $P(X_2) = P(Đ_1)P(X_2|Đ_1) + P(X_1)P(X_2|X_1) = \\frac{6}{10} \\cdot \\frac{4}{9} + \\frac{4}{10} \\cdot \\frac{3}{9} = \\frac{24+12}{90} = \\frac{36}{90} = 0,4$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Câu 3 -->
+    <p><strong>Câu 3 (Vận dụng - 3.0 điểm).</strong> Nhà máy có 2 xưởng I và II sản xuất 70% và 30% sản phẩm. Tỷ lệ phế phẩm của xưởng I là 1%, xưởng II là 3%.</p>
+    <p>a) Tính tỷ lệ phế phẩm chung của nhà máy.</p>
+    <p>b) Chọn 1 sản phẩm thấy phế phẩm, tính xác suất sản phẩm đó do xưởng I sản xuất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(F) = 0,70(0,01) + 0,30(0,03) = 0,007 + 0,009 = 0,016$ (1,6%).</p>
+        <p>b) $P(X_I|F) = \\frac{0,007}{0,016} = \\frac{7}{16} = 43,75\\%$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Câu 4 -->
+    <p><strong>Câu 4 (Vận dụng cao - 2.0 điểm).</strong> Tỷ lệ nhiễm bệnh trong cộng đồng là 0,5%. Xét nghiệm có độ nhạy 98% và độ đặc hiệu 99%. Một người đi xét nghiệm có kết quả Dương tính (+). Tính xác suất người này thực sự mắc bệnh.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(+) = 0,005 \\times 0,98 + 0,995 \\times 0,01 = 0,0049 + 0,00995 = 0,01485$.</p>
+        <p>• $P(B|+) = \\frac{0,0049}{0,01485} = \\frac{98}{297} \\approx 32,99\\%$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương 6: Xác suất có điều kiện và công thức Bayes'}
+  description="Sơ đồ hệ thống công thức Xác suất có điều kiện & Bayes, 6 dạng toán trọng tâm kèm 18+ ví dụ chọn lọc, trắc nghiệm động và đề thi kiểm tra 45 phút chuẩn ma trận THPT."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương VI: Xác suất có điều kiện'}
+  activeSlug="chuong-6/on-tap-chuong-6"
+  heroFrom="#0f172a"
+  heroTo="#1e293b"
+  heroAccent="#38bdf8"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn tổng ôn toàn bộ Chương 6.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#38bdf8; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Tổng ôn Chương 6 Xác suất</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #0284c7, #0f172a); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);"> 🚀 Làm bài trắc nghiệm tổng ôn ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-6/bai-19-cong-thuc-bayes/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 19: Công thức Bayes</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-1-bai-1-bien-ngau-nhien-roi-rac/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Chuyên đề tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Chuyên đề 1: Biến ngẫu nhiên rời rạc</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLessonReview6JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLessonReview6JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-review6')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-review6', {
+        boundingbox: [-1, 5, 6, -5],
+        axis: false,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const Root = b.create('point', [0, 0], {name: 'Không gian mẫu Ω', color: '#0f172a', fixed: true});
+      const B1 = b.create('point', [2.2, 2.5], {name: 'B1 (Hệ đầy đủ)', color: '#2563eb', fixed: true});
+      const B2 = b.create('point', [2.2, -2.5], {name: 'B2 (Hệ đầy đủ)', color: '#b91c1c', fixed: true});
+
+      b.create('line', [Root, B1], {straightFirst: false, straightLast: false, strokeColor: '#2563eb', strokeWidth: 2});
+      b.create('line', [Root, B2], {straightFirst: false, straightLast: false, strokeColor: '#b91c1c', strokeWidth: 2});
+
+      const A1 = b.create('point', [5.2, 3], {name: 'Biến cố A', color: '#059669', fixed: true});
+      const A2 = b.create('point', [5.2, -2], {name: 'Biến cố A', color: '#059669', fixed: true});
+
+      b.create('line', [B1, A1], {straightFirst: false, straightLast: false, strokeColor: '#059669', strokeWidth: 2});
+      b.create('line', [B2, A2], {straightFirst: false, straightLast: false, strokeColor: '#059669', strokeWidth: 2});
+
+      b.create('text', [0.2, 4.3, 'Xác suất toàn phần: P(A) = P(B1)P(A|B1) + P(B2)P(A|B2)'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#059669'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLessonReview6JSXGraph);
+  } else {
+    initLessonReview6JSXGraph();
+  }
+</script>

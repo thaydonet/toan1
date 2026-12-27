@@ -1,0 +1,406 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 36: Các trường hợp đồng dạng của hai tam giác vuông"
+description: "Các dấu hiệu đồng dạng đặc biệt của tam giác vuông: Góc nhọn bằng nhau, Hai cạnh góc vuông tỉ lệ, Cạnh huyền và cạnh góc vuông tỉ lệ, Hệ thức lượng trong tam giác vuông - Toán 8 KNTT Chương 9"
+grade: "Lớp 8"
+chapter: "Chương 9: Tam giác đồng dạng"
+currentSlug: "lop8/bai-36-tam-giac-vuong-dong-dang"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TamGiacVuongDongDangInteractive from '../../../components/hoc-toan/thcs/interactive/TamGiacVuongDongDangInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Hai tam giác vuông đồng dạng với nhau khi thỏa mãn điều kiện nào?",
+    option_a: "Có một góc nhọn bằng nhau",
+    option_b: "Hai cạnh góc vuông tỉ lệ",
+    option_c: "Cạnh huyền và một cạnh góc vuông tỉ lệ",
+    option_d: "Cả A, B, C đều đúng",
+    correct_option: "D",
+    explanation: "Đây là 3 trường hợp đồng dạng đặc biệt của tam giác vuông.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ vuông tại $A$, đường cao $AH$. Khẳng định nào sau đây ĐÚNG?",
+    option_a: "$\\Delta HBA \\sim \\Delta HAC$",
+    option_b: "$\\Delta HBA \\sim \\Delta ABC$",
+    option_c: "$\\Delta HAC \\sim \\Delta ABC$",
+    option_d: "Cả A, B, C đều đúng",
+    correct_option: "D",
+    explanation: "Đường cao AH chia tam giác vuông ABC thành hai tam giác vuông HBA và HAC đồng dạng với nhau và đồng dạng với ABC.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ vuông tại $A$ đường cao $AH$. Hệ thức lượng nào sau đây SAI?",
+    option_a: "$AH^2 = HB + HC$",
+    option_b: "$AH^2 = HB \\cdot HC$",
+    option_c: "$AB^2 = BH \\cdot BC$",
+    option_d: "$AC^2 = CH \\cdot BC$",
+    correct_option: "A",
+    explanation: "Hệ thức đúng là $AH^2 = HB \\cdot HC$ (tích chứ không phải tổng).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ vuông tại $A$ đường cao $AH$ có $HB = 2$ cm, $HC = 8$ cm. Độ dài $AH$ là:",
+    option_a: "$4\\text{ cm}$",
+    option_b: "$10\\text{ cm}$",
+    option_c: "$16\\text{ cm}$",
+    option_d: "$5\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$AH = \\sqrt{HB \\cdot HC} = \\sqrt{2 \\cdot 8} = \\sqrt{16} = 4\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ vuông tại $A$ có $AB = 6$ cm, $BC = 10$ cm. Tỉ số đồng dạng của $\\Delta HBA$ và $\\Delta ABC$ là:",
+    option_a: "$\\dfrac{3}{5}$",
+    option_b: "$\\dfrac{4}{5}$",
+    option_c: "$\\dfrac{3}{4}$",
+    option_d: "$\\dfrac{5}{3}$",
+    correct_option: "A",
+    explanation: "$\\Delta HBA \\sim \\Delta ABC \\Rightarrow k = \\dfrac{AB}{BC} = \\dfrac{6}{10} = \\dfrac{3}{5}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những khẳng định nào sau đây ĐÚNG trong tam giác vuông $ABC$ ($A = 90^\\circ$), đường cao $AH$?",
+    option_a: "$AH \\cdot BC = AB \\cdot AC$",
+    option_b: "$\\dfrac{1}{AH^2} = \\dfrac{1}{AB^2} + \\dfrac{1}{AC^2}$",
+    option_c: "$AH^2 = HB \\cdot HC$",
+    option_d: "$BC^2 = AB^2 + AC^2$",
+    correct_option: "A,B,C,D",
+    explanation: "Tất cả 4 hệ thức lượng trên đều hoàn toàn chuẩn xác.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho $\\Delta ABC$ vuông tại $A$ đường cao $AH$ có $BH = 9$ cm, $BC = 25$ cm. Tính độ dài cạnh góc vuông $AB$ (cm).",
+    correct_option: "15",
+    explanation: "$AB = \\sqrt{BH \\cdot BC} = \\sqrt{9 \\cdot 25} = 3 \\cdot 5 = 15\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tỉ số diện tích hai tam giác vuông đồng dạng bằng:",
+    option_a: "Bình phương tỉ số đồng dạng",
+    option_b: "Chính tỉ số đồng dạng",
+    option_c: "Căn bậc hai tỉ số đồng dạng",
+    option_d: "Gấp 2 lần tỉ số đồng dạng",
+    correct_option: "A",
+    explanation: "Tỉ số diện tích luôn bằng $k^2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai tam giác vuông cân bất kỳ có tính chất gì?",
+    option_a: "Luôn luôn đồng dạng với nhau",
+    option_b: "Chỉ đồng dạng khi có cùng diện tích",
+    option_c: "Chỉ đồng dạng khi có cùng chu vi",
+    option_d: "Không bao giờ đồng dạng",
+    correct_option: "A",
+    explanation: "Hai tam giác vuông cân luôn có góc nhọn bằng $45^\circ$ nên luôn đồng dạng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ vuông tại $A$ đường cao $AH$. Biết $AB = 3, AC = 4$. Độ dài đường cao $AH$ bằng:",
+    option_a: "$2.4\\text{ cm}$",
+    option_b: "$5\\text{ cm}$",
+    option_c: "$1.2\\text{ cm}$",
+    option_d: "$3.5\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$BC = \\sqrt{3^2 + 4^2} = 5 \\Rightarrow AH = \\dfrac{AB \\cdot AC}{BC} = \\dfrac{3 \\cdot 4}{5} = 2.4\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+**Tam giác vuông** có sẵn góc vuông $90^\circ$, vì vậy các dấu hiệu đồng dạng của nó trở nên gọn gàng và vô cùng mạnh mẽ! Đây là công cụ rút ngắn chứng minh và sản sinh ra hệ thống **Hệ thức lượng trong tam giác vuông** kinh điển.
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Các trường hợp đồng dạng của tam giác vuông
+
+Hai tam giác vuông $\Delta ABC$ (vuông tại $A$) và $\Delta A'B'C'$ (vuông tại $A'$) đồng dạng với nhau nếu thỏa mãn một trong ba điều kiện sau:
+
+1. **Trường hợp 1 (Góc nhọn):** Có một cặp góc nhọn bằng nhau ($\widehat{B} = \widehat{B'}$ hoặc $\widehat{C} = \widehat{C'}$).
+2. **Trường hợp 2 (Hai cạnh góc vuông):** Hai cạnh góc vuông tương ứng tỉ lệ ($\dfrac{A'B'}{AB} = \dfrac{A'C'}{AC}$).
+3. **Trường hợp 3 (Cạnh huyền - Cạnh góc vuông):** Cạnh huyền và một cạnh góc vuông tương ứng tỉ lệ ($\dfrac{B'C'}{BC} = \dfrac{A'B'}{AB}$).
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="380" height="150" viewBox="0 0 380 150" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="340" height="110" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="190" y="50" text-anchor="middle" font-size="15" font-weight="bold" fill="#166534">ĐỒNG DẠNG TAM GIÁC VUÔNG</text>
+  <text x="190" y="75" text-anchor="middle" font-size="13" fill="#334155">1. Góc nhọn bằng nhau</text>
+  <text x="190" y="95" text-anchor="middle" font-size="13" fill="#334155">2. Hai cạnh góc vuông tỉ lệ</text>
+  <text x="190" y="115" text-anchor="middle" font-size="13" fill="#334155">3. Cạnh huyền &amp; 1 cạnh góc vuông tỉ lệ</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Các dấu hiệu nhận biết hai tam giác vuông đồng dạng</em></p>
+</div>
+
+**Ví dụ 1:** Cho tam giác $ABC$ vuông tại $A$ có $\widehat{B} = 35^\circ$ và tam giác $DEF$ vuông tại $D$ có $\widehat{F} = 55^\circ$. Chứng minh $\Delta ABC \sim \Delta DEF$.  
+*Lời giải:* Trong $\Delta DEF$ vuông tại $D \Rightarrow \widehat{E} = 90^\circ - 55^\circ = 35^\circ$.  
+Xét $\Delta ABC$ và $\Delta DEF$ vuông tại $A$ và $D$ có $\widehat{B} = \widehat{E} = 35^\circ \Rightarrow \Delta ABC \sim \Delta DEF$ (Góc nhọn).
+
+**Ví dụ 2:** Cho $\Delta ABC$ vuông tại $A$ ($AB = 6, AC = 8$) và $\Delta MNP$ vuông tại $M$ ($MN = 9, MP = 12$). Chứng minh $\Delta ABC \sim \Delta MNP$.  
+*Lời giải:* Tỉ số cạnh góc vuông: $\dfrac{AB}{MN} = \dfrac{6}{9} = \dfrac{2}{3}$; $\dfrac{AC}{MP} = \dfrac{8}{12} = \dfrac{2}{3} \Rightarrow \dfrac{AB}{MN} = \dfrac{AC}{MP} \Rightarrow \Delta ABC \sim \Delta MNP$ (Hai cạnh góc vuông).
+
+**Ví dụ 3:** Cho $\Delta ABC$ vuông tại $A$ ($BC = 10, AB = 6$) và $\Delta A'B'C'$ vuông tại $A'$ ($B'C' = 15, A'B' = 9$). Chứng minh hai tam giác đồng dạng.  
+*Lời giải:* Tỉ số cạnh huyền $\dfrac{B'C'}{BC} = \dfrac{15}{10} = 1.5$. Tỉ số cạnh góc vuông $\dfrac{A'B'}{AB} = \dfrac{9}{6} = 1.5 \Rightarrow \Delta A'B'C' \sim \Delta ABC$ (ch-cgv).
+
+---
+
+#### 2. Ứng dụng: Các Hệ thức lượng trong Tam giác vuông
+
+Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$ hạ xuống cạnh huyền $BC$:
+
+1. $AH^2 = BH \cdot CH$ (từ $\Delta HBA \sim \Delta HAC$)
+2. $AB^2 = BH \cdot BC$ (từ $\Delta HBA \sim \Delta ABC$)
+3. $AC^2 = CH \cdot BC$ (từ $\Delta HAC \sim \Delta ABC$)
+4. $AH \cdot BC = AB \cdot AC$ (từ diện tích tam giác $S = \dfrac{1}{2}AH \cdot BC = \dfrac{1}{2}AB \cdot AC$)
+5. $\dfrac{1}{AH^2} = \dfrac{1}{AB^2} + \dfrac{1}{AC^2}$
+
+**Ví dụ 1:** Cho tam giác $ABC$ vuông tại $A$ đường cao $AH$. Biết $BH = 4$ cm, $CH = 9$ cm. Tính $AH, AB, AC$.  
+*Lời giải:*  
+- $AH^2 = BH \cdot CH = 4 \times 9 = 36 \Rightarrow AH = 6$ cm.  
+- $BC = BH + CH = 4 + 9 = 13$ cm.  
+- $AB = \sqrt{BH \cdot BC} = \sqrt{4 \times 13} = 2\sqrt{13}$ cm.  
+- $AC = \sqrt{CH \cdot BC} = \sqrt{9 \times 13} = 3\sqrt{13}$ cm.
+
+**Ví dụ 2:** Cho tam giác $ABC$ vuông tại $A$ có $AB = 5$ cm, $AC = 12$ cm. Tính đường cao $AH$.  
+*Lời giải:* $BC = \sqrt{5^2 + 12^2} = 13$ cm.  
+$AH \cdot BC = AB \cdot AC \Rightarrow AH = \dfrac{5 \times 12}{13} = \dfrac{60}{13} \approx 4.62$ cm.
+
+**Ví dụ 3:** Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Biết $AB = 6$ cm, $AH = 4.8$ cm. Tính $BC$.  
+*Lời giải:* $BH = \sqrt{AB^2 - AH^2} = \sqrt{6^2 - 4.8^2} = \sqrt{36 - 23.04} = \sqrt{12.96} = 3.6$ cm.  
+$AB^2 = BH \cdot BC \Rightarrow BC = \dfrac{6^2}{3.6} = \dfrac{36}{3.6} = 10$ cm.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Tam giác vuông đồng dạng</h3>
+
+<TamGiacVuongDongDangInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Chứng minh hai tam giác vuông đồng dạng & Tìm tỉ số đồng dạng**
+**Phương pháp:** Tìm góc nhọn bằng nhau, hoặc 2 cạnh góc vuông tỉ lệ, hoặc cạnh huyền + cgv tỉ lệ.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Tính độ dài các đoạn thẳng trong tam giác vuông bằng hệ thức lượng**
+**Phương pháp:** Áp dụng $AH^2 = HB \cdot HC$, $AB^2 = BH \cdot BC$, $AH \cdot BC = AB \cdot AC$.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Đo chiều cao cột cờ bằng góc ngắm nghiêng):** Một người đứng cách chân cột cờ $BC = 12$m. Mắt người tại $D$ ở độ cao $CD' = 1.5$m so với mặt đất. Người đó cầm thước góc ngắm thấy tia nhìn đỉnh cột cờ $A$ hợp với phương ngang $D'E$ một góc sao cho tam giác ngắm $D'EA'$ đồng dạng với tam giác thực tế. Biết thước góc cho tỉ lệ $A'E / D'E = 0.75$.
+
+a) Giải thích vì sao tam giác $AE D'$ đồng dạng tam giác ngắm.  
+b) Tính chiều cao $AB$ của cột cờ.
+
+**Lời giải:**  
+a) Hai tam giác vuông tại $E$ có cùng góc nâng nhọn nên đồng dạng.  
+b) Ta có $AE = D'E \times 0.75 = 12 \times 0.75 = 9$m.  
+Chiều cao cột cờ $AB = AE + EB = 9 + 1.5 = 10.5$ mét.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **3 Dấu hiệu**: (1) Góc nhọn, (2) 2 cgv tỉ lệ, (3) ch - cgv tỉ lệ.
+- **Đường cao tam giác vuông**: Tạo ra 3 tam giác vuông đồng dạng với nhau.
+- **Hệ thức lượng**: $AH^2 = HB \cdot HC$, $AB^2 = BH \cdot BC$, $AH \cdot BC = AB \cdot AC$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Chứng minh hai tam giác vuông đồng dạng):**
+
+a) Cho $\Delta ABC$ vuông tại $A$ ($\widehat{B} = 40^\circ$) và $\Delta DEF$ vuông tại $D$ ($\widehat{E} = 40^\circ$). Chứng minh $\Delta ABC \sim \Delta DEF$.  
+b) Cho $\Delta ABC$ vuông tại $A$ ($AB = 3, AC = 4$) và $\Delta MNP$ vuông tại $M$ ($MN = 6, MP = 8$). Chứng minh $\Delta ABC \sim \Delta MNP$.  
+c) Cho $\Delta ABC$ vuông tại $A$ ($BC = 13, AB = 5$) và $\Delta DEF$ vuông tại $D$ ($EF = 26, DE = 10$). Chứng minh $\Delta ABC \sim \Delta DEF$.  
+d) Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Chứng minh $\Delta HBA \sim \Delta ABC$.  
+e) Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Chứng minh $\Delta HAC \sim \Delta ABC$.  
+f) Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$. Chứng minh $\Delta HBA \sim \Delta HAC$.
+
+**Bài 2 (Dễ — Vận dụng các hệ thức lượng cơ bản):** Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$.
+
+a) Biết $BH = 4$ cm, $CH = 9$ cm. Tính $AH$.  
+b) Biết $BH = 1$ cm, $CH = 4$ cm. Tính $AH$.  
+c) Biết $BH = 9$ cm, $BC = 25$ cm. Tính $AB$.  
+d) Biết $CH = 16$ cm, $BC = 25$ cm. Tính $AC$.  
+e) Biết $AB = 6$ cm, $AC = 8$ cm. Tính $BC$ và $AH$.  
+f) Biết $AB = 5$ cm, $BC = 13$ cm. Tính $AC, BH, CH, AH$.
+
+**Bài 3 (Trung bình — Tam giác vuông có hình chiếu & đường cao):** Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$.
+
+a) Chứng minh $AH^2 = HB \cdot HC$.  
+b) Chứng minh $AB^2 = BH \cdot BC$ và $AC^2 = CH \cdot BC$.  
+c) Chứng minh $\dfrac{AB^2}{AC^2} = \dfrac{BH}{CH}$.  
+d) Cho $AB = 12$ cm, $AC = 16$ cm. Tính độ dài $BH, CH, AH$.  
+e) Gọi $D, E$ lần lượt là hình chiếu của $H$ trên $AB, AC$. Chứng minh $AH = DE$.  
+f) Chứng minh $AD \cdot AB = AE \cdot AC = AH^2$.
+
+**Bài 4 (Trung bình — Hình chữ nhật & Đường vuông góc):** Cho hình chữ nhật $ABCD$ có $AB = 8$ cm, $BC = 6$ cm. Kẻ $AH \perp BD$ ($H \in BD$).
+
+a) Tính $BD$.  
+b) Chứng minh $\Delta AHB \sim \Delta BCD$.  
+c) Tính $AH, HB, HD$.  
+d) Kẻ $CK \perp BD$ ($K \in BD$). Chứng minh tứ giác $AHCK$ là hình bình hành.
+
+**Bài 5 (Trung bình — Tam giác nhọn và hai đường cao):** Cho tam giác $ABC$ nhọn có các đường cao $BD, CE$ cắt nhau tại $H$.
+
+a) Chứng minh $\Delta ABD \sim \Delta ACE$.  
+b) Chứng minh $\Delta ADH \sim \Delta AEH$ (sửa $\Delta HBE \sim \Delta HCD$).  
+c) Chứng minh $HB \cdot HD = HC \cdot HE$.  
+d) Chứng minh $\Delta ADE \sim \Delta ABC$.
+
+**Bài 6 (Khá — Hình vuông và tia vuông góc):** Cho hình vuông $ABCD$. Trên cạnh $BC$ lấy điểm $M$. Qua $A$ kẻ đường thẳng vuông góc với $AM$ cắt đường thẳng $CD$ tại $N$.
+
+a) Chứng minh $\Delta ABM = \Delta ADN$.  
+b) Chứng minh tam giác $AMN$ vuông cân tại $A$.  
+c) Gọi $I$ là trung điểm $MN$. Chứng minh $AI \perp MN$ và $I$ thuộc đường chéo $BD$.
+
+**Bài 7 (Khá — Hệ thức lượng nghịch đảo tổng bình phương):** Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$.
+
+a) Chứng minh $\dfrac{1}{AH^2} = \dfrac{1}{AB^2} + \dfrac{1}{AC^2}$.  
+b) Áp dụng: Tính $AH$ khi $AB = 15$ cm, $AC = 20$ cm.
+
+**Bài 8 (Khá - Nâng cao — Bài toán hình học đường tròn tiếp tuyến):** Cho nửa đường tròn đường kính $AB = 2R$. Từ điểm $M$ trên nửa đường tròn kẻ tiếp tuyến $d$. Kẻ $AC \perp d$ và $BD \perp d$ ($C, D \in d$).
+
+a) Chứng minh $MC = MD$.  
+b) Chứng minh $AC \cdot BD = \dfrac{AB^2}{4} = R^2$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Đo khoảng cách hai điểm bị vật cản):** Để đo khoảng cách giữa hai điểm A và B hai bên bờ sông, một kĩ sư đứng tại C ($AC \perp AB$). Kĩ sư kẻ đường cao $AH \perp BC$ ($H \in BC$). Đo được $BH = 9$m, $HC = 16$m.
+
+a) Giải thích vì sao $\Delta HAB \sim \Delta HCA$.  
+b) Tính chiều dài khoảng cách $AB$ và chiều rộng sông $AH$.
+
+**Bài 10 (Ứng dụng thực tế 2 — Thiết kế độ dốc đường hầm gầm cầu):** Một lối xuống hầm chui có chiều dài đường dốc $BC = 20$m, độ sâu hầm $AH = 4$m ($AH \perp BC$).
+
+a) Tính độ dài các đoạn đường dốc $BH$ và $HC$.  
+b) Tính độ dốc (tỉ số $AH / BH$) của lối xuống hầm.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) Cùng vuông và có góc nhọn $40^\circ \Rightarrow \Delta ABC \sim \Delta DEF$ (g.g).
+b) Cùng vuông và $\dfrac{AB}{MN} = \dfrac{AC}{MP} = \dfrac{1}{2} \Rightarrow \Delta ABC \sim \Delta MNP$ (2 cgv).
+c) Cùng vuông và $\dfrac{EF}{BC} = \dfrac{DE}{AB} = 2 \Rightarrow \Delta ABC \sim \Delta DEF$ (ch-cgv).
+d) $\widehat{AHB} = \widehat{BAC} = 90^\circ, \widehat{B}$ chung $\Rightarrow \Delta HBA \sim \Delta ABC$ (g.g).
+e) $\widehat{AHC} = \widehat{BAC} = 90^\circ, \widehat{C}$ chung $\Rightarrow \Delta HAC \sim \Delta ABC$ (g.g).
+f) Vì cùng đồng dạng $\Delta ABC \Rightarrow \Delta HBA \sim \Delta HAC$ (bắc cầu).
+
+**Bài 2:**
+a) $AH = \sqrt{4 \times 9} = 6$ cm.
+b) $AH = \sqrt{1 \times 4} = 2$ cm.
+c) $AB = \sqrt{9 \times 25} = 15$ cm.
+d) $AC = \sqrt{16 \times 25} = 20$ cm.
+e) $BC = \sqrt{6^2 + 8^2} = 10$ cm. $AH = \dfrac{6 \times 8}{10} = 4.8$ cm.
+f) $AC = \sqrt{13^2 - 5^2} = 12$ cm. $BH = \dfrac{5^2}{13} = \dfrac{25}{13}$ cm. $CH = \dfrac{12^2}{13} = \dfrac{144}{13}$ cm. $AH = \dfrac{60}{13}$ cm.
+
+**Bài 3:**
+a) Từ $\Delta HBA \sim \Delta HAC \Rightarrow \dfrac{AH}{HC} = \dfrac{HB}{AH} \Rightarrow AH^2 = HB \cdot HC$.
+b) Từ $\Delta HBA \sim \Delta ABC \Rightarrow AB^2 = BH \cdot BC$. Từ $\Delta HAC \sim \Delta ABC \Rightarrow AC^2 = CH \cdot BC$.
+c) Chia 2 vế của b: $\dfrac{AB^2}{AC^2} = \dfrac{BH \cdot BC}{CH \cdot BC} = \dfrac{BH}{CH}$.
+d) $BC = \sqrt{12^2 + 16^2} = 20$ cm. $BH = \dfrac{12^2}{20} = 7.2$ cm. $CH = 20 - 7.2 = 12.8$ cm. $AH = \dfrac{12 \times 16}{20} = 9.6$ cm.
+e) Tứ giác $ADHE$ có 3 góc vuông $\Rightarrow ADHE$ là hình chữ nhật $\Rightarrow DE = AH$.
+f) $\Delta ADH \sim \Delta AHB \Rightarrow AD \cdot AB = AH^2$. $\Delta AEH \sim \Delta AHC \Rightarrow AE \cdot AC = AH^2 \Rightarrow AD \cdot AB = AE \cdot AC$.
+
+**Bài 4:**
+a) $BD = \sqrt{8^2 + 6^2} = 10$ cm.
+b) $\widehat{AHB} = \widehat{BCD} = 90^\circ, \widehat{ABH} = \widehat{BDC}$ (so le trong) $\Rightarrow \Delta AHB \sim \Delta BCD$ (g.g).
+c) $AH = \dfrac{8 \times 6}{10} = 4.8$ cm. $HB = \dfrac{6^2}{10} = 3.6$ cm. $HD = 10 - 3.6 = 6.4$ cm.
+d) $AH \perp BD, CK \perp BD \Rightarrow AH // CK$. $AH = CK = 4.8$ cm $\Rightarrow AHCK$ là hình bình hành.
+
+**Bài 5:**
+a) $\widehat{ADB} = \widehat{AEC} = 90^\circ, \widehat{A}$ chung $\Rightarrow \Delta ABD \sim \Delta ACE$ (g.g).
+b) $\widehat{HEB} = \widehat{HDC} = 90^\circ, \widehat{EHB} = \widehat{DHC}$ (đối đỉnh) $\Rightarrow \Delta HBE \sim \Delta HCD$ (g.g).
+c) Từ b $\Rightarrow \dfrac{HB}{HC} = \dfrac{HE}{HD} \Rightarrow HB \cdot HD = HC \cdot HE$.
+d) Từ a $\Rightarrow \dfrac{AD}{AE} = \dfrac{AB}{AC} \Rightarrow \dfrac{AD}{AB} = \dfrac{AE}{AC}$, $\widehat{A}$ chung $\Rightarrow \Delta ADE \sim \Delta ABC$ (c.g.c).
+
+**Bài 6:**
+a) $\widehat{B} = \widehat{D} = 90^\circ, AB = AD, \widehat{BAM} = \widehat{DAN}$ (cùng phụ với $\widehat{MAD}$) $\Rightarrow \Delta ABM = \Delta ADN$ (c.g.c).
+b) Từ a $\Rightarrow AM = AN$. Vì $\widehat{MAN} = 90^\circ \Rightarrow \Delta AMN$ vuông cân tại A.
+c) Tam giác $AMN$ vuông cân $\Rightarrow AI \perp MN$. Dùng tính chất đối xứng suy ra $I \in BD$.
+
+**Bài 7:**
+a) $\dfrac{1}{AB^2} + \dfrac{1}{AC^2} = \dfrac{AB^2 + AC^2}{AB^2 \cdot AC^2} = \dfrac{BC^2}{(AH \cdot BC)^2} = \dfrac{1}{AH^2}$.
+b) $AH = \dfrac{15 \times 20}{\sqrt{15^2 + 20^2}} = \dfrac{300}{25} = 12$ cm.
+
+**Bài 8:**
+a) Sử dụng tính chất hình thang vuông và các góc đối đỉnh suy ra $M$ là trung điểm $CD \Rightarrow MC = MD$.
+b) $\Delta CAM \sim \Delta MDB$ (g.g) $\Rightarrow \dfrac{AC}{MD} = \dfrac{MC}{BD} \Rightarrow AC \cdot BD = MC \cdot MD = MC^2$. Mà $MC = R \Rightarrow AC \cdot BD = R^2 = \dfrac{AB^2}{4}$.
+
+**Bài 9:**
+a) $\widehat{AHB} = \widehat{AHC} = 90^\circ, \widehat{HAB} = \widehat{HCA}$ (cùng phụ $\widehat{HBA}$) $\Rightarrow \Delta HAB \sim \Delta HCA$ (g.g).
+b) $AH^2 = HB \cdot HC = 9 \times 16 = 144 \Rightarrow AH = 12$m (chiều rộng sông).  
+$AB = \sqrt{AH^2 + BH^2} = \sqrt{12^2 + 9^2} = 15$ mét.
+
+**Bài 10:**
+a) $BH \cdot HC = AH^2 = 16$. Mà $BH + HC = 20 \Rightarrow BH(20 - BH) = 16 \Rightarrow BH^2 - 20BH + 16 = 0$.  
+Giải ra $BH = 10 - 2\sqrt{21} \approx 0.83$m, $HC = 10 + 2\sqrt{21} \approx 19.17$m.
+b) Độ dốc $= \dfrac{AH}{BH} = \dfrac{4}{0.83} \approx 4.82$ (hay $482\%$).
+
+</div>
+</details>

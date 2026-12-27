@@ -1,0 +1,665 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-5-on-tap-chuong-5.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/on-tap-chuong-5'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/on-tap-chuong-5');
+
+const chips = ['📑 Sơ đồ hệ thống công thức', '✍️ 6 Dạng toán trọng tâm THPT', '🎯 Trắc nghiệm động', '📝 Đề kiểm tra 45 phút'];
+const toc = [
+  { "id": "i-he-thong-cong-thuc", "title": "I. Sơ đồ hệ thống công thức Oxyz trọng tâm", "level": 2 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán ôn tập tổng hợp (Mỗi dạng 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Phương trình Mặt phẳng tổng hợp", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Phương trình Đường thẳng tổng hợp", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Phương trình Mặt cầu & Thiết diện đường tròn", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Góc và Khoảng cách tổng hợp", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Hình chiếu vuông góc & Điểm đối xứng", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán Cực trị & Mô hình thực tế THPT Quốc Gia", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "de-thi-kiem-tra", "title": "📝 V. Đề kiểm tra tổng hợp Chương 5 (45 Phút - Ma trận chuẩn)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-cong-thuc">I. Sơ đồ hệ thống công thức Oxyz trọng tâm</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">📊 Bảng so sánh & Tổng hợp công thức Oxyz</div>
+  <div class="content-box__body" style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+      <thead>
+        <tr style="background-color: #1e293b; color: #fff;">
+          <th style="padding: 10px; border: 1px solid #475569;">Đại lượng</th>
+          <th style="padding: 10px; border: 1px solid #475569;">Vectơ đại diện</th>
+          <th style="padding: 10px; border: 1px solid #475569;">Dạng Phương trình</th>
+          <th style="padding: 10px; border: 1px solid #475569;">Công thức Góc / Khoảng cách</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: bold; color: #2563eb;">Mặt phẳng (P)</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">VPT $\\vec{n} = (A; B; C)$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$Ax + By + Cz + D = 0$<br/>$\\frac{x}{a} + \\frac{y}{b} + \\frac{z}{c} = 1$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$d(M_0, (P)) = \\frac{|Ax_0+By_0+Cz_0+D|}{\\sqrt{A^2+B^2+C^2}}$</td>
+        </tr>
+        <tr style="background-color: #f8fafc;">
+          <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: bold; color: #0284c7;">Đường thẳng d</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">VCP $\\vec{u} = (a; b; c)$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\\\ z = z_0 + ct \\end{cases}$<br/>$\\frac{x-x_0}{a} = \\frac{y-y_0}{b} = \\frac{z-z_0}{c}$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$d(M, d) = \\frac{|[\\vec{M_0 M}, \\vec{u}]|}{|\\vec{u}|}$<br/>$d(d_1, d_2) = \\frac{|[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2}|}{|[\\vec{u}_1, \\vec{u}_2]|}$</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border: 1px solid #cbd5e1; font-weight: bold; color: #b91c1c;">Mặt cầu (S)</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">Tâm $I(a;b;c)$, $R$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">$(x-a)^2 + (y-b)^2 + (z-c)^2 = R^2$<br/>$x^2+y^2+z^2-2ax-2by-2cz+d=0$</td>
+          <td style="padding: 10px; border: 1px solid #cbd5e1;">Bán kính thiết diện đường tròn:<br/>$r = \\sqrt{R^2 - h^2}$ (với $h = d(I, (P))$)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây tổng hợp mối liên hệ không gian Oxyz giữa Mặt phẳng, Đường thẳng và Mặt cầu.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-review5" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #1e293b; box-shadow: 0 4px 14px rgba(15,23,42,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng tổng hợp: Mặt phẳng (P), Đường thẳng d và Mặt cầu (S) trong hệ Oxyz.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán ôn tập tổng hợp (Mỗi dạng 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Phương trình Mặt phẳng tổng hợp</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Tìm điểm $M_0 \\in (P)$ và VPT $\\vec{n} = (A; B; C)$ (qua tích có hướng $[\\vec{u}_1, \\vec{u}_2]$ hoặc VPT song song/vuông góc). Viết phương trình $A(x-x_0) + B(y-y_0) + C(z-z_0) = 0$.</p>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (MP qua 1 điểm và chứa 1 đường thẳng)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt phẳng $(P)$ đi qua điểm $A(1; 2; 3)$ và chứa đường thẳng $d: \\frac{x-1}{2} = \\frac{y+1}{1} = \\frac{z}{2}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy điểm $M(1; -1; 0) \\in d$, VCP $\\vec{u}_d = (2; 1; 2)$. $\\vec{MA} = (0; 3; 3)$.</p>
+        <p>• VPT $\\vec{n}_P = [\\vec{u}_d, \\vec{MA}] = (1(3) - 2(3); 2(0) - 2(3); 2(3) - 1(0)) = (-3; -6; 6) = -3(1; 2; -2)$.</p>
+        <p>• Phương trình $(P)$ qua $A(1;2;3)$: $1(x-1) + 2(y-2) - 2(z-3) = 0 \\Leftrightarrow x + 2y - 2z + 1 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (MP phân giác của hai mặt phẳng cắt nhau)</div>
+  <div class="content-box__body">
+    <p>Lập phương trình mặt phẳng phân giác của góc tạo bởi $(P): x + 2y - 2z + 1 = 0$ và $(Q): 2x - y + 2z - 3 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $d(M, (P)) = d(M, (Q)) \\Leftrightarrow \\frac{|x + 2y - 2z + 1|}{3} = \\frac{|2x - y + 2z - 3|}{3}$.</p>
+        <p>• TH1: $x + 2y - 2z + 1 = 2x - y + 2z - 3 \\Leftrightarrow x - 3y + 4z - 4 = 0$.</p>
+        <p>• TH2: $x + 2y - 2z + 1 = -(2x - y + 2z - 3) \\Leftrightarrow 3x + y - 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (MP qua 2 điểm và song song với trục Oz)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt phẳng $(\\alpha)$ đi qua hai điểm $A(1; 2; 0), B(3; 0; 1)$ và song song với trục $Oz$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (2; -2; 1)$, VCP trục $Oz$ là $\\vec{k} = (0; 0; 1)$.</p>
+        <p>• VPT $\\vec{n} = [\\vec{AB}, \\vec{k}] = (-2; -2; 0) = -2(1; 1; 0)$.</p>
+        <p>• Phương trình $(\\alpha)$ qua $A(1;2;0)$: $1(x-1) + 1(y-2) + 0 = 0 \\Leftrightarrow x + y - 3 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Phương trình Đường thẳng tổng hợp</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Xác định VCP $\\vec{u}$ của đường thẳng (tích có hướng, vuông góc MP, đường vuông góc chung) và điểm đi qua $M_0$. Viết phương trình tham số hoặc chính đống.</p>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Đường thẳng đi qua 1 điểm, cắt d1 và vuông góc d2)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường thẳng $\\Delta$ qua $A(1; 0; 2)$, cắt $d_1: \\frac{x-1}{1} = \\frac{y}{2} = \\frac{z-2}{1}$ và vuông góc với $d_2: \\frac{x}{2} = \\frac{y-1}{-1} = \\frac{z}{1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $B = \\Delta \\cap d_1 \\Rightarrow B(1+t; 2t; 2+t)$. $\\vec{AB} = (t; 2t; t)$.</p>
+        <p>• $\\Delta \\perp d_2 \\Leftrightarrow \\vec{AB} \\cdot \\vec{u}_2 = 0 \\Leftrightarrow t(2) + 2t(-1) + t(1) = 0 \\Leftrightarrow t = 0$.</p>
+        <p>• VCP $\\vec{u}_\\Delta = (1; 2; 1)$ (vì $B(1;0;2)$ nên VCP lấy VCP của $d_1$). Phương trình: $\\begin{cases} x = 1 + t \\\\ y = 2t \\\\ z = 2 + t \\end{cases}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Đường vuông góc chung của 2 đường thẳng chéo nhau)</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình đường vuông góc chung của hai đường thẳng $d_1: \\begin{cases} x = 1 + t \\\\ y = 0 \\\\ z = -1 \\end{cases}$ và $d_2: \\begin{cases} x = 0 \\\\ y = t' \\\\ z = 1 \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A(1+t; 0; -1) \\in d_1, B(0; t'; 1) \\in d_2 \\Rightarrow \\vec{AB} = (-1-t; t'; 2)$.</p>
+        <p>• $\\vec{AB} \\cdot \\vec{u}_1 = 0 \\Rightarrow -1-t = 0 \\Rightarrow t = -1 \\Rightarrow A(0;0;-1)$.</p>
+        <p>• $\\vec{AB} \\cdot \\vec{u}_2 = 0 \\Rightarrow t' = 0 \\Rightarrow B(0;0;1)$.</p>
+        <p>• Đường vuông góc chung $AB$ qua $A(0;0;-1)$ có VCP $\\vec{AB} = (0;0;2) = 2(0;0;1)$: $\\begin{cases} x = 0 \\\\ y = 0 \\\\ z = -1 + t \\end{cases}$ (chính là trục $Oz$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Hình chiếu vuông góc của đường thẳng lên mặt phẳng)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường thẳng $d'$ là hình chiếu vuông góc của $d: \\frac{x-1}{2} = \\frac{y}{1} = \\frac{z+1}{-1}$ lên mặt phẳng $(P): x + y - z + 2 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mặt phẳng $(Q)$ chứa $d$ và vuông góc $(P)$ có VPT $\\vec{n}_Q = [\\vec{u}_d, \\vec{n}_P] = (0; 1; 1)$.</p>
+        <p>• Phương trình $(Q)$ qua $M(1;0;-1): y + z + 1 = 0$.</p>
+        <p>• Hình chiếu $d'$ là giao tuyến của $(P)$ và $(Q)$: $\\begin{cases} x + y - z + 2 = 0 \\\\ y + z + 1 = 0 \\end{cases} \\Rightarrow \\begin{cases} x = -3 + 2t \\\\ y = -1 - t \\\\ z = t \\end{cases}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Phương trình Mặt cầu & Thiết diện đường tròn</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Dùng dạng khai triển $x^2+y^2+z^2-2ax-2by-2cz+d=0$ hoặc dạng chính đống $(x-a)^2+(y-b)^2+(z-c)^2=R^2$. Tính bán kính đường tròn giao tuyến $r = \\sqrt{R^2 - h^2}$.</p>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Mặt cầu tâm thuộc đường thẳng và tiếp xúc 2 MP)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu $(S)$ có tâm $I \\in d: \\begin{cases} x = t \\\\ y = 1 \\\\ z = t \\end{cases}$ và tiếp xúc với hai mặt phẳng $(P): x + 2y - 2z + 1 = 0$ và $(Q): x + 2y - 2z - 5 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hai mặt phẳng song song $\\Rightarrow 2R = d((P), (Q)) = \\frac{|1 - (-5)|}{3} = 2 \\Rightarrow R = 1$.</p>
+        <p>• Tâm $I(t; 1; t) \\in d$. $d(I, (P)) = 1 \\Leftrightarrow \\frac{|t + 2 - 2t + 1|}{3} = 1 \\Leftrightarrow |3 - t| = 3 \\Rightarrow t = 0$ hoặc $t = 6$.</p>
+        <p>• TH1: $I(0;1;0) \\Rightarrow x^2 + (y-1)^2 + z^2 = 1$.</p>
+        <p>• TH2: $I(6;1;6) \\Rightarrow (x-6)^2 + (y-1)^2 + (z-6)^2 = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Mặt cầu ngoại tiếp tứ diện OABC)</div>
+  <div class="content-box__body">
+    <p>Cho $A(3;0;0), B(0;4;0), C(0;0;12)$. Viết phương trình mặt cầu ngoại tiếp tứ diện $OABC$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mặt cầu qua $O(0;0;0), A, B, C$ có tâm $I(3/2; 2; 6)$.</p>
+        <p>• Bán kính $R = \\sqrt{(3/2)^2 + 2^2 + 6^2} = \\sqrt{9/4 + 4 + 36} = \\frac{13}{2}$.</p>
+        <p>• Phương trình: $x^2 + y^2 + z^2 - 3x - 4y - 12z = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Thiết diện đường tròn nhỏ nhất cắt mặt cầu)</div>
+  <div class="content-box__body">
+    <p>Mặt phẳng $(P)$ qua điểm $M(1; 1; 2)$ cắt mặt cầu $(S): x^2 + y^2 + z^2 = 25$ theo giao tuyến đường tròn có bán kính $r$ nhỏ nhất khi nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $r = \\sqrt{R^2 - h^2}$ nhỏ nhất khi $h = d(O, (P))$ lớn nhất.</p>
+        <p>• Vì $M \\in (P)$ nên $h = d(O, (P)) \\le OM$. Dấu '=' xảy ra khi $OM \\perp (P)$.</p>
+        <p>• Khi đó $(P)$ nhận $\\vec{OM} = (1; 1; 2)$ làm VPT $\\Rightarrow (P): 1(x-1) + 1(y-1) + 2(z-2) = 0 \\Leftrightarrow x + y + 2z - 6 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Góc và Khoảng cách tổng hợp</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Sử dụng các công thức góc $\\cos(d_1, d_2)$, $\\sin(d, (P))$, $\\cos((P), (Q))$ và công thức khoảng cách $d(M, (P))$, $d(M, d)$, $d(d_1, d_2)$.</p>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Khoảng cách từ 1 điểm đến đường thẳng qua 2 điểm)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách từ điểm $M(1; 2; -1)$ đến đường thẳng $AB$ với $A(0; 1; 3)$ và $B(2; 3; 1)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (2; 2; -2) = 2(1; 1; -1)$, $\\vec{AM} = (1; 1; -4)$.</p>
+        <p>• $[\\vec{AM}, \\vec{u}] = (3; -3; 0) \\Rightarrow |[\\vec{AM}, \\vec{u}]| = 3\\sqrt{2}$. $|\\vec{u}| = \\sqrt{3}$.</p>
+        <p>• $d(M, AB) = \\frac{3\\sqrt{2}}{\\sqrt{3}} = \\sqrt{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Góc giữa hai mặt phẳng vuông góc với đường thẳng)</div>
+  <div class="content-box__body">
+    <p>Cho $d_1 \\perp (P)$ và $d_2 \\perp (Q)$. Biết góc giữa $d_1$ và $d_2$ bằng $40^\\circ$. Tính góc giữa hai mặt phẳng $(P)$ và $(Q)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $d_1 \\perp (P) \\Rightarrow \\vec{u}_1 = \\vec{n}_1$ và $d_2 \\perp (Q) \\Rightarrow \\vec{u}_2 = \\vec{n}_2$.</p>
+        <p>• Góc giữa hai mặt phẳng bằng đúng góc giữa hai đường thẳng pháp tuyến: $\\theta = 40^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Khoảng cách ngắn nhất giữa 2 đường thẳng vuông góc)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách giữa hai đường thẳng $d_1: \\frac{x}{1} = \\frac{y-1}{0} = \\frac{z}{1}$ và $d_2: \\frac{x-1}{0} = \\frac{y}{1} = \\frac{z-2}{1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $M_1(0; 1; 0), \\vec{u}_1 = (1; 0; 1)$; $M_2(1; 0; 2), \\vec{u}_2 = (0; 1; 1)$.</p>
+        <p>• $[\\vec{u}_1, \\vec{u}_2] = (-1; -1; 1) \\Rightarrow |[\\vec{u}_1, \\vec{u}_2]| = \\sqrt{3}$. $\\vec{M_1 M_2} = (1; -1; 2)$.</p>
+        <p>• Tích hỗn hợp: $-1(1) - 1(-1) + 1(2) = 2 \\Rightarrow d(d_1, d_2) = \\frac{2}{\\sqrt{3}} = \\frac{2\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Hình chiếu vuông góc & Điểm đối xứng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Tìm $H \\in (P)$ hoặc $H \\in d$ thỏa mãn vectơ vuông góc. Điểm đối xứng $A' = 2H - A$.</p>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Hình chiếu của điểm lên mặt phẳng tọa độ)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ hình chiếu vuông góc $H$ và điểm đối xứng $A'$ của $A(3; -4; 5)$ qua mặt phẳng $(Oyz)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hình chiếu vuông góc lên $(Oyz)$ giữ nguyên $y, z$ và cho $x = 0 \\Rightarrow H(0; -4; 5)$.</p>
+        <p>• Điểm đối xứng $A'$ đổi dấu hoành độ $x \\Rightarrow A'(-3; -4; 5)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Hình chiếu vuông góc của điểm lên mặt phẳng tổng quát)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ hình chiếu vuông góc $H$ của điểm $M(1; 4; -2)$ lên mặt phẳng $(P): x + 2y - z + 1 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đường thẳng $MH \\perp (P): \\begin{cases} x = 1 + t \\\\ y = 4 + 2t \\\\ z = -2 - t \\end{cases}$.</p>
+        <p>• Thay vào $(P)$: $(1+t) + 2(4+2t) - (-2-t) + 1 = 0 \\Leftrightarrow 6t + 12 = 0 \\Rightarrow t = -2$.</p>
+        <p>• Tọa độ hình chiếu $H(-1; 0; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Điểm đối xứng của gốc tọa độ qua mặt phẳng)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ điểm $O'$ đối xứng với gốc tọa độ $O(0;0;0)$ qua mặt phẳng $(P): 2x - y + 2z - 9 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $OH \\perp (P): \\begin{cases} x = 2t \\\\ y = -t \\\\ z = 2t \\end{cases}$. Thay vào $(P)$: $2(2t) - (-t) + 2(2t) - 9 = 0 \\Rightarrow 9t = 9 \\Rightarrow t = 1$.</p>
+        <p>• Hình chiếu $H(2; -1; 2)$. Điểm đối xứng $O' = 2H = (4; -2; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán Cực trị & Mô hình thực tế THPT Quốc Gia</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Áp dụng bất đẳng thức Cauchy-Schwarz, bất đẳng thức tam giác $|MA - MB| \\le AB \\le MA + MB$ hoặc đưa về bài toán hình chiếu vuông góc để tìm giá trị lớn nhất, nhỏ nhất.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Tìm điểm M thuộc mặt phẳng sao cho MA + MB nhỏ nhất)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 2; 3)$ và $B(3; 4; 5)$ nằm cùng phía đối với mặt phẳng $(Oxy)$. Tìm điểm $M \\in (Oxy)$ sao cho $MA + MB$ đạt giá trị nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điểm đối xứng của $A(1;2;3)$ qua $(Oxy)$ là $A'(1; 2; -3)$ (khác phía với $B$).</p>
+        <p>• Khi đó $MA + MB = MA' + MB \\ge A'B$. Dấu '=' xảy ra khi $M = A'B \\cap (Oxy)$.</p>
+        <p>• Đường thẳng $A'B: \\begin{cases} x = 1 + 2t \\\\ y = 2 + 2t \\\\ z = -3 + 8t \\end{cases}$. Cho $z = 0 \\Rightarrow t = 3/8 \\Rightarrow M(7/4; 11/4; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tìm m để khoảng cách từ điểm đến đường thẳng đạt max)</div>
+  <div class="content-box__body">
+    <p>Cho điểm $A(1; 2; 1)$ và đường thẳng $d$ thay đổi đi qua $O(0;0;0)$. Tìm giá trị lớn nhất của khoảng cách $d(A, d)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $H$ là hình chiếu của $A$ lên $d$. Ta có $d(A, d) = AH \\le OA$.</p>
+        <p>• Giá trị lớn nhất bằng $OA = \\sqrt{1^2 + 2^2 + 1^2} = \\sqrt{6}$. Dấu '=' xảy ra khi $d \\perp OA$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Bài toán định vị sóng vệ tinh GPS thực tế)</div>
+  <div class="content-box__body">
+    <p>Ba trạm thu phát sóng $A(0;0;0), B(6;0;0), C(0;8;0)$ (đơn vị: km). Một điện thoại $M(x;y;z)$ nhận tín hiệu cách $A$ 5km, cách $B$ 5km và nằm trên mặt đất $(Oxy): z = 0$. Xác định vị trí của $M$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $M \\in (Oxy) \\Rightarrow z = 0 \\Rightarrow M(x; y; 0)$.</p>
+        <p>• $MA^2 = x^2 + y^2 = 25$. $MB^2 = (x-6)^2 + y^2 = 25 \\Rightarrow x^2 - 12x + 36 + y^2 = 25$.</p>
+        <p>• Thay $x^2+y^2=25 \\Rightarrow 25 - 12x + 36 = 25 \\Rightarrow 12x = 36 \\Rightarrow x = 3$.</p>
+        <p>• $y^2 = 25 - 9 = 16 \\Rightarrow y = 4$ hoặc $y = -4$. Tọa độ $M(3; 4; 0)$ hoặc $M(3; -4; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="de-thi-kiem-tra">📝 Đề kiểm tra tổng hợp Chương 5 (45 Phút - Ma trận chuẩn)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Đề kiểm tra 45 phút Hình học Oxyz (Phân loại 4 mức độ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Câu 1 -->
+    <p><strong>Câu 1 (Nhận biết - 2.0 điểm).</strong> Trong không gian Oxyz, cho $A(1; 2; -1)$ và $B(3; 0; 1)$.</p>
+    <p>a) Tìm tọa độ trung điểm $I$ của đoạn $AB$ và vectơ $\\vec{AB}$.</p>
+    <p>b) Viết phương trình mặt phẳng trung trực của đoạn $AB$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $I(2; 1; 0)$, $\\vec{AB} = (2; -2; 2) = 2(1; -1; 1)$.</p>
+        <p>b) $1(x-2) - 1(y-1) + 1(z-0) = 0 \\Leftrightarrow x - y + z - 1 = 0$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Câu 2 -->
+    <p><strong>Câu 2 (Thông hiểu - 3.0 điểm).</strong> Cho đường thẳng $d: \\frac{x-1}{2} = \\frac{y}{1} = \\frac{z+2}{-1}$ và mặt phẳng $(P): x + 2y + z - 5 = 0$.</p>
+    <p>a) Tìm giao điểm $H$ của đường thẳng $d$ và mặt phẳng $(P)$.</p>
+    <p>b) Tính góc $\\alpha$ giữa đường thẳng $d$ và mặt phẳng $(P)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $d: \\begin{cases} x = 1+2t \\\\ y = t \\\\ z = -2-t \\end{cases} \\Rightarrow (1+2t) + 2t + (-2-t) - 5 = 0 \\Rightarrow 3t = 6 \\Rightarrow t = 2 \\Rightarrow H(5; 2; -4)$.</p>
+        <p>b) $\\sin \\alpha = \\frac{|2(1) + 1(2) + (-1)(1)|}{\\sqrt{6}\\sqrt{6}} = \\frac{3}{6} = \\frac{1}{2} \\Rightarrow \\alpha = 30^\\circ$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Câu 3 -->
+    <p><strong>Câu 3 (Vận dụng - 3.0 điểm).</strong> Cho mặt cầu $(S): x^2 + y^2 + z^2 - 2x + 4y - 6z + 5 = 0$.</p>
+    <p>a) Xác định tọa độ tâm $I$ và bán kính $R$ của mặt cầu $(S)$.</p>
+    <p>b) Viết phương trình mặt phẳng $(Q)$ tiếp xúc với mặt cầu $(S)$ tại điểm $M_0(2; -1; 4) \\in (S)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Tâm $I(1; -2; 3)$, $R = \\sqrt{1 + 4 + 9 - 5} = 3$.</p>
+        <p>b) $\\vec{IM_0} = (1; 1; 1) \\Rightarrow (Q): 1(x-2) + 1(y+1) + 1(z-4) = 0 \\Leftrightarrow x + y + z - 5 = 0$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Câu 4 -->
+    <p><strong>Câu 4 (Vận dụng cao - 2.0 điểm).</strong> Cho điểm $A(2; 1; 4)$ và mặt phẳng $(P): x + y + z - 1 = 0$. Tìm tọa độ điểm $M \\in (P)$ sao cho độ dài $AM$ nhỏ nhất và tính giá trị nhỏ nhất đó.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Câu 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $AM_{\\min} = d(A, (P)) = \\frac{|2 + 1 + 4 - 1|}{\\sqrt{3}} = \\frac{6}{\\sqrt{3}} = 2\\sqrt{3}$.</p>
+        <p>• $M$ là hình chiếu của $A$ lên $(P) \\Rightarrow M(0; -1; 2)$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương 5: Phương pháp tọa độ trong không gian'}
+  description="Sơ đồ hệ thống công thức Oxyz, 6 dạng toán trọng tâm kèm 18+ ví dụ chọn lọc, trắc nghiệm động và đề thi kiểm tra 45 phút chuẩn ma trận THPT."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương V: Phương pháp tọa độ trong không gian'}
+  activeSlug="chuong-5/on-tap-chuong-5"
+  heroFrom="#0f172a"
+  heroTo="#1e293b"
+  heroAccent="#38bdf8"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn tổng ôn toàn bộ Chương 5.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#38bdf8; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Tổng ôn Chương 5 Oxyz</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #0284c7, #0f172a); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);"> 🚀 Làm bài trắc nghiệm tổng ôn ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-5/bai-17-pt-mat-cau/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 17: Phương trình mặt cầu</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-6/bai-18-xac-suat-co-dieu-kien/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Chương tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 18: Xác suất có điều kiện</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLessonReview5JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLessonReview5JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-review5')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-review5', {
+        boundingbox: [-5, 5, 5, -5],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      b.create('circle', [[0, 0], 3], {strokeColor: '#b91c1c', strokeWidth: 2, name: '(S)'});
+      b.create('line', [[-4, -2], [4, 2]], {strokeColor: '#2563eb', strokeWidth: 3, name: '(P)'});
+      b.create('line', [[-2, 4], [3, -3]], {strokeColor: '#059669', strokeWidth: 2, name: 'd'});
+
+      b.create('text', [-4, 4, 'Hệ tọa độ Oxyz'], {fontSize: 14, fontWeight: 'bold', strokeColor: '#0f172a'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLessonReview5JSXGraph);
+  } else {
+    initLessonReview5JSXGraph();
+  }
+</script>

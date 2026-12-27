@@ -1,0 +1,537 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 16: Vị trí tương đối của đường thẳng và đường tròn"
+description: "Vị trí tương đối của đường thẳng và đường tròn, dấu hiệu nhận biết tiếp tuyến và tính chất hai tiếp tuyến cắt nhau - Toán 9 KNTT Chương 5"
+grade: "Lớp 9"
+chapter: "Chương V: Đường tròn"
+currentSlug: "lop9/bai-16-vi-tri-tuong-doi-dt-dt"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import CanBacHaiInteractive from '../../../components/hoc-toan/thcs/interactive/CanBacHaiInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Đường thẳng và đường tròn tiếp xúc nhau khi khoảng cách $d$ từ tâm đến đường thẳng và bán kính $R$ thỏa mãn:",
+    option_a: "$d < R$",
+    option_b: "$d = R$",
+    option_c: "$d > R$",
+    option_d: "$d \ge R$",
+    correct_option: "B",
+    explanation: "Khi đường thẳng và đường tròn tiếp xúc nhau, chúng có đúng 1 điểm chung duy nhất và khoảng cách $d = R$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường thẳng và đường tròn cắt nhau có bao nhiêu điểm chung?",
+    option_a: "0 điểm chung",
+    option_b: "1 điểm chung",
+    option_c: "2 điểm chung",
+    option_d: "Vô số điểm chung",
+    correct_option: "C",
+    explanation: "Đường thẳng và đường tròn cắt nhau có đúng 2 điểm chung phân biệt, và khoảng cách $d < R$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu đường thẳng $a$ là tiếp tuyến của đường tròn $(O)$ tại tiếp điểm $A$ thì:",
+    option_a: "$a$ vuông góc với bán kính $OA$ tại $A$",
+    option_b: "$a$ đi qua tâm $O$",
+    option_c: "$a$ song song với bán kính $OA$",
+    option_d: "Khoảng cách từ $O$ đến $a$ lớn hơn $R$",
+    correct_option: "A",
+    explanation: "Tính chất tiếp tuyến: Tiếp tuyến của đường tròn vuông góc với bán kính đi qua tiếp điểm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Từ một điểm $M$ nằm ngoài đường tròn $(O)$, kẻ hai tiếp tuyến $MA, MB$ ($A, B$ là hai tiếp điểm). Kết luận nào ĐÚNG?",
+    option_a: "$MA > MB$",
+    option_b: "$MA < MB$",
+    option_c: "$MA = MB$",
+    option_d: "$MA + MB = AB$",
+    correct_option: "C",
+    explanation: "Tính chất hai tiếp tuyến cắt nhau: Khoảng cách từ điểm giao đến hai tiếp điểm bằng nhau ($MA = MB$).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho đường tròn $(O; 6\\text{ cm})$ và đường thẳng $d$ cách $O$ một khoảng $d = 8\\text{ cm}$. Vị trí tương đối của $d$ và $(O)$ là:",
+    option_a: "Cắt nhau",
+    option_b: "Tiếp xúc nhau",
+    option_c: "Không giao nhau",
+    option_d: "Trùng nhau",
+    correct_option: "C",
+    explanation: "Vì khoảng cách $d = 8\\text{ cm} > R = 6\\text{ cm}$ nên đường thẳng $d$ và đường tròn $(O)$ không giao nhau (0 điểm chung).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho đường tròn $(O; 5\\text{ cm})$ và điểm $A$ cách $O$ khoảng $13\\text{ cm}$. Kẻ tiếp tuyến $AB$ với $(O)$ ($B$ là tiếp điểm). Độ dài $AB$ bằng:",
+    option_a: "12 cm",
+    option_b: "8 cm",
+    option_c: "18 cm",
+    option_d: "$\\sqrt{194}$ cm",
+    correct_option: "A",
+    explanation: "Tam giác $OBA$ vuông tại $B$ (do $OB \\perp AB$). $AB = \\sqrt{OA^2 - OB^2} = \\sqrt{13^2 - 5^2} = 12\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho điểm $M$ nằm ngoài $(O)$ và kẻ hai tiếp tuyến $MA, MB$ với $(O)$ ($A, B$ là tiếp điểm). Những khẳng định nào ĐÚNG?",
+    option_a: "$MA = MB$",
+    option_b: "$MO$ là tia phân giác của góc $\\widehat{AMB}$",
+    option_c: "$OM$ là tia phân giác của góc $\\widehat{AOB}$",
+    option_d: "$MO \\perp AB$ tại trung điểm của $AB$",
+    correct_option: "A,B,C,D",
+    explanation: "Cả 4 khẳng định đều là các tính chất cơ bản của hai tiếp tuyến cắt nhau.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Bảng tóm tắt vị trí tương đối của đường thẳng $\\Delta$ và đường tròn $(O; R)$ nào đúng?",
+    option_a: "Cắt nhau $\\Leftrightarrow d < R \\Leftrightarrow 2$ điểm chung",
+    option_b: "Tiếp xúc nhau $\\Leftrightarrow d = R \\Leftrightarrow 1$ điểm chung",
+    option_c: "Không giao nhau $\\Leftrightarrow d > R \\Leftrightarrow 0$ điểm chung",
+    option_d: "Cắt nhau $\\Leftrightarrow d = R \\Leftrightarrow 1$ điểm chung",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D sai vì cắt nhau ứng với $d < R$ và 2 điểm chung.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho tam giác ABC vuông tại A có $AB = 3\\text{ cm}, AC = 4\\text{ cm}$. Bán kính r của đường tròn nội tiếp tam giác ABC bằng bao nhiêu cm?",
+    correct_option: "1",
+    explanation: "Cạnh huyền $a = 5\\text{ cm}$. Công thức bán kính đường tròn nội tiếp tam giác vuông $r = \\frac{b+c-a}{2} = \\frac{3+4-5}{2} = 1\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Từ điểm M nằm ngoài (O; 6 cm), kẻ hai tiếp tuyến MA, MB với góc $\\widehat{AMB} = 60^\\circ$. Độ dài đoạn thẳng MO bằng bao nhiêu cm?",
+    correct_option: "12",
+    explanation: "Vì MO là phân giác $\\widehat{AMB} \\Rightarrow \\widehat{AMO} = 30^\\circ$. Trong tam giác OMA vuông tại A: $MO = \\frac{OA}{\\sin 30^\\circ} = \\frac{6}{0,5} = 12\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">🚴 Bánh Xe Lăn Trên Mặt Đường & Khái niệm Tiếp tuyến</h3>
+
+Khi một chiếc bánh xe đạp hình tròn lăn đều trên mặt đường phẳng nằm ngang, tại mỗi thời điểm bánh xe chỉ chạm mặt đường tại đúng một điểm duy nhất $T$.
+
+Về mặt hình học:
+- Đường thẳng mặt đường $d$ có đúng **1 điểm chung** với đường tròn bánh xe $(O)$.
+- Khoảng cách từ tâm bánh xe $O$ đến mặt đường đúng bằng bán kính $R$ ($d = R$).
+- Bán kính $OT$ vuông góc với đường thẳng mặt đường $d$ tại tiếp điểm $T$.
+
+Đường thẳng $d$ đó được gọi là **tiếp tuyến** của đường tròn bánh xe!
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="420" height="180" viewBox="0 0 420 180" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Ground */}
+  <line x1="30" y1="140" x2="390" y2="140" stroke="#475569" stroke-width="3"/>
+  <text x="360" y="160" font-size="11" font-weight="bold" fill="#475569">Mặt đường d</text>
+
+  {/* Wheel Circle */}
+  <circle cx="210" cy="80" r="60" fill="#f8fafc" stroke="#2563eb" stroke-width="3"/>
+
+  {/* Center O */}
+  <circle cx="210" cy="80" r="4" fill="#ef4444"/>
+  <text x="210" y="65" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="middle">O (Tâm bánh xe)</text>
+
+  {/* Radius OT */}
+  <line x1="210" y1="80" x2="210" y2="140" stroke="#ef4444" stroke-width="2"/>
+  <circle cx="210" cy="140" r="4" fill="#16a34a"/>
+  <text x="225" y="145" font-size="12" font-weight="bold" fill="#16a34a">T (Tiếp điểm)</text>
+
+  {/* Right angle symbol */}
+  <rect x="210" y="128" width="12" height="12" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="vi-tri-tuong-doi-dt-dt">📖 1. Ba vị trí tương đối của Đường thẳng và Đường tròn</h3>
+
+<div class="box-dinh-nghia">
+
+Gọi $d$ là khoảng cách từ tâm $O$ của đường tròn $(O; R)$ đến đường thẳng $\Delta$.
+
+| Vị trí tương đối | Số điểm chung | Quan hệ $d$ và $R$ | Tên gọi đặc trưng |
+| :--- | :---: | :---: | :--- |
+| **Cắt nhau** | 2 | $d < R$ | Đường thẳng gọi là **cát tuyến** |
+| **Tiếp xúc nhau** | 1 | $d = R$ | Đường thẳng gọi là **tiếp tuyến**, điểm chung là **tiếp điểm** |
+| **Không giao nhau** | 0 | $d > R$ | Không có điểm chung |
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Ba vị trí tương đối:**
+
+- **Ví dụ 1:** Cho đường tròn $(O; 5\text{ cm})$ và đường thẳng $a$. Xác định vị trí tương đối của $a$ và $(O)$ biết khoảng cách $d$ từ $O$ đến $a$ lần lượt là: $3\text{ cm}, 5\text{ cm}, 7\text{ cm}$.
+  - *Giải:* 
+    - Khi $d = 3\text{ cm} < 5\text{ cm} \Rightarrow a$ và $(O)$ **cắt nhau** (có 2 điểm chung).
+    - Khi $d = 5\text{ cm} = 5\text{ cm} \Rightarrow a$ và $(O)$ **tiếp xúc nhau** (có 1 điểm chung).
+    - Khi $d = 7\text{ cm} > 5\text{ cm} \Rightarrow a$ và $(O)$ **không giao nhau** (0 điểm chung).
+
+- **Ví dụ 2:** Cho đường tròn $(O; R)$ và đường thẳng $\Delta$ tiếp xúc với $(O)$ tại $C$. Biết $OC = 4\text{ cm}$. Tính bán kính $R$ và khoảng cách $d$ từ $O$ đến $\Delta$.
+  - *Giải:* Vì $\Delta$ tiếp xúc với $(O)$ tại $C$ nên khoảng cách $d = OC = R = 4\text{ cm}$.
+
+- **Ví dụ 3:** Cho tam giác $ABC$ vuông tại $A$ có $AB = 3\text{ cm}, AC = 4\text{ cm}$. Xác định vị trí tương đối của đường thẳng $BC$ đối với đường tròn $(A; 2,4\text{ cm})$.
+  - *Giải:* Kẻ đường cao $AH \perp BC$. Ta có $BC = \sqrt{3^2 + 4^2} = 5\text{ cm}$.  
+    Khoảng cách $d = AH = \frac{AB \cdot AC}{BC} = \frac{3 \cdot 4}{5} = 2,4\text{ cm}$.  
+    Vì $d = AH = 2,4\text{ cm} = R \Rightarrow$ đường thẳng $BC$ **tiếp xúc** với đường tròn $(A; 2,4\text{ cm})$.
+
+</div>
+
+<h3 id="tiep-tuyen-va-hai-tiep-tuyen" style="margin-top:2rem;">📖 2. Dấu hiệu nhận biết Tiếp tuyến & Tính chất hai tiếp tuyến cắt nhau</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Dấu hiệu nhận biết tiếp tuyến:**
+- Nếu một đường thẳng đi qua một điểm của đường tròn và **vuông góc với bán kính** đi qua điểm đó thì đường thẳng đó là một tiếp tuyến của đường tròn.
+
+$$\begin{cases} C \in (O) \\ \Delta \perp OC \text{ tại } C \end{cases} \quad \Rightarrow \quad \Delta \text{ là tiếp tuyến của } (O) \text{ tại } C$$
+
+**2. Tính chất hai tiếp tuyến cắt nhau:**
+Nếu hai tiếp tuyến của đường tròn $(O)$ cắt nhau tại điểm $M$ ($A, B$ là hai tiếp điểm):
+1. **Bằng nhau:** $MA = MB$ (điểm $M$ cách đều hai tiếp điểm).
+2. **Phân giác:**
+   - $MO$ là tia phân giác của góc $\widehat{AMB}$.
+   - $OM$ là tia phân giác của góc ở tâm $\widehat{AOB}$.
+3. **Vuông góc:** Đường thẳng $MO$ là đường trung trực của đoạn thẳng $AB$ ($MO \perp AB$).
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Tiếp tuyến và Hai tiếp tuyến cắt nhau:**
+
+- **Ví dụ 1:** Từ điểm $M$ nằm ngoài đường tròn $(O; 6\text{ cm})$, kẻ hai tiếp tuyến $MA, MB$ với $(O)$ ($A, B$ là tiếp điểm). Biết $OM = 10\text{ cm}$. Tính độ dài tiếp tuyến $MA$ và chu vi tam giác $MAB$.
+  - *Giải:* Trong $\Delta OAM$ vuông tại $A$: $MA = \sqrt{OM^2 - OA^2} = \sqrt{10^2 - 6^2} = 8\text{ cm}$.  
+    Theo tính chất 2 tiếp tuyến cắt nhau $\Rightarrow MB = MA = 8\text{ cm}$.  
+    Kẻ $MO \perp AB$ tại $H \Rightarrow AH = \frac{OA \cdot MA}{OM} = \frac{6 \cdot 8}{10} = 4,8\text{ cm} \Rightarrow AB = 2 AH = 9,6\text{ cm}$.  
+    Chu vi $\Delta MAB = MA + MB + AB = 8 + 8 + 9,6 = 25,6\text{ cm}$.
+
+- **Ví dụ 2:** Cho đường tròn $(O; R)$ và điểm $A$ nằm trên $(O)$. Qua $A$ kẻ đường thẳng $d \perp OA$. Chứng minh $d$ là tiếp tuyến của $(O)$.
+  - *Giải:* Vì $A \in (O)$ và $d \perp OA$ tại $A$ nên theo dấu hiệu nhận biết tiếp tuyến, $d$ chính là tiếp tuyến của đường tròn $(O)$ tại tiếp điểm $A$ (ĐPCM).
+
+- **Ví dụ 3:** Cho hai tiếp tuyến $MA, MB$ với đường tròn $(O)$ cắt nhau tại $M$ tạo với nhau góc $\widehat{AMB} = 60^^\circ$. Biết bán kính $R = 4\text{ cm}$. Tính $OM$.
+  - *Giải:* Tia $MO$ là phân giác $\widehat{AMB} \Rightarrow \widehat{AMO} = 30^^\circ$.  
+    Trong $\Delta OAM$ vuông tại $A$: $OM = \frac{OA}{\sin 30^^\circ} = \frac{4}{0,5} = 8\text{ cm}$.
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Nhận biết vị trí tương đối dựa vào khoảng cách $d$ và $R$**
+- **Phương pháp:** So sánh $d$ với $R$: $d < R$ (cắt), $d = R$ (tiếp xúc), $d > R$ (không giao).
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho đường tròn $(O; 4\text{ cm})$. Điền vào chỗ trống:
+  - a) Đường thẳng $a$ có $d = 3\text{ cm} \Rightarrow$ ..........
+  - b) Đường thẳng $b$ có $d = 4\text{ cm} \Rightarrow$ ..........
+  - c) Đường thẳng $c$ có $d = 5\text{ cm} \Rightarrow$ ..........
+  - *Lời giải:* a) Cắt nhau; b) Tiếp xúc nhau; c) Không giao nhau.
+
+- **Ví dụ 2:** Cho hình vuông $ABCD$ cạnh $a = 6\text{ cm}$. Xác định vị trí tương đối của các cạnh $AB, BC, CD, DA$ đối với đường tròn $(O; 3\text{ cm})$ với $O$ là tâm hình vuông.
+  - *Lời giải:* Khoảng cách từ tâm $O$ đến mỗi cạnh hình vuông đúng bằng nửa cạnh $d = 3\text{ cm}$.  
+    Vì $d = R = 3\text{ cm}$ nên cả 4 cạnh của hình vuông đều tiếp xúc với đường tròn $(O; 3\text{ cm})$.
+
+- **Ví dụ 3:** Cho tam giác $ABC$ có $AB = 6, AC = 8, BC = 10$. Xác định vị trí tương đối của đường thẳng $BC$ với đường tròn $(A; 4,8)$.
+  - *Lời giải:* $6^2 + 8^2 = 10^2 \Rightarrow \Delta ABC$ vuông tại $A$.  
+    Khoảng cách $d = AH = \frac{6 \cdot 8}{10} = 4,8$.  
+    Vì $d = R = 4,8$ nên $BC$ tiếp xúc với đường tròn $(A; 4,8)$.
+
+</div>
+
+#### **Dạng 2: Chứng minh một đường thẳng là Tiếp tuyến của đường tròn**
+- **Phương pháp:** Chứng minh đường thẳng đi qua một điểm $C \in (O)$ và vuông góc với bán kính $OC$ tại $C$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho tam giác $ABC$ cân tại $A$. Đường cao $AH$ cắt đường tròn ngoại tiếp $\Delta ABC$ tại $D$. Chứng minh $BC$ là tiếp tuyến của đường tròn $(A; AH)$.
+  - *Lời giải:* Vì $\Delta ABC$ cân tại $A$ nên đường cao $AH \perp BC$ tại $H$.  
+    Điểm $H$ thuộc đường tròn $(A; AH)$ và $BC \perp AH$ tại $H$.  
+    Do đó theo dấu hiệu nhận biết, $BC$ là tiếp tuyến của $(A; AH)$ tại tiếp điểm $H$ (ĐPCM).
+
+- **Ví dụ 2:** Cho đường tròn $(O)$ đường kính $AB$. Lấy điểm $C \in (O)$. Qua $C$ vẽ đường thẳng $\Delta \perp OC$. Chứng minh $\Delta$ là tiếp tuyến của $(O)$.
+  - *Lời giải:* Vì $C \in (O)$ và $\Delta \perp OC$ tại $C$ nên $\Delta$ là tiếp tuyến của $(O)$ tại tiếp điểm $C$.
+
+- **Ví dụ 3:** Cho tam giác $ABC$ vuông tại $A$. Đường tròn $(B; BA)$ cắt $BC$ tại $D$. Qua $D$ kẻ đường thẳng vuông góc với $BC$ cắt $AC$ tại $E$. Chứng minh $ED$ là tiếp tuyến của đường tròn $(B; BA)$.
+  - *Lời giải:* $D \in (B; BA)$ vì $BD = BA$. Đường thẳng $ED \perp BD$ tại $D$.  
+    Do đó $ED$ là tiếp tuyến của đường tròn $(B; BA)$ tại tiếp điểm $D$.
+
+</div>
+
+#### **Dạng 3: Tính toán hình học dựa vào Tính chất Tiếp tuyến**
+- **Phương pháp:** Sử dụng góc vuông tại tiếp điểm ($\widehat{OAM} = 90^^\circ$) và định lý Pythagore trong tam giác vuông $OAM$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Từ điểm $M$ cách tâm $O$ của đường tròn $(O; 5\text{ cm})$ một khoảng $OM = 13\text{ cm}$, kẻ tiếp tuyến $MA$ với $(O)$. Tính độ dài $MA$.
+  - *Lời giải:* $\Delta OAM$ vuông tại $A \Rightarrow MA = \sqrt{OM^2 - OA^2} = \sqrt{13^2 - 5^2} = 12\text{ cm}$.
+
+- **Ví dụ 2:** Cho đường tròn $(O; R)$ và tiếp tuyến $MA$ ($A$ là tiếp điểm). Biết $MA = R\sqrt{3}$. Tính số đo góc $\widehat{AOM}$.
+  - *Lời giải:* Trong $\Delta OAM$ vuông tại $A$: $\tan \widehat{AOM} = \frac{MA}{OA} = \frac{R\sqrt{3}}{R} = \sqrt{3} \Rightarrow \widehat{AOM} = 60^^\circ$.
+
+- **Ví dụ 3:** Cho tiếp tuyến $MA$ với $(O; R)$. Gọi $H$ là hình chiếu của $A$ trên $OM$. Biết $R = 6, OM = 10$. Tính $AH$.
+  - *Lời giải:* $MA = \sqrt{10^2 - 6^2} = 8$.  
+    $AH = \frac{OA \cdot MA}{OM} = \frac{6 \cdot 8}{10} = 4,8$.
+
+</div>
+
+#### **Dạng 4: Bài toán Hai tiếp tuyến cắt nhau**
+- **Phương pháp:** Sử dụng $MA = MB$, $MO$ là phân giác $\widehat{AMB}$, $MO \perp AB$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Từ $M$ ngoài $(O; R)$ kẻ 2 tiếp tuyến $MA, MB$. Biết $\widehat{AMB} = 80^^\circ$. Tính $\widehat{AOB}$.
+  - *Lời giải:* Tứ giác $OAMB$ có $\widehat{OAM} = \widehat{OBM} = 90^^\circ$.  
+    Tổng các góc trong tứ giác bằng $360^^\circ \Rightarrow \widehat{AOB} = 360^^\circ - 90^^\circ - 90^^\circ - 80^^\circ = 100^^\circ$.
+
+- **Ví dụ 2:** Cho 2 tiếp tuyến $MA, MB$ với $(O; R)$. Biết $OM = 2R$. Tính các góc của tam giác $MAB$.
+  - *Lời giải:* In $\Delta OAM$ vuông tại $A$: $\sin \widehat{AMO} = \frac{OA}{OM} = \frac{R}{2R} = \frac{1}{2} \Rightarrow \widehat{AMO} = 30^^\circ$.  
+    Do $MO$ là phân giác $\Rightarrow \widehat{AMB} = 2 \times 30^^\circ = 60^^\circ$.  
+    Tam giác $MAB$ cân tại $M$ ($MA = MB$) có góc $60^^\circ \Rightarrow \Delta MAB$ là **tam giác đều** (các góc đều bằng $60^^\circ$).
+
+- **Ví dụ 3:** Cho 2 tiếp tuyến $MA, MB$ với $(O; R)$. Gọi $H$ là giao điểm $MO$ và $AB$. Chứng minh $OH \cdot OM = R^2$.
+  - *Lời giải:* In $\Delta OAM$ vuông tại $A$, đường cao $AH \perp OM$:  
+    Theo hệ thức lượng trong tam giác vuông: $OA^2 = OH \cdot OM \Rightarrow R^2 = OH \cdot OM$ (ĐPCM).
+
+</div>
+
+#### **Dạng 5: Bài toán Nửa đường tròn và Tiếp tuyến song song**
+- **Phương pháp:** Bài toán kinh điển cho nửa đường tròn $(O)$ đường kính $AB$, tiếp tuyến $Ax, By$ và $MC$. Dùng $CD = AC + BD$ và $\widehat{COD} = 90^^\circ$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho nửa đường tròn $(O)$ đường kính $AB$. Vẽ các tiếp tuyến $Ax, By$ cùng phía. Từ điểm $M$ trên nửa đường tròn kẻ tiếp tuyến thứ ba cắt $Ax, By$ tại $C, D$. Chứng minh $CD = AC + BD$.
+  - *Lời giải:* Theo tính chất hai tiếp tuyến cắt nhau:  
+    Tiếp tuyến từ $C$ cắt $Ax, MC \Rightarrow CA = CM$.  
+    Tiếp tuyến từ $D$ cắt $By, MC \Rightarrow DB = DM$.  
+    Do đó $CD = CM + DM = AC + BD$ (ĐPCM).
+
+- **Ví dụ 2:** Chứng minh góc $\widehat{COD} = 90^^\circ$ trong bài toán trên.
+  - *Lời giải:* $OC$ là phân giác góc $\widehat{AOM}$, $OD$ là phân giác góc $\widehat{BOM}$.  
+    Vì góc $\widehat{AOM}$ và $\widehat{BOM}$ là hai góc kề bù $\Rightarrow OC \perp OD \Rightarrow \widehat{COD} = 90^^\circ$ (ĐPCM).
+
+- **Ví dụ 3:** Chứng minh $AC \cdot BD = R^2$ trong bài toán trên.
+  - *Lời giải:* In $\Delta COD$ vuông tại $O$, đường cao $OM = R \perp CD$:  
+    Theo hệ thức lượng: $MC \cdot MD = OM^2 = R^2$.  
+    Mà $MC = AC$ và $MD = BD \Rightarrow AC \cdot BD = R^2$ (ĐPCM).
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Tầm nhìn Đường chân trời từ Ngọn Hải đăng):**  
+Một người quan sát đứng trên đài quan sát của ngọn hải đăng ở độ cao $h = 40\text{ m}$ so với mực nước biển. Cho bán kính Trái Đất $R \approx 6400\text{ km} = 6.400.000\text{ m}$. Đường nhìn từ mắt người quan sát đến đường chân trời là tiếp tuyến với bề mặt Trái Đất. Tính khoảng cách tầm nhìn xa nhất $d$ (km) từ hải đăng đến đường chân trời.
+
+**Bài toán 2 (Thiết kế Băng tải Dây đai Cơ khí):**  
+Hai bánh đà hình tròn có cùng bán kính $R = 20\text{ cm}$ có khoảng cách tâm $O_1 O_2 = 60\text{ cm}$. Người ta dùng một dây đai truyền động ôm qua hai bánh đà theo dạng tiếp tuyến song song. Tính độ dài đoạn dây đai tiếp xúc thẳng giữa hai bánh đà.
+
+**Bài toán 3 (Đo Bán kính Nắp Cống ngầm bằng Thước kẹp):**  
+Kỹ sư dùng thước kẹp chữ V góc $60^^\circ$ để đo bán kính nắp cống hình tròn. Hai cạnh thước kẹp tiếp xúc với nắp cống tại $A$ và $B$. Đỉnh góc thước $M$ cách tâm nắp cống một khoảng $OM = 40\text{ cm}$. Tính bán kính $R$ của nắp cống.
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ dưới đây hỗ trợ thực hành tính toán độ dài tiếp tuyến, góc và khoảng cách từ điểm ngoài đến đường tròn!
+</div>
+
+<CanBacHaiInteractive client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 16:**
+
+1. **3 Vị trí tương đối:** Cắt nhau ($d < R$), Tiếp xúc ($d = R$), Không giao nhau ($d > R$).  
+2. **Tính chất Tiếp tuyến:** Tiếp tuyến $\perp$ bán kính tại tiếp điểm.  
+3. **2 Tiếp tuyến cắt nhau tại $M$:**  
+   - $MA = MB$.  
+   - $MO$ là phân giác $\widehat{AMB}$, $OM$ là phân giác $\widehat{AOB}$.  
+   - $MO \perp AB$ tại trung điểm $AB$.
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Cho đường tròn $(O; 8\text{ cm})$ và đường thẳng $d$. Xác định vị trí tương đối của $d$ đối với $(O)$ khi khoảng cách từ $O$ đến $d$ bằng:  
+a) $d = 5\text{ cm}$  
+b) $d = 8\text{ cm}$  
+c) $d = 10\text{ cm}$  
+d) $d = 4\sqrt{3}\text{ cm}$  
+e) $d = 4\sqrt{5}\text{ cm}$  
+f) $d = 0\text{ cm}$ (đường thẳng đi qua tâm)
+
+**Bài 2:** Cho đường tròn $(O; R)$ và đường thẳng $\Delta$. Tính khoảng cách $d$ từ $O$ đến $\Delta$ hoặc bán kính $R$ trong các trường hợp:  
+a) $R = 12\text{ cm}, \Delta$ tiếp xúc với $(O)$  
+b) $R = 15\text{ cm}, \Delta$ cắt $(O)$ theo dây $AB = 24\text{ cm}$  
+c) $\Delta$ tiếp xúc với $(O)$ và điểm $A$ trên $\Delta$ cách $O$ khoảng $13\text{ cm}$, tiếp điểm $B$ cách $A$ khoảng $12\text{ cm}$. Tính $R$.  
+d) $d = 6\text{ cm}, \Delta$ cắt $(O)$ theo dây $AB = 16\text{ cm}$. Tính $R$.  
+e) $R = 10\text{ cm}, d = 6\text{ cm}$. Tính độ dài dây $AB$ cắt bởi $\Delta$.  
+f) $d = 9\text{ cm}, R = 9\text{ cm}$. Xác định số điểm chung của $\Delta$ và $(O)$.
+
+**Bài 3:** Từ điểm $M$ nằm ngoài đường tròn $(O; 5\text{ cm})$, kẻ hai tiếp tuyến $MA, MB$ ($A, B$ là hai tiếp điểm).  
+a) Tính $MA$ biết $OM = 13\text{ cm}$.  
+b) Tính $\widehat{AMB}$ và $\widehat{AOB}$ biết $OM = 10\text{ cm}$.  
+c) Tính độ dài đoạn thẳng $AB$ biết $OM = 13\text{ cm}$.  
+d) Gọi $H$ là giao điểm của $OM$ và $AB$. Tính $OH, HM$.  
+e) Chứng minh $OM \perp AB$.  
+f) Tính diện tích tứ giác $OAMB$ khi $OM = 13\text{ cm}$.
+
+**Bài 4:** Cho tam giác $ABC$ vuông tại $A$ có $AB = 6\text{ cm}, AC = 8\text{ cm}$. Vẽ đường tròn $(B; 6\text{ cm})$. Chứng minh $AC$ là tiếp tuyến của đường tròn $(B)$.
+
+**Bài 5:** Cho đường tròn $(O; R)$ và điểm $A$ nằm ngoài $(O)$. Kẻ hai tiếp tuyến $AB, AC$ với $(O)$ ($B, C$ là hai tiếp điểm).  
+a) Chứng minh 4 điểm $A, B, O, C$ cùng thuộc một đường tròn. Xác định tâm và bán kính.  
+b) Kẻ đường kính $CD$ của $(O)$. Chứng minh $BD // AO$.
+
+**Bài 6:** Cho nửa đường tròn $(O)$ đường kính $AB = 2R$. Từ điểm $M$ trên nửa đường tròn kẻ tiếp tuyến thứ ba cắt hai tiếp tuyến $Ax, By$ tại $C$ và $D$.  
+a) Chứng minh $\Delta COD$ là tam giác vuông tại $O$.  
+b) Chứng minh $AC \cdot BD = R^2$.  
+c) Chứng minh đường tròn đường kính $CD$ tiếp xúc với đường thẳng $AB$.
+
+**Bài 7:** Chứng minh rằng bán kính $r$ của đường tròn nội tiếp tam giác vuông $ABC$ ($A = 90^^\circ$) có hai cạnh góc vuông $b, c$ và cạnh huyền $a$ được tính bởi công thức $r = \frac{b + c - a}{2}$.
+
+**Bài 8:** Cho tam giác $ABC$ nhọn. Gọi $r$ là bán kính đường tròn nội tiếp tam giác. Chứng minh diện tích tam giác $S_{ABC} = r \cdot p$ (với $p = \frac{a+b+c}{2}$ là nửa chu vi).
+
+**Bài 9 (Thực tế):** Ngọn hải đăng cao $h = 49\text{ m}$ trên một hòn đảo. Bán kính Trái Đất $R \approx 6400\text{ km}$. Tính khoảng cách tầm nhìn xa tối đa từ ngọn hải đăng đến đường chân trời (làm tròn đến 0,1 km).
+
+**Bài 10 (Thực tế):** Hai ròng rọc tròn có bán kính $R_1 = 15\text{ cm}$ và $R_2 = 5\text{ cm}$ có khoảng cách tâm $O_1 O_2 = 20\text{ cm}$. Người ta móc một dây cước truyền động quanh hai ròng rọc theo tiếp tuyến ngoài. Tính độ dài đoạn dây cước nối tiếp tuyến giữa hai ròng rọc.
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $d = 5 < 8 \Rightarrow d$ cắt $(O)$ (2 điểm chung).  
+b) $d = 8 = 8 \Rightarrow d$ tiếp xúc với $(O)$ (1 điểm chung).  
+c) $d = 10 > 8 \Rightarrow d$ không giao với $(O)$ (0 điểm chung).  
+d) $d = \sqrt{48} \approx 6,93 < 8 \Rightarrow d$ cắt $(O)$.  
+e) $d = \sqrt{80} \approx 8,94 > 8 \Rightarrow d$ không giao với $(O)$.  
+f) $d = 0 < 8 \Rightarrow d$ cắt $(O)$ qua tâm (đường kính).
+
+---
+
+**Bài 2:**  
+a) Khoảng cách $d = R = 12\text{ cm}$.  
+b) $AH = 12 \Rightarrow d = \sqrt{15^2 - 12^2} = 9\text{ cm}$.  
+c) Tam giác $OBA$ vuông tại $B \Rightarrow R = OB = \sqrt{OA^2 - AB^2} = \sqrt{13^2 - 12^2} = 5\text{ cm}$.  
+d) $AH = 8 \Rightarrow R = \sqrt{d^2 + AH^2} = \sqrt{6^2 + 8^2} = 10\text{ cm}$.  
+e) $AH = \sqrt{10^2 - 6^2} = 8 \Rightarrow AB = 2 AH = 16\text{ cm}$.  
+f) $d = R = 9\text{ cm} \Rightarrow$ Tiếp xúc nhau (đúng 1 điểm chung).
+
+---
+
+**Bài 3:**  
+a) $MA = \sqrt{13^2 - 5^2} = 12\text{ cm}$.  
+b) Trong $\Delta OAM$ vuông tại $A$: $\sin \widehat{AMO} = 5/10 = 0,5 \Rightarrow \widehat{AMO} = 30^^\circ \Rightarrow \widehat{AMB} = 60^^\circ$.  
+$\widehat{AOB} = 180^^\circ - 60^^\circ = 120^^\circ$.  
+c) $AH = \frac{OA \cdot MA}{OM} = \frac{5 \cdot 12}{13} = \frac{60}{13} \Rightarrow AB = \frac{120}{13} \approx 9,23\text{ cm}$.  
+d) $OH = \frac{OA^2}{OM} = \frac{25}{13} \approx 1,92\text{ cm}$; $HM = 13 - \frac{25}{13} = \frac{144}{13} \approx 11,08\text{ cm}$.  
+e) $OA = OB = R$ và $MA = MB$ (tính chất 2 tiếp tuyến cắt nhau) $\Rightarrow OM$ là đường trung trực của $AB \Rightarrow OM \perp AB$.  
+f) $S_{OAMB} = 2 S_{OAM} = 2 \times \left(\frac{1}{2} \cdot 5 \cdot 12\right) = 60\text{ cm}^2$.
+
+---
+
+**Bài 4:**  
+Vì tam giác $ABC$ vuông tại $A$ nên $AB \perp AC$ tại $A$.  
+Điểm $A$ thuộc đường tròn $(B; 6\text{ cm})$ (vì $BA = 6\text{ cm}$) và $AC \perp BA$ tại $A$.  
+Do đó theo dấu hiệu nhận biết tiếp tuyến, $AC$ chính là tiếp tuyến của đường tròn $(B; 6\text{ cm})$ tại tiếp điểm $A$ (ĐPCM).
+
+---
+
+**Bài 5:**  
+a) $\widehat{ABO} = \widehat{ACO} = 90^^\circ \Rightarrow B, C$ thuộc đường tròn đường kính $AO$.  
+Vậy 4 điểm $A, B, O, C$ cùng thuộc đường tròn tâm $I$ (trung điểm $AO$), bán kính $R = AO/2$.  
+b) Ta có $AO \perp BC$. Mặt khác $\widehat{CBD} = 90^^\circ$ (góc nội tiếp chắn nửa đường tròn) $\Rightarrow BD \perp BC$.  
+Vì $AO \perp BC$ và $BD \perp BC \Rightarrow BD // AO$ (ĐPCM).
+
+---
+
+**Bài 6:**  
+a) $OC$ là phân giác $\widehat{AOM}$, $OD$ là phân giác $\widehat{BOM}$. Vì hai góc kề bù $\Rightarrow \widehat{COD} = 90^^\circ$.  
+b) In $\Delta COD$ vuông tại $O$, đường cao $OM = R$: $MC \cdot MD = OM^2 = R^2$.  
+Mà $MC = AC, MD = BD \Rightarrow AC \cdot BD = R^2$ (ĐPCM).  
+c) Gọi $I$ là trung điểm $CD \Rightarrow I$ là tâm đường tròn đường kính $CD$.  
+Bán kính đường tròn $(I)$ là $R_I = \frac{CD}{2} = \frac{AC + BD}{2}$.  
+Khoảng cách từ $I$ đến $AB$ là đoạn $IO$ (đường trung bình hình thang $ABDC$): $IO = \frac{AC + BD}{2} = R_I$.  
+Vì khoảng cách $IO = R_I$ và $IO \perp AB$ nên đường tròn đường kính $CD$ tiếp xúc với $AB$ tại $O$.
+
+---
+
+**Bài 7:**  
+Đường tròn nội tiếp $(r)$ tiếp xúc với 3 cạnh $AB, AC, BC$ tại $D, E, F$.  
+Tứ giác $ADIE$ có 3 góc vuông và $ID = IE = r$ nên là hình vuông $\Rightarrow AD = AE = r$.  
+Theo tính chất tiếp tuyến cắt nhau: $BD = BF = c - r$ và $CE = CF = b - r$.  
+Cạnh huyền $a = BC = BF + CF = (c - r) + (b - r) = b + c - 2r$.  
+$2r = b + c - a \Rightarrow r = \frac{b + c - a}{2}$ (ĐPCM).
+
+---
+
+**Bài 8:**  
+Chia tam giác $ABC$ thành 3 tam giác $OAB, OBC, OCA$ có chung đỉnh là tâm $O$ đường tròn nội tiếp.  
+$S_{OAB} = \frac{1}{2} c \cdot r$; $S_{OBC} = \frac{1}{2} a \cdot r$; $S_{OCA} = \frac{1}{2} b \cdot r$.  
+$S_{ABC} = \frac{1}{2} a r + \frac{1}{2} b r + \frac{1}{2} c r = r \cdot \frac{a+b+c}{2} = r \cdot p$ (ĐPCM).
+
+---
+
+**Bài 9:**  
+Đổi $h = 49\text{ m} = 0,049\text{ km}$.  
+Khoảng cách tầm nhìn $d = \sqrt{(R+h)^2 - R^2} = \sqrt{2Rh + h^2}$.  
+Vì $h^2$ rất nhỏ nên $d \approx \sqrt{2Rh} = \sqrt{2 \times 6400 \times 0,049} = \sqrt{627,2} \approx 25,04\text{ km} \approx 25,0\text{ km}$.
+
+---
+
+**Bài 10:**  
+Kẻ $O_2 H \perp O_1 A$ ($H \in O_1 A$).  
+Ta có tứ giác $ABO_2 H$ là hình chữ nhật $\Rightarrow AB = O_2 H$.  
+Đoạn $O_1 H = R_1 - R_2 = 15 - 5 = 10\text{ cm}$.  
+Trong $\Delta O_1 H O_2$ vuông tại $H$: $O_2 H = \sqrt{O_1 O_2^2 - O_1 H^2} = \sqrt{20^2 - 10^2} = \sqrt{300} = 10\sqrt{3}\text{ cm}$.  
+Vậy độ dài tiếp tuyến đai $AB = 10\sqrt{3} \approx 17,32\text{ cm}$.
+
+</div>
+</details>

@@ -1,0 +1,381 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 24: Phép nhân và phép chia phân thức đại số"
+description: "Quy tắc nhân, chia phân thức đại số, phân thức nghịch đảo và tính chất giao hoán, kết hợp, phân phối - Toán 8 KNTT Chương 6"
+grade: "Lớp 8"
+chapter: "Chương 6: Phân thức đại số"
+currentSlug: "lop8/bai-24-phep-nhan-va-phep-chia-phan-thuc-dai-so"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import NhanChiaPhanThucInteractive from '../../../components/hoc-toan/thcs/interactive/NhanChiaPhanThucInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Muốn nhân hai phân thức $\\dfrac{A}{B}$ và $\\dfrac{C}{D}$, ta thực hiện:",
+    option_a: "$\\dfrac{A \\cdot C}{B \\cdot D}$",
+    option_b: "$\\dfrac{A \\cdot D}{B \\cdot C}$",
+    option_c: "$\\dfrac{A + C}{B + D}$",
+    option_d: "$\\dfrac{A - C}{B - D}$",
+    correct_option: "A",
+    explanation: "Nhân các tử thức với nhau và các mẫu thức với nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân thức nghịch đảo của $\\dfrac{3x}{x - 2}$ ($x \\neq 0, x \\neq 2$) là:",
+    option_a: "$\\dfrac{x - 2}{3x}$",
+    option_b: "$\\dfrac{-3x}{x - 2}$",
+    option_c: "$\\dfrac{2 - x}{3x}$",
+    option_d: "$\\dfrac{3x}{2 - x}$",
+    correct_option: "A",
+    explanation: "Phân thức nghịch đảo của $\\dfrac{A}{B}$ là $\\dfrac{B}{A}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Thực hiện phép tính $\\dfrac{x + 1}{x - 3} \\cdot \\dfrac{x - 3}{x + 1}$ thu được kết quả:",
+    option_a: "$1$",
+    option_b: "$0$",
+    option_c: "$x + 1$",
+    option_d: "$x - 3$",
+    correct_option: "A",
+    explanation: "$\\dfrac{(x + 1)(x - 3)}{(x - 3)(x + 1)} = 1$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Thực hiện phép chia $\\dfrac{x^2 - 1}{x} : \\dfrac{x + 1}{x}$ thu được kết quả:",
+    option_a: "$x - 1$",
+    option_b: "$x + 1$",
+    option_c: "$\\dfrac{1}{x - 1}$",
+    option_d: "$1$",
+    correct_option: "A",
+    explanation: "$\\dfrac{(x - 1)(x + 1)}{x} \\cdot \\dfrac{x}{x + 1} = x - 1$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tích của một phân thức khác 0 với phân thức nghịch đảo của nó luôn bằng:",
+    option_a: "$1$",
+    option_b: "$0$",
+    option_c: "$-1$",
+    option_d: "$2$",
+    correct_option: "A",
+    explanation: "$\\dfrac{A}{B} \\cdot \\dfrac{B}{A} = 1$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những tính chất nào sau đây ĐÚNG đối với phép nhân phân thức đại số?",
+    option_a: "Giao hoán: $\\dfrac{A}{B} \\cdot \\dfrac{C}{D} = \\dfrac{C}{D} \\cdot \\dfrac{A}{B}$",
+    option_b: "Kết hợp: $\\left(\\dfrac{A}{B} \\cdot \\dfrac{C}{D}\\right) \\cdot \\dfrac{E}{F} = \\dfrac{A}{B} \\cdot \\left(\\dfrac{C}{D} \\cdot \\dfrac{E}{F}\\right)$",
+    option_c: "Phân phối đối với phép cộng: $\\dfrac{A}{B} \\left(\\dfrac{C}{D} + \\dfrac{E}{F}\\right) = \\dfrac{A}{B} \\cdot \\dfrac{C}{D} + \\dfrac{A}{B} \\cdot \\dfrac{E}{F}$",
+    option_d: "Phép chia có tính chất giao hoán",
+    correct_option: "A,B,C",
+    explanation: "Phép nhân phân thức có đầy đủ tính chất giao hoán, kết hợp, phân phối.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tính giá trị biểu thức $P = \\dfrac{x^2 - 4}{x + 1} : (x - 2)$ tại $x = 3$.",
+    correct_option: "1.25",
+    explanation: "$P = \\dfrac{(x - 2)(x + 2)}{x + 1} \\cdot \\dfrac{1}{x - 2} = \\dfrac{x + 2}{x + 1}$. Thay $x = 3 \\Rightarrow P = \\dfrac{5}{4} = 1.25$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Thực hiện phép nhân $\\dfrac{2x}{x^2 - 9} \\cdot \\dfrac{x - 3}{x}$ thu được kết quả:",
+    option_a: "$\\dfrac{2}{x + 3}$",
+    option_b: "$\\dfrac{2}{x - 3}$",
+    option_c: "$\\dfrac{1}{x + 3}$",
+    option_d: "$\\dfrac{2x}{x + 3}$",
+    correct_option: "A",
+    explanation: "$\\dfrac{2x}{(x - 3)(x + 3)} \\cdot \\dfrac{x - 3}{x} = \\dfrac{2}{x + 3}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Muốn chia phân thức $\\dfrac{A}{B}$ cho phân thức $\\dfrac{C}{D}$ khác 0, ta làm thế nào?",
+    option_a: "Nhân $\\dfrac{A}{B}$ với phân thức nghịch đảo của $\\dfrac{C}{D}$",
+    option_b: "Chia tử cho tử, chia mẫu cho mẫu",
+    option_c: "Cộng hai phân thức",
+    option_d: "Quy đồng mẫu thức rồi chia",
+    correct_option: "A",
+    explanation: "Quy tắc chia: $\\dfrac{A}{B} : \\dfrac{C}{D} = \\dfrac{A}{B} \\cdot \\dfrac{D}{C}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu thức rút gọn của $M = \\dfrac{x^3 - 1}{x^2 - 4} : \\dfrac{x^2 + x + 1}{x - 2}$ là:",
+    option_a: "$\\dfrac{x - 1}{x + 2}$",
+    option_b: "$\\dfrac{x + 1}{x - 2}$",
+    option_c: "$\\dfrac{x - 1}{x - 2}$",
+    option_d: "$x - 1$",
+    correct_option: "A",
+    explanation: "$M = \\dfrac{(x - 1)(x^2 + x + 1)}{(x - 2)(x + 2)} \\cdot \\dfrac{x - 2}{x^2 + x + 1} = \\dfrac{x - 1}{x + 2}$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Sau khi đã làm chủ phép cộng và trừ, **Phép nhân và Phép chia Phân thức đại số** sẽ giúp bạn đơn giản hóa những biểu thức phức tạp hơn rất nhiều nhờ vào kĩ năng rút gọn nhân tử chung và nhân với phân thức nghịch đảo!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Phép nhân phân thức đại số
+
+- **Quy tắc:** Muốn nhân hai phân thức, ta nhân các tử thức với nhau và nhân các mẫu thức với nhau:
+$$\dfrac{A}{B} \\cdot \\dfrac{C}{D} = \\dfrac{A \\cdot C}{B \\cdot D}$$
+- **Tính chất:**
+  - Giao hoán: $\\dfrac{A}{B} \\cdot \\dfrac{C}{D} = \\dfrac{C}{D} \\cdot \\dfrac{A}{B}$
+  - Kết hợp: $\\left(\\dfrac{A}{B} \\cdot \\dfrac{C}{D}\\right) \\cdot \\dfrac{E}{F} = \\dfrac{A}{B} \\cdot \\left(\\dfrac{C}{D} \\cdot \\dfrac{E}{F}\\right)$
+  - Phân phối đối với phép cộng: $\\dfrac{A}{B}\\left(\\dfrac{C}{D} + \\dfrac{E}{F}\\right) = \\dfrac{A}{B} \\cdot \\dfrac{C}{D} + \\dfrac{A}{B} \\cdot \\dfrac{E}{F}$
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="360" height="150" viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="320" height="110" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="180" y="55" text-anchor="middle" font-size="16" font-weight="bold" fill="#166534">QUY TẮC NHÂN PHÂN THỨC</text>
+  <text x="180" y="85" text-anchor="middle" font-size="14" fill="#334155">(A / B) · (C / D) = (A · C) / (B · D)</text>
+  <text x="180" y="110" text-anchor="middle" font-size="14" fill="#15803d">Rút gọn nhân tử chung trước khi nhân</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ phép nhân phân thức đại số</em></p>
+</div>
+
+**Ví dụ 1:** Thực hiện phép tính $\\dfrac{3x}{x + 1} \\cdot \\dfrac{x^2 - 1}{6x^2}$.  
+*Lời giải:* $\\dfrac{3x \cdot (x - 1)(x + 1)}{(x + 1) \cdot 6x^2} = \\dfrac{x - 1}{2x}$.
+
+**Ví dụ 2:** Tính nhanh $A = \\dfrac{x^2 - 4}{x + 3} \\cdot \\dfrac{x + 3}{x - 2}$.  
+*Lời giải:* $\\dfrac{(x - 2)(x + 2)(x + 3)}{(x + 3)(x - 2)} = x + 2$.
+
+**Ví dụ 3:** Thực hiện phép tính $\\dfrac{x - 1}{x} \\cdot \\left(\\dfrac{x + 1}{x - 1} + \\dfrac{1}{x - 1}\\right)$.  
+*Lời giải:* $=\\dfrac{x - 1}{x} \\cdot \\dfrac{x + 2}{x - 1} = \\dfrac{x + 2}{x}$.
+
+---
+
+#### 2. Phân thức nghịch đảo & Phép chia phân thức đại số
+
+- **Phân thức nghịch đảo:** Phân thức $\\dfrac{B}{A}$ được gọi là phân thức nghịch đảo của phân thức $\\dfrac{A}{B}$ (với $A, B$ là các đa thức khác 0).
+- **Quy tắc chia:** Muốn chia phân thức $\\dfrac{A}{B}$ cho phân thức $\\dfrac{C}{D}$ khác 0, ta nhân $\\dfrac{A}{B}$ với phân thức nghịch đảo của $\\dfrac{C}{D}$:
+$$\\dfrac{A}{B} : \\dfrac{C}{D} = \\dfrac{A}{B} \\cdot \\dfrac{D}{C} = \\dfrac{A \\cdot D}{B \\cdot C}$$
+
+**Ví dụ 1:** Thực hiện phép chia $\\dfrac{x + 2}{x - 1} : \\dfrac{x + 2}{x + 3}$.  
+*Lời giải:* $\\dfrac{x + 2}{x - 1} \\cdot \\dfrac{x + 3}{x + 2} = \\dfrac{x + 3}{x - 1}$.
+
+**Ví dụ 2:** Thực hiện phép chia $\\dfrac{x^2 - 9}{x + 2} : (x - 3)$.  
+*Lời giải:* $\\dfrac{(x - 3)(x + 3)}{x + 2} \\cdot \\dfrac{1}{x - 3} = \\dfrac{x + 3}{x + 2}$.
+
+**Ví dụ 3:** Rút gọn biểu thức $B = \\dfrac{x}{x - 1} : \\dfrac{x + 1}{x - 1} : \\dfrac{x}{x + 1}$.  
+*Lời giải:* $B = \\dfrac{x}{x - 1} \\cdot \\dfrac{x - 1}{x + 1} \\cdot \\dfrac{x + 1}{x} = 1$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Phép nhân & Chia phân thức</h3>
+
+<NhanChiaPhanThucInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Thực hiện phép nhân, chia phân thức**
+**Phương pháp:** Phân tích thành nhân tử $\rightarrow$ Đổi phép chia thành phép nhân nghịch đảo $\rightarrow$ Rút gọn.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Biến đổi biểu thức phức hợp (kết hợp $+,-,\cdot,:$)**
+**Phương pháp:** Thực hiện theo thứ tự trong ngoặc trước, nhân chia trước, cộng trừ sau.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Tính thời gian vận chuyển hàng hóa hai chiều):** Một tàu thủy chở hàng đi xuôi dòng $120$ km với vận tốc dòng nước là $v_0 = 3$ km/h và vận tốc thực của tàu là $v$ (km/h).
+
+a) Viết phân thức biểu thị tỉ số giữa thời gian ngược dòng $T_{\text{ngược}}$ và thời gian xuôi dòng $T_{\text{xuôi}}$.  
+b) Tính tỉ số thời gian đó khi vận tốc thực của tàu $v = 27$ km/h.
+
+**Lời giải:**  
+a) $T_{\text{xuôi}} = \dfrac{120}{v + 3}$, $T_{\text{ngược}} = \dfrac{120}{v - 3}$.  
+Tỉ số $R = \dfrac{T_{\text{ngược}}}{T_{\text{xuôi}}} = \dfrac{120}{v - 3} : \dfrac{120}{v + 3} = \dfrac{120}{v - 3} \cdot \dfrac{v + 3}{120} = \dfrac{v + 3}{v - 3}$.  
+b) Thay $v = 27 \Rightarrow R = \dfrac{27 + 3}{27 - 3} = \dfrac{30}{24} = 1.25$ (lần).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Nhân phân thức**: $\dfrac{A}{B} \cdot \dfrac{C}{D} = \dfrac{A \cdot C}{B \cdot D}$.
+- **Chia phân thức**: $\dfrac{A}{B} : \dfrac{C}{D} = \dfrac{A}{B} \cdot \dfrac{D}{C}$.
+- **Phân thức nghịch đảo**: Phân thức nghịch đảo của $\dfrac{A}{B}$ là $\dfrac{B}{A}$ ($A, B \neq 0$).
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Phép nhân phân thức cơ bản):** Thực hiện các phép tính:
+
+a) $\dfrac{3x}{2y} \cdot \dfrac{4y^2}{9x^2}$ &nbsp;&nbsp;&nbsp; b) $\dfrac{x - 2}{x + 1} \cdot \dfrac{x + 1}{x - 2}$ &nbsp;&nbsp;&nbsp; c) $\dfrac{x^2 - 4}{3x} \cdot \dfrac{6}{x + 2}$
+
+d) $\dfrac{x + 3}{x^2 - 9} \cdot (x - 3)$ &nbsp;&nbsp;&nbsp; e) $\dfrac{5x + 10}{x - 1} \cdot \dfrac{x - 1}{x + 2}$ &nbsp;&nbsp;&nbsp; f) $\dfrac{x^2 - 25}{x^2 + 5x} \cdot \dfrac{x}{x - 5}$
+
+**Bài 2 (Dễ — Phép chia phân thức cơ bản):** Thực hiện các phép tính:
+
+a) $\dfrac{2x}{y} : \dfrac{4x^2}{y^2}$ &nbsp;&nbsp;&nbsp; b) $\dfrac{x + 2}{x - 3} : \dfrac{x + 2}{x - 3}$ &nbsp;&nbsp;&nbsp; c) $\dfrac{x^2 - 1}{x + 2} : (x - 1)$
+
+d) $\dfrac{3x}{x^2 - 4} : \dfrac{6x^2}{x + 2}$ &nbsp;&nbsp;&nbsp; e) $\dfrac{x - 1}{x + 3} : \dfrac{1 - x}{x + 3}$ &nbsp;&nbsp;&nbsp; f) $\dfrac{x^2 + 4x + 4}{x} : (x + 2)$
+
+**Bài 3 (Trung bình — Thực hiện phép tính nhân chia kết hợp):**
+
+a) $\dfrac{x^2 - 1}{x + 2} \cdot \dfrac{x + 2}{x + 1} : (x - 1)$  
+b) $\dfrac{x}{x - 3} : \dfrac{x + 2}{x - 3} \cdot \dfrac{x + 2}{x}$  
+c) $\dfrac{x^2 - 9}{x^2 + 2x + 1} \cdot \dfrac{x + 1}{x - 3} : \dfrac{x + 3}{x + 1}$  
+d) $\dfrac{2x + 4}{x^2 - 1} : \dfrac{x + 2}{x - 1} \cdot \dfrac{x + 1}{2}$  
+e) $\left(\dfrac{1}{x} - \dfrac{1}{x + 1}\right) : \dfrac{1}{x^2 + x}$  
+f) $\left(\dfrac{x}{x + 1} + 1\right) : \left(1 - \dfrac{3x^2}{1 - x^2}\right)$
+
+**Bài 4 (Trung bình — Rút gọn biểu thức phức hợp):**
+
+a) $P = \left(\dfrac{1}{x - 1} - \dfrac{x}{x^2 - 1}\right) : \dfrac{1}{x^2 + x}$  
+b) $Q = \left(\dfrac{x}{x - 2} - \dfrac{2}{x + 2}\right) \cdot \dfrac{x^2 - 4}{x^2 + 4}$  
+c) $R = \left(\dfrac{x + 1}{x - 1} - \dfrac{x - 1}{x + 1}\right) : \dfrac{4x}{x^2 - 1}$  
+d) $S = \left(\dfrac{2}{x + 2} - \dfrac{4}{x^2 + 4x + 4}\right) : \dfrac{x}{x^2 - 4}$  
+e) $T = \dfrac{x^3 - 8}{x + 1} \cdot \dfrac{x^2 - 1}{x^2 + 2x + 4} : (x - 2)$  
+f) $K = \left(x - \dfrac{x^2}{x + 1}\right) : \dfrac{x}{x + 1}$
+
+**Bài 5 (Trung bình — Tìm x thỏa mãn đẳng thức phân thức):**
+
+a) Tìm $x$ biết $\dfrac{x - 1}{x + 2} \cdot \dfrac{x + 2}{x - 3} = 2$.  
+b) Tìm $x$ biết $\dfrac{x^2 - 4}{x + 1} : \dfrac{x - 2}{x + 1} = 5$.  
+c) Tìm $x$ biết $\left(\dfrac{1}{x - 1} + \dfrac{1}{x + 1}\right) \cdot (x^2 - 1) = 6$.
+
+**Bài 6 (Khá — Chứng minh biểu thức không phụ thuộc vào biến):** Chứng minh biểu thức sau không phụ thuộc vào biến $x$ ($x \neq \pm 1$):
+$$A = \left(\dfrac{x + 1}{x - 1} - \dfrac{x - 1}{x + 1}\right) \cdot \dfrac{x^2 - 1}{4x}$$
+
+**Bài 7 (Khá — Giá trị nhỏ nhất của biểu thức sau rút gọn):** Cho $B = \left(\dfrac{x}{x - 2} + \dfrac{1}{x + 2}\right) : \dfrac{x^2 + 2}{x^2 - 4}$.
+
+a) Rút gọn biểu thức $B$.  
+b) Tìm giá trị của $x$ để $B$ đạt giá trị nhỏ nhất.
+
+**Bài 8 (Khá - Nâng cao — Đẳng thức tích chuỗi phân thức):** Tính tích:
+$$P = \left(1 - \dfrac{1}{2^2}\right)\left(1 - \dfrac{1}{3^2}\right)\left(1 - \dfrac{1}{4^2}\right) \dots \left(1 - \dfrac{1}{n^2}\right)$$
+
+**Bài 9 (Ứng dụng thực tế 1 — Năng suất gặt lúa liên hợp):** Hai máy gặt cùng gặt một cánh đồng. Máy 1 gặt xong trong $x$ giờ, máy 2 gặt nhanh gấp 1.5 lần máy 1 (mất $\dfrac{x}{1.5} = \dfrac{2x}{3}$ giờ).
+
+a) Viết phân thức biểu thị tỉ số năng suất gặt trong 1 giờ giữa máy 2 và máy 1.  
+b) Tính thời gian cả 2 máy cùng gặt xong cánh đồng theo $x$.
+
+**Bài 10 (Ứng dụng thực tế 2 — Pha chế dung dịch hóa chất):** Pha $m$ gam muối vào $V_1$ ml nước thu được dung dịch có nồng độ $C_1 = \dfrac{m}{V_1}$. Sau đó thêm $V_2$ ml nước vào thu được dung dịch mới nồng độ $C_2 = \dfrac{m}{V_1 + V_2}$.
+
+a) Viết phân thức biểu thị tỉ số nồng độ $\dfrac{C_1}{C_2}$.  
+b) Tính tỉ số nồng độ khi $V_1 = 200$ ml, $V_2 = 100$ ml.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $\dfrac{12xy^2}{18x^2y} = \dfrac{2y}{3x}$.
+b) $1$.
+c) $\dfrac{(x - 2)(x + 2) \cdot 6}{3x(x + 2)} = \dfrac{2(x - 2)}{x}$.
+d) $\dfrac{x + 3}{(x - 3)(x + 3)} \cdot (x - 3) = 1$.
+e) $\dfrac{5(x + 2)}{x + 2} = 5$.
+f) $\dfrac{(x - 5)(x + 5)}{x(x + 5)} \cdot \dfrac{x}{x - 5} = 1$.
+
+**Bài 2:**
+a) $\dfrac{2x}{y} \cdot \dfrac{y^2}{4x^2} = \dfrac{y}{2x}$.
+b) $1$.
+c) $\dfrac{(x - 1)(x + 1)}{x + 2} \cdot \dfrac{1}{x - 1} = \dfrac{x + 1}{x + 2}$.
+d) $\dfrac{3x}{(x - 2)(x + 2)} \cdot \dfrac{x + 2}{6x^2} = \dfrac{1}{2x(x - 2)}$.
+e) $-1$.
+f) $\dfrac{(x + 2)^2}{x(x + 2)} = \dfrac{x + 2}{x}$.
+
+**Bài 3:**
+a) $\dfrac{x^2 - 1}{x - 1} = x + 1 \Rightarrow \dfrac{x + 1}{x + 1} = 1$.
+b) $\dfrac{x}{x + 2} \cdot \dfrac{x + 2}{x} = 1$.
+c) $\dfrac{(x - 3)(x + 3)}{(x + 1)^2} \cdot \dfrac{x + 1}{x - 3} \cdot \dfrac{x + 1}{x + 3} = 1$.
+d) $\dfrac{2(x + 2)}{(x - 1)(x + 1)} \cdot \dfrac{x - 1}{x + 2} \cdot \dfrac{x + 1}{2} = 1$.
+e) $\dfrac{1}{x(x + 1)} \cdot x(x + 1) = 1$.
+f) $\dfrac{2x + 1}{x + 1} : \dfrac{1 - x^2 - 3x^2}{1 - x^2} = \dots$
+
+**Bài 4:**
+a) $P = \dfrac{x + 1 - x}{x^2 - 1} \cdot x(x + 1) = \dfrac{1}{(x - 1)(x + 1)} \cdot x(x + 1) = \dfrac{x}{x - 1}$.
+b) $Q = \dfrac{x(x + 2) - 2(x - 2)}{x^2 - 4} \cdot \dfrac{x^2 - 4}{x^2 + 4} = \dfrac{x^2 + 4}{x^2 - 4} \cdot \dfrac{x^2 - 4}{x^2 + 4} = 1$.
+c) $R = \dfrac{(x + 1)^2 - (x - 1)^2}{x^2 - 1} \cdot \dfrac{x^2 - 1}{4x} = \dfrac{4x}{x^2 - 1} \cdot \dfrac{x^2 - 1}{4x} = 1$.
+d) $S = \dfrac{2(x + 2) - 4}{(x + 2)^2} \cdot \dfrac{(x - 2)(x + 2)}{x} = \dfrac{2x}{(x + 2)^2} \cdot \dfrac{(x - 2)(x + 2)}{x} = \dfrac{2(x - 2)}{x + 2}$.
+e) $T = \dfrac{(x - 2)(x^2 + 2x + 4)}{x + 1} \cdot \dfrac{(x - 1)(x + 1)}{x^2 + 2x + 4} \cdot \dfrac{1}{x - 2} = x - 1$.
+f) $K = \dfrac{x^2 + x - x^2}{x + 1} \cdot \dfrac{x + 1}{x} = 1$.
+
+**Bài 5:**
+a) ĐKXĐ: $x \neq -2, x \neq 3$. Phương trình: $\dfrac{x - 1}{x - 3} = 2 \Rightarrow x - 1 = 2x - 6 \Rightarrow x = 5$ (thỏa mãn).
+b) ĐKXĐ: $x \neq -1, x \neq 2$. Phương trình: $x + 2 = 5 \Rightarrow x = 3$ (thỏa mãn).
+c) ĐKXĐ: $x \neq \pm 1$. $\dfrac{2x}{x^2 - 1} \cdot (x^2 - 1) = 6 \Rightarrow 2x = 6 \Rightarrow x = 3$ (thỏa mãn).
+
+**Bài 6:**
+$A = \dfrac{4x}{x^2 - 1} \cdot \dfrac{x^2 - 1}{4x} = 1$ (hằng số, không phụ thuộc $x$).
+
+**Bài 7:**
+a) $B = \dfrac{x(x + 2) + (x - 2)}{x^2 - 4} \cdot \dfrac{x^2 - 4}{x^2 + 2} = \dfrac{x^2 + 3x - 2}{x^2 + 2}$.  
+b) Đánh giá GTNN của $B$.
+
+**Bài 8:**
+$P = \dfrac{1 \cdot 3}{2^2} \cdot \dfrac{2 \cdot 4}{3^2} \cdot \dfrac{3 \cdot 5}{4^2} \dots \dfrac{(n - 1)(n + 1)}{n^2} = \dfrac{1}{2} \cdot \dfrac{n + 1}{n} = \dfrac{n + 1}{2n}$.
+
+**Bài 9:**
+a) Tỉ số $= \dfrac{1}{2x/3} : \dfrac{1}{x} = \dfrac{3}{2x} \cdot x = 1.5$ (lần).  
+b) Tổng năng suất $/1$h $= \dfrac{1}{x} + \dfrac{1.5}{x} = \dfrac{2.5}{x} \Rightarrow$ Thời gian cùng làm $= \dfrac{x}{2.5} = 0.4x$ giờ.
+
+**Bài 10:**
+a) $\dfrac{C_1}{C_2} = \dfrac{m}{V_1} : \dfrac{m}{V_1 + V_2} = \dfrac{V_1 + V_2}{V_1} = 1 + \dfrac{V_2}{V_1}$.  
+b) Thay $V_1 = 200, V_2 = 100 \Rightarrow \dfrac{C_1}{C_2} = 1 + \dfrac{100}{200} = 1.5$ lần.
+
+</div>
+</details>

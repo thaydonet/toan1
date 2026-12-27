@@ -1,0 +1,697 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-2-bai-5-day-so.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-2/bai-5-day-so'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-2/bai-5-day-so');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-dãy-số",
+    "title": "I. Khái niệm dãy số",
+    "level": 2
+  },
+  {
+    "id": "ii-các-cách-cho-một-dãy-số",
+    "title": "II. Các cách cho một dãy số",
+    "level": 2
+  },
+  {
+    "id": "iii-dãy-số-tăng-dãy-số-giảm",
+    "title": "III. Dãy số tăng, dãy số giảm",
+    "level": 2
+  },
+  {
+    "id": "iv-dãy-số-bị-chặn",
+    "title": "IV. Dãy số bị chặn",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-viết-số-hạng-và-tìm-công-thức-số-hạng-tổng-quát",
+    "title": "🔷 Dạng 1: Viết số hạng và Tìm CTTQ của dãy số",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-xét-tính-tăng-giảm-của-dãy-số",
+    "title": "🔷 Dạng 2: Xét tính tăng, giảm của dãy số",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-xét-tính-bị-chặn-của-dãy-số",
+    "title": "🔷 Dạng 3: Xét tính bị chặn của dãy số",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tìm-số-hạng-thỏa-mãn-điều-kiện-cho-trước",
+    "title": "🔷 Dạng 4: Tìm số hạng thỏa mãn điều kiện cho trước",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-dãy-số">I. Khái niệm dãy số</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa dãy số</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Dãy số vô hạn:</strong> Mỗi hàm số $u$ xác định trên tập hợp các số nguyên dương $\\mathbb{N}^*$ được gọi là một dãy số vô hạn, kí hiệu là $(u_n)$.
+        $$u_1, u_2, u_3, \\dots, u_n, \\dots$$
+        Trong đó $u_1$ là số hạng đầu, $u_n = u(n)$ là số hạng thứ $n$ (hay số hạng tổng quát).
+      </li>
+      <li><strong>Dãy số hữu hạn:</strong> Mỗi hàm số $u$ xác định trên tập $m$ số nguyên dương đầu tiên $\\{1, 2, 3, \\dots, m\\}$ được gọi là một dãy số hữu hạn.
+        $$u_1, u_2, \\dots, u_m$$
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-các-cách-cho-một-dãy-số">II. Các cách cho một dãy số</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 3 Cách biểu diễn một dãy số</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Cho bằng công thức số hạng tổng quát $u_n$:</strong> Ví dụ $u_n = 2n + 1$ hay $u_n = \\dfrac{n}{n+1}$.</li>
+      <li><strong>Cho bằng hệ thức truy hồi:</strong> Cho số hạng đầu (hoặc vài số hạng đầu) và công thức tính $u_n$ qua các số hạng đứng trước $u_{n-1}, u_{n-2}$. Ví dụ: $u_1 = 1, u_n = 2u_{n-1} + 3$.</li>
+      <li><strong>Cho bằng phương pháp mô tả:</strong> Mô tả quy luật xác định các số hạng của dãy. Ví dụ: Dãy các số nguyên tố $2, 3, 5, 7, 11, \\dots$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-dãy-số-tăng-dãy-số-giảm">III. Dãy số tăng, dãy số giảm</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Tính đơn điệu của dãy số</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dãy số $(u_n)$ là <strong>dãy số tăng</strong> nếu $u_{n+1} > u_n$ với mọi $n \\in \\mathbb{N}^*$ (hay $u_{n+1} - u_n > 0$).</li>
+      <li>Dãy số $(u_n)$ là <strong>dãy số giảm</strong> nếu $u_{n+1} < u_n$ với mọi $n \\in \\mathbb{N}^*$ (hay $u_{n+1} - u_n < 0$).</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-dãy-số-bị-chặn">IV. Dãy số bị chặn</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa dãy số bị chặn</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dãy số $(u_n)$ là <strong>bị chặn trên</strong> nếu tồn tại số $M$ sao cho $u_n \\le M$ với mọi $n \\in \\mathbb{N}^*$.</li>
+      <li>Dãy số $(u_n)$ là <strong>bị chặn dưới</strong> nếu tồn tại số $m$ sao cho $u_n \\ge m$ với mọi $n \\in \\mathbb{N}^*$.</li>
+      <li>Dãy số $(u_n)$ được gọi là <strong>bị chặn</strong> nếu nó vừa bị chặn trên vừa bị chặn dưới, tức là tồn tại $m, M$ sao cho $m \\le u_n \\le M$ với mọi $n \\in \\mathbb{N}^*$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-viết-số-hạng-và-tìm-công-thức-số-hạng-tổng-quát">🔷 Dạng 1: Viết số hạng và Tìm CTTQ của dãy số</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Tính vài số hạng đầu $u_1, u_2, u_3, u_4$.</li>
+      <li>Quan sát quy luật tăng giảm, dạng phân số, lũy thừa để dự đoán công thức số hạng tổng quát $u_n$.</li>
+      <li>Chứng minh công thức dự đoán bằng phương pháp quy đán toán học (nếu cần).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính số hạng theo công thức cho trước)</div>
+  <div class="content-box__body">
+    <p>Cho dãy số $(u_n)$ với $u_n = \\dfrac{n^2 + 1}{2n}$. Viết 4 số hạng đầu của dãy số.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $u_1 = \\dfrac{1^2 + 1}{2(1)} = 1$.</p>
+        <p>• $u_2 = \\dfrac{2^2 + 1}{2(2)} = \\dfrac{5}{4}$.</p>
+        <p>• $u_3 = \\dfrac{3^2 + 1}{2(3)} = \\dfrac{10}{6} = \\dfrac{5}{3}$.</p>
+        <p>• $u_4 = \\dfrac{4^2 + 1}{2(4)} = \\dfrac{17}{8}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Dự đoán công thức số hạng tổng quát)</div>
+  <div class="content-box__body">
+    <p>Cho dãy số hữu hạn: $\\dfrac{1}{2}, \\dfrac{2}{3}, \\dfrac{3}{4}, \\dfrac{4}{5}, \\dfrac{5}{6}$. Dự đoán công thức số hạng tổng quát $u_n$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhận xét:</p>
+        <p>• $u_1 = \\dfrac{1}{1+1}$, $u_2 = \\dfrac{2}{2+1}$, $u_3 = \\dfrac{3}{3+1}$, $u_4 = \\dfrac{4}{4+1}$, $u_5 = \\dfrac{5}{5+1}$.</p>
+        <p>Tử số đúng bằng $n$, mẫu số bằng $n + 1$.</p>
+        <p>Dự đoán công thức CTTQ: $u_n = \\dfrac{n}{n + 1}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho dãy số truy hồi: $u_1 = 1$, $u_{n+1} = u_n + 3 \\ (n \\ge 1)$. Viết 5 số hạng đầu tiên.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 1$.</p>
+        <p>$u_2 = u_1 + 3 = 4$.</p>
+        <p>$u_3 = u_2 + 3 = 7$.</p>
+        <p>$u_4 = u_3 + 3 = 10$.</p>
+        <p>$u_5 = u_4 + 3 = 13$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Dự đoán công thức số hạng tổng quát của dãy số: $1, 4, 9, 16, 25, \\dots$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 1^2, u_2 = 2^2, u_3 = 3^2, u_4 = 4^2, u_5 = 5^2$.</p>
+        <p>Suy ra CTTQ: $u_n = n^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-xét-tính-tăng-giảm-của-dãy-số">🔷 Dạng 2: Xét tính tăng, giảm của dãy số</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Phương pháp xét hiệu:</strong> Xét hiệu $K = u_{n+1} - u_n$.
+        <ul>
+          <li>Nếu $K > 0$ với mọi $n \\ge 1 \\Rightarrow (u_n)$ là <strong>dãy số tăng</strong>.</li>
+          <li>Nếu $K < 0$ với mọi $n \\ge 1 \\Rightarrow (u_n)$ là <strong>dãy số giảm</strong>.</li>
+        </ul>
+      </li>
+      <li><strong>Phương pháp lập tỉ số (khi $u_n > 0$):</strong> Lập tỉ số $T = \\dfrac{u_{n+1}}{u_n}$.
+        <ul>
+          <li>Nếu $T > 1 \\Rightarrow (u_n)$ là <strong>dãy số tăng</strong>.</li>
+          <li>Nếu $T < 1 \\Rightarrow (u_n)$ là <strong>dãy số giảm</strong>.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Xét tính tăng giảm bằng xét hiệu)</div>
+  <div class="content-box__body">
+    <p>Xét tính tăng, giảm của dãy số $(u_n)$ với $u_n = \\dfrac{2n - 1}{n + 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $u_{n+1} = \\dfrac{2(n+1) - 1}{(n+1) + 1} = \\dfrac{2n + 1}{n + 2}$.</p>
+
+        <p>Xét hiệu $u_{n+1} - u_n$:</p>
+        $$u_{n+1} - u_n = \\dfrac{2n + 1}{n + 2} - \\dfrac{2n - 1}{n + 1} = \\dfrac{(2n+1)(n+1) - (2n-1)(n+2)}{(n+2)(n+1)}$$
+        $$= \\dfrac{(2n^2 + 3n + 1) - (2n^2 + 3n - 2)}{(n+2)(n+1)} = \\dfrac{3}{(n+2)(n+1)}$$
+        <p>Vì $n \\ge 1$ nên $(n+2)(n+1) > 0 \\Rightarrow u_{n+1} - u_n > 0$ với mọi $n \\ge 1$.</p>
+        <p>Vậy $(u_n)$ là <strong>dãy số tăng</strong>.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Xét tính tăng giảm bằng lập tỉ số)</div>
+  <div class="content-box__body">
+    <p>Xét tính tăng, giảm của dãy số $(u_n)$ với $u_n = \\dfrac{3^n}{n!}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $u_n > 0$ với mọi $n \\ge 1$, ta lập tỉ số:</p>
+        $$\\dfrac{u_{n+1}}{u_n} = \\dfrac{3^{n+1}}{(n+1)!} \\cdot \\dfrac{n!}{3^n} = \\dfrac{3}{n + 1}$$
+        <p>• Với $n = 1: \\dfrac{u_2}{u_1} = \\dfrac{3}{2} > 1$.</p>
+        <p>• Với $n \\ge 3: n + 1 \\ge 4 \\Rightarrow \\dfrac{3}{n+1} \\le \\dfrac{3}{4} < 1$.</p>
+        <p>Do đó kể từ số hạng thứ 3 trở đi, dãy số là <strong>dãy số giảm</strong>.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Xét tính tăng, giảm của dãy số $u_n = 3n - 5$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_{n+1} - u_n = 3(n+1) - 5 - (3n - 5) = 3 > 0$.</p>
+        <p>Vậy $(u_n)$ là <strong>dãy số tăng</strong>.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Xét tính tăng, giảm của dãy số $u_n = \\dfrac{1}{2^n}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tỉ số $\\dfrac{u_{n+1}}{u_n} = \\dfrac{1/2^{n+1}}{1/2^n} = \\dfrac{1}{2} < 1$.</p>
+        <p>Vậy $(u_n)$ là <strong>dãy số giảm</strong>.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xét-tính-bị-chặn-của-dãy-số">🔷 Dạng 3: Xét tính bị chặn của dãy số</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng đánh giá bất đẳng thức đối với biến $n \\in \\mathbb{N}^*$ ($n \\ge 1$).</li>
+      <li>Tách biểu thức phân thức: $u_n = a + \\dfrac{b}{g(n)}$ để dễ tìm cận trên và cận dưới.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Chứng minh dãy số bị chặn)</div>
+  <div class="content-box__body">
+    <p>Chứng minh dãy số $(u_n)$ với $u_n = \\dfrac{2n + 1}{n + 1}$ bị chặn.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi $u_n = \\dfrac{2(n+1) - 1}{n + 1} = 2 - \\dfrac{1}{n + 1}$.</p>
+        <p>• Vì $n \\ge 1 \\Rightarrow n + 1 \\ge 2 \\Rightarrow 0 < \\dfrac{1}{n+1} \\le \\dfrac{1}{2}$.</p>
+        <p>• Nhân $-1$: $-\\dfrac{1}{2} \\le -\\dfrac{1}{n+1} < 0$.</p>
+        <p>• Cộng $2$: $2 - \\dfrac{1}{2} \\le 2 - \\dfrac{1}{n+1} < 2 \\Leftrightarrow \\dfrac{3}{2} \\le u_n < 2$.</p>
+        <p>Vậy dãy số $(u_n)$ bị chặn (bị chặn dưới bởi $\\dfrac{3}{2}$ và bị chặn trên bởi $2$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Dãy số bị chặn dưới)</div>
+  <div class="content-box__body">
+    <p>Chứng minh dãy số $u_n = n^2 + 2n$ bị chặn dưới nhưng không bị chặn trên.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Với mọi $n \\ge 1$, ta có $u_n = n^2 + 2n \\ge 1^2 + 2(1) = 3$. Nên dãy số bị chặn dưới bởi $3$.</p>
+        <p>• Khi $n$ tiến ra vô cùng, $u_n$ tiến ra vô cùng nên không tồn tại số $M$ nào thỏa mãn $u_n \\le M \\ \\forall n$. Do đó dãy không bị chặn trên.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Chứng minh dãy số $u_n = \\dfrac{1}{n(n+1)}$ bị chặn.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Với $n \\ge 1 \\Rightarrow n(n+1) \\ge 2 \\Rightarrow 0 < u_n \\le \\dfrac{1}{2}$.</p>
+        <p>Vậy dãy số bị chặn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Xét tính bị chặn của dãy số $u_n = \\sin\\left(\\dfrac{n\\pi}{4}\\right) + \\cos\\left(\\dfrac{n\\pi}{4}\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $u_n = \\sqrt{2}\\sin\\left(\\dfrac{n\\pi}{4} + \\dfrac{\\pi}{4}\\right)$.</p>
+        <p>Vì $-1 \\le \\sin(\\dots) \\le 1 \\Rightarrow -\\sqrt{2} \\le u_n \\le \\sqrt{2}$.</p>
+        <p>Vậy dãy số bị chặn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tìm-số-hạng-thỏa-mãn-điều-kiện-cho-trước">🔷 Dạng 4: Tìm số hạng thỏa mãn điều kiện cho trước</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Muốn kiểm tra số $a$ có phải là một số hạng của dãy $(u_n)$ hay không, ta giải phương trình $u_n = a$ với ẩn $n \\in \\mathbb{N}^*$.</li>
+      <li>Nếu phương trình có nghiệm $n$ nguyên dương thì $a$ là số hạng thứ $n$. Ngược lại, $a$ không thuộc dãy.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Kiểm tra số hạng thuộc dãy)</div>
+  <div class="content-box__body">
+    <p>Cho dãy số $u_n = n^2 - 3n + 1$. Hỏi số $19$ có phải là số hạng của dãy không? Nếu có là số hạng thứ bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Giải phương trình $u_n = 19$:</p>
+        $$n^2 - 3n + 1 = 19 \\Leftrightarrow n^2 - 3n - 18 = 0 \\Leftrightarrow \\left[\\begin{array}{l} n = 6 \\text{ (nhận)} \\\\ n = -3 \\text{ (loại)} \\end{array}\\right.$$
+        <p>Vậy $19$ là số hạng thứ $6$ của dãy số ($u_6 = 19$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tìm chỉ số n nhỏ nhất thỏa điều kiện)</div>
+  <div class="content-box__body">
+    <p>Cho dãy số $u_n = \\dfrac{n+1}{2n+1}$. Tìm số hạng $u_n$ sao cho $u_n > \\dfrac{5}{9}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Giải bất phương trình:</p>
+        $$\\dfrac{n+1}{2n+1} > \\dfrac{5}{9} \\Leftrightarrow 9(n+1) > 5(2n+1) \\Leftrightarrow 9n + 9 > 10n + 5 \\Leftrightarrow n < 4$$
+        <p>Vì $n \\in \\mathbb{N}^*$ nên $n \\in \\{1, 2, 3\\}$. Có 3 số hạng đầu tiên $u_1, u_2, u_3$ thỏa mãn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho dãy số $u_n = \\dfrac{2n+5}{n+1}$. Hỏi số $\\dfrac{7}{2}$ là số hạng thứ mấy?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{2n+5}{n+1} = \\dfrac{7}{2} \\Leftrightarrow 2(2n+5) = 7(n+1) \\Leftrightarrow 4n + 10 = 7n + 7 \\Leftrightarrow 3n = 3 \\Leftrightarrow n = 1$.</p>
+        <p>Vậy $\\dfrac{7}{2}$ là số hạng thứ 1 ($u_1$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Cho dãy số $u_n = 2^n - 1$. Tìm $n$ để $u_n = 63$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$2^n - 1 = 63 \\Leftrightarrow 2^n = 64 \\Leftrightarrow n = 6$.</p>
+        <p>Vậy $u_6 = 63$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Dãy số (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Viết 5 số hạng đầu của dãy số $(u_n)$ biết $u_n = \\dfrac{(-1)^n \\cdot n}{n + 2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = -\\dfrac{1}{3}, u_2 = \\dfrac{2}{4} = \\dfrac{1}{2}, u_3 = -\\dfrac{3}{5}, u_4 = \\dfrac{4}{6} = \\dfrac{2}{3}, u_5 = -\\dfrac{5}{7}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho dãy số cho bởi hệ thức truy hồi: $u_1 = 3, u_{n+1} = 2u_n - 1 \\ (n \\ge 1)$. Tìm $u_4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_2 = 2(3) - 1 = 5$; $u_3 = 2(5) - 1 = 9$; $u_4 = 2(9) - 1 = 17$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Dự đoán công thức số hạng tổng quát của dãy số: $2, 6, 12, 20, 30, \\dots$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 1 \\cdot 2, u_2 = 2 \\cdot 3, u_3 = 3 \\cdot 4, u_4 = 4 \\cdot 5, u_5 = 5 \\cdot 6$.</p>
+        <p>Suy ra CTTQ: $u_n = n(n+1) = n^2 + n$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Xét tính tăng, giảm của dãy số $u_n = \\dfrac{n+2}{3n+1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_{n+1} - u_n = \\dfrac{n+3}{3n+4} - \\dfrac{n+2}{3n+1} = \\dfrac{(n+3)(3n+1) - (n+2)(3n+4)}{(3n+4)(3n+1)} = \\dfrac{-5}{(3n+4)(3n+1)} < 0$.</p>
+        <p>Vậy đây là dãy số giảm.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Xét tính tăng, giảm của dãy số $u_n = \\sqrt{n+1} - \\sqrt{n}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi liên hợp $u_n = \\dfrac{1}{\\sqrt{n+1} + \\sqrt{n}}$.</p>
+        <p>Khi $n$ tăng thì mẫu số $\\sqrt{n+1} + \\sqrt{n}$ tăng, do đó $u_n$ giảm. Vậy đây là dãy số giảm.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Chứng minh dãy số $u_n = \\dfrac{3n-1}{n+2}$ bị chặn.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_n = 3 - \\dfrac{7}{n+2}$. Với $n \\ge 1 \\Rightarrow n+2 \\ge 3 \\Rightarrow 0 < \\dfrac{7}{n+2} \\le \\dfrac{7}{3}$.</p>
+        <p>Suy ra $\\dfrac{2}{3} \\le u_n < 3$. Dãy bị chặn.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho dãy số $u_n = \\dfrac{n-1}{n^2+1}$. Tìm số hạng $u_3$ và $u_{10}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_3 = \\dfrac{3-1}{3^2+1} = \\dfrac{2}{10} = \\dfrac{1}{5}$; $u_{10} = \\dfrac{10-1}{10^2+1} = \\dfrac{9}{101}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Hỏi số $\\dfrac{15}{8}$ là số hạng thứ bao nhiêu của dãy số $u_n = \\dfrac{2n+1}{n}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{2n+1}{n} = \\dfrac{15}{8} \\Leftrightarrow 16n + 8 = 15n \\Leftrightarrow n = -8$ (loại). Số $\\dfrac{15}{8}$ không thuộc dãy.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tìm số hạng tổng quát $u_n$ của dãy số $u_1 = 2$, $u_{n+1} = u_n + 2n + 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 2 = 1^2 + 1$, $u_2 = 5 = 2^2 + 1$, $u_3 = 10 = 3^2 + 1$. Dự đoán $u_n = n^2 + 1$.</p>
+        <p>Chứng minh quy đán: $u_{n+1} = n^2 + 1 + 2n + 1 = (n+1)^2 + 1$ (đúng). Vầy $u_n = n^2 + 1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Xét tính bị chặn của dãy số $u_n = (-1)^n$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Vì $u_n$ chỉ nhận các giá trị $-1$ và $1$ nên $-1 \\le u_n \\le 1$ với mọi $n \\ge 1$. Dãy bị chặn.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 5: Dãy số'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Dãy số'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương II: Dãy số. Cấp số cộng và cấp số nhân'}
+  activeSlug="chuong-2/bai-5-day-so"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Dãy số. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Dãy số</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-1/on-tap-chuong-1/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương I</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-2/bai-6-cap-so-cong/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 6: Cấp số cộng</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

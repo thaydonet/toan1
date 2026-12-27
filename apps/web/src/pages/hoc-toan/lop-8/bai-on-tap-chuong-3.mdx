@@ -1,0 +1,372 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài Ôn tập Chương 3: Tứ giác"
+description: "Tổng hợp toàn bộ kiến thức về các loại Tứ giác: Hình thang cân, Hình bình hành, Hình chữ nhật, Hình thoi và Hình vuông - Toán 8 KNTT Chương 3"
+grade: "Lớp 8"
+chapter: "Chương 3: Tứ giác"
+currentSlug: "lop8/bai-on-tap-chuong-3"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong3Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong3Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tứ giác có 2 đường chéo bằng nhau và cắt nhau tại trung điểm của mỗi đường là:",
+    option_a: "Hình chữ nhật",
+    option_b: "Hình thoi",
+    option_c: "Hình bình hành",
+    option_d: "Hình thang cân",
+    correct_option: "A",
+    explanation: "Tứ giác có 2 đường chéo cắt nhau tại trung điểm mỗi đường là HBH; HBH có 2 đường chéo bằng nhau là hình chữ nhật.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tứ giác vừa là hình chữ nhật vừa là hình thoi là:",
+    option_a: "Hình vuông",
+    option_b: "Hình thang cân",
+    option_c: "Hình bình hành",
+    option_d: "Hình diều",
+    correct_option: "A",
+    explanation: "Định nghĩa: Hình vuông vừa là hình chữ nhật vừa là hình thoi.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tứ giác có 2 đường chéo vuông góc với nhau tại trung điểm mỗi đường là:",
+    option_a: "Hình thoi",
+    option_b: "Hình chữ nhật",
+    option_c: "Hình thang cân",
+    option_d: "Hình bình hành",
+    correct_option: "A",
+    explanation: "Dấu hiệu nhận biết hình thoi.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình vuông $ABCD$ có $AC = 8$ cm. Diện tích hình vuông $ABCD$ bằng:",
+    option_a: "$32\\text{ cm}^2$",
+    option_b: "$64\\text{ cm}^2$",
+    option_c: "$16\\text{ cm}^2$",
+    option_d: "$128\\text{ cm}^2$",
+    correct_option: "A",
+    explanation: "$S = \\dfrac{1}{2} AC^2 = \\dfrac{1}{2} \\cdot 8^2 = 32\\text{ cm}^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khẳng định nào sau đây SAI?",
+    option_a: "Mọi hình bình hành đều có 2 đường chéo bằng nhau",
+    option_b: "Mọi hình vuông đều là hình chữ nhật",
+    option_c: "Mọi hình thoi đều là hình bình hành",
+    option_d: "Mọi hình thang cân đều có 2 đường chéo bằng nhau",
+    correct_option: "A",
+    explanation: "Sai vì hình bình hành tổng quát có 2 đường chéo KHÔNG bằng nhau (chỉ bằng nhau khi là HCN).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những hình nào sau đây luôn có 2 đường chéo bằng nhau?",
+    option_a: "Hình thang cân",
+    option_b: "Hình chữ nhật",
+    option_c: "Hình vuông",
+    option_d: "Hình thoi",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D (hình thoi tổng quát) hai đường chéo vuông góc chứ không nhất thiết bằng nhau.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hình thoi $ABCD$ có chu vi bằng $40$ cm và $AC = 12$ cm. Độ dài đường chéo $BD$ bằng bao nhiêu cm?",
+    correct_option: "16",
+    explanation: "Cạnh $AB = 10$ cm, $OA = 6$ cm $\\Rightarrow OB = \\sqrt{10^2 - 6^2} = 8$ cm $\\Rightarrow BD = 16$ cm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số trục đối xứng của hình vuông là:",
+    option_a: "4 trục",
+    option_b: "2 trục",
+    option_c: "1 trục",
+    option_d: "0 trục",
+    correct_option: "A",
+    explanation: "Hình vuông có 4 trục đối xứng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho tam giác ABC vuông tại A có $AB = 6$ cm, $AC = 8$ cm. Trung tuyến AM có độ dài bằng:",
+    option_a: "$5\\text{ cm}$",
+    option_b: "$10\\text{ cm}$",
+    option_c: "$7\\text{ cm}$",
+    option_d: "$4.8\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$BC = \\sqrt{6^2 + 8^2} = 10$ cm $\\Rightarrow AM = \\dfrac{BC}{2} = 5$ cm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nối trung điểm 4 cạnh của một hình thoi ta thu được hình gì?",
+    option_a: "Hình chữ nhật",
+    option_b: "Hình vuông",
+    option_c: "Hình thoi",
+    option_d: "Hình thang cân",
+    correct_option: "A",
+    explanation: "Nối trung điểm 4 cạnh của hình thoi thu được hình chữ nhật.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Ôn tập hệ thống kiến thức Chương 3
+
+Chương 3 mở ra thế giới phong phú của các loại **Tứ giác**. Việc hiểu rõ mối quan hệ giữa các hình: Tứ giác $\rightarrow$ Hình thang $\rightarrow$ Hình thang cân / Hình bình hành $\rightarrow$ Hình chữ nhật / Hình thoi $\rightarrow$ Hình vuông là chìa khóa vàng giúp bạn giải quyết tốt mọi bài toán chứng minh hình học Lớp 8!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Sơ đồ tư duy & Các dạng toán trọng tâm
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="600" height="340" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+  <rect x="230" y="10" width="140" height="40" rx="8" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="300" y="35" text-anchor="middle" font-size="15" font-weight="bold" fill="white">TỨ GIÁC</text>
+
+  <line x1="300" y1="50" x2="300" y2="80" stroke="#475569" stroke-width="2"/>
+
+  <rect x="200" y="80" width="200" height="40" rx="8" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+  <text x="300" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="white">HÌNH THANG (2 cạnh đối //)</text>
+
+  <line x1="250" y1="120" x2="140" y2="160" stroke="#475569" stroke-width="2"/>
+  <line x1="350" y1="120" x2="460" y2="160" stroke="#475569" stroke-width="2"/>
+
+  <rect x="40" y="160" width="200" height="40" rx="8" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+  <text x="140" y="185" text-anchor="middle" font-size="13" font-weight="bold" fill="white">HÌNH THANG CÂN (2 góc kề đáy =)</text>
+
+  <rect x="360" y="160" width="200" height="40" rx="8" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+  <text x="460" y="185" text-anchor="middle" font-size="13" font-weight="bold" fill="white">HÌNH BÌNH HÀNH (Các cạnh đối //)</text>
+
+  <line x1="400" y1="200" x2="250" y2="240" stroke="#475569" stroke-width="2"/>
+  <line x1="520" y1="200" x2="520" y2="240" stroke="#475569" stroke-width="2"/>
+
+  <rect x="150" y="240" width="200" height="40" rx="8" fill="#ca8a04" stroke="#a16207" stroke-width="2"/>
+  <text x="250" y="265" text-anchor="middle" font-size="13" font-weight="bold" fill="white">HÌNH CHỮ NHẬT (HBH + 1 góc 90°)</text>
+
+  <rect x="420" y="240" width="200" height="40" rx="8" fill="#d97706" stroke="#b45309" stroke-width="2"/>
+  <text x="520" y="265" text-anchor="middle" font-size="13" font-weight="bold" fill="white">HÌNH THOI (HBH + 2 cạnh kề =)</text>
+
+  <line x1="250" y1="280" x2="380" y2="305" stroke="#475569" stroke-width="2"/>
+  <line x1="520" y1="280" x2="380" y2="305" stroke="#475569" stroke-width="2"/>
+
+  <rect x="280" y="295" width="200" height="40" rx="8" fill="#dc2626" stroke="#b91c1c" stroke-width="2"/>
+  <text x="380" y="320" text-anchor="middle" font-size="14" font-weight="bold" fill="white">HÌNH VUÔNG (HCN + Hình thoi)</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ tư duy phân loại và chuyển hóa các loại Tứ giác</em></p>
+</div>
+
+---
+
+#### 1. Hệ thống tính chất cơ bản của các tứ giác đặc biệt
+
+| Loại hình | Số góc vuông | Cạnh đối | Cạnh kề | Hai đường chéo |
+| :--- | :---: | :---: | :---: | :---: |
+| **Hình thang cân** | 0 | 2 đáy // | 2 cạnh bên = | Bằng nhau |
+| **Hình bình hành** | 0 | // và = | Chưa chắc = | Cắt nhau tại trung điểm mỗi đường |
+| **Hình chữ nhật** | 4 | // và = | Chưa chắc = | **Bằng nhau** + Cắt nhau tại trung điểm |
+| **Hình thoi** | 0 | // và = | **Bằng nhau** | **Vuông góc** + Là đường phân giác |
+| **Hình vuông** | 4 | // và = | **Bằng nhau** | **Vừa bằng nhau vừa vuông góc** |
+
+---
+
+#### 2. Các dạng toán ôn tập trọng tâm
+
+**Dạng 1: Phân loại và nhận biết loại hình tứ giác**  
+**Dạng 2: Tính toán góc, độ dài cạnh, đường chéo, chu vi và diện tích**  
+**Dạng 3: Bài toán chứng minh hình học tổng hợp**
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Thử thách tổng hợp Ôn tập Chương 3</h3>
+
+<OnTapChuong3Interactive client:load />
+
+</LuyenTap>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Thiết kế khung giàn nhà kho):** Một khung giàn thép hình thang cân $ABCD$ ($AB // CD$) có $AB = 6$ m, $CD = 14$ m và chiều cao $h = 3$ m.
+
+a) Tính độ dài các đoạn dốc $AD$ và $BC$.  
+b) Tính tổng số mét thép cần dùng để gia cố khung giàn (bao gồm 4 cạnh $AB, BC, CD, DA$ và 2 đường chéo $AC, BD$).
+
+**Lời giải:**  
+a) $DH = \dfrac{14 - 6}{2} = 4$ m $\Rightarrow AD = BC = \sqrt{3^2 + 4^2} = 5$ m.  
+b) $HC = 6 + 4 = 10$ m $\Rightarrow AC = BD = \sqrt{AH^2 + HC^2} = \sqrt{3^2 + 10^2} = \sqrt{109} \approx 10.44$ m.  
+Tổng độ dài thép $= 6 + 14 + 2(5) + 2(10.44) = 30 + 20.88 = 50.88$ m.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- Ghi nhớ sơ đồ cây chuyển hóa các tứ giác: Tứ giác $\rightarrow$ Hình thang $\rightarrow$ HBH / Hình thang cân $\rightarrow$ HCN / Hình thoi $\rightarrow$ Hình vuông.
+- Thành thạo định lý trung tuyến tam giác vuông $AM = \dfrac{1}{2}BC$ và công thức diện tích hình thoi $S = \dfrac{1}{2}d_1d_2$, hình vuông $S = a^2 = \dfrac{1}{2}d^2$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Phân loại & Thuộc tính các hình):**
+
+a) Liệt kê các loại tứ giác có 2 đường chéo bằng nhau.  
+b) Liệt kê các loại tứ giác có 2 đường chéo vuông góc với nhau.  
+c) Nêu điều kiện để một hình bình hành trở thành hình chữ nhật.  
+d) Nêu điều kiện để một hình bình hành trở thành hình thoi.  
+e) Nêu điều kiện để một hình chữ nhật trở thành hình vuông.  
+f) Nêu điều kiện để một hình thoi trở thành hình vuông.
+
+**Bài 2 (Dễ — Tính số đo các góc):**
+
+a) Cho tứ giác $ABCD$ có $\widehat{A} = 70^\circ, \widehat{B} = 100^\circ, \widehat{C} = 110^\circ$. Tính $\widehat{D}$.  
+b) Cho hình thang cân $ABCD$ ($AB // CD$) có $\widehat{A} = 115^\circ$. Tính 3 góc còn lại.  
+c) Cho hình bình hành $ABCD$ có $\widehat{A} = 120^\circ$. Tính 3 góc còn lại.  
+d) Cho hình thoi $ABCD$ có $\widehat{A} = 50^\circ$. Tính các góc $\widehat{B}, \widehat{C}, \widehat{D}$.  
+e) Cho hình chữ nhật $ABCD$ có góc giữa hai đường chéo $\widehat{AOB} = 50^\circ$. Tính $\widehat{BAC}$ và $\widehat{CAD}$.  
+f) Cho hình vuông $ABCD$. Tính góc tạo bởi đường chéo $AC$ và cạnh $AB$.
+
+**Bài 3 (Trung bình — Tính độ dài cạnh, đường chéo, chu vi & diện tích):**
+
+a) Cho hình chữ nhật $ABCD$ có $AB = 15$ cm, $BC = 8$ cm. Tính đường chéo $AC$.  
+b) Cho hình thoi $ABCD$ có 2 đường chéo $AC = 10$ cm, $BD = 24$ cm. Tính cạnh $AB$ và diện tích.  
+c) Cho hình vuông $ABCD$ có đường chéo $AC = 6\sqrt{2}$ cm. Tính chu vi và diện tích hình vuông.  
+d) Cho $\triangle ABC$ vuông tại A có $AB = 9$ cm, $AC = 12$ cm. Gọi M là trung điểm $BC$. Tính $AM$.  
+e) Cho hình thang cân $ABCD$ ($AB // CD$) có $AB = 4$ cm, $CD = 10$ cm, $AD = 5$ cm. Tính chiều cao $AH$.  
+f) Cho hình bình hành $ABCD$ có chu vi $= 36$ cm, $AB = 2BC$. Tính $AB$ và $BC$.
+
+**Bài 4 (Trung bình — Chứng minh tứ giác con):** Cho $\triangle ABC$ vuông tại A. Gọi M là trung điểm của $BC$. Kẻ $MD \perp AB$ và $ME \perp AC$.
+
+a) Chứng minh tứ giác $ADME$ là hình chữ nhật.  
+b) Gọi N là điểm đối xứng của M qua D. Chứng minh tứ giác $AMBN$ là hình thoi.  
+c) Tam giác ABC cần thêm điều kiện gì để tứ giác $ADME$ là hình vuông?
+
+**Bài 5 (Trung bình — Hình bình hành và hình chữ nhật):** Cho hình bình hành $ABCD$. Gọi $O$ là giao điểm của $AC$ and $BD$. Trên các đoạn thẳng $OA, OB, OC, OD$ lần lượt lấy các điểm $E, F, G, H$ sao cho $OE = OF = OG = OH$.
+
+a) Chứng minh tứ giác $EFGH$ là hình bình hành.  
+b) Chứng minh tứ giác $EFGH$ là hình chữ nhật.
+
+**Bài 6 (Khá — Chứng minh hình vuông từ tam giác vuông cân):** Cho tam giác $ABC$ vuông cân tại A. Trên cạnh $BC$ lấy hai điểm $D, E$ sao cho $BD = DE = EC$. Qua D và E kẻ các đường vuông góc với $BC$ cắt $AB$ và $AC$ lần lượt tại $M$ và $N$. Chứng minh tứ giác $DMNE$ là hình chữ nhật và tính các cạnh của nó theo $BC = a$.
+
+**Bài 7 (Khá — Đường phân giác các góc hình bình hành):** Cho hình bình hành $ABCD$. Các đường phân giác của các góc $\widehat{A}, \widehat{B}, \widehat{C}, \widehat{D}$ cắt nhau tạo thành tứ giác $EFGH$.
+
+a) Chứng minh $EFGH$ là hình chữ nhật.  
+b) Nếu $ABCD$ là hình thoi thì $EFGH$ là hình gì?
+
+**Bài 8 (Khá - Nâng cao — Chứng minh thẳng hàng và đối xứng trong hình vuông):** Cho hình vuông $ABCD$. Lấy điểm $E$ trên cạnh $BC$. Kẻ $AX \perp AE$ cắt đường thẳng $CD$ tại $F$. Gọi $I$ là trung điểm của $EF$.
+
+a) Chứng minh $\triangle AEF$ là tam giác vuông cân.  
+b) Chứng minh $I, A, C$ thẳng hàng.
+
+**Bài 9 (Ứng dụng thực tế 1 — Kết cấu mái vòm giàn thép):** Một công trình có khung giàn sắt gồm 3 hình thoi ghép liền kề nhau theo hàng ngang. Mỗi hình thoi có độ dài 2 đường chéo là $1.2$ m và $1.6$ m.
+
+a) Tính diện tích toàn bộ tấm lưới thép bao phủ giàn mái.  
+b) Tính tổng chu vi các cạnh khung bao quanh công trình.
+
+**Bài 10 (Ứng dụng thực tế 2 — Chi phí lát sàn hoa văn):** Một phòng khách hình vuông cạnh $5$ m được trang trí bằng một thảm hoa văn hình thoi ở chính giữa có hai đường chéo bằng chiều dài cạnh phòng.
+
+a) Tính diện tích phần thảm hình thoi và diện tích phần nền còn lại.  
+b) Biết chi phí lát thảm hình thoi là $400.000$ đồng/m² và chi phí lát gạch phần nền còn lại là $200.000$ đồng/m². Tính tổng chi phí hoàn thiện sàn phòng khách.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) Hình thang cân, Hình chữ nhật, Hình vuông.
+b) Hình thoi, Hình vuông.
+c) Có 1 góc vuông hoặc 2 đường chéo bằng nhau.
+d) Có 2 cạnh kề bằng nhau hoặc 2 đường chéo vuông góc.
+e) Có 2 cạnh kề bằng nhau hoặc 2 đường chéo vuông góc.
+f) Có 1 góc vuông hoặc 2 đường chéo bằng nhau.
+
+**Bài 2:**
+a) $\widehat{D} = 360^\circ - (70^\circ + 100^\circ + 110^\circ) = 80^\circ$.
+b) $\widehat{B} = 115^\circ, \widehat{C} = 65^\circ, \widehat{D} = 65^\circ$.
+c) $\widehat{C} = 120^\circ, \widehat{B} = 60^\circ, \widehat{D} = 60^\circ$.
+d) $\widehat{C} = 50^\circ, \widehat{B} = 130^\circ, \widehat{D} = 130^\circ$.
+e) $\triangle OAB$ cân có $\widehat{AOB} = 50^\circ \Rightarrow \widehat{OAB} = \widehat{BAC} = 65^\circ \Rightarrow \widehat{CAD} = 90^\circ - 65^\circ = 25^\circ$.
+f) Đường chéo hình vuông là phân giác góc $90^\circ \Rightarrow \widehat{BAC} = 45^\circ$.
+
+**Bài 3:**
+a) $AC = \sqrt{15^2 + 8^2} = 17$ cm.
+b) $OA = 5, OB = 12 \Rightarrow AB = \sqrt{5^2 + 12^2} = 13$ cm. $S = \dfrac{1}{2} \cdot 10 \cdot 24 = 120$ cm².
+c) Cạnh $a = 6$ cm $\Rightarrow$ Chu vi $= 24$ cm, Diện tích $= 36$ cm².
+d) $BC = \sqrt{9^2 + 12^2} = 15$ cm $\Rightarrow AM = \dfrac{15}{2} = 7.5$ cm.
+e) $DH = \dfrac{10 - 4}{2} = 3$ cm $\Rightarrow AH = \sqrt{5^2 - 3^2} = 4$ cm.
+f) $AB + BC = 18 \Rightarrow 2BC + BC = 18 \Rightarrow BC = 6$ cm, $AB = 12$ cm.
+
+**Bài 4:**
+a) $ADME$ có 3 góc vuông $\Rightarrow$ ADME là hình chữ nhật.
+b) $D$ là trung điểm $AB$ và $MN$, $AB \perp MN \Rightarrow AMBN$ là hình thoi.
+c) $\triangle ABC$ vuông cân tại A.
+
+**Bài 5:**
+a) $OE = OG$ và $OF = OH \Rightarrow EFGH$ là hình bình hành.
+b) HBH $EFGH$ có $EG = OE + OG = OF + OH = FH \Rightarrow EFGH$ có 2 đường chéo bằng nhau nên là hình chữ nhật.
+
+**Bài 6:**
+$DMNE$ có $DM // NE \perp BC \Rightarrow DMNE$ là HCN. Cạnh $DM = DE = \dfrac{a}{3}$.
+
+**Bài 7:**
+a) Chứng minh các góc $\widehat{E} = \widehat{F} = \widehat{G} = \widehat{H} = 90^\circ \Rightarrow EFGH$ là hình chữ nhật.
+b) Nếu $ABCD$ là hình thoi thì các phân giác trùng với đường chéo $\Rightarrow EFGH$ thu nhỏ thành 1 điểm.
+
+**Bài 8:**
+a) $\triangle AAB = \triangle ADF$ (g-c-g) $\Rightarrow AE = AF \Rightarrow \triangle AEF$ vuông cân tại A.
+b) $I$ là trung điểm cạnh huyền $EF \Rightarrow AI \perp EF$. Chứng minh $A, I, C$ thuộc đường trung trực của $EF \Rightarrow I, A, C$ thẳng hàng.
+
+**Bài 9:**
+a) $S_{1} = \dfrac{1}{2} \cdot 1.2 \cdot 1.6 = 0.96$ m² $\Rightarrow S_{tong} = 3 \cdot 0.96 = 2.88$ m².
+b) Cạnh hình thoi $= \sqrt{0.6^2 + 0.8^2} = 1$ m. Chu vi khung $= 8 \cdot 1 = 8$ m.
+
+**Bài 10:**
+a) $S_{phong} = 5^2 = 25$ m². $S_{tham} = \dfrac{1}{2} \cdot 5 \cdot 5 = 12.5$ m². $S_{nen} = 25 - 12.5 = 12.5$ m².  
+b) Chi phí $= (12.5 \cdot 400.000) + (12.5 \cdot 200.000) = 5.000.000 + 2.500.000 = 7.500.000$ đồng.
+
+</div>
+</details>

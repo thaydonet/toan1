@@ -1,0 +1,716 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-6-bai-19-cong-thuc-bayes.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-19-cong-thuc-bayes'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-19-cong-thuc-bayes');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Công thức Bayes", "level": 2 },
+  { "id": "1-he-bien-co-day-du", "title": "1. Khái niệm Hệ biến cố đầy đủ", "level": 3 },
+  { "id": "2-cong-thuc-xac-suat-toan-phan", "title": "2. Công thức Xác suất toàn phần", "level": 3 },
+  { "id": "3-cong-thuc-bayes", "title": "3. Công thức Bayes & Ý nghĩa tiên lượng", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 3 },
+  { "id": "dang-1", "title": "Dạng 1: Áp dụng công thức Xác suất toàn phần P(A)", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Áp dụng công thức Bayes tính P(Bk|A)", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Bài toán Dây chuyền sản xuất & Kiểm soát chất lượng", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Bài toán Chẩn đoán y tế (Độ nhạy & Độ đặc hiệu)", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Bài toán Chọn ngẫu nhiên Hộp/Túi rồi rút sản phẩm", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Lọc thư rác Spam & Đánh giá rủi ro Bảo hiểm/Tài chính", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Công thức Bayes</h2>
+
+<h3 id="1-he-bien-co-day-du">1. Khái niệm Hệ biến cố đầy đủ</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Hệ biến cố đầy đủ</div>
+  <div class="content-box__body">
+    <p>Hệ gồm $n$ biến cố $B_1, B_2, \\dots, B_n$ được gọi là **hệ biến cố đầy đủ** nếu:</p>
+    <ul>
+      <li>Các biến cố xung khắc đôi một: $B_i \\cap B_j = \\varnothing$ với mọi $i \\ne j$.</li>
+      <li>Tổng các biến cố phủ toàn bộ không gian mẫu: $B_1 \\cup B_2 \\cup \\dots \\cup B_n = \\Omega$.</li>
+      <li>Xác suất của mỗi biến cố đều dương: $P(B_i) > 0$ với mọi $i = 1, 2, \\dots, n$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-cong-thuc-xac-suat-toan-phan">2. Công thức Xác suất toàn phần</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Công thức Xác suất toàn phần</div>
+  <div class="content-box__body">
+    <p>Cho $B_1, B_2, \\dots, B_n$ là một hệ biến cố đầy đủ và $A$ là một biến cố bất kỳ trong cùng phép thử. Khi đó:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #059669;">$$P(A) = \\sum_{i=1}^n P(B_i) \\cdot P(A|B_i) = P(B_1)P(A|B_1) + P(B_2)P(A|B_2) + \\dots + P(B_n)P(A|B_n)$$</p>
+  </div>
+</div>
+
+<h3 id="3-cong-thuc-bayes">3. Công thức Bayes & Ý nghĩa tiên lượng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Bayes (Bayes' Rule)</div>
+  <div class="content-box__body">
+    <p>Với điều kiện biến cố $A$ đã xảy ra ($P(A) > 0$), xác suất của giả thuyết $B_k$ ($1 \\le k \\le n$) được tính theo công thức Bayes:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #b91c1c;">$$P(B_k|A) = \\frac{P(B_k) \\cdot P(A|B_k)}{P(A)} = \\frac{P(B_k) \\cdot P(A|B_k)}{\\sum_{i=1}^n P(B_i) \\cdot P(A|B_i)}$$</p>
+    <p>• $P(B_k)$ gọi là <strong>xác suất tiên nghiệm</strong> (khi chưa biết thông tin $A$).</p>
+    <p>• $P(B_k|A)$ gọi là <strong>xác suất hậu nghiệm</strong> (đã được cập nhật sau khi thu thập thông tin $A$).</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Sơ đồ cây xác suất dưới đây phân nhánh không gian mẫu thành các hệ biến cố đầy đủ $B_1, B_2$ và các nhánh $A, \overline{A}$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-bayes-tree" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Sơ đồ cây xác suất (Probability Tree Diagram) tính P(A) và P(B_k|A).</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Áp dụng công thức Xác suất toàn phần P(A)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Xác định hệ biến cố đầy đủ $B_1, B_2, \\dots, B_n$ và tính các $P(B_i)$ sao cho $\\sum P(B_i) = 1$.</li>
+      <li><strong>Bước 2:</strong> Tính các xác suất có điều kiện $P(A|B_i)$ tương ứng với từng giả thuyết.</li>
+      <li><strong>Bước 3:</strong> Cộng tích: $P(A) = P(B_1)P(A|B_1) + P(B_2)P(A|B_2) + \\dots$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tính xác suất sản phẩm bị lỗi từ 2 xưởng)</div>
+  <div class="content-box__body">
+    <p>Một công ty nhận hàng từ hai xưởng sản xuất A và B. Xưởng A cung cấp 60% số hàng với tỷ lệ phế phẩm là 2%. Xưởng B cung cấp 40% số hàng với tỷ lệ phế phẩm là 3%. Chọn ngẫu nhiên 1 sản phẩm. Tính xác suất sản phẩm đó là phế phẩm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $X_A$ là "sản phẩm từ xưởng A" $\\Rightarrow P(X_A) = 0,60$.</p>
+        <p>• Gọi $X_B$ là "sản phẩm từ xưởng B" $\\Rightarrow P(X_B) = 0,40$. ($X_A, X_B$ là hệ biến cố đầy đủ).</p>
+        <p>• Gọi $F$ là "sản phẩm bị phế phẩm". Ta có $P(F|X_A) = 0,02$ và $P(F|X_B) = 0,03$.</p>
+        <p>• Theo công thức xác suất toàn phần:</p>
+        <p>$$P(F) = P(X_A)P(F|X_A) + P(X_B)P(F|X_B) = 0,60 \\times 0,02 + 0,40 \\times 0,03 = 0,012 + 0,012 = 0,024 \\text{ (tức 2,4\\%)}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tính xác suất đỗ đại học của học sinh từ các nhóm)</div>
+  <div class="content-box__body">
+    <p>Một khối 12 gồm 3 nhóm học sinh: Nhóm Giỏi (chiếm 20%), Nhóm Khá (chiếm 50%), Nhóm Trung bình (chiếm 30%). Tỷ lệ đỗ đại học của từng nhóm lần lượt là 98%, 80%, và 50%. Chọn ngẫu nhiên 1 học sinh, tính xác suất học sinh đó đỗ đại học.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $G, K, TB$ là các nhóm học sinh với $P(G) = 0,20; P(K) = 0,50; P(TB) = 0,30$.</p>
+        <p>• Gọi $D$ là biến cố "đỗ đại học". $P(D|G) = 0,98; P(D|K) = 0,80; P(D|TB) = 0,50$.</p>
+        <p>• Áp dụng công thức xác suất toàn phần:</p>
+        <p>$$P(D) = 0,20 \\times 0,98 + 0,50 \\times 0,80 + 0,30 \\times 0,50 = 0,196 + 0,400 + 0,150 = 0,746 \\text{ (tức 74,6\\%)}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Bài toán chọn 1 túi rồi rút bi)</div>
+  <div class="content-box__body">
+    <p>Túi 1 có 4 bi đỏ và 6 bi xanh. Túi 2 có 7 bi đỏ và 3 bi xanh. Chọn ngẫu nhiên 1 túi rồi rút ra 1 viên bi. Tính xác suất viên bi rút ra là bi đỏ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xác suất chọn mỗi túi $P(T_1) = P(T_2) = 0,5$.</p>
+        <p>• $P(Đ|T_1) = \\frac{4}{10} = 0,4$; $P(Đ|T_2) = \\frac{7}{10} = 0,7$.</p>
+        <p>• Xác suất rút được bi đỏ: $P(Đ) = 0,5 \\times 0,4 + 0,5 \\times 0,7 = 0,2 + 0,35 = 0,55$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Áp dụng công thức Bayes tính P(Bk|A)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Tính xác suất toàn phần $P(A)$ như Dạng 1.</li>
+      <li><strong>Bước 2:</strong> Tính xác suất tích của giả thuyết cần tìm $P(B_k \\cap A) = P(B_k) \\cdot P(A|B_k)$.</li>
+      <li><strong>Bước 3:</strong> Áp dụng công thức Bayes: $P(B_k|A) = \\frac{P(B_k) \\cdot P(A|B_k)}{P(A)}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Xác định nguồn gốc sản phẩm bị phế phẩm bằng công thức Bayes)</div>
+  <div class="content-box__body">
+    <p>Trở lại Ví dụ 1.1: Xưởng A sản xuất 60% sản phẩm (2% phế phẩm), xưởng B sản xuất 40% sản phẩm (3% phế phẩm). Chọn ngẫu nhiên 1 sản phẩm thấy bị phế phẩm. Tính xác suất phế phẩm đó do xưởng A sản xuất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đã có $P(F) = 0,024$. $P(X_A \\cap F) = 0,60 \\times 0,02 = 0,012$.</p>
+        <p>• Áp dụng công thức Bayes:</p>
+        <p>$$P(X_A|F) = \\frac{P(X_A \\cap F)}{P(F)} = \\frac{0,012}{0,024} = 0,5 \\text{ (tức 50\\%)}$$</p>
+        <p>• <em>Nhận xét:</em> Mặc dù xưởng A làm ít phế phẩm hơn (2% so với 3%), nhưng vì sản xuất lượng hàng nhiều hơn hẳn nên khi gặp phế phẩm thì khả năng do xưởng A làm ra vẫn lên tới 50%!</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tìm xác suất nguồn gốc túi khi biết bi rút ra có màu đỏ)</div>
+  <div class="content-box__body">
+    <p>Trở lại Ví dụ 1.3: Túi 1 (4 đỏ, 6 xanh), Túi 2 (7 đỏ, 3 xanh). Chọn 1 túi rồi rút 1 bi được bi đỏ. Tính xác suất bi đỏ này được rút ra từ Túi 2.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đã có $P(Đ) = 0,55$. Tích $P(T_2 \\cap Đ) = 0,5 \\times 0,7 = 0,35$.</p>
+        <p>• Công thức Bayes: $P(T_2|Đ) = \\frac{0,35}{0,55} = \\frac{7}{11} \\approx 0,6364$ (tức 63,64%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Tìm nhóm học sinh khi biết kết quả đỗ đại học)</div>
+  <div class="content-box__body">
+    <p>Biết một học sinh đỗ đại học, tính xác suất học sinh đó thuộc Nhóm Giỏi (ở Ví dụ 1.2 có tỷ lệ nhóm Giỏi 20%, đỗ 98%; tổng đỗ 74,6%).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(G \\cap D) = 0,20 \\times 0,98 = 0,196$. Đã có $P(D) = 0,746$.</p>
+        <p>• Công thức Bayes: $P(G|D) = \\frac{0,196}{0,746} = \\frac{98}{373} \\approx 0,2627$ (tức 26,27%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Bài toán Dây chuyền sản xuất & Kiểm soát chất lượng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Chia sản phẩm thành 3 hay nhiều dây chuyền $D_1, D_2, D_3$. Lập bảng hoặc cây xác suất để tính $P(F)$ và các xác suất truy xuất nguồn gốc $P(D_i|F)$.</p>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Ba dây chuyền sản xuất thiết bị linh kiện)</div>
+  <div class="content-box__body">
+    <p>Nhà máy có 3 dây chuyền $A, B, C$ sản xuất tương ứng 50%, 30%, 20% sản phẩm. Tỷ lệ phế phẩm của $A, B, C$ lần lượt là 1%, 2%, 3%. Lấy ngẫu nhiên 1 sản phẩm thấy bị phế phẩm. Hỏi sản phẩm đó có khả năng do dây chuyền nào sản xuất cao nhất?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(F) = 0,5(0,01) + 0,3(0,02) + 0,2(0,03) = 0,005 + 0,006 + 0,006 = 0,017$.</p>
+        <p>• $P(A|F) = \\frac{0,005}{0,017} = \\frac{5}{17} \\approx 29,41\\%$.</p>
+        <p>• $P(B|F) = \\frac{0,006}{0,017} = \\frac{6}{17} \\approx 35,29\\%$.</p>
+        <p>• $P(C|F) = \\frac{0,006}{0,017} = \\frac{6}{17} \\approx 35,29\\%$.</p>
+        <p>• Kết luận: Phế phẩm có khả năng do dây chuyền B hoặc C sản xuất cao nhất (đều bằng 35,29%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Kiểm tra chất lượng linh kiện đóng gói)</div>
+  <div class="content-box__body">
+    <p>Lô hàng chứa 80% linh kiện chính hãng và 20% linh kiện trôi nổi. Linh kiện chính hãng có xác suất hỏng trong năm đầu là 5%, linh kiện trôi nổi là 25%. Mua 1 linh kiện bị hỏng sau 6 tháng, tính xác suất linh kiện đó là chính hãng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(H) = 0,80 \\times 0,05 + 0,20 \\times 0,25 = 0,04 + 0,05 = 0,09$.</p>
+        <p>• $P(\\text{Chính hãng}|H) = \\frac{0,04}{0,09} = \\frac{4}{9} \\approx 44,44\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Đánh giá quy trình làm mới sản phẩm)</div>
+  <div class="content-box__body">
+    <p>Một cửa hàng nhập điện thoại từ 2 nguồn: Máy mới (70%) và Máy cũ tân trang (30%). Tỷ lệ bảo hành của máy mới là 2%, máy cũ là 10%. Chọn ngẫu nhiên 1 điện thoại thấy cần bảo hành. Tính xác suất đó là máy mới.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(BH) = 0,70 \\times 0,02 + 0,30 \\times 0,10 = 0,014 + 0,030 = 0,044$.</p>
+        <p>• $P(\\text{Mới}|BH) = \\frac{0,014}{0,044} = \\frac{7}{22} \\approx 31,82\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Bài toán Chẩn đoán y tế (Độ nhạy & Độ đặc hiệu)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Tỷ lệ bệnh $P(B)$:</strong> Tỷ lệ mắc bệnh trong cộng đồng. Tỷ lệ không bệnh $P(\\overline{B}) = 1 - P(B)$.</li>
+      <li><strong>Độ nhạy $P(+|B)$:</strong> Xác suất dương tính khi thực sự có bệnh.</li>
+      <li><strong>Độ đặc hiệu $P(-|\\overline{B})$:</strong> Xác suất âm tính khi thực sự không có bệnh $\\Rightarrow P(+|\\overline{B}) = 1 - P(-|\\overline{B})$ (tỷ lệ dương tính giả).</li>
+      <li><strong>Tính $P(B|+)$ bằng Bayes:</strong> $P(B|+) = \\frac{P(B)P(+|B)}{P(B)P(+|B) + P(\\overline{B})P(+|\\overline{B})}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Bài toán nghịch lý dương tính giả trong y tế)</div>
+  <div class="content-box__body">
+    <p>Tỷ lệ mắc một bệnh hiếm trong dân số là 0,1% ($P(B) = 0,001$). Xét nghiệm chẩn đoán có độ nhạy 99% và độ đặc hiệu 99%. Một người đi xét nghiệm cho kết quả Dương tính (+). Tính xác suất người này thực sự mắc bệnh.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(B) = 0,001 \\Rightarrow P(\\overline{B}) = 0,999$.</p>
+        <p>• $P(+|B) = 0,99$. Độ đặc hiệu 99% $\\Rightarrow P(+|\\overline{B}) = 1 - 0,99 = 0,01$.</p>
+        <p>• Xác suất toàn phần dương tính: $P(+) = 0,001 \\times 0,99 + 0,999 \\times 0,01 = 0,00099 + 0,00999 = 0,01098$.</p>
+        <p>• Xác suất thực sự mắc bệnh khi xét nghiệm dương tính:</p>
+        <p>$$P(B|+) = \\frac{0,00099}{0,01098} = \\frac{99}{1098} \\approx 0,09015 \\text{ (tức khoảng 9,02\\%)}$$</p>
+        <p>• <em>Kết luận bất ngờ:</em> Dù xét nghiệm chính xác tới 99%, nhưng khi mắc bệnh hiếm (0,1%), nếu xét nghiệm dương tính thì xác suất thực sự mắc bệnh chỉ có 9,02%! (Do số người khỏe bị dương tính giả vẫn đông hơn nhiều số người bệnh).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Tính xác suất âm tính giả khi xét nghiệm ra âm tính)</div>
+  <div class="content-box__body">
+    <p>Trở lại Ví dụ 4.1, nếu một người đi xét nghiệm cho kết quả Âm tính (-), tính xác suất người đó vẫn mắc bệnh $P(B|-)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(-|B) = 1 - 0,99 = 0,01$. $P(-|\\overline{B}) = 0,99$.</p>
+        <p>• $P(-) = 0,001 \\times 0,01 + 0,999 \\times 0,99 = 0,00001 + 0,98901 = 0,98902$.</p>
+        <p>• $P(B|-) = \\frac{0,00001}{0,98902} \\approx 0,0000101$ (gần như bằng 0, cực kỳ an tâm!).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Xét nghiệm dị ứng thực phẩm)</div>
+  <div class="content-box__body">
+    <p>Tỷ lệ dị ứng hạt phỉ là 5%. Xét nghiệm có độ nhạy 90% và độ đặc hiệu 95%. Chọn 1 người có xét nghiệm dương tính, tính xác suất người đó thực sự dị ứng hạt phỉ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(D) = 0,05 \\Rightarrow P(\\overline{D}) = 0,95$.</p>
+        <p>• $P(+) = 0,05 \\times 0,90 + 0,95 \\times 0,05 = 0,045 + 0,0475 = 0,0925$.</p>
+        <p>• $P(D|+) = \\frac{0,045}{0,0925} = \\frac{18}{37} \\approx 48,65\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Bài toán Chọn ngẫu nhiên Hộp/Túi rồi rút sản phẩm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Xác định xác suất chọn mỗi hộp $P(H_i)$. Tính $P(A|H_i)$ và áp dụng công thức toàn phần rồi dùng công thức Bayes $P(H_k|A)$.</p>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Ba hộp chứa bi với số lượng khác nhau)</div>
+  <div class="content-box__body">
+    <p>Hộp I: 3 đỏ, 2 xanh. Hộp II: 2 đỏ, 3 xanh. Hộp III: 4 đỏ, 1 xanh. Chọn ngẫu nhiên 1 hộp rồi rút 1 bi được bi xanh. Tính xác suất bi xanh đó thuộc Hộp II.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(H_1) = P(H_2) = P(H_3) = 1/3$.</p>
+        <p>• $P(X|H_1) = 2/5, P(X|H_2) = 3/5, P(X|H_3) = 1/5$.</p>
+        <p>• $P(X) = \\frac{1}{3} \\left(\\frac{2}{5} + \\frac{3}{5} + \\frac{1}{5}\\right) = \\frac{1}{3} \\cdot \\frac{6}{5} = \\frac{2}{5} = 0,4$.</p>
+        <p>• $P(H_2|X) = \\frac{\\frac{1}{3} \\cdot \\frac{3}{5}}{\\frac{2}{5}} = \\frac{1/5}{2/5} = 0,5$ (tức 50%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Bài toán chọn đồng xu 2 mặt sấp)</div>
+  <div class="content-box__body">
+    <p>Một chiếc túi chứa 3 đồng xu: 1 đồng xu có 2 mặt Sấp, 1 đồng xu cân đối (1 Sấp, 1 Ngửa), 1 đồng xu có 2 mặt Ngửa. Lấy ngẫu nhiên 1 đồng xu và gieo thu được mặt Sấp. Tính xác suất đã lấy được đồng xu 2 mặt Sấp.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(X_1) = P(X_2) = P(X_3) = 1/3$.</p>
+        <p>• $P(S|X_1) = 1; P(S|X_2) = 0,5; P(S|X_3) = 0$.</p>
+        <p>• $P(S) = \\frac{1}{3}(1 + 0,5 + 0) = \\frac{1}{2}$.</p>
+        <p>• $P(X_1|S) = \\frac{1/3 \\cdot 1}{1/2} = \\frac{2}{3} \\approx 66,67\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Chuyển bi từ hộp 1 sang hộp 2 rồi rút bi)</div>
+  <div class="content-box__body">
+    <p>Hộp 1 có 3 bi đỏ, 2 bi xanh. Hộp 2 có 2 bi đỏ, 4 bi xanh. Chuyển ngẫu nhiên 1 bi từ Hộp 1 sang Hộp 2, sau đó rút 1 bi từ Hộp 2. Tính xác suất bi rút từ Hộp 2 có màu đỏ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giả thuyết 1: Chuyển bi đỏ (xác suất $3/5$). Khi đó Hộp 2 có 3 đỏ, 4 xanh $\\Rightarrow P(Đ_2|Đ_1) = 3/7$.</p>
+        <p>• Giả thuyết 2: Chuyển bi xanh (xác suất $2/5$). Khi đó Hộp 2 có 2 đỏ, 5 xanh $\\Rightarrow P(Đ_2|X_1) = 2/7$.</p>
+        <p>• Xác suất toàn phần: $P(Đ_2) = \\frac{3}{5} \\cdot \\frac{3}{7} + \\frac{2}{5} \\cdot \\frac{2}{7} = \\frac{9 + 4}{35} = \\frac{13}{35} \\approx 0,3714$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Lọc thư rác Spam & Đánh giá rủi ro Bảo hiểm/Tài chính</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Áp dụng bộ lọc Naive Bayes trong khoa học dữ liệu để phân loại email, đánh giá rủi ro nợ xấu ngân hàng hoặc tính phí bảo hiểm.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Bộ lọc Spam Naive Bayes trong CNTT)</div>
+  <div class="content-box__body">
+    <p>Tỷ lệ email Spam trong hệ thống là 30%. Từ "Trúng thưởng" xuất hiện trong 70% số thư Spam và chỉ xuất hiện trong 2% số thư hợp lệ (Ham). Nếu một email có chứa từ "Trúng thưởng", tính xác suất email đó thực sự là Spam.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(S) = 0,30 \\Rightarrow P(H) = 0,70$.</p>
+        <p>• $P(T|S) = 0,70; P(T|H) = 0,02$.</p>
+        <p>• $P(T) = 0,30 \\times 0,70 + 0,70 \\times 0,02 = 0,210 + 0,014 = 0,224$.</p>
+        <p>• $P(S|T) = \\frac{0,210}{0,224} = \\frac{15}{16} = 0,9375$ (tức 93,75% là Spam!).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Đánh giá nợ xấu tín dụng Ngân hàng)</div>
+  <div class="content-box__body">
+    <p>Ngân hàng phân loại khách hàng làm 2 nhóm: Thu nhập thấp (40%) và Thu nhập cao (60%). Tỷ lệ nợ xấu của nhóm thu nhập thấp là 5%, nhóm thu nhập cao là 1%. Một hồ sơ vay bị nợ xấu, tính xác suất hồ sơ đó thuộc nhóm thu nhập thấp.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(NX) = 0,40 \\times 0,05 + 0,60 \\times 0,01 = 0,020 + 0,006 = 0,026$.</p>
+        <p>• $P(\\text{Thấp}|NX) = \\frac{0,020}{0,026} = \\frac{10}{13} \\approx 76,92\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Định giá phí bảo hiểm nhân thọ theo thói quen hút thuốc)</div>
+  <div class="content-box__body">
+    <p>Trong số khách hàng mua bảo hiểm, 25% là người hút thuốc. Tỷ lệ mắc bệnh phổi của người hút thuốc là 8%, của người không hút thuốc là 1%. Chọn ngẫu nhiên 1 người bị bệnh phổi, tính xác suất người đó là người hút thuốc.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(P) = 0,25 \\times 0,08 + 0,75 \\times 0,01 = 0,020 + 0,0075 = 0,0275$.</p>
+        <p>• $P(\\text{Hút thuốc}|P) = \\frac{0,020}{0,0275} = \\frac{8}{11} \\approx 72,73\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Công thức Bayes (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Có hai đĩa hạt giống: Đĩa I chứa 80 hạt giống với tỷ lệ nảy mầm 90%; Đĩa II chứa 120 hạt giống với tỷ lệ nảy mầm 80%. Chọn ngẫu nhiên 1 đĩa rồi lấy 1 hạt.</p>
+    <p>a) Tính xác suất hạt giống lấy ra nảy mầm.</p>
+    <p>b) Biết hạt giống lấy ra nảy mầm, tính xác suất hạt đó ở Đĩa I.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(Đ_1) = 80/200 = 0,4; P(Đ_2) = 0,6$. $P(N) = 0,4(0,9) + 0,6(0,8) = 0,36 + 0,48 = 0,84$.</p>
+        <p>b) $P(Đ_1|N) = \\frac{0,36}{0,84} = \\frac{3}{7} \\approx 42,86\\%$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Ba nguồn cung cấp linh kiện).</strong> Công ty nhập linh kiện từ 3 nhà cung cấp $C_1, C_2, C_3$ theo tỷ lệ 40%, 35%, 25%. Tỷ lệ linh kiện hỏng tương ứng là 1%, 2%, 4%.</p>
+    <p>a) Tính tỷ lệ linh kiện hỏng chung của công ty.</p>
+    <p>b) Lấy 1 linh kiện thấy hỏng, tính xác suất do $C_3$ cung cấp.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(H) = 0,40(0,01) + 0,35(0,02) + 0,25(0,04) = 0,004 + 0,007 + 0,010 = 0,021$ (2,1%).</p>
+        <p>b) $P(C_3|H) = \\frac{0,010}{0,021} = \\frac{10}{21} \\approx 47,62\\%$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Xét nghiệm y tế nhiều giai đoạn).</strong> Tỷ lệ nhiễm bệnh trong cộng đồng là 5%. Xét nghiệm có độ nhạy 96% và độ đặc hiệu 98%. Một người xét nghiệm lần 1 ra Dương tính (+). Người đó xét nghiệm lại lần 2 độc lập cũng ra Dương tính (+). Tính xác suất người đó thực sự mắc bệnh.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lần 1 dương tính $\\Rightarrow P(B|+_1) = \\frac{0,05 \\times 0,96}{0,05 \\times 0,96 + 0,95 \\times 0,02} = \\frac{0,048}{0,048 + 0,019} = \\frac{48}{67} \\approx 0,7164$.</p>
+        <p>• Dùng $P(B) = 0,7164$ làm xác suất tiên nghiệm cho lần 2 $\\Rightarrow P(B|++)$ vọt lên **98,9%**!</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Lọc thư rác hai từ khóa độc lập).</strong> Một bộ lọc email nhận thấy 30% thư là Spam. Từ "Khuyến mãi" xuất hiện trong 60% thư Spam và 5% thư thường. Từ "Miễn phí" xuất hiện trong 50% thư Spam và 2% thư thường. Giả sử hai từ này xuất hiện độc lập, tính xác suất một thư chứa cả hai từ này là Spam.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(K_1 K_2|S) = 0,60 \\times 0,50 = 0,30$. $P(K_1 K_2|H) = 0,05 \\times 0,02 = 0,001$.</p>
+        <p>• $P(S|K_1 K_2) = \\frac{0,30 \\times 0,30}{0,30 \\times 0,30 + 0,70 \\times 0,001} = \\frac{0,09}{0,0907} \\approx 99,23\\%$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế bảo hiểm xe máy).</strong> Công ty bảo hiểm chia tài xế thành 3 nhóm: Thận trọng (60%), Trung bình (30%), Mạo hiểm (10%). Xác suất gây tai nạn trong năm của 3 nhóm lần lượt là 1%, 5%, 20%. Một tài xế bị tai nạn trong năm, tính xác suất người đó thuộc nhóm Mạo hiểm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(TN) = 0,60(0,01) + 0,30(0,05) + 0,10(0,20) = 0,006 + 0,015 + 0,020 = 0,041$.</p>
+        <p>• $P(\\text{Mạo hiểm}|TN) = \\frac{0,020}{0,041} = \\frac{20}{41} \\approx 48,78\\%$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 19: Công thức Bayes'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương VI: Xác suất có điều kiện'}
+  activeSlug="chuong-6/bai-19-cong-thuc-bayes"
+  heroFrom="#047857"
+  heroTo="#059669"
+  heroAccent="#6ee7b7"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#6ee7b7; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Công thức Bayes</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-6/bai-18-xac-suat-co-dieu-kien/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 18: Xác suất có điều kiện</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-6/on-tap-chuong-6/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 6: Xác suất có điều kiện và công thức Bayes</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson19JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson19JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-bayes-tree')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-bayes-tree', {
+        boundingbox: [-1, 5, 6, -5],
+        axis: false,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const Root = b.create('point', [0, 0], {name: 'Bắt đầu', color: '#0f172a', fixed: true});
+      const B1 = b.create('point', [2, 2.5], {name: 'B1 (60%)', color: '#2563eb', fixed: true});
+      const B2 = b.create('point', [2, -2.5], {name: 'B2 (40%)', color: '#b91c1c', fixed: true});
+
+      b.create('line', [Root, B1], {straightFirst: false, straightLast: false, strokeColor: '#2563eb', strokeWidth: 2});
+      b.create('line', [Root, B2], {straightFirst: false, straightLast: false, strokeColor: '#b91c1c', strokeWidth: 2});
+
+      const B1A = b.create('point', [5, 3.5], {name: 'A (Phế phẩm 2%)', color: '#059669', fixed: true});
+      const B1nA = b.create('point', [5, 1.5], {name: 'A_ngang (Tốt 98%)', color: '#64748b', fixed: true});
+
+      b.create('line', [B1, B1A], {straightFirst: false, straightLast: false, strokeColor: '#059669', strokeWidth: 2});
+      b.create('line', [B1, B1nA], {straightFirst: false, straightLast: false, strokeColor: '#64748b', strokeWidth: 1});
+
+      const B2A = b.create('point', [5, -1.5], {name: 'A (Phế phẩm 3%)', color: '#059669', fixed: true});
+      const B2nA = b.create('point', [5, -3.5], {name: 'A_ngang (Tốt 97%)', color: '#64748b', fixed: true});
+
+      b.create('line', [B2, B2A], {straightFirst: false, straightLast: false, strokeColor: '#059669', strokeWidth: 2});
+      b.create('line', [B2, B2nA], {straightFirst: false, straightLast: false, strokeColor: '#64748b', strokeWidth: 1});
+
+      b.create('text', [0.2, 4.3, 'Công thức Bayes: P(B1|A) = P(B1∩A) / P(A)'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#059669'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson19JSXGraph);
+  } else {
+    initLesson19JSXGraph();
+  }
+</script>

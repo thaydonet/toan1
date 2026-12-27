@@ -1,0 +1,629 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-6-bai-20-ham-so-mu-va-logarit.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-20-ham-so-mu-va-logarit'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-20-ham-so-mu-va-logarit');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-hàm-số-mũ",
+    "title": "I. Hàm số mũ",
+    "level": 2
+  },
+  {
+    "id": "ii-hàm-số-lôgarit",
+    "title": "II. Hàm số lôgarit",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tìm-tập-xác-định-của-hàm-số-mũ-và-lôgarit",
+    "title": "🔷 Dạng 1: Tìm tập xác định của hàm số",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-xét-chiều-biến-thiên-và-đồ-thị-hàm-số",
+    "title": "🔷 Dạng 2: Xét chiều biến thiên & Đồ thị",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tìm-giá-trị-lớn-nhất-nhỏ-nhất-của-hàm-số",
+    "title": "🔷 Dạng 3: Tìm GTLN - GTNN trên một đoạn",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-ứng-dụng-thực-tế",
+    "title": "🔷 Dạng 4: Bài toán ứng dụng thực tế",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-hàm-số-mũ">I. Hàm số mũ</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Tính chất của Hàm số mũ $y = a^x$ ($a > 0, a \\ne 1$)</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Tập xác định:</strong> $D = \\mathbb{R}$.</li>
+      <li><strong>Tập giá trị:</strong> $T = (0; +\\infty)$.</li>
+      <li><strong>Tính đơn điệu:</strong>
+        <ul>
+          <li>Nếu $a > 1$: Hàm số <strong>đồng biến</strong> trên $\\mathbb{R}$.</li>
+          <li>Nếu $0 < a < 1$: Hàm số <strong>nghịch biến</strong> trên $\\mathbb{R}$.</li>
+        </ul>
+      </li>
+      <li><strong>Đồ thị:</strong> Đi qua $(0; 1)$, nằm phía trên trục $Ox$ (tiệm cận ngang là trục $Ox$).</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-hàm-số-lôgarit">II. Hàm số lôgarit</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Tính chất của Hàm số lôgarit $y = \\log_a x$ ($a > 0, a \\ne 1$)</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Tập xác định:</strong> $D = (0; +\\infty)$.</li>
+      <li><strong>Tập giá trị:</strong> $T = \\mathbb{R}$.</li>
+      <li><strong>Tính đơn điệu:</strong>
+        <ul>
+          <li>Nếu $a > 1$: Hàm số <strong>đồng biến</strong> trên $(0; +\\infty)$.</li>
+          <li>Nếu $0 < a < 1$: Hàm số <strong>nghịch biến</strong> trên $(0; +\\infty)$.</li>
+        </ul>
+      </li>
+      <li><strong>Đồ thị:</strong> Đi qua $(1; 0)$, nằm phía bên phải trục $Oy$ (tiệm cận đứng là trục $Oy$).</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tìm-tập-xác-định-của-hàm-số-mũ-và-lôgarit">🔷 Dạng 1: Tìm tập xác định của hàm số</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Hàm số $y = a^{u(x)}$ xác định khi $u(x)$ xác định.</li>
+      <li>Hàm số $y = \\log_a [u(x)]$ xác định khi $\\begin{cases} u(x) \\text{ xác định} \\\\ u(x) > 0 \\end{cases}$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm tập xác định của hàm số $y = \\log_3 (x^2 - 4x + 3)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hàm số xác định khi $x^2 - 4x + 3 > 0$.</p>
+        <p>Giải bất phương trình $x^2 - 4x + 3 > 0 \\Leftrightarrow x < 1$ hoặc $x > 3$.</p>
+        <p>Vậy tập xác định $D = (-\\infty; 1) \\cup (3; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm tập xác định của hàm số $y = \\ln \\left(\\dfrac{x + 2}{1 - x}\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hàm số xác định khi $\\dfrac{x + 2}{1 - x} > 0 \\Leftrightarrow (x + 2)(1 - x) > 0 \\Leftrightarrow -2 < x < 1$.</p>
+        <p>Vậy $D = (-2; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm tập xác định của $y = 2^{\\sqrt{x-1}}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>ĐK căn thức: $x - 1 \\ge 0 \\Leftrightarrow x \\ge 1 \\Rightarrow D = [1; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tìm tập xác định của $y = \\log_2 (5 - x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$5 - x > 0 \\Leftrightarrow x < 5 \\Rightarrow D = (-\\infty; 5)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-xét-chiều-biến-thiên-và-đồ-thị-hàm-số">🔷 Dạng 2: Xét chiều biến thiên & Đồ thị</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nhìn cơ số $a$:
+        <ul>
+          <li>$a > 1$: Đồng biến.</li>
+          <li>$0 < a < 1$: Nghịch biến.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Xét chiều biến thiên của các hàm số: $y = 3^x$, $y = \\left(\\dfrac{1}{2}\\right)^x$, $y = \\log_2 x$, $y = \\log_{0.3} x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y = 3^x$: Cơ số $3 > 1 \\Rightarrow$ Đồng biến trên $\\mathbb{R}$.</p>
+        <p>• $y = (1/2)^x$: Cơ số $1/2 < 1 \\Rightarrow$ Nghịch biến trên $\\mathbb{R}$.</p>
+        <p>• $y = \\log_2 x$: Cơ số $2 > 1 \\Rightarrow$ Đồng biến trên $(0; +\\infty)$.</p>
+        <p>• $y = \\log_{0.3} x$: Cơ số $0.3 < 1 \\Rightarrow$ Nghịch biến trên $(0; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Đồ thị hàm số $y = \\log_2 x$ có tiệm cận là đường thẳng nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có tiệm cận đứng là trục tung $Oy$ (đường thẳng $x = 0$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Hàm số $y = (e)^x$ đồng biến hay nghịch biến trên $\\mathbb{R}$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Cơ số $e \\approx 2.718 > 1 \\Rightarrow$ Đồng biến trên $\\mathbb{R}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Đồ thị hàm số $y = 5^x$ cắt trục tung tại điểm nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Thay $x = 0 \\Rightarrow y = 5^0 = 1 \\Rightarrow$ Cắt $Oy$ tại $(0; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tìm-giá-trị-lớn-nhất-nhỏ-nhất-của-hàm-số">🔷 Dạng 3: Tìm GTLN - GTNN trên một đoạn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Nếu hàm số luôn đơn điệu trên $[a; b]$:
+        <ul>
+          <li>Đồng biến: $\\min = f(a), \\max = f(b)$.</li>
+          <li>Nghịch biến: $\\min = f(b), \\max = f(a)$.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm GTLN và GTNN của hàm số $y = 2^x$ trên đoạn $[-1; 2]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $a = 2 > 1$ nên hàm số $y = 2^x$ đồng biến trên đoạn $[-1; 2]$.</p>
+        <p>• $\\min_{[-1; 2]} y = y(-1) = 2^{-1} = \\dfrac{1}{2}$.</p>
+        <p>• $\\max_{[-1; 2]} y = y(2) = 2^2 = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm GTLN và GTNN của hàm số $y = \\log_2 x$ trên đoạn $[1; 8]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì cơ số $2 > 1$ nên hàm đồng biến trên $[1; 8]$.</p>
+        <p>• $\\min y = y(1) = \\log_2 1 = 0$.</p>
+        <p>• $\\max y = y(8) = \\log_2 8 = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tìm GTLN của $y = (0.5)^x$ trên đoạn $[-2; 1]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hàm nghịch biến $\\Rightarrow \\max y = y(-2) = (0.5)^{-2} = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tìm GTNN của $y = \\log_{\\frac{1}{3}} x$ trên đoạn $[1; 9]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hàm nghịch biến $\\Rightarrow \\min y = y(9) = \\log_{1/3} 9 = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-ứng-dụng-thực-tế">🔷 Dạng 4: Bài toán ứng dụng thực tế</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng các công thức độ pH $= -\\lg[H^+]$, độ Richter động đất $M = \\lg \\dfrac{A}{A_0}$, cường độ âm $L = 10 \\lg \\dfrac{I}{I_0}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính độ pH của một dung dịch có nồng độ $H^+$ là $10^{-4} \\text{ mol/L}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\text{pH} = -\\lg[H^+] = -\\lg(10^{-4}) = -(-4) = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Nếu nồng độ $[H^+]$ tăng lên 100 lần thì độ pH giảm đi bao nhiêu đơn vị?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\text{pH}' = -\\lg(100 [H^+]) = -(\\lg 100 + \\lg[H^+]) = -2 + \\text{pH}$.</p>
+        <p>Vậy độ pH giảm đi 2 đơn vị.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cường độ âm $L(dB) = 10 \\lg \\dfrac{I}{I_0}$. Nếu $I = 100 I_0$ thì $L$ bằng bao nhiêu dB?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = 10 \\lg 100 = 10 \\times 2 = 20 \\text{ dB}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Một trận động đất có biên độ $A = 1000 A_0$. Tính độ Richter của trận động đất đó.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$M = \\lg 1000 = 3$ độ Richter.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Hàm số mũ và lôgarit (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Tìm tập xác định của $y = \\log_5 (2x - 6)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2x - 6 > 0 \\Leftrightarrow x > 3 \\Rightarrow D = (3; +\\infty)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tìm tập xác định của $y = \\ln (x^2 - 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x^2 - 1 > 0 \\Rightarrow D = (-\\infty; -1) \\cup (1; +\\infty)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Xét chiều biến thiên của hàm số $y = (0.8)^x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Cơ số $0.8 < 1 \\Rightarrow$ Hàm số nghịch biến trên $\\mathbb{R}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Xét chiều biến thiên của $y = \\log_{\\sqrt{2}} x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Cơ số $\\sqrt{2} > 1 \\Rightarrow$ Đồng biến trên $(0; +\\infty)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm GTLN của $y = 3^x$ trên $[-2; 1]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\max y = y(1) = 3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tìm GTNN của $y = \\log_3 x$ trên $[1; 27]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\min y = y(1) = \\log_3 1 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Đồ thị hàm số $y = \\log_a x$ luôn đi qua điểm cố định nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Điểm $(1; 0)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Đồ thị hàm số $y = a^x$ luôn đi qua điểm cố định nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Điểm $(0; 1)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tìm tập xác định của $y = \\log_3 (x^2 + 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Do $x^2 + 1 > 0$ với mọi $x \\Rightarrow D = \\mathbb{R}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Hai đồ thị $y = 2^x$ và $y = \\left(\\dfrac{1}{2}\\right)^x$ đối xứng với nhau qua trục nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đối xứng với nhau qua trục tung $Oy$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 20: Hàm số mũ và lôgarit'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Hàm số mũ và lôgarit'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số mũ và hàm số lôgarit'}
+  activeSlug="chuong-6/bai-20-ham-so-mu-va-logarit"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Hàm số mũ và lôgarit. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Hàm số mũ và lôgarit</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-6/bai-19-logarit/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 19: Lôgarit</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-6/bai-21-pt-bpt-mu-logarit/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 21: PT, BPT mũ và lôgarit</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -4,6 +4,7 @@ import {
   solveLinearSystemWithSteps,
   solvePolynomialWithSteps,
 } from './steps';
+import { analyzeFunctionForGraph } from './graph';
 
 export function doSolveSystem(eqStr) {
   try {
@@ -72,10 +73,15 @@ export function doSolve(eqStr, varName) {
       rhs = eqStr.substring(idx + ineqMatch[0].length).trim();
     }
 
-    const polyRes = solvePolynomialWithSteps(lhs, rhs, op, varName);
-    if (polyRes) return polyRes;
-
     const diff = `(${lhs}) - (${rhs})`;
+    const attachGraph = (res) => {
+      const vis = analyzeFunctionForGraph(diff, varName, { includeVariationTable: false });
+      return vis ? { ...res, visual: vis } : res;
+    };
+
+    const polyRes = solvePolynomialWithSteps(lhs, rhs, op, varName);
+    if (polyRes) return attachGraph(polyRes);
+
     const diffFn = math.parse(diff).compile();
     const evalDiff = (v) => {
       const s = {};
@@ -105,12 +111,12 @@ export function doSolve(eqStr, varName) {
         roots.length > 1
           ? `\\left[ \\begin{aligned} ${latexRoots} \\end{aligned} \\right.`
           : `\\begin{aligned} ${latexRoots} \\end{aligned}`;
-      return {
+      return attachGraph({
         value: prettyRoots.join(', '),
         latex: latex,
         detail,
         steps: buildGeneralSolveSteps(lhs, rhs, op, varName, roots, [], latex),
-      };
+      });
     }
 
     // Inequality logic
@@ -181,12 +187,12 @@ export function doSolve(eqStr, varName) {
         ? `\\left[ \\begin{array}{l} ${latexParts.join('\\\\ ')} \\end{array} \\right.`
         : latexParts[0];
 
-    return {
+    return attachGraph({
       value: strParts.join(' hoặc '),
       latex: latex,
       detail: `<strong>Tập nghiệm BPT</strong> (khoảng xét [-200, 200])`,
       steps: buildGeneralSolveSteps(lhs, rhs, op, varName, roots, intervals, latex),
-    };
+    });
   } catch (e) {
     throw new Error('Không thể giải: ' + e.message, { cause: e });
   }

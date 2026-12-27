@@ -1,0 +1,269 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-7-bai-21-duong-tron-toa-do.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-21-duong-tron-toa-do'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-21-duong-tron-toa-do');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-phương-trình-đường-tròn", "title": "1. Phương trình đường tròn", "level": 3 },
+  { "id": "2-dạng-khai-triển-của-phương-trình-đường-tròn", "title": "2. Dạng khai triển x² + y² - 2ax - 2by + c = 0", "level": 3 },
+  { "id": "3-phương-trình-tiếp-tuyến-của-đường-tròn", "title": "3. Phương trình tiếp tuyến", "level": 3 },
+  { "id": "-dạng-1-nhận-dạng-phương-trình-đường-tròn-và-tìm-tâm-bán-kính", "title": "🔷 Dạng 1: Nhận dạng PT đường tròn & Tìm tâm, bán kính", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-lập-phương-trình-đường-tròn", "title": "🔷 Dạng 2: Lập phương trình đường tròn", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-viết-phương-trình-tiếp-tuyến-của-đường-tròn", "title": "🔷 Dạng 3: Viết phương trình tiếp tuyến của đường tròn", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-phương-trình-đường-tròn">1. Phương trình đường tròn</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Phương trình chính chuẩn</div>
+  <div class="content-box__body">
+    <p>• Phương trình đường tròn $(C)$ có tâm $I(a; b)$ và bán kính $R > 0$ là:</p>
+    <p style="text-align: center;">$(x - a)^2 + (y - b)^2 = R^2$</p>
+    <p>• Đặc biệt: Nếu tâm $I$ trùng với gốc tọa độ $O(0; 0)$ thì phương trình là $x^2 + y^2 = R^2$.</p>
+  </div>
+</div>
+
+<h3 id="2-dạng-khai-triển-của-phương-trình-đường-tròn">2. Dạng khai triển $x^2 + y^2 - 2ax - 2by + c = 0$</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Điều kiện để là phương trình đường tròn</div>
+  <div class="content-box__body">
+    <p>• Phương trình dạng $x^2 + y^2 - 2ax - 2by + c = 0$ là phương trình của đường tròn $(C)$ <strong>khi và chỉ khi</strong> $a^2 + b^2 - c > 0$.</p>
+    <p>• Khi đó, đường tròn $(C)$ có:</p>
+    <ul>
+      <li><strong>Tâm:</strong> $I(a; b)$</li>
+      <li><strong>Bán kính:</strong> $R = \\sqrt{a^2 + b^2 - c}$</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="3-phương-trình-tiếp-tuyến-của-đường-tròn">3. Phương trình tiếp tuyến</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Tiếp tuyến của đường tròn</div>
+  <div class="content-box__body">
+    <p>• Đường thẳng $\\Delta$ tiếp xúc với đường tròn $(C)$ tâm $I(a; b)$, bán kính $R \\iff d(I, \\Delta) = R$.</p>
+    <p>• <strong>Phương trình tiếp tuyến tại điểm $M_0(x_0; y_0) \\in (C)$:</strong></p>
+    <p style="text-align: center;">$(x_0 - a)(x - x_0) + (y_0 - b)(y - y_0) = 0$</p>
+    <p>(Do tiếp tuyến vuông góc với bán kính $IM_0$ nên nhận $\\vec{IM_0} = (x_0 - a; y_0 - b)$ làm VPT).</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-nhận-dạng-phương-trình-đường-tròn-và-tìm-tâm-bán-kính">🔷 Dạng 1: Nhận dạng PT đường tròn & Tìm tâm, bán kính</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Trong các phương trình sau, phương trình nào là phương trình đường tròn? Tìm tâm và bán kính (nếu có):</p>
+    <p>a) $x^2 + y^2 - 4x + 6y - 3 = 0$ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; b) $x^2 + y^2 - 2x + 4y + 10 = 0$</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $a = 2, b = -3, c = -3 \\implies a^2 + b^2 - c = 2^2 + (-3)^2 - (-3) = 4 + 9 + 3 = 16 > 0$.</p>
+        <p>Đây là đường tròn tâm $I(2; -3)$, bán kính $R = \\sqrt{16} = 4$.</p>
+        <p>b) $a = 1, b = -2, c = 10 \\implies a^2 + b^2 - c = 1 + 4 - 10 = -5 < 0$. Đây không phải là phương trình đường tròn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm điều kiện của $m$ để phương trình $x^2 + y^2 - 2mx + 4y + 5 = 0$ là phương trình của một đường tròn.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a = m, b = -2, c = 5$.</p>
+        <p>• Điều kiện: $a^2 + b^2 - c > 0 \\iff m^2 + (-2)^2 - 5 > 0 \\iff m^2 - 1 > 0 \\iff m < -1$ hoặc $m > 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-lập-phương-trình-đường-tròn">🔷 Dạng 2: Lập phương trình đường tròn</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường tròn $(C)$ có đường kính $AB$ với $A(1; 3)$ và $B(5; -1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $I$ là trung điểm $AB$: $x_I = \\frac{1+5}{2} = 3, y_I = \\frac{3+(-1)}{2} = 1 \\implies I(3; 1)$.</p>
+        <p>• Bán kính $R = \\frac{AB}{2} = \\frac{\\sqrt{(5-1)^2 + (-1-3)^2}}{2} = \\frac{\\sqrt{16+16}}{2} = \\frac{4\\sqrt{2}}{2} = 2\\sqrt{2}$.</p>
+        <p>• Phương trình đường tròn: $(x - 3)^2 + (y - 1)^2 = (2\\sqrt{2})^2 = 8$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường tròn đi qua 3 điểm $A(1; 2), B(5; 2), C(1; -2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi PT đường tròn là $x^2 + y^2 - 2ax - 2by + c = 0$.</p>
+        <p>• Thay tọa độ 3 điểm $A, B, C$ vào ta có hệ 3 ẩn $a, b, c$:</p>
+        <p>$\\begin{cases} 1 + 4 - 2a - 4b + c = 0 \\\\ 25 + 4 - 10a - 4b + c = 0 \\\\ 1 + 4 - 2a + 4b + c = 0 \\end{cases} \\iff \\begin{cases} 2a + 4b - c = 5 \\\\ 10a + 4b - c = 29 \\\\ 2a - 4b - c = 5 \\end{cases} \\iff \\begin{cases} a = 3 \\\\ b = 0 \\\\ c = 1 \\end{cases}$.</p>
+        <p>• Vậy phương trình đường tròn là $x^2 + y^2 - 6x + 1 = 0$ hay $(x-3)^2 + y^2 = 8$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-viết-phương-trình-tiếp-tuyến-của-đường-tròn">🔷 Dạng 3: Viết phương trình tiếp tuyến của đường tròn</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình tiếp tuyến của đường tròn $(C): (x - 2)^2 + (y + 1)^2 = 25$ tại điểm $M(5; 3)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(C)$ có tâm $I(2; -1)$. Điểm $M(5; 3) \\in (C)$ vì $(5-2)^2 + (3+1)^2 = 9 + 16 = 25$.</p>
+        <p>• Vectơ pháp tuyến của tiếp tuyến là $\\vec{IM} = (5-2; 3-(-1)) = (3; 4)$.</p>
+        <p>• PTTT đi qua $M(5; 3)$ có VPT $\\vec{n} = (3; 4)$:</p>
+        <p>$3(x - 5) + 4(y - 3) = 0 \\iff 3x + 4y - 27 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Viết phương trình tiếp tuyến của đường tròn $(C): x^2 + y^2 = 5$ song song với đường thẳng $d: 2x - y + 1 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tiếp tuyến $\\Delta \\parallel d \\implies \\Delta$ có dạng $2x - y + c = 0$ ($c \\ne 1$).</p>
+        <p>• Đường tròn $(C)$ có tâm $O(0;0)$, bán kính $R = \\sqrt{5}$.</p>
+        <p>• $\\Delta$ tiếp xúc với $(C) \\iff d(O, \\Delta) = R \\iff \\frac{|2(0) - 0 + c|}{\\sqrt{2^2 + (-1)^2}} = \\sqrt{5} \\iff \\frac{|c|}{\\sqrt{5}} = \\sqrt{5} \\iff |c| = 5 \\iff c = \\pm 5$.</p>
+        <p>• Vậy có 2 tiếp tuyến: $2x - y + 5 = 0$ và $2x - y - 5 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Đường tròn trong mặt phẳng tọa độ</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Trong mặt phẳng $Oxy$, cho đường tròn $(C): x^2 + y^2 - 4x + 2y - 20 = 0$ và đường thẳng $d: 3x + 4y + m = 0$.</p>
+    <p>a) Tìm tâm và bán kính của đường tròn $(C)$.</p>
+    <p>b) Tìm $m$ để đường thẳng $d$ cắt đường tròn $(C)$ tại 2 điểm phân biệt $A, B$ sao cho $AB = 8$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $a = 2, b = -1, c = -20 \\implies I(2; -1)$, $R = \\sqrt{2^2 + (-1)^2 - (-20)} = \\sqrt{25} = 5$.</p>
+        <p>b) Khoảng cách $h$ từ $I$ đến dây $AB$: $h^2 + \\left(\\frac{AB}{2}\\right)^2 = R^2 \\implies h^2 + 4^2 = 5^2 \\implies h^2 = 9 \\implies h = 3$.</p>
+        <p>• $d(I, d) = \\frac{|3(2) + 4(-1) + m|}{\\sqrt{3^2+4^2}} = \\frac{|m+2|}{5} = 3 \\iff |m+2| = 15 \\iff \\left[\\begin{array}{l} m + 2 = 15 \\\\ m + 2 = -15 \\end{array}\\right. \\iff \\left[\\begin{array}{l} m = 13 \\\\ m = -17 \\end{array}\\right.$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 21: Đường tròn trong MP tọa độ'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Đường tròn trong mặt phẳng tọa độ'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VII: Phương pháp tọa độ trong mặt phẳng'}
+  activeSlug="chuong-7/bai-21-duong-tron-toa-do"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Đường tròn trong mặt phẳng tọa độ. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Đường tròn trong mặt phẳng tọa độ</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-7/bai-20-vi-tri-tuong-doi-goc-kc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 20: Vị trí tương đối, Góc & Khoảng cách</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-7/bai-22-ba-duong-conic/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 22: Ba đường conic</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,257 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-8-bai-25-nhi-thuc-newton.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-8/bai-25-nhi-thuc-newton'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-8/bai-25-nhi-thuc-newton');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-khai-triển-nhị-thức-newton-bậc-4", "title": "1. Khai triển Nhị thức Newton bậc 4: (a + b)⁴", "level": 3 },
+  { "id": "2-khai-triển-nhị-thức-newton-bậc-5", "title": "2. Khai triển Nhị thức Newton bậc 5: (a + b)⁵", "level": 3 },
+  { "id": "-dạng-1-khai-triển-biểu-thức-nhị-thức-newton", "title": "🔷 Dạng 1: Khai triển biểu thức (ax + b)⁴ và (ax + b)⁵", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tìm-hệ-số-của-xᵏ-trong-khai-triển", "title": "🔷 Dạng 2: Tìm hệ số của xᵏ trong khai triển", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-tính-tổng-các-hệ-số", "title": "🔷 Dạng 3: Tính tổng các hệ số trong khai triển", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-khai-triển-nhị-thức-newton-bậc-4">1. Khai triển Nhị thức Newton bậc 4: $(a + b)^4$</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức khai triển $(a + b)^4$</div>
+  <div class="content-box__body">
+    <p style="text-align: center;">
+      $(a + b)^4 = C_4^0 a^4 + C_4^1 a^3 b + C_4^2 a^2 b^2 + C_4^3 a b^3 + C_4^4 b^4$
+    </p>
+    <p style="text-align: center;">
+      $= a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4$
+    </p>
+    <p>• Đặc biệt: $(a - b)^4 = a^4 - 4a^3b + 6a^2b^2 - 4ab^3 + b^4$.</p>
+  </div>
+</div>
+
+<h3 id="2-khai-triển-nhị-thức-newton-bậc-5">2. Khai triển Nhị thức Newton bậc 5: $(a + b)^5$</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức khai triển $(a + b)^5$</div>
+  <div class="content-box__body">
+    <p style="text-align: center;">
+      $(a + b)^5 = C_5^0 a^5 + C_5^1 a^4 b + C_5^2 a^3 b^2 + C_5^3 a^2 b^3 + C_5^4 a b^4 + C_5^5 b^5$
+    </p>
+    <p style="text-align: center;">
+      $= a^5 + 5a^4b + 10a^3b^2 + 10a^2b^3 + 5ab^4 + b^5$
+    </p>
+    <p>• Đặc biệt: $(a - b)^5 = a^5 - 5a^4b + 10a^3b^2 - 10a^2b^3 + 5ab^4 - b^5$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-khai-triển-biểu-thức-nhị-thức-newton">🔷 Dạng 1: Khai triển biểu thức $(ax + b)^4$ và $(ax + b)^5$</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Khai triển biểu thức $(x + 2)^4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng công thức khai triển nhị thức Newton với $a = x, b = 2$:</p>
+        <p>$(x + 2)^4 = x^4 + 4 \\cdot x^3 \\cdot 2 + 6 \\cdot x^2 \\cdot 2^2 + 4 \\cdot x \\cdot 2^3 + 2^4$</p>
+        <p>$= x^4 + 8x^3 + 24x^2 + 32x + 16$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Khai triển biểu thức $(2x - 1)^5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$(2x - 1)^5 = (2x)^5 - 5(2x)^4(1) + 10(2x)^3(1)^2 - 10(2x)^2(1)^3 + 5(2x)(1)^4 - 1^5$</p>
+        <p>$= 32x^5 - 5(16x^4) + 10(8x^3) - 10(4x^2) + 10x - 1$</p>
+        <p>$= 32x^5 - 80x^4 + 80x^3 - 40x^2 + 10x - 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-hệ-số-của-xᵏ-trong-khai-triển">🔷 Dạng 2: Tìm hệ số của $x^k$ trong khai triển</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Tìm hệ số của $x^3$ trong khai triển biểu thức $(3x - 2)^5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số hạng chứa $x^3$ ứng với số hạng thứ 3 trong khai triển $(3x - 2)^5$:</p>
+        <p>• Số hạng đó là $C_5^2 \\cdot (3x)^3 \\cdot (-2)^2 = 10 \\cdot 27x^3 \\cdot 4 = 1080x^3$.</p>
+        <p>• Vậy hệ số của $x^3$ là $1080$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm hệ số của $x^2$ trong khai triển $(x + 3)^4 + (2x - 1)^5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong khai triển $(x+3)^4$, hệ số của $x^2$ là $C_4^2 \\cdot 3^2 = 6 \\cdot 9 = 54$.</p>
+        <p>• Trong khai triển $(2x-1)^5$, hệ số của $x^2$ là $C_5^3 \\cdot 2^2 \\cdot (-1)^3 = 10 \\cdot 4 \\cdot (-1) = -40$.</p>
+        <p>• Tổng hệ số của $x^2$ là $54 + (-40) = 14$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-tổng-các-hệ-số">🔷 Dạng 3: Tính tổng các hệ số trong khai triển</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Tính tổng tất cả các hệ số trong khai triển nhị thức $(2x - 3)^5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi khai triển là $(2x - 3)^5 = a_5 x^5 + a_4 x^4 + a_3 x^3 + a_2 x^2 + a_1 x + a_0$.</p>
+        <p>• Để tìm tổng tất cả các hệ số $S = a_5 + a_4 + a_3 + a_2 + a_1 + a_0$, ta chỉ cần cho $x = 1$.</p>
+        <p>• Thay $x = 1$ vào vế trái: $S = (2(1) - 3)^5 = (-1)^5 = -1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính tổng $S = C_5^0 + C_5^1 + C_5^2 + C_5^3 + C_5^4 + C_5^5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xét khai triển $(1 + 1)^5 = C_5^0 + C_5^1 + C_5^2 + C_5^3 + C_5^4 + C_5^5$.</p>
+        <p>• Mà $(1 + 1)^5 = 2^5 = 32$.</p>
+        <p>• Vậy tổng $S = 32$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Nhị thức Newton</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Sử dụng 5 số hạng đầu của khai triển Nhị thức Newton để tính giá trị gần đúng của $1,01^5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ta có $1,01^5 = (1 + 0,01)^5 = 1 + 5(0,01) + 10(0,01)^2 + 10(0,01)^3 + 5(0,01)^4 + (0,01)^5$.</p>
+
+        <p>• Bỏ qua các số hạng có số mũ cao từ 3 trở đi: $1,01^5 \\approx 1 + 0,05 + 10(0,0001) = 1,051$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 25: Nhị thức Newton'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Nhị thức Newton'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VIII: Đại số tổ hợp'}
+  activeSlug="chuong-8/bai-25-nhi-thuc-newton"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Nhị thức Newton. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Nhị thức Newton</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-8/bai-24-hoan-vi-chinh-hop-to-hop/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 24: Hoán vị, chỉnh hợp và tổ hợp</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-8/on-tap-chuong-8/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 8</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

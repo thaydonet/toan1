@@ -1,0 +1,521 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-4-on-tap-chuong-4.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/on-tap-chuong-4'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/on-tap-chuong-4');
+
+const chips = ['📖 Hệ thống hóa lý thuyết', '✍️ 6 Dạng bài tổng hợp', '🎯 10 Câu trắc nghiệm động', '📝 5 Bài tự luận ôn tập'];
+const toc = [
+  { "id": "i-he-thong-ly-thuyet", "title": "I. Hệ thống lý thuyết trọng tâm Chương IV", "level": 2 },
+  { "id": "ii-minh-hoa-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-on-tap", "title": "III. Các dạng toán ôn tập tổng hợp (Mỗi dạng kèm 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Quy tắc cộng, trừ & Nhân số với vectơ", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Tọa độ vectơ, Trung điểm & Trọng tâm tam giác", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tọa độ đỉnh hình bình hành & Tỉ số đoạn thẳng", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Tích vô hướng, Góc giữa hai vectơ & Vuông góc", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Tập hợp điểm M thỏa mãn đẳng thức vectơ", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán Vật lý ứng dụng hợp lực, vận tốc & công", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp Chương IV", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-ly-thuyet">I. Hệ thống lý thuyết trọng tâm Chương IV</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Hệ thống kiến thức Vectơ & Tọa độ</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Cộng, trừ vectơ:</strong> Quy tắc 3 điểm $\\vec{AB} + \\vec{BC} = \\vec{AC}$; Quy tắc trừ $\\vec{OB} - \\vec{OA} = \\vec{AB}$; HBH $\\vec{AB} + \\vec{AD} = \\vec{AC}$.</li>
+      <li><strong>Hệ thức cơ bản:</strong> Trung điểm $\\vec{MA} + \\vec{MB} = 2\\vec{MI}$; Trọng tâm $\\vec{MA} + \\vec{MB} + \\vec{MC} = 3\\vec{MG}$.</li>
+      <li><strong>Tích số với vectơ:</strong> $\\vec{a} = k\\vec{b} \\Leftrightarrow \\vec{a}, \\vec{b}$ cùng phương.</li>
+      <li><strong>Tọa độ trong $Oxy$:</strong> $\\vec{u} = (x; y)$, $AB = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2}$.</li>
+      <li><strong>Tích vô hướng:</strong> $\\vec{u} \\cdot \\vec{v} = |\\vec{u}||\\vec{v}|\\cos(\\vec{u}, \\vec{v}) = x_1 x_2 + y_1 y_2$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Sơ đồ tổng quan tam giác $ABC$ trên mặt phẳng tọa độ $Oxy$ với trọng tâm $G$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-summary-c4" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Tam giác ABC và trọng tâm G trong hệ tọa độ Oxy.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-on-tap">III. Các dạng toán ôn tập tổng hợp (Mỗi dạng kèm 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Quy tắc cộng, trừ & Nhân số với vectơ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Sử dụng tính chất giao hoán, kết hợp, phân phối và chèn điểm để biến đổi các tổng vectơ.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Rút gọn biểu thức tổng vectơ)</div>
+  <div class="content-box__body">
+    <p>Rút gọn $S = \\vec{AB} + \\vec{CD} + \\vec{BC} + \\vec{DA}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $S = (\\vec{AB} + \\vec{BC}) + (\\vec{CD} + \\vec{DA}) = \\vec{AC} + \\vec{CA} = \\vec{0}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Hiệu hai vectơ chung gốc)</div>
+  <div class="content-box__body">
+    <p>Cho 4 điểm $A, B, C, D$. Rút gọn $\\vec{AB} - \\vec{AC} + \\vec{CD}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} - \\vec{AC} = \\vec{CB}$.</p>
+        <p>• $\\vec{CB} + \\vec{CD}$ (nếu $CB lines$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Phép nhân số với vectơ)</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{u} = 2\\vec{a} - 3\\vec{b}$ và $\\vec{v} = \\vec{a} + 2\\vec{b}$. Tính $2\\vec{u} - 3\\vec{v}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $2(2\\vec{a} - 3\\vec{b}) - 3(\\vec{a} + 2\\vec{b}) = 4\\vec{a} - 6\\vec{b} - 3\\vec{a} - 6\\vec{b} = \\vec{a} - 12\\vec{b}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Tọa độ vectơ, Trung điểm & Trọng tâm tam giác</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Áp dụng các biểu thức tọa độ của điểm, trung điểm và trọng tâm trong mặt phẳng $Oxy$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tọa độ trung điểm và trọng tâm)</div>
+  <div class="content-box__body">
+    <p>Cho $A(2; 4), B(4; 8), C(6; 0)$. Tìm tọa độ trung điểm $I$ của $AB$ và trọng tâm $G$ của $\\triangle ABC$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $I(3; 6)$.</p>
+        <p>• $G(4; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tìm đỉnh thứ 3 của tam giác)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 1), B(3; 5)$ và trọng tâm $G(2; 3)$. Tìm tọa độ đỉnh $C$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $x_C = 3(2) - 1 - 3 = 2, y_C = 3(3) - 1 - 5 = 3 \\Rightarrow C(2; 3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Tính khoảng cách giữa 2 điểm)</div>
+  <div class="content-box__body">
+    <p>Tính độ dài đoạn $AB$ với $A(-1; 2)$ và $B(3; 5)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $AB = \\sqrt{(3 - (-1))^2 + (5 - 2)^2} = \\sqrt{16 + 9} = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tọa độ đỉnh hình bình hành & Tỉ số đoạn thẳng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>$ABCD$ là HBH $\\Leftrightarrow \\vec{AB} = \\vec{DC}$. Điểm $M$ chia đoạn theo tỉ số $\\vec{MA} = k\\vec{MB}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tìm đỉnh D của hình bình hành)</div>
+  <div class="content-box__body">
+    <p>Cho $A(0; 1), B(2; 4), C(5; 3)$. Tìm $D$ để $ABCD$ là hình bình hành.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (2; 3) = \\vec{DC} = (5 - x_D; 3 - y_D) \\Rightarrow D(3; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Tìm điểm chia tỉ lệ 2:1)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 2), B(4; 8)$. Tìm tọa độ điểm $M$ trên đoạn $AB$ sao cho $MA = 2 MB$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AM} = \\frac{2}{3}\\vec{AB} = \\frac{2}{3}(3; 6) = (2; 4) \\Rightarrow M(3; 6)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Tâm hình bình hành)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 2)$ và $C(5; 6)$ là hai đỉnh đối diện của HBH $ABCD$. Tìm tọa độ tâm $O$ của HBH.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $O$ là trung điểm $AC \\Rightarrow O(3; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Tích vô hướng, Góc giữa hai vectơ & Vuông góc</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>$\\vec{u} \\cdot \\vec{v} = x_1 x_2 + y_1 y_2$. Tích $= 0 \\Rightarrow \\vec{u} \\perp \\vec{v}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tính góc giữa 2 vectơ)</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{a} = (1; 2)$ và $\\vec{b} = (-2; 1)$. Tính tích vô hướng $\\vec{a} \\cdot \\vec{b}$ và góc giữa 2 vectơ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{a} \\cdot \\vec{b} = 1(-2) + 2(1) = 0$.</p>
+        <p>• Tích vô hướng bằng 0 $\\Rightarrow \\theta = 90^\\circ$ (hai vectơ vuông góc).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Tìm tham số m vuông góc)</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{u} = (m; 3)$ và $\\vec{v} = (2; -4)$. Tìm $m$ để $\\vec{u} \\perp \\vec{v}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $2m - 12 = 0 \\Rightarrow m = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Chứng minh tam giác vuông)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 1), B(3; 3), C(5; 1)$. Chứng minh tam giác $ABC$ vuông tại $B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{BA} = (-2; -2), \\vec{BC} = (2; -2)$.</p>
+        <p>• $\\vec{BA} \\cdot \\vec{BC} = (-2)(2) + (-2)(-2) = -4 + 4 = 0 \\Rightarrow \\triangle ABC$ vuông tại $B$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Tập hợp điểm M thỏa mãn đẳng thức vectơ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Quy về $|k \\vec{MI}| = C \\Rightarrow MI = R$ (đường tròn tâm $I$).</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Tập hợp điểm M là đường tròn)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Tìm tập hợp điểm $M$ thỏa $|\\vec{MA} + \\vec{MB}| = 4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $I$ là trung điểm $AB \\Rightarrow 2 MI = 4 \\Rightarrow MI = 2$.</p>
+        <p>• Đường tròn tâm $I$ bán kính $R = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Tập hợp điểm M là trung trực)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Tìm tập hợp điểm $M$ thỏa $|\\vec{MA} + \\vec{MB}| = |\\vec{MA} - \\vec{MB}|$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $2 MI = AB \\Rightarrow MI = AB/2$.</p>
+        <p>• Đường tròn đường kính $AB$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Tập hợp điểm M với trọng tâm G)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Tìm tập hợp điểm $M$ thỏa $|\\vec{MA} + \\vec{MB} + \\vec{MC}| = |\\vec{AB} - \\vec{AC}|$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $3 MG = CB \\Rightarrow MG = \\frac{BC}{3}$.</p>
+        <p>• Đường tròn tâm $G$ bán kính $R = BC/3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán Vật lý ứng dụng hợp lực, vận tốc & công</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Công $A = \\vec{F} \\cdot \\vec{d}$, hợp lực $\\vec{F} = \\vec{F}_1 + \\vec{F}_2$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Hợp lực kéo hai dây)</div>
+  <div class="content-box__body">
+    <p>Hai dây thừng kéo một vật với lực $F_1 = 300\\text{ N}$ và $F_2 = 400\\text{ N}$ vuông góc nhau. Tính độ lớn hợp lực $\\vec{F}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $F = \\sqrt{300^2 + 400^2} = 500\\text{ N}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tính công của lực đẩy)</div>
+  <div class="content-box__body">
+    <p>Lực đẩy $F = 60\\text{ N}$ song song mặt sàn làm vật dịch chuyển $8\\text{ m}$. Tính công thực hiện.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A = 60 \\times 8 \\times \\cos 0^\\circ = 480\\text{ J}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Vận tốc tổng hợp của máy bay)</div>
+  <div class="content-box__body">
+    <p>Máy bay giữ vận tốc $500\\text{ km/h}$ hướng Bắc, gió thổi với vận tốc $60\\text{ km/h}$ hướng Đông. Tính tốc độ thực tế của máy bay.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $v = \\sqrt{500^2 + 60^2} = \\sqrt{253600} \\approx 503.59\\text{ km/h}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp Chương IV</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Ôn tập Chương IV (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1.</strong> Cho $A(1; 2), B(3; 6), C(5; 2)$. Tìm tọa độ điểm $D$ để $ABCD$ là hình bình hành và tính tọa độ tâm $O$ của HBH này.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (2; 4) = \\vec{DC} = (5 - x_D; 2 - y_D) \\Rightarrow D(3; -2)$.</p>
+        <p>• Tâm $O$ là trung điểm $AC \\Rightarrow O(3; 2)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2.</strong> Cho $\\vec{a} = (2; 1)$ và $\\vec{b} = (m; -4)$. Tìm $m$ để: a) $\\vec{a} // \\vec{b}$; b) $\\vec{a} \\perp \\vec{b}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) Cùng phương: $\\frac{m}{2} = \\frac{-4}{1} \\Rightarrow m = -8$.</p>
+        <p>• b) Vuông góc: $2m - 4 = 0 \\Rightarrow m = 2$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3.</strong> Cho tam giác $ABC$ có $A(1; 3), B(2; 7), C(6; 5)$. Tính chu vi tam giác $ABC$ và diện tích $S$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $AB = \\sqrt{17}, BC = \\sqrt{20}, CA = \\sqrt{29}$. Chu vi $= \\sqrt{17} + \sqrt{20} + \sqrt{29}$.</p>
+        <p>• Diện tích $S = 7$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4.</strong> Cho tam giác $ABC$ có $AB = 3, AC = 4, BC = 5$. Tính tích vô hướng $\\vec{BA} \\cdot \\vec{BC}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Tam giác vuông tại $A \\Rightarrow \\cos B = \\frac{AB}{BC} = \\frac{3}{5}$.</p>
+        <p>• $\\vec{BA} \\cdot \\vec{BC} = BA \\cdot BC \\cos B = 3 \\times 5 \\times \\frac{3}{5} = 9$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5.</strong> Hai con tàu xuất phát từ cùng một cảng $O(0; 0)$ đi theo hướng $\\vec{v}_1 = (30; 40)\\text{ km/h}$ và $\\vec{v}_2 = (40; -30)\\text{ km/h}$. Chứng minh đường đi của hai tàu vuông góc nhau và tính khoảng cách giữa hai tàu sau 2 giờ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{v}_1 \\cdot \\vec{v}_2 = 30(40) + 40(-30) = 1200 - 1200 = 0 \\Rightarrow$ Hai đường đi vuông góc nhau.</p>
+        <p>• Tốc độ $v_1 = 50\\text{ km/h}, v_2 = 50\\text{ km/h}$. Sau 2 giờ, $d_1 = 100\\text{ km}, d_2 = 100\\text{ km}$.</p>
+        <p>• Khoảng cách $D = \\sqrt{100^2 + 100^2} = 100\\sqrt{2} \\approx 141.42\\text{ km}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương IV: Vectơ'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương IV: Vectơ'}
+  activeSlug="chuong-4/on-tap-chuong-4"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương IV</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-4/bai-11-tich-vo-huong/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 11: Tích vô hướng của hai vectơ</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-5/bai-12-so-gan-dung-sai-so/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Chương V - Bài 12: Số gần đúng và sai số</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C4OnTapJSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C4OnTapJSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-summary-c4')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-summary-c4', {
+        boundingbox: [-1, 6, 6, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const A = b.create('point', [1, 5], {name: 'A', color: '#059669'});
+      const B = b.create('point', [0, 0], {name: 'B', color: '#059669'});
+      const C = b.create('point', [5, 1], {name: 'C', color: '#059669'});
+      b.create('polygon', [A, B, C], {fillColor: '#34d399', fillOpacity: 0.2});
+
+      const G = b.create('point', [2, 2], {name: 'G(Trọng tâm)', color: '#dc2626'});
+      b.create('arrow', [[0,0], G], {strokeColor: '#dc2626', strokeWidth: 2});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C4OnTapJSXGraph);
+  } else {
+    initToan10C4OnTapJSXGraph();
+  }
+</script>

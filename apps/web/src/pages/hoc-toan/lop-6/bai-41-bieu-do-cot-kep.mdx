@@ -1,0 +1,325 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 41: Biểu đồ cột kép"
+description: "Cách vẽ và đọc biểu đồ cột kép - Toán 6 KNTT Chương IX"
+grade: "Lớp 6"
+chapter: "Chương IX: Dữ liệu và xác suất thực nghiệm"
+currentSlug: "lop6/bai-41-bieu-do-cot-kep"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import BieuDoCotKepInteractive from '../../../components/hoc-toan/thcs/interactive/BieuDoCotKepInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Biểu đồ cột kép dùng để làm gì?",
+    option_a: "So sánh hai bộ dữ liệu cùng một lúc",
+    option_b: "Vẽ hình",
+    option_c: "Tính toán",
+    option_d: "Viết văn",
+    correct_option: "A",
+    explanation: "Biểu đồ cột kép dùng để so sánh hai bộ dữ liệu cùng một lúc.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ cột kép khác biểu đồ cột đơn ở điểm nào?",
+    option_a: "Có hai cột cạnh nhau cho mỗi tiêu chí",
+    option_b: "Chỉ có một cột",
+    option_c: "Không có cột",
+    option_d: "Có ba cột",
+    correct_option: "A",
+    explanation: "Biểu đồ cột kép có hai cột cạnh nhau cho mỗi tiêu chí.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong biểu đồ cột kép, mỗi tiêu chí có mấy cột?",
+    option_a: "Hai cột",
+    option_b: "Một cột",
+    option_c: "Ba cột",
+    option_d: "Bốn cột",
+    correct_option: "A",
+    explanation: "Mỗi tiêu chí trong biểu đồ cột kép có hai cột cạnh nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai cột trong biểu đồ cột kép được phân biệt bằng gì?",
+    option_a: "Màu sắc khác nhau",
+    option_b: "Kích thước",
+    option_c: "Hình dạng",
+    option_d: "Vị trí",
+    correct_option: "A",
+    explanation: "Hai cột trong biểu đồ cột kép thường được phân biệt bằng màu sắc khác nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi nào nên dùng biểu đồ cột kép thay vì hai biểu đồ cột đơn?",
+    option_a: "Khi muốn so sánh trực tiếp hai bộ dữ liệu trên cùng biểu đồ",
+    option_b: "Luôn luôn",
+    option_c: "Khi dữ liệu quá nhiều",
+    option_d: "Khi không có thước kẻ",
+    correct_option: "A",
+    explanation: "Biểu đồ cột kép giúp so sánh trực tiếp hai bộ dữ liệu trên cùng một biểu đồ.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Lớp 6A: Nam 18, Nữ 17. Lớp 6B: Nam 16, Nữ 19. Lớp nào nhiều nữ hơn?",
+    option_a: "Lớp 6B (19 > 17)",
+    option_b: "Lớp 6A (17 > 19)",
+    option_c: "Bằng nhau",
+    option_d: "Không thể so sánh",
+    correct_option: "A",
+    explanation: "Lớp 6B có 19 nữ, nhiều hơn lớp 6A (17 nữ).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong biểu đồ cột kép, chú thích có vai trò gì?",
+    option_a: "Giải thích ý nghĩa từng màu sắc/loại cột",
+    option_b: "Trang trí thêm",
+    option_c: "Không cần thiết",
+    option_d: "Che bớt dữ liệu",
+    correct_option: "A",
+    explanation: "Chú thích giúp người xem hiểu ý nghĩa từng màu sắc hoặc loại cột trong biểu đồ.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "So sánh doanh thu hai cửa hàng qua 4 tháng. Tổng doanh thu A = 230 triệu, B = 250 triệu. Cửa hàng nào doanh thu cao hơn?",
+    option_a: "Cửa hàng B (250 > 230)",
+    option_b: "Cửa hàng A",
+    option_c: "Bằng nhau",
+    option_d: "Không đủ dữ liệu",
+    correct_option: "A",
+    explanation: "Tổng doanh thu B (250 triệu) lớn hơn A (230 triệu).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Biểu đồ cột kép có thể dùng để so sánh những gì?",
+    option_a: "Doanh thu hai cửa hàng qua các tháng",
+    option_b: "Điểm Toán và Văn của các học sinh",
+    option_c: "Số lượng nam nữ tham gia các hoạt động",
+    option_d: "Nhiệt độ ngày và đêm",
+    correct_options: ["A", "B", "C", "D"],
+    explanation: "Biểu đồ cột kép phù hợp để so sánh bất kỳ hai bộ dữ liệu nào có cùng tiêu chí.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Ưu điểm của biểu đồ cột kép so với hai biểu đồ cột riêng biệt?",
+    option_a: "So sánh trực tiếp dễ dàng hơn",
+    option_b: "Tiết kiệm không gian trình bày",
+    option_c: "Trực quan hơn khi đặt cạnh nhau",
+    option_d: "Chính xác hơn",
+    correct_options: ["A", "B", "C"],
+    explanation: "Biểu đồ cột kép giúp so sánh trực tiếp, tiết kiệm không gian và trực quan hơn.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "So sánh số lượng HS nam và nữ ở 4 lớp: 6A (Nam 18, Nữ 20), 6B (Nam 22, Nữ 16), 6C (Nam 19, Nữ 19), 6D (Nam 15, Nữ 23). a) Lập bảng thống kê. b) Lớp nào chênh lệch nam nữ lớn nhất? c) Lớp nào cân bằng nhất?",
+    answer: "a) Bảng 4 lớp với 2 cột Nam/Nữ. b) 6D chênh lệch lớn nhất (23-15=8). c) 6C cân bằng nhất (Nam=Nữ=19).",
+    explanation: "Lập bảng, tính chênh lệch |Nam-Nữ| từng lớp, so sánh.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Doanh thu hai cửa hàng X và Y trong 5 tháng: X(40,50,55,60,65), Y(45,48,52,58,70) triệu đồng. a) Lập bảng. b) Tổng doanh thu mỗi cửa hàng. c) Tháng nào X > Y? d) Tháng nào Y > X?",
+    answer: "a) Bảng 5 tháng, 2 cột X/Y. b) X=270, Y=273 triệu. c) X>Y: T2, T3, T4. d) Y>X: T1, T5.",
+    explanation: "Lập bảng đầy đủ, cộng tổng, so sánh từng tháng.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🔷 Biểu đồ cột kép — So sánh hai bộ dữ liệu</h3>
+
+Khi muốn so sánh hai bộ dữ liệu cùng một lúc, ta dùng biểu đồ cột kép!
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Biểu đồ cột kép</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">So sánh hai bộ dữ liệu</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔄</div>
+    <strong>Đối chiếu</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Dễ so sánh</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem">📖 1. Khái niệm biểu đồ cột kép</h3>
+
+<div class="box-dinh-nghia">
+
+**Biểu đồ cột kép** là biểu đồ dùng hai cột cạnh nhau để biểu diễn và so sánh hai bộ dữ liệu.
+
+Mỗi tiêu chí có hai cột: một cột cho bộ dữ liệu thứ nhất, một cột cho bộ dữ liệu thứ hai.
+
+</div>
+
+<h3 id="vi-du" style="margin-top:2rem;">📖 2. Ví dụ biểu đồ cột kép</h3>
+
+**Ví dụ:** So sánh số học sinh nam và nữ ở các lớp 6:
+
+| Lớp | Nam | Nữ |
+|---|---|---|
+| 6A | 18 | 17 |
+| 6B | 16 | 19 |
+| 6C | 17 | 18 |
+| 6D | 19 | 16 |
+
+Biểu đồ cột kép sẽ có:
+- Trục ngang: 6A, 6B, 6C, 6D
+- Trục dọc: Số học sinh (0 đến 20)
+- Mỗi lớp có hai cột cạnh nhau: một cột cho nam (màu xanh), một cột cho nữ (màu hồng)
+
+<h3 id="ung-dung" style="margin-top:2rem;">📖 3. Ứng dụng của biểu đồ cột kép</h3>
+
+- So sánh doanh thu của hai cửa hàng qua các tháng
+- So sánh điểm số của hai lớp ở các môn học
+- So sánh số lượng sản phẩm bán được của hai loại
+- So sánh chiều cao của nam và nữ ở các độ tuổi
+- So sánh lượng mưa của hai thành phố qua các tháng
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<BieuDoCotKepInteractive client:load />
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** So sánh doanh thu của hai cửa hàng A và B qua 4 tháng:
+
+- Tháng 1: A = 50 triệu, B = 45 triệu
+- Tháng 2: A = 55 triệu, B = 60 triệu
+- Tháng 3: A = 60 triệu, B = 55 triệu
+- Tháng 4: A = 65 triệu, B = 70 triệu
+
+a) Lập bảng thống kê
+
+b) Tháng nào cửa hàng B có doanh thu cao hơn A?
+
+c) Tính tổng doanh thu của mỗi cửa hàng
+
+**📝 Bài toán 2:** So sánh chiều cao trung bình (cm) của nam và nữ lớp 6A theo độ tuổi:
+
+- 11 tuổi: Nam 145, Nữ 147
+- 12 tuổi: Nam 150, Nữ 151
+- 13 tuổi: Nam 158, Nữ 155
+
+a) Lập bảng thống kê
+
+b) Ở độ tuổi nào nữ cao hơn nam?
+
+c) Nam phát triển mạnh nhất ở độ tuổi nào?
+
+**📝 Bài toán 3:** So sánh số lượng sách bán được của hai thể loại Truyện tranh và Tiểu thuyết qua 4 quý:
+
+- Quý 1: Truyện tranh 200, Tiểu thuyết 150
+- Quý 2: Truyện tranh 180, Tiểu thuyết 160
+- Quý 3: Truyện tranh 220, Tiểu thuyết 140
+- Quý 4: Truyện tranh 250, Tiểu thuyết 180
+
+a) Lập bảng thống kê
+
+b) Quý nào bán nhiều truyện tranh nhất?
+
+c) Thể loại nào bán được nhiều hơn tổng cộng?
+
+</VanDung>
+
+### Bài tập tự luận
+
+**Bài 1:** So sánh điểm Toán và Văn của 5 học sinh: An(8,7), Bình(7,8), Chi(9,8), Dũng(6,7), Hoa(8,9). Lập bảng và vẽ biểu đồ cột kép.
+
+**Bài 2:** Số lượng HS nam nữ thích thể thao: Bóng đá(Nam 20, Nữ 5), Bóng chuyền(Nam 10, Nữ 15), Cầu lông(Nam 12, Nữ 18). Lập bảng, môn nào chênh lệch lớn nhất?
+
+**Bài 3:** Doanh thu hai cửa hàng X,Y qua 5 tháng: X(40,50,55,60,65), Y(45,48,52,58,70). Tính tổng mỗi cửa hàng. Tháng nào X > Y?
+
+**Bài 4:** Lượng mưa (mm) hai thành phố A,B trong 6 tháng: A(120,100,80,60,90,150), B(100,120,90,70,80,130). Lập bảng và so sánh.
+
+**Bài 5:** SốHS thi học kỳ giỏi Toán và Anh của 4 lớp: 6A(Toán 8, Anh 6), 6B(Toán 10, Anh 8), 6C(Toán 7, Anh 9), 6D(Toán 12, Anh 5). Lập bảng, lớp nào giỏi Toán nhất?
+
+**Bài 6:** Số lượng khách hai nhà hàng X,Y qua 5 ngày: X(50,60,45,70,80), Y(55,50,60,65,75). Tính tổng, trung bình mỗi nhà hàng.
+
+**Bài 7:** Chi phí ăn uống và vui chơi của 2 gia đình trong 4 tuần: GĐ1(Ăn 2, VC 1), GĐ2(Ăn 3, VC 2) triệu đồng. GĐ nào chi nhiều hơn?
+
+**Bài 8:** Temperature trung bình ngày/đêm ở Hà Nội và TP.HCM: HN(30,24), HCM(33,26)°C. Tính chênh lệch ngày-đêm mỗi thành phố.
+
+**Bài 9:** SốHS giỏi và khá của 3 lớp: 6A(Giỏi 15, Khá 20), 6B(Giỏi 18, Khá 17), 6C(Giỏi 12, Khá 22). Lớp nào tỷ lệ giỏi cao nhất?
+
+**Bài 10:** Doanh thu online và tại cửa hàng của công ty qua 4 quý: Online(100,120,150,180), Cửa hàng(200,180,160,140) triệu. xu hướng ra sao?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** Bảng 5 học sinh, 2 cột Toán/Văn. Chi giỏi Toán nhất (9), Hoa giỏi Văn nhất (9).
+
+**Bài 2:** Bóng đá chênh lệch lớn nhất (Nam 20 > Nữ 5, chênh 15).
+
+**Bài 3:** X = 270, Y = 273 triệu. X > Y ở T2(50>48), T3(55>52), T4(60>58).
+
+**Bài 4:** Tổng A = 600, B = 590 mm. A mưa nhiều hơn tổng.
+
+**Bài 5:** 6D giỏi Toán nhất (12 HS).
+
+**Bài 6:** Tổng X = 305, TB = 61; Tổng Y = 305, TB = 61. Bằng nhau.
+
+**Bài 7:** GĐ1: 4 triệu; GĐ2: 5 triệu. GĐ2 chi nhiều hơn.
+
+**Bài 8:** HN chênh 6°C; HCM chênh 7°C. HCM chênh lệch lớn hơn.
+
+**Bài 9:** 6A: 15/35 = 42,9%; 6B: 18/35 = 51,4%; 6C: 12/34 = 35,3%. 6B tỷ lệ giỏi cao nhất.
+
+**Bài 10:** Online tăng dần (100→180), Cửa hàng giảm dần (200→140). Xu hướng: Online tăng, Cửa hàng giảm.
+
+</div>
+</details>
+
+<GhiNho>
+
+- **Biểu đồ cột kép:** Dùng hai cột cạnh nhau để so sánh hai bộ dữ liệu
+- **Cách vẽ:** Vẽ trục → Chia độ → Ghi tiêu chí → Vẽ hai cột → Dùng hai màu → Ghi chú thích
+- **Ưu điểm:** Dễ so sánh hai bộ dữ liệu cùng lúc, trực quan
+
+</GhiNho>

@@ -1,0 +1,363 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài Ôn tập Chương 5: Dữ liệu và biểu diễn dữ liệu"
+description: "Hệ thống hóa toàn bộ kiến thức Thu thập, Phân loại, Biểu diễn và Phân tích Dữ liệu Thống kê - Toán 8 KNTT Chương 5"
+grade: "Lớp 8"
+chapter: "Chương 5: Dữ liệu và biểu diễn dữ liệu"
+currentSlug: "lop8/bai-on-tap-chuong-5"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong5Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong5Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Dữ liệu thu thập được bao gồm hai loại chính là:",
+    option_a: "Dữ liệu định tính và Dữ liệu định lượng",
+    option_b: "Dữ liệu số và Dữ liệu bảng",
+    option_c: "Dữ liệu hợp lý và Dữ liệu không hợp lý",
+    option_d: "Dữ liệu cột và Dữ liệu tròn",
+    correct_option: "A",
+    explanation: "Dữ liệu thống kê phân thành 2 nhóm lớn: Định tính (chữ) và Định lượng (số).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi muốn biểu diễn tỉ lệ phần trăm các thành phần trong toàn thể 100%, ta nên ưu tiên chọn loại biểu đồ nào?",
+    option_a: "Biểu đồ hình quạt tròn",
+    option_b: "Biểu đồ cột đơn",
+    option_c: "Biểu đồ đoạn thẳng",
+    option_d: "Bảng số liệu thô",
+    correct_option: "A",
+    explanation: "Biểu đồ quạt tròn tối ưu nhất cho tỉ lệ %.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi muốn theo dõi diễn biến sự thay đổi của giá sản phẩm qua các tháng trong năm, ta nên chọn loại biểu đồ nào?",
+    option_a: "Biểu đồ đoạn thẳng",
+    option_b: "Biểu đồ hình quạt tròn",
+    option_c: "Biểu đồ cột đôi",
+    option_d: "Biểu đồ ô vuông",
+    correct_option: "A",
+    explanation: "Biểu đồ đoạn thẳng thể hiện xu hướng thay đổi qua thời gian.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một biểu đồ hình quạt tròn có 4 phần. Góc ở tâm của 3 phần lần lượt là 90°, 108°, 72°. Góc ở tâm của phần thứ tư là:",
+    option_a: "$90°$",
+    option_b: "$80°$",
+    option_c: "$100°$",
+    option_d: "$60°$",
+    correct_option: "A",
+    explanation: "Tổng các góc ở tâm $= 360° \Rightarrow$ Góc thứ tư $= 360° - (90° + 108° + 72°) = 90°$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dãy dữ liệu nào sau đây CHỨA GIÁ TRỊ KHÔNG HỢP LÝ về chiều cao học sinh lớp 8 (m)?",
+    option_a: "1.52; 1.58; 3.20; 1.60",
+    option_b: "1.50; 1.55; 1.62; 1.58",
+    option_c: "1.48; 1.52; 1.65; 1.56",
+    option_d: "1.54; 1.61; 1.59; 1.57",
+    correct_option: "A",
+    explanation: "Giá trị `3.20` m không hợp lý đối với chiều cao người.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những công việc nào sau đây thuộc quy trình xử lý dữ liệu thống kê?",
+    option_a: "Thu thập dữ liệu",
+    option_b: "Phân loại dữ liệu và kiểm tra tính hợp lý",
+    option_c: "Biểu diễn dữ liệu bằng bảng, biểu đồ",
+    option_d: "Phân tích dữ liệu và rút ra kết luận",
+    correct_option: "A,B,C,D",
+    explanation: "Cả A, B, C, D tạo thành quy trình xử lý dữ liệu thống kê hoàn chỉnh.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho biểu đồ quạt tròn biểu diễn tỉ lệ học sinh thích các môn học. Môn Toán chiếm 30%. Tính số đo góc ở tâm tương ứng với môn Toán (độ).",
+    correct_option: "108",
+    explanation: "Góc ở tâm $= 30\\% \\cdot 360° = 0.3 \\cdot 360° = 108°$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ cột kép thường được dùng để:",
+    option_a: "So sánh hai tập dữ liệu cùng loại của hai nhóm đối tượng",
+    option_b: "Biểu diễn cơ cấu tỉ lệ %",
+    option_c: "Thay thế biểu đồ đường",
+    option_d: "Tính diện tích hình tròn",
+    correct_option: "A",
+    explanation: "Biểu đồ cột kép dùng để so sánh song song 2 bộ số liệu.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Mốt (Mode) của dãy dữ liệu là gì?",
+    option_a: "Giá trị xuất hiện với tần số nhiều nhất trong dãy số liệu",
+    option_b: "Giá trị trung bình cộng",
+    option_c: "Giá trị nằm chính giữa",
+    option_d: "Hiệu giữa giá trị lớn nhất và nhỏ nhất",
+    correct_option: "A",
+    explanation: "Định nghĩa mốt của dãy số liệu.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tỉ lệ tăng trưởng phần trăm (%) được tính bằng:",
+    option_a: "$\\dfrac{\\text{Số sau} - \\text{Số trước}}{\\text{Số trước}} \\cdot 100\\%$",
+    option_b: "$\\dfrac{\\text{Số trước} - \\text{Số sau}}{\\text{Số sau}} \\cdot 100\\%$",
+    option_c: "$\\dfrac{\\text{Số sau}}{\\text{Số trước}} \\cdot 100\\%$",
+    option_d: "$\\dfrac{\\text{Số trước}}{\\text{Số sau}} \\cdot 100\\%$",
+    correct_option: "A",
+    explanation: "Công thức tính tốc độ/tỉ lệ tăng trưởng %.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Ôn tập hệ thống kiến thức Chương 5
+
+Chương 5 hoàn thiện năng lực xử lý dữ liệu thống kê từ A đến Z: **Thu thập $\rightarrow$ Phân loại $\rightarrow$ Kiểm tra tính hợp lý $\rightarrow$ Biểu diễn bằng Bảng/Biểu đồ $\rightarrow$ Phân tích rút ra bài học**. Hãy cùng ôn tập hệ thống hóa toàn bộ kiến thức nhé!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Sơ đồ tư duy & Các dạng toán trọng tâm
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="600" height="320" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+  <rect x="200" y="10" width="200" height="40" rx="8" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="300" y="35" text-anchor="middle" font-size="15" font-weight="bold" fill="white">QUY TRÌNH XỬ LÝ DỮ LIỆU</text>
+
+  <line x1="300" y1="50" x2="90" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="230" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="370" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="510" y2="100" stroke="#475569" stroke-width="2"/>
+
+  <rect x="20" y="100" width="130" height="180" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="85" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">1. THU THẬP</text>
+  <text x="30" y="155" font-size="12" fill="#1e3a8a">• Trực tiếp:</text>
+  <text x="30" y="175" font-size="11" fill="#1e3a8a">Hỏi, đo, đếm</text>
+  <text x="30" y="205" font-size="12" fill="#1e3a8a">• Gián tiếp:</text>
+  <text x="30" y="225" font-size="11" fill="#1e3a8a">Sách, mạng</text>
+
+  <rect x="160" y="100" width="130" height="180" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="225" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">2. PHÂN LOẠI</text>
+  <text x="170" y="155" font-size="12" fill="#14532d">• Định tính:</text>
+  <text x="170" y="175" font-size="11" fill="#14532d">Có/không thứ tự</text>
+  <text x="170" y="205" font-size="12" fill="#14532d">• Định lượng:</text>
+  <text x="170" y="225" font-size="11" fill="#14532d">Rời rạc/Liên tục</text>
+
+  <rect x="300" y="100" width="140" height="180" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="370" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">3. BIỂU DIỄN</text>
+  <text x="310" y="155" font-size="12" fill="#78350f">• Bảng thống kê</text>
+  <text x="310" y="180" font-size="12" fill="#78350f">• Biểu đồ cột</text>
+  <text x="310" y="205" font-size="12" fill="#78350f">• Biểu đồ quạt</text>
+  <text x="310" y="230" font-size="12" fill="#78350f">• Đoạn thẳng</text>
+
+  <rect x="450" y="100" width="130" height="180" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="515" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#9d174d">4. PHÂN TÍCH</text>
+  <text x="460" y="155" font-size="12" fill="#831843">• Tìm Min/Max</text>
+  <text x="460" y="180" font-size="12" fill="#831843">• So sánh tỉ lệ</text>
+  <text x="460" y="205" font-size="12" fill="#831843">• Tìm xu hướng</text>
+  <text x="460" y="230" font-size="12" fill="#831843">• Kết luận</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ tư duy toàn bộ Chương 5: Dữ liệu và Biểu diễn dữ liệu</em></p>
+</div>
+
+---
+
+#### 1. Bảng tóm tắt các tiêu chí lựa chọn biểu đồ
+
+| Mục đích biểu diễn | Dạng biểu đồ khuyến nghị | Công thức quan trọng |
+| :--- | :--- | :--- |
+| **So sánh số lượng** | Biểu đồ cột (đơn / kép) | Độ cao cột tỉ lệ thuận với giá trị |
+| **Tỉ lệ phần trăm (%)** | Biểu đồ hình quạt tròn | Góc ở tâm $\alpha = x\% \cdot 360^\circ$ |
+| **Xu hướng theo thời gian** | Biểu đồ đoạn thẳng | Tăng trưởng $\% = \dfrac{B - A}{A} \cdot 100\%$ |
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Thử thách tổng hợp Ôn tập Chương 5</h3>
+
+<OnTapChuong5Interactive client:load />
+
+</LuyenTap>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Lập kế hoạch phát triển kinh doanh cửa hàng thời trang):** Chủ một cửa hàng thời trang thu thập dữ liệu doanh thu 4 quý năm 2023: Q1 (200 triệu), Q2 (250 triệu), Q3 (220 triệu), Q4 (330 triệu).
+
+a) Vẽ sơ lược xu hướng doanh thu và tính tổng doanh thu cả năm.  
+b) Tính tốc độ tăng trưởng doanh thu Q4 so với Q1.  
+c) Đưa ra nhận xét và định hướng kinh doanh cho năm 2024.
+
+**Lời giải:**  
+a) Tổng doanh thu $= 200 + 250 + 220 + 330 = 1000$ triệu đồng ($1$ tỉ đồng).  
+b) Tốc độ tăng trưởng Q4 so với Q1 $= \dfrac{330 - 200}{200} \cdot 100\% = 65\%$.  
+c) Nhận xét: Q4 có doanh thu bùng nổ mạnh nhất (do mùa lễ hội/Tết). Định hướng: Tập trung nhập nguồn hàng phong phú và đẩy mạnh marketing từ quý 3 chuẩn bị cho quý 4 năm 2024.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- Thành thạo 4 bước: Thu thập $\rightarrow$ Phân loại $\rightarrow$ Biểu diễn $\rightarrow$ Phân tích.
+- Thuần thục chuyển đổi giữa tỉ lệ % và góc ở tâm hình quạt tròn ($\alpha = x\% \cdot 360^\circ$).
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Phân loại dữ liệu tổng hợp):** Hãy phân loại các dữ liệu thu được sau:
+
+a) Thương hiệu máy tính yêu thích của 40 học sinh.  
+b) Số tiền chi tiêu hàng ngày của học sinh (nghìn đồng).  
+c) Xếp loại đạo đức cuối năm (Tốt, Khá, Đạt, Chưa đạt).  
+d) Nhiệt độ trung bình các tháng tại Hà Nội.  
+e) Tốc độ chạy 100m của các vận động viên (giây).  
+f) Nơi sinh của các thành viên trong câu lạc bộ.
+
+**Bài 2 (Dễ — Kiểm tra tính hợp lý):** Chỉ ra các điểm không hợp lý trong các dãy dữ liệu:
+
+a) Số lượng con trong gia đình: `2; 3; 1; -1; 4`.  
+b) Điểm thi học kỳ: `8; 9; 10; 12; 7.5`.  
+c) Tỉ lệ phần trăm các thành phần trong biểu đồ quạt: `40%; 30%; 20%; 20%`.  
+d) Năm sinh của học sinh lớp 8: `2010; 2011; 2010; 2025`.  
+e) Kích thước chiều cao học sinh (cm): `155; 160; 15.5; 158`.  
+f) Trình độ ngoại ngữ: `A1; A2; B1; 100; B2`.
+
+**Bài 3 (Trung bình — Chuyển đổi tỉ lệ % và số đo góc ở tâm):**
+
+a) Tính góc ở tâm cho tỉ lệ $15\%$.  
+b) Tính góc ở tâm cho tỉ lệ $30\%$.  
+c) Tính góc ở tâm cho tỉ lệ $45\%$.  
+d) Một góc ở tâm $126^\circ$ tương ứng tỉ lệ bao nhiêu %?  
+e) Một góc ở tâm $162^\circ$ tương ứng tỉ lệ bao nhiêu %?  
+f) Một góc ở tâm $18^\circ$ tương ứng tỉ lệ bao nhiêu %?
+
+**Bài 4 (Trung bình — Biểu diễn bằng bảng và tính tỉ lệ):** Cho số liệu điểm tổng kết môn Toán của 40 học sinh lớp 8A: Điểm 9-10 (10 bạn), Điểm 7-8 (18 bạn), Điểm 5-6 (10 bạn), Dưới 5 (2 bạn).
+
+a) Lập bảng thống kê số lượng và tỉ lệ phần trăm từng loại điểm.  
+b) Tính số đo góc ở tâm tương ứng để vẽ biểu đồ quạt tròn.
+
+**Bài 5 (Trung bình — Phân tích xu hướng từ biểu đồ đoạn thẳng):** Doanh số bán xe máy điện qua các tháng: Th1 (50 xe), Th2 (60 xe), Th3 (80 xe), Th4 (100 xe), Th5 (120 xe), Th6 (150 xe).
+
+a) Nhận xét về xu hướng tiêu thụ xe máy điện.  
+b) Tính số xe bán được trung bình mỗi tháng.  
+c) Tính tỉ lệ tăng trưởng doanh số tháng 6 so với tháng 1 (%).
+
+**Bài 6 (Khá — So sánh từ biểu đồ cột kép):** Biểu đồ cột kép thể hiện sản lượng lúa (triệu tấn) của hai vùng A và B: 2021 (Vùng A: 12, Vùng B: 15), 2022 (Vùng A: 14, Vùng B: 16), 2023 (Vùng A: 15, Vùng B: 18).
+
+a) Tính tổng sản lượng lúa của cả hai vùng qua 3 năm.  
+b) So sánh tốc độ tăng trưởng sản lượng của Vùng A và Vùng B từ 2021 đến 2023.
+
+**Bài 7 (Khá — Phát hiện giá trị nhiễu và xử lý dữ liệu):** Dãy số liệu thời gian đi từ nhà đến trường của một học sinh trong 10 ngày (phút): `15; 14; 16; 15; 120; 15; 14; 16; 15; 14`.
+
+a) Phát hiện giá trị bất thường và nêu lý do thực tế có thể xảy ra (ví dụ xe hỏng, tắc đường nghiêm trọng).  
+b) Tính thời gian đi học trung bình có gồm và không gồm giá trị bất thường.
+
+**Bài 8 (Khá - Nâng cao — Đánh giá tính đại diện của mẫu):** Một công ty nghiên cứu thị trường muốn đánh giá nhu cầu mua điện thoại di động giá rẻ dưới 5 triệu đồng. Họ tiến hành phát phiếu hỏi tại cửa hàng điện thoại đắt tiền cao cấp tại trung tâm thành phố. Đánh giá tính đại diện của mẫu thu thập và đề xuất cải tiến.
+
+**Bài 9 (Ứng dụng thực tế 1 — Phân tích cơ cấu nguồn thu ngân sách):** Cơ cấu thu ngân sách một địa phương: Thu từ thuế/phí (60%), Thu từ đất đai (25%), Thu khác (15%). Tính góc ở tâm để vẽ biểu đồ quạt tròn minh họa cho báo cáo HĐND.
+
+**Bài 10 (Ứng dụng thực tế 2 — Tối ưu hóa kế hoạch sản xuất nông nghiệp):** Năng suất lúa vụ Đông Xuân các năm (tạ/ha): 2020 (60), 2021 (62), 2022 (65), 2023 (68).
+
+a) Tính năng suất trung bình và tốc độ tăng trưởng năng suất qua các năm.  
+b) Dự báo năng suất lúa năm 2024 nếu tốc độ tăng trưởng được duy trì.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) Định tính không thứ tự.
+b) Định lượng rời rạc.
+c) Định tính có thứ tự.
+d) Định lượng liên tục.
+e) Định lượng liên tục.
+f) Định tính không thứ tự.
+
+**Bài 2:**
+a) `-1` không hợp lý.
+b) `12` không hợp lý.
+c) Tổng $= 110\% \neq 100\%$ (không hợp lý).
+d) `2025` không hợp lý.
+e) `15.5` cm quá nhỏ so với học sinh lớp 8.
+f) `100` không hợp lý.
+
+**Bài 3:**
+a) $54^\circ$.
+b) $108^\circ$.
+c) $162^\circ$.
+d) $35\%$.
+e) $45\%$.
+f) $5\%$.
+
+**Bài 4:**
+a) Điểm 9-10: $25\%$; 7-8: $45\%$; 5-6: $25\%$; Dưới 5: $5\%$.
+b) Góc tương ứng: $90^\circ; 162^\circ; 90^\circ; 18^\circ$.
+
+**Bài 5:**
+a) Xu hướng tăng liên tục qua các tháng.
+b) Trung bình $= (50 + 60 + 80 + 100 + 120 + 150) : 6 = 93.33$ xe/tháng.
+c) $\% = \dfrac{150 - 50}{50} \cdot 100\% = 200\%$.
+
+**Bài 6:**
+a) Tổng Vùng A $= 41$ triệu tấn. Tổng Vùng B $= 49$ triệu tấn. Tổng cả 2 vùng $= 90$ triệu tấn.
+b) Vùng A tăng $\dfrac{15-12}{12} = 25\%$. Vùng B tăng $\dfrac{18-15}{15} = 20\%$. Vùng A tăng nhanh hơn.
+
+**Bài 7:**
+a) Giá trị `120` bất thường (tắc đường/xe hỏng).
+b) Gồm 120: $25.9$ phút. Loại 120: $14.89$ phút (chuẩn hơn).
+
+**Bài 8:**
+Mẫu không có tính đại diện vì khách mua ở cửa hàng cao cấp thường có thu nhập cao, ít nhu cầu mua máy dưới 5 triệu. Nên khảo sát ngẫu nhiên ở các trường học, khu công nghiệp và đại lý phổ thông.
+
+**Bài 9:**
+Thuế/phí: $216^\circ$; Đất đai: $90^\circ$; Khác: $54^\circ$.
+
+**Bài 10:**
+a) Năng suất trung bình $= 63.75$ tạ/ha. Tăng đều khoảng $2 - 3$ tạ/ha mỗi năm.
+b) Dự báo 2024 năng suất khoảng $70 - 71$ tạ/ha.
+
+</div>
+</details>

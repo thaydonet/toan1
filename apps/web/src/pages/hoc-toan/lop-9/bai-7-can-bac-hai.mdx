@@ -1,0 +1,505 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 7: Căn bậc hai và căn thức bậc hai"
+description: "Khái niệm căn bậc hai số học, điều kiện xác định của căn thức bậc hai và hằng đẳng thức căn A bình bằng trị tuyệt đối A - Toán 9 KNTT Chương 3"
+grade: "Lớp 9"
+chapter: "Chương III: Căn bậc hai và căn bậc ba"
+currentSlug: "lop9/bai-7-can-bac-hai"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import CanBacHaiInteractive from '../../../components/hoc-toan/thcs/interactive/CanBacHaiInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Căn bậc hai số học của 25 là:",
+    option_a: "5",
+    option_b: "-5",
+    option_c: "$\pm 5$",
+    option_d: "625",
+    correct_option: "A",
+    explanation: "Căn bậc hai số học của số không âm $a$ là số không âm $x$ sao cho $x^2 = a$. Do đó $\\sqrt{25} = 5$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Căn thức bậc hai $\\sqrt{x - 3}$ xác định (có nghĩa) khi nào?",
+    option_a: "$x > 3$",
+    option_b: "$x \\ge 3$",
+    option_c: "$x \\le 3$",
+    option_d: "$x \\neq 3$",
+    correct_option: "B",
+    explanation: "Căn thức $\\sqrt{A}$ xác định khi và chỉ khi biểu thức dưới dấu căn không âm: $A \\ge 0 \\Leftrightarrow x - 3 \\ge 0 \\Leftrightarrow x \\ge 3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Với số thực $a$ bất kỳ, biểu thức $\\sqrt{a^2}$ luôn bằng:",
+    option_a: "$a$",
+    option_b: "$-a$",
+    option_c: "$|a|$",
+    option_d: "$a^2$",
+    correct_option: "C",
+    explanation: "Theo hằng đẳng thức căn thức bậc hai: $\\sqrt{A^2} = |A|$ với mọi biểu thức $A$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giá trị của biểu thức $\\sqrt{(2 - \\sqrt{5})^2}$ là:",
+    option_a: "$2 - \\sqrt{5}$",
+    option_b: "$\\sqrt{5} - 2$",
+    option_c: "$2 + \\sqrt{5}$",
+    option_d: "$-(2 + \\sqrt{5})$",
+    correct_option: "B",
+    explanation: "$\\sqrt{(2 - \\sqrt{5})^2} = |2 - \\sqrt{5}|$. Vì $2 = \\sqrt{4} < \\sqrt{5}$ nên $2 - \\sqrt{5} < 0$, suy ra $|2 - \\sqrt{5}| = \\sqrt{5} - 2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "So sánh hai căn bậc hai $\\sqrt{7}$ và 3:",
+    option_a: "$\\sqrt{7} > 3$",
+    option_b: "$\\sqrt{7} < 3$",
+    option_c: "$\\sqrt{7} = 3$",
+    option_d: "Không so sánh được",
+    correct_option: "B",
+    explanation: "Ta có $3 = \\sqrt{9}$. Vì $7 < 9 \\Rightarrow \\sqrt{7} < \\sqrt{9} = 3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tập nghiệm của phương trình $\\sqrt{x} = 4$ là:",
+    option_a: "$x = 2$",
+    option_b: "$x = 16$",
+    option_c: "$x = \\pm 16$",
+    option_d: "$x = 8$",
+    correct_option: "B",
+    explanation: "ĐKXĐ: $x \\ge 0$. Bình phương hai vế: $x = 4^2 = 16$ (thỏa mãn ĐKXĐ).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những khẳng định nào sau đây là ĐÚNG?",
+    option_a: "Số âm không có căn bậc hai",
+    option_b: "Số 0 có đúng một căn bậc hai là 0",
+    option_c: "Số dương $a$ có đúng hai căn bậc hai là $\\sqrt{a}$ và $-\\sqrt{a}$",
+    option_d: "$\\sqrt{(-5)^2} = -5$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng theo lý thuyết SGK. D sai vì $\\sqrt{(-5)^2} = |-5| = 5$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Các căn thức nào sau đây xác định với mọi giá trị $x \\in \\mathbb{R}$?",
+    option_a: "$\\sqrt{x^2 + 1}$",
+    option_b: "$\\sqrt{-x^2}$",
+    option_c: "$\\sqrt{(x-2)^2}$",
+    option_d: "$\\sqrt{x^2 + 4x + 5}$",
+    correct_option: "A,C,D",
+    explanation: "A: $x^2 + 1 \\ge 1 > 0$. C: $(x-2)^2 \\ge 0$. D: $x^2 + 4x + 5 = (x+2)^2 + 1 \\ge 1 > 0$. Cả A, C, D xác định $\\forall x$. B chỉ xác định khi $x = 0$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tính giá trị của biểu thức $A = \\sqrt{36} - \\sqrt{16} + \\sqrt{0}$.",
+    correct_option: "2",
+    explanation: "$A = 6 - 4 + 0 = 2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tìm giá trị nhỏ nhất của biểu thức $P = \\sqrt{x - 4} + 7$.",
+    correct_option: "7",
+    explanation: "ĐKXĐ: $x \\ge 4$. Vì $\\sqrt{x-4} \\ge 0 \\Rightarrow P \\ge 7$. Dấu '=' xảy ra khi $x = 4$. GTNN bằng 7.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">📐 Từ Cạnh hình vuông đến Phép toán Căn bậc hai</h3>
+
+Bài toán hình học cổ điển: Một thửa đất hình vuông có diện tích $S = 49\text{ m}^2$. Hỏi cạnh của thửa đất đó bằng bao nhiêu mét?
+
+Ta gọi độ dài cạnh hình vuông là $a > 0$. Theo công thức diện tích:
+$$a^2 = 49 \quad \Rightarrow \quad a = \sqrt{49} = 7\text{ m}$$
+
+Phép toán tìm số không âm $a$ khi biết $a^2$ được gọi là **phép khai căn bậc hai**.
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="360" height="160" viewBox="0 0 360 160" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Square */}
+  <rect x="40" y="30" width="100" height="100" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="90" y="85" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">S = 49 m²</text>
+  <text x="90" y="20" font-size="12" fill="#d97706" text-anchor="middle">cạnh a = ?</text>
+
+  <line x1="175" y1="80" x2="225" y2="80" stroke="#2563eb" stroke-width="3"/>
+  <polygon points="225,80 215,74 215,86" fill="#2563eb"/>
+  <text x="200" y="70" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">Khai căn</text>
+
+  {/* Output */}
+  <g transform="translate(245, 45)">
+    <rect width="90" height="70" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+    <text x="45" y="42" font-size="16" font-weight="bold" fill="#1d4ed8" text-anchor="middle">a = 7 m</text>
+  </g>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="can-bac-hai-so-hoc">📖 1. Căn bậc hai số học</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:**
+- Căn bậc hai của một số không âm $a$ là số $x$ sao cho $x^2 = a$.
+- Với số dương $a$, có đúng **hai căn bậc hai** là hai số đối nhau: số dương ký hiệu là $\sqrt{a}$ (gọi là **căn bậc hai số học** của $a$) và số âm ký hiệu là $-\sqrt{a}$.
+- Số 0 có đúng một căn bậc hai là 0: $\sqrt{0} = 0$.
+
+$$\text{Với } a \ge 0: \quad x = \sqrt{a} \Leftrightarrow \begin{cases} x \ge 0 \\ x^2 = a \end{cases}$$
+
+**So sánh hai căn bậc hai số học:**
+Với hai số không âm $a, b$:
+$$a < b \quad \Leftrightarrow \quad \sqrt{a} < \sqrt{b}$$
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Căn bậc hai số học:**
+
+- **Ví dụ 1:** Tìm căn bậc hai số học của 81 và 0,64.
+  - *Giải:* 
+    - Căn bậc hai số học của 81 là $\sqrt{81} = 9$ (vì $9 \ge 0$ và $9^2 = 81$).
+    - Căn bậc hai số học của 0,64 là $\sqrt{0,64} = 0,8$ (vì $0,8 \ge 0$ và $0,8^2 = 0,64$).
+
+- **Ví dụ 2:** Tìm hai căn bậc hai của số 16.
+  - *Giải:* Số 16 có hai căn bậc hai là $\sqrt{16} = 4$ và $-\sqrt{16} = -4$.
+
+- **Ví dụ 3:** So sánh 4 và $\sqrt{15}$.
+  - *Giải:* Ta có $4 = \sqrt{16}$. Vì $16 > 15 \Rightarrow \sqrt{16} > \sqrt{15} \Rightarrow 4 > \sqrt{15}$.
+
+</div>
+
+<h3 id="can-thuc-bac-hai" style="margin-top:2rem;">📖 2. Căn thức bậc hai và hằng đẳng thức $\sqrt{A^2} = |A|$</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Căn thức bậc hai:**
+- Với $A$ là một biểu thức đại số, người ta gọi $\sqrt{A}$ là **căn thức bậc hai** của $A$.
+- $\sqrt{A}$ **xác định (có nghĩa)** khi và chỉ khi $A$ nhận giá trị không âm:
+  $$\sqrt{A} \text{ xác định} \quad \Leftrightarrow \quad A \ge 0$$
+
+**2. Hằng đẳng thức $\sqrt{A^2} = |A|$:**
+- Với mọi biểu thức $A$, ta luôn có:
+  $$\sqrt{A^2} = |A| = \begin{cases} A & \text{nếu } A \ge 0 \\ -A & \text{nếu } A < 0 \end{cases}$$
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Căn thức bậc hai:**
+
+- **Ví dụ 1:** Tìm $x$ để căn thức $\sqrt{3x - 6}$ xác định.
+  - *Giải:* Căn thức xác định khi $3x - 6 \ge 0 \Leftrightarrow 3x \ge 6 \Leftrightarrow x \ge 2$.
+
+- **Ví dụ 2:** Rút gọn biểu thức $A = \sqrt{(x - 3)^2}$ với $x \ge 3$.
+  - *Giải:* $A = |x - 3|$. Vì $x \ge 3 \Rightarrow x - 3 \ge 0 \Rightarrow |x - 3| = x - 3$. Vậy $A = x - 3$.
+
+- **Ví dụ 3:** Rút gọn biểu thức $B = \sqrt{4 - 2\sqrt{3}}$.
+  - *Giải:* Phân tích biểu thức dưới dấu căn thành dạng bình phương:  
+    $4 - 2\sqrt{3} = 3 - 2\sqrt{3} + 1 = (\sqrt{3} - 1)^2$.  
+    $B = \sqrt{(\sqrt{3} - 1)^2} = |\sqrt{3} - 1|$.  
+    Vì $\sqrt{3} > 1 \Rightarrow \sqrt{3} - 1 > 0 \Rightarrow B = \sqrt{3} - 1$.
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Tính giá trị căn bậc hai số học và so sánh căn bậc hai**
+- **Phương pháp:** Đưa số nguyên $k$ về dạng $\sqrt{k^2}$, sau đó dùng tính chất $a < b \Leftrightarrow \sqrt{a} < \sqrt{b}$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Tính giá trị $A = \sqrt{144} - \sqrt{49} + \sqrt{121}$.
+  - *Lời giải:* $A = 12 - 7 + 11 = 16$.
+
+- **Ví dụ 2:** So sánh $2\sqrt{3}$ và 3.
+  - *Lời giải:* $2\sqrt{3} = \sqrt{2^2 \times 3} = \sqrt{12}$. Mặt khác $3 = \sqrt{9}$.  
+    Vì $12 > 9 \Rightarrow \sqrt{12} > \sqrt{9} \Rightarrow 2\sqrt{3} > 3$.
+
+- **Ví dụ 3:** Tìm số tự nhiên $x$ biết $\sqrt{x} < 4$.
+  - *Lời giải:* ĐKXĐ: $x \ge 0$. Ta có $4 = \sqrt{16}$.  
+    $\sqrt{x} < \sqrt{16} \Leftrightarrow 0 \le x < 16$.  
+    Vì $x \in \mathbb{N} \Rightarrow x \in \{0; 1; 2; ...; 15\}$.
+
+</div>
+
+#### **Dạng 2: Tìm điều kiện xác định (ĐKXĐ) của căn thức bậc hai**
+- **Phương pháp:** Cho biểu thức trong dấu căn $A \ge 0$ và giải bất phương trình. Nếu căn thức ở mẫu số $\frac{1}{\sqrt{A}}$ thì điều kiện là $A > 0$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Tìm $x$ để căn thức $\sqrt{-2x + 8}$ có nghĩa.
+  - *Lời giải:* ĐKXĐ: $-2x + 8 \ge 0 \Leftrightarrow -2x \ge -8 \Leftrightarrow x \le 4$.
+
+- **Ví dụ 2:** Tìm $x$ để biểu thức $P = \frac{1}{\sqrt{x - 5}}$ xác định.
+  - *Lời giải:* Vì căn thức nằm ở mẫu số nên ĐKXĐ là $x - 5 > 0 \Leftrightarrow x > 5$.
+
+- **Ví dụ 3:** Tìm $x$ để căn thức $\sqrt{\frac{2}{x-1}}$ xác định.
+  - *Lời giải:* Vì $2 > 0$ nên $\frac{2}{x-1} \ge 0 \Leftrightarrow x - 1 > 0 \Leftrightarrow x > 1$.
+
+</div>
+
+#### **Dạng 3: Rút gọn biểu thức dùng hằng đẳng thức $\sqrt{A^2} = |A|$**
+- **Phương pháp:** Đưa biểu thức dưới dấu căn về dạng bình phương $\sqrt{(X)^2} = |X|$, sau đó phá giá trị tuyệt đối bằng cách xét dấu của $X$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Rút gọn $A = \sqrt{(x - 2)^2} + x - 5$ với $x < 2$.
+  - *Lời giải:* $A = |x - 2| + x - 5$.  
+    Vì $x < 2 \Rightarrow x - 2 < 0 \Rightarrow |x - 2| = -(x - 2) = 2 - x$.  
+    Do đó $A = (2 - x) + x - 5 = -3$.
+
+- **Ví dụ 2:** Rút gọn $B = \sqrt{9 - 4\sqrt{5}}$.
+  - *Lời giải:* Phân tích $9 - 4\sqrt{5} = 5 - 2\sqrt{5} \cdot 2 + 4 = (\sqrt{5} - 2)^2$.  
+    $B = \sqrt{(\sqrt{5} - 2)^2} = |\sqrt{5} - 2| = \sqrt{5} - 2$ (vì $\sqrt{5} > 2$).
+
+- **Ví dụ 3:** Rút gọn $C = \sqrt{x^2 - 6x + 9} - x$ với $x \ge 3$.
+  - *Lời giải:* $C = \sqrt{(x - 3)^2} - x = |x - 3| - x$.  
+    Vì $x \ge 3 \Rightarrow x - 3 \ge 0 \Rightarrow |x - 3| = x - 3$.  
+    Vậy $C = (x - 3) - x = -3$.
+
+</div>
+
+#### **Dạng 4: Giải phương trình chứa căn thức dạng $\sqrt{A} = B$ và $\sqrt{A^2} = B$**
+- **Phương pháp:**
+  - Với $\sqrt{A} = B \Leftrightarrow \begin{cases} B \ge 0 \\ A = B^2 \end{cases}$.
+  - Với $\sqrt{A^2} = B \Leftrightarrow |A| = B \Leftrightarrow \begin{cases} B \ge 0 \\ \left[ \begin{array}{l} A = B \\ A = -B \end{array} \right. \end{cases}$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Giải phương trình $\sqrt{2x - 3} = 5$.
+  - *Lời giải:* ĐKXĐ: $2x - 3 \ge 0 \Leftrightarrow x \ge 1,5$.  
+    Bình phương hai vế: $2x - 3 = 25 \Leftrightarrow 2x = 28 \Leftrightarrow x = 14$ (TM ĐKXĐ).
+
+- **Ví dụ 2:** Giải phương trình $\sqrt{x^2 - 4x + 4} = 3$.
+  - *Lời giải:* $\sqrt{(x - 2)^2} = 3 \Leftrightarrow |x - 2| = 3$.  
+    $\Leftrightarrow \left[ \begin{array}{l} x - 2 = 3 \\ x - 2 = -3 \end{array} \right. \Leftrightarrow \left[ \begin{array}{l} x = 5 \\ x = -1 \end{array} \right.$. Tập nghiệm $S = \{-1; 5\}$.
+
+- **Ví dụ 3:** Giải phương trình $\sqrt{x - 1} = x - 3$.
+  - *Lời giải:* Điều kiện vế phải không âm: $x - 3 \ge 0 \Leftrightarrow x \ge 3$.  
+    Bình phương hai vế: $x - 1 = (x - 3)^2 \Leftrightarrow x - 1 = x^2 - 6x + 9 \Leftrightarrow x^2 - 7x + 10 = 0 \Leftrightarrow (x - 2)(x - 5) = 0 \Rightarrow x = 2$ hoặc $x = 5$.  
+    *Đối chiếu ĐK $x \ge 3$:* Chọn $x = 5$. Nghiệm $S = \{5\}$.
+
+</div>
+
+#### **Dạng 5: Tìm GTLN, GTNN của biểu thức chứa căn thức**
+- **Phương pháp:** Sử dụng đánh giá bất đẳng thức $\sqrt{X} \ge 0$ với mọi $X \ge 0$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Tìm GTNN của $P = \sqrt{2x - 4} + 3$.
+  - *Lời giải:* ĐKXĐ: $x \ge 2$. Vì $\sqrt{2x - 4} \ge 0 \Rightarrow P \ge 3$.  
+    Dấu '=' khi $2x - 4 = 0 \Leftrightarrow x = 2$. Vậy $\min P = 3$ tại $x = 2$.
+
+- **Ví dụ 2:** Tìm GTLN của $Q = 10 - \sqrt{x^2 + 9}$.
+  - *Lời giải:* Vì $x^2 \ge 0 \Rightarrow x^2 + 9 \ge 9 \Rightarrow \sqrt{x^2 + 9} \ge 3$.  
+    Do đó $Q = 10 - \sqrt{x^2 + 9} \le 10 - 3 = 7$. Dấu '=' khi $x = 0$. Vậy $\max Q = 7$ tại $x = 0$.
+
+- **Ví dụ 3:** Tìm GTNN của $M = x - 2\sqrt{x} + 5$ với $x \ge 0$.
+  - *Lời giải:* $M = (\sqrt{x})^2 - 2\sqrt{x} + 1 + 4 = (\sqrt{x} - 1)^2 + 4$.  
+    Vì $(\sqrt{x} - 1)^2 \ge 0 \Rightarrow M \ge 4$. Dấu '=' khi $\sqrt{x} = 1 \Leftrightarrow x = 1$. Vậy $\min M = 4$.
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Vật lý & Rơi tự do):**  
+Một vật rơi tự do từ độ cao $h$ (mét) xuống mặt đất có vận tốc khi chạm đất được tính theo công thức $v = \sqrt{2gh}$, trong đó $g \approx 9,8\text{ m/s}^2$ là gia tốc trọng trường.  
+a) Tính vận tốc chạm đất của quả bóng rơi từ tầng thượng tòa nhà cao $h = 49\text{ m}$.  
+b) Nếu vận tốc lúc chạm đất đo được là $v = 28\text{ m/s}$, hãy tính độ cao $h$ vật được thả rơi.
+
+**Bài toán 2 (Hàng hải & Tầm nhìn xa hải đăng):**  
+Khoảng cách $d$ (tính bằng km) từ một người ở độ cao $h$ (mét) so với mực nước biển có thể nhìn thấy đường chân trời trên đại dương được tính theo công thức gần đúng: $d = 3,57\sqrt{h}$.  
+a) Một ngọn hải đăng cao $h = 64\text{ m}$ trên vách đá. Người gác hải đăng đứng ở đỉnh ngọn tháp có thể quan sát mặt biển ra xa tối đa bao nhiêu km?  
+b) Để một thủy thủ trên tàu nhìn thấy ngọn đèn hải đăng ở khoảng cách $25\text{ km}$, tàu phải đến gần vách đá với độ cao mắt thủy thủ tối thiểu bao nhiêu mét?
+
+**Bài toán 3 (Kiến trúc & Đo đạc mái nhà):**  
+Kiến trúc sư thiết kế mái nhà hình dốc có chiều rộng ngói phủ $a = 6\text{ m}$, chiều cao đỉnh mái $b = 2,5\text{ m}$. Độ dài thanh xà gồ mái nhà $c$ tính bằng công thức Pythagore $c = \sqrt{a^2 + b^2}$. Tính độ dài thanh xà gồ $c$ (làm tròn 2 chữ số thập phân).
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ dưới đây giúp bạn thực hành tính giá trị căn bậc hai số học, kiểm tra điều kiện xác định và luyện tập quy tắc khai căn!
+</div>
+
+<CanBacHaiInteractive client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 7:**
+
+1. **Căn bậc hai số học:** $x = \sqrt{a} \Leftrightarrow x \ge 0$ và $x^2 = a$.  
+2. **ĐKXĐ của $\sqrt{A}$:** Biểu thức trong căn phải không âm ($A \ge 0$).  
+3. **Hằng đẳng thức:** $\sqrt{A^2} = |A|$.
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Tính căn bậc hai số học và so sánh:  
+a) Tính $\sqrt{64}, \sqrt{169}, \sqrt{0,25}, \sqrt{1,44}, \sqrt{\frac{9}{16}}$  
+b) So sánh 5 và $\sqrt{23}$  
+c) So sánh 7 và $\sqrt{50}$  
+d) So sánh $2\sqrt{5}$ và $3\sqrt{2}$  
+e) Tìm số nguyên $x$ thỏa mãn $3 < \sqrt{x} < 4$  
+f) Tìm số nguyên $x$ thỏa mãn $4 \le \sqrt{x} \le 5$
+
+**Bài 2:** Tìm điều kiện của $x$ để các căn thức bậc hai sau có nghĩa (xác định):  
+a) $\sqrt{2x - 6}$  
+b) $\sqrt{-5x + 10}$  
+c) $\sqrt{x^2 + 3}$  
+d) $\frac{1}{\sqrt{x - 4}}$  
+e) $\sqrt{\frac{3}{2x+4}}$  
+f) $\sqrt{-x^2 - 1}$
+
+**Bài 3:** Rút gọn các biểu thức chứa căn bậc hai dùng hằng đẳng thức $\sqrt{A^2} = |A|$:  
+a) $\sqrt{(3 - \sqrt{5})^2}$  
+b) $\sqrt{(\sqrt{2} - 3)^2}$  
+c) $\sqrt{7 - 4\sqrt{3}}$  
+d) $\sqrt{11 + 6\sqrt{2}}$  
+e) $\sqrt{(x - 4)^2}$ với $x < 4$  
+f) $2x + \sqrt{x^2 - 2x + 1}$ với $x \ge 1$
+
+**Bài 4:** Giải phương trình $\sqrt{x^2 - 4x + 4} = 3$.
+
+**Bài 5:** Giải phương trình $\sqrt{2x - 1} = 5$.
+
+**Bài 6:** Tìm Giá trị nhỏ nhất (GTNN) của biểu thức $P = \sqrt{x - 1} + 3$.
+
+**Bài 7:** Tìm Giá trị lớn nhất (GTLN) của biểu thức $Q = 5 - \sqrt{2x^2 + 1}$.
+
+**Bài 8:** Chứng minh bất đẳng thức: Với mọi $a, b \ge 0$, chứng minh $\sqrt{a+b} \le \sqrt{a} + \sqrt{b}$.
+
+**Bài 9 (Thực tế):** Một đài quan sát ở độ cao $h = 100\text{ m}$ trên đỉnh núi. Tính tầm nhìn xa đường chân trời $d = 3,57\sqrt{h}$ (km) của một du khách từ đài quan sát này.
+
+**Bài 10 (Thực tế):** Một sân vận động hình vuông có diện tích $S = 10 000\text{ m}^2$. Tính độ dài đường chéo của sân vận động (làm tròn đến mét).
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $\sqrt{64} = 8; \sqrt{169} = 13; \sqrt{0,25} = 0,5; \sqrt{1,44} = 1,2; \sqrt{9/16} = 3/4$.  
+b) $5 = \sqrt{25} > \sqrt{23} \Rightarrow 5 > \sqrt{23}$.  
+c) $7 = \sqrt{49} < \sqrt{50} \Rightarrow 7 < \sqrt{50}$.  
+d) $2\sqrt{5} = \sqrt{20}$; $3\sqrt{2} = \sqrt{18}$. Vì $20 > 18 \Rightarrow 2\sqrt{5} > 3\sqrt{2}$.  
+e) $3 < \sqrt{x} < 4 \Leftrightarrow 9 < x < 16$. Các số nguyên $x \in \{10; 11; 12; 13; 14; 15\}$.  
+f) $4 \le \sqrt{x} \le 5 \Leftrightarrow 16 \le x \le 25$. Các số nguyên từ 16 đến 25 (có 10 số).
+
+---
+
+**Bài 2:**  
+a) $2x - 6 \ge 0 \Leftrightarrow x \ge 3$.  
+b) $-5x + 10 \ge 0 \Leftrightarrow -5x \ge -10 \Leftrightarrow x \le 2$.  
+c) Vì $x^2 + 3 \ge 3 > 0$ với mọi $x$ nên căn thức xác định với mọi $x \in \mathbb{R}$.  
+d) Căn ở mẫu số: $x - 4 > 0 \Leftrightarrow x > 4$.  
+e) Vì $3 > 0 \Rightarrow 2x + 4 > 0 \Leftrightarrow 2x > -4 \Leftrightarrow x > -2$.  
+f) Vì $-x^2 - 1 \le -1 < 0$ với mọi $x$ nên căn thức không xác định với bất kỳ $x$ nào (vô nghiệm).
+
+---
+
+**Bài 3:**  
+a) $|3 - \sqrt{5}| = 3 - \sqrt{5}$ (vì $3 = \sqrt{9} > \sqrt{5}$).  
+b) $|\sqrt{2} - 3| = 3 - \sqrt{2}$ (vì $\sqrt{2} < 3$).  
+c) $\sqrt{7 - 4\sqrt{3}} = \sqrt{(2 - \sqrt{3})^2} = |2 - \sqrt{3}| = 2 - \sqrt{3}$ (vì $2 = \sqrt{4} > \sqrt{3}$).  
+d) $\sqrt{11 + 6\sqrt{2}} = \sqrt{(3 + \sqrt{2})^2} = |3 + \sqrt{2}| = 3 + \sqrt{2}$.  
+e) $|x - 4| = -(x - 4) = 4 - x$ (do $x < 4$).  
+f) $2x + \sqrt{(x-1)^2} = 2x + |x-1| = 2x + (x - 1) = 3x - 1$ (do $x \ge 1$).
+
+---
+
+**Bài 4:**  
+$\sqrt{(x-2)^2} = 3 \Leftrightarrow |x - 2| = 3 \Leftrightarrow \left[ \begin{array}{l} x - 2 = 3 \\ x - 2 = -3 \end{array} \right. \Leftrightarrow \left[ \begin{array}{l} x = 5 \\ x = -1 \end{array} \right.$. Tập nghiệm $S = \{-1; 5\}$.
+
+---
+
+**Bài 5:**  
+ĐKXĐ: $2x - 1 \ge 0 \Leftrightarrow x \ge 0,5$.  
+Bình phương hai vế: $2x - 1 = 25 \Leftrightarrow 2x = 26 \Leftrightarrow x = 13$ (TM ĐKXĐ).
+
+---
+
+**Bài 6:**  
+ĐKXĐ: $x \ge 1$. Vì $\sqrt{x-1} \ge 0 \Rightarrow P = \sqrt{x-1} + 3 \ge 3$.  
+Dấu '=' xảy ra khi $x - 1 = 0 \Leftrightarrow x = 1$. Vậy $\min P = 3$ tại $x = 1$.
+
+---
+
+**Bài 7:**  
+Vì $2x^2 \ge 0 \Rightarrow 2x^2 + 1 \ge 1 \Rightarrow \sqrt{2x^2 + 1} \ge 1$.  
+Do đó $Q = 5 - \sqrt{2x^2 + 1} \le 5 - 1 = 4$.  
+Dấu '=' xảy ra khi $x = 0$. Vậy $\max Q = 4$ tại $x = 0$.
+
+---
+
+**Bài 8:**  
+Với $a, b \ge 0$:  
+Bình phương hai vế: $(\sqrt{a+b})^2 = a + b$.  
+$(\sqrt{a} + \sqrt{b})^2 = a + 2\sqrt{ab} + b = a + b + 2\sqrt{ab}$.  
+Vì $a, b \ge 0 \Rightarrow 2\sqrt{ab} \ge 0 \Rightarrow a + b \le a + b + 2\sqrt{ab} \Rightarrow \sqrt{a+b} \le \sqrt{a} + \sqrt{b}$.  
+Dấu '=' xảy ra khi $ab = 0 \Leftrightarrow a = 0$ hoặc $b = 0$.
+
+---
+
+**Bài 9:**  
+Thay $h = 100\text{ m}$ vào công thức: $d = 3,57\sqrt{100} = 3,57 \times 10 = 35,7\text{ km}$.  
+Vậy du khách có thể nhìn xa khoảng 35,7 km.
+
+---
+
+**Bài 10:**  
+Độ dài cạnh sân vận động: $a = \sqrt{10000} = 100\text{ m}$.  
+Độ dài đường chéo $d = \sqrt{a^2 + a^2} = a\sqrt{2} = 100\sqrt{2} \approx 141,42\text{ m} \approx 141\text{ m}$.
+
+</div>
+</details>

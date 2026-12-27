@@ -1,0 +1,544 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-1-bai-2-tap-hop.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/bai-2-tap-hop'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/bai-2-tap-hop');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Tập hợp và Phép toán tập hợp", "level": 2 },
+  { "id": "1-khai-niem-tap-hop", "title": "1. Tập hợp và Tập hợp con", "level": 3 },
+  { "id": "2-cac-phep-toan-tap-hop", "title": "2. Các phép toán trên tập hợp: Giao, Hợp, Hiệu, Phần bù", "level": 3 },
+  { "id": "3-cac-tap-hop-so", "title": "3. Các tập hợp số: Khoảng, Đoạn, Nửa khoảng", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Viết tập hợp dưới dạng liệt kê & Tính chất đặc trưng", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Tập hợp con, tập hợp bằng nhau & Số tập con", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Phép toán Giao A ∩ B và Hợp A ∪ B", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Phép toán Hiệu A \\ B và Phần bù C_U A", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Phép toán trên các tập hợp số (Khoảng, Đoạn)", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán thực tế Sơ đồ Venn & Đếm phần tử", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Tập hợp và Phép toán tập hợp</h2>
+
+<h3 id="1-khai-niem-tap-hop">1. Tập hợp và Tập hợp con</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Khái niệm Tập hợp & Tập hợp con</div>
+  <div class="content-box__body">
+    <p>• <strong>Tập hợp:</strong> Là khái niệm cơ bản. Một tập hợp được xác định bằng cách <em>liệt kê các phần tử</em> hoặc <em>nêu tính chất đặc trưng</em>.</p>
+    <p>• <strong>Tập rỗng $\\emptyset$:</strong> Là tập hợp không chứa phần tử nào.</p>
+    <p>• <strong>Tập hợp con $A \\subset B$:</strong> Nếu mọi phần tử của $A$ đều là phần tử của $B$. Số tập con của tập $n$ phần tử là $2^n$.</p>
+    <p>• <strong>Hai tập hợp bằng nhau $A = B$:</strong> Khi $A \\subset B$ và $B \\subset A$.</p>
+  </div>
+</div>
+
+<h3 id="2-cac-phep-toan-tap-hop">2. Các phép toán trên tập hợp: Giao, Hợp, Hiệu, Phần bù</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các phép toán tập hợp cơ bản</div>
+  <div class="content-box__body">
+    <p>• <strong>Giao $A \\cap B$:</strong> $\\{x \\mid x \\in A \\text{ và } x \\in B\\}$.</p>
+    <p>• <strong>Hợp $A \\cup B$:</strong> $\\{x \\mid x \\in A \\text{ hoặc } x \\in B\\}$.</p>
+    <p>• <strong>Hiệu $A \\setminus B$:</strong> $\\{x \\mid x \\in A \\text{ và } x \\notin B\\}$.</p>
+    <p>• <strong>Phần bù $C_U A$:</strong> Khi $A \\subset U$, $C_U A = U \\setminus A$.</p>
+  </div>
+</div>
+
+<h3 id="3-cac-tap-hop-so">3. Các tập hợp số: Khoảng, Đoạn, Nửa khoảng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các tập hợp số thực thường gặp</div>
+  <div class="content-box__body">
+    <p>• <strong>Khoảng $(a; b)$:</strong> $\\{x \\in \\mathbb{R} \\mid a < x < b\\}$.</p>
+    <p>• <strong>Đoạn $[a; b]$:</strong> $\\{x \\in \\mathbb{R} \\mid a \\le x \\le b\\}$.</p>
+    <p>• <strong>Nửa khoảng $[a; b)$:</strong> $\\{x \\in \\mathbb{R} \\mid a \\le x < b\\}$; $(a; b]$ là $\\{x \\in \\mathbb{R} \\mid a < x \\le b\\}$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Sơ đồ Venn trực quan biểu diễn phép giao $A \cap B$ và phép hợp $A \cup B$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-set-venn" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Hai hình tròn A và B cắt nhau trên mặt phẳng.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Viết tập hợp dưới dạng liệt kê & Tính chất đặc trưng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình/bất phương trình để tìm các phần tử của tập hợp rồi ghi dưới dạng $\\{x_1, x_2, \\dots\\}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Liệt kê nghiệm phương trình)</div>
+  <div class="content-box__body">
+    <p>Viết tập hợp $A = \\{x \\in \\mathbb{R} \\mid (x^2 - 1)(x - 2) = 0\\}$ dưới dạng liệt kê.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $(x^2 - 1)(x - 2) = 0 \\Leftrightarrow x = 1$ hoặc $x = -1$ hoặc $x = 2$.</p>
+        <p>• $A = \\{-1, 1, 2\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tập hợp số tự nhiên thỏa mãn bất phương trình)</div>
+  <div class="content-box__body">
+    <p>Viết tập hợp $B = \\{n \\in \\mathbb{N} \\mid 2n + 1 < 9\\}$ dưới dạng liệt kê.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $2n + 1 < 9 \\Leftrightarrow 2n < 8 \\Leftrightarrow n < 4$. Do $n \\in \\mathbb{N} \\Rightarrow n \\in \\{0, 1, 2, 3\\}$.</p>
+        <p>• $B = \\{0, 1, 2, 3\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Nêu tính chất đặc trưng)</div>
+  <div class="content-box__body">
+    <p>Nêu tính chất đặc trưng cho các phần tử của tập hợp $C = \\{2, 4, 6, 8, 10\\}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $C = \\{x \\in \\mathbb{N}^* \\mid x \\le 10 \\text{ và } x \\text{ là số chẵn}\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Tập hợp con, tập hợp bằng nhau & Số tập con</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Tập hợp $n$ phần tử có $2^n$ tập hợp con.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tìm các tập hợp con)</div>
+  <div class="content-box__body">
+    <p>Viết tất cả các tập hợp con của tập hợp $A = \\{1, 2\\}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Số tập con $= 2^2 = 4$.</p>
+        <p>• Các tập con là: $\\emptyset$, $\\{1\\}$, $\\{2\\}$, $\\{1, 2\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tính số tập con)</div>
+  <div class="content-box__body">
+    <p>Tập hợp $B$ gồm các ước số dương của 6 có bao nhiêu tập hợp con?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $B = \\{1, 2, 3, 6\\} \\Rightarrow n = 4$ phần tử.</p>
+        <p>• Số tập con $= 2^4 = 16$ tập con.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Hai tập hợp bằng nhau)</div>
+  <div class="content-box__body">
+    <p>Chứng minh hai tập hợp $A = \\{x \\in \\mathbb{R} \\mid x^2 - 3x + 2 = 0\\}$ và $B = \\{1, 2\\}$ bằng nhau.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $x^2 - 3x + 2 = 0 \\Leftrightarrow x = 1$ hoặc $x = 2 \\Rightarrow A = \\{1, 2\\} = B$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Phép toán Giao A ∩ B và Hợp A ∪ B</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>• $A \\cap B$: lấy phần tử thuộc cả hai tập.</p>
+    <p>• $A \\cup B$: gộp tất cả các phần tử của hai tập.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Giao và Hợp hai tập hợp rời rạc)</div>
+  <div class="content-box__body">
+    <p>Cho $A = \\{1, 2, 3, 4\\}$ và $B = \\{3, 4, 5, 6\\}$. Tìm $A \\cap B$ và $A \\cup B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap B = \\{3, 4\\}$.</p>
+        <p>• $A \\cup B = \\{1, 2, 3, 4, 5, 6\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Giao với tập rỗng)</div>
+  <div class="content-box__body">
+    <p>Cho $A = \\{1, 2, 3\\}$. Tìm $A \\cap \\emptyset$ và $A \\cup \\emptyset$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap \\emptyset = \\emptyset$.</p>
+        <p>• $A \\cup \\emptyset = A = \\{1, 2, 3\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Giao ba tập hợp)</div>
+  <div class="content-box__body">
+    <p>Cho $A = \\{1, 2, 3\\}, B = \\{2, 3, 4\\}, C = \\{3, 4, 5\\}$. Tìm $A \\cap B \\cap C$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Phần tử chung duy nhất thuộc cả 3 tập là 3 $\\Rightarrow A \\cap B \\cap C = \\{3\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Phép toán Hiệu A \ B và Phần bù C_U A</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>• $A \\setminus B$: thuộc $A$ nhưng bỏ các phần tử trùng $B$.</p>
+    <p>• $C_U A = U \\setminus A$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tìm hiệu hai tập hợp)</div>
+  <div class="content-box__body">
+    <p>Cho $A = \\{1, 2, 3, 4, 5\\}$ và $B = \\{2, 4, 6\\}$. Tìm $A \\setminus B$ và $B \\setminus A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\setminus B = \\{1, 3, 5\\}$.</p>
+        <p>• $B \\setminus A = \\{6\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Tìm phần bù)</div>
+  <div class="content-box__body">
+    <p>Cho $U = \\{1, 2, 3, 4, 5, 6, 7, 8\\}$ và $A = \\{2, 4, 6, 8\\}$. Tìm phần bù $C_U A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $C_U A = U \\setminus A = \\{1, 3, 5, 7\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Kiểm tra công thức phần bù)</div>
+  <div class="content-box__body">
+    <p>Chứng minh $A \\cap C_U A = \\emptyset$ và $A \\cup C_U A = U$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Theo định nghĩa phần bù $C_U A = U \\setminus A$, không có phần tử nào vừa thuộc $A$ vừa thuộc $C_U A \\Rightarrow A \\cap C_U A = \\emptyset$.</p>
+        <p>• Mọi phần tử trong $U$ hoặc thuộc $A$ hoặc thuộc $C_U A \\Rightarrow A \\cup C_U A = U$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Phép toán trên các tập hợp số (Khoảng, Đoạn)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Vẽ các khoảng/đoạn trên trục số để tìm Giao, Hợp, Hiệu.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Giao hai khoảng trên trục số)</div>
+  <div class="content-box__body">
+    <p>Cho $A = [-3; 2)$ và $B = (-1; 5]$. Tìm $A \\cap B$ và $A \\cup B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap B = (-1; 2)$.</p>
+        <p>• $A \\cup B = [-3; 5]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Hiệu hai khoảng số)</div>
+  <div class="content-box__body">
+    <p>Cho $A = [-2; 3]$ và $B = (1; 4)$. Tìm $A \\setminus B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\setminus B = [-2; 1]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Phần bù của khoảng số)</div>
+  <div class="content-box__body">
+    <p>Tìm phần bù của nửa khoảng $A = [2; +\\infty)$ trong $\\mathbb{R}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $C_{\\mathbb{R}} A = \\mathbb{R} \\setminus [2; +\\infty) = (-\\infty; 2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán thực tế Sơ đồ Venn & Đếm phần tử</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Công thức đếm phần tử: $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Đếm số học sinh tham gia câu lạc bộ)</div>
+  <div class="content-box__body">
+    <p>Lớp 10B có 40 học sinh, 25 em đăng ký CLB Toán, 20 em đăng ký CLB Văn, 10 em đăng ký cả hai. Hỏi có bao nhiêu học sinh không đăng ký CLB nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Số em đăng ký ít nhất 1 CLB: $n(A \\cup B) = 25 + 20 - 10 = 35$ em.</p>
+        <p>• Số em không đăng ký CLB nào: $40 - 35 = 5$ em.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Thống kê ngoại ngữ)</div>
+  <div class="content-box__body">
+    <p>Trong một trung tâm ngoại ngữ có 100 học viên, 60 em học tiếng Anh, 50 em học tiếng Pháp. Biết mọi học viên đều học ít nhất một trong hai ngôn ngữ. Tính số học viên học cả tiếng Anh và tiếng Pháp.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $n(A \\cap B) = n(A) + n(B) - n(A \\cup B) = 60 + 50 - 100 = 10$ học viên.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Khảo sát thiết bị thông minh)</div>
+  <div class="content-box__body">
+    <p>Khảo sát 50 gia đình: 35 nhà có máy tính, 40 nhà có điện thoại thông minh, 5 nhà không có thiết bị nào. Tính số gia đình có cả máy tính và điện thoại thông minh.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Số nhà có ít nhất 1 thiết bị: $50 - 5 = 45$.</p>
+        <p>• Số nhà có cả hai: $35 + 40 - 45 = 30$ gia đình.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Tập hợp và Phép toán tập hợp (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Liệt kê các phần tử của tập hợp $A = \\{x \\in \\mathbb{Z} \\mid 2x^2 - 5x + 2 = 0\\}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $2x^2 - 5x + 2 = 0 \\Leftrightarrow x = 2$ hoặc $x = 1/2$. Do $x \\in \\mathbb{Z} \\Rightarrow A = \\{2\\}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu).</strong> Cho $A = \\{1, 3, 5, 7\\}$ và $B = \\{3, 5, 8, 9\\}$. Tìm $A \\cap B, A \\cup B, A \\setminus B, B \\setminus A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap B = \\{3, 5\\}$. $A \\cup B = \\{1, 3, 5, 7, 8, 9\\}$.</p>
+        <p>• $A \\setminus B = \\{1, 7\\}$. $B \\setminus A = \\{8, 9\\}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng).</strong> Cho hai tập hợp số $A = (-2; 3]$ và $B = [1; 5)$. Xác định $A \\cap B, A \\cup B, A \\setminus B, C_{\\mathbb{R}} A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap B = [1; 3]$. $A \\cup B = (-2; 5)$.</p>
+        <p>• $A \\setminus B = (-2; 1)$. $C_{\\mathbb{R}} A = (-\\infty; -2] \\cup (3; +\\infty)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao).</strong> Tìm tất cả các giá trị của m để tập hợp $A = [m; m+2]$ là tập con của $B = [-1; 4]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\subset B \\Leftrightarrow \\begin{cases} m \\ge -1 \\\\ m + 2 \\le 4 \\end{cases} \\Leftrightarrow \\begin{cases} m \\ge -1 \\\\ m \\le 2 \\end{cases} \\Leftrightarrow -1 \\le m \\le 2$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế).</strong> Một hội nghị quốc tế có 60 đại biểu, trong đó 35 người nói được tiếng Anh, 25 người nói được tiếng Pháp, 10 người nói được cả hai tiếng. Hỏi có bao nhiêu đại biểu không nói được tiếng nào trong hai tiếng đó?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Số đại biểu nói được ít nhất 1 tiếng: $35 + 25 - 10 = 50$ người.</p>
+        <p>• Số đại biểu không nói được tiếng nào: $60 - 50 = 10$ người.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 2: Tập hợp và các phép toán trên tập hợp'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương I: Mệnh đề và tập hợp'}
+  activeSlug="chuong-1/bai-2-tap-hop"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Tập hợp và Các phép toán trên tập hợp</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-1/bai-1-menh-de/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 1: Mệnh đề toán học</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-1/on-tap-chuong-1/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 1</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C1B2JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C1B2JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-set-venn')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-set-venn', {
+        boundingbox: [-1, 5, 5, -1],
+        axis: false,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      b.create('circle', [[1.8, 2], 1.4], {strokeColor: '#059669', fillColor: '#34d399', fillOpacity: 0.4, name: 'A'});
+      b.create('circle', [[3.2, 2], 1.4], {strokeColor: '#2563eb', fillColor: '#60a5fa', fillOpacity: 0.4, name: 'B'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C1B2JSXGraph);
+  } else {
+    initToan10C1B2JSXGraph();
+  }
+</script>

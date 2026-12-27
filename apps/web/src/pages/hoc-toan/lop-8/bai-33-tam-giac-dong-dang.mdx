@@ -1,0 +1,403 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 33: Hai tam giác đồng dạng"
+description: "Khái niệm hai tam giác đồng dạng, tỉ số đồng dạng, tính chất của hai tam giác đồng dạng và định lí về đường thẳng song song với một cạnh của tam giác - Toán 8 KNTT Chương 9"
+grade: "Lớp 8"
+chapter: "Chương 9: Tam giác đồng dạng"
+currentSlug: "lop8/bai-33-tam-giac-dong-dang"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TamGiacDongDangInteractive from '../../../components/hoc-toan/thcs/interactive/TamGiacDongDangInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC \\sim \\Delta A'B'C'$ theo tỉ số đồng dạng $k$. Khẳng định nào sau đây ĐÚNG?",
+    option_a: "$\\dfrac{AB}{A'B'} = \\dfrac{BC}{B'C'} = \\dfrac{AC}{A'C'} = k$",
+    option_b: "$\\widehat{A} = k \\widehat{A'}$",
+    option_c: "$\\dfrac{AB}{A'C'} = k$",
+    option_d: "$\\dfrac{P_{ABC}}{P_{A'B'C'}} = k^2$",
+    correct_option: "A",
+    explanation: "Định nghĩa hai tam giác đồng dạng: Các góc tương ứng bằng nhau và các cạnh tương ứng tỉ lệ với tỉ số k.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC \\sim \\Delta MNP$ theo tỉ số $k = \\dfrac{2}{3}$. Tỉ số chu vi của $\\Delta ABC$ và $\\Delta MNP$ là:",
+    option_a: "$\\dfrac{2}{3}$",
+    option_b: "$\\dfrac{4}{9}$",
+    option_c: "$\\dfrac{3}{2}$",
+    option_d: "$\\dfrac{9}{4}$",
+    correct_option: "A",
+    explanation: "Tỉ số chu vi của hai tam giác đồng dạng bằng tỉ số đồng dạng k.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu $\\Delta ABC \\sim \\Delta DEF$ theo tỉ số $k = 3$ thì $\\Delta DEF \\sim \\Delta ABC$ theo tỉ số là:",
+    option_a: "$\\dfrac{1}{3}$",
+    option_b: "$3$",
+    option_c: "$9$",
+    option_d: "$\\dfrac{1}{9}$",
+    correct_option: "A",
+    explanation: "Tính chất đối xứng: Tỉ số đồng dạng ngược lại là 1/k.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC \\sim \\Delta A'B'C'$. Biết $\\widehat{A} = 70^\\circ, \\widehat{B} = 60^\\circ$. Số đo $\\widehat{C'}$ bằng:",
+    option_a: "$50^\\circ$",
+    option_b: "$60^\\circ$",
+    option_c: "$70^\\circ$",
+    option_d: "$130^\\circ$",
+    correct_option: "A",
+    explanation: "$\\widehat{C} = 180^\\circ - (70^\\circ + 60^\\circ) = 50^\\circ \\Rightarrow \\widehat{C'} = \\widehat{C} = 50^\\circ$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho tam giác $ABC$. Nếu một đường thẳng cắt hai cạnh $AB, AC$ lần lượt tại $M, N$ và $MN // BC$ thì:",
+    option_a: "$\\Delta AMN \\sim \\Delta ABC$",
+    option_b: "$\\Delta AMN = \\Delta ABC$",
+    option_c: "$\\Delta AMN \\sim \\Delta ACB$",
+    option_d: "$\\Delta AMN \\sim \\Delta BAC$",
+    correct_option: "A",
+    explanation: "Định lí về đường thẳng song song với một cạnh của tam giác.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho $\\Delta ABC \\sim \\Delta A'B'C'$ với tỉ số $k$. Những khẳng định nào sau đây ĐÚNG?",
+    option_a: "Tỉ số hai đường cao tương ứng bằng $k$",
+    option_b: "Tỉ số hai đường trung tuyến tương ứng bằng $k$",
+    option_c: "Tỉ số hai đường phân giác tương ứng bằng $k$",
+    option_d: "Tỉ số diện tích hai tam giác bằng $k$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D sai vì tỉ số diện tích bằng $k^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho $\\Delta ABC \\sim \\Delta MNP$ theo tỉ số $k = 4$. Biết diện tích $\\Delta MNP = 5\\text{ cm}^2$. Tính diện tích $\\Delta ABC$ (cm²).",
+    correct_option: "80",
+    explanation: "$\\dfrac{S_{ABC}}{S_{MNP}} = k^2 = 4^2 = 16 \\Rightarrow S_{ABC} = 16 \\times 5 = 80\\text{ cm}^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ có $AB = 6$ cm, $AC = 9$ cm. Đoạn thẳng $MN // BC$ ($M \\in AB, N \\in AC$). Biết $AM = 2$ cm. Độ dài $AN$ là:",
+    option_a: "$3\\text{ cm}$",
+    option_b: "$4.5\\text{ cm}$",
+    option_c: "$2\\text{ cm}$",
+    option_d: "$6\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$\\Delta AMN \\sim \\Delta ABC \\Rightarrow \\dfrac{AM}{AB} = \\dfrac{AN}{AC} \\Rightarrow \\dfrac{2}{6} = \\dfrac{AN}{9} \\Rightarrow AN = 3\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Mọi tam giác đều có tính chất gì?",
+    option_a: "Luôn đồng dạng với nhau",
+    option_b: "Chỉ đồng dạng khi có cùng chu vi",
+    option_c: "Chỉ đồng dạng khi có cùng đường cao",
+    option_d: "Không đồng dạng với nhau",
+    correct_option: "A",
+    explanation: "Hai tam giác đều bất kỳ luôn có các góc bằng $60^\circ$ và các cạnh tỉ lệ nên luôn đồng dạng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai tam giác bằng nhau thì đồng dạng với tỉ số $k$ bằng bao nhiêu?",
+    option_a: "$k = 1$",
+    option_b: "$k = 0$",
+    option_c: "$k = 2$",
+    option_d: "$k = 0.5$",
+    correct_option: "A",
+    explanation: "Hai tam giác bằng nhau là trường hợp đồng dạng đặc biệt với tỉ số k = 1.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+**Hai tam giác đồng dạng** là hình ảnh thu nhỏ hoặc phóng to của nhau nhưng vẫn giữ nguyên hình dạng chuẩn (các góc bằng nhau và các cạnh tương ứng tỉ lệ). Đây là nền tảng cho kĩ thuật bản đồ, thiết kế kiến trúc và đo đạc thực địa!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Khái niệm Hai tam giác đồng dạng
+
+- **Định nghĩa:** Tam giác $A'B'C'$ được gọi là **đồng dạng** với tam giác $ABC$ nếu:
+  - $\widehat{A'} = \widehat{A}, \widehat{B'} = \widehat{B}, \widehat{C'} = \widehat{C}$.
+  - $\dfrac{A'B'}{AB} = \dfrac{B'C'}{BC} = \dfrac{A'C'}{AC} = k$ ($k$ gọi là **tỉ số đồng dạng**).
+- **Ký hiệu:** $\Delta A'B'C' \sim \Delta ABC$.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="420" height="160" viewBox="0 0 420 160" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="20,130 120,130 60,30" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="60" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">A</text>
+  <text x="10" y="145" font-size="13" font-weight="bold" fill="#1e40af">B</text>
+  <text x="130" y="145" font-size="13" font-weight="bold" fill="#1e40af">C</text>
+
+  <text x="180" y="90" font-size="20" font-weight="bold" fill="#059669">∼ (tỉ số k)</text>
+
+  <polygon points="240,130 390,130 300,30" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="300" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">A'</text>
+  <text x="230" y="145" font-size="13" font-weight="bold" fill="#166534">B'</text>
+  <text x="400" y="145" font-size="13" font-weight="bold" fill="#166534">C'</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Hai tam giác đồng dạng: Các góc bằng nhau, các cạnh tương ứng tỉ lệ</em></p>
+</div>
+
+- **Tính chất:**
+  1. Mỗi tam giác đồng dạng với chính nó theo tỉ số $k = 1$.
+  2. Nếu $\Delta A'B'C' \sim \Delta ABC$ theo tỉ số $k$ thì $\Delta ABC \sim \Delta A'B'C'$ theo tỉ số $\dfrac{1}{k}$.
+  3. Tính chất bắc cầu: Nếu $\Delta A'B'C' \sim \Delta A''B''C''$ và $\Delta A''B''C'' \sim \Delta ABC$ thì $\Delta A'B'C' \sim \Delta ABC$.
+
+**Ví dụ 1:** Cho $\Delta ABC \sim \Delta DEF$ theo tỉ số $k = 2$. Biết $AB = 4$ cm, $BC = 5$ cm, $AC = 6$ cm. Tính độ dài các cạnh của $\Delta DEF$.  
+*Lời giải:* Vì $\Delta ABC \sim \Delta DEF$ theo tỉ số $k = 2 \Rightarrow \dfrac{AB}{DE} = \dfrac{BC}{EF} = \dfrac{AC}{DF} = 2$.  
+$\Rightarrow DE = \dfrac{4}{2} = 2$ cm; $EF = \dfrac{5}{2} = 2.5$ cm; $DF = \dfrac{6}{2} = 3$ cm.
+
+**Ví dụ 2:** Cho $\Delta ABC \sim \Delta MNP$ có $\widehat{A} = 55^\circ, \widehat{N} = 65^\circ$. Tính số đo các góc còn lại của hai tam giác.  
+*Lời giải:* Vì hai tam giác đồng dạng nên:  
+$\widehat{M} = \widehat{A} = 55^\circ$; $\widehat{B} = \widehat{N} = 65^\circ$.  
+$\widehat{C} = \widehat{P} = 180^\circ - (55^\circ + 65^\circ) = 60^\circ$.
+
+**Ví dụ 3:** Cho $\Delta ABC \sim \Delta A'B'C'$ theo tỉ số $k = 3$. Tính tỉ số chu vi và tỉ số diện tích của hai tam giác.  
+*Lời giải:* Tỉ số chu vi $= k = 3$. Tỉ số diện tích $= k^2 = 3^2 = 9$.
+
+---
+
+#### 2. Định lí về đường thẳng song song với một cạnh của tam giác
+
+- **Định lí:** Nếu một đường thẳng cắt hai cạnh của một tam giác và song song với cạnh còn lại thì nó tạo thành một **tam giác mới đồng dạng với tam giác đã cho**.
+- **Mở rộng:** Định lí vẫn đúng cho trường hợp đường thẳng cắt phần kéo dài của hai cạnh tam giác.
+
+**Ví dụ 1:** Cho tam giác $ABC$ có $MN // BC$ ($M \in AB, N \in AC$). Biết $AM = 3$ cm, $MB = 6$ cm, $MN = 4$ cm. Tính độ dài cạnh $BC$.  
+*Lời giải:* Ta có $AB = AM + MB = 3 + 6 = 9$ cm.  
+Vì $MN // BC \Rightarrow \Delta AMN \sim \Delta ABC \Rightarrow \dfrac{AM}{AB} = \dfrac{MN}{BC} \Rightarrow \dfrac{3}{9} = \dfrac{4}{BC} \Rightarrow BC = \dfrac{9 \cdot 4}{3} = 12$ cm.
+
+**Ví dụ 2:** Cho tam giác $ABC$ có $AB = 10$ cm, $AC = 15$ cm. Một đường thẳng song song với $BC$ cắt $AB$ tại $D$ và $AC$ tại $E$ sao cho $AD = 4$ cm. Tính $AE$.  
+*Lời giải:* $DE // BC \Rightarrow \Delta ADE \sim \Delta ABC \Rightarrow \dfrac{AD}{AB} = \dfrac{AE}{AC} \Rightarrow \dfrac{4}{10} = \dfrac{AE}{15} \Rightarrow AE = \dfrac{4 \cdot 15}{10} = 6$ cm.
+
+**Ví dụ 3:** Cho tam giác $ABC$ có chu vi $24$ cm. Trung điểm các cạnh $AB, AC, BC$ lần lượt là $D, E, F$. Tính chu vi tam giác $DEF$.  
+*Lời giải:* Vì $DE, EF, FD$ là các đường trung bình nên $DE // BC, EF // AB, FD // AC \Rightarrow \Delta DEF \sim \Delta ABC$ theo tỉ số $k = \dfrac{1}{2}$.  
+Vậy chu vi $\Delta DEF = \dfrac{1}{2} \cdot 24 = 12$ cm.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Hai tam giác đồng dạng</h3>
+
+<TamGiacDongDangInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Viết các cặp góc bằng nhau và tỉ số cạnh tương ứng từ hai tam giác đồng dạng**
+**Phương pháp:** Chú ý đỉnh tương ứng: $\Delta ABC \sim \Delta A'B'C' \Rightarrow A \leftrightarrow A', B \leftrightarrow B', C \leftrightarrow C'$.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Tính độ dài cạnh, góc, chu vi, diện tích nhờ tỉ số đồng dạng**
+**Phương pháp:** Sử dụng $\dfrac{A'B'}{AB} = \dfrac{B'C'}{BC} = \dfrac{A'C'}{AC} = k \Rightarrow$ Tỉ số chu vi $= k$, Tỉ số diện tích $= k^2$.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Đo khoảng cách hai vị trí qua mô hình đồng dạng):** Để đo khoảng cách giữa hai điểm A và B trên bản đồ tỉ lệ $1 : 5.000$, người ta đo độ dài trên bản đồ là $A'B' = 4$ cm.
+
+a) Tính khoảng cách thực tế giữa hai điểm A và B ngoài thực địa (mét).  
+b) Giải thích vì sao bản đồ địa lý ứng dụng nguyên lý hai tam giác (hình) đồng dạng.
+
+**Lời giải:**  
+a) Khoảng cách thực tế $= 4 \text{ cm} \times 5.000 = 20.000 \text{ cm} = 200$ mét.  
+b) Bản đồ thu nhỏ mọi kích thước thực địa theo cùng một tỉ số đồng dạng $k$, giữ nguyên mọi góc nghiêng và hình dạng nên hình trên bản đồ đồng dạng với hình ngoài thực địa.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Tam giác đồng dạng**: Các góc tương ứng bằng nhau, các cạnh tương ứng tỉ lệ.
+- **Tỉ số**: Chu vi $= k$, Diện tích $= k^2$.
+- **Song song**: Đường thẳng song song với 1 cạnh cắt 2 cạnh còn lại tạo thành tam giác mới đồng dạng với tam giác ban đầu.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Tìm cạnh và góc tương ứng):**
+
+a) Cho $\Delta ABC \sim \Delta A'B'C'$. Kể tên các cặp góc bằng nhau và các tỉ số cạnh bằng nhau.  
+b) Cho $\Delta ABC \sim \Delta MNP$ với $AB = 4$ cm, $BC = 6$ cm, $AC = 8$ cm và $MN = 2$ cm. Tính $NP$ và $MP$.  
+c) Cho $\Delta ABC \sim \Delta HIK$. Biết $\widehat{A} = 40^\circ, \widehat{B} = 80^\circ$. Tính số đo các góc của $\Delta HIK$.  
+d) Cho $\Delta ABC \sim \Delta A'B'C'$ theo tỉ số $k = \dfrac{3}{4}$. Biết chu vi $\Delta ABC = 24$ cm. Tính chu vi $\Delta A'B'C'$.  
+e) Cho $\Delta ABC \sim \Delta DEF$ theo tỉ số $k = 2$. Biết diện tích $\Delta DEF = 12$ cm². Tính diện tích $\Delta ABC$.  
+f) Cho tam giác $ABC$ có $MN // BC$ ($M \in AB, N \in AC$). Biết $AM = 2$ cm, $AB = 6$ cm, $AN = 3$ cm. Tính $AC$.
+
+**Bài 2 (Dễ — Chứng minh tam giác đồng dạng qua đường song song):**
+
+a) Cho tam giác $ABC$, điểm $M$ trên cạnh $AB$ sao cho $AM = \dfrac{1}{3}AB$. Qua $M$ kẻ $MN // BC$ ($N \in AC$). Chứng minh $\Delta AMN \sim \Delta ABC$ và tìm tỉ số đồng dạng.  
+b) Cho tam giác $ABC$. Gọi $D, E$ lần lượt là trung điểm của $AB$ và $AC$. Chứng minh $\Delta ADE \sim \Delta ABC$.  
+c) Trong câu b, tính tỉ số chu vi và tỉ số diện tích của $\Delta ADE$ và $\Delta ABC$.  
+d) Cho hình thang $ABCD$ ($AB // CD$). Hai đường chéo $AC$ và $BD$ cắt nhau tại $O$. Chứng minh $\Delta OAB \sim \Delta OCD$.  
+e) Cho tam giác $ABC$. Một đường thẳng song song với $BC$ cắt $AB$ tại $P$ và $AC$ tại $Q$. Biết $AP = 4$ cm, $PB = 2$ cm. Tính tỉ số đồng dạng của $\Delta APQ$ và $\Delta ABC$.  
+f) Cho tam giác $ABC$ có $AB = 8$ cm, $AC = 12$ cm, $BC = 10$ cm. Gọi $M, N$ lần lượt là trung điểm $AB, AC$. Tính các cạnh của $\Delta AMN$.
+
+**Bài 3 (Trung bình — Các đường đặc biệt trong tam giác đồng dạng):** Cho $\Delta ABC \sim \Delta A'B'C'$ theo tỉ số đồng dạng $k$.
+
+a) Gọi $AH, A'H'$ lần lượt là đường cao hạ từ $A$ và $A'$. Chứng minh $\Delta ABH \sim \Delta A'B'H'$ và suy ra $\dfrac{AH}{A'H'} = k$.  
+b) Gọi $AM, A'M'$ lần lượt là đường trung tuyến của $\Delta ABC$ và $\Delta A'B'C'$. Chứng minh $\dfrac{AM}{A'M'} = k$.  
+c) Gọi $AD, A'D'$ lần lượt là đường phân giác của $\Delta ABC$ và $\Delta A'B'C'$. Chứng minh $\dfrac{AD}{A'D'} = k$.  
+d) Biết $AH = 6$ cm và $A'H' = 4$ cm. Tính tỉ số diện tích của $\Delta ABC$ và $\Delta A'B'C'$.  
+e) Cho $S_{ABC} = 36$ cm², $S_{A'B'C'} = 16$ cm². Tính tỉ số chu vi của hai tam giác.  
+f) Cho $\Delta ABC$ có đường cao $AH = 8$ cm, $BC = 12$ cm. Tam giác $A'B'C'$ đồng dạng với $\Delta ABC$ có $A'H' = 6$ cm. Tính $B'C'$ và $S_{A'B'C'}$.
+
+**Bài 4 (Trung bình — Hình bình hành & Hình thang đồng dạng):** Cho hình bình hành $ABCD$. Trên cạnh $AB$ lấy điểm $E$. Đường thẳng $DE$ cắt cơi kéo dài của $CB$ tại $F$ và cắt $AC$ tại $K$.
+
+a) Chứng minh $\Delta KAE \sim \Delta KCB$.  
+b) Chứng minh $\Delta KAD \sim \Delta KCE$.  
+c) Chứng minh $KD^2 = KE \cdot KF$.
+
+**Bài 5 (Trung bình — Tam giác đồng dạng và hệ thức cạnh):** Cho tam giác $ABC$ nhọn có các đường cao $BD$ và $CE$ cắt nhau tại $H$.
+
+a) Chứng minh $\Delta ABD \sim \Delta ACE$.  
+b) Chứng minh $\Delta HBE \sim \Delta HCD$.  
+c) Chứng minh $HB \cdot HD = HC \cdot HE$.
+
+**Bài 6 (Khá — Đường trung bình và tam giác đồng dạng đồng quy):** Cho tam giác $ABC$. Gọi $M, N, P$ lần lượt là trung điểm của $BC, CA, AB$.
+
+a) Chứng minh $\Delta MNP \sim \Delta ABC$.  
+b) Tìm tỉ số đồng dạng và tỉ số diện tích của $\Delta MNP$ và $\Delta ABC$.
+
+**Bài 7 (Khá — Chứng minh tích các đoạn thẳng bằng nhau):** Cho tam giác $ABC$ vuông tại $A$, đường cao $AH$.
+
+a) Chứng minh $\Delta HBA \sim \Delta ABC$.  
+b) Chứng minh $\Delta HAC \sim \Delta ABC$.  
+c) Suy ra $AB^2 = BH \cdot BC$ và $AC^2 = CH \cdot BC$.
+
+**Bài 8 (Khá - Nâng cao — Bài toán hình học phẳng tỉ số diện tích):** Cho tam giác $ABC$ có diện tích $S$. Trên cạnh $AB$ lấy điểm $D$ sao cho $AD = 2DB$. Trên cạnh $AC$ lấy điểm $E$ sao cho $AE = 2EC$.
+
+a) Chứng minh $DE // BC$ và $\Delta ADE \sim \Delta ABC$.  
+b) Tính diện tích tam giác $ADE$ và diện tích tứ giác $BDEC$ theo $S$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Đo chiều cao cây qua bóng nắng):** Một học sinh muốn đo chiều cao của một cây xanh trong sân trường. Học sinh đặt một cọc cao $1.5$m thẳng đứng trên mặt đất. Tại cùng một thời điểm, bóng của cọc trên mặt đất dài $0.9$m và bóng của cây trên mặt đất dài $5.4$m.
+
+a) Vẽ hình minh họa hai tam giác vuông đồng dạng được tạo thành.  
+b) Tính chiều cao của cây xanh.
+
+**Bài 10 (Ứng dụng thực tế 2 — Đo chiều rộng khúc sông):** Để đo khoảng cách giữa hai điểm A và B ở hai bên bờ sông mà không cần qua sông, người ta chọn điểm C sao cho $AC \perp AB$. Sau đó cắm các cọc tạo thành tam giác $CDE$ với $DE // AB$ ($D \in AC, E \in BC$). Đo được $CD = 15$m, $DA = 45$m, $DE = 20$m.
+
+a) Chứng minh $\Delta CDE \sim \Delta CAB$.  
+b) Tính khoảng cách $AB$ giữa hai bờ sông.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) Góc: $\widehat{A} = \widehat{A'}, \widehat{B} = \widehat{B'}, \widehat{C} = \widehat{C'}$. Tỉ số: $\dfrac{AB}{A'B'} = \dfrac{BC}{B'C'} = \dfrac{AC}{A'C'}$.
+b) $k = \dfrac{AB}{MN} = \dfrac{4}{2} = 2 \Rightarrow NP = \dfrac{BC}{2} = 3$ cm, $MP = \dfrac{AC}{2} = 4$ cm.
+c) $\widehat{C} = 180^\circ - (40^\circ + 80^\circ) = 60^\circ \Rightarrow \widehat{H} = 40^\circ, \widehat{I} = 80^\circ, \widehat{K} = 60^\circ$.
+d) Chu vi $\Delta A'B'C' = 24 \div \dfrac{3}{4} = 32$ cm.
+e) $S_{ABC} = k^2 \cdot S_{DEF} = 4 \times 12 = 48$ cm².
+f) $\dfrac{AM}{AB} = \dfrac{AN}{AC} \Rightarrow \dfrac{2}{6} = \dfrac{3}{AC} \Rightarrow AC = 9$ cm.
+
+**Bài 2:**
+a) $MN // BC \Rightarrow \Delta AMN \sim \Delta ABC$ theo $k = \dfrac{AM}{AB} = \dfrac{1}{3}$.
+b) $DE$ là đường trung bình $\Rightarrow DE // BC \Rightarrow \Delta ADE \sim \Delta ABC$.
+c) Tỉ số chu vi $= \dfrac{1}{2}$, tỉ số diện tích $= \left(\dfrac{1}{2}\right)^2 = \dfrac{1}{4}$.
+d) $AB // CD \Rightarrow \widehat{OAB} = \widehat{OCD}$ (so le trong), $\widehat{OBA} = \widehat{ODC} \Rightarrow \Delta OAB \sim \Delta OCD$ (g.g).
+e) $AP = 4, AB = 6 \Rightarrow k = \dfrac{4}{6} = \dfrac{2}{3}$.
+f) Các cạnh bằng một nửa cạnh tương ứng: $AM = 4$ cm, $AN = 6$ cm, $MN = 5$ cm.
+
+**Bài 3:**
+a) $\Delta ABH \sim \Delta A'B'H'$ (g.g) do $\widehat{B} = \widehat{B'}$ và $\widehat{AHB} = \widehat{A'H'B'} = 90^\circ \Rightarrow \dfrac{AH}{A'H'} = \dfrac{AB}{A'B'} = k$.
+b) Chứng minh bằng tỉ số cạnh và góc kẹp giữa $B = B'$.
+c) Chứng minh tương tự qua góc $\widehat{BAD} = \widehat{B'A'D'}$.
+d) $k = \dfrac{6}{4} = 1.5 \Rightarrow \dfrac{S_{ABC}}{S_{A'B'C'}} = 1.5^2 = 2.25$.
+e) $k^2 = \dfrac{36}{16} = \dfrac{9}{4} \Rightarrow k = \dfrac{3}{2}$. Tỉ số chu vi $= \dfrac{3}{2}$.
+f) $k = \dfrac{8}{6} = \dfrac{4}{3} \Rightarrow B'C' = 12 \div \dfrac{4}{3} = 9$ cm. $S_{A'B'C'} = \dfrac{1}{2} \cdot 9 \cdot 6 = 27$ cm².
+
+**Bài 4:**
+a) $AE // BC \Rightarrow \Delta KAE \sim \Delta KCB$ (g.g).
+b) $AD // BF \Rightarrow \Delta KAD \sim \Delta KCE$ (g.g) (sửa $E \in AB \Rightarrow AD // CF$).
+c) Từ các tam giác đồng dạng $\Rightarrow \dfrac{KD}{KE} = \dfrac{KC}{KA} = \dfrac{KF}{KD} \Rightarrow KD^2 = KE \cdot KF$.
+
+**Bài 5:**
+a) $\widehat{ADB} = \widehat{AEC} = 90^\circ, \widehat{A}$ chung $\Rightarrow \Delta ABD \sim \Delta ACE$ (g.g).
+b) $\widehat{HEB} = \widehat{HDC} = 90^\circ, \widehat{EHB} = \widehat{DHC}$ (đối đỉnh) $\Rightarrow \Delta HBE \sim \Delta HCD$ (g.g).
+c) Từ câu b $\Rightarrow \dfrac{HB}{HC} = \dfrac{HE}{HD} \Rightarrow HB \cdot HD = HC \cdot HE$.
+
+**Bài 6:**
+a) $MN, NP, PM$ là các đường trung bình $\Rightarrow MN = \dfrac{1}{2}AB, NP = \dfrac{1}{2}BC, PM = \dfrac{1}{2}AC \Rightarrow \Delta MNP \sim \Delta ABC$ (c.c.c).
+b) Tỉ số đồng dạng $k = \dfrac{1}{2}$, tỉ số diện tích $= \dfrac{1}{4}$.
+
+**Bài 7:**
+a) $\widehat{AHB} = \widehat{BAC} = 90^\circ, \widehat{B}$ chung $\Rightarrow \Delta HBA \sim \Delta ABC$ (g.g).
+b) $\widehat{AHC} = \widehat{BAC} = 90^\circ, \widehat{C}$ chung $\Rightarrow \Delta HAC \sim \Delta ABC$ (g.g).
+c) Từ a $\Rightarrow \dfrac{HB}{AB} = \dfrac{AB}{BC} \Rightarrow AB^2 = BH \cdot BC$. Từ b $\Rightarrow \dfrac{HC}{AC} = \dfrac{AC}{BC} \Rightarrow AC^2 = CH \cdot BC$.
+
+**Bài 8:**
+a) $\dfrac{AD}{AB} = \dfrac{AE}{AC} = \dfrac{2}{3} \Rightarrow DE // BC$ (Talet đảo) $\Rightarrow \Delta ADE \sim \Delta ABC$.
+b) $S_{ADE} = \left(\dfrac{2}{3}\right)^2 S = \dfrac{4}{9}S \Rightarrow S_{BDEC} = S - \dfrac{4}{9}S = \dfrac{5}{9}S$.
+
+**Bài 9:**
+a) Hai tam giác vuông đồng dạng do cùng góc nâng mặt trời.
+b) Chiều cao cây $h = 1.5 \cdot \dfrac{5.4}{0.9} = 1.5 \times 6 = 9$ mét.
+
+**Bài 10:**
+a) $DE // AB \Rightarrow \Delta CDE \sim \Delta CAB$ (g.g).
+b) $CA = CD + DA = 15 + 45 = 60$m.  
+$\dfrac{CD}{CA} = \dfrac{DE}{AB} \Rightarrow \dfrac{15}{60} = \dfrac{20}{AB} \Rightarrow \dfrac{1}{4} = \dfrac{20}{AB} \Rightarrow AB = 80$ mét.
+
+</div>
+</details>

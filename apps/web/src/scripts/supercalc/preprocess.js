@@ -79,7 +79,15 @@ export function preprocess(s) {
       // Vietnamese: "phần dư" → mod, "chia" may stay
       .replace(/\bmod\b/gi, ' mod ')
       .replace(/\bchia lấy dư\b/gi, ' mod ')
-      // KSHS: tiệm cận, đơn điệu, cực trị, min/max trên đoạn
+      // KSHS: khảo sát, vẽ đồ thị, tiệm cận, đơn điệu, cực trị, min/max trên đoạn
+      .replace(
+        /^\s*(?:khảo\s*sát(?:\s+hàm\s*số)?|kshs)\s+(?:(?:y|f\s*\(\s*x\s*\))\s*=\s*)?(.+)$/gi,
+        (_m, expr) => '_survey(' + expr + ')',
+      )
+      .replace(
+        /^\s*(?:vẽ(?:\s+đồ\s*thị)?|đồ\s*thị(?:\s+hàm\s*số)?|graph|plot)\s+(?:(?:y|f\s*\(\s*x\s*\))\s*=\s*)?(.+)$/gi,
+        (_m, expr) => '_graph(' + expr + ')',
+      )
       .replace(/^\s*tiệm\s*cận\s+(.+)$/gi, '_asymptote($1)')
       .replace(/^\s*đơn\s*điệu\s+(.+)$/gi, '_monotonic($1)')
       .replace(/^\s*cực\s*trị\s+(.+)$/gi, '_extremum($1)')

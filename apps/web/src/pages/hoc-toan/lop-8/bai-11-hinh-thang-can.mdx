@@ -1,0 +1,395 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 11: Hình thang cân"
+description: "Định nghĩa, tính chất và dấu hiệu nhận biết hình thang cân - Toán 8 KNTT Chương 3"
+grade: "Lớp 8"
+chapter: "Chương 3: Tứ giác"
+currentSlug: "lop8/bai-11-hinh-thang-can"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import HinhThangCanInteractive from '../../../components/hoc-toan/thcs/interactive/HinhThangCanInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Hình thang cân là hình thang có:",
+    option_a: "Hai góc kề một đáy bằng nhau",
+    option_b: "Hai góc đối bằng nhau",
+    option_c: "Hai góc kề một cạnh bên bằng nhau",
+    option_d: "Hai đáy bằng nhau",
+    correct_option: "A",
+    explanation: "Định nghĩa: Hình thang cân là hình thang có hai góc kề một đáy bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khẳng định nào sau đây SAI đối với hình thang cân $ABCD$ ($AB // CD$)?",
+    option_a: "$AD // BC$",
+    option_b: "$AD = BC$",
+    option_c: "$AC = BD$",
+    option_d: "$\\hat{C} = \\hat{D}$",
+    correct_option: "A",
+    explanation: "Hình thang cân có 2 cạnh bên bằng nhau ($AD = BC$), nhưng hai cạnh bên nói chung KHÔNG song song (nếu song song nó thành hình bình hành).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình thang cân $ABCD$ ($AB // CD$) có $\\hat{A} = 70°$. Số đo góc $B$ là:",
+    option_a: "$70°$",
+    option_b: "$110°$",
+    option_c: "$80°$",
+    option_d: "$100°$",
+    correct_option: "A",
+    explanation: "Hai góc kề đáy $AB$ bằng nhau: $\\hat{B} = \\hat{A} = 70°$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình thang cân $ABCD$ ($AB // CD$) có $\\hat{C} = 50°$. Số đo góc $A$ là:",
+    option_a: "$130°$",
+    option_b: "$50°$",
+    option_c: "$100°$",
+    option_d: "$120°$",
+    correct_option: "A",
+    explanation: "$\\hat{D} = \\hat{C} = 50° \\Rightarrow \\hat{A} = 180° - 50° = 130°$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình thang có hai đường chéo bằng nhau là:",
+    option_a: "Hình thang cân",
+    option_b: "Hình chữ nhật",
+    option_c: "Hình bình hành",
+    option_d: "Hình thoi",
+    correct_option: "A",
+    explanation: "Dấu hiệu nhận biết: Hình thang có hai đường chéo bằng nhau là hình thang cân.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những dấu hiệu nào sau đây chứng minh một hình thang là hình thang cân?",
+    option_a: "Có hai góc kề một đáy bằng nhau",
+    option_b: "Có hai đường chéo bằng nhau",
+    option_c: "Có hai cạnh bên bằng nhau",
+    option_d: "Có hai góc đối bù nhau",
+    correct_option: "A,B,D",
+    explanation: "A, B, D là các dấu hiệu đúng. C chưa chắc (hình thang có 2 cạnh bên bằng nhau nhưng không song song mới là hình thang cân, nếu 2 cạnh bên song song là HBH).",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hình thang cân $ABCD$ ($AB // CD$) có $AB = 4$ cm, $CD = 10$ cm. Kẻ $AH \\perp CD$. Độ dài $DH$ bằng bao nhiêu cm?",
+    correct_option: "3",
+    explanation: "$DH = \\dfrac{CD - AB}{2} = \\dfrac{10 - 4}{2} = 3$ cm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho tam giác $ABC$ cân tại A. Trên AB lấy D, trên AC lấy E sao cho $AD = AE$. Tứ giác $BDEC$ là:",
+    option_a: "Hình thang cân",
+    option_b: "Hình bình hành",
+    option_c: "Hình chữ nhật",
+    option_d: "Hình thoi",
+    correct_option: "A",
+    explanation: "$DE // BC$ (vì $\\widehat{ADE} = \\widehat{B}$) $\\Rightarrow BDEC$ là hình thang. Lại có $\\widehat{B} = \\widehat{C} \\Rightarrow BDEC$ là hình thang cân.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình thang cân có mấy trục đối xứng?",
+    option_a: "1 trục đối xứng",
+    option_b: "2 trục đối xứng",
+    option_c: "0 trục đối xứng",
+    option_d: "Vô số trục đối xứng",
+    correct_option: "A",
+    explanation: "Hình thang cân có 1 trục đối xứng là đường thẳng đi qua trung điểm hai đáy.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình thang cân $ABCD$ ($AB // CD$) có $\\hat{A} = 2\\hat{C}$. Số đo góc $D$ bằng:",
+    option_a: "$60°$",
+    option_b: "$120°$",
+    option_c: "$80°$",
+    option_d: "$90°$",
+    correct_option: "A",
+    explanation: "$\\hat{D} = \\hat{C}$. Ta có $\\hat{A} + \\hat{D} = 180° \\Rightarrow 2\\hat{D} + \\hat{D} = 180° \\Rightarrow 3\\hat{D} = 180° \\Rightarrow \\hat{D} = 60°$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Một chiếc thang tre, mặt cắt của bờ đê hay hình ảnh của chậu cây treo đều chứa đựng hình ảnh của **Hình thang cân**. Bài học này sẽ giúp bạn nắm vững định nghĩa, tính chất hai đường chéo, hai cạnh bên và các dấu hiệu nhận biết hình thang cân!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Định nghĩa và Tính chất của Hình thang cân
+
+- **Hình thang** là tứ giác có hai cạnh đối song song.
+- **Hình thang cân** là hình thang có hai góc kề một đáy bằng nhau.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="340" height="180" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="90,30 250,30 300,150 40,150" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+  <line x1="90" y1="30" x2="300" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="250" y1="30" x2="40" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,4"/>
+  <text x="80" y="25" font-size="14" font-weight="bold" fill="#1e40af">A</text>
+  <text x="255" y="25" font-size="14" font-weight="bold" fill="#1e40af">B</text>
+  <text x="305" y="165" font-size="14" font-weight="bold" fill="#1e40af">C</text>
+  <text x="25" y="165" font-size="14" font-weight="bold" fill="#1e40af">D</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Hình 1: Hình thang cân ABCD (AB // CD) có $AD = BC$ và $AC = BD$</em></p>
+</div>
+
+**Định lý 1 (Cạnh bên):** Trong hình thang cân, hai cạnh bên bằng nhau ($AD = BC$).  
+**Định lý 2 (Đường chéo):** Trong hình thang cân, hai đường chéo bằng nhau ($AC = BD$).
+
+**Ví dụ 1:** Cho hình thang cân $ABCD$ ($AB // CD$) có $\widehat{C} = 65^\circ$. Tính các góc còn lại.  
+*Lời giải:*  
+- Vì $ABCD$ là hình thang cân kề đáy $CD \Rightarrow \widehat{D} = \widehat{C} = 65^\circ$.  
+- Hai góc kề cạnh bên bù nhau $\Rightarrow \widehat{A} = 180^\circ - 65^\circ = 115^\circ$.  
+- Kề đáy $AB \Rightarrow \widehat{B} = \widehat{A} = 115^\circ$.
+
+**Ví dụ 2:** Cho hình thang cân $ABCD$ có $AD = 6$ cm. Tính độ dài cạnh $BC$.  
+*Lời giải:* Trong hình thang cân, hai cạnh bên bằng nhau nên $BC = AD = 6$ cm.
+
+**Ví dụ 3:** Cho hình thang cân $ABCD$ có đường chéo $AC = 9$ cm. Tính độ dài $BD$.  
+*Lời giải:* Trong hình thang cân, hai đường chéo bằng nhau nên $BD = AC = 9$ cm.
+
+---
+
+#### 2. Dấu hiệu nhận biết hình thang cân
+
+Một tứ giác là hình thang cân nếu thỏa mãn một trong các dấu hiệu sau:
+1. Hình thang có **hai góc kề một đáy bằng nhau**.
+2. Hình thang có **hai đường chéo bằng nhau**.
+3. Hình thang có **hai góc đối bù nhau**.
+
+**Ví dụ 1:** Cho hình thang $ABCD$ ($AB // CD$) có $AC = BD$. Tứ giác $ABCD$ là hình gì?  
+*Lời giải:* $ABCD$ là hình thang có hai đường chéo bằng nhau nên là hình thang cân.
+
+**Ví dụ 2:** Cho tam giác $ABC$ cân tại A. Kẻ đường thẳng song song với $BC$ cắt $AB, AC$ lần lượt tại $D, E$. Chứng minh $BDEC$ là hình thang cân.  
+*Lời giải:*  
+- $DE // BC \Rightarrow BDEC$ là hình thang.  
+- $\triangle ABC$ cân tại A $\Rightarrow \widehat{B} = \widehat{C}$.  
+- Hình thang $BDEC$ có hai góc kề đáy $BC$ bằng nhau nên là hình thang cân.
+
+**Ví dụ 3:** Cho hình thang $ABCD$ ($AB // CD$) có $\widehat{A} + \widehat{C} = 180^\circ$. Chứng minh $ABCD$ là hình thang cân.  
+*Lời giải:* Ta có $\widehat{A} + \widehat{D} = 180^\circ$ (hai góc trong cùng phía) $\Rightarrow \widehat{D} = \widehat{C} \Rightarrow ABCD$ là hình thang cân.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Hình thang cân</h3>
+
+<HinhThangCanInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Tính góc và độ dài đoạn thẳng trong hình thang cân**
+**Phương pháp:** Dùng tính chất hai góc kề một đáy bằng nhau, hai cạnh bên bằng nhau, hai đường chéo bằng nhau và kẻ đường cao $AH \perp CD, BK \perp CD$.
+
+</div>
+
+**Ví dụ 1:** Cho hình thang cân $ABCD$ ($AB // CD$) có $AB = 5$ cm, $CD = 11$ cm. Kẻ đường cao $AH, BK \perp CD$. Tính $DH$.  
+*Lời giải:* $DH = \dfrac{CD - AB}{2} = \dfrac{11 - 5}{2} = 3$ cm.
+
+**Ví dụ 2:** Cho hình thang cân $ABCD$ ($AB // CD$) có $\widehat{A} = 120^\circ$. Tính $\widehat{C}$.  
+*Lời giải:* $\widehat{B} = \widehat{A} = 120^\circ \Rightarrow \widehat{C} = 180^\circ - 120^\circ = 60^\circ$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Chứng minh một tứ giác là hình thang cân**
+**Phương pháp:** Chứng minh tứ giác có 2 cạnh song song (hình thang), sau đó chứng minh 2 góc kề một đáy bằng nhau hoặc 2 đường chéo bằng nhau.
+
+</div>
+
+**Ví dụ 1:** Cho tam giác $ABC$ cân tại A. Gọi $M, N$ lần lượt là trung điểm của $AB, AC$. Chứng minh $BMNC$ là hình thang cân.  
+*Lời giải:* $MN$ là đường trung bình của $\triangle ABC \Rightarrow MN // BC \Rightarrow BMNC$ là hình thang. Do $\triangle ABC$ cân nên $\widehat{B} = \widehat{C} \Rightarrow BMNC$ là hình thang cân.
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Mặt cắt bờ đê):** Mặt cắt ngang của một bờ đê có dạng hình thang cân $ABCD$ ($AB // CD$) với đáy trên $AB = 4$ m, đáy dưới $CD = 10$ m, chiều cao $h = 4$ m.
+
+a) Kẻ các đường cao $AH, BK \perp CD$. Tính độ dài $DH$ và $KC$.  
+b) Tính độ dài cạnh bên $AD$ của bờ đê.
+
+**Lời giải:**  
+a) $DH = KC = \dfrac{CD - AB}{2} = \dfrac{10 - 4}{2} = 3$ (m).  
+b) Áp dụng định lý Pythagore trong tam giác vuông $AHD$: $AD = \sqrt{AH^2 + DH^2} = \sqrt{4^2 + 3^2} = \sqrt{25} = 5$ (m).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Hình thang cân**: 2 góc kề một đáy bằng nhau, 2 cạnh bên bằng nhau, 2 đường chéo bằng nhau.
+- **Đoạn tách đáy khi kẻ 2 đường cao**: $DH = KC = \dfrac{CD - AB}{2}$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Nhận biết thuộc tính hình thang cân):** Cho hình thang cân $ABCD$ ($AB // CD$).
+
+a) Chỉ ra hai đáy của hình thang cân.  
+b) Chỉ ra hai cạnh bên của hình thang cân.  
+c) So sánh độ dài $AD$ và $BC$.  
+d) So sánh độ dài hai đường chéo $AC$ và $BD$.  
+e) So sánh hai góc $\widehat{A}$ và $\widehat{B}$.  
+f) So sánh hai góc $\widehat{C}$ và $\widehat{D}$.
+
+**Bài 2 (Dễ — Tính góc trong hình thang cân):** Tính các góc chưa biết của hình thang cân $ABCD$ ($AB // CD$):
+
+a) Biết $\widehat{A} = 80^\circ$. Tính $\widehat{B}, \widehat{C}, \widehat{D}$.  
+b) Biết $\widehat{C} = 55^\circ$. Tính $\widehat{A}, \widehat{B}, \widehat{D}$.  
+c) Biết $\widehat{D} = 70^\circ$. Tính $\widehat{A}, \widehat{B}, \widehat{C}$.  
+d) Biết $\widehat{A} = 115^\circ$. Tính $\widehat{B}, \widehat{C}, \widehat{D}$.  
+e) Biết $\widehat{A} = 2\widehat{D}$. Tính 4 góc.  
+f) Biết $\widehat{A} - \widehat{D} = 40^\circ$. Tính 4 góc.
+
+**Bài 3 (Trung bình — Tính độ dài các đoạn thẳng kẻ từ đường cao):** Cho hình thang cân $ABCD$ ($AB // CD$) có $AB = 6$ cm, $CD = 14$ cm. Kẻ $AH \perp CD, BK \perp CD$.
+
+a) Tính độ dài đoạn $DH$.  
+b) Tính độ dài đoạn $HK$.  
+c) Tính độ dài đoạn $KC$.  
+d) Tính độ dài đoạn $HC$.  
+e) Biết $AH = 3$ cm, tính cạnh bên $AD$.  
+f) Tính chu vi hình thang cân $ABCD$.
+
+**Bài 4 (Trung bình — Tam giác cân tạo thành từ hai đường chéo):** Cho hình thang cân $ABCD$ ($AB // CD$) có $AC$ cắt $BD$ tại $O$.
+
+a) Chứng minh $\triangle OAB$ cân tại $O$.  
+b) Chứng minh $\triangle OCD$ cân tại $O$.  
+c) Chứng minh $OA = OB$ và $OC = OD$.
+
+**Bài 5 (Trung bình — Chứng minh tứ giác là hình thang cân):** Cho tam giác $ABC$ cân tại A. Trên các cạnh $AB, AC$ lần lượt lấy hai điểm $M, N$ sao cho $AM = AN$.
+
+a) Chứng minh $MN // BC$.  
+b) Chứng minh tứ giác $BMNC$ là hình thang cân.
+
+**Bài 6 (Khá — Hình thang cân có đường chéo là phân giác):** Cho hình thang cân $ABCD$ ($AB // CD$) có $DB$ là tia phân giác của góc $\widehat{D}$.
+
+a) Chứng minh $\triangle ABD$ cân tại A.  
+b) Tính chu vi hình thang cân nếu $AB = 5$ cm và $CD = 11$ cm.
+
+**Bài 7 (Khá — Đường cao và cạnh bên):** Cho hình thang cân $ABCD$ ($AB // CD$, $AB < CD$). Kẻ hai đường cao $AH, BK$. Chứng minh $DH = CK = \dfrac{CD - AB}{2}$.
+
+**Bài 8 (Khá - Nâng cao — Tứ giác có 2 đường chéo bằng nhau):** Cho hình thang $ABCD$ ($AB // CD$). Gọi $O$ là giao điểm của $AC$ và $BD$. Biết $OA = OB$. Chứng minh $ABCD$ là hình thang cân.
+
+**Bài 9 (Ứng dụng thực tế 1 — Mặt cắt đê sông):** Một mặt cắt bờ đê có dạng hình thang cân $ABCD$ ($AB // CD$) có $AB = 5$ m, $CD = 13$ m, đường cao $h = 3$ m.
+
+a) Tính độ dài phần đất dốc bên cạnh $AD$.  
+b) Tính diện tích mặt cắt ngang của bờ đê.
+
+**Bài 10 (Ứng dụng thực tế 2 — Thiết kế chậu hoa treo):** Mặt bên của một chậu hoa bằng sứ dạng hình thang cân $ABCD$ ($AB // CD$) có góc kề đáy $\widehat{D} = 60^\circ$, đáy nhỏ $AB = 12$ cm, cạnh bên $AD = 10$ cm.
+
+a) Kẻ $AH \perp CD$. Tính độ dài $DH$ và đáy lớn $CD$.  
+b) Tính chu vi mặt bên của chậu hoa.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $AB$ và $CD$.
+b) $AD$ và $BC$.
+c) $AD = BC$.
+d) $AC = BD$.
+e) $\widehat{A} = \widehat{B}$.
+f) $\widehat{C} = \widehat{D}$.
+
+**Bài 2:**
+a) $\widehat{B} = 80^\circ, \widehat{C} = 100^\circ, \widehat{D} = 100^\circ$.
+b) $\widehat{D} = 55^\circ, \widehat{A} = 125^\circ, \widehat{B} = 125^\circ$.
+c) $\widehat{C} = 70^\circ, \widehat{A} = 110^\circ, \widehat{B} = 110^\circ$.
+d) $\widehat{B} = 115^\circ, \widehat{C} = 65^\circ, \widehat{D} = 65^\circ$.
+e) $\widehat{A} + \widehat{D} = 180^\circ \Rightarrow 3\widehat{D} = 180^\circ \Rightarrow \widehat{D} = \widehat{C} = 60^\circ, \widehat{A} = \widehat{B} = 120^\circ$.
+f) $\widehat{A} + \widehat{D} = 180^\circ \Rightarrow \widehat{A} = 110^\circ, \widehat{B} = 110^\circ, \widehat{C} = 70^\circ, \widehat{D} = 70^\circ$.
+
+**Bài 3:**
+a) $DH = \dfrac{CD - AB}{2} = \dfrac{14 - 6}{2} = 4$ cm.
+b) $HK = AB = 6$ cm.
+c) $KC = DH = 4$ cm.
+d) $HC = HK + KC = 6 + 4 = 10$ cm.
+e) $AD = \sqrt{AH^2 + DH^2} = \sqrt{3^2 + 4^2} = 5$ cm.
+f) Chu vi $= AB + CD + 2AD = 6 + 14 + 2(5) = 30$ cm.
+
+**Bài 4:**
+a) Xét $\triangle ABD$ và $\triangle BAC$ có $AB$ chung, $AD = BC, BD = AC \Rightarrow \triangle ABD = \triangle BAC$ (c-c-c) $\Rightarrow \widehat{ABD} = \widehat{BAC} \Rightarrow \triangle OAB$ cân tại $O$.
+b) Do $\widehat{OAB} = \widehat{OBA}$ và $AB // CD \Rightarrow \widehat{OCD} = \widehat{ODC} \Rightarrow \triangle OCD$ cân tại $O$.
+c) Suy ra $OA = OB$ và $OC = OD$.
+
+**Bài 5:**
+a) $\triangle AMN$ cân tại A ($AM = AN$) $\Rightarrow \widehat{AMN} = \dfrac{180^\circ - \widehat{A}}{2}$. Do $\triangle ABC$ cân tại A $\Rightarrow \widehat{B} = \dfrac{180^\circ - \widehat{A}}{2} \Rightarrow \widehat{AMN} = \widehat{B} \Rightarrow MN // BC$.
+b) Hình thang $BMNC$ có $\widehat{B} = \widehat{C}$ nên là hình thang cân.
+
+**Bài 6:**
+a) $DB$ là phân giác $\widehat{D} \Rightarrow \widehat{ADB} = \widehat{BDC}$. Mà $AB // CD \Rightarrow \widehat{ABD} = \widehat{BDC} \Rightarrow \widehat{ABD} = \widehat{ADB} \Rightarrow \triangle ABD$ cân tại A.
+b) $\Rightarrow AD = AB = 5$ cm. Do $ABCD$ cân $\Rightarrow BC = AD = 5$ cm. Chu vi $= 5 + 11 + 5 + 5 = 26$ cm.
+
+**Bài 7:**
+Chứng minh $\triangle AHD = \triangle BKC$ (cạnh huyền - góc nhọn) $\Rightarrow DH = CK$. Mặt khác $HK = AB$, nên $DH + CK = CD - AB \Rightarrow DH = CK = \dfrac{CD - AB}{2}$.
+
+**Bài 8:**
+$OA = OB \Rightarrow \widehat{OAB} = \widehat{OBA}$. Vì $AB // CD \Rightarrow \widehat{OCD} = \widehat{ODC} \Rightarrow \triangle OCD$ cân tại $O \Rightarrow OC = OD$.
+Suy ra $AC = OA + OC = OB + OD = BD$. Hình thang có 2 đường chéo bằng nhau là hình thang cân.
+
+**Bài 9:**
+a) $DH = \dfrac{13 - 5}{2} = 4$ m. Cạnh dốc $AD = \sqrt{h^2 + DH^2} = \sqrt{3^2 + 4^2} = 5$ m.
+b) $S = \dfrac{(AB + CD) \cdot h}{2} = \dfrac{(5 + 13) \cdot 3}{2} = 27$ m².
+
+**Bài 10:**
+a) Trong tam giác vuông $AHD$: $\widehat{HAD} = 90^\circ - 60^\circ = 30^\circ \Rightarrow DH = \dfrac{1}{2}AD = 5$ cm.  
+Đáy lớn $CD = AB + 2DH = 12 + 2(5) = 22$ cm.
+b) Chu vi $= AB + CD + 2AD = 12 + 22 + 20 = 54$ cm.
+
+</div>
+</details>

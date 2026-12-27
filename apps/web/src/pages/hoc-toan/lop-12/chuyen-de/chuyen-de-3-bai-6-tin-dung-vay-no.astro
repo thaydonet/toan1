@@ -1,0 +1,664 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuyen-de-chuyen-de-3-bai-6-tin-dung-vay-no.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-3-bai-6-tin-dung-vay-no'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-3-bai-6-tin-dung-vay-no');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Tín dụng và Vay nợ", "level": 2 },
+  { "id": "1-khai-niem-khoan-vay", "title": "1. Khái niệm Khoản vay & Tín dụng", "level": 3 },
+  { "id": "2-cong-thuc-tra-gop-deu", "title": "2. Công thức Trả góp đều (Dư nợ giảm dần)", "level": 3 },
+  { "id": "3-phuong-thuc-goc-co-dinh", "title": "3. Phương thức Trả gốc đều + Lãi giảm dần", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Bài toán Khoản vay trả góp đều hàng tháng m", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Bài toán Trả gốc cố định + Lãi giảm dần theo dư nợ thực tế", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tìm số tháng n tối thiểu để trả hết khoản nợ", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Thẻ tín dụng Credit Card & Thời gian miễn lãi", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Tính phí phạt quá hạn & Lãi suất phạt chậm trả", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Lập bảng phân kỳ trả nợ (Amortization Schedule)", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Tín dụng và Vay nợ</h2>
+
+<h3 id="1-khai-niem-khoan-vay">1. Khái niệm Khoản vay & Tín dụng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Tín dụng và Khoản vay</div>
+  <div class="content-box__body">
+    <p>Tín dụng là quan hệ sử dụng vốn giữa bên cho vay (Ngân hàng/Tổ chức tài chính) và bên vay (Khách hàng). Người vay cam kết hoàn trả khoản nợ gốc $N$ cùng tiền lãi trong khoảng thời gian xác định.</p>
+  </div>
+</div>
+
+<h3 id="2-cong-thuc-tra-gop-deu">2. Công thức Trả góp đều (Dư nợ giảm dần)</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức tính tiền trả góp cố định hàng tháng</div>
+  <div class="content-box__body">
+    <p>Vay khoản nợ ban đầu $N$, lãi suất $r$/tháng, trả góp đều trong $n$ tháng. Số tiền phải trả hàng tháng $m$ là:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #b91c1c;">$$m = \\frac{N \\cdot r \\cdot (1+r)^n}{(1+r)^n - 1}$$</p>
+    <p>• Số dư nợ còn lại sau tháng thứ $k$ là: $N_k = N(1+r)^k - m \\frac{(1+r)^k - 1}{r}$.</p>
+  </div>
+</div>
+
+<h3 id="3-phuong-thuc-goc-co-dinh">3. Phương thức Trả gốc đều + Lãi giảm dần</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương thức Trả gốc chia đều hàng tháng</div>
+  <div class="content-box__body">
+    <p>• Tiền gốc trả cố định mỗi tháng: $G = \\frac{N}{n}$.</p>
+    <p>• Tiền lãi tháng thứ $k$ ($1 \\le k \\le n$): $L_k = \\left[ N - (k-1)G \\right] \\cdot r$.</p>
+    <p>• Tổng tiền phải trả tháng thứ $k$: $T_k = G + L_k$. (Tiền trả giảm dần qua từng tháng).</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây so sánh dư nợ còn lại theo thời gian giữa Trả góp đều (đường xanh) và Trả gốc đều (đường thẳng đỏ).</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-loan" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #b91c1c; box-shadow: 0 4px 14px rgba(185,28,28,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Dư nợ khoản vay 100 triệu trong 12 tháng giảm dần về 0.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Bài toán Khoản vay trả góp đều hàng tháng m</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Áp dụng trực tiếp công thức $m = \\frac{N \\cdot r \\cdot (1+r)^n}{(1+r)^n - 1}$. Dùng máy tính cầm tay bấm chính xác số dư.</p>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tính số tiền trả góp mua xe máy)</div>
+  <div class="content-box__body">
+    <p>Vay trả góp mua xe máy 30 triệu đồng trong 12 tháng với lãi suất 1%/tháng. Tính số tiền cố định $m$ cần trả hàng tháng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $N = 30$ triệu, $r = 0,01$, $n = 12$.</p>
+        <p>• $m = \\frac{30 \\times 0,01 \\times (1,01)^{12}}{(1,01)^{12} - 1} = \\frac{0,30 \\times 1,1268}{0,1268} \\approx 2,664$ triệu đồng (khoảng 2.664.000đ/tháng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tổng số tiền lãi phải trả cho ngân hàng)</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1.1, tính tổng số tiền cả gốc lẫn lãi người vay trả cho ngân hàng sau 12 tháng và số tiền lãi chênh lệch.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng số tiền đã trả: $2,664 \\times 12 = 31,968$ triệu đồng.</p>
+        <p>• Số tiền lãi chênh lệch: $31,968 - 30 = 1,968$ triệu đồng (1.968.000đ).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Vay mua nhà 1 tỷ đồng trong 10 năm)</div>
+  <div class="content-box__body">
+    <p>Vay ngân hàng 1 tỷ đồng ($1.000$ triệu) mua nhà trong 10 năm (120 tháng) với lãi suất 0,8%/tháng. Tính số tiền trả góp hàng tháng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $N = 1000$ triệu, $r = 0,008$, $n = 120$.</p>
+        <p>• $m = \\frac{1000 \\times 0,008 \\times (1,008)^{120}}{(1,008)^{120} - 1} = \\frac{8 \\times 2,6013}{1,6013} \\approx 12,995$ triệu đồng (khoảng 12.995.000đ/tháng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Bài toán Trả gốc cố định + Lãi giảm dần theo dư nợ thực tế</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Gốc mỗi tháng $G = \\frac{N}{n}$. Lãi tháng $k$: $L_k = [N - (k-1)G]r$. Tổng trả $T_k = G + L_k$.</p>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tính số tiền trả ở tháng thứ 1 và tháng thứ 2)</div>
+  <div class="content-box__body">
+    <p>Vay 120 triệu đồng trong 12 tháng theo phương thức trả gốc đều, lãi suất 1%/tháng dư nợ giảm dần. Tính số tiền trả ở tháng thứ 1 và tháng thứ 2.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tiền gốc trả cố định hàng tháng $G = \\frac{120}{12} = 10$ triệu.</p>
+        <p>• **Tháng 1:** Nợ 120 triệu $\\Rightarrow$ Lãi $L_1 = 120 \\times 1\\% = 1,2$ triệu. Tổng trả $T_1 = 10 + 1,2 = 11,2$ triệu.</p>
+        <p>• **Tháng 2:** Nợ còn $120 - 10 = 110$ triệu $\\Rightarrow$ Lãi $L_2 = 110 \\times 1\\% = 1,1$ triệu. Tổng trả $T_2 = 10 + 1,1 = 11,1$ triệu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tính tổng tiền lãi của toàn bộ khoản vay)</div>
+  <div class="content-box__body">
+    <p>Tính tổng tiền lãi anh Nam phải trả sau 12 tháng ở Ví dụ 2.1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Các tiền lãi lập thành cấp số cộng: $L_1 = 1,2; L_{12} = 0,1$ triệu với $d = -0,1$.</p>
+        <p>• Tổng tiền lãi $\\sum L = \\frac{12 (1,2 + 0,1)}{2} = 6 \\times 1,3 = 7,8$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (So sánh tổng lãi giữa 2 phương thức trả nợ)</div>
+  <div class="content-box__body">
+    <p>So sánh tổng tiền lãi vay 120 triệu (12 tháng, 1%/tháng) giữa phương thức trả góp đều (Dạng 1) và trả gốc đều (Dạng 2).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trả góp đều: $m = 10,66$ triệu/tháng $\\Rightarrow$ Tổng trả $= 127,94$ triệu $\\Rightarrow$ Lãi $= 7,94$ triệu.</p>
+        <p>• Trả gốc đều: Tổng lãi $= 7,80$ triệu.</p>
+        <p>• Trả gốc đều tiết kiệm được 0,14 triệu (140.000đ) tiền lãi so với trả góp đều.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tìm số tháng n tối thiểu để trả hết khoản nợ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Từ $N_n = 0 \\Rightarrow N(1+r)^n = m \\frac{(1+r)^n - 1}{r} \\Rightarrow n = \\frac{\\ln\\left(\\frac{m}{m - N r}\\right)}{\\ln(1+r)}$.</p>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Mỗi tháng trả 3 triệu cho khoản nợ 20 triệu)</div>
+  <div class="content-box__body">
+    <p>Vay 20 triệu đồng lãi suất 1,5%/tháng. Mỗi tháng trả cố định 3 triệu đồng. Hỏi sau bao nhiêu tháng trả hết nợ?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $N = 20, r = 0,015, m = 3$. $N \\cdot r = 0,3$ triệu.</p>
+        <p>• $n = \\frac{\\ln\\left(\\frac{3}{3 - 0,3}\\right)}{\\ln(1,015)} = \\frac{\\ln(1,1111)}{\\ln(1,015)} = \\frac{0,10536}{0,014889} \\approx 7,07$ tháng.</p>
+        <p>• Vậy sau 8 tháng người đó sẽ trả dứt nợ (7 tháng trả 3 triệu và tháng 8 trả nốt số tiền nhỏ còn lại).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Điều kiện số tiền m trả mỗi tháng)</div>
+  <div class="content-box__body">
+    <p>Để khoản nợ $N = 100$ triệu (lãi $1\\%$/tháng) có thể trả hết được thì số tiền trả hàng tháng $m$ phải thỏa mãn điều kiện gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số tiền trả $m$ phải lớn hơn tiền lãi phát sinh tháng đầu: $m > N \\cdot r = 100 \\times 1\\% = 1$ triệu đồng.</p>
+        <p>• Nếu $m \\le 1$ triệu thì nợ sẽ ngày càng tăng và không bao giờ trả hết nợ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Trả nợ mua máy tính 15 triệu)</div>
+  <div class="content-box__body">
+    <p>Vay 15 triệu mua laptop lãi suất 1,2%/tháng, mỗi tháng trả 2 triệu. Hỏi tháng cuối cùng phải trả bao nhiêu tiền?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n = \\frac{\\ln(2 / (2 - 0,18))}{\\ln(1,012)} = \\frac{\\ln(1,0989)}{\\ln(1,012)} \\approx 7,93$ tháng $\\Rightarrow$ Trả trong 8 tháng.</p>
+        <p>• Dư nợ sau 7 tháng: $N_7 = 15(1,012)^7 - 2 \\frac{(1,012)^7-1}{0,012} = 16,308 - 14,514 = 1,794$ triệu.</p>
+        <p>• Tháng 8 trả: $1,794 \\times 1,012 \\approx 1,8155$ triệu đồng (1.815.500đ).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Thẻ tín dụng Credit Card & Thời gian miễn lãi</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Thẻ tín dụng cho phép chi tiêu trước trả tiền sau. Nếu thanh toán 100% dư nợ đúng ngày đến hạn (Due date), người dùng được miễn 100% tiền lãi.</p>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tính số ngày miễn lãi của thẻ tín dụng)</div>
+  <div class="content-box__body">
+    <p>Chu kỳ sao kê thẻ tín dụng từ ngày 20 tháng này đến 20 tháng sau, ngày đến hạn thanh toán là ngày 5 tháng kế tiếp. Một giao dịch mua hàng thực hiện vào ngày 21/03. Hỏi giao dịch đó được miễn lãi bao nhiêu ngày?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ngày chốt sao kê: 20/04. Ngày thanh toán: 05/05.</p>
+        <p>• Số ngày miễn lãi: Từ 21/03 đến 05/05 $= 11 \\text{ ngày (tháng 3)} + 30 \\text{ ngày (tháng 4)} + 5 \\text{ ngày (tháng 5)} = 46$ ngày.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Lãi suất bị tính khi chỉ trả Thanh toán tối thiểu 5%)</div>
+  <div class="content-box__body">
+    <p>Dư nợ sao kê 20 triệu. Khách hàng chỉ trả số tiền tối thiểu 5% (1 triệu) đúng hạn. Lãi suất thẻ 2.5%/tháng. Hỏi khách hàng có bị tính lãi khoản dư nợ 19 triệu còn lại không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trả số tiền tối thiểu giúp khách hàng **không bị phạt quá hạn** và không bị xấu điểm tín dụng.</p>
+        <p>• Tuy nhiên, khách hàng **mất quyền miễn lãi** và toàn bộ dư nợ 19 triệu sẽ bị tính lãi $2,5\\%$/tháng kể từ ngày giao dịch.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Phí rút tiền mặt từ thẻ tín dụng)</div>
+  <div class="content-box__body">
+    <p>Rút 10 triệu tiền mặt tại ATM từ thẻ tín dụng. Phí rút 4% và lãi suất 2.5%/tháng tính ngay từ ngày rút. Sau 30 ngày mới trả nợ. Tính tổng chi phí cho lần rút tiền này.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phí rút tiền mặt: $10.000.000 \\times 4\\% = 400.000$đ.</p>
+        <p>• Tiền lãi 30 ngày: $10.000.000 \\times 2,5\\% = 250.000$đ.</p>
+        <p>• Tổng chi phí phải gánh chịu: $400.000 + 250.000 = 650.000$đ (6.5% số tiền rút!).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Tính phí phạt quá hạn & Lãi suất phạt chậm trả</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Tiền phạt quá hạn $= \\text{Số tiền chậm trả} \\times \\text{Lãi suất phạt} \\times \\frac{\\text{Số ngày chậm}}{365}$.</p>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Phí phạt chậm trả nợ vay tiêu dùng)</div>
+  <div class="content-box__body">
+    <p>Đến hạn trả 5 triệu tiền góp nhưng khách hàng chậm trả 10 ngày. Lãi suất phạt quá hạn quy định 150% lãi suất thông thường (thông thường 18%/năm $\\Rightarrow$ phạt 27%/năm). Tính tiền phạt quá hạn.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phí phạt: $5.000.000 \\times 27\\% \\times \\frac{10}{365} \\approx 36.986$đ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Phí phạt trả nợ trước hạn - Prepayment Penalty)</div>
+  <div class="content-box__body">
+    <p>Vay 500 triệu mua xe. Sau 1 năm khách hàng muốn trả hết toàn bộ số nợ còn lại 420 triệu. Hợp đồng quy định phí phạt trả trước hạn là 2% trên số dư nợ còn lại. Tính tiền phạt trả trước hạn.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phí phạt trả trước hạn: $420.000.000 \\times 2\\% = 8.400.000$đ (8,4 triệu đồng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Ảnh hưởng đến nhóm nợ CIC)</div>
+  <div class="content-box__body">
+    <p>Nếu khách hàng quá hạn trả nợ từ 91 đến 180 ngày thì khoản nợ bị xếp vào Nhóm nợ mấy trên trung tâm tín dụng CIC?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoản nợ quá hạn từ 91 đến 180 ngày xếp vào **Nhóm 4 (Nợ nghi ngờ)**.</p>
+        <p>• Khách hàng sẽ gặp khó khăn lớn khi tiếp cận vốn vay ở tất cả ngân hàng trong thời gian 3-5 năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Lập bảng phân kỳ trả nợ (Amortization Schedule)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Lập bảng theo từng tháng: Dư nợ đầu kỳ $\\to$ Tiền lãi $= N \\cdot r \\to$ Tiền gốc $= m - \\text{Lãi} \\to$ Dư nợ cuối kỳ.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Bảng phân kỳ 3 tháng đầu khoản vay 10 triệu)</div>
+  <div class="content-box__body">
+    <p>Vay 10 triệu trong 6 tháng, lãi 1%/tháng trả góp đều $m = 1,725$ triệu/tháng. Lập bảng trả nợ 3 tháng đầu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <table style="width:100%; border-collapse:collapse; text-align:center; margin:10px 0;">
+          <tr style="background:#f1f5f9;"><th>Tháng</th><th>Nợ đầu kỳ</th><th>Tiền trả m</th><th>Lãi (1%)</th><th>Gốc trả</th><th>Nợ cuối kỳ</th></tr>
+          <tr><td>1</td><td>10,000</td><td>1,725</td><td>0,100</td><td>1,625</td><td>8,375</td></tr>
+          <tr><td>2</td><td>8,375</td><td>1,725</td><td>0,084</td><td>1,641</td><td>6,734</td></tr>
+          <tr><td>3</td><td>6,734</td><td>1,725</td><td>0,067</td><td>1,658</td><td>5,076</td></tr>
+        </table>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tỷ lệ tiền gốc/tiền lãi thay đổi theo thời gian)</div>
+  <div class="content-box__body">
+    <p>Nhận xét về xu hướng thay đổi của tiền lãi và tiền gốc trong mỗi khoản trả góp $m$ cố định qua bảng ở Ví dụ 6.1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tiền lãi **giảm dần** theo thời gian do dư nợ gốc giảm dần ($0,100 \\to 0,084 \\to 0,067$).</p>
+        <p>• Tiền gốc thực trả **tăng dần** qua từng tháng ($1,625 \\to 1,641 \\to 1,658$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Dư nợ còn lại sau một nửa thời gian vay)</div>
+  <div class="content-box__body">
+    <p>Ở khoản vay 6 tháng trên (Ví dụ 6.1), sau 3 tháng đầu tiên (nửa thời gian), dư nợ còn lại là 5,076 triệu (chiếm khoảng 50,76% số nợ ban đầu).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do tiền lãi trả nhiều hơn ở những kỳ đầu nên sau 50% thời gian vay, người vay vẫn nợ nhỉnh hơn 50% tiền gốc ban đầu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Tín dụng và Vay nợ (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Vay trả góp 50 triệu mua xe máy trong 12 tháng, lãi 1,2%/tháng. Tính số tiền trả góp hàng tháng $m$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $m = \\frac{50 \\times 0,012 \\times (1,012)^{12}}{(1,012)^{12} - 1} \\approx 4,498$ triệu đồng/tháng.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Trả gốc đều).</strong> Vay 60 triệu trong 6 tháng, gốc chia đều 10 triệu/tháng, lãi 1%/tháng dư nợ giảm dần. Tính tiền trả ở tháng thứ 1 và tháng thứ 6.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tháng 1: $10 + 60(1\\%) = 10,6$ triệu.</p>
+        <p>• Tháng 6: $10 + 10(1\\%) = 10,1$ triệu.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Tìm số tháng).</strong> Vay 40 triệu lãi 1%/tháng. Mỗi tháng trả cố định 5 triệu. Sau bao nhiêu tháng hết nợ?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n = \\frac{\\ln(5 / (5 - 0,4))}{\\ln 1,01} = \\frac{\\ln 1,08695}{\\ln 1,01} \\approx 8,38 \\Rightarrow$ Trả hết sau 9 tháng.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Thẻ tín dụng).</strong> Chủ thẻ thanh toán 15 triệu ngày 10/05. Chu kỳ sao kê đến 25/05, hạn trả 10/06. Nếu ngày 10/06 chỉ trả 1 triệu (tối thiểu 5%), tính lãi phải trả trong kỳ sao kê sau (lãi 2,5%/tháng).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mất miễn lãi $\\Rightarrow$ Lãi $= 14.000.000 \\times 2,5\\% = 350.000$đ/tháng.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế mua nhà trả góp).</strong> Vay 2 tỷ mua nhà trong 20 năm (240 tháng) lãi 0,7%/tháng. Tính số tiền trả góp hàng tháng $m$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $m = \\frac{2000 \\times 0,007 \\times (1,007)^{240}}{(1,007)^{240} - 1} \\approx 17,21$ triệu đồng/tháng (17.210.000đ).</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Chuyên đề 3 - Bài 6: Tín dụng và vay nợ'}
+  description="Lý thuyết chi tiết chuẩn SGK Chuyên đề Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chuyên đề 3: Một số yếu tố của Toán tài chính'}
+  activeSlug="chuyen-de/chuyen-de-3-bai-6-tin-dung-vay-no"
+  heroFrom="#b91c1c"
+  heroTo="#991b1b"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#fca5a5; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Tín dụng và Vay nợ</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #b91c1c, #991b1b); box-shadow: 0 6px 20px rgba(185, 28, 28, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-3-bai-5-tien-te-lai-suat/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#b91c1c;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 5: Tiền tệ và lãi suất</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-3-bai-7-dau-tu-tai-chinh/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#b91c1c;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 7: Đầu tư tài chính</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initChuyenDe3Bai6JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initChuyenDe3Bai6JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-loan')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-loan', {
+        boundingbox: [-1, 120, 13, -10],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      // Equal Principal Repayment: N_k = 100 - (100/12)*k
+      b.create('functiongraph', [function(k){ return 100 - (100/12)*k; }, 0, 12], {strokeColor: '#b91c1c', strokeWidth: 2, name: 'Gốc đều'});
+      
+      // Amortized Repayment curve
+      b.create('functiongraph', [function(k){
+        const r = 0.01;
+        const m = (100 * r * Math.pow(1+r, 12)) / (Math.pow(1+r, 12) - 1);
+        return 100 * Math.pow(1+r, k) - m * (Math.pow(1+r, k) - 1) / r;
+      }, 0, 12], {strokeColor: '#2563eb', strokeWidth: 2, name: 'Góp đều'});
+
+      b.create('text', [6, 80, 'Dư nợ Trả góp đều'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#2563eb'});
+      b.create('text', [6, 40, 'Dư nợ Trả gốc đều'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#b91c1c'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChuyenDe3Bai6JSXGraph);
+  } else {
+    initChuyenDe3Bai6JSXGraph();
+  }
+</script>

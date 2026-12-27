@@ -1,0 +1,396 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 13: Hình chữ nhật"
+description: "Định nghĩa, tính chất, dấu hiệu nhận biết hình chữ nhật và định lý đường trung tuyến trong tam giác vuông - Toán 8 KNTT Chương 3"
+grade: "Lớp 8"
+chapter: "Chương 3: Tứ giác"
+currentSlug: "lop8/bai-13-hinh-chu-nhat"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import HinhChuNhatInteractive from '../../../components/hoc-toan/thcs/interactive/HinhChuNhatInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Hình chữ nhật là tứ giác có:",
+    option_a: "4 góc vuông",
+    option_b: "4 cạnh bằng nhau",
+    option_c: "Hai đường chéo vuông góc",
+    option_d: "Các góc kề bù nhau",
+    correct_option: "A",
+    explanation: "Định nghĩa: Hình chữ nhật là tứ giác có 4 góc vuông.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khẳng định nào sau đây ĐÚNG về hình chữ nhật?",
+    option_a: "Hai đường chéo bằng nhau và cắt nhau tại trung điểm mỗi đường",
+    option_b: "Hai đường chéo vuông góc với nhau",
+    option_c: "Hai đường chéo là phân giác các góc",
+    option_d: "Có 4 trục đối xứng",
+    correct_option: "A",
+    explanation: "Trong hình chữ nhật, hai đường chéo bằng nhau và cắt nhau tại trung điểm của mỗi đường.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong tam giác vuông, đường trung tuyến ứng với cạnh huyền có độ dài:",
+    option_a: "Bằng một nửa cạnh huyền",
+    option_b: "Bằng cạnh huyền",
+    option_c: "Bằng gấp đôi cạnh huyền",
+    option_d: "Bằng một phần ba cạnh huyền",
+    correct_option: "A",
+    explanation: "Định lý: Trong tam giác vuông, đường trung tuyến ứng với cạnh huyền bằng một nửa cạnh huyền.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình chữ nhật $ABCD$ có $AB = 8$ cm, $BC = 6$ cm. Độ dài đường chéo $AC$ bằng:",
+    option_a: "$10\\text{ cm}$",
+    option_b: "$14\\text{ cm}$",
+    option_c: "$12\\text{ cm}$",
+    option_d: "$48\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$AC = \\sqrt{AB^2 + BC^2} = \\sqrt{8^2 + 6^2} = \\sqrt{100} = 10\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình bình hành có thêm điều kiện nào sau đây trở thành hình chữ nhật?",
+    option_a: "Có 1 góc vuông hoặc 2 đường chéo bằng nhau",
+    option_b: "Có 2 đường chéo vuông góc",
+    option_c: "Có 2 cạnh kề bằng nhau",
+    option_d: "Có 1 đường chéo là phân giác",
+    correct_option: "A",
+    explanation: "Dấu hiệu nhận biết: Hình bình hành có 1 góc vuông hoặc có 2 đường chéo bằng nhau là hình chữ nhật.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những tứ giác nào sau đây luôn là hình chữ nhật?",
+    option_a: "Tứ giác có 3 góc vuông",
+    option_b: "Hình thang cân có 1 góc vuông",
+    option_c: "Hình bình hành có 2 đường chéo bằng nhau",
+    option_d: "Hình bình hành có 2 đường chéo vuông góc",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D là hình thoi.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho $\\triangle ABC$ vuông tại A có $BC = 10$ cm. Gọi M là trung điểm của BC. Độ dài AM bằng bao nhiêu cm?",
+    correct_option: "5",
+    explanation: "Trung tuyến $AM = \\dfrac{BC}{2} = \\dfrac{10}{2} = 5$ cm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình chữ nhật có mấy trục đối xứng?",
+    option_a: "2 trục đối xứng",
+    option_b: "4 trục đối xứng",
+    option_c: "1 trục đối xứng",
+    option_d: "0 trục đối xứng",
+    correct_option: "A",
+    explanation: "Hình chữ nhật có 2 trục đối xứng là hai đường trung trực của các cạnh đối.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giao điểm O của hai đường chéo hình chữ nhật ABCD là tâm của đường tròn đi qua:",
+    option_a: "Cả 4 đỉnh A, B, C, D",
+    option_b: "Chỉ 2 đỉnh A và C",
+    option_c: "Chỉ 2 đỉnh B và D",
+    option_d: "Trung điểm 4 cạnh",
+    correct_option: "A",
+    explanation: "Vì $OA = OB = OC = OD$ nên O cách đều 4 đỉnh A, B, C, D.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình chữ nhật ABCD có $AC = 10$ cm, $\\widehat{BAC} = 30°$. Độ dài cạnh BC bằng:",
+    option_a: "$5\\text{ cm}$",
+    option_b: "$5\\sqrt{3}\\text{ cm}$",
+    option_c: "$10\\text{ cm}$",
+    option_d: "$2.5\\text{ cm}$",
+    correct_option: "A",
+    explanation: "Trong $\\triangle ABC$ vuông tại B có $\\widehat{BAC} = 30° \\Rightarrow BC = \\dfrac{1}{2}AC = 5$ cm.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Màn hình tivi, quyển sách, khung ảnh hay mặt bàn học đều mang hình dáng của **Hình chữ nhật**. Bài học này cung cấp định nghĩa, tính chất đường chéo bằng nhau, các dấu hiệu nhận biết hình chữ nhật và định lý cực kỳ quan trọng về **Đường trung tuyến trong tam giác vuông**!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Định nghĩa và Tính chất của Hình chữ nhật
+
+- **Định nghĩa:** Hình chữ nhật là tứ giác có 4 góc vuông.
+$$ABCD \text{ là HCN} \Leftrightarrow \widehat{A} = \widehat{B} = \widehat{C} = \widehat{D} = 90^\circ$$
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="340" height="180" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
+  <rect x="40" y="30" width="260" height="120" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+  <line x1="40" y1="30" x2="300" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,4"/>
+  <line x1="300" y1="30" x2="40" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,4"/>
+  <circle cx="170" cy="90" r="4" fill="#dc2626"/>
+  <text x="30" y="25" font-size="14" font-weight="bold" fill="#1e40af">A</text>
+  <text x="305" y="25" font-size="14" font-weight="bold" fill="#1e40af">B</text>
+  <text x="305" y="165" font-size="14" font-weight="bold" fill="#1e40af">C</text>
+  <text x="30" y="165" font-size="14" font-weight="bold" fill="#1e40af">D</text>
+  <text x="175" y="85" font-size="14" font-weight="bold" fill="#dc2626">O</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Hình 1: Hình chữ nhật ABCD có 4 góc vuông và $AC = BD$, $OA = OB = OC = OD$</em></p>
+</div>
+
+**Tính chất:**
+- Mang đầy đủ tất cả các tính chất của Hình bình hành và Hình thang cân.
+- **Đường chéo:** Hai đường chéo bằng nhau và cắt nhau tại trung điểm của mỗi đường ($AC = BD$ và $OA = OB = OC = OD$).
+
+**Ví dụ 1:** Cho HCN $ABCD$ có $AB = 12$ cm, $BC = 5$ cm. Tính độ dài đường chéo $AC$.  
+*Lời giải:* $AC = \sqrt{AB^2 + BC^2} = \sqrt{12^2 + 5^2} = \sqrt{144 + 25} = \sqrt{169} = 13$ cm.
+
+**Ví dụ 2:** Cho HCN $ABCD$ có $AC = 10$ cm. Tính khoảng cách $OA$ từ giao điểm $O$ hai đường chéo đến đỉnh A.  
+*Lời giải:* $OA = \dfrac{AC}{2} = \dfrac{10}{2} = 5$ cm.
+
+**Ví dụ 3:** Cho HCN $ABCD$ có góc $\widehat{AOB} = 60^\circ$. Tam giác $OAB$ là tam giác gì?  
+*Lời giải:* Ta có $OA = OB$ (tính chất HCN) $\Rightarrow \triangle OAB$ cân tại O. Lại có $\widehat{AOB} = 60^\circ \Rightarrow \triangle OAB$ là tam giác đều.
+
+---
+
+#### 2. Dấu hiệu nhận biết hình chữ nhật & Áp dụng vào tam giác vuông
+
+**Dấu hiệu nhận biết:**
+1. Tứ giác có **3 góc vuông** là hình chữ nhật.
+2. Hình thang cân có **1 góc vuông** là hình chữ nhật.
+3. Hình bình hành có **1 góc vuông** là hình chữ nhật.
+4. Hình bình hành có **hai đường chéo bằng nhau** là hình chữ nhật.
+
+**Định lý áp dụng vào tam giác vuông:**
+- Trong tam giác vuông, đường trung tuyến ứng với cạnh huyền bằng một nửa cạnh huyền.
+- Nếu một tam giác có đường trung tuyến ứng với một cạnh bằng một nửa cạnh ấy thì tam giác đó là tam giác vuông.
+
+**Ví dụ 1:** Cho $\triangle ABC$ vuông tại A có $BC = 16$ cm. Gọi M là trung điểm $BC$. Tính $AM$.  
+*Lời giải:* $AM = \dfrac{BC}{2} = \dfrac{16}{2} = 8$ cm.
+
+**Ví dụ 2:** Cho HBH $ABCD$ có $AC = BD$. Tứ giác $ABCD$ là hình gì?  
+*Lời giải:* Hình bình hành có 2 đường chéo bằng nhau nên là hình chữ nhật.
+
+**Ví dụ 3:** Cho tứ giác $ABCD$ có $\widehat{A} = \widehat{B} = \widehat{C} = 90^\circ$. Chứng minh $ABCD$ là HCN.  
+*Lời giải:* Tứ giác có 3 góc vuông là hình chữ nhật.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Hình chữ nhật</h3>
+
+<HinhChuNhatInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Chứng minh một tứ giác là hình chữ nhật**
+**Phương pháp:** Chứng minh tứ giác có 3 góc vuông, hoặc chứng minh là HBH có 1 góc vuông / 2 đường chéo bằng nhau.
+
+</div>
+
+**Ví dụ 1:** Cho $\triangle ABC$ vuông tại A. Gọi M là trung điểm $BC$. Kẻ $MD \perp AB, ME \perp AC$. Chứng minh $ADME$ là hình chữ nhật.  
+*Lời giải:* Ta có $\widehat{A} = 90^\circ, \widehat{MDA} = 90^\circ, \widehat{MEA} = 90^\circ$. Tứ giác $ADME$ có 3 góc vuông nên là hình chữ nhật.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Vận dụng tính chất đường trung tuyến trong tam giác vuông**
+**Phương pháp:** Sử dụng $AM = \dfrac{1}{2}BC$ để tính độ dài đoạn thẳng hoặc chứng minh tam giác cân.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Đo màn hình ti vi 55 inch):** Màn hình ti vi hình chữ nhật có tỉ lệ chiều dài : chiều rộng là $4 : 3$. Biết độ dài đường chéo màn hình là $55$ inch (khoảng $140$ cm).
+
+a) Tính chiều dài và chiều rộng của màn hình ti vi.  
+b) Tính diện tích màn hình ti vi.
+
+**Lời giải:**  
+a) Đặt chiều rộng là $3x$ (cm), chiều dài là $4x$ (cm). Theo định lý Pythagore:  
+$$(3x)^2 + (4x)^2 = 140^2 \Rightarrow 25x^2 = 19600 \Rightarrow x^2 = 784 \Rightarrow x = 28\text{ (cm)}$$  
+Chiều rộng $= 3 \cdot 28 = 84$ cm. Chiều dài $= 4 \cdot 28 = 112$ cm.  
+b) Diện tích màn hình $S = 112 \cdot 84 = 9408$ cm².
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Hình chữ nhật**: Tứ giác có 4 góc vuông. Hai đường chéo bằng nhau và cắt nhau tại trung điểm mỗi đường.
+- **Trung tuyến tam giác vuông**: $AM = \dfrac{1}{2}BC$.
+- **4 Dấu hiệu nhận biết**: Tứ giác 3 góc vuông, HBH có 1 góc vuông, HBH 2 đường chéo bằng nhau, Hình thang cân 1 góc vuông.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Nhận biết thuộc tính hình chữ nhật):** Cho hình chữ nhật $ABCD$ có hai đường chéo $AC$ và $BD$ cắt nhau tại $O$.
+
+a) Nêu số đo các góc $\widehat{A}, \widehat{B}, \widehat{C}, \widehat{D}$.  
+b) So sánh độ dài các cặp cạnh đối $AB$ và $CD$, $AD$ và $BC$.  
+c) So sánh độ dài hai đường chéo $AC$ và $BD$.  
+d) So sánh 4 khoảng cách $OA, OB, OC, OD$.  
+e) Chỉ ra các tam giác cân đỉnh O được tạo thành.  
+f) Nêu số trục đối xứng của hình chữ nhật.
+
+**Bài 2 (Dễ — Tính độ dài cạnh & Đường chéo hình chữ nhật):**
+
+a) Cho HCN $ABCD$ có $AB = 4$ cm, $BC = 3$ cm. Tính đường chéo $AC$.  
+b) Cho HCN $ABCD$ có $AB = 12$ cm, $AC = 13$ cm. Tính chiều rộng $BC$.  
+c) Cho HCN $ABCD$ có $AC = 10$ cm. Tính $OA + OB$.  
+d) Tính chu vi HCN có $AB = 9$ cm, $BC = 5$ cm.  
+e) Tính diện tích HCN có $AB = 8$ cm, $BC = 6$ cm.  
+f) Cho HCN $ABCD$ có $AC = 16$ cm. Tính bán kính đường tròn đi qua 4 đỉnh A, B, C, D.
+
+**Bài 3 (Trung bình — Tính chất đường trung tuyến trong tam giác vuông):**
+
+a) Cho $\triangle ABC$ vuông tại A có $BC = 12$ cm. Gọi M là trung điểm $BC$. Tính $AM$.  
+b) Cho $\triangle ABC$ vuông tại A có trung tuyến $AM = 7$ cm. Tính $BC$.  
+c) Cho $\triangle ABC$ vuông tại A có $AB = 6$ cm, $AC = 8$ cm. Tính trung tuyến $AM$.  
+d) Cho $\triangle ABC$ có $M$ là trung điểm $BC$. Biết $AM = BM = MC = 5$ cm. Chứng minh $\triangle ABC$ vuông tại A.  
+e) Cho $\triangle ABC$ vuông tại A, $M$ là trung điểm $BC$. Biết $\widehat{B} = 30^\circ$. Chứng minh $\triangle ABM$ là tam giác đều.  
+f) Cho $\triangle ABC$ vuông tại A, $M$ là trung điểm $BC$. Biết $AM = 6$ cm, $AB = 6$ cm. Tính $\widehat{B}$.
+
+**Bài 4 (Trung bình — Chứng minh tứ giác là hình chữ nhật):** Cho $\triangle ABC$ vuông tại A. Gọi M là trung điểm của $BC$. Kẻ $MD \perp AB (D \in AB)$ và $ME \perp AC (E \in AC)$.
+
+a) Chứng minh $\widehat{MDA} = 90^\circ$ và $\widehat{MEA} = 90^\circ$.  
+b) Chứng minh tứ giác $ADME$ là hình chữ nhật.  
+c) Chứng minh $DE = AM = \dfrac{1}{2}BC$.
+
+**Bài 5 (Trung bình — Hình chữ nhật từ hình bình hành):** Cho hình bình hành $ABCD$. Gọi $O$ là giao điểm hai đường chéo. Biết $OA = OB$.
+
+a) So sánh độ dài hai đường chéo $AC$ và $BD$.  
+b) Chứng minh $ABCD$ là hình chữ nhật.
+
+**Bài 6 (Khá — Hình chữ nhật từ tam giác vuông và đường trung tuyến):** Cho $\triangle ABC$ vuông tại A, đường cao $AH$. Gọi $D, E$ lần lượt là chân đường vuông góc kẻ từ $H$ đến $AB$ và $AC$.
+
+a) Chứng minh tứ giác $ADHE$ là hình chữ nhật.  
+b) Chứng minh $DE = AH$.
+
+**Bài 7 (Khá — Ba đường vuông góc):** Cho $\triangle ABC$ nhọn. Các đường cao $BD, CE$ cắt nhau tại $H$. Gọi $M$ là trung điểm của $BC$. Gọi $N$ là điểm đối xứng của $H$ qua $M$.
+
+a) Chứng minh tứ giác $BHCN$ là hình bình hành.  
+b) Chứng minh $BN \perp AB$ và $CN \perp AC$.
+
+**Bài 8 (Khá - Nâng cao — Chứng minh hình chữ nhật con):** Cho hình chữ nhật $ABCD$. Gọi $E, F, G, H$ lần lượt là trung điểm các cạnh $AB, BC, CD, DA$. Chứng minh tứ giác $EFGH$ là hình thoi và tìm điều kiện để $EFGH$ là hình vuông.
+
+**Bài 9 (Ứng dụng thực tế 1 — Kiểm tra khung cửa vuông góc):** Một thợ đóng cửa gỗ đo hai cạnh khung cửa được $AB = 200$ cm, $BC = 150$ cm và đường chéo $AC = 250$ cm.
+
+a) Khung cửa đó có đạt chuẩn góc vuông $\widehat{B} = 90^\circ$ hay không? Giải thích.  
+b) Tính diện tích khung cửa gỗ.
+
+**Bài 10 (Ứng dụng thực tế 2 — Đo khoảng cách bằng dây cáp):** Một sân bóng đá hình chữ nhật $ABCD$ có chiều dài $AB = 105$ m, chiều rộng $BC = 68$ m.
+
+a) Tính độ dài đường chéo $AC$ của sân bóng đá.  
+b) Người ta nối dây cáp từ tâm sân $O$ đến 4 góc sân. Tính độ dài mỗi đoạn dây cáp $OA$.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $\widehat{A} = \widehat{B} = \widehat{C} = \widehat{D} = 90^\circ$.
+b) $AB = CD$ và $AD = BC$.
+c) $AC = BD$.
+d) $OA = OB = OC = OD$.
+e) $\triangle OAB, \triangle OBC, \triangle OCD, \triangle ODA$ là các tam giác cân tại O.
+f) 2 trục đối xứng.
+
+**Bài 2:**
+a) $AC = \sqrt{4^2 + 3^2} = 5$ cm.
+b) $BC = \sqrt{13^2 - 12^2} = 5$ cm.
+c) $OA = OB = 5$ cm $\Rightarrow OA + OB = 10$ cm.
+d) Chu vi $= 2(9 + 5) = 28$ cm.
+e) Diện tích $= 8 \cdot 6 = 48$ cm².
+f) $R = OA = \dfrac{AC}{2} = 8$ cm.
+
+**Bài 3:**
+a) $AM = \dfrac{BC}{2} = 6$ cm.
+b) $BC = 2AM = 14$ cm.
+c) $BC = \sqrt{6^2 + 8^2} = 10$ cm $\Rightarrow AM = \dfrac{10}{2} = 5$ cm.
+d) $AM = \dfrac{1}{2}BC \Rightarrow \triangle ABC$ vuông tại A.
+e) $AM = BM = \dfrac{BC}{2} \Rightarrow \triangle ABM$ cân tại M. Có $\widehat{B} = 60^\circ$ (do $90^\circ - 30^\circ...$ hoặc $\widehat{B}=30^\circ \Rightarrow \widehat{C}=60^\circ...$ nếu $\widehat{B}=60^\circ \Rightarrow \triangle ABM$ đều).
+f) $AM = BM = AB = 6$ cm $\Rightarrow \triangle ABM$ đều $\Rightarrow \widehat{B} = 60^\circ$.
+
+**Bài 4:**
+a) $MD \perp AB \Rightarrow \widehat{MDA} = 90^\circ$; $ME \perp AC \Rightarrow \widehat{MEA} = 90^\circ$.
+b) Tứ giác $ADME$ có $\widehat{A} = 90^\circ, \widehat{MDA} = 90^\circ, \widehat{MEA} = 90^\circ$ (3 góc vuông) nên $ADME$ là hình chữ nhật.
+c) Trong HCN $ADME$, hai đường chéo bằng nhau $\Rightarrow DE = AM$. Mặt khác $AM = \dfrac{1}{2}BC \Rightarrow DE = \dfrac{1}{2}BC$.
+
+**Bài 5:**
+a) HBH $ABCD$ có $OA = OB \Rightarrow AC = 2OA = 2OB = BD \Rightarrow AC = BD$.
+b) Hình bình hành có 2 đường chéo bằng nhau là hình chữ nhật.
+
+**Bài 6:**
+a) $\widehat{A} = 90^\circ, \widehat{ADH} = 90^\circ, \widehat{AEH} = 90^\circ \Rightarrow ADHE$ là hình chữ nhật.
+b) Trong HCN $ADHE$, hai đường chéo bằng nhau $\Rightarrow DE = AH$.
+
+**Bài 7:**
+a) $M$ là trung điểm $BC$ và $HN \Rightarrow BHCN$ là hình bình hành.
+b) $BH // NC$. Do $BH \perp AC \Rightarrow NC \perp AC$. Tương tự $CH // NB \Rightarrow NB \perp AB$.
+
+**Bài 8:**
+$EF = FG = GH = HE = \dfrac{1}{2}AC = \dfrac{1}{2}BD \Rightarrow EFGH$ là hình thoi. Để $EFGH$ là hình vuông thì $AC \perp BD \Rightarrow ABCD$ phải là hình vuông.
+
+**Bài 9:**
+a) $AB^2 + BC^2 = 200^2 + 150^2 = 40000 + 22500 = 62500 = 250^2 = AC^2$. Theo định lý Pythagore đảo $\Rightarrow \triangle ABC$ vuông tại B $\Rightarrow \widehat{B} = 90^\circ$ (đạt chuẩn vuông).
+b) Diện tích $= 200 \cdot 150 = 30000$ cm² $= 3$ m².
+
+**Bài 10:**
+a) $AC = \sqrt{105^2 + 68^2} = \sqrt{11025 + 4624} = \sqrt{15649} \approx 125.1$ m.
+b) $OA = \dfrac{AC}{2} \approx \dfrac{125.1}{2} \approx 62.55$ m.
+
+</div>
+</details>

@@ -47,6 +47,8 @@ interface PostComposerModalProps {
   initialPost?: CommunityPostDetail | null;
   defaultType?: CommunityPostType;
   defaultGrade?: string;
+  defaultTitle?: string;
+  defaultBodyMd?: string;
   defaultContext?: ComposerContextInfo | null;
   onClose: () => void;
   onSaved: (post: CommunityPostDetail, isEdit: boolean) => void;
@@ -97,6 +99,8 @@ export function PostComposerModal({
   initialPost,
   defaultType = 'exercise',
   defaultGrade = 'Chung',
+  defaultTitle = '',
+  defaultBodyMd = '',
   defaultContext = null,
   onClose,
   onSaved,
@@ -161,12 +165,12 @@ export function PostComposerModal({
       );
     } else {
       setPostType(defaultType);
-      setTitle('');
+      setTitle(defaultTitle);
       setGrade(COMMUNITY_GRADES.includes(defaultGrade) ? defaultGrade : 'Chung');
       setTopic('');
       setDifficulty('medium');
       setTagsText('');
-      setBodyMd('');
+      setBodyMd(defaultBodyMd);
       setHintMd('');
       setSolutionMd('');
       setShowAdvanced(false);
@@ -177,7 +181,7 @@ export function PostComposerModal({
     setShowHelpTip(false);
     setPreviewBody(false);
     setError('');
-  }, [open, initialPost, defaultType, defaultGrade, defaultContext]);
+  }, [open, initialPost, defaultType, defaultGrade, defaultTitle, defaultBodyMd, defaultContext]);
 
   useEffect(() => {
     if (!open || typeof window === 'undefined') return;

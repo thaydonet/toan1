@@ -1,0 +1,380 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 31: Cách tính xác suất của biến cố bằng tỉ số"
+description: "Công thức xác suất cổ điển, tính xác suất của biến cố trong các phép thử đồng khả năng - Toán 8 KNTT Chương 8"
+grade: "Lớp 8"
+chapter: "Chương 8: Mở đầu về tính xác suất của biến cố"
+currentSlug: "lop8/bai-31-tinh-xac-suat"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TinhXacSuatInteractive from '../../../components/hoc-toan/thcs/interactive/TinhXacSuatInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Xác suất của biến cố A trong một phép thử gồm N kết quả đồng khả năng được tính bằng công thức:",
+    option_a: "$P(A) = \\dfrac{n(A)}{N}$",
+    option_b: "$P(A) = \\dfrac{N}{n(A)}$",
+    option_c: "$P(A) = n(A) \\cdot N$",
+    option_d: "$P(A) = N - n(A)$",
+    correct_option: "A",
+    explanation: "Công thức tính xác suất bằng tỉ số giữa số kết quả thuận lợi và tổng số kết quả có thể.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Gieo 1 con xúc xắc 6 mặt cân đối. Xác suất xuất hiện mặt có số chấm chia hết cho 2 là:",
+    option_a: "$\\dfrac{1}{2}$",
+    option_b: "$\\dfrac{1}{3}$",
+    option_c: "$\\dfrac{1}{6}$",
+    option_d: "$\\dfrac{2}{3}$",
+    correct_option: "A",
+    explanation: "Các mặt chẵn $\{2, 4, 6\} \Rightarrow P(A) = \dfrac{3}{6} = \dfrac{1}{2}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một túi chứa 4 quả bóng xanh và 6 quả bóng đỏ. Lấy ngẫu nhiên 1 quả bóng. Xác suất lấy được bóng đỏ là:",
+    option_a: "$\\dfrac{3}{5}$",
+    option_b: "$\\dfrac{2}{5}$",
+    option_c: "$\\dfrac{4}{6}$",
+    option_d: "$\\dfrac{1}{2}$",
+    correct_option: "A",
+    explanation: "Tổng $N = 10$. Xác suất đỏ $= \dfrac{6}{10} = \dfrac{3}{5}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Xác suất của biến cố KHÔNG THỂ bằng bao nhiêu?",
+    option_a: "$0$",
+    option_b: "$1$",
+    option_c: "$0.5$",
+    option_d: "$-1$",
+    correct_option: "A",
+    explanation: "Biến cố không thể có xác suất bằng 0.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Xác suất $P(A)$ của một biến cố bất kỳ luôn thỏa mãn khoảng giá trị nào?",
+    option_a: "$0 \\le P(A) \\le 1$",
+    option_b: "$P(A) > 1$",
+    option_c: "$P(A) < 0$",
+    option_d: "$0 < P(A) < 0.5$",
+    correct_option: "A",
+    explanation: "Xác suất luôn nằm trong đoạn từ 0 đến 1.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những khẳng định nào sau đây ĐÚNG về xác suất?",
+    option_a: "Xác suất của biến cố chắc chắn bằng 1",
+    option_b: "Xác suất của biến cố không thể bằng 0",
+    option_c: "Tổng xác suất của biến cố A và biến cố đối $\\overline{A}$ bằng 1",
+    option_d: "Xác suất có thể là số lớn hơn 1",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D sai vì xác suất không vượt quá 1.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Gieo 1 con xúc xắc 6 mặt. Xác suất xuất hiện mặt có số chấm là số nguyên tố bằng bao nhiêu (viết dưới dạng phân số $a/b$ tối giản)?",
+    correct_option: "1/2",
+    explanation: "Các số nguyên tố $\{2, 3, 5\} \Rightarrow P = \dfrac{3}{6} = \dfrac{1}{2}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Rút 1 thẻ từ 20 thẻ đánh số $1 \\rightarrow 20$. Xác suất chọn được số chia hết cho 5 là:",
+    option_a: "$\\dfrac{1}{5}$",
+    option_b: "$\\dfrac{1}{4}$",
+    option_c: "$\\dfrac{1}{10}$",
+    option_d: "$\\dfrac{2}{5}$",
+    correct_option: "A",
+    explanation: "Các số chia hết cho 5: $\{5, 10, 15, 20\} \Rightarrow P = \dfrac{4}{20} = \dfrac{1}{5}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tung 2 đồng xu cân đối đồng thời. Xác suất để có ít nhất 1 đồng xu ngửa là:",
+    option_a: "$\\dfrac{3}{4}$",
+    option_b: "$\\dfrac{1}{4}$",
+    option_c: "$\\dfrac{1}{2}$",
+    option_d: "$\\dfrac{2}{3}$",
+    correct_option: "A",
+    explanation: "Các kết quả $(S,S), (S,N), (N,S), (N,N) \Rightarrow N = 4$. Có ít nhất 1 ngửa gồm 3 kết quả $\Rightarrow P = \dfrac{3}{4}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Chọn ngẫu nhiên 1 chữ cái từ từ \"VIETNAM\". Xác suất chọn được một NGUYÊN ÂM là:",
+    option_a: "$\\dfrac{3}{7}$",
+    option_b: "$\\dfrac{4}{7}$",
+    option_c: "$\\dfrac{2}{7}$",
+    option_d: "$\\dfrac{5}{7}$",
+    correct_option: "A",
+    explanation: "Từ \"VIETNAM\" có 7 chữ cái. Các nguyên âm là I, E, A (3 chữ) $\Rightarrow P = \dfrac{3}{7}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Tính xác suất bằng tỉ số chính là cốt lõi của **Lý thuyết Xác suất cổ điển**. Khi tất cả các kết quả của phép thử có khả năng xảy ra như nhau, xác suất của một biến cố được tính đơn giản bằng tỉ số giữa số kết quả thuận lợi và tổng số kết quả có thể!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Công thức tính xác suất bằng tỉ số
+
+Giả sử một phép thử có $N$ kết quả **đồng khả năng** xảy ra và biến cố $A$ có $n(A)$ kết quả thuận lợi.  
+Xác suất của biến cố $A$, ký hiệu là $P(A)$, được tính theo công thức:
+
+$$P(A) = \dfrac{n(A)}{N} = \dfrac{\text{Số kết quả thuận lợi cho A}}{\text{Tổng số kết quả có thể}}$$
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="360" height="150" viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="320" height="110" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="180" y="55" text-anchor="middle" font-size="16" font-weight="bold" fill="#166534">P(A) = n(A) / N</text>
+  <text x="180" y="85" text-anchor="middle" font-size="14" fill="#334155">Biến cố chắc chắn: P = 1 (100%)</text>
+  <text x="180" y="110" text-anchor="middle" font-size="14" fill="#dc2626">Biến cố không thể: P = 0 (0%)</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Công thức xác suất cổ điển bằng tỉ số</em></p>
+</div>
+
+- **Tính chất xác suất:**
+  - $0 \le P(A) \le 1$ đối với mọi biến cố $A$.
+  - Nếu $A$ là biến cố không thể thì $P(A) = 0$.
+  - Nếu $A$ là biến cố chắc chắn thì $P(A) = 1$.
+
+**Ví dụ 1:** Gieo 1 con xúc xắc 6 mặt. Tính xác suất biến cố $A$: "Xuất hiện mặt có số chấm chia hết cho 3".  
+*Lời giải:* Tổng số kết quả $N = 6$. Các kết quả thuận lợi là $\{3; 6\} \Rightarrow n(A) = 2$.  
+Xác suất $P(A) = \dfrac{2}{6} = \dfrac{1}{3}$.
+
+**Ví dụ 2:** Chọn ngẫu nhiên 1 học sinh từ lớp có 15 học sinh nam và 25 học sinh nữ. Tính xác suất chọn được học sinh nam.  
+*Lời giải:* Tổng số học sinh $N = 15 + 25 = 40$. Số nam $n(A) = 15$.  
+Xác suất $P(A) = \dfrac{15}{40} = \dfrac{3}{8} = 0.375$ ($37.5\%$).
+
+**Ví dụ 3:** Rút 1 lá bài ngẫu nhiên từ bộ bài 52 lá. Tính xác suất rút được lá bài màu Đỏ.  
+*Lời giải:* Bộ bài có 52 lá, trong đó có 26 lá màu đỏ (Cơ và Rô).  
+Xác suất $P = \dfrac{26}{52} = \dfrac{1}{2} = 0.5$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Tính xác suất bằng tỉ số</h3>
+
+<TinhXacSuatInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Tính xác suất của các trò chơi gieo xúc xắc, tung đồng xu, rút thẻ**
+**Phương pháp:** Đếm tổng số kết quả có thể $N \rightarrow$ Đếm số kết quả thuận lợi $n(A) \rightarrow P(A) = \dfrac{n(A)}{N}$.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Tính xác suất chọn phần tử từ tập hợp dữ liệu thực tế**
+**Phương pháp:** Tính tổng quy mô mẫu $N \rightarrow$ Đếm số phần tử thỏa mãn điều kiện $n(A) \rightarrow$ Lập tỉ số xác suất.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Xác suất bốc thăm thi nói Tiếng Anh):** Trong đề thi nói Tiếng Anh gồm 20 chủ đề, trong đó có 5 chủ đề về Môi trường. Một học sinh bốc thăm ngẫu nhiên 1 chủ đề.
+
+a) Tính xác suất học sinh bốc phải chủ đề về Môi trường.  
+b) Tính xác suất học sinh bốc phải chủ đề không thuộc chủ đề Môi trường.
+
+**Lời giải:**  
+a) $P(\text{Môi trường}) = \dfrac{5}{20} = \dfrac{1}{4} = 0.25$ ($25\%$).  
+b) Số chủ đề không phải môi trường $= 20 - 5 = 15 \Rightarrow P = \dfrac{15}{20} = \dfrac{3}{4} = 0.75$ ($75\%$).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- Công thức chuẩn: $P(A) = \dfrac{n(A)}{N}$.
+- Đảm bảo các kết quả có thể là **đồng khả năng**.
+- Miền giá trị xác suất: $0 \le P(A) \le 1$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Tính xác suất gieo xúc xắc 1 lần):** Gieo 1 con xúc xắc 6 mặt cân đối. Tính xác suất của các biến cố sau:
+
+a) $A$: "Xuất hiện mặt 5 chấm".  
+b) $B$: "Xuất hiện mặt có số chấm là số lẻ".  
+c) $C$: "Xuất hiện mặt có số chấm lớn hơn 2".  
+d) $D$: "Xuất hiện mặt có số chấm chia hết cho 3".  
+e) $E$: "Xuất hiện mặt có số chấm nhỏ hơn 7".  
+f) $F$: "Xuất hiện mặt 8 chấm".
+
+**Bài 2 (Dễ — Tính xác suất rút quả bóng / thẻ):** Một túi chứa 4 quả bóng xanh, 5 quả bóng đỏ và 1 quả bóng vàng. Lấy ngẫu nhiên 1 quả bóng. Tính xác suất:
+
+a) Lấy được bóng màu xanh.  
+b) Lấy được bóng màu đỏ.  
+c) Lấy được bóng màu vàng.  
+d) Lấy được bóng màu xanh hoặc màu đỏ.  
+e) Lấy được bóng không phải màu đỏ.  
+f) Lấy được bóng màu trắng.
+
+**Bài 3 (Trung bình — Rút thẻ đánh số):** Một hộp chứa 30 tấm thẻ được đánh số từ 1 đến 30. Rút ngẫu nhiên 1 tấm thẻ. Tính xác suất của các biến cố:
+
+a) $A$: "Số trên thẻ chia hết cho 5".  
+b) $B$: "Số trên thẻ là số chính phương".  
+c) $C$: "Số trên thẻ là số nguyên tố nhỏ hơn 15".  
+d) $D$: "Số trên thẻ có chữ số tận cùng là 0".  
+e) $E$: "Số trên thẻ là số có hai chữ số".  
+f) $F$: "Số trên thẻ là số chia cho 4 dư 1".
+
+**Bài 4 (Trung bình — Tung hai đồng xu):** Tung 2 đồng xu cân đối đồng thời. Tính xác suất của các biến cố:
+
+a) $A$: "Cả 2 đồng xu đều sấp".  
+b) $B$: "Có đúng 1 đồng xu ngửa".  
+c) $C$: "Có ít nhất 1 đồng xu ngửa".  
+d) $D$: "Không có đồng xu nào ngửa".
+
+**Bài 5 (Trung bình — Chọn ngẫu nhiên học sinh trong lớp):** Một lớp học có 24 học sinh nam và 16 học sinh nữ. Chọn ngẫu nhiên 1 học sinh làm lớp trưởng.
+
+a) Tính xác suất chọn được học sinh nam.  
+b) Tính xác suất chọn được học sinh nữ.  
+c) Biết trong lớp có 10 học sinh đeo kính. Tính xác suất chọn được 1 học sinh đeo kính.
+
+**Bài 6 (Khá — Phép thử gieo hai con xúc xắc):** Gieo 2 con xúc xắc 6 mặt cân đối đồng thời. Tính xác suất của các biến cố:
+
+a) $A$: "Tổng số chấm xuất hiện trên 2 con xúc xắc bằng 8".  
+b) $B$: "Số chấm xuất hiện trên 2 con xúc xắc giống nhau".  
+c) $C$: "Tổng số chấm xuất hiện lớn hơn 10".
+
+**Bài 7 (Khá — Chọn chữ số ngẫu nhiên):** Cho tập hợp các chữ số $S = \{1; 2; 3; 4; 5; 6; 7; 8; 9\}$. Chọn ngẫu nhiên 1 số từ $S$.
+
+a) Tính xác suất chọn được số chia hết cho 3.  
+b) Tính xác suất chọn được số nguyên tố.  
+c) Lập một số tự nhiên có 2 chữ số khác nhau từ $S$. Tính xác suất để số được lập là số lẻ.
+
+**Bài 8 (Khá - Nâng cao — Xác suất trò chơi bốc thăm tổ hợp):** Một tổ gồm 4 bạn Nam (An, Bình, Cường, Dũng) và 2 bạn Nữ (Hoa, Mai). Chọn ngẫu nhiên 2 bạn đi làm nhiệm vụ. Tính xác suất để 2 bạn được chọn gồm 1 Nam và 1 Nữ.
+
+**Bài 9 (Ứng dụng thực tế 1 — Kiểm tra chất lượng sản phẩm xuất xưởng):** Một lô hàng có 100 sản phẩm, trong đó có 95 sản phẩm đạt tiêu chuẩn chất lượng và 5 sản phẩm phế phẩm. Kiểm toán viên kiểm tra ngẫu nhiên 1 sản phẩm.
+
+a) Tính xác suất sản phẩm được kiểm tra là sản phẩm đạt tiêu chuẩn.  
+b) Tính xác suất sản phẩm được kiểm tra là phế phẩm.
+
+**Bài 10 (Ứng dụng thực tế 2 — Khảo sát nhóm máu y tế):** Thống kê nhóm máu của 200 người hiến máu thu được: Nhóm A (60 người), Nhóm B (50 người), Nhóm AB (20 người), Nhóm O (70 người). Chọn ngẫu nhiên 1 người.
+
+a) Tính xác suất chọn được người có nhóm máu O.  
+b) Tính xác suất chọn được người có nhóm máu A hoặc B.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $P(A) = \dfrac{1}{6}$.
+b) $P(B) = \dfrac{3}{6} = \dfrac{1}{2}$.
+c) $\{3; 4; 5; 6\} \Rightarrow P(C) = \dfrac{4}{6} = \dfrac{2}{3}$.
+d) $\{3; 6\} \Rightarrow P(D) = \dfrac{2}{6} = \dfrac{1}{3}$.
+e) $\{1; 2; 3; 4; 5; 6\} \Rightarrow P(E) = \dfrac{6}{6} = 1$ (chắc chắn).
+f) $P(F) = 0$ (không thể).
+
+**Bài 2:**
+Tổng số bóng $N = 4 + 5 + 1 = 10$.
+a) $P(\text{Xanh}) = \dfrac{4}{10} = \dfrac{2}{5}$.
+b) $P(\text{Đỏ}) = \dfrac{5}{10} = \dfrac{1}{2}$.
+c) $P(\text{Vàng}) = \dfrac{1}{10}$.
+d) $P(\text{Xanh/Đỏ}) = \dfrac{4 + 5}{10} = \dfrac{9}{10}$.
+e) $P(\text{Không đỏ}) = \dfrac{10 - 5}{10} = \dfrac{1}{2}$.
+f) $P(\text{Trắng}) = 0$.
+
+**Bài 3:**
+a) $\{5; 10; 15; 20; 25; 30\} \Rightarrow 6$ thẻ $\Rightarrow P(A) = \dfrac{6}{30} = \dfrac{1}{5}$.
+b) $\{1; 4; 9; 16; 25\} \Rightarrow 5$ thẻ $\Rightarrow P(B) = \dfrac{5}{30} = \dfrac{1}{6}$.
+c) $\{2; 3; 5; 7; 11; 13\} \Rightarrow 6$ thẻ $\Rightarrow P(C) = \dfrac{6}{30} = \dfrac{1}{5}$.
+d) $\{10; 20; 30\} \Rightarrow 3$ thẻ $\Rightarrow P(D) = \dfrac{3}{30} = \dfrac{1}{10}$.
+e) Số từ 10 đến 30 $\Rightarrow 21$ thẻ $\Rightarrow P(E) = \dfrac{21}{30} = \dfrac{7}{10}$.
+f) $\{1; 5; 9; 13; 17; 21; 25; 29\} \Rightarrow 8$ thẻ $\Rightarrow P(F) = \dfrac{8}{30} = \dfrac{4}{15}$.
+
+**Bài 4:**
+a) $P(S,S) = \dfrac{1}{4}$.
+b) $P(S,N \text{ hoặc } N,S) = \dfrac{2}{4} = \dfrac{1}{2}$.
+c) $P = \dfrac{3}{4}$.
+d) $P(S,S) = \dfrac{1}{4}$.
+
+**Bài 5:**
+Tổng sĩ số $N = 24 + 16 = 40$.
+a) $P(\text{Nam}) = \dfrac{24}{40} = \dfrac{3}{5} = 0.6$.
+b) $P(\text{Nữ}) = \dfrac{16}{40} = \dfrac{2}{5} = 0.4$.
+c) $P(\text{Đeo kính}) = \dfrac{10}{40} = \dfrac{1}{4} = 0.25$.
+
+**Bài 6:**
+Tổng số kết quả $N = 36$.
+a) Cặp tổng bằng 8: $(2,6), (3,5), (4,4), (5,3), (6,2) \Rightarrow 5$ kết quả $\Rightarrow P(A) = \dfrac{5}{36}$.
+b) Cặp giống nhau: $(1,1), \dots, (6,6) \Rightarrow 6$ kết quả $\Rightarrow P(B) = \dfrac{6}{36} = \dfrac{1}{6}$.
+c) Cặp tổng $> 10$: $(5,6), (6,5), (6,6) \Rightarrow 3$ kết quả $\Rightarrow P(C) = \dfrac{3}{36} = \dfrac{1}{12}$.
+
+**Bài 7:**
+a) Các số chia hết cho 3: $\{3; 6; 9\} \Rightarrow P = \dfrac{3}{9} = \dfrac{1}{3}$.
+b) Số nguyên tố: $\{2; 3; 5; 7\} \Rightarrow P = \dfrac{4}{9}$.
+c) Tổng số 2 chữ số khác nhau $= 9 \times 8 = 72$. Để là số lẻ, hàng đơn vị có 5 cách chọn (1,3,5,7,9), hàng chục có 8 cách chọn $\Rightarrow 5 \times 8 = 40 \Rightarrow P = \dfrac{40}{72} = \dfrac{5}{9}$.
+
+**Bài 8:**
+Số cặp chọn 2 bạn từ 6 bạn $= \dfrac{6 \times 5}{2} = 15$ cách. Số cặp gồm 1 Nam và 1 Nữ $= 4 \times 2 = 8$ cách. Xác suất $P = \dfrac{8}{15}$.
+
+**Bài 9:**
+a) $P(\text{Đạt tiêu chuẩn}) = \dfrac{95}{100} = 0.95$ ($95\%$).
+b) $P(\text{Phế phẩm}) = \dfrac{5}{100} = 0.05$ ($5\%$).
+
+**Bài 10:**
+a) $P(O) = \dfrac{70}{200} = \dfrac{7}{20} = 0.35$ ($35\%$).
+b) $P(A \text{ hoặc } B) = \dfrac{60 + 50}{200} = \dfrac{110}{200} = \dfrac{11}{20} = 0.55$ ($55\%$).
+
+</div>
+</details>

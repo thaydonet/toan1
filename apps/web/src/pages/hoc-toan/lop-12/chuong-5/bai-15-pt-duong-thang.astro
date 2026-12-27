@@ -1,0 +1,708 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-5-bai-15-pt-duong-thang.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/bai-15-pt-duong-thang'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/bai-15-pt-duong-thang');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Phương trình Đường thẳng", "level": 2 },
+  { "id": "1-khai-niem-vcp", "title": "1. Khái niệm Vectơ Chỉ phương (VCP)", "level": 3 },
+  { "id": "2-phuong-trinh-tham-so-chinh-chinh", "title": "2. Phương trình Tham số & Chính đống", "level": 3 },
+  { "id": "3-vi-tri-tuong-doi", "title": "3. Vị trí tương đối trong Không gian Oxyz", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Viết phương trình tham số & chính đống của Đường thẳng", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Lập phương trình đường thẳng vuông góc hoặc song song", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tìm giao điểm của Đường thẳng và Mặt phẳng / Đường thẳng khác", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Xét vị trí tương đối giữa hai đường thẳng", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Tìm hình chiếu vuông góc & điểm đối xứng qua ĐT/MP", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Lập phương trình đường thẳng giao tuyến & Mô hình thực tế", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Phương trình Đường thẳng</h2>
+
+<h3 id="1-khai-niem-vcp">1. Khái niệm Vectơ Chỉ phương (VCP)</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Khái niệm Vectơ Chỉ phương</div>
+  <div class="content-box__body">
+    <p>Vectơ $\\vec{u} \\ne \\vec{0}$ được gọi là <strong>vectơ chỉ phương (VCP)</strong> của đường thẳng $\\Delta$ nếu giá của $\\vec{u}$ song song hoặc trùng với đường thẳng $\\Delta$.</p>
+    <p>• <em>Chú ý:</em> Nếu $\\vec{u}$ là VCP của $\\Delta$ thì mọi $k\\vec{u}$ ($k \\ne 0$) cũng là VCP của $\\Delta$.</p>
+  </div>
+</div>
+
+<h3 id="2-phuong-trinh-tham-so-chinh-chinh">2. Phương trình Tham số & Chính đống</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phương trình Tham số của Đường thẳng</div>
+  <div class="content-box__body">
+    <p>Đường thẳng $\\Delta$ đi qua $M_0(x_0; y_0; z_0)$ và có VCP $\\vec{u} = (a; b; c)$ có phương trình tham số:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #0284c7;">$$\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\\\ z = z_0 + ct \\end{cases} \\quad (t \\in \\mathbb{R})$$</p>
+  </div>
+</div>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương trình chính đống (với $a, b, c \\ne 0$)</div>
+  <div class="content-box__body">
+    <p>Nếu $a, b, c$ đều khác 0, ta có **phương trình chính đống** của đường thẳng $\\Delta$:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #059669;">$$\\frac{x - x_0}{a} = \\frac{y - y_0}{b} = \\frac{z - z_0}{c}$$</p>
+  </div>
+</div>
+
+<h3 id="3-vi-tri-tuong-doi">3. Vị trí tương đối trong Không gian Oxyz</h3>
+<ul>
+  <li><strong>Hai đường thẳng $d_1, d_2$:</strong> Song song ($[\\vec{u}_1, \\vec{u}_2] = \\vec{0}, M_1 \\notin d_2$), Trùng nhau ($M_1 \\in d_2$), Cắt nhau ($[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2} = 0$), Chéo nhau ($[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2} \\ne 0$).</li>
+  <li><strong>Đường thẳng $d$ và Mặt phẳng $(P)$:</strong> Song song ($\\vec{u} \\cdot \\vec{n} = 0, M_0 \\notin (P)$), Nằm trên ($\\vec{u} \\cdot \\vec{n} = 0, M_0 \\in (P)$), Cắt nhau ($\\vec{u} \\cdot \\vec{n} \\ne 0$).</li>
+</ul>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây mô phỏng vị trí tương đối giữa đường thẳng $d$ và giao điểm $H$ với mặt phẳng $(P)$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-line" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #0284c7; box-shadow: 0 4px 14px rgba(2,132,199,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Đường thẳng d: (x-1)/2 = (y+1)/1 = (z-2)/(-1) cắt mặt phẳng (P) tại H(1; 2; 0).</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Viết phương trình tham số & chính đống của Đường thẳng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Xác định VCP:</strong> Đường thẳng đi qua $A, B$ có VCP $\\vec{u} = \\vec{AB} = (x_B-x_A; y_B-y_A; z_B-z_A)$.</li>
+      <li><strong>Viết PT Tham số:</strong> $\\begin{cases} x = x_A + at \\\\ y = y_A + bt \\\\ z = z_A + ct \\end{cases}$.</li>
+      <li><strong>Viết PT Chính đống (khi $a,b,c \\ne 0$):</strong> $\\frac{x - x_A}{a} = \\frac{y - y_A}{b} = \\frac{z - z_A}{c}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Lập phương trình đường thẳng đi qua 2 điểm cho trước)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình tham số và chính đống của đường thẳng $d$ đi qua hai điểm $A(1; 2; -1)$ và $B(3; 0; 2)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vectơ chỉ phương $\\vec{u} = \\vec{AB} = (3-1; 0-2; 2-(-1)) = (2; -2; 3)$.</p>
+        <p>• Phương trình tham số của $d$ qua $A(1; 2; -1)$: $\\begin{cases} x = 1 + 2t \\\\ y = 2 - 2t \\\\ z = -1 + 3t \\end{cases}$.</p>
+        <p>• Phương trình chính đống: $\\frac{x - 1}{2} = \\frac{y - 2}{-2} = \\frac{z + 1}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Đường thẳng đi qua 1 điểm và có VCP cho trước)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình chính đống của đường thẳng $\\Delta$ đi qua điểm $M(4; -3; 2)$ và có vectơ chỉ phương $\\vec{u} = (1; 5; -4)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì VCP có các tọa độ $a=1, b=5, c=-4$ đều khác 0 nên phương trình chính đống là:</p>
+        <p>$$\\frac{x - 4}{1} = \\frac{y + 3}{5} = \\frac{z - 2}{-4}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Viết phương trình đường thẳng song song với trục tọa độ)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình tham số của đường thẳng $d$ đi qua điểm $K(2; 1; -3)$ và song song với trục $Oz$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trục $Oz$ có vectơ đơn vị $\\vec{k} = (0; 0; 1)$. Vì $d \\parallel Oz$ nên $d$ có VCP $\\vec{u} = (0; 0; 1)$.</p>
+        <p>• Phương trình tham số của $d$ qua $K(2; 1; -3)$:</p>
+        <p>$$\\begin{cases} x = 2 \\\\ y = 1 \\\\ z = -3 + t \\end{cases} \\quad (t \\in \\mathbb{R})$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Lập phương trình đường thẳng vuông góc hoặc song song</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Nếu $d \\perp (P)$:</strong> VCP của đường thẳng $d$ bằng VPT của mặt phẳng $(P)$: $\\vec{u}_d = \\vec{n}_P = (A; B; C)$.</li>
+      <li><strong>Nếu $d \\parallel \\Delta$:</strong> VCP của đường thẳng $d$ bằng VCP của $\\Delta$: $\\vec{u}_d = \\vec{u}_\\Delta$.</li>
+      <li><strong>Nếu $d \\perp d_1$ và $d \\perp d_2$:</strong> VCP của $d$ là tích có hướng $\\vec{u}_d = [\\vec{u}_1, \\vec{u}_2]$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Đường thẳng qua 1 điểm và vuông góc với MP cho trước)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường thẳng $d$ đi qua điểm $M(2; -1; 3)$ và vuông góc với mặt phẳng $(P): 3x - y + 2z + 5 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $d \\perp (P)$ nên VCP $\\vec{u}_d$ chính là VPT $\\vec{n}_P = (3; -1; 2)$.</p>
+        <p>• Phương trình tham số của $d$ qua $M(2; -1; 3)$: $\\begin{cases} x = 2 + 3t \\\\ y = -1 - t \\\\ z = 3 + 2t \\end{cases}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Đường thẳng qua 1 điểm và vuông góc với 2 đường thẳng khác)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường thẳng $\\Delta$ qua $A(1; 0; -1)$ và vuông góc với cả hai đường thẳng $d_1: \\frac{x}{1} = \\frac{y-1}{2} = \\frac{z}{1}$ và $d_2: \\frac{x+1}{2} = \\frac{y}{1} = \\frac{z-1}{-1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u}_1 = (1; 2; 1)$ và $\\vec{u}_2 = (2; 1; -1)$.</p>
+        <p>• VCP của $\\Delta$ là $\\vec{u}_\\Delta = [\\vec{u}_1, \\vec{u}_2] = (2(-1) - 1(1); 1(2) - 1(-1); 1(1) - 2(2)) = (-3; 3; -3) = -3(1; -1; 1)$.</p>
+        <p>• Phương trình tham số của $\\Delta$ qua $A(1; 0; -1)$ với VCP $\\vec{u}' = (1; -1; 1)$: $\\begin{cases} x = 1 + t \\\\ y = -t \\\\ z = -1 + t \\end{cases}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Đường thẳng đi qua 1 điểm và song song với giao tuyến của 2 MP)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường thẳng $d$ đi qua $P(0; 1; 2)$ và song song với giao tuyến của hai mặt phẳng $(P): x + y - z + 1 = 0$ và $(Q): 2x - y + z - 3 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VPT $\\vec{n}_P = (1; 1; -1)$ và $\\vec{n}_Q = (2; -1; 1)$.</p>
+        <p>• VCP của đường thẳng giao tuyến là $\\vec{u} = [\\vec{n}_P, \\vec{n}_Q] = (1(1) - (-1)(-1); (-1)(2) - 1(1); 1(-1) - 1(2)) = (0; -3; -3) = -3(0; 1; 1)$.</p>
+        <p>• Phương trình đường thẳng $d$ qua $P(0; 1; 2)$: $\\begin{cases} x = 0 \\\\ y = 1 + t \\\\ z = 2 + t \\end{cases}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tìm giao điểm của Đường thẳng và Mặt phẳng / Đường thẳng khác</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Giao điểm $d \\cap (P)$:</strong> Biểu diễn $x, y, z$ của điểm $H \\in d$ theo tham số $t$. Thay vào phương trình $(P)$ để giải tìm $t_0$, từ đó suy ra tọa độ $H$.</li>
+      <li><strong>Giao điểm $d_1 \\cap d_2$:</strong> Cho $x(t) = x(t')$ và $y(t) = y(t')$. Giải hệ 2 ẩn $t, t'$. Thay nghiệm tìm được vào $z(t), z(t')$ để kiểm tra.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tìm giao điểm của ĐT và MP)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ giao điểm $H$ của đường thẳng $d: \\begin{cases} x = 1 + 2t \\\\ y = -1 + t \\\\ z = 2 - t \\end{cases}$ và mặt phẳng $(P): x + 2y + z - 6 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thay tọa độ $x, y, z$ từ $d$ vào phương trình $(P)$:</p>
+        <p>$$(1 + 2t) + 2(-1 + t) + (2 - t) - 6 = 0 \\Leftrightarrow 3t - 5 = 0 \\Rightarrow t = \\frac{5}{3}$$</p>
+        <p>• Thay $t = 5/3$ vào $d$: $x = 13/3, y = 2/3, z = 1/3 \\Rightarrow H\\left(\\frac{13}{3}; \\frac{2}{3}; \\frac{1}{3}\\right)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Tìm giao điểm của 2 đường thẳng cắt nhau)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ giao điểm $I$ của hai đường thẳng $d_1: \\begin{cases} x = 1 + t \\\\ y = 2 + 3t \\\\ z = 3 - t \\end{cases}$ và $d_2: \\begin{cases} x = 2 - 2t' \\\\ y = -2 + t' \\\\ z = 1 + 3t' \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lập hệ phương trình từ $x$ và $y$:</p>
+        <p>$$\\begin{cases} 1 + t = 2 - 2t' \\\\ 2 + 3t = -2 + t' \\end{cases} \\Leftrightarrow \\begin{cases} t + 2t' = 1 \\\\ 3t - t' = -4 \\end{cases} \\Rightarrow \\begin{cases} t = -1 \\\\ t' = 1 \\end{cases}$$</p>
+        <p>• Thử vào $z$: $z_1 = 3 - (-1) = 4$; $z_2 = 1 + 3(1) = 4$ (bằng nhau, thỏa mãn).</p>
+        <p>• Thay $t = -1$ vào $d_1$: $x = 0, y = -1, z = 4 \\Rightarrow I(0; -1; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Giao điểm của đường thẳng với các mặt phẳng tọa độ)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ giao điểm $K$ của đường thẳng $d: \\frac{x-2}{1} = \\frac{y+3}{2} = \\frac{z-1}{-1}$ với mặt phẳng $(Oxy)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mặt phẳng $(Oxy)$ có phương trình $z = 0$.</p>
+        <p>• Thay $z = 0$ vào phương trình chính đống: $\\frac{x-2}{1} = \\frac{y+3}{2} = \\frac{0-1}{-1} = 1$.</p>
+        <p>• $\\Rightarrow x - 2 = 1 \\Rightarrow x = 3$; $y + 3 = 2(1) = 2 \\Rightarrow y = -1$.</p>
+        <p>• Vậy giao điểm $K(3; -1; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Xét vị trí tương đối giữa hai đường thẳng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Xét 2 VCP $\\vec{u}_1, \\vec{u}_2$:</strong>
+        <ul>
+          <li>Nếu $\\vec{u}_1, \\vec{u}_2$ cùng phương: Thử điểm $M_1 \\in d_1$. Nếu $M_1 \\in d_2 \\Rightarrow d_1 \\equiv d_2$, ngược lại $d_1 \\parallel d_2$.</li>
+          <li>Nếu $\\vec{u}_1, \\vec{u}_2$ không cùng phương: Tính tích hỗn hợp $[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2}$. Nếu bằng 0 thì Cắt nhau, khác 0 thì Chéo nhau.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Xét hai đường thẳng chéo nhau)</div>
+  <div class="content-box__body">
+    <p>Xét vị trí tương đối của hai đường thẳng $d_1: \\frac{x - 1}{2} = \\frac{y + 1}{1} = \\frac{z}{3}$ và $d_2: \\frac{x + 1}{1} = \\frac{y - 2}{2} = \\frac{z - 1}{-1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u}_1 = (2; 1; 3)$ và $\\vec{u}_2 = (1; 2; -1) \\Rightarrow [\\vec{u}_1, \\vec{u}_2] = (-7; 5; 3) \\ne \\vec{0}$.</p>
+        <p>• $M_1(1; -1; 0) \\in d_1, M_2(-1; 2; 1) \\in d_2 \\Rightarrow \\vec{M_1 M_2} = (-2; 3; 1)$.</p>
+        <p>• Tích hỗn hợp $[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2} = (-7)(-2) + 5(3) + 3(1) = 32 \\ne 0$.</p>
+        <p>• Kết luận: Hai đường thẳng $d_1$ và $d_2$ **chéo nhau**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Xét hai đường thẳng song song)</div>
+  <div class="content-box__body">
+    <p>Chứng minh hai đường thẳng $d_1: \\frac{x-1}{2} = \\frac{y-2}{4} = \\frac{z-3}{6}$ và $d_2: \\frac{x}{1} = \\frac{y-1}{2} = \\frac{z+1}{3}$ song song với nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u}_1 = (2; 4; 6) = 2(1; 2; 3)$ và $\\vec{u}_2 = (1; 2; 3) \\Rightarrow \\vec{u}_1 = 2\\vec{u}_2$ (cùng phương).</p>
+        <p>• Thử $M_1(1; 2; 3) \\in d_1$ vào $d_2$: $\\frac{1}{1} \\ne \\frac{2-1}{2}$ (sai) $\\Rightarrow M_1 \\notin d_2$.</p>
+        <p>• Kết luận: $d_1 \\parallel d_2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Tìm tham số m để hai đường thẳng cắt nhau)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để hai đường thẳng $d_1: \\begin{cases} x = 1 + t \\\\ y = 2 + t \\\\ z = m \\end{cases}$ và $d_2: \\begin{cases} x = 2t' \\\\ y = 1 - t' \\\\ z = 1 + t' \\end{cases}$ cắt nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giải hệ 2 phương trình đầu: $\\begin{cases} 1 + t = 2t' \\\\ 2 + t = 1 - t' \\end{cases} \\Rightarrow t' = -1/3 \\Rightarrow t = -5/3$.</p>
+        <p>• Thay $t' = -1/3$ vào $z_2$: $z_2 = 1 + (-1/3) = 2/3$.</p>
+        <p>• Hai đường thẳng cắt nhau khi $z_1 = z_2 \\Leftrightarrow m = \\frac{2}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Tìm hình chiếu vuông góc & điểm đối xứng qua ĐT/MP</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Hình chiếu H của A lên d:</strong> Điểm $H \\in d \\Rightarrow H(x(t); y(t); z(t))$. Cho $\\vec{AH} \\cdot \\vec{u}_d = 0$ để giải tìm $t$.</li>
+      <li><strong>Điểm đối xứng A' của A qua d:</strong> $H$ là trung điểm $AA' \\Rightarrow A' = 2H - A$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Tìm hình chiếu vuông góc của điểm lên đường thẳng)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ hình chiếu vuông góc $H$ của điểm $A(2; 1; 4)$ lên đường thẳng $d: \\begin{cases} x = 1 + t \\\\ y = 2 + 2t \\\\ z = 1 + 2t \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $H \\in d \\Rightarrow H(1+t; 2+2t; 1+2t)$. $\\vec{AH} = (t-1; 2t+1; 2t-3)$.</p>
+        <p>• $\\vec{AH} \\cdot \\vec{u}_d = 0 \\Leftrightarrow 1(t-1) + 2(2t+1) + 2(2t-3) = 0 \\Leftrightarrow 9t - 5 = 0 \\Rightarrow t = 5/9$.</p>
+        <p>• Tọa độ $H\\left(\\frac{14}{9}; \\frac{28}{9}; \\frac{19}{9}\\right)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Tìm điểm đối xứng của 1 điểm qua mặt phẳng)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ điểm $A'$ đối xứng với $A(1; 3; -2)$ qua mặt phẳng $(P): x + 2y - z + 1 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đường thẳng $AH \\perp (P)$ qua $A(1;3;-2)$ có VCP $\\vec{n}_P = (1; 2; -1)$: $\\begin{cases} x = 1 + t \\\\ y = 3 + 2t \\\\ z = -2 - t \\end{cases}$.</p>
+        <p>• Thay vào $(P)$: $(1+t) + 2(3+2t) - (-2-t) + 1 = 0 \\Leftrightarrow 6t + 10 = 0 \\Rightarrow t = -5/3$.</p>
+        <p>• Hình chiếu $H(-2/3; -1/3; -1/3)$. Điểm đối xứng $A' = 2H - A = (-7/3; -11/3; 4/3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Tìm điểm đối xứng của điểm qua đường thẳng)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ điểm $B'$ đối xứng với $B(0; 1; 2)$ qua đường thẳng $d: \\frac{x}{1} = \\frac{y-1}{0} = \\frac{z+1}{1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $H \\in d \\Rightarrow H(t; 1; -1+t)$. $\\vec{BH} = (t; 0; t-3)$. VCP $\\vec{u}_d = (1; 0; 1)$.</p>
+        <p>• $\\vec{BH} \\cdot \\vec{u}_d = 0 \\Leftrightarrow 1(t) + 0 + 1(t-3) = 0 \\Leftrightarrow 2t - 3 = 0 \\Rightarrow t = 3/2$.</p>
+        <p>• $H(3/2; 1; 1/2)$. Điểm đối xứng $B' = 2H - B = (3; 1; -1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Lập phương trình đường thẳng giao tuyến & Mô hình thực tế</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Giao tuyến $d = (P) \\cap (Q)$:</strong> VCP $\\vec{u}_d = [\\vec{n}_P, \\vec{n}_Q]$. Tìm 1 điểm chung $M_0$ bằng cách giải hệ phương trình $(P), (Q)$ với $z = 0$.</li>
+      <li><strong>Bài toán thực tế:</strong> Chuyển các vectơ chỉ phương vận tốc, quỹ đạo bay hoặc các điểm mốc thành phương trình đường thẳng Oxyz.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Lập phương trình đường thẳng giao tuyến của 2 MP)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình tham số đường thẳng $d$ là giao tuyến của hai mặt phẳng $(P): x + y - z + 1 = 0$ và $(Q): 2x - y + z - 4 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u} = [\\vec{n}_P, \\vec{n}_Q] = (0; -3; -3) = -3(0; 1; 1)$.</p>
+        <p>• Cho $z = 0$, giải hệ $\\begin{cases} x + y + 1 = 0 \\\\ 2x - y - 4 = 0 \\end{cases} \\Rightarrow x = 1, y = -2 \\Rightarrow M(1; -2; 0) \\in d$.</p>
+        <p>• Phương trình tham số: $\\begin{cases} x = 1 \\\\ y = -2 + t \\\\ z = t \\end{cases}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Bài toán Quỹ đạo bay máy bay cất cánh)</div>
+  <div class="content-box__body">
+    <p>Một máy bay cất cánh từ sân bay $A(1; 2; 0)$ đi theo đường thẳng có VCP $\\vec{u} = (4; 3; 1)$ (đơn vị: km). Khi máy bay đạt độ cao $z = 10$ km thì nằm ở tọa độ nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phương trình tham số chuyển động của máy bay: $\\begin{cases} x = 1 + 4t \\\\ y = 2 + 3t \\\\ z = t \\end{cases}$.</p>
+        <p>• Khi độ cao $z = 10 \\Rightarrow t = 10$.</p>
+        <p>• Thay $t = 10$: $x = 1 + 4(10) = 41$; $y = 2 + 3(10) = 32$. Tọa độ máy bay là $M(41; 32; 10)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Bài toán hai tia laser gặp nhau trong không gian)</div>
+  <div class="content-box__body">
+    <p>Hai tia laser phát ra từ hai nguồn $S_1(0; 0; 0)$ và $S_2(5; 5; 0)$ đi theo các đường thẳng $d_1: \\begin{cases} x = t \\\\ y = t \\\\ z = 2t \\end{cases}$ và $d_2: \\begin{cases} x = 5 - t' \\\\ y = 5 - t' \\\\ z = t' \\end{cases}$. Hỏi hai tia laser có cắt nhau không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cho $x$ và $z$ bằng nhau: $\\begin{cases} t = 5 - t' \\\\ 2t = t' \\end{cases} \\Rightarrow t = 5 - 2t \\Rightarrow 3t = 5 \\Rightarrow t = 5/3, t' = 10/3$.</p>
+        <p>• Kiểm tra với $y$: $y_1 = 5/3$; $y_2 = 5 - 10/3 = 5/3$ (bằng nhau, thỏa mãn).</p>
+        <p>• Kết luận: Hai tia laser cắt nhau tại điểm $I\\left(\\frac{5}{3}; \\frac{5}{3}; \\frac{10}{3}\\right)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Phương trình đường thẳng (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Lập phương trình tham số của đường thẳng $d$ trong các trường hợp:</p>
+    <p>a) Đi qua điểm $A(2; -1; 5)$ và có VCP $\\vec{u} = (3; 4; -2)$.</p>
+    <p>b) Đi qua hai điểm $M(0; 1; 2)$ và $N(3; -2; 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $\\begin{cases} x = 2 + 3t \\\\ y = -1 + 4t \\\\ z = 5 - 2t \\end{cases}$.</p>
+        <p>b) $\\vec{MN} = (3; -3; -1) \\Rightarrow \\begin{cases} x = 3t \\\\ y = 1 - 3t \\\\ z = 2 - t \\end{cases}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Giao điểm & Vị trí tương đối).</strong> Cho $d: \\begin{cases} x = 2 + t \\\\ y = 1 - t \\\\ z = 3 + 2t \\end{cases}$ và mặt phẳng $(P): 2x - y + z - 9 = 0$.</p>
+    <p>a) Chứng minh đường thẳng $d$ cắt mặt phẳng $(P)$. Tìm tọa độ giao điểm $K$.</p>
+    <p>b) Viết phương trình mặt phẳng $(Q)$ chứa $d$ và vuông góc với $(P)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Thay vào $(P)$: $2(2+t) - (1-t) + (3+2t) - 9 = 0 \\Leftrightarrow 5t - 3 = 0 \\Rightarrow t = 3/5$. Giao điểm $K(13/5; 2/5; 21/5)$.</p>
+        <p>b) $\\vec{n}_Q = [\\vec{u}_d, \\vec{n}_P] = (1(-1)-2(1); 2(2)-1(1); 1(1)-(-1)2) = (-3; 3; 3) = -3(1; -1; -1)$. $(Q)$ qua $M(2;1;3): x - y - z + 2 = 0$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Đường vuông góc chung của 2 đường chéo nhau).</strong> Cho hai đường thẳng chéo nhau $d_1: \\begin{cases} x = 1 + t \\\\ y = 0 \\\\ z = -1 \\end{cases}$ và $d_2: \\begin{cases} x = 0 \\\\ y = t' \\\\ z = 1 \\end{cases}$. Tìm tọa độ hai điểm $A \\in d_1, B \\in d_2$ sao cho $AB$ là đoạn vuông góc chung.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A(1+t; 0; -1)$, $B(0; t'; 1) \\Rightarrow \\vec{AB} = (-1-t; t'; 2)$.</p>
+        <p>• $AB \\perp d_1 \\Rightarrow \\vec{AB} \\cdot \\vec{u}_1 = 0 \\Leftrightarrow -1-t = 0 \\Rightarrow t = -1 \\Rightarrow A(0; 0; -1)$.</p>
+        <p>• $AB \\perp d_2 \\Rightarrow \\vec{AB} \\cdot \\vec{u}_2 = 0 \\Leftrightarrow t' = 0 \\Rightarrow B(0; 0; 1)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Tìm điểm thuộc đường thẳng thỏa mãn khoảng cách tối thiểu).</strong> Tìm điểm $M$ trên đường thẳng $d: \\frac{x-1}{2} = \\frac{y}{1} = \\frac{z+1}{-1}$ sao cho khoảng cách từ $M$ đến điểm $A(1; 2; 3)$ đạt giá trị nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $M \\in d \\Rightarrow M(1+2t; t; -1-t)$. $AM$ nhỏ nhất khi $M$ là hình chiếu vuông góc của $A$ lên $d$.</p>
+        <p>• $\\vec{AM} = (2t; t-2; -4-t)$. $\\vec{u}_d = (2; 1; -1)$. $\\vec{AM} \\cdot \\vec{u}_d = 0$:</p>
+        <p>$$2(2t) + 1(t-2) - 1(-4-t) = 0 \\Leftrightarrow 6t + 2 = 0 \\Rightarrow t = -1/3 \\Rightarrow M\\left(1/3; -1/3; -2/3\\right)$$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Giao thông / Hàng không).</strong> Hai máy bay di chuyển dọc theo hai đường thẳng $d_1: \\begin{cases} x = 2 + 3t \\\\ y = 1 + 4t \\\\ z = 5 \\end{cases}$ và $d_2: \\begin{cases} x = 1 + 4t' \\\\ y = 2 + 3t' \\\\ z = 5 \\end{cases}$ trên cùng một mặt phẳng độ cao $z = 5$ km. Xác định tọa độ giao điểm của hai đường bay.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giải hệ phương trình $x$ và $y$: $t = 1, t' = 1 \\Rightarrow I(5; 5; 5)$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 15: Phương trình đường thẳng trong không gian'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương V: Phương pháp tọa độ trong không gian'}
+  activeSlug="chuong-5/bai-15-pt-duong-thang"
+  heroFrom="#0369a1"
+  heroTo="#0284c7"
+  heroAccent="#7dd3fc"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#7dd3fc; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Phương trình đường thẳng</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-5/bai-14-pt-mat-phang/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 14: Phương trình mặt phẳng</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-5/bai-16-goc-trong-khong-gian/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#0284c7;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 16: Góc và khoảng cách trong không gian</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson15JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson15JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-line')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-line', {
+        boundingbox: [-1, 5, 5, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const P1 = b.create('point', [0, 0.5], {name: 'M_0(1; -1; 2)', color: '#0284c7', fixed: true});
+      const P2 = b.create('point', [4, 3.5], {name: 'H(1; 2; 0)', color: '#b91c1c', fixed: true});
+      b.create('line', [P1, P2], {strokeColor: '#0284c7', strokeWidth: 3});
+
+      b.create('arrow', [[0, 0.5], [1.33, 1.5]], {strokeColor: '#059669', strokeWidth: 2, name: 'u = (2, 1, -1)'});
+
+      b.create('text', [1.5, 2.8, 'd: (x-1)/2 = (y+1)/1 = (z-2)/(-1)'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#0284c7'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson15JSXGraph);
+  } else {
+    initLesson15JSXGraph();
+  }
+</script>

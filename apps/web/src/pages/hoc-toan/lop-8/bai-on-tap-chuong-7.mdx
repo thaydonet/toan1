@@ -1,0 +1,365 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài Ôn tập Chương 7: Phương trình bậc nhất và hàm số bậc nhất"
+description: "Tổng hợp toàn bộ kiến thức Phương trình bậc nhất, Giải bài toán bằng cách lập phương trình, Khái niệm hàm số, Hàm số bậc nhất và Hệ số góc của đường thẳng - Toán 8 KNTT Chương 7"
+grade: "Lớp 8"
+chapter: "Chương 7: Phương trình bậc nhất và hàm số bậc nhất"
+currentSlug: "lop8/bai-on-tap-chuong-7"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong7Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong7Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Nghiệm của phương trình $5x - 15 = 0$ là:",
+    option_a: "$x = 3$",
+    option_b: "$x = -3$",
+    option_c: "$x = 5$",
+    option_d: "$x = 15$",
+    correct_option: "A",
+    explanation: "$5x = 15 \\Rightarrow x = 3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hàm số bậc nhất $y = ax + b$ đồng biến trên $\\mathbb{R}$ khi:",
+    option_a: "$a > 0$",
+    option_b: "$a < 0$",
+    option_c: "$a = 0$",
+    option_d: "$b > 0$",
+    correct_option: "A",
+    explanation: "Điều kiện đồng biến $a > 0$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường thẳng $y = 2x - 4$ cắt trục tung Oy tại điểm có tọa độ:",
+    option_a: "$(0; -4)$",
+    option_b: "(-4; 0)$",
+    option_c: "$(0; 2)$",
+    option_d: "$(2; 0)$",
+    correct_option: "A",
+    explanation: "Cho $x = 0 \\Rightarrow y = -4 \\Rightarrow (0; -4)$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai đường thẳng $y = 3x + 1$ và $y = (m - 1)x - 2$ song song với nhau khi:",
+    option_a: "$m = 4$",
+    option_b: "$m = 3$",
+    option_c: "$m = 2$",
+    option_d: "$m = -4$",
+    correct_option: "A",
+    explanation: "Song song $\\Leftrightarrow m - 1 = 3 \\Rightarrow m = 4$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giải bài toán lập phương trình: Một xe tải đi quãng đường 150 km mất $t$ giờ. Vận tốc xe 2 nhanh hơn xe 1 10 km/h là:",
+    option_a: "$\\dfrac{150}{t} + 10$",
+    option_b: "$\\dfrac{150}{t + 10}$",
+    option_c: "$150t + 10$",
+    option_d: "$\\dfrac{t}{150} + 10$",
+    correct_option: "A",
+    explanation: "Vận tốc xe 1 $= \dfrac{150}{t} \Rightarrow$ Vận tốc xe 2 $= \dfrac{150}{t} + 10$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những hàm số nào sau đây là NGHỊCH BIẾN trên $\\mathbb{R}$?",
+    option_a: "$y = -3x + 2$",
+    option_b: "$y = 1 - 2x$",
+    option_c: "$y = 4x - 5$",
+    option_d: "$y = -0.5x$",
+    correct_option: "A,B,D",
+    explanation: "A, B, D có hệ số $a < 0$ nên nghịch biến.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho đường thẳng $y = ax + 3$ đi qua điểm $A(2; 7)$. Tìm hệ số góc $a$.",
+    correct_option: "2",
+    explanation: "$7 = a(2) + 3 \\Rightarrow 2a = 4 \\Rightarrow a = 2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường thẳng $y = ax + b$ tạo với chiều dương trục Ox góc nhọn khi:",
+    option_a: "$a > 0$",
+    option_b: "$a < 0$",
+    option_c: "$a = 0$",
+    option_d: "$b > 0$",
+    correct_option: "A",
+    explanation: "$a > 0 \Rightarrow \alpha$ nhọn.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nghiệm của phương trình $\\dfrac{x - 1}{2} = 3$ là:",
+    option_a: "$x = 7$",
+    option_b: "$x = 5$",
+    option_c: "$x = 6$",
+    option_d: "$x = 8$",
+    correct_option: "A",
+    explanation: "$x - 1 = 6 \\Rightarrow x = 7$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai đường thẳng $y = a x + b$ và $y = a' x + b'$ vuông góc với nhau khi:",
+    option_a: "$a \\cdot a' = -1$",
+    option_b: "$a = a'$",
+    option_c: "$b = b'$",
+    option_d: "$a \\cdot a' = 1$",
+    correct_option: "A",
+    explanation: "Điều kiện vuông góc.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Ôn tập hệ thống kiến thức Chương 7
+
+Chương 7 là chiếc cầu nối quan trọng giữa **Đại số** và **Hình học tọa độ**: Từ phương trình bậc nhất một ẩn $ax + b = 0$, cách giải bài toán lập phương trình thực tế, đến khái niệm hàm số $y = f(x)$, đồ thị đường thẳng $y = ax + b$ và hệ số góc $a$. Cùng hệ thống lại toàn bộ nhé!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Sơ đồ tư duy & Các dạng toán trọng tâm
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="600" height="320" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+  <rect x="190" y="10" width="220" height="40" rx="8" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="300" y="35" text-anchor="middle" font-size="15" font-weight="bold" fill="white">CHƯƠNG 7: PT & HÀM SỐ BẬC NHẤT</text>
+
+  <line x1="300" y1="50" x2="100" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="235" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="365" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="500" y2="100" stroke="#475569" stroke-width="2"/>
+
+  <rect x="20" y="100" width="140" height="180" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="90" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e40af">1. PT BẬC NHẤT</text>
+  <text x="30" y="155" font-size="12" fill="#1e3a8a">• Dạng ax + b = 0</text>
+  <text x="30" y="180" font-size="12" fill="#1e3a8a">• Nghiệm x = -b/a</text>
+  <text x="30" y="205" font-size="12" fill="#1e3a8a">• Chuyển vế đổi dấu</text>
+  <text x="30" y="230" font-size="12" fill="#1e3a8a">• Quy tắc nhân/chia</text>
+
+  <rect x="170" y="100" width="130" height="180" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="235" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">2. BÀI TOÁN LẬP PT</text>
+  <text x="180" y="155" font-size="12" fill="#14532d">• B1: Đặt ẩn & Lập PT</text>
+  <text x="180" y="180" font-size="12" fill="#14532d">• B2: Giải PT</text>
+  <text x="180" y="205" font-size="12" fill="#14532d">• B3: Kết luận & ĐK</text>
+  <text x="180" y="230" font-size="12" fill="#14532d">• Dạng S=v·t, A=N·t</text>
+
+  <rect x="310" y="100" width="125" height="180" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="372" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#92400e">3. HÀM SỐ y=ax+b</text>
+  <text x="320" y="155" font-size="12" fill="#78350f">• a > 0: Đồng biến</text>
+  <text x="320" y="180" font-size="12" fill="#78350f">• a &lt; 0: Nghịch biến</text>
+  <text x="320" y="205" font-size="12" fill="#78350f">• Đồ thị: Đường thẳng</text>
+  <text x="320" y="230" font-size="12" fill="#78350f">Oy(0;b), Ox(-b/a;0)</text>
+
+  <rect x="445" y="100" width="135" height="180" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+  <text x="512" y="125" text-anchor="middle" font-size="13" font-weight="bold" fill="#9d174d">4. HỆ SỐ GÓC</text>
+  <text x="455" y="155" font-size="12" fill="#831843">• a: Hệ số góc</text>
+  <text x="455" y="180" font-size="12" fill="#831843">• (d) // (d'): a=a', b≠b'</text>
+  <text x="455" y="205" font-size="12" fill="#831843">• (d) cắt (d'): a≠a'</text>
+  <text x="455" y="230" font-size="12" fill="#831843">• (d) ⊥ (d'): a·a'=-1</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ tư duy toàn bộ Kiến thức Chương 7</em></p>
+</div>
+
+---
+
+#### 1. Bảng tổng hợp công thức cốt lõi Chương 7
+
+| Chủ đề kiến thức | Công thức / Quy tắc chuẩn | Ý nghĩa ứng dụng |
+| :--- | :--- | :--- |
+| **Phương trình $ax + b = 0$** | $x = -\dfrac{b}{a}$ ($a \neq 0$) | Tìm nghiệm duy nhất của phương trình bậc nhất |
+| **Hàm số $y = ax + b$** | $a > 0 \rightarrow$ Đồng biến; $a < 0 \rightarrow$ Nghịch biến | Đánh giá xu hướng tăng/giảm tuyến tính |
+| **Đồ thị đường thẳng** | Qua 2 điểm $(0; b)$ và $\left(-\dfrac{b}{a}; 0\right)$ | Trực quan hóa mối quan hệ trên Oxy |
+| **Vị trí tương đối** | Song song: $a = a', b \neq b'$; Cắt nhau: $a \neq a'$ | Tìm giao điểm và điều kiện hình học |
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Thử thách tổng hợp Ôn tập Chương 7</h3>
+
+<OnTapChuong7Interactive client:load />
+
+</LuyenTap>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Lập mô hình doanh thu tiệm bánh ngọt):** Tiệm bánh chi phí cố định mặt bằng $10.000.000$ đồng/tháng. Chi phí sản xuất mỗi chiếc bánh là $20.000$ đồng. Giá bán mỗi chiếc bánh là $35.000$ đồng.
+
+a) Viết hàm số bậc nhất biểu thị lợi nhuận tháng $L(x)$ (đồng) theo số lượng bánh $x$ bán được.  
+b) Tiệm bánh cần bán bao nhiêu chiếc bánh trong tháng để hòa vốn ($L = 0$)?
+
+**Lời giải:**  
+a) Lợi nhuận $L(x) = \text{Doanh thu} - \text{Chi phí} = 35.000x - (10.000.000 + 20.000x) = 15.000x - 10.000.000$.  
+b) Hòa vốn khi $L(x) = 0 \Leftrightarrow 15.000x - 10.000.000 = 0 \Leftrightarrow 15.000x = 10.000.000 \Rightarrow x \approx 667$ chiếc bánh.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **PT bậc nhất**: $ax + b = 0 \rightarrow x = -b/a$.
+- **Hàm số bậc nhất**: $y = ax + b$ ($a \neq 0$). $a > 0 \rightarrow$ Đồng biến; $a < 0 \rightarrow$ Nghịch biến.
+- **Vị trí 2 đường thẳng**: Song song ($a=a', b \neq b'$), Cắt nhau ($a \neq a'$), Vuông góc ($a \cdot a' = -1$).
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Ôn tập Giải phương trình bậc nhất):** Giải các phương trình sau:
+
+a) $4x - 12 = 0$ &nbsp;&nbsp;&nbsp; b) $3x + 15 = 0$ &nbsp;&nbsp;&nbsp; c) $2(x - 3) = 4x + 6$
+
+d) $\dfrac{x + 1}{3} = \dfrac{x - 2}{2}$ &nbsp;&nbsp;&nbsp; e) $5(x + 2) - 3(x - 1) = 17$ &nbsp;&nbsp;&nbsp; f) $\dfrac{2x - 1}{4} - \dfrac{x + 3}{6} = 1$
+
+**Bài 2 (Dễ — Ôn tập Hàm số & Đồ thị):**
+
+a) Cho hàm số $y = f(x) = 3x - 4$. Tính $f(0), f(2), f(-1)$.  
+b) Cho hàm số $y = g(x) = -2x + 1$. Tìm $x$ khi $g(x) = 5$.  
+c) Điểm $M(2; 3)$ có thuộc đồ thị $y = 2x - 1$ không?  
+d) Vẽ đồ thị hàm số $y = 2x - 4$ trên mặt phẳng tọa độ Oxy.  
+e) Tìm giao điểm của đồ thị $y = -3x + 6$ với hai trục Ox và Oy.  
+f) Tìm hệ số góc $a$ của đường thẳng đi qua $A(1; 3)$ và $B(3; 7)$.
+
+**Bài 3 (Trung bình — Giải bài toán bằng cách lập phương trình):**
+
+a) Một hình chữ nhật có chu vi $60$m. Chiều dài hơn chiều rộng $8$m. Tính diện tích hình chữ nhật.  
+b) Một người đi xe máy từ A đến B với vận tốc $40$ km/h. Lượt về đi với vận tốc $50$ km/h nên thời gian về ít hơn thời gian đi $36$ phút ($0.6$ giờ). Tính quãng đường AB.  
+c) Hai công nhân cùng làm chung một công việc trong $4$ giờ thì xong. Nếu người thứ nhất làm 1 mình hết $6$ giờ. Hỏi người thứ hai làm 1 mình trong bao lâu?  
+d) Hiện nay tuổi cha gấp $4$ lần tuổi con. Biết $6$ năm sau tuổi cha gấp $3$ lần tuổi con. Tính tuổi con hiện nay.  
+e) Một chiếc thuyền xuôi dòng $30$ km và ngược dòng $30$ km hết tổng cộng $4.5$ giờ. Biết vận tốc dòng nước là $2$ km/h. Tính vận tốc thực của thuyền.  
+f) Một lớp học có $45$ học sinh gồm hai loại Khá và Giỏi. Số học sinh Giỏi bằng $\dfrac{2}{3}$ số học sinh Khá. Tính số học sinh mỗi loại.
+
+**Bài 4 (Trung bình — Tìm tham số m để thỏa mãn vị trí tương đối):** Cho $(d_1): y = (m - 2)x + 3$ và $(d_2): y = 2x - 1$.
+
+a) Tìm $m$ để $(d_1)$ là hàm số bậc nhất.  
+b) Tìm $m$ để $(d_1)$ đồng biến trên $\mathbb{R}$.  
+c) Tìm $m$ để $(d_1) // (d_2)$.  
+d) Tìm $m$ để $(d_1) \perp (d_2)$.  
+e) Tìm $m$ để $(d_1)$ đi qua điểm $K(1; 6)$.  
+f) Tìm $m$ để $(d_1)$ cắt $(d_2)$ tại điểm có hoành độ $x = 2$.
+
+**Bài 5 (Trung bình — Tọa độ giao điểm và diện tích tam giác):** Cho hai đường thẳng $(d_1): y = x + 2$ và $(d_2): y = -x + 4$.
+
+a) Vẽ $(d_1)$ và $(d_2)$ trên cùng một mặt phẳng tọa độ Oxy.  
+b) Tìm tọa độ giao điểm $C$ của $(d_1)$ và $(d_2)$.  
+c) Gọi A, B lần lượt là giao điểm của $(d_1)$ và $(d_2)$ với trục Ox. Tính diện tích tam giác ABC.
+
+**Bài 6 (Khá — Chứng minh đường thẳng đi qua điểm cố định):** Chứng minh rằng đường thẳng $(d): y = (2m + 1)x - 4m + 3$ luôn đi qua điểm cố định $M(2; 5)$ với mọi $m$.
+
+**Bài 7 (Khá — Ba đường thẳng đồng quy):** Tìm $m$ để 3 đường thẳng $(d_1): y = 3x - 2$, $(d_2): y = x + 2$ và $(d_3): y = (m + 1)x - 1$ cùng đi qua 1 điểm.
+
+**Bài 8 (Khá - Nâng cao — Tìm giá trị nhỏ nhất của khoảng cách):** Cho đường thẳng $(d): y = mx + 2$. Tìm $m$ để khoảng cách từ gốc tọa độ O đến $(d)$ đạt giá trị lớn nhất.
+
+**Bài 9 (Ứng dụng thực tế 1 — Bài toán cước phí chạy xe công nghệ):** Giá cước dịch vụ xe công nghệ được tính: $10.000$ đồng cho 1 km đầu tiên và $13.000$ đồng cho mỗi km tiếp theo.
+
+a) Viết biểu thức hàm số bậc nhất $y = f(x)$ tính tổng số tiền (đồng) đi $x$ km ($x > 1$).  
+b) Bạn Nam đi từ nhà đến trường hết $49.000$ đồng. Hỏi khoảng cách từ nhà Nam đến trường là bao nhiêu km?
+
+**Bài 10 (Ứng dụng thực tế 2 — Tính toán nhiệt độ theo độ cao núi):** Càng lên cao nhiệt độ không khí càng giảm. Biết ở chân núi (độ cao $0$m) nhiệt độ là $30$°C và cứ lên cao $100$m thì nhiệt độ giảm $0.6$°C.
+
+a) Viết hàm số bậc nhất $T(h)$ biểu thị nhiệt độ (°C) theo độ cao $h$ (mét).  
+b) Một nhà leo núi đo được nhiệt độ là $12$°C. Hỏi nhà leo núi đang ở độ cao bao nhiêu mét?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $4x = 12 \Rightarrow x = 3$.
+b) $3x = -15 \Rightarrow x = -5$.
+c) $2x - 6 = 4x + 6 \Rightarrow -2x = 12 \Rightarrow x = -6$.
+d) Quy đồng 6: $2(x + 1) = 3(x - 2) \Rightarrow 2x + 2 = 3x - 6 \Rightarrow x = 8$.
+e) $5x + 10 - 3x + 3 = 17 \Rightarrow 2x + 13 = 17 \Rightarrow 2x = 4 \Rightarrow x = 2$.
+f) Quy đồng 12: $3(2x - 1) - 2(x + 3) = 12 \Rightarrow 6x - 3 - 2x - 6 = 12 \Rightarrow 4x = 21 \Rightarrow x = 5.25$.
+
+**Bài 2:**
+a) $f(0) = -4, f(2) = 2, f(-1) = -7$.
+b) $-2x + 1 = 5 \Rightarrow -2x = 4 \Rightarrow x = -2$.
+c) Thay $x = 2 \Rightarrow y = 2(2) - 1 = 3 \Rightarrow M(2; 3)$ thuộc đồ thị.
+d) Đường thẳng qua $(0; -4)$ và $(2; 0)$.
+e) Giao Ox: $(2; 0)$. Giao Oy: $(0; 6)$.
+f) $a = \dfrac{7 - 3}{3 - 1} = \dfrac{4}{2} = 2$.
+
+**Bài 3:**
+a) Nửa chu vi $= 30$m. Chiều rộng $x$, dài $x + 8 \Rightarrow 2x + 8 = 30 \Rightarrow x = 11$m. Dài $= 19$m. Diện tích $= 209$ m².
+b) $\dfrac{S}{40} - \dfrac{S}{50} = 0.6 \Rightarrow \dfrac{S}{200} = 0.6 \Rightarrow S = 120$ km.
+c) Người 2 làm 1h được $\dfrac{1}{4} - \dfrac{1}{6} = \dfrac{1}{12}$ công việc $\Rightarrow$ Người 2 làm 1 mình hết $12$ giờ.
+d) Tuổi con $x$, cha $4x$. $4x + 6 = 3(x + 6) \Rightarrow 4x + 6 = 3x + 18 \Rightarrow x = 12$ tuổi.
+e) $\dfrac{30}{v + 2} + \dfrac{30}{v - 2} = 4.5 \Rightarrow 30(v - 2) + 30(v + 2) = 4.5(v^2 - 4) \Rightarrow 60v = 4.5v^2 - 18 \Rightarrow v = 14$ km/h.
+f) Khá $x$, Giỏi $\dfrac{2}{3}x \Rightarrow x + \dfrac{2}{3}x = 45 \Rightarrow \dfrac{5}{3}x = 45 \Rightarrow x = 27$ Khá, $18$ Giỏi.
+
+**Bài 4:**
+a) $m - 2 \neq 0 \Leftrightarrow m \neq 2$.
+b) $m - 2 > 0 \Leftrightarrow m > 2$.
+c) $m - 2 = 2 \Rightarrow m = 4$ (và $3 \neq -1$ đúng).
+d) $(m - 2) \cdot 2 = -1 \Rightarrow 2m - 4 = -1 \Rightarrow 2m = 3 \Rightarrow m = 1.5$.
+e) $6 = (m - 2)1 + 3 \Rightarrow m - 2 = 3 \Rightarrow m = 5$.
+f) $x = 2 \Rightarrow y = 2(2) - 1 = 3$. Thay vào $(d_1): 3 = (m - 2)2 + 3 \Rightarrow 2(m - 2) = 0 \Rightarrow m = 2$ (loại vì vi phạm ĐKXĐ hàm bậc nhất).
+
+**Bài 5:**
+a) Vẽ $(d_1)$ qua $(0; 2), (-2; 0)$ và $(d_2)$ qua $(0; 4), (4; 0)$.
+b) $x + 2 = -x + 4 \Rightarrow 2x = 2 \Rightarrow x = 1 \Rightarrow y = 3 \Rightarrow C(1; 3)$.
+c) Giao Ox: $A(-2; 0), B(4; 0) \Rightarrow AB = 6$. Chiều cao $y_C = 3 \Rightarrow S_{\triangle ABC} = \dfrac{1}{2} \cdot 6 \cdot 3 = 9$ (đvdt).
+
+**Bài 6:**
+$y = m(2x - 4) + x + 3$. Khi $x = 2 \Rightarrow y = m(0) + 2 + 3 = 5 \Rightarrow M(2; 5)$ thuộc đồ thị với mọi $m$.
+
+**Bài 7:**
+Giao điểm $(d_1)$ và $(d_2)$: $3x - 2 = x + 2 \Rightarrow 2x = 4 \Rightarrow x = 2 \Rightarrow y = 4 \Rightarrow I(2; 4)$.  
+Để 3 đường đồng quy $\Rightarrow I(2; 4) \in (d_3) \Rightarrow 4 = (m + 1)2 - 1 \Rightarrow 2(m + 1) = 5 \Rightarrow m + 1 = 2.5 \Rightarrow m = 1.5$.
+
+**Bài 8:**
+Đường thẳng đi qua điểm cố định $(0; 2) \in Oy$. Khoảng cách $h \le 2$. GTLN bằng 2 khi $m = 0$ (đường thẳng nằm ngang $y = 2$).
+
+**Bài 9:**
+a) $y = 10.000 + 13.000(x - 1)$ (đồng).  
+b) $10.000 + 13.000(x - 1) = 49.000 \Rightarrow 13.000(x - 1) = 39.000 \Rightarrow x - 1 = 3 \Rightarrow x = 4$ km.
+
+**Bài 10:**
+a) Cứ $1$m giảm $0.006$°C $\Rightarrow T(h) = 30 - 0.006h$.  
+b) $12 = 30 - 0.006h \Rightarrow 0.006h = 18 \Rightarrow h = 3.000$ mét.
+
+</div>
+</details>

@@ -1,0 +1,371 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 21: Phân thức đại số"
+description: "Khái niệm phân thức đại số, hai phân thức bằng nhau và điều kiện xác định của phân thức - Toán 8 KNTT Chương 6"
+grade: "Lớp 8"
+chapter: "Chương 6: Phân thức đại số"
+currentSlug: "lop8/bai-21-phan-thuc-dai-so"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import PhanThucDaiSoInteractive from '../../../components/hoc-toan/thcs/interactive/PhanThucDaiSoInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Phân thức đại số là biểu thức có dạng:",
+    option_a: "$\\dfrac{A}{B}$ trong đó A, B là những đa thức và B khác đa thức 0",
+    option_b: "$\\dfrac{A}{B}$ trong đó A, B là các số nguyên",
+    option_c: "$A \\cdot B$ với B khác 0",
+    option_d: "$\\dfrac{A}{0}$",
+    correct_option: "A",
+    explanation: "Định nghĩa phân thức đại số.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Điều kiện xác định của phân thức $\\dfrac{x + 1}{x - 3}$ là:",
+    option_a: "$x \\neq 3$",
+    option_b: "$x \\neq -1$",
+    option_c: "$x \\neq -3$",
+    option_d: "$x \\neq 0$",
+    correct_option: "A",
+    explanation: "$x - 3 \\neq 0 \\Leftrightarrow x \\neq 3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai phân thức $\\dfrac{A}{B}$ và $\\dfrac{C}{D}$ bằng nhau khi:",
+    option_a: "$A \\cdot D = B \\cdot C$",
+    option_b: "$A \\cdot C = B \\cdot D$",
+    option_c: "$A + D = B + C$",
+    option_d: "$A \\cdot B = C \\cdot D$",
+    correct_option: "A",
+    explanation: "Quy tắc hai phân thức bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giá trị của phân thức $\\dfrac{x^2 - 4}{x - 2}$ tại $x = 3$ bằng:",
+    option_a: "$5$",
+    option_b: "$1$",
+    option_c: "$0$",
+    option_d: "$4$",
+    correct_option: "A",
+    explanation: "Tại $x = 3$ (thỏa mãn $x \\neq 2$): $\\dfrac{3^2 - 4}{3 - 2} = \\dfrac{5}{1} = 5$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân thức $\\dfrac{x - 1}{x^2 + 1}$ xác định khi:",
+    option_a: "Với mọi $x \\in \\mathbb{R}$",
+    option_b: "$x \\neq 1$",
+    option_c: "$x \\neq -1$",
+    option_d: "$x \\neq 0$",
+    correct_option: "A",
+    explanation: "Mẫu thức $x^2 + 1 \\ge 1 > 0$ với mọi $x$, nên phân thức luôn xác định.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những biểu thức nào sau đây là phân thức đại số?",
+    option_a: "$\\dfrac{x^2 + 3}{2x - 1}$",
+    option_b: "$\\dfrac{5}{x}$",
+    option_c: "$3x^2 - 5x + 2$",
+    option_d: "$\\dfrac{x + 1}{0}$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng (mỗi đa thức P cũng là phân thức P/1). D không phải vì mẫu bằng 0.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tìm giá trị của $x$ để phân thức $\\dfrac{x - 5}{x + 2} = 0$.",
+    correct_option: "5",
+    explanation: "Điều kiện $x \\neq -2$. Phân thức bằng 0 khi tử bằng 0: $x - 5 = 0 \\Rightarrow x = 5$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cặp phân thức nào sau đây BẰNG NHAU?",
+    option_a: "$\\dfrac{x}{x + 1}$ và $\\dfrac{x^2}{x^2 + x}$",
+    option_b: "$\\dfrac{x}{y}$ và $\\dfrac{y}{x}$",
+    option_c: "$\\dfrac{x - 1}{x + 1}$ và $\\dfrac{1 - x}{x + 1}$",
+    option_d: "$\\dfrac{x}{2}$ và $\\dfrac{2}{x}$",
+    correct_option: "A",
+    explanation: "$x(x^2 + x) = x^2(x + 1) = x^3 + x^2 \\Rightarrow$ hai phân thức bằng nhau.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Điều kiện xác định của phân thức $\\dfrac{2x}{x^2 - 4}$ là:",
+    option_a: "$x \\neq 2$ và $x \\neq -2$",
+    option_b: "$x \\neq 2$",
+    option_c: "$x \\neq -2$",
+    option_d: "$x \\neq 4$",
+    correct_option: "A",
+    explanation: "$x^2 - 4 \\neq 0 \\Leftrightarrow (x - 2)(x + 2) \\neq 0 \\Leftrightarrow x \\neq 2$ và $x \\neq -2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho phân thức $P = \\dfrac{x^2 - 9}{x - 3}$. Phát biểu nào ĐÚNG?",
+    option_a: "Với $x = 3$, $P$ không xác định",
+    option_b: "Với mọi $x$, $P = x + 3$",
+    option_c: "Khi $x = 3$, $P = 6$",
+    option_d: "$P$ luôn xác định với mọi $x$",
+    correct_option: "A",
+    explanation: "Tại $x = 3$, mẫu $x - 3 = 0$ nên $P$ không xác định.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Phân số mở rộng thành **Phân thức đại số** khi các tử số và mẫu số trở thành những biểu thức đại số chứa biến. Đây là công cụ toán học mạnh mẽ để mô tả vận tốc, thời gian và năng suất lao động!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Khái niệm Phân thức đại số & Hai phân thức bằng nhau
+
+- **Phân thức đại số** (hay phân thức) là một biểu thức có dạng $\dfrac{A}{B}$, trong đó $A, B$ là những đa thức và $B$ khác đa thức 0.
+- $A$ là tử thức (tử), $B$ là mẫu thức (mẫu).
+- **Hai phân thức bằng nhau:** $\dfrac{A}{B} = \dfrac{C}{D} \Leftrightarrow A \cdot D = B \cdot C$.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="340" height="160" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg">
+  <rect x="30" y="20" width="280" height="120" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="170" y="55" text-anchor="middle" font-size="20" font-weight="bold" fill="#1e40af">TỬ THỨC (A)</text>
+  <line x1="60" y1="75" x2="280" y2="75" stroke="#1d4ed8" stroke-width="3"/>
+  <text x="170" y="115" text-anchor="middle" font-size="20" font-weight="bold" fill="#dc2626">MẪU THỨC (B ≠ 0)</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Hình 1: Cấu trúc cơ bản của Phân thức đại số A/B</em></p>
+</div>
+
+**Ví dụ 1:** Biểu thức $\dfrac{2x + 1}{x - 3}$ có phải là phân thức đại số không?  
+*Lời giải:* Phải, vì tử $2x + 1$ và mẫu $x - 3$ đều là các đa thức và mẫu khác đa thức 0.
+
+**Ví dụ 2:** Chứng minh $\dfrac{x}{x + 2} = \dfrac{x^2 - 2x}{x^2 - 4}$.  
+*Lời giải:* Ta có $x(x^2 - 4) = x^3 - 4x$ và $(x + 2)(x^2 - 2x) = x^3 - 2x^2 + 2x^2 - 4x = x^3 - 4x$. Vì hai tích bằng nhau nên hai phân thức bằng nhau.
+
+**Ví dụ 3:** Mỗi đa thức $P$ có phải là một phân thức đại số không?  
+*Lời giải:* Đúng, vì mỗi đa thức $P$ được coi là phân thức dạng $\dfrac{P}{1}$.
+
+---
+
+#### 2. Điều kiện xác định & Giá trị của Phân thức
+
+- **Điều kiện xác định** của phân thức $\dfrac{A}{B}$ là điều kiện của biến để **mẫu thức $B \neq 0$**.
+- Để tính **giá trị của phân thức** tại giá trị cho trước của biến, ta thay giá trị đó (phải thỏa mãn điều kiện xác định) vào phân thức rồi thực hiện phép tính.
+
+**Ví dụ 1:** Tìm điều kiện xác định của phân thức $\dfrac{x + 2}{2x - 6}$.  
+*Lời giải:* Điều kiện xác định là mẫu thức $2x - 6 \neq 0 \Leftrightarrow 2x \neq 6 \Leftrightarrow x \neq 3$.
+
+**Ví dụ 2:** Tính giá trị của phân thức $P = \dfrac{x^2 - 1}{x + 2}$ tại $x = 4$.  
+*Lời giải:* Điều kiện xác định: $x \neq -2$. Tại $x = 4$ (thỏa mãn ĐKXĐ): $P = \dfrac{4^2 - 1}{4 + 2} = \dfrac{15}{6} = \dfrac{5}{2}$.
+
+**Ví dụ 3:** Tìm $x$ để phân thức $\dfrac{x - 3}{x + 1} = 0$.  
+*Lời giải:* Điều kiện: $x \neq -1$. Phân thức bằng $0 \Leftrightarrow x - 3 = 0 \Leftrightarrow x = 3$ (thỏa mãn ĐKXĐ).
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Phân thức đại số</h3>
+
+<PhanThucDaiSoInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Tìm điều kiện xác định của phân thức**
+**Phương pháp:** Cho mẫu thức khác 0 và giải tìm $x$.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Tính giá trị phân thức & Tìm $x$ để phân thức bằng 0**
+**Phương pháp:** Kiểm tra ĐKXĐ $\rightarrow$ Thay $x$ hoặc cho tử thức bằng 0.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Tính vận tốc trung bình ô tô):** Một ô tô đi quãng đường $S = 120$ km. Lượt đi đi với vận tốc $v$ (km/h), lượt về đi với vận tốc lớn hơn lượt đi $10$ km/h.
+
+a) Viết phân thức biểu thị tổng thời gian $T$ cả đi lẫn về của ô tô.  
+b) Tính tổng thời gian $T$ khi vận tốc lượt đi $v = 50$ km/h.
+
+**Lời giải:**  
+a) Thời gian đi $t_1 = \dfrac{120}{v}$ (h). Thời gian về $t_2 = \dfrac{120}{v + 10}$ (h).  
+Tổng thời gian $T = \dfrac{120}{v} + \dfrac{120}{v + 10}$ (h).  
+b) Thay $v = 50 \Rightarrow T = \dfrac{120}{50} + \dfrac{120}{60} = 2.4 + 2 = 4.4$ giờ ($4$ giờ $24$ phút).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Phân thức đại số**: $\dfrac{A}{B}$ ($B \neq 0$).
+- **Bằng nhau**: $\dfrac{A}{B} = \dfrac{C}{D} \Leftrightarrow A \cdot D = B \cdot C$.
+- **ĐKXĐ**: Cho mẫu thức $B \neq 0$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Tìm điều kiện xác định của phân thức):** Tìm ĐKXĐ của các phân thức sau:
+
+a) $\dfrac{1}{x - 4}$ &nbsp;&nbsp;&nbsp; b) $\dfrac{2x + 1}{3x + 6}$ &nbsp;&nbsp;&nbsp; c) $\dfrac{x^2}{x^2 - 9}$
+
+d) $\dfrac{5}{x^2 + 1}$ &nbsp;&nbsp;&nbsp; e) $\dfrac{x - 3}{x(x + 2)}$ &nbsp;&nbsp;&nbsp; f) $\dfrac{x + 1}{x^2 - 4x + 4}$
+
+**Bài 2 (Dễ — Chứng minh hai phân thức bằng nhau):** Chứng minh các đẳng thức phân thức sau:
+
+a) $\dfrac{3x}{5} = \dfrac{6x^2}{10x}$ &nbsp;&nbsp;&nbsp; b) $\dfrac{x - 1}{x + 1} = \dfrac{x^2 - 1}{(x + 1)^2}$ &nbsp;&nbsp;&nbsp; c) $\dfrac{x^2 - y^2}{x - y} = x + y$
+
+d) $\dfrac{x^3 + 8}{x + 2} = x^2 - 2x + 4$ &nbsp;&nbsp;&nbsp; e) $\dfrac{x - 3}{3 - x} = -1$ &nbsp;&nbsp;&nbsp; f) $\dfrac{2x + 4}{x^2 - 4} = \dfrac{2}{x - 2}$
+
+**Bài 3 (Trung bình — Tính giá trị của phân thức):**
+
+a) Tính giá trị $P = \dfrac{x + 2}{x - 1}$ tại $x = 3$.  
+b) Tính giá trị $Q = \dfrac{x^2 - 9}{x + 3}$ tại $x = 5$.  
+c) Tính giá trị $M = \dfrac{2x + 1}{x^2 - 4}$ tại $x = 0$.  
+d) Tính giá trị $N = \dfrac{x^2 - 2x + 1}{x - 1}$ tại $x = 101$.  
+e) Tìm $x$ để phân thức $\dfrac{x - 3}{x + 2} = 0$.  
+f) Tìm $x$ để phân thức $\dfrac{x^2 - 16}{x - 4} = 0$.
+
+**Bài 4 (Trung bình — Phân thức bằng 0 và không xác định):**
+
+a) Tìm $x$ để phân thức $\dfrac{2x - 6}{x + 5}$ có giá trị bằng 0.  
+b) Với giá trị nào của $x$ thì phân thức $\dfrac{x^2 - 1}{x - 1}$ bằng 0? (Chú ý ĐKXĐ).  
+c) Tìm các giá trị nguyên của $x$ để phân thức $\dfrac{3}{x - 1}$ nhận giá trị nguyên.
+
+**Bài 5 (Trung bình — Biểu diễn bài toán thực tế bằng phân thức):** Một người đi xe đạp từ A đến B dài $S = 30$ km với vận tốc $x$ (km/h).
+
+a) Viết phân thức biểu thị thời gian đi $T_1$.  
+b) Nếu tăng vận tốc thêm $3$ km/h, viết phân thức biểu thị thời gian mới $T_2$.  
+c) Tính hiệu thời gian $T_1 - T_2$ khi $x = 12$ km/h.
+
+**Bài 6 (Khá — Giá trị nguyên của phân thức):** Tìm các số nguyên $x$ để phân thức $A = \dfrac{x + 4}{x + 1}$ nhận giá trị nguyên.
+
+**Bài 7 (Khá — Chứng minh phân thức luôn xác định):** Chứng minh phân thức $B = \dfrac{2x^2 + 1}{x^2 + 2x + 3}$ luôn xác định với mọi $x \in \mathbb{R}$.
+
+**Bài 8 (Khá - Nâng cao — Tìm giá trị lớn nhất của phân thức):** Tìm giá trị lớn nhất của phân thức $C = \dfrac{5}{x^2 + 2}$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Năng suất công việc):** Một tổ công nhân phải sản xuất $300$ sản phẩm trong $x$ ngày.
+
+a) Viết phân thức biểu thị năng suất mỗi ngày $N_1$.  
+b) Nhờ cải tiến kĩ thuật, tổ hoàn thành sớm $2$ ngày. Viết phân thức biểu thị năng suất thực tế $N_2$.  
+c) Tính năng suất thực tế khi $x = 10$ ngày.
+
+**Bài 10 (Ứng dụng thực tế 2 — Chi phí bình quân sản xuất):** Chi phí cố định sản xuất một lô hàng là $10.000.000$ đồng, chi phí biến đổi cho mỗi sản phẩm là $50.000$ đồng.
+
+a) Viết phân thức biểu thị chi phí bình quân $C(x)$ cho mỗi sản phẩm khi sản xuất $x$ sản phẩm.  
+b) Tính chi phí bình quân $C(x)$ khi sản xuất $100$ sản phẩm và $1.000$ sản phẩm. Nhận xét.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $x \neq 4$.
+b) $x \neq -2$.
+c) $x \neq 3$ và $x \neq -3$.
+d) Luôn xác định với mọi $x$ (vì $x^2 + 1 \ge 1 > 0$).
+e) $x \neq 0$ và $x \neq -2$.
+f) $(x - 2)^2 \neq 0 \Leftrightarrow x \neq 2$.
+
+**Bài 2:**
+a) $3x \cdot 10x = 30x^2; 5 \cdot 6x^2 = 30x^2 \Rightarrow$ bằng nhau.
+b) $(x - 1)(x + 1)^2 = (x^2 - 1)(x + 1) \Rightarrow$ bằng nhau.
+c) $(x^2 - y^2) = (x - y)(x + y) \Rightarrow$ bằng nhau.
+d) $(x^3 + 8) = (x + 2)(x^2 - 2x + 4) \Rightarrow$ bằng nhau.
+e) $(x - 3) = -1(3 - x) = x - 3 \Rightarrow$ bằng nhau.
+f) $(2x + 4)(x - 2) = 2(x^2 - 4) = 2x^2 - 8 \Rightarrow$ bằng nhau.
+
+**Bài 3:**
+a) $P(3) = \dfrac{3 + 2}{3 - 1} = \dfrac{5}{2}$.
+b) $Q(5) = \dfrac{5^2 - 9}{5 + 3} = \dfrac{16}{8} = 2$.
+c) $M(0) = \dfrac{1}{-4} = -\dfrac{1}{4}$.
+d) $N = \dfrac{(x - 1)^2}{x - 1} = x - 1 \Rightarrow N(101) = 100$.
+e) $x \neq -2 \Rightarrow x - 3 = 0 \Rightarrow x = 3$.
+f) $x \neq 4 \Rightarrow x^2 - 16 = 0 \Rightarrow x = -4$ (loại $x = 4$).
+
+**Bài 4:**
+a) $x \neq -5 \Rightarrow 2x - 6 = 0 \Rightarrow x = 3$.
+b) ĐKXĐ: $x \neq 1$. Tử $x^2 - 1 = 0 \Rightarrow x = 1$ (loại), $x = -1$ (thỏa mãn) $\Rightarrow x = -1$.
+c) $x - 1 \in \text{Ư}(3) = \{\pm 1, \pm 3\} \Rightarrow x \in \{2, 0, 4, -2\}$.
+
+**Bài 5:**
+a) $T_1 = \dfrac{30}{x}$.
+b) $T_2 = \dfrac{30}{x + 3}$.
+c) Thay $x = 12 \Rightarrow T_1 = 2.5, T_2 = 2 \Rightarrow T_1 - T_2 = 0.5$ giờ ($30$ phút).
+
+**Bài 6:**
+$A = \dfrac{(x + 1) + 3}{x + 1} = 1 + \dfrac{3}{x + 1}$.  
+$A$ nguyên $\Leftrightarrow \dfrac{3}{x + 1} \in \mathbb{Z} \Leftrightarrow x + 1 \in \text{Ư}(3) = \{\pm 1, \pm 3\} \Rightarrow x \in \{0, -2, 2, -4\}$.
+
+**Bài 7:**
+Mẫu thức $x^2 + 2x + 3 = (x + 1)^2 + 2 \ge 2 > 0$ với mọi $x \in \mathbb{R} \Rightarrow$ Phân thức $B$ luôn xác định.
+
+**Bài 8:**
+Vì $x^2 \ge 0 \Rightarrow x^2 + 2 \ge 2 \Rightarrow C = \dfrac{5}{x^2 + 2} \le \dfrac{5}{2}$.  
+GTLN bằng $\dfrac{5}{2}$ khi $x = 0$.
+
+**Bài 9:**
+a) $N_1 = \dfrac{300}{x}$ (sản phẩm/ngày).
+b) $N_2 = \dfrac{300}{x - 2}$ (sản phẩm/ngày).
+c) Thay $x = 10 \Rightarrow N_2 = \dfrac{300}{8} = 37.5$ sản phẩm/ngày.
+
+**Bài 10:**
+a) Tổng chi phí $= 10.000.000 + 50.000x \Rightarrow C(x) = \dfrac{10.000.000 + 50.000x}{x} = \dfrac{10.000.000}{x} + 50.000$.  
+b) Khi $x = 100 \Rightarrow C(100) = 150.000$ đồng.  
+Khi $x = 1.000 \Rightarrow C(1000) = 60.000$ đồng.  
+*Nhận xét:* Sản xuất càng nhiều sản phẩm thì chi phí bình quân trên 1 sản phẩm càng giảm.
+
+</div>
+</details>

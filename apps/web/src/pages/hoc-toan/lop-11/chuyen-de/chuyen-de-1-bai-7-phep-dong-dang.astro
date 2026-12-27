@@ -1,0 +1,618 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-1-bai-7-phep-dong-dang.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-7-phep-dong-dang'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-7-phep-dong-dang');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-phép-đồng-dạng",
+    "title": "I. Định nghĩa phép đồng dạng",
+    "level": 2
+  },
+  {
+    "id": "ii-tính-chất-của-phép-đồng-dạng",
+    "title": "II. Tính chất của phép đồng dạng",
+    "level": 2
+  },
+  {
+    "id": "iii-khái-niệm-hai-hình-đồng-dạng",
+    "title": "III. Khái niệm hai hình đồng dạng",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-tỉ-số-đồng-dạng-và-khoảng-cách-ảnh",
+    "title": "🔷 Dạng 1: Tính tỉ số đồng dạng & Khoảng cách",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-ảnh-của-một-hình-qua-phép-đồng-dạng",
+    "title": "🔷 Dạng 2: Tìm ảnh của một hình qua phép đồng dạng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-chứng-minh-hai-hình-đồng-dạng",
+    "title": "🔷 Dạng 3: Chứng minh hai hình đồng dạng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-tỉ-số-chu-vi-và-diện-tích-của-hai-hình-đồng-dạng",
+    "title": "🔷 Dạng 4: Bài toán tỉ số chu vi & diện tích",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-phép-đồng-dạng">I. Định nghĩa phép đồng dạng</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép đồng dạng</div>
+  <div class="content-box__body">
+    <p>Phép biến hình $F$ được gọi là <strong>phép đồng dạng</strong> tỉ số $k$ ($k > 0$) nếu với hai điểm $M, N$ bất kì và ảnh $M', N'$ của chúng, ta luôn có:</p>
+    $$M'N' = k \\cdot MN$$
+    <ul>
+      <li>Phép vị tự tỉ số $k$ là phép đồng dạng tỉ số $|k|$.</li>
+      <li>Phép dời hình là phép đồng dạng tỉ số $k = 1$.</li>
+      <li>Thực hiện liên tiếp phép vị tự tỉ số $k$ và một phép dời hình ta thu được một phép đồng dạng tỉ số $|k|$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tính-chất-của-phép-đồng-dạng">II. Tính chất của phép đồng dạng</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các tính chất cơ bản</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Biến 3 điểm thẳng hàng thành 3 điểm thẳng hàng và bảo toàn thứ tự giữa chúng.</li>
+      <li>Biến đường thẳng thành đường thẳng, biến tia thành tia, biến đoạn thẳng độ dài $a$ thành đoạn thẳng độ dài $k \\cdot a$.</li>
+      <li>Biến tam giác thành tam giác đồng dạng với tỉ số đồng dạng $k$, biến góc thành góc bằng nó.</li>
+      <li>Biến đường tròn bán kính $R$ thành đường tròn bán kính $R' = k \\cdot R$.</li>
+      <li>Tỉ số chu vi của hai hình đồng dạng bằng $k$. Tỉ số diện tích của hai hình đồng dạng bằng $k^2$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-khái-niệm-hai-hình-đồng-dạng">III. Khái niệm hai hình đồng dạng</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Hai hình đồng dạng</div>
+  <div class="content-box__body">
+    <p>Hai hình $(H)$ và $(H')$ được gọi là <strong>đồng dạng</strong> với nhau nếu có một phép đồng dạng biến hình $(H)$ thành hình $(H')$.</p>
+    <p>Mọi đường tròn đều đồng dạng với nhau. Mọi hình vuông đều đồng dạng với nhau.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-tỉ-số-đồng-dạng-và-khoảng-cách-ảnh">🔷 Dạng 1: Tính tỉ số đồng dạng & Khoảng cách</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Dùng công thức $M'N' = k \\cdot MN \\Rightarrow k = \\dfrac{M'N'}{MN}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một phép đồng dạng $F$ tỉ số $k = 3$ biến đoạn thẳng $AB = 4$ cm thành đoạn thẳng $A'B'$. Tính độ dài $A'B'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$A'B' = k \\cdot AB = 3 \\times 4 = 12$ cm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Thực hiện liên tiếp phép vị tự $V_{(O, -2)}$ và phép quay $Q_{(O, 45^\\circ)}$ ta thu được phép đồng dạng tỉ số $k$ bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phép quay là phép dời hình (tỉ số 1). Phép vị tự có $|k| = 2$. Vậy phép đồng dạng có tỉ số $k = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Phép đồng dạng tỉ số $k = 1/2$ biến đường tròn $(C)$ bán kính $R = 8$ cm thành đường tròn $(C')$ có bán kính bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$R' = k \\cdot R = (1/2) \\times 8 = 4$ cm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Nếu phép biến hình $F$ biến $M, N$ thành $M', N'$ sao cho $M'N' = 5 MN$ thì $F$ là phép gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phép đồng dạng tỉ số $k = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-ảnh-của-một-hình-qua-phép-đồng-dạng">🔷 Dạng 2: Tìm ảnh của một hình qua phép đồng dạng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Thực hiện lần lượt qua từng phép biến hình thành phần (phép vị tự rồi phép dời hình hoặc ngược lại).</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình ảnh của đường tròn $(C): (x - 1)^2 + (y - 2)^2 = 4$ qua phép đồng dạng hợp thành bởi $V_{(O, 2)}$ và $D_{Ox}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(C)$ có tâm $I(1; 2), R = 2$.</p>
+        <p>• Phép vị tự $V_{(O, 2)}$ biến $I \\to I_1(2; 4)$, bán kính $R_1 = 2 \\times 2 = 4$.</p>
+        <p>• Phép đối xứng $D_{Ox}$ biến $I_1(2; 4) \\to I'(2; -4)$, bán kính $R' = 4$.</p>
+        <p>• Vậy $(C'): (x - 2)^2 + (y + 4)^2 = 16$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $A(2; 3)$ qua hợp thành của $V_{(O, -3)}$ và $T_{(1; 2)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A_1 = V_{(O, -3)}(A) = (-6; -9)$.</p>
+        <p>• $A' = T_{(1; 2)}(A_1) = (-6 + 1; -9 + 2) = (-5; -7)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $d: x - 2y + 1 = 0$ qua hợp thành của $V_{(O, 2)}$ và $Q_{(O, 90^\\circ)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $V_{(O, 2)}(d) = d_1: x - 2y + 2 = 0$.</p>
+        <p>• $Q_{(O, 90^\\circ)}(d_1): y' - 2(-x') + 2 = 0 \\Leftrightarrow 2x + y + 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $B(-4; 2)$ qua phép đồng dạng tỉ số $k = 1/2$ gồm $V_{(O, 1/2)}$ và $D_{Oy}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B_1(-2; 1) \\Rightarrow B'(2; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-chứng-minh-hai-hình-đồng-dạng">🔷 Dạng 3: Chứng minh hai hình đồng dạng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Chỉ ra một phép đồng dạng (hợp thành của vị tự và dời hình) biến hình thứ nhất thành hình thứ hai.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Chứng minh hai đường tròn tùy ý $(C_1)$ tâm $O_1$ bán kính $R_1$ và $(C_2)$ tâm $O_2$ bán kính $R_2$ luôn đồng dạng với nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phép tịnh tiến $T_{\\vec{O_1O_2}}$ biến $(C_1)$ thành đường tròn $(C_1')$ có tâm $O_2$, bán kính $R_1$.</p>
+        <p>• Phép vị tự $V_{(O_2, R_2/R_1)}$ biến $(C_1')$ thành đường tròn $(C_2)$ tâm $O_2$, bán kính $R_2$.</p>
+        <p>• Vậy hợp thành hai phép biến hình trên biến $(C_1)$ thành $(C_2) \\Rightarrow$ hai đường tròn luôn đồng dạng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Chứng minh hai hình vuông bất kì luôn đồng dạng với nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Dùng phép vị tự tỉ số $k = a_2/a_1$ đưa về 2 hình vuông bằng nhau, sau đó dùng phép dời hình chồng khít chúng lên nhau.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Hai tam giác đều bất kì có luôn đồng dạng với nhau không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, mọi tam giác đều đều đồng dạng với nhau.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Hai hình chữ nhật bất kì có luôn đồng dạng không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không, chỉ đồng dạng khi tỉ số 2 cạnh của hai hình chữ nhật bằng nhau.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-tỉ-số-chu-vi-và-diện-tích-của-hai-hình-đồng-dạng">🔷 Dạng 4: Bài toán tỉ số chu vi & diện tích</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>• Tỉ số chu vi: $\\dfrac{P'}{P} = k$.</p>
+    <p>• Tỉ số diện tích: $\\dfrac{S'}{S} = k^2$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có diện tích $S = 12 \\text{ cm}^2$. Phép đồng dạng tỉ số $k = 3$ biến $\\triangle ABC$ thành $\\triangle A'B'C'$. Tính diện tích $S'$ của $\\triangle A'B'C'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $S' = k^2 S = 3^2 \\times 12 = 9 \\times 12 = 108 \\text{ cm}^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình vuông $H_1$ có diện tích $16 \\text{ cm}^2$, hình vuông $H_2$ có diện tích $64 \\text{ cm}^2$. Tìm tỉ số đồng dạng $k$ biến $H_1$ thành $H_2$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$k^2 = \\dfrac{S_2}{S_1} = \\dfrac{64}{16} = 4 \\Rightarrow k = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Chu vi tam giác $ABC$ là $15$ cm. Phép đồng dạng tỉ số $k = 2/3$ biến $\\triangle ABC$ thành $\\triangle A'B'C'$. Tính chu vi tam giác $A'B'C'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P' = k P = (2/3) \\times 15 = 10$ cm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Hình tròn $C_1$ có diện tích $S_1$, hình tròn $C_2$ có bán kính gấp 3 lần $C_1$. Tính tỉ số $\\dfrac{S_2}{S_1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$k = 3 \\Rightarrow S_2/S_1 = k^2 = 9$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép đồng dạng (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa phép đồng dạng tỉ số $k$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$M'N' = k \\cdot MN$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Phép vị tự tỉ số $k = -3$ là phép đồng dạng tỉ số bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tỉ số $|k| = 3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Nêu mối liên hệ giữa phép dời hình và phép đồng dạng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Phép dời hình là phép đồng dạng với tỉ số $k = 1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính độ dài ảnh của đoạn thẳng $AB = 5$ cm qua phép đồng dạng tỉ số $k = 2.5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$A'B' = 2.5 \\times 5 = 12.5$ cm.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm bán kính đường tròn ảnh của $(C)$ có $R = 6$ qua phép đồng dạng tỉ số $k = 1/3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$R' = 2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tỉ số diện tích của 2 tam giác đồng dạng với tỉ số $k = 4$ là bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$k^2 = 16$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Phép đồng dạng có bảo toàn độ lớn của góc không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, biến góc thành góc bằng nó.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Hai tam giác vuông cân bất kì có đồng dạng không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, mọi tam giác vuông cân đều đồng dạng với nhau.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Thực hiện liên tiếp phép vị tự $V_{(O, 2)}$ và phép vị tự $V_{(O, 3)}$ ta thu được phép gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Phép vị tự $V_{(O, 6)}$ (cũng là phép đồng dạng tỉ số 6).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Hai hình như thế nào thì được gọi là đồng dạng?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có một phép đồng dạng biến hình này thành hình kia.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ1 - Bài 7: Phép đồng dạng'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép đồng dạng'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 1: Phép biến hình trong mặt phẳng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-7-phep-dong-dang"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép đồng dạng. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép đồng dạng</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-6-phep-vi-tu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 6: Phép vị tự</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-2-bai-8-khai-niem-do-thi/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ2 - Bài 8: Khái niệm đồ thị</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

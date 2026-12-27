@@ -1,0 +1,1104 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-1-bai-4-pt-luong-giac-co-ban.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/bai-4-pt-luong-giac-co-ban'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/bai-4-pt-luong-giac-co-ban');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-phương-trình-sin-x-m",
+    "title": "I. Phương trình sin x = m",
+    "level": 2
+  },
+  {
+    "id": "ii-phương-trình-cos-x-m",
+    "title": "II. Phương trình cos x = m",
+    "level": 2
+  },
+  {
+    "id": "iii-phương-trình-tan-x-m",
+    "title": "III. Phương trình tan x = m",
+    "level": 2
+  },
+  {
+    "id": "iv-phương-trình-cot-x-m",
+    "title": "IV. Phương trình cot x = m",
+    "level": 2
+  },
+  {
+    "id": "v-các-trường-hợp-đặc-biệt",
+    "title": "V. Các trường hợp đặc biệt (0, 1, -1)",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-giải-phương-trình-lượng-giác-cơ-bản-sin-cos",
+    "title": "🔷 Dạng 1: Các ví dụ mẫu PT lượng giác cơ bản chuẩn SGK",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành-loại-1-sin",
+    "title": "📝 Thực hành Loại 1 — Phương trình sin (5 bài)",
+    "level": 3
+  },
+  {
+    "id": "-thực-hành-loại-2-cos",
+    "title": "📝 Thực hành Loại 2 — Phương trình cos (5 bài)",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-giải-phương-trình-lượng-giác-cơ-bản-tan-cot",
+    "title": "🔷 Dạng 2: PT lượng giác cơ bản tan và cot",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành-loại-3-tan",
+    "title": "📝 Thực hành Loại 3 — Phương trình tan (5 bài)",
+    "level": 3
+  },
+  {
+    "id": "-thực-hành-loại-4-cot",
+    "title": "📝 Thực hành Loại 4 — Phương trình cot (5 bài)",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-giải-phương-trình-đưa-về-dạng-cơ-bản",
+    "title": "🔷 Dạng 3: Biến đổi đưa về PT lượng giác cơ bản",
+    "level": 2
+  },
+  {
+    "id": "-dạng-4-tìm-nghiệm-thỏa-mãn-điều-kiện-khoảng-đoạn",
+    "title": "🔷 Dạng 4: Tìm nghiệm thỏa mãn khoảng, đoạn",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-phương-trình-sin-x-m">I. Phương trình $\\sin x = m$</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức nghiệm $\\sin x = m$</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nếu $|m| > 1$: Phương trình <strong>vô nghiệm</strong> (vì $-1 \\le \\sin x \\le 1$ với mọi $x$).</li>
+      <li>Nếu $|m| \\le 1$: Gọi $\\alpha \\in \\left[-\\dfrac{\\pi}{2}; \\dfrac{\\pi}{2}\\right]$ là góc thỏa mãn $\\sin\\alpha = m$, phương trình có hai họ nghiệm:
+        $$\\left[\\begin{array}{l} x = \\alpha + k2\\pi \\\\ x = \\pi - \\alpha + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </li>
+      <li>Tính theo đơn vị độ ($a^\\circ$):
+        $$\\left[\\begin{array}{l} x = a^\\circ + k \\cdot 360^\\circ \\\\ x = 180^\\circ - a^\\circ + k \\cdot 360^\\circ \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </li>
+      <li><em>Chú ý:</em> Nếu số $m$ không phải là các giá trị đặc biệt, ta dùng kí hiệu $\\arcsin m$:
+        $$\\left[\\begin{array}{l} x = \\arcsin m + k2\\pi \\\\ x = \\pi - \\arcsin m + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-phương-trình-cos-x-m">II. Phương trình $\\cos x = m$</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức nghiệm $\\cos x = m$</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nếu $|m| > 1$: Phương trình <strong>vô nghiệm</strong> (vì $-1 \\le \\cos x \\le 1$ với mọi $x$).</li>
+      <li>Nếu $|m| \\le 1$: Gọi $\\alpha \\in [0; \\pi]$ là góc thỏa mãn $\\cos\\alpha = m$, phương trình có họ nghiệm đối nhau:
+        $$x = \\pm \\alpha + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+      </li>
+      <li>Tính theo đơn vị độ:
+        $$x = \\pm a^\\circ + k \\cdot 360^\\circ \\quad (k \\in \\mathbb{Z})$$
+      </li>
+      <li><em>Chú ý:</em> Nếu số $m$ không phải là giá trị đặc biệt, ta dùng kí hiệu $\\arccos m$:
+        $$x = \\pm \\arccos m + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-phương-trình-tan-x-m">III. Phương trình $\\tan x = m$</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức nghiệm $\\tan x = m$</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Điều kiện xác định: $x \\ne \\dfrac{\\pi}{2} + k\\pi \\ (k \\in \\mathbb{Z})$.</li>
+      <li>Phương trình luôn có nghiệm với mọi $m \\in \\mathbb{R}$. Gọi $\\alpha \\in \\left(-\\dfrac{\\pi}{2}; \\dfrac{\\pi}{2}\\right)$ thỏa mãn $\\tan\\alpha = m$, phương trình có họ nghiệm:
+        $$x = \\alpha + k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </li>
+      <li>Tính theo đơn vị độ: $x = a^\\circ + k \\cdot 180^\\circ \\ (k \\in \\mathbb{Z})$.</li>
+      <li><em>Chú ý:</em> Nếu $m$ bất kì, ta viết $x = \\arctan m + k\\pi \\ (k \\in \\mathbb{Z})$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-phương-trình-cot-x-m">IV. Phương trình $\\cot x = m$</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức nghiệm $\\cot x = m$</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Điều kiện xác định: $x \\ne k\\pi \\ (k \\in \\mathbb{Z})$.</li>
+      <li>Phương trình luôn có nghiệm với mọi $m \\in \\mathbb{R}$. Gọi $\\alpha \\in (0; \\pi)$ thỏa mãn $\\cot\\alpha = m$, phương trình có họ nghiệm:
+        $$x = \\alpha + k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </li>
+      <li>Tính theo đơn vị độ: $x = a^\\circ + k \\cdot 180^\\circ \\ (k \\in \\mathbb{Z})$.</li>
+      <li><em>Chú ý:</em> Nếu $m$ bất kì, ta viết $x = \\text{arccot } m + k\\pi \\ (k \\in \\mathbb{Z})$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="v-các-trường-hợp-đặc-biệt">V. Các trường hợp đặc biệt (0, 1, -1)</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Bảng nghiệm thu gọn các trường hợp đặc biệt</div>
+  <div class="content-box__body">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 0.95rem;">
+        <thead>
+          <tr style="background: rgba(37, 99, 235, 0.1); border-bottom: 2px solid rgba(37, 99, 235, 0.2);">
+            <th style="padding: 8px; border: 1px solid #cbd5e1;">Giá trị $m$</th>
+            <th style="padding: 8px; border: 1px solid #cbd5e1;">$\\sin x = m$</th>
+            <th style="padding: 8px; border: 1px solid #cbd5e1;">$\\cos x = m$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">$m = 0$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$x = k\\pi$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$x = \\dfrac{\\pi}{2} + k\\pi$</td>
+          </tr>
+          <tr style="background: rgba(0,0,0,0.02);">
+            <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">$m = 1$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$x = \\dfrac{\\pi}{2} + k2\\pi$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$x = k2\\pi$</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">$m = -1$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$x = -\\dfrac{\\pi}{2} + k2\\pi$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$x = \\pi + k2\\pi$</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-giải-phương-trình-lượng-giác-cơ-bản-sin-cos">🔷 Dạng 1: Các ví dụ mẫu PT lượng giác cơ bản chuẩn SGK</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải phương trình lượng giác cơ bản</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Kiểm tra điều kiện có nghiệm. Với $\\sin x = m$ và $\\cos x = m$, phương trình chỉ có nghiệm khi $-1 \\le m \\le 1$. Nếu $|m| > 1$, kết luận phương trình vô nghiệm. Với $\\tan$ và $\\cot$, phương trình luôn có nghiệm với mọi $m \\in \\mathbb{R}$.</li>
+      <li><strong>Bước 2:</strong> Đưa vế phải về dạng giá trị lượng giác của một góc $\\alpha$ quen thuộc (sử dụng bảng góc đặc biệt hoặc bấm máy tính SHIFT $\\sin$, SHIFT $\\cos$, SHIFT $\\tan$).</li>
+      <li><strong>Bước 3:</strong> Áp dụng chính xác công thức nghiệm theo radian hoặc độ.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Phương trình $\\sin x = m$ cơ bản — Chuẩn SGK Kết nối tri thức)</div>
+  <div class="content-box__body">
+    <p>Giải các phương trình lượng giác sau:</p>
+    <p>a) $\\sin x = \\dfrac{1}{2}$</p>
+    <p>b) $\\sin x = -\\dfrac{\\sqrt{3}}{2}$</p>
+    <p>c) $\\sin x = 2$</p>
+    <p>d) $\\sin x = \\sin 35^\\circ$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Vì $\\sin\\dfrac{\\pi}{6} = \\dfrac{1}{2}$ nên phương trình tương đương:</p>
+        $$\\sin x = \\sin\\dfrac{\\pi}{6} \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{6} + k2\\pi \\\\ x = \\pi - \\dfrac{\\pi}{6} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{6} + k2\\pi \\\\ x = \\dfrac{5\\pi}{6} + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+        
+        <p><strong>b)</strong> Vì $\\sin\\left(-\\dfrac{\\pi}{3}\\right) = -\\dfrac{\\sqrt{3}}{2}$ nên:</p>
+        $$\\sin x = \\sin\\left(-\\dfrac{\\pi}{3}\\right) \\Leftrightarrow \\left[\\begin{array}{l} x = -\\dfrac{\\pi}{3} + k2\\pi \\\\ x = \\pi - \\left(-\\dfrac{\\pi}{3}\\right) + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = -\\dfrac{\\pi}{3} + k2\\pi \\\\ x = \\dfrac{4\\pi}{3} + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+
+        <p><strong>c)</strong> Vì $2 > 1$ (vượt quá tập giá trị $[-1; 1]$ của hàm số $\\sin$) nên phương trình $\\sin x = 2$ <strong>vô nghiệm</strong>.</p>
+
+        <p><strong>d)</strong> Phương trình cho dưới đơn vị độ:</p>
+        $$\\sin x = \\sin 35^\\circ \\Leftrightarrow \\left[\\begin{array}{l} x = 35^\\circ + k360^\\circ \\\\ x = 180^\\circ - 35^\\circ + k360^\\circ \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = 35^\\circ + k360^\\circ \\\\ x = 145^\\circ + k360^\\circ \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Phương trình $\\cos x = m$ cơ bản — Chuẩn SGK Kết nối tri thức)</div>
+  <div class="content-box__body">
+    <p>Giải các phương trình lượng giác sau:</p>
+    <p>a) $\\cos x = \\dfrac{\\sqrt{2}}{2}$</p>
+    <p>b) $\\cos x = -\\dfrac{1}{2}$</p>
+    <p>c) $\\cos x = -\\dfrac{5}{3}$</p>
+    <p>d) $\\cos x = 0$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Vì $\\cos\\dfrac{\\pi}{4} = \\dfrac{\\sqrt{2}}{2}$ nên phương trình tương đương:</p>
+        $$\\cos x = \\cos\\dfrac{\\pi}{4} \\Leftrightarrow x = \\pm\\dfrac{\\pi}{4} + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+
+        <p><strong>b)</strong> Vì $\\cos\\dfrac{2\\pi}{3} = -\\dfrac{1}{2}$ nên phương trình tương đương:</p>
+        $$\\cos x = \\cos\\dfrac{2\\pi}{3} \\Leftrightarrow x = \\pm\\dfrac{2\\pi}{3} + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+
+        <p><strong>c)</strong> Vì $-\\dfrac{5}{3} < -1$ nên phương trình $\\cos x = -\\dfrac{5}{3}$ <strong>vô nghiệm</strong>.</p>
+
+        <p><strong>d)</strong> Áp dụng trường hợp đặc biệt:</p>
+        $$\\cos x = 0 \\Leftrightarrow x = \\dfrac{\\pi}{2} + k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Phương trình $\\tan x = m$ và $\\cot x = m$ cơ bản — Chuẩn SGK Kết nối tri thức)</div>
+  <div class="content-box__body">
+    <p>Giải các phương trình lượng giác sau:</p>
+    <p>a) $\\tan x = \\sqrt{3}$</p>
+    <p>b) $\\tan x = -1$</p>
+    <p>c) $\\cot x = \\dfrac{\\sqrt{3}}{3}$</p>
+    <p>d) $\\cot x = 0$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Điều kiện xác định: $x \\ne \\dfrac{\\pi}{2} + k\\pi$.</p>
+        <p>Vì $\\tan\\dfrac{\\pi}{3} = \\sqrt{3}$ nên phương trình tương đương:</p>
+        $$\\tan x = \\tan\\dfrac{\\pi}{3} \\Leftrightarrow x = \\dfrac{\\pi}{3} + k\\pi \\quad (k \\in \\mathbb{Z}) \\quad (\\text{thỏa mãn điều kiện})$$
+
+        <p><strong>b)</strong> Điều kiện xác định: $x \\ne \\dfrac{\\pi}{2} + k\\pi$.</p>
+        <p>Vì $\\tan\\left(-\\dfrac{\\pi}{4}\\right) = -1$ nên:</p>
+        $$\\tan x = \\tan\\left(-\\dfrac{\\pi}{4}\\right) \\Leftrightarrow x = -\\dfrac{\\pi}{4} + k\\pi \\quad (k \\in \\mathbb{Z}) \\quad (\\text{thỏa mãn điều kiện})$$
+
+        <p><strong>c)</strong> Điều kiện xác định: $x \\ne k\\pi$.</p>
+        <p>Vì $\\cot\\dfrac{\\pi}{3} = \\dfrac{\\sqrt{3}}{3}$ nên:</p>
+        $$\\cot x = \\cot\\dfrac{\\pi}{3} \\Leftrightarrow x = \\dfrac{\\pi}{3} + k\\pi \\quad (k \\in \\mathbb{Z}) \\quad (\\text{thỏa mãn điều kiện})$$
+
+        <p><strong>d)</strong> Điều kiện xác định: $x \\ne k\\pi$.</p>
+        <p>Áp dụng trường hợp đặc biệt của hàm cot:</p>
+        $$\\cot x = 0 \\Leftrightarrow x = \\dfrac{\\pi}{2} + k\\pi \\quad (k \\in \\mathbb{Z}) \\quad (\\text{thỏa mãn điều kiện})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Mở rộng: Phương trình dạng $\\sin(u(x)) = m$)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\sin\\left(2x - \\dfrac{\\pi}{3}\\right) = \\dfrac{\\sqrt{3}}{2}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\sin\\dfrac{\\pi}{3} = \\dfrac{\\sqrt{3}}{2}$, phương trình tương đương:</p>
+        $$\\sin\\left(2x - \\dfrac{\\pi}{3}\\right) = \\sin\\dfrac{\\pi}{3}$$
+        $$\\Leftrightarrow \\left[\\begin{array}{l} 2x - \\dfrac{\\pi}{3} = \\dfrac{\\pi}{3} + k2\\pi \\\\ 2x - \\dfrac{\\pi}{3} = \\pi - \\dfrac{\\pi}{3} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} 2x = \\dfrac{2\\pi}{3} + k2\\pi \\\\ 2x = \\pi + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{3} + k\\pi \\\\ x = \\dfrac{\\pi}{2} + k\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Mở rộng: Phương trình dạng $\\cos(u(x)) = m$)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\cos\\left(3x + \\dfrac{\\pi}{4}\\right) = -\\dfrac{\\sqrt{2}}{2}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\cos\\dfrac{3\\pi}{4} = -\\dfrac{\\sqrt{2}}{2}$, phương trình tương đương:</p>
+        $$\\cos\\left(3x + \\dfrac{\\pi}{4}\\right) = \\cos\\dfrac{3\\pi}{4}$$
+        $$\\Leftrightarrow 3x + \\dfrac{\\pi}{4} = \\pm \\dfrac{3\\pi}{4} + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+        <p>• TH1: $3x = \\dfrac{3\\pi}{4} - \\dfrac{\\pi}{4} + k2\\pi = \\dfrac{\\pi}{2} + k2\\pi \\Leftrightarrow x = \\dfrac{\\pi}{6} + k\\dfrac{2\\pi}{3}$.</p>
+        <p>• TH2: $3x = -\\dfrac{3\\pi}{4} - \\dfrac{\\pi}{4} + k2\\pi = -\\pi + k2\\pi \\Leftrightarrow x = -\\dfrac{\\pi}{3} + k\\dfrac{2\\pi}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-loại-1-sin">📝 Thực hành Loại 1 — Phương trình $\\sin$ (5 bài)</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sin x = -\\dfrac{\\sqrt{2}}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $-\\dfrac{\\sqrt{2}}{2} = \\sin\\left(-\\dfrac{\\pi}{4}\\right)$. Phương trình tương đương:</p>
+        $$\\sin x = \\sin\\left(-\\dfrac{\\pi}{4}\\right) \\Leftrightarrow \\left[\\begin{array}{l} x = -\\dfrac{\\pi}{4} + k2\\pi \\\\ x = \\pi - \\left(-\\dfrac{\\pi}{4}\\right) + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = -\\dfrac{\\pi}{4} + k2\\pi \\\\ x = \\dfrac{5\\pi}{4} + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sin\\left(x - \\dfrac{\\pi}{4}\\right) = \\dfrac{1}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\dfrac{1}{2} = \\sin\\dfrac{\\pi}{6}$, phương trình tương đương:</p>
+        $$\\left[\\begin{array}{l} x - \\dfrac{\\pi}{4} = \\dfrac{\\pi}{6} + k2\\pi \\\\ x - \\dfrac{\\pi}{4} = \\pi - \\dfrac{\\pi}{6} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{6} + \\dfrac{\\pi}{4} + k2\\pi \\\\ x = \\dfrac{5\\pi}{6} + \\dfrac{\\pi}{4} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{5\\pi}{12} + k2\\pi \\\\ x = \\dfrac{13\\pi}{12} + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.3</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sin(2x + 15^\\circ) = \\dfrac{\\sqrt{3}}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $\\dfrac{\\sqrt{3}}{2} = \\sin 60^\\circ$. Phương trình tương đương:</p>
+        $$\\left[\\begin{array}{l} 2x + 15^\\circ = 60^\\circ + k360^\\circ \\\\ 2x + 15^\\circ = 180^\\circ - 60^\\circ + k360^\\circ \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} 2x = 45^\\circ + k360^\\circ \\\\ 2x = 105^\\circ + k360^\\circ \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = 22{,}5^\\circ + k180^\\circ \\\\ x = 52{,}5^\\circ + k180^\\circ \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.4</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $2\\sin x - \\sqrt{3} = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phương trình chuyển vế: $\\sin x = \\dfrac{\\sqrt{3}}{2} = \\sin\\dfrac{\\pi}{3}$.</p>
+        $$\\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{3} + k2\\pi \\\\ x = \\pi - \\dfrac{\\pi}{3} + k2\\pi = \\dfrac{2\\pi}{3} + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.5</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các nghiệm của phương trình $\\sin x = 0$ trên đoạn $[0; 2\\pi]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $\\sin x = 0 \\Leftrightarrow x = k\\pi \\ (k \\in \\mathbb{Z})$.</p>
+        <p>Vì $x \\in [0; 2\\pi]$ nên $0 \\le k\\pi \\le 2\\pi \\Leftrightarrow 0 \\le k \\le 2$. Do $k \\in \\mathbb{Z}$ nên $k \\in \\{0; 1; 2\\}$.</p>
+        <p>Vậy phương trình có 3 nghiệm là: $x_1 = 0$, $x_2 = \\pi$, $x_3 = 2\\pi$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-loại-2-cos">📝 Thực hành Loại 2 — Phương trình $\\cos$ (5 bài)</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\cos x = -\\dfrac{\\sqrt{3}}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $-\\dfrac{\\sqrt{3}}{2} = \\cos\\dfrac{5\\pi}{6}$, phương trình tương đương:</p>
+        $$\\cos x = \\cos\\dfrac{5\\pi}{6} \\Leftrightarrow x = \\pm\\dfrac{5\\pi}{6} + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\cos\\left(2x - \\dfrac{\\pi}{6}\\right) = \\dfrac{1}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\dfrac{1}{2} = \\cos\\dfrac{\\pi}{3}$, phương trình tương đương:</p>
+        $$2x - \\dfrac{\\pi}{6} = \\pm\\dfrac{\\pi}{3} + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+        <p>• TH1: $2x = \\dfrac{\\pi}{3} + \\dfrac{\\pi}{6} + k2\\pi = \\dfrac{\\pi}{2} + k2\\pi \\Leftrightarrow x = \\dfrac{\\pi}{4} + k\\pi$.</p>
+        <p>• TH2: $2x = -\\dfrac{\\pi}{3} + \\dfrac{\\pi}{6} + k2\\pi = -\\dfrac{\\pi}{6} + k2\\pi \\Leftrightarrow x = -\\dfrac{\\pi}{12} + k\\pi$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.3</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\cos(x + 45^\\circ) = -\\dfrac{\\sqrt{2}}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $-\\dfrac{\\sqrt{2}}{2} = \\cos 135^\\circ$, phương trình tương đương:</p>
+        $$x + 45^\\circ = \\pm 135^\\circ + k360^\\circ \\quad (k \\in \\mathbb{Z})$$
+        <p>• TH1: $x = 135^\\circ - 45^\\circ + k360^\\circ = 90^\\circ + k360^\\circ$.</p>
+        <p>• TH2: $x = -135^\\circ - 45^\\circ + k360^\\circ = -180^\\circ + k360^\\circ = 180^\\circ + k360^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.4</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $2\\cos x + 1 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phương trình chuyển vế: $\\cos x = -\\dfrac{1}{2} = \\cos\\dfrac{2\\pi}{3}$.</p>
+        $$\\Leftrightarrow x = \\pm\\dfrac{2\\pi}{3} + k2\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.5</div>
+  <div class="content-box__body">
+    <p>Tìm số nghiệm của phương trình $\\cos x = 0$ trong khoảng $(0; 3\\pi)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $\\cos x = 0 \\Leftrightarrow x = \\dfrac{\\pi}{2} + k\\pi \\ (k \\in \\mathbb{Z})$.</p>
+        <p>Vì $x \\in (0; 3\\pi)$ nên $0 < \\dfrac{\\pi}{2} + k\\pi < 3\\pi \\Leftrightarrow -\\dfrac{1}{2} < k < \\dfrac{5}{2} = 2{,}5$.</p>
+        <p>Vì $k \\in \\mathbb{Z}$ nên $k \\in \\{0; 1; 2\\}$ ($3$ giá trị $k$).</p>
+        <p>Vậy phương trình có đúng $3$ nghiệm trong khoảng $(0; 3\\pi)$ (đó là $\\dfrac{\\pi}{2}, \\dfrac{3\\pi}{2}, \\dfrac{5\\pi}{2}$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-giải-phương-trình-lượng-giác-cơ-bản-tan-cot">🔷 Dạng 2: PT lượng giác cơ bản tan và cot</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Đặt điều kiện xác định cho hàm số $\\tan$ (mẫu $\\cos \\ne 0$) hoặc $\\cot$ (mẫu $\\sin \\ne 0$).</li>
+      <li>Đưa về dạng $\\tan u = \\tan v \\Leftrightarrow u = v + k\\pi$ hoặc $\\cot u = \\cot v \\Leftrightarrow u = v + k\\pi$.</li>
+      <li>Đối chiếu điều kiện xác định và kết luận họ nghiệm.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Giải phương trình tan mở rộng)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\tan\\left(x - \\dfrac{\\pi}{6}\\right) = \\sqrt{3}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\tan\\dfrac{\\pi}{3} = \\sqrt{3}$, phương trình tương đương:</p>
+        $$\\tan\\left(x - \\dfrac{\\pi}{6}\\right) = \\tan\\dfrac{\\pi}{3} \\Leftrightarrow x - \\dfrac{\\pi}{6} = \\dfrac{\\pi}{3} + k\\pi \\Leftrightarrow x = \\dfrac{\\pi}{2} + k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Giải phương trình cot mở rộng)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\cot 2x = -1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $\\cot\\left(-\\dfrac{\\pi}{4}\\right) = -1$, phương trình tương đương:</p>
+        $$\\cot 2x = \\cot\\left(-\\dfrac{\\pi}{4}\\right) \\Leftrightarrow 2x = -\\dfrac{\\pi}{4} + k\\pi \\Leftrightarrow x = -\\dfrac{\\pi}{8} + k\\dfrac{\\pi}{2} \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-loại-3-tan">📝 Thực hành Loại 3 — Phương trình $\\tan$ (5 bài)</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\tan x = -\\sqrt{3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Điều kiện $x \\ne \\dfrac{\\pi}{2} + k\\pi$. Ta có $-\\sqrt{3} = \\tan\\left(-\\dfrac{\\pi}{3}\\right)$.</p>
+        $$\\tan x = \\tan\\left(-\\dfrac{\\pi}{3}\\right) \\Leftrightarrow x = -\\dfrac{\\pi}{3} + k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\tan\\left(x + \\dfrac{\\pi}{3}\\right) = 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $1 = \\tan\\dfrac{\\pi}{4}$. Phương trình tương đương:</p>
+        $$x + \\dfrac{\\pi}{3} = \\dfrac{\\pi}{4} + k\\pi \\Leftrightarrow x = \\dfrac{\\pi}{4} - \\dfrac{\\pi}{3} + k\\pi \\Leftrightarrow x = -\\dfrac{\\pi}{12} + k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.3</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sqrt{3}\\tan 2x - 1 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chuyển vế: $\\tan 2x = \\dfrac{1}{\\sqrt{3}} = \\tan\\dfrac{\\pi}{6}$.</p>
+        $$2x = \\dfrac{\\pi}{6} + k\\pi \\Leftrightarrow x = \\dfrac{\\pi}{12} + k\\dfrac{\\pi}{2} \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.4</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\tan(x - 20^\\circ) = \\dfrac{\\sqrt{3}}{3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $\\dfrac{\\sqrt{3}}{3} = \\tan 30^\\circ$. Phương trình tương đương:</p>
+        $$x - 20^\\circ = 30^\\circ + k180^\\circ \\Leftrightarrow x = 50^\\circ + k180^\\circ \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.5</div>
+  <div class="content-box__body">
+    <p>Tìm nghiệm dương nhỏ nhất của phương trình: $\\tan x = 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $\\tan x = 1 \\Leftrightarrow x = \\dfrac{\\pi}{4} + k\\pi \\ (k \\in \\mathbb{Z})$.</p>
+        <p>Để tìm nghiệm dương nhỏ nhất ($x > 0$), ta chọn $k = 0$, khi đó $x = \\dfrac{\\pi}{4}$.</p>
+        <p>Vậy nghiệm dương nhỏ nhất là $x = \\dfrac{\\pi}{4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-loại-4-cot">📝 Thực hành Loại 4 — Phương trình $\\cot$ (5 bài)</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\cot x = 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Điều kiện xác định $x \\ne k\\pi$. Ta có $1 = \\cot\\dfrac{\\pi}{4}$.</p>
+        $$\\cot x = \\cot\\dfrac{\\pi}{4} \\Leftrightarrow x = \\dfrac{\\pi}{4} + k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\cot\\left(x - \\dfrac{\\pi}{3}\\right) = -\\dfrac{\\sqrt{3}}{3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $-\\dfrac{\\sqrt{3}}{3} = \\cot\\left(-\\dfrac{\\pi}{3}\\right)$. Phương trình tương đương:</p>
+        $$x - \\dfrac{\\pi}{3} = -\\dfrac{\\pi}{3} + k\\pi \\Leftrightarrow x = k\\pi \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.3</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sqrt{3}\\cot 3x + 1 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chuyển vế: $\\cot 3x = -\\dfrac{1}{\\sqrt{3}} = \\cot\\left(-\\dfrac{\\pi}{3}\\right)$.</p>
+        $$3x = -\\dfrac{\\pi}{3} + k\\pi \\Leftrightarrow x = -\\dfrac{\\pi}{9} + k\\dfrac{\\pi}{3} \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.4</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\cot(2x + 30^\\circ) = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng trường hợp đặc biệt $\\cot u = 0 \\Leftrightarrow u = 90^\\circ + k180^\\circ$:</p>
+        $$2x + 30^\\circ = 90^\\circ + k180^\\circ \\Leftrightarrow 2x = 60^\\circ + k180^\\circ \\Leftrightarrow x = 30^\\circ + k90^\\circ \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.5</div>
+  <div class="content-box__body">
+    <p>Tìm số nghiệm của phương trình $\\cot x = \\sqrt{3}$ trong khoảng $(0; 2\\pi)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $\\cot x = \\sqrt{3} = \\cot\\dfrac{\\pi}{6} \\Leftrightarrow x = \\dfrac{\\pi}{6} + k\\pi \\ (k \\in \\mathbb{Z})$.</p>
+        <p>Vì $x \\in (0; 2\\pi)$ nên $0 < \\dfrac{\\pi}{6} + k\\pi < 2\\pi \\Leftrightarrow -\\dfrac{1}{6} < k < \\dfrac{11}{6} \\approx 1{,}83$.</p>
+        <p>Do $k \\in \\mathbb{Z}$ nên $k \\in \\{0; 1\\}$. Vậy có đúng $2$ nghiệm là $x_1 = \\dfrac{\\pi}{6}$ và $x_2 = \\dfrac{7\\pi}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-giải-phương-trình-đưa-về-dạng-cơ-bản">🔷 Dạng 3: Biến đổi đưa về PT lượng giác cơ bản</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng công thức góc liên quan đặc biệt (phụ chéo): $\\sin a = \\cos b \\Leftrightarrow \\sin a = \\sin\\left(\\dfrac{\\pi}{2} - b\\right)$.</li>
+      <li>Dùng công thức hạ bậc, nhân đôi hoặc tích thành tổng để đưa phương trình về dạng tích $A \\cdot B = 0$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Đưa khác loại về cùng loại sin - cos)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\sin 2x = \\cos x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>Cách 1 (Dùng phụ chéo):</strong> Biến đổi $\\cos x = \\sin\\left(\\dfrac{\\pi}{2} - x\\right)$.</p>
+        $$\\sin 2x = \\sin\\left(\\dfrac{\\pi}{2} - x\\right) \\Leftrightarrow \\left[\\begin{array}{l} 2x = \\dfrac{\\pi}{2} - x + k2\\pi \\\\ 2x = \\pi - \\left(\\dfrac{\\pi}{2} - x\\right) + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} 3x = \\dfrac{\\pi}{2} + k2\\pi \\\\ x = \\dfrac{\\pi}{2} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{6} + k\\dfrac{2\\pi}{3} \\\\ x = \\dfrac{\\pi}{2} + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Đưa về phương trình tích)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\sin x + \\sin 3x = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Dùng công thức tổng thành tích $\\sin x + \\sin 3x = 2\\sin 2x \\cos(-x) = 2\\sin 2x \\cos x$.</p>
+        <p>Phương trình tương đương $2\\sin 2x \\cos x = 0 \\Leftrightarrow \\left[\\begin{array}{l} \\sin 2x = 0 \\\\ \\cos x = 0 \\end{array}\\right.$.</p>
+        <p>• $\\sin 2x = 0 \\Leftrightarrow 2x = k\\pi \\Leftrightarrow x = k\\dfrac{\\pi}{2}$.</p>
+        <p>• $\\cos x = 0 \\Leftrightarrow x = \\dfrac{\\pi}{2} + k\\pi$ (nghiệm này đã chứa trong $x = k\\dfrac{\\pi}{2}$).</p>
+        <p>Vậy nghiệm là $x = k\\dfrac{\\pi}{2} \\ (k \\in \\mathbb{Z})$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tìm-nghiệm-thỏa-mãn-điều-kiện-khoảng-đoạn">🔷 Dạng 4: Tìm nghiệm thỏa mãn khoảng, đoạn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Tìm họ nghiệm tổng quát của phương trình theo $k \\in \\mathbb{Z}$.</li>
+      <li><strong>Bước 2:</strong> Cho họ nghiệm nằm trong khoảng $(a; b)$ hoặc đoạn $[a; b]$, giải bất phương trình tìm các giá trị nguyên $k$.</li>
+      <li><strong>Bước 3:</strong> Thay $k$ vừa tìm được trở lại họ nghiệm để có các nghiệm cụ thể.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tìm nghiệm thuộc đoạn)</div>
+  <div class="content-box__body">
+    <p>Tìm các nghiệm của phương trình $\\sin x = \\dfrac{1}{2}$ thuộc đoạn $[0; 2\\pi]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nghiệm tổng quát: $x = \\dfrac{\\pi}{6} + k2\\pi$ hoặc $x = \\dfrac{5\\pi}{6} + k2\\pi \\ (k \\in \\mathbb{Z})$.</p>
+        <p>• Với $x = \\dfrac{\\pi}{6} + k2\\pi$: Cho $0 \\le \\dfrac{\\pi}{6} + k2\\pi \\le 2\\pi \\Leftrightarrow -\\dfrac{1}{6} \\le 2k \\le \\dfrac{11}{6} \\Leftrightarrow -\\dfrac{1}{12} \\le k \\le \\dfrac{11}{12}$. Vì $k \\in \\mathbb{Z} \\Rightarrow k = 0 \\Rightarrow x = \\dfrac{\\pi}{6}$.</p>
+        <p>• Với $x = \\dfrac{5\\pi}{6} + k2\\pi$: Cho $0 \\le \\dfrac{5\\pi}{6} + k2\\pi \\le 2\\pi \\Leftrightarrow -\\dfrac{5}{12} \\le k \\le \\dfrac{7}{12} \\Rightarrow k = 0 \\Rightarrow x = \\dfrac{5\\pi}{6}$.</p>
+        <p>Vậy có 2 nghiệm thuộc đoạn $[0; 2\\pi]$ là $x = \\dfrac{\\pi}{6}$ và $x = \\dfrac{5\\pi}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Đếm số nghiệm trong khoảng)</div>
+  <div class="content-box__body">
+    <p>Tìm số nghiệm của phương trình $\\cos 2x = 0$ trong khoảng $(-\\pi; \\pi)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nghiệm: $2x = \\dfrac{\\pi}{2} + k\\pi \\Leftrightarrow x = \\dfrac{\\pi}{4} + k\\dfrac{\\pi}{2} \\ (k \\in \\mathbb{Z})$.</p>
+        <p>Cho $-\\pi < \\dfrac{\\pi}{4} + k\\dfrac{\\pi}{2} < \\pi \\Leftrightarrow -1 < \\dfrac{1}{4} + \\dfrac{k}{2} < 1 \\Leftrightarrow -\\dfrac{5}{4} < \\dfrac{k}{2} < \\dfrac{3}{4} \\Leftrightarrow -2{,}5 < k < 1{,}5$.</p>
+        <p>Vì $k \\in \\mathbb{Z}$ nên $k \\in \\{-2; -1; 0; 1\\}$ ($4$ giá trị $k$).</p>
+        <p>Vậy phương trình có đúng $4$ nghiệm trong khoảng đã cho.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp PT lượng giác cơ bản (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Giải các phương trình sau:</p>
+    <p>a) $\\sin\\left(x - \\dfrac{\\pi}{3}\\right) = \\dfrac{1}{2}$</p>
+    <p>b) $\\cos\\left(2x + 30^\\circ\\right) = -\\dfrac{\\sqrt{3}}{2}$</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $x - \\dfrac{\\pi}{3} = \\dfrac{\\pi}{6} + k2\\pi \\Leftrightarrow x = \\dfrac{\\pi}{2} + k2\\pi$ hoặc $x - \\dfrac{\\pi}{3} = \\dfrac{5\\pi}{6} + k2\\pi \\Leftrightarrow x = \\dfrac{7\\pi}{6} + k2\\pi \\ (k \\in \\mathbb{Z})$.</p>
+        <p>b) $2x + 30^\\circ = \\pm 150^\\circ + k360^\\circ \\Leftrightarrow x = 60^\\circ + k180^\\circ$ hoặc $x = -90^\\circ + k180^\\circ \\ (k \\in \\mathbb{Z})$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Giải các phương trình sau:</p>
+    <p>a) $\\tan\\left(3x + \\dfrac{\\pi}{4}\\right) = -1$</p>
+    <p>b) $\\sqrt{3}\\cot\\left(x - \\dfrac{\\pi}{6}\\right) = 1$</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $3x + \\dfrac{\\pi}{4} = -\\dfrac{\\pi}{4} + k\\pi \\Leftrightarrow 3x = -\\dfrac{\\pi}{2} + k\\pi \\Leftrightarrow x = -\\dfrac{\\pi}{6} + k\\dfrac{\\pi}{3} \\ (k \\in \\mathbb{Z})$.</p>
+        <p>b) $\\cot\\left(x - \\dfrac{\\pi}{6}\\right) = \\dfrac{1}{\\sqrt{3}} = \\cot\\dfrac{\\pi}{3} \\Leftrightarrow x - \\dfrac{\\pi}{6} = \\dfrac{\\pi}{3} + k\\pi \\Leftrightarrow x = \\dfrac{\\pi}{2} + k\\pi \\ (k \\in \\mathbb{Z})$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Giải phương trình $\\sin 3x = \\sin\\left(x + \\dfrac{\\pi}{4}\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$$\\left[\\begin{array}{l} 3x = x + \\dfrac{\\pi}{4} + k2\\pi \\\\ 3x = \\pi - x - \\dfrac{\\pi}{4} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} 2x = \\dfrac{\\pi}{4} + k2\\pi \\\\ 4x = \\dfrac{3\\pi}{4} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{8} + k\\pi \\\\ x = \\dfrac{3\\pi}{16} + k\\dfrac{\\pi}{2} \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Giải phương trình $\\cos 4x + \\cos 2x = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$2\\cos 3x \\cos x = 0 \\Leftrightarrow \\left[\\begin{array}{l} \\cos 3x = 0 \\\\ \\cos x = 0 \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} 3x = \\dfrac{\\pi}{2} + k\\pi \\\\ x = \\dfrac{\\pi}{2} + k\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{6} + k\\dfrac{\\pi}{3} \\\\ x = \\dfrac{\\pi}{2} + k\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Giải phương trình $\\sin x + \\cos x = 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến đổi $\\sqrt{2}\\sin\\left(x + \\dfrac{\\pi}{4}\\right) = 1 \\Leftrightarrow \\sin\\left(x + \\dfrac{\\pi}{4}\\right) = \\dfrac{1}{\\sqrt{2}} = \\sin\\dfrac{\\pi}{4}$.</p>
+        <p>$$\\left[\\begin{array}{l} x + \\dfrac{\\pi}{4} = \\dfrac{\\pi}{4} + k2\\pi \\\\ x + \\dfrac{\\pi}{4} = \\dfrac{3\\pi}{4} + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = k2\\pi \\\\ x = \\dfrac{\\pi}{2} + k2\\pi \\end{array}\\right. \\quad (k \\in \\mathbb{Z})$$</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tìm tất cả các nghiệm thuộc đoạn $[-\\pi; \\pi]$ của phương trình $\\cos 2x = -\\dfrac{1}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$2x = \\pm \\dfrac{2\\pi}{3} + k2\\pi \\Leftrightarrow x = \\pm \\dfrac{\\pi}{3} + k\\pi \\ (k \\in \\mathbb{Z})$.</p>
+        <p>Cho $x \\in [-\\pi; \\pi]$ thu được 4 nghiệm: $x \\in \\left\\{-\\dfrac{2\\pi}{3}; -\\dfrac{\\pi}{3}; \\dfrac{\\pi}{3}; \\dfrac{2\\pi}{3}\\right\\}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Giải phương trình $\\tan 2x \\cdot \\tan x = 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Điều kiện $\\cos 2x \\ne 0, \\cos x \\ne 0$.</p>
+        <p>$\\tan 2x = \\cot x = \\tan\\left(\\dfrac{\\pi}{2} - x\\right) \\Leftrightarrow 2x = \\dfrac{\\pi}{2} - x + k\\pi \\Leftrightarrow 3x = \\dfrac{\\pi}{2} + k\\pi \\Leftrightarrow x = \\dfrac{\\pi}{6} + k\\dfrac{\\pi}{3} \\ (k \\in \\mathbb{Z})$.</p>
+        <p>Thử lại điều kiện thấy các nghiệm đều thỏa mãn.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tìm nghiệm dương nhỏ nhất của phương trình $\\sin\\left(2x - \\dfrac{\\pi}{4}\\right) = \\cos x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\sin\\left(2x - \\dfrac{\\pi}{4}\\right) = \\sin\\left(\\dfrac{\\pi}{2} - x\\right) \\Leftrightarrow \\left[\\begin{array}{l} 2x - \\dfrac{\\pi}{4} = \\dfrac{\\pi}{2} - x + k2\\pi \\\\ 2x - \\dfrac{\\pi}{4} = \\pi - \\left(\\dfrac{\\pi}{2} - x\\right) + k2\\pi \\end{array}\\right. \\Leftrightarrow \\left[\\begin{array}{l} x = \\dfrac{\\pi}{4} + k\\dfrac{2\\pi}{3} \\\\ x = \\dfrac{3\\pi}{4} + k2\\pi \\end{array}\\right.$.</p>
+        <p>Nghiệm dương nhỏ nhất là $x = \\dfrac{\\pi}{4}$ (khi $k = 0$ ở họ 1).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Giải phương trình $\\sin^4 x - \\cos^4 x = \\dfrac{1}{2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vế trái $= (\\sin^2 x - \\cos^2 x)(\\sin^2 x + \\cos^2 x) = -\\cos 2x \\cdot 1 = -\\cos 2x$.</p>
+        <p>Phương trình trở thành $-\\cos 2x = \\dfrac{1}{2} \\Leftrightarrow \\cos 2x = -\\dfrac{1}{2} = \\cos\\dfrac{2\\pi}{3}$.</p>
+        <p>$$2x = \\pm \\dfrac{2\\pi}{3} + k2\\pi \\Leftrightarrow x = \\pm \\dfrac{\\pi}{3} + k\\pi \\quad (k \\in \\mathbb{Z})$$</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Tìm tất cả các giá trị của tham số $m$ để phương trình $\\sin 2x = m - 1$ có nghiệm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phương trình $\\sin 2x = m - 1$ có nghiệm khi và chỉ khi $m - 1$ thuộc tập giá trị của hàm sin $[-1; 1]$:</p>
+        $$-1 \\le m - 1 \\le 1 \\Leftrightarrow 0 \\le m \\le 2$$
+        <p>Vậy $m \\in [0; 2]$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 4: Phương trình lượng giác cơ bản'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'PT lượng giác cơ bản'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương I: Hàm số lượng giác và phương trình lượng giác'}
+  activeSlug="chuong-1/bai-4-pt-luong-giac-co-ban"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phương trình lượng giác cơ bản. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phương trình lượng giác</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-1/bai-3-ham-so-luong-giac/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 3: Hàm số lượng giác</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-1/on-tap-chuong-1/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương I</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

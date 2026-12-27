@@ -1,0 +1,554 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 12: Tổng các góc trong một tam giác"
+description: "Định lí tổng ba góc trong tam giác - Toán 7 KNTT Chương 4"
+grade: "Lớp 7"
+chapter: "Chương IV: Tam giác bằng nhau"
+currentSlug: "lop7/bai-12-tong-cac-goc-tam-giac"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TongBaGocTamGiacInteractive from '../../../components/hoc-toan/thcs/interactive/TongBaGocTamGiacInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tổng ba góc trong một tam giác bằng:",
+    option_a: "$180^\\circ$",
+    option_b: "$90^\\circ$",
+    option_c: "$360^\\circ$",
+    option_d: "$270^\\circ$",
+    correct_option: "A",
+    explanation: "Định lí: Tổng ba góc trong một tam giác bằng $180^\\circ$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác có hai góc bằng $50^\\circ$ và $60^\\circ$. Góc thứ ba bằng:",
+    option_a: "$70^\\circ$",
+    option_b: "$110^\\circ$",
+    option_c: "$80^\\circ$",
+    option_d: "$90^\\circ$",
+    correct_option: "A",
+    explanation: "Góc thứ ba = $180^\\circ - 50^\\circ - 60^\\circ = 70^\\circ$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Góc ngoài của tam giác bằng:",
+    option_a: "Tổng hai góc trong không kề với nó",
+    option_b: "Một góc trong",
+    option_c: "$180^\\circ$",
+    option_d: "$90^\\circ$",
+    correct_option: "A",
+    explanation: "Định lí: Góc ngoài của tam giác bằng tổng hai góc trong không kề với nó.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác vuông có một góc nhọn bằng $35^\\circ$. Góc nhọn còn lại bằng:",
+    option_a: "$55^\\circ$",
+    option_b: "$45^\\circ$",
+    option_c: "$65^\\circ$",
+    option_d: "$90^\\circ$",
+    correct_option: "A",
+    explanation: "Hai góc nhọn trong tam giác vuông có tổng $90^\\circ$, nên góc còn lại = $90^\\circ - 35^\\circ = 55^\\circ$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác đều có mỗi góc bằng:",
+    option_a: "$60^\\circ$",
+    option_b: "$90^\\circ$",
+    option_c: "$45^\\circ$",
+    option_d: "$120^\\circ$",
+    correct_option: "A",
+    explanation: "Tam giác đều có ba góc bằng nhau, mỗi góc = $180^\\circ : 3 = 60^\\circ$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Trong tam giác vuông, khẳng định nào đúng?",
+    option_a: "Có một góc vuông",
+    option_b: "Hai góc nhọn phụ nhau",
+    option_c: "Tổng ba góc bằng $180^\\circ$",
+    option_d: "Có ba góc nhọn",
+    correct_option: "A,B,C",
+    explanation: "Tam giác vuông có một góc vuông, hai góc nhọn phụ nhau (tổng $90^\\circ$), và tổng ba góc bằng $180^\\circ$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác ABC có góc A = !a(20,30,40)!°, góc B = !b(50,60,70)!°. Góc C bằng:",
+    option_a: "${tinh: 180 - !a! - !b!}°",
+    option_b: "${tinh: 180 - !a! - !b! + 20}°",
+    option_c: "${tinh: 180 - !a! - !b! - 20}°",
+    option_d: "${tinh: 180 - !a! - !b! + 40}°",
+    correct_option: "A",
+    explanation: "Góc C = 180° − góc A − góc B = 180° − !a!° − !b!° = ${tinh: 180 - !a! - !b!}°.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác vuông có một góc nhọn bằng !a(20,25,30,35,40)!°. Góc nhọn còn lại bằng:",
+    option_a: "${tinh: 90 - !a!}°",
+    option_b: "${tinh: 90 - !a! + 15}°",
+    option_c: "${tinh: 90 - !a! - 15}°",
+    option_d: "${tinh: 90 - !a! + 30}°",
+    correct_option: "A",
+    explanation: "Hai góc nhọn trong tam giác vuông phụ nhau: 90° − !a!° = ${tinh: 90 - !a!}°.",
+    difficulty_level: "easy",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác có ba góc theo tỉ lệ $1:2:3$. Góc lớn nhất bằng:",
+    option_a: "$90^\\circ$",
+    option_b: "$60^\\circ$",
+    option_c: "$30^\\circ$",
+    option_d: "$120^\\circ$",
+    correct_option: "A",
+    explanation: "Gọi ba góc là $x, 2x, 3x$. Ta có $x + 2x + 3x = 180^\\circ \\Rightarrow 6x = 180^\\circ \\Rightarrow x = 30^\\circ$. Góc lớn nhất = $3 \\times 30^\\circ = 90^\\circ$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong tam giác ABC, góc A = !a(40,50,60)!°, góc B gấp đôi góc A. Tính góc C.",
+    option_a: "${tinh: 180 - !a! - !a! * 2}°",
+    option_b: "${tinh: 180 - !a! + !a! * 2}°",
+    option_c: "${tinh: 180 - !a! * 2}°",
+    option_d: "${tinh: 90 - !a!}°",
+    correct_option: "A",
+    explanation: "Góc B = 2 × góc A = 2 × !a!°. Góc C = 180° − !a!° − ${tinh: !a! * 2}° = ${tinh: 180 - !a! - !a! * 2}°.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Tổng các góc trong tam giác</h3>
+
+Một trong những định lí quan trọng nhất về tam giác!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">△</div>
+    <strong>Tam giác</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Ba góc, ba cạnh</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">180°</div>
+    <strong>Tổng ba góc</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Luôn bằng $180^\\circ$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📐</div>
+    <strong>Góc ngoài</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tổng hai góc trong</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="dinh-li">📖 1. Định lí tổng ba góc trong tam giác</h3>
+
+<div class="box-dinh-nghia">
+
+**Định lí:** Tổng ba góc trong một tam giác bằng $180^\circ$.
+
+Với tam giác $ABC$:
+$$\widehat{A} + \widehat{B} + \widehat{C} = 180^\circ$$
+
+</div>
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="400" height="300" viewBox="0 0 400 300" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Tam giác ABC */}
+  <polygon points="200,50 100,250 300,250" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="2"/>
+  
+  {/* Điểm A, B, C */}
+  <circle cx="200" cy="50" r="4" fill="#1f2937"/>
+  <text x="200" y="35" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">A</text>
+  
+  <circle cx="100" cy="250" r="4" fill="#1f2937"/>
+  <text x="85" y="270" font-size="16" font-weight="bold" fill="#1f2937">B</text>
+  
+  <circle cx="300" cy="250" r="4" fill="#1f2937"/>
+  <text x="315" y="270" font-size="16" font-weight="bold" fill="#1f2937">C</text>
+  
+  {/* Góc A */}
+  <path d="M 180,80 A 40,40 0 0,1 220,80" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="200" y="95" font-size="14" text-anchor="middle" fill="#10b981">Â</text>
+  
+  {/* Góc B */}
+  <path d="M 130,240 A 40,40 0 0,1 115,210" fill="none" stroke="#f59e0b" stroke-width="2"/>
+  <text x="125" y="225" font-size="14" fill="#f59e0b">B̂</text>
+  
+  {/* Góc C */}
+  <path d="M 285,210 A 40,40 0 0,1 270,240" fill="none" stroke="#ec4899" stroke-width="2"/>
+  <text x="275" y="225" font-size="14" fill="#ec4899">Ĉ</text>
+  
+  {/* Công thức */}
+  <text x="200" y="160" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">Â + B̂ + Ĉ = 180°</text>
+</svg>
+</div>
+
+**Chứng minh:**
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Vẽ đường thẳng $d$ qua $A$ song song với $BC$.
+
+Vì $d \parallel BC$ nên:
+- $\widehat{B} = \widehat{B_1}$ (so le trong)
+- $\widehat{C} = \widehat{C_1}$ (so le trong)
+
+Mà $\widehat{B_1} + \widehat{A} + \widehat{C_1} = 180^\\circ$ (góc bẹt)
+
+Suy ra: $\widehat{B} + \widehat{A} + \widehat{C} = 180^\\circ$
+
+</div>
+
+**Ví dụ 1:** Tam giác $ABC$ có $\widehat{A} = 70^\\circ$, $\widehat{B} = 50^\\circ$. Tính $\widehat{C}$.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$$\widehat{C} = 180^\\circ - \widehat{A} - \widehat{B} = 180^\\circ - 70^\\circ - 50^\\circ = 60^\\circ$$
+
+</div>
+
+<h3 id="tam-giac-vuong" style="margin-top:2rem;">📐 2. Tam giác vuông</h3>
+
+<div class="box-dinh-ly">
+
+**Định lí:** Trong tam giác vuông, hai góc nhọn phụ nhau (tổng bằng $90^\\circ$).
+
+Nếu tam giác $ABC$ vuông tại $A$ thì:
+$$\widehat{B} + \widehat{C} = 90^\\circ$$
+
+</div>
+
+**Ví dụ 2:** Tam giác $ABC$ vuông tại $A$, có $\widehat{B} = 35^\\circ$. Tính $\widehat{C}$.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$$\widehat{C} = 90^\\circ - \widehat{B} = 90^\\circ - 35^\\circ = 55^\\circ$$
+
+</div>
+
+<h3 id="goc-ngoai" style="margin-top:2rem;">↗️ 3. Góc ngoài của tam giác</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Góc ngoài của tam giác tại một đỉnh là góc kề bù với góc trong tại đỉnh đó.
+
+**Định lí:** Góc ngoài của tam giác bằng tổng hai góc trong không kề với nó.
+
+</div>
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="450" height="300" viewBox="0 0 450 300" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Tam giác ABC */}
+  <polygon points="200,50 100,250 300,250" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="2"/>
+  
+  {/* Kéo dài BC */}
+  <line x1="300" y1="250" x2="400" y2="250" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,5"/>
+  
+  {/* Điểm A, B, C, D */}
+  <circle cx="200" cy="50" r="4" fill="#1f2937"/>
+  <text x="200" y="35" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">A</text>
+  
+  <circle cx="100" cy="250" r="4" fill="#1f2937"/>
+  <text x="85" y="270" font-size="16" font-weight="bold" fill="#1f2937">B</text>
+  
+  <circle cx="300" cy="250" r="4" fill="#1f2937"/>
+  <text x="300" y="270" font-size="16" font-weight="bold" fill="#1f2937">C</text>
+  
+  <text x="410" y="255" font-size="16" font-weight="bold" fill="#1f2937">D</text>
+  
+  {/* Góc ngoài ACD */}
+  <path d="M 320,250 A 30,30 0 0,0 330,225" fill="rgba(239,68,68,0.2)" stroke="#ef4444" stroke-width="2"/>
+  <text x="340" y="240" font-size="14" font-weight="bold" fill="#ef4444">Góc ngoài</text>
+  
+  {/* Công thức */}
+  <text x="225" y="150" font-size="14" text-anchor="middle" fill="#1f2937">∠ACD = ∠A + ∠B</text>
+</svg>
+</div>
+
+**Ví dụ 3:** Tam giác $ABC$ có $\widehat{A} = 60^\\circ$, $\widehat{B} = 50^\\circ$. Tính góc ngoài tại đỉnh $C$.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Góc ngoài tại $C = \widehat{A} + \widehat{B} = 60^\\circ + 50^\\circ = 110^\\circ$
+
+</div>
+
+<h3 id="cac-loai" style="margin-top:2rem;">📊 4. Các loại tam giác đặc biệt</h3>
+
+**a) Tam giác đều**
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Tam giác đều có ba góc bằng nhau, mỗi góc bằng:
+$$\dfrac{180^\\circ}{3} = 60^\\circ$$
+
+</div>
+
+**b) Tam giác vuông cân**
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Tam giác vuông cân có:
+- Một góc vuông: $90^\\circ$
+- Hai góc nhọn bằng nhau: mỗi góc $45^\\circ$
+
+</div>
+
+**c) Tam giác cân**
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Tam giác cân có hai góc ở đáy bằng nhau.
+
+Nếu $\widehat{B} = \widehat{C}$ thì:
+$$\widehat{A} = 180^\\circ - 2\widehat{B}$$
+
+</div>
+
+**Ví dụ 4:** Tam giác cân có góc ở đỉnh bằng $40^\\circ$. Tính các góc ở đáy.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Tổng hai góc ở đáy: $180^\\circ - 40^\\circ = 140^\\circ$
+
+Mỗi góc ở đáy: $140^\\circ : 2 = 70^\\circ$
+
+</div>
+
+</KhamPha>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan" style="display:none">Các dạng toán</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:1rem 0;">
+
+**Dạng 1: Tính góc thứ ba trong tam giác**
+**Phương pháp giải:** Tổng ba góc trong tam giác bằng $180^\circ$. Góc thứ ba = $180^\circ$ − (tổng hai góc còn lại).
+
+</div>
+
+**Ví dụ 1:** Tam giác có hai góc bằng $50^\circ$ và $60^\circ$. Tính góc thứ ba.
+
+*Lời giải:* Góc thứ ba = $180^\circ - 50^\circ - 60^\circ = 70^\circ$.
+
+**Ví dụ 2:** Tam giác đều có mỗi góc bằng:
+
+*Lời giải:* Ba góc bằng nhau, nên mỗi góc = $180^\circ : 3 = 60^\circ$.
+
+**Ví dụ 3:** Tam giác vuông có một góc nhọn bằng $35^\circ$. Tìm góc nhọn còn lại.
+
+*Lời giải:* Góc nhọn còn lại = $90^\circ - 35^\circ = 55^\circ$.
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:2rem 0 1rem;">
+
+**Dạng 2: Vận dụng góc ngoài của tam giác**
+**Phương pháp giải:** Góc ngoài của tam giác bằng tổng hai góc trong không kề với nó.
+
+</div>
+
+**Ví dụ 1:** Cho tam giác có góc ngoài bằng $110^\circ$. Tính hai góc trong không kề.
+
+*Lời giải:* Tổng hai góc trong không kề = $110^\circ$.
+
+**Ví dụ 2:** Cho tam giác có một góc ngoài bằng $80^\circ$. Tính góc kề với nó.
+
+*Lời giải:* Góc kề = $180^\circ - 80^\circ = 100^\circ$.
+
+**Ví dụ 3:** Cho tam giác đều. Góc ngoài bằng bao nhiêu?
+
+*Lời giải:* Mỗi góc trong = $60^\circ$, góc ngoài = $180^\circ - 60^\circ = 120^\circ$.
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:2rem 0 1rem;">
+
+**Dạng 3: Tính số đo góc trong tam giác khi biết tỉ lệ**
+**Phương pháp giải:** Gọi các góc theo tỉ lệ rồi giải phương trình tổng = $180^\circ$.
+
+</div>
+
+**Ví dụ 1:** Ba góc trong tam giác theo tỉ lệ $2:3:4$. Tính mỗi góc.
+
+*Lời giải:* Gọi $2x, 3x, 4x$. Ta có $2x + 3x + 4x = 180^\circ \Rightarrow 9x = 180^\circ \Rightarrow x = 20^\circ$. Các góc lần lượt $40^\circ, 60^\circ, 80^\circ$.
+
+**Ví dụ 2:** Hai góc bằng nhau, góc thứ ba gấp đôi mỗi góc. Tính các góc.
+
+*Lời giải:* Gọi mỗi góc bằng $x$, góc thứ ba $= 2x$. Ta có $x + x + 2x = 180^\circ \Rightarrow 4x = 180^\circ \Rightarrow x = 45^\circ$. Các góc $45^\circ, 45^\circ, 90^\circ$.
+
+**Ví dụ 3:** Góc A gấp đôi góc B, góc C hơn góc B $20^\circ$. Tính ba góc.
+
+*Lời giải:* Gọi $\widehat{B} = x$, $\widehat{A} = 2x$, $\widehat{C} = x + 20^\circ$. Ta có $2x + x + (x + 20^\circ) = 180^\circ \Rightarrow 4x + 20^\circ = 180^\circ \Rightarrow x = 40^\circ$. Vậy $\widehat{A} = 80^\circ, \widehat{B} = 40^\circ, \widehat{C} = 60^\circ$.
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac" style="display:none">Thực hành tương tác</h3>
+
+<TongBaGocTamGiacInteractive client:load />
+
+</LuyenTap>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán:** Một mái nhà có dạng tam giác. Góc ở đỉnh mái là $120^\\circ$, hai góc ở chân mái bằng nhau.
+
+a) Tính mỗi góc ở chân mái.
+
+b) Nếu góc ở đỉnh giảm xuống $100^\\circ$, mỗi góc ở chân mái là bao nhiêu?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Tổng hai góc ở chân: $180^\\circ - 120^\\circ = 60^\\circ$
+
+Mỗi góc: $60^\\circ : 2 = 30^\\circ$
+
+b) Tổng hai góc: $180^\\circ - 100^\\circ = 80^\\circ$
+
+Mỗi góc: $80^\\circ : 2 = 40^\\circ$
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Định lí**: Tổng ba góc trong tam giác = $180^\\circ$
+- **Tam giác vuông**: Hai góc nhọn phụ nhau (tổng $90^\\circ$)
+- **Góc ngoài**: Bằng tổng hai góc trong không kề
+- **Tam giác đều**: Mỗi góc $60^\\circ$
+- **Tam giác vuông cân**: Hai góc nhọn mỗi góc $45^\\circ$
+- **Tam giác cân**: Hai góc ở đáy bằng nhau
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Cho tam giác ABC có $\widehat{A} = 50^\circ$ và $\widehat{B} = 60^\circ$.
+
+a) Tính góc C.
+
+b) Tính góc ngoài tại đỉnh A.
+
+**Bài 2:** Cho tam giác đều.
+
+a) Tính số đo mỗi góc.
+
+b) Tính số đo góc ngoài tại mỗi đỉnh.
+
+c) Tổng ba góc ngoài bằng bao nhiêu? Nhận xét.
+
+**Bài 3:** Ba góc trong tam giác theo tỉ lệ $2:3:5$.
+
+a) Tính mỗi góc.
+
+b) Xác định tam giác đó là tam giác gì?
+
+**Bài 4:** Cho tam giác vuông có góc nhọn bằng $30^\circ$.
+
+a) Tính góc nhọn còn lại.
+
+b) Tính góc ngoài tại đỉnh góc vuông.
+
+**Bài 5:** Cho tam giác ABC có $\widehat{A} = 2\widehat{B}$ và $\widehat{C} = 30^\circ$.
+
+a) Tính $\widehat{A}$ và $\widehat{B}$.
+
+b) Xác định tam giác đó là tam giác gì?
+
+**Bài 6:** Cho tam giác ABC có $\widehat{A} = 70^\circ$. Góc ngoài tại B bằng $110^\circ$.
+
+a) Tính $\widehat{B}$.
+
+b) Tính $\widehat{C}$.
+
+**Bài 7:** Cho tam giác ABC cân tại A, có $\widehat{A} = 40^\circ$.
+
+a) Tính $\widehat{B}$ và $\widehat{C}$.
+
+b) Tổng hai góc ngoài tại B và C bằng bao nhiêu?
+
+**Bài 8:** Trong tam giác ABC, $\widehat{A} - \widehat{B} = 20^\circ$ và $\widehat{B} - \widehat{C} = 10^\circ$.
+
+a) Tìm ba góc của tam giác ABC.
+
+b) Xác định tam giác đó là tam giác gì?
+
+**Bài 9 (Ứng dụng thực tế - Góc chiếu):** Một người đang đứng ở góc A của mảnh đất hình tam giác ABC, thấy hai cạnh đất AB và AC tạo với nhau một góc $65^\circ$. Góc ngoài tại B bằng $120^\circ$.
+
+a) Tính các góc của mảnh đất.
+
+b) Mảnh đất đó là tam giác gì? Tại sao điều này quan trọng trong xây dựng?
+
+**Bài 10 (Ứng dụng thực tế - Cánh cửa):** Một cánh cửa có thể mở được hai góc $115^\circ$ và $65^\circ$ so với tường. Hai góc này là hai góc trong cùng phía của tam giác tạo bởi cánh cửa và tường.
+
+a) Tính góc thứ ba (góc ngoài tại bản lề).
+
+b) Tổng ba góc của tam giác có đúng bằng $180^\circ$ không? Giải thích.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số và hướng dẫn</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** a) $70^\circ$; b) $130^\circ$.
+
+**Bài 2:** a) $60^\circ$; b) $120^\circ$; c) Tổng = $360^\circ$ (luôn đúng với mọi tam giác).
+
+**Bài 3:** a) $36^\circ, 54^\circ, 90^\circ$; b) Tam giác vuông.
+
+**Bài 4:** a) $60^\circ$; b) $90^\circ$.
+
+**Bài 5:** a) $\widehat{B} = 50^\circ$, $\widehat{A} = 100^\circ$; b) Tam giác tù.
+
+**Bài 6:** a) $70^\circ$; b) $40^\circ$.
+
+**Bài 7:** a) $\widehat{B} = \widehat{C} = 70^\circ$; b) Tổng góc ngoài = $240^\circ$.
+
+**Bài 8:** a) $\widehat{A} = 70^\circ, \widehat{B} = 50^\circ, \widehat{C} = 60^\circ$; b) Tam giác nhọn.
+
+**Bài 9:** a) $\widehat{B} = 60^\circ, \widehat{C} = 55^\circ, \widehat{A} = 65^\circ$; b) Tam giác nhọn, phù hợp xây dựng vì diện tích tối ưu.
+
+**Bài 10:** a) Góc thứ ba = $180^\circ - 115^\circ - 65^\circ = 0^\circ$ (góc ngoài tại bản lề); b) Đúng, tổng luôn bằng $180^\circ$ theo định lí tổng ba góc trong tam giác.
+
+</div>
+</details>

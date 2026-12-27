@@ -1,0 +1,376 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 19: Biểu diễn dữ liệu bằng bảng, biểu đồ"
+description: "Cách lựa chọn và biểu diễn dữ liệu bằng bảng thống kê, biểu đồ cột, biểu đồ hình quạt tròn và biểu đồ đoạn thẳng - Toán 8 KNTT Chương 5"
+grade: "Lớp 8"
+chapter: "Chương 5: Dữ liệu và biểu diễn dữ liệu"
+currentSlug: "lop8/bai-19-bieu-dien-du-lieu"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import BieuDienDuLieuInteractive from '../../../components/hoc-toan/thcs/interactive/BieuDienDuLieuInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Để biểu diễn tỉ lệ phần trăm (%) của các thành phần trong toàn thể, dạng biểu đồ nào thích hợp nhất?",
+    option_a: "Biểu đồ hình quạt tròn",
+    option_b: "Biểu đồ đoạn thẳng",
+    option_c: "Biểu đồ cột đơn",
+    option_d: "Bảng số liệu thô",
+    correct_option: "A",
+    explanation: "Biểu đồ hình quạt tròn là dạng biểu đồ chuyên dùng để biểu diễn tỉ lệ phần trăm các thành phần.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Để theo dõi sự thay đổi (tăng, giảm) của một đại lượng theo thời gian, dạng biểu đồ nào thích hợp nhất?",
+    option_a: "Biểu đồ đoạn thẳng",
+    option_b: "Biểu đồ hình quạt tròn",
+    option_c: "Biểu đồ cột đôi",
+    option_d: "Bảng thống kê",
+    correct_option: "A",
+    explanation: "Biểu đồ đoạn thẳng thể hiện trực quan xu hướng biến đổi của dữ liệu theo các mốc thời gian.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Góc ở tâm hình quạt tròn biểu diễn 20% dữ liệu bằng bao nhiêu độ?",
+    option_a: "$72°$",
+    option_b: "$36°$",
+    option_c: "$90°$",
+    option_d: "$54°$",
+    correct_option: "A",
+    explanation: "Góc ở tâm $= 20\\% \\cdot 360° = 0.2 \\cdot 360° = 72°$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Để so sánh hai tập dữ liệu cùng loại của hai đối tượng (ví dụ Nam và Nữ), biểu đồ nào thích hợp?",
+    option_a: "Biểu đồ cột kép",
+    option_b: "Biểu đồ hình quạt tròn",
+    option_c: "Biểu đồ cột đơn",
+    option_d: "Biểu đồ đoạn thẳng đơn",
+    correct_option: "A",
+    explanation: "Biểu đồ cột kép giúp so sánh song song hai bộ số liệu.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong biểu đồ hình quạt tròn, tổng tỉ lệ phần trăm của tất cả các hình quạt bằng:",
+    option_a: "$100\\%$",
+    option_b: "$360\\%$",
+    option_c: "$50\\%$",
+    option_d: "$180\\%$",
+    correct_option: "A",
+    explanation: "Toàn bộ hình tròn tương ứng với $100\\%$ tổng số liệu.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những biểu đồ nào sau đây thích hợp để so sánh số lượng đơn thuần giữa các đối tượng khác nhau?",
+    option_a: "Biểu đồ cột đơn",
+    option_b: "Biểu đồ cột kép",
+    option_c: "Biểu đồ đoạn thẳng",
+    option_d: "Bảng số liệu thống kê",
+    correct_option: "A,B,D",
+    explanation: "Biểu đồ cột đơn và cột kép rất phù hợp để so sánh số lượng giữa các danh mục.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho biểu đồ hình quạt tròn biểu diễn tỉ lệ học sinh tham gia môn thể thao. Biết môn Bóng đá chiếm 40%. Tính số đo góc ở tâm tương ứng với môn Bóng đá (độ).",
+    correct_option: "144",
+    explanation: "Góc ở tâm $= 40\\% \\cdot 360° = 0.4 \\cdot 360° = 144°$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi nào nên chuyển đổi từ Bảng thống kê sang Biểu đồ?",
+    option_a: "Khi muốn trực quan hóa dữ liệu giúp người xem dễ so sánh và thấy xu hướng",
+    option_b: "Khi muốn giấu bớt thông tin",
+    option_c: "Khi số liệu quá phức tạp không thể tính toán được",
+    option_d: "Không bao giờ nên chuyển đổi",
+    correct_option: "A",
+    explanation: "Biểu đồ giúp trực quan hóa dữ liệu sinh động, dễ so sánh hơn bảng số liệu thô.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ đoạn thẳng thường có mấy trục chính?",
+    option_a: "2 trục (Trục nằm ngang biểu diễn mốc thời gian, Trục đứng biểu diễn giá trị đại lượng)",
+    option_b: "1 trục",
+    option_c: "3 trục",
+    option_d: "Không có trục nào",
+    correct_option: "A",
+    explanation: "Trục hoành (thời gian) và Trục tung (giá trị).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Góc ở tâm của hình quạt tròn ứng với tỉ lệ $1\\%$ bằng bao nhiêu độ?",
+    option_a: "$3.6°$",
+    option_b: "$36°$",
+    option_c: "$0.36°$",
+    option_d: "$1°$",
+    correct_option: "A",
+    explanation: "$1\\% \\cdot 360° = 0.01 \\cdot 360° = 3.6°$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Dữ liệu thô giống như những viên gạch rời rạc. **Biểu diễn dữ liệu bằng Bảng và Biểu đồ** chính là việc xây dựng thành công bức tranh trực quan, giúp mọi người nhìn thấy ngay xu hướng và tỉ lệ chỉ trong vài giây!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Lựa chọn dạng biểu đồ thích hợp
+
+- **Biểu đồ cột (đơn / kép):** So sánh số lượng giữa các danh mục hoặc đối tượng.
+- **Biểu đồ hình quạt tròn:** Biểu diễn tỉ lệ phần trăm (%) của từng phần trong toàn thể.
+- **Biểu đồ đoạn thẳng:** Biểu diễn sự thay đổi của đại lượng theo thời gian (xu hướng).
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="450" height="180" viewBox="0 0 450 180" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="120" height="140" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <rect x="40" y="70" width="20" height="70" fill="#3b82f6"/>
+  <rect x="70" y="40" width="20" height="100" fill="#3b82f6"/>
+  <rect x="100" y="90" width="20" height="50" fill="#3b82f6"/>
+  <text x="80" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e40af">Biểu đồ cột</text>
+
+  <rect x="165" y="20" width="120" height="140" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <circle cx="225" cy="80" r="45" fill="#22c55e"/>
+  <path d="M225,80 L225,35 A45,45 0 0,1 270,80 Z" fill="#eab308"/>
+  <text x="225" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#166534">Quạt tròn (%)</text>
+
+  <rect x="310" y="20" width="120" height="140" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <polyline points="330,120 360,60 390,90 410,40" fill="none" stroke="#d97706" stroke-width="3"/>
+  <circle cx="330" cy="120" r="4" fill="#d97706"/>
+  <circle cx="360" cy="60" r="4" fill="#d97706"/>
+  <circle cx="390" cy="90" r="4" fill="#d97706"/>
+  <circle cx="410" cy="40" r="4" fill="#d97706"/>
+  <text x="370" y="160" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">Đoạn thẳng</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Ba dạng biểu đồ cơ bản trong thống kê</em></p>
+</div>
+
+**Ví dụ 1:** Muốn biểu diễn dân số Việt Nam qua các năm 2010, 2015, 2020, 2023 nên dùng biểu đồ nào?  
+*Lời giải:* Biểu đồ đoạn thẳng (vì biểu diễn sự thay đổi qua các mốc thời gian).
+
+**Ví dụ 2:** Muốn biểu diễn tỉ lệ học sinh Giỏi, Khá, Trung bình của lớp 8A nên dùng biểu đồ nào?  
+*Lời giải:* Biểu đồ hình quạt tròn (biểu diễn tỉ lệ %).
+
+**Ví dụ 3:** Muốn so sánh số huy chương Vàng của 5 đoàn thể thao tại SEA Games nên dùng biểu đồ nào?  
+*Lời giải:* Biểu đồ cột đơn.
+
+---
+
+#### 2. Biểu diễn dữ liệu bằng Biểu đồ quạt tròn & Biểu đồ đoạn thẳng
+
+- **Vẽ biểu đồ quạt tròn:** Góc ở tâm của hình quạt tròn ứng với tỉ lệ $x\%$ là:
+$$\alpha = x\% \cdot 360^\circ$$
+
+**Ví dụ 1:** Tính góc ở tâm biểu diễn tỉ lệ 25% trong biểu đồ quạt tròn.  
+*Lời giải:* $\alpha = 25\% \cdot 360^\circ = 0.25 \cdot 360^\circ = 90^\circ$.
+
+**Ví dụ 2:** Một hình quạt tròn có góc ở tâm $108^\circ$. Hỏi phần này chiếm bao nhiêu phần trăm?  
+*Lời giải:* Tỉ lệ phần trăm $= \dfrac{108^\circ}{360^\circ} \cdot 100\% = 30\%$.
+
+**Ví dụ 3:** Lớp 8A có 40 học sinh: 10 bạn thích bóng đá (25%), 20 bạn thích cầu lông (50%), 10 bạn thích bơi (25%). Tính góc ở tâm từng môn.  
+*Lời giải:* Góc bóng đá $= 90^\circ$, cầu lông $= 180^\circ$, bơi $= 90^\circ$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Biểu diễn dữ liệu</h3>
+
+<BieuDienDuLieuInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Chọn dạng biểu đồ thích hợp để biểu diễn dữ liệu**
+**Phương pháp:** Căn cứ vào mục đích: So sánh $\rightarrow$ Biểu đồ cột; Tỉ lệ % $\rightarrow$ Biểu đồ quạt tròn; Thay đổi theo thời gian $\rightarrow$ Biểu đồ đoạn thẳng.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Tính toán số đo góc ở tâm và chuyển đổi giữa tỉ lệ % và góc**
+**Phương pháp:** Sử dụng công thức $\alpha = x\% \cdot 360^\circ$.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Lập biểu đồ quản lý ngân sách cá nhân):** Một bạn học sinh chi tiêu số tiền lì xì 2.000.000 đồng như sau: Mua sách vở 500.000 đồng (25%), Mua đồ dùng học tập 300.000 đồng (15%), Tiết kiệm 1.200.000 đồng (60%).
+
+a) Bạn học sinh nên vẽ dạng biểu đồ nào để thuyết minh khoản chi tiêu?  
+b) Tính góc ở tâm tương ứng với từng khoản chi tiêu trên biểu đồ quạt tròn.
+
+**Lời giải:**  
+a) Nên chọn Biểu đồ hình quạt tròn để thể hiện tỉ lệ chi tiêu.  
+b) Góc ở tâm mua sách $= 25\% \cdot 360^\circ = 90^\circ$.  
+Góc ở tâm đồ dùng $= 15\% \cdot 360^\circ = 54^\circ$.  
+Góc ở tâm tiết kiệm $= 60\% \cdot 360^\circ = 216^\circ$.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Biểu đồ cột**: So sánh số lượng.
+- **Biểu đồ hình quạt tròn**: Tỉ lệ phần trăm ($\alpha = x\% \cdot 360^\circ$).
+- **Biểu đồ đoạn thẳng**: Xu hướng phát triển theo thời gian.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Lựa chọn biểu đồ thích hợp):** Lựa chọn loại biểu đồ thích hợp cho từng trường hợp sau:
+
+a) Tỉ lệ phần trăm học sinh đăng ký các câu lạc bộ nghệ thuật.  
+b) Số lượng máy bán ra của 4 cửa hàng điện máy trong tháng 5.  
+c) Tình hình tăng trưởng doanh thu của công ty qua các năm 2018–2023.  
+d) So sánh số điểm 10 môn Toán của học sinh Nam và Nữ ở từng lớp khối 8.  
+e) Tỉ lệ các loại nhiên liệu tiêu thụ trong ngành công nghiệp.  
+f) Nhiệt độ trung bình các tháng trong năm tại Đà Nẵng.
+
+**Bài 2 (Dễ — Tính góc ở tâm biểu đồ hình quạt tròn):** Tính góc ở tâm $\alpha$ ứng với các tỉ lệ phần trăm sau:
+
+a) $50\%$ &nbsp;&nbsp;&nbsp; b) $25\%$ &nbsp;&nbsp;&nbsp; c) $10\%$  
+d) $35\%$ &nbsp;&nbsp;&nbsp; e) $40\%$ &nbsp;&nbsp;&nbsp; f) $15\%$
+
+**Bài 3 (Trung bình — Tính tỉ lệ phần trăm từ góc ở tâm):** Tính tỉ lệ phần trăm $x\%$ ứng với các góc ở tâm sau:
+
+a) $\alpha = 180^\circ$ &nbsp;&nbsp;&nbsp; b) $\alpha = 90^\circ$ &nbsp;&nbsp;&nbsp; c) $\alpha = 36^\circ$  
+d) $\alpha = 54^\circ$ &nbsp;&nbsp;&nbsp; e) $\alpha = 108^\circ$ &nbsp;&nbsp;&nbsp; f) $\alpha = 144^\circ$
+
+**Bài 4 (Trung bình — Chuyển đổi bảng dữ liệu sang góc ở tâm):** Cho bảng số liệu phương tiện đi học của 40 học sinh: Xe đạp (20 bạn), Đi bộ (10 bạn), Xe máy điện (6 bạn), Bố mẹ đưa (4 bạn).
+
+a) Tính tỉ lệ phần trăm của từng phương tiện.  
+b) Tính số đo góc ở tâm cho từng phương tiện để vẽ biểu đồ quạt tròn.
+
+**Bài 5 (Trung bình — Đọc dữ liệu biểu đồ đoạn thẳng):** Nhiệt độ trong ngày tại một trạm quan đo: 6h (20°C), 9h (25°C), 12h (32°C), 15h (30°C), 18h (24°C).
+
+a) Nhiệt độ cao nhất vào lúc mấy giờ?  
+b) Trong khoảng thời gian nào nhiệt độ tăng nhanh nhất?  
+c) Tính độ chênh lệch nhiệt độ giữa 12h và 6h.
+
+**Bài 6 (Khá — Vẽ và phân tích biểu đồ cột kép):** Kết quả học tập học kỳ 1 và học kỳ 2 môn Toán của bạn An: HK1 (7.5; 8.0; 8.5), HK2 (8.5; 9.0; 9.5). So sánh và nhận xét sự tiến bộ của bạn An.
+
+**Bài 7 (Khá — Hoàn thiện bảng số liệu khuyết):** Biểu đồ quạt tròn có 3 phần A, B, C. Biết phần A chiếm $40\%$ với góc $144^\circ$, phần B có góc $108^\circ$. Tính tỉ lệ phần trăm và góc ở tâm của phần C.
+
+**Bài 8 (Khá - Nâng cao — Đánh giá sự phù hợp của biểu đồ):** Bạn Bình dùng biểu đồ cột để thể hiện tỉ lệ phần trăm phân bố ngân sách gia đình. Biểu đồ này có điểm nào chưa tối ưu so với biểu đồ hình quạt tròn?
+
+**Bài 9 (Ứng dụng thực tế 1 — Báo cáo doanh số cửa hàng quần áo):** Doanh số bán áo sơ mi qua 4 quý năm 2023: Q1 (120 áo), Q2 (150 áo), Q3 (180 áo), Q4 (250 áo).
+
+a) Lựa chọn biểu đồ thích hợp để biểu diễn xu hướng doanh số bán hàng.  
+b) Tính phần trăm doanh số Q4 so với cả năm.
+
+**Bài 10 (Ứng dụng thực tế 2 — Biểu diễn cơ cấu năng lượng):** Cơ cấu sản xuất điện năng Việt Nam gồm: Thủy điện (35%), Nhiệt điện than (45%), Năng lượng tái tạo (15%), Khác (5%). Tính số đo các góc ở tâm tương ứng để vẽ biểu đồ hình quạt tròn báo cáo sự phát triển năng lượng xanh.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) Biểu đồ quạt tròn.
+b) Biểu đồ cột đơn.
+c) Biểu đồ đoạn thẳng.
+d) Biểu đồ cột kép.
+e) Biểu đồ quạt tròn.
+f) Biểu đồ đoạn thẳng.
+
+**Bài 2:**
+a) $180^\circ$.
+b) $90^\circ$.
+c) $36^\circ$.
+d) $126^\circ$.
+e) $144^\circ$.
+f) $54^\circ$.
+
+**Bài 3:**
+a) $50\%$.
+b) $25\%$.
+c) $10\%$.
+d) $15\%$.
+e) $30\%$.
+f) $40\%$.
+
+**Bài 4:**
+a) Xe đạp $50\%$, Đi bộ $25\%$, Xe máy điện $15\%$, Bố mẹ đưa $10\%$.
+b) Xe đạp $180^\circ$, Đi bộ $90^\circ$, Xe máy điện $54^\circ$, Bố mẹ đưa $36^\circ$.
+
+**Bài 5:**
+a) Nhiệt độ cao nhất 32°C vào lúc 12h.
+b) Từ 6h đến 9h và từ 9h đến 12h (đều tăng khoảng 5-7°C).
+c) Chênh lệch $= 32 - 20 = 12^\circ$C.
+
+**Bài 6:**
+An tiến bộ rõ rệt ở học kỳ 2 (điểm số các bài đều cao hơn từ 1.0 đến 1.5 điểm).
+
+**Bài 7:**
+Phần B chiếm $\dfrac{108}{360} \cdot 100\% = 30\%$.  
+Phần C chiếm $100\% - 40\% - 30\% = 30\%$. Góc ở tâm phần C $= 108^\circ$.
+
+**Bài 8:**
+Biểu đồ cột khó thể hiện trực quan tổng thể $100\%$, trong khi biểu đồ quạt tròn biểu diễn mối tương quan giữa các phần và toàn thể rõ ràng hơn.
+
+**Bài 9:**
+a) Biểu đồ đoạn thẳng (hoặc biểu đồ cột).
+b) Tổng cả năm $= 120 + 150 + 180 + 250 = 700$ áo. Tỉ lệ Q4 $= \dfrac{250}{700} \cdot 100\% \approx 35.7\%$.
+
+**Bài 10:**
+- Thủy điện: $35\% \cdot 360^\circ = 126^\circ$.
+- Nhiệt điện than: $45\% \cdot 360^\circ = 162^\circ$.
+- Năng lượng tái tạo: $15\% \cdot 360^\circ = 54^\circ$.
+- Khác: $5\% \cdot 360^\circ = 18^\circ$.
+
+</div>
+</details>

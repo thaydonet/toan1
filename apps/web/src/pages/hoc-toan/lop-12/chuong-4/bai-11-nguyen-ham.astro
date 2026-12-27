@@ -1,0 +1,547 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-4-bai-11-nguyen-ham.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/bai-11-nguyen-ham'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/bai-11-nguyen-ham');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 8 Dạng ví dụ đủ loại', '🎯 Trắc nghiệm (10 MCQ)', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-khái-niệm-nguyên-hàm", "title": "I. Khái niệm Nguyên hàm", "level": 2 },
+  { "id": "1-dinh-nghia-nguyen-ham", "title": "1. Định nghĩa Nguyên hàm F(x)", "level": 3 },
+  { "id": "2-tinh-chat-nguyen-ham", "title": "2. Tính chất cơ bản của Nguyên hàm", "level": 3 },
+  { "id": "ii-bảng-nguyên-hàm-các-hàm-số-sơ-cấp", "title": "II. Bảng nguyên hàm các hàm số cơ bản & mở rộng", "level": 2 },
+  { "id": "iii-các-phương-pháp-tìm-nguyên-hàm", "title": "III. Các phương pháp tìm Nguyên hàm", "level": 2 },
+  { "id": "1-phuong-phap-doi-bien", "title": "1. Phương pháp Đổi biến số", "level": 3 },
+  { "id": "2-phuong-phap-tung-phan", "title": "2. Phương pháp Nguyên hàm từng phần", "level": 3 },
+  { "id": "iv-do-thi-tuong-tac-minh-hoa", "title": "IV. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "v-vi-du-mau-chon-loc", "title": "V. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 VI. Bài tập trắc nghiệm tự luyện (10 MCQ có đáp án)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 VII. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-nguyên-hàm">I. Khái niệm Nguyên hàm</h2>
+
+<h3 id="1-dinh-nghia-nguyen-ham">1. Định nghĩa Nguyên hàm $F(x)$</h3>
+<p>Cho hàm số $f(x)$ xác định trên khoảng $K$ (hoặc một đoạn, một nửa khoảng).</p>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Nguyên hàm</div>
+  <div class="content-box__body">
+    <p>Hàm số $F(x)$ được gọi là <strong>nguyên hàm</strong> của hàm số $f(x)$ trên $K$ nếu:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #b91c1c;">$$F'(x) = f(x) \\quad \\text{với mọi } x \\in K$$</p>
+    <p>• <strong>Định lý về họ nguyên hàm:</strong> Nếu $F(x)$ là một nguyên hàm của $f(x)$ trên $K$ thì mọi nguyên hàm của $f(x)$ trên $K$ đều có dạng:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #0284c7;">$$\\int f(x) dx = F(x) + C \\quad (C \\in \\mathbb{R})$$</p>
+    <p>Ký hiệu $\\int f(x) dx$ đọc là <em>"tích phân bất định"</em> hoặc <em>"họ nguyên hàm"</em> của $f(x)$. Tích biểu thức $f(x)dx$ gọi là vi phân của $F(x)$.</p>
+  </div>
+</div>
+
+<h3 id="2-tinh-chat-nguyen-ham">2. Tính chất cơ bản của Nguyên hàm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các tính chất cơ bản</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>1. Vi phân nguyên hàm:</strong> $\\left( \\int f(x) dx \\right)' = f(x)$ và $\\int F'(x) dx = F(x) + C$.</li>
+      <li><strong>2. Nhân với hằng số:</strong> $\\int k f(x) dx = k \\int f(x) dx$ (với hằng số $k \\ne 0$).</li>
+      <li><strong>3. Tương thích cộng/trừ:</strong> $\\int [f(x) \\pm g(x)] dx = \\int f(x) dx \\pm \\int g(x) dx$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-bảng-nguyên-hàm-các-hàm-số-sơ-cấp">II. Bảng nguyên hàm các hàm số cơ bản & mở rộng</h2>
+
+<div style="overflow-x:auto; margin: 16px 0;">
+  <table style="width:100%; border-collapse:collapse; text-align:center; font-size:0.95rem;">
+    <thead>
+      <tr style="background:#1e293b; color:#fff;">
+        <th style="padding:10px; border:1px solid #334155; width:50%;">Nguyên hàm hàm số cơ bản</th>
+        <th style="padding:10px; border:1px solid #334155; width:50%;">Nguyên hàm hàm hợp $(ax + b)$ ($a \\ne 0$)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int 0 dx = C$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int k dx = kx + C$</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int x^n dx = \\frac{x^{n+1}}{n+1} + C \\;(n \\ne -1)$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int (ax+b)^n dx = \\frac{1}{a} \\cdot \\frac{(ax+b)^{n+1}}{n+1} + C$</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\frac{1}{x} dx = \\ln|x| + C$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\frac{1}{ax+b} dx = \\frac{1}{a} \\ln|ax+b| + C$</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int e^x dx = e^x + C$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int e^{ax+b} dx = \\frac{1}{a} e^{ax+b} + C$</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int a^x dx = \\frac{a^x}{\\ln a} + C \\;(0 < a \\ne 1)$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int a^{mx+n} dx = \\frac{1}{m} \\cdot \\frac{a^{mx+n}}{\\ln a} + C$</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\cos x dx = \\sin x + C$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\cos(ax+b) dx = \\frac{1}{a} \\sin(ax+b) + C$</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\sin x dx = -\\cos x + C$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\sin(ax+b) dx = -\\frac{1}{a} \\cos(ax+b) + C$</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\frac{1}{\\cos^2 x} dx = \\tan x + C$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\frac{1}{\\cos^2(ax+b)} dx = \\frac{1}{a} \\tan(ax+b) + C$</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\frac{1}{\\sin^2 x} dx = -\\cot x + C$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$\\int \\frac{1}{\\sin^2(ax+b)} dx = -\\frac{1}{a} \\cot(ax+b) + C$</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<hr />
+
+<h2 id="iii-các-phương-pháp-tìm-nguyên-hàm">III. Các phương pháp tìm Nguyên hàm</h2>
+
+<h3 id="1-phuong-phap-doi-bien">1. Phương pháp Đổi biến số</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lý Đổi biến số</div>
+  <div class="content-box__body">
+    <p>Nếu $\\int f(u) du = F(u) + C$ và $u = u(x)$ là hàm số có đạo hàm liên tục thì:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #2563eb;">$$\\int f(u(x)) u'(x) dx = \\int f(u) du = F(u(x)) + C$$</p>
+  </div>
+</div>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy trình 3 bước Đổi biến số</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Chọn biến số mới $u = u(x)$ (thường là biểu thức trong căn, trong ngoặc lũy thừa, ở mẫu số hoặc biểu thức mũ/lượng giác phức tạp).</li>
+      <li><strong>Bước 2:</strong> Tính vi phân $du = u'(x) dx$. Biến đổi biểu thức dưới dấu nguyên hàm hoàn toàn theo $u$ và $du$.</li>
+      <li><strong>Bước 3:</strong> Tính nguyên hàm theo biến $u$, sau đó thay trả $u = u(x)$ về biến $x$ ban đầu.</li>
+    </ol>
+  </div>
+</div>
+
+<h3 id="2-phuong-phap-tung-phan">2. Phương pháp Nguyên hàm từng phần</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Nguyên hàm từng phần</div>
+  <div class="content-box__body">
+    <p>Cho hai hàm số $u(x)$ và $v(x)$ có đạo hàm liên tục trên $K$:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #059669;">$$\\int u dv = u v - \\int v du$$</p>
+  </div>
+</div>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Thứ tự ưu tiên đặt u: "Nhất log - Nhì đa - Tam lượng - Tứ mũ"</div>
+  <div class="content-box__body">
+    <p>Khi gặp nguyên hàm dạng tích $\\int P(x) Q(x) dx$, ta chọn $u$ theo thứ tự ưu tiên giảm dần:</p>
+    <ol>
+      <li><strong>Hàm Logarit ($\\ln x, \\log_a x$)</strong>: Luôn ưu tiên đặt $u = \\ln x$.</li>
+      <li><strong>Hàm Đa thức ($x^n, ax+b$)</strong>: Đặt $u = P(x)$.</li>
+      <li><strong>Hàm Lượng giác ($\\sin x, \\cos x$)</strong>.</li>
+      <li><strong>Hàm Mũ ($e^x, a^x$)</strong>.</li>
+    </ol>
+    <p>Phần còn lại là $dv = Q(x)dx$. Khi đó $v = \\int Q(x)dx$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-do-thi-tuong-tac-minh-hoa">IV. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây minh họa họ các đường cong nguyên hàm $y = F(x) + C$ của hàm số $f(x) = x^2 - 1$. Tiếp tuyến tại cùng một hoành độ $x_0$ trên tất cả các đường cong nguyên hàm đều có cùng hệ số góc $k = f(x_0)$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-antideriv" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #0284c7; box-shadow: 0 4px 14px rgba(2,132,199,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Họ đường cong nguyên hàm y = x³/3 - x + C với tiếp tuyến song song tại x₀ = 1,5.</em></p>
+</div>
+
+<hr />
+
+<h2 id="v-vi-du-mau-chon-loc">V. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)</h2>
+
+<!-- VD 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Dạng 1: Nguyên hàm Đa thức & Căn thức dùng công thức lũy thừa)</div>
+  <div class="content-box__body">
+    <p>Tìm họ tất cả các nguyên hàm của hàm số $f(x) = 4x^3 - 3x^2 + \\sqrt{x} - \\frac{2}{x^2}$ trên khoảng $(0; +\\infty)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Biến đổi $f(x) = 4x^3 - 3x^2 + x^{1/2} - 2x^{-2}$.</p>
+        <p>• Áp dụng công thức nguyên hàm cơ bản:</p>
+        <p>$$\\int f(x) dx = 4 \\cdot \\frac{x^4}{4} - 3 \\cdot \\frac{x^3}{3} + \\frac{x^{3/2}}{3/2} - 2 \\cdot \\frac{x^{-1}}{-1} + C$$</p>
+        <p>$$= x^4 - x^3 + \\frac{2}{3} x\\sqrt{x} + \\frac{2}{x} + C$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Dạng 2: Nguyên hàm Hàm phân thức hữu tỉ)</div>
+  <div class="content-box__body">
+    <p>Tìm họ nguyên hàm của hàm số $f(x) = \\frac{2x + 3}{x^2 - 3x + 2}$ trên khoảng $(2; +\\infty)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phân tích mẫu số: $x^2 - 3x + 2 = (x-1)(x-2)$.</p>
+        <p>• Dùng phương pháp đồng nhất thức (đồng nhất hệ số):</p>
+        <p>$$\\frac{2x+3}{(x-1)(x-2)} = \\frac{A}{x-1} + \\frac{B}{x-2} = \\frac{A(x-2) + B(x-1)}{(x-1)(x-2)}$$</p>
+        <p>• Cho $x = 1 \\Rightarrow A(1-2) = 2(1)+3=5 \\Rightarrow -A = 5 \\Rightarrow A = -5$.</p>
+        <p>• Cho $x = 2 \\Rightarrow B(2-1) = 2(2)+3=7 \\Rightarrow B = 7$.</p>
+        <p>• Khi đó: $\\int f(x) dx = \\int \\left( \\frac{-5}{x-1} + \\frac{7}{x-2} \\right) dx = -5\\ln|x-1| + 7\\ln|x-2| + C$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Dạng 3: Nguyên hàm Hàm mũ & Logarit)</div>
+  <div class="content-box__body">
+    <p>Tìm họ nguyên hàm $F(x)$ của hàm số $f(x) = e^{2x} - 3 \\cdot 2^x + \\frac{1}{x}$, biết $F(1) = e^2$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ta có: $F(x) = \\int \\left( e^{2x} - 3 \\cdot 2^x + \\frac{1}{x} \\right) dx = \\frac{1}{2} e^{2x} - 3 \\cdot \\frac{2^x}{\\ln 2} + \\ln|x| + C$.</p>
+        <p>• Thay $x = 1$ vào $F(x)$ để tìm $C$:</p>
+        <p>$$F(1) = \\frac{1}{2} e^2 - \\frac{6}{\\ln 2} + \\ln 1 + C = e^2 \\Rightarrow C = \\frac{1}{2} e^2 + \\frac{6}{\\ln 2}$$</p>
+        <p>• Vậy nguyên hàm cần tìm là: $F(x) = \\frac{1}{2} e^{2x} - \\frac{3 \\cdot 2^x}{\\ln 2} + \\ln|x| + \\frac{1}{2} e^2 + \\frac{6}{\\ln 2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Dạng 4: Nguyên hàm Hàm lượng giác & Hạ bậc)</div>
+  <div class="content-box__body">
+    <p>Tìm họ nguyên hàm của các hàm số sau:</p>
+    <p>a) $f(x) = \\sin^2 x$.</p>
+    <p>b) $g(x) = \\sin 3x \\cos 2x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Sử dụng công thức hạ bậc: $\\sin^2 x = \\frac{1 - \\cos 2x}{2}$.</p>
+        <p>$$\\int \\sin^2 x dx = \\int \\left( \\frac{1}{2} - \\frac{1}{2} \\cos 2x \\right) dx = \\frac{x}{2} - \\frac{1}{4} \\sin 2x + C$$</p>
+        <p>b) Sử dụng công thức tích thành tổng: $\\sin a \\cos b = \\frac{1}{2} [\\sin(a+b) + \\sin(a-b)]$.</p>
+        <p>$$\\sin 3x \\cos 2x = \\frac{1}{2} (\\sin 5x + \\sin x)$$</p>
+        <p>$$\\int \\sin 3x \\cos 2x dx = \\frac{1}{2} \\int (\\sin 5x + \\sin x) dx = -\\frac{1}{10} \\cos 5x - \\frac{1}{2} \\cos x + C$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Dạng 5: Phương pháp Đổi biến số u = u(x))</div>
+  <div class="content-box__body">
+    <p>Tính các nguyên hàm sau bằng phương pháp đổi biến số:</p>
+    <p>a) $I = \\int x (x^2 + 1)^5 dx$.</p>
+    <p>b) $J = \\int \\frac{\\ln x}{x \\sqrt{1 + \\ln x}} dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Đặt $u = x^2 + 1 \\Rightarrow du = 2x dx \\Rightarrow x dx = \\frac{du}{2}$.</p>
+        <p>$$I = \\int u^5 \\cdot \\frac{du}{2} = \\frac{1}{2} \\cdot \\frac{u^6}{6} + C = \\frac{(x^2 + 1)^6}{12} + C$$</p>
+        <p>b) Đặt $t = \\sqrt{1 + \\ln x} \\Rightarrow t^2 = 1 + \\ln x \\Rightarrow \\ln x = t^2 - 1$.</p>
+        <p>Lấy vi phân hai vế: $2t dt = \\frac{1}{x} dx$.</p>
+        <p>$$J = \\int \\frac{(t^2 - 1)}{t} \\cdot 2t dt = 2 \\int (t^2 - 1) dt = 2 \\left( \\frac{t^3}{3} - t \\right) + C$$</p>
+        <p>$$= \\frac{2}{3} \\sqrt{(1+\\ln x)^3} - 2\\sqrt{1+\\ln x} + C = \\frac{2}{3} (\\ln x - 2)\\sqrt{1+\\ln x} + C$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Dạng 6: Phương pháp Nguyên hàm từng phần - Đại số & Lượng giác)</div>
+  <div class="content-box__body">
+    <p>Tìm họ nguyên hàm $I = \\int (2x + 1) \\cos x dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đặt $\\begin{cases} u = 2x + 1 \\\\ dv = \\cos x dx \\end{cases} \\Rightarrow \\begin{cases} du = 2 dx \\\\ v = \\sin x \\end{cases}$.</p>
+        <p>• Áp dụng công thức nguyên hàm từng phần $\\int u dv = u v - \\int v du$:</p>
+        <p>$$I = (2x + 1)\\sin x - \\int \\sin x \\cdot 2 dx = (2x + 1)\\sin x + 2\\cos x + C$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 7 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Dạng 7: Nguyên hàm từng phần chứa Logarit)</div>
+  <div class="content-box__body">
+    <p>Tìm họ nguyên hàm $J = \\int x \\ln x dx$ trên khoảng $(0; +\\infty)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ưu tiên "Nhất log": Đặt $\\begin{cases} u = \\ln x \\\\ dv = x dx \\end{cases} \\Rightarrow \\begin{cases} du = \\frac{1}{x} dx \\\\ v = \\frac{x^2}{2} \\end{cases}$.</p>
+        <p>• Áp dụng công thức:</p>
+        <p>$$J = \\frac{x^2}{2} \\ln x - \\int \\frac{x^2}{2} \\cdot \\frac{1}{x} dx = \\frac{x^2}{2} \\ln x - \\frac{1}{2} \\int x dx = \\frac{x^2}{2} \\ln x - \\frac{x^2}{4} + C$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Dạng 8: Bài toán thực tế Ứng dụng Vật lí — Chuyển động)</div>
+  <div class="content-box__body">
+    <p>Một vật chuyển động có gia tốc biến đổi theo thời gian $a(t) = 3t^2 + 2t$ ($\\text{m/s}^2$). Biết rằng tại thời điểm $t = 0$ s, vận tốc của vật là $v(0) = 2$ m/s và quãng đường đi được là $s(0) = 0$ m.</p>
+    <p>a) Xác định công thức vận tốc $v(t)$.</p>
+    <p>b) Xác định công thức quãng đường $s(t)$ vật đi được sau $t$ giây.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Vận tốc $v(t)$ là một nguyên hàm của gia tốc $a(t)$:</p>
+        <p>$$v(t) = \\int a(t) dt = \\int (3t^2 + 2t) dt = t^3 + t^2 + C_1$$</p>
+        <p>Vì $v(0) = 2 \\Rightarrow 0^3 + 0^2 + C_1 = 2 \\Rightarrow C_1 = 2$. Vậy $v(t) = t^3 + t^2 + 2$ ($\\text{m/s}$).</p>
+        <p>b) Quãng đường $s(t)$ là một nguyên hàm của vận tốc $v(t)$:</p>
+        <p>$$s(t) = \\int v(t) dt = \\int (t^3 + t^2 + 2) dt = \\frac{t^4}{4} + \\frac{t^3}{3} + 2t + C_2$$</p>
+        <p>Vì $s(0) = 0 \\Rightarrow C_2 = 0$. Vậy công thức quãng đường đi được là: $s(t) = \\frac{t^4}{4} + \\frac{t^3}{3} + 2t$ (m).</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Nguyên hàm (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Tìm các họ nguyên hàm sau:</p>
+    <p>a) $I_1 = \\int (3x^4 - 2x^2 + 5x - 1) dx$.</p>
+    <p>b) $I_2 = \\int \\left( 2e^x - \\frac{3}{x} + \\sin x \\right) dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $I_1 = \\frac{3x^5}{5} - \\frac{2x^3}{3} + \\frac{5x^2}{2} - x + C$.</p>
+        <p>b) $I_2 = 2e^x - 3\\ln|x| - \\cos x + C$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Đổi biến số).</strong> Tìm nguyên hàm bằng phương pháp đổi biến số:</p>
+    <p>a) $J_1 = \\int (2x+1)(x^2+x+3)^4 dx$.</p>
+    <p>b) $J_2 = \\int \\frac{e^x}{e^x + 2} dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Đặt $u = x^2 + x + 3 \\Rightarrow du = (2x+1)dx \\Rightarrow J_1 = \\int u^4 du = \\frac{(x^2+x+3)^5}{5} + C$.</p>
+        <p>b) Đặt $t = e^x + 2 \\Rightarrow dt = e^x dx \\Rightarrow J_2 = \\int \\frac{dt}{t} = \\ln(e^x + 2) + C$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Nguyên hàm từng phần).</strong> Tìm nguyên hàm:</p>
+    <p>a) $K_1 = \\int (x - 2) e^x dx$.</p>
+    <p>b) $K_2 = \\int x \\sin 2x dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Đặt $u = x-2, dv = e^x dx \\Rightarrow du = dx, v = e^x \\Rightarrow K_1 = (x-2)e^x - e^x + C = (x-3)e^x + C$.</p>
+        <p>b) Đặt $u = x, dv = \\sin 2x dx \\Rightarrow du = dx, v = -\\frac{1}{2}\\cos 2x \\Rightarrow K_2 = -\\frac{x}{2}\\cos 2x + \\frac{1}{4}\\sin 2x + C$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Tìm hàm F(x) biết F(x₀) và đẳng thức).</strong> Tìm hàm số $F(x)$ là một nguyên hàm của $f(x) = \\frac{1}{x \\ln x}$ trên $(1; +\\infty)$, biết rằng $F(e) = 5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đặt $u = \\ln x \\Rightarrow du = \\frac{1}{x} dx \\Rightarrow F(x) = \\int \\frac{du}{u} = \\ln|u| + C = \\ln(\\ln x) + C$ (vì $x > 1$).</p>
+        <p>• Thay $x = e$: $F(e) = \\ln(\\ln e) + C = \\ln 1 + C = C = 5$.</p>
+        <p>• Vậy $F(x) = \\ln(\\ln x) + 5$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Sinh học — Tăng trưởng dân số).</strong> Tốc độ tăng trưởng của một quần thể vi khuẩn sau $t$ giờ được mô hình hóa bởi $N'(t) = 1000 e^{0,2t}$ (con/giờ). Tại thời điểm ban đầu $t = 0$, quần thể có 5000 con vi khuẩn. Hãy tính số lượng vi khuẩn $N(t)$ sau 5 giờ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $N(t) = \\int 1000 e^{0,2t} dt = \\frac{1000}{0,2} e^{0,2t} + C = 5000 e^{0,2t} + C$.</p>
+        <p>• $N(0) = 5000(1) + C = 5000 \\Rightarrow C = 0$. Vậy $N(t) = 5000 e^{0,2t}$.</p>
+        <p>• Sau 5 giờ ($t = 5$): $N(5) = 5000 e^{1} \\approx 5000 \\cdot 2,71828 \\approx 13591$ con vi khuẩn.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 11: Nguyên hàm'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, bảng nguyên hàm mở rộng, phương pháp đổi biến số & từng phần, đồ thị mô phỏng JSXGraph, bài tập trắc nghiệm và tự luận có lời giải."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương IV: Nguyên hàm & Tích phân'}
+  activeSlug="chuong-4/bai-11-nguyen-ham"
+  heroFrom="#7f1d1d"
+  heroTo="#991b1b"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 VI. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm khách quan giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#fca5a5; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Nguyên hàm</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #991b1b, #7f1d1d); box-shadow: 0 6px 20px rgba(153, 27, 27, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-3/on-tap-chuong-3/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 3: Thống kê</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-4/bai-12-tich-phan/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 12: Tích phân</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson11JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson11JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-antideriv')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-antideriv', {
+        boundingbox: [-3, 6, 3, -6],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      // f(x) = x^2 - 1 -> F(x) = x^3/3 - x + C
+      // Plot curves for C = -2, 0, 2, 4
+      const C_vals = [-2, 0, 2, 4];
+      const colors = ['#dc2626', '#2563eb', '#16a34a', '#d97706'];
+
+      C_vals.forEach((C, idx) => {
+        const F = function(x) { return (x*x*x)/3 - x + C; };
+        b.create('functiongraph', [F, -2.8, 2.8], {strokeColor: colors[idx], strokeWidth: 2.5, name: 'C = ' + C});
+      });
+
+      // Tangent line at x0 = 1.5 where f(1.5) = 1.5^2 - 1 = 1.25
+      const x0 = 1.5;
+      const k = x0*x0 - 1; // 1.25
+      C_vals.forEach((C, idx) => {
+        const y0 = (x0*x0*x0)/3 - x0 + C;
+        b.create('point', [x0, y0], {name: 'M' + (idx+1), color: colors[idx], size: 4, fixed: true});
+        const tanLine = function(x) { return k * (x - x0) + y0; };
+        b.create('functiongraph', [tanLine, x0 - 0.8, x0 + 0.8], {strokeColor: '#64748b', dash: 2, strokeWidth: 1.5});
+      });
+
+      b.create('line', [[x0, -5], [x0, 5]], {strokeColor: '#64748b', dash: 3});
+      b.create('text', [x0 + 0.1, -4.5, 'x₀ = 1.5 (k = f(x₀) = 1.25)'], {fontSize: 12, strokeColor: '#0f172a'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson11JSXGraph);
+  } else {
+    initLesson11JSXGraph();
+  }
+</script>

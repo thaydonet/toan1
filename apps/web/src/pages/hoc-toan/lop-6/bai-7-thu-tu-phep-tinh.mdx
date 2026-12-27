@@ -1,0 +1,750 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 7: Thứ tự thực hiện các phép tính"
+description: "Quy tắc ưu tiên và thứ tự tính toán - Toán 6 KNTT Chương 1"
+grade: "Lớp 6"
+chapter: "Chương I: Tập hợp các số tự nhiên"
+currentSlug: "lop6/bai-7-thu-tu-phep-tinh"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import ThuTuPhepTinhInteractive from '../../../components/hoc-toan/thcs/interactive/ThuTuPhepTinhInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Trong biểu thức $8 + 4 \\times 2$, phép tính nào được thực hiện trước?",
+    option_a: "Cộng",
+    option_b: "Nhân",
+    option_c: "Cả hai cùng lúc",
+    option_d: "Tùy ý",
+    correct_option: "B",
+    explanation: "Nhân có ưu tiên cao hơn cộng. Ta tính $4 \\times 2 = 8$ trước, rồi $8 + 8 = 16$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $(12 + 3) \\times 4$",
+    option_a: "$24$",
+    option_b: "$48$",
+    option_c: "$60$",
+    option_d: "$52$",
+    correct_option: "C",
+    explanation: "Tính trong ngoặc trước: $12 + 3 = 15$, sau đó nhân: $15 \\times 4 = 60$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $3^2 + 5 \\times 4$",
+    option_a: "$19$",
+    option_b: "$29$",
+    option_c: "$39$",
+    option_d: "$49$",
+    correct_option: "B",
+    explanation: "Lũy thừa trước: $3^2 = 9$. Nhân: $5 \\times 4 = 20$. Cộng: $9 + 20 = 29$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $!a:10:30! + !b:2:9! \\times !c:2:5!$",
+    option_a: "$!tinh: !a! + !b! * !c!!$",
+    option_b: "$!tinh: (!a! + !b!) * !c!!$",
+    option_c: "$!tinh: !a! * !b! + !c!!$",
+    option_d: "$!tinh: !a! + !b! + !c!!$",
+    correct_option: "A",
+    explanation: "Nhân trước, cộng sau: $!a! + !b! \\times !c! = !a! + !tinh: !b! * !c!! = !tinh: !a! + !b! * !c!!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $(!a:5:15! + !b:2:8!) \\times !c:2:4!$",
+    option_a: "$!tinh: (!a! + !b!) * !c!!$",
+    option_b: "$!tinh: !a! + !b! * !c!!$",
+    option_c: "$!tinh: !a! * !c! + !b!!$",
+    option_d: "$!tinh: !a! + !b! + !c!!$",
+    correct_option: "A",
+    explanation: "Tính trong ngoặc trước: $(!a! + !b!) \\times !c! = !tinh: !a! + !b!! \\times !c! = !tinh: (!a! + !b!) * !c!!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $!a:10:30! - !b:2:9! : !c:2:5!$",
+    option_a: "$!tinh: !a! - !b! / !c!!$",
+    option_b: "$!tinh: !a! - !b! * !c!!$",
+    option_c: "$!tinh: (!a! - !b!) / !c!!$",
+    option_d: "$!tinh: !a! + !b! / !c!!$",
+    correct_option: "A",
+    explanation: "Chia trước, trừ sau: $!a! - !b! : !c! = !a! - !tinh: !b! / !c!! = !tinh: !a! - !b! / !c!!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $[(2 + 3) \\times 4 + !a:2:5!] : !b:2:3!$",
+    option_a: "$!tinh: (20 + !a!) / !b!!$",
+    option_b: "$!tinh: (20 + !a!) * !b!!$",
+    option_c: "$!tinh: 20 + !a! / !b!!$",
+    option_d: "$!tinh: (2 + 3) * 4 + !a! / !b!!$",
+    correct_option: "A",
+    explanation: "Ngoặc tròn: $2+3=5$. Nhân: $5\\times4=20$. Cộng: $20+!a!$. Ngoặc vuông xong. Chia cho $!b!$: $(20+!a!) : !b! = !tinh: (20 + !a!) / !b!!$.",
+    difficulty_level: "hard",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Biểu thức nào có giá trị lớn nhất?",
+    option_a: "$10 + 5 \\times 2$",
+    option_b: "$(10 + 5) \\times 2$",
+    option_c: "$20 - 3 \\times 4$",
+    option_d: "$(20 - 3) \\times 4$",
+    correct_option: "D",
+    explanation: "A: $10+10=20$. B: $15\\times2=30$. C: $20-12=8$. D: $17\\times4=68$. Vậy D lớn nhất.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+
+  // ─── Phần 2: MSQ (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những biểu thức nào có giá trị bằng $35$?",
+    option_a: "$20 + 3 \\times 5$",
+    option_b: "$(20 + 3) \\times 5$",
+    option_c: "$50 - 3 \\times 5$",
+    option_d: "$5 \\times 7$",
+    correct_option: "A,C,D",
+    explanation: "A: $20+15=35$; B: $23\\times5=115$; C: $50-15=35$; D: $35$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Với $!a:5:12!$, $!b:2:4!$, $!c:2:5!$, những đẳng thức nào đúng?",
+    option_a: "$!a! + !b! \\times !c! = !a! + !tinh: !b! * !c!!$",
+    option_b: "$(!a! + !b!) \\times !c! = !tinh: (!a! + !b!) * !c!!$",
+    option_c: "$!a! - !b! : !c! = !a! - !tinh: !b! / !c!!$",
+    option_d: "$!a! + !b! + !c! = !tinh: !a! + !b! + !c!!$",
+    correct_option: "A,B,C",
+    explanation: "A đúng (nhân trước cộng sau), B đúng (ngoặc trước nhân sau), C đúng (chia trước trừ sau). D sai vì phép cộng và trừ cùng mức ưu tiên nên tính từ trái sang phải, không phải phép cộng trước.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+
+  // ─── Phần 3: SA (2 câu) ─────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Tính: $!a:10:30! + !b:2:8! \\times !c:2:6!$",
+    correct_option: "!tinh: !a! + !b! * !c!!",
+    explanation: "Nhân trước, cộng sau: $!a! + !b! \\times !c! = !a! + !tinh: !b! * !c!! = !tinh: !a! + !b! * !c!!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "sa",
+    question: "Tính: $[(!a:5:10! + !b:2:5!) \\times !c:2:4!] : !d:2:3!$",
+    correct_option: "!tinh: (!a! + !b!) * !c! / !d!!",
+    explanation: "Ngoặc tròn: $!a! + !b!$. Nhân: $(!a! + !b!) \\times !c!$. Ngoặc vuông xong. Chia cho $!d!$: $!tinh: (!a! + !b!) * !c! / !d!!$.",
+    difficulty_level: "hard",
+    is_dynamic: true,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Thứ tự phép tính — Quy tắc quan trọng</h3>
+
+Thứ tự thực hiện phép tính quyết định kết quả đúng!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">1️⃣</div>
+    <strong>Ngoặc đơn</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tính trước tiên</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">2️⃣</div>
+    <strong>Lũy thừa</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Ưu tiên cao</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">3️⃣</div>
+    <strong>Nhân, chia, cộng, trừ</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Theo thứ tự</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="quy-tac">📖 1. Quy tắc thứ tự thực hiện phép tính</h3>
+
+<div class="box-dinh-nghia">
+
+**Quy tắc chung:**
+
+**Bước 1:** Tính các biểu thức trong **dấu ngoặc** (từ trong ra ngoài)
+- Ngoặc tròn $( )$ trước
+- Ngoặc vuông $[ ]$ sau
+- Ngoặc nhọn $\{ \}$ cuối cùng
+
+**Bước 2:** Tính **lũy thừa**
+
+**Bước 3:** Tính **nhân** và **chia** (từ trái sang phải)
+
+**Bước 4:** Tính **cộng** và **trừ** (từ trái sang phải)
+
+</div>
+
+**Sơ đồ ưu tiên:**
+
+<div style="margin:2rem 0;">
+<svg viewBox="0 0 600 200" style="width:100%;max-width:600px;height:auto;">
+  {/* Mức 1 - Ngoặc */}
+  <rect x="50" y="20" width="500" height="35" fill="#dbeafe" stroke="#3b82f6" strokeWidth="2" rx="8" />
+  <text x="300" y="43" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#1e40af">1. Ngoặc đơn ( ), ngoặc vuông [ ], ngoặc nhọn &#123; &#125;</text>
+  
+  {/* Mũi tên */}
+  <line x1="300" y1="55" x2="300" y2="70" stroke="#6b7280" strokeWidth="2" markerEnd="url(#arrow)" />
+  
+  {/* Mức 2 - Lũy thừa */}
+  <rect x="150" y="75" width="300" height="35" fill="#d1fae5" stroke="#10b981" strokeWidth="2" rx="8" />
+  <text x="300" y="98" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#047857">2. Lũy thừa</text>
+  
+  {/* Mũi tên */}
+  <line x1="300" y1="110" x2="300" y2="125" stroke="#6b7280" strokeWidth="2" markerEnd="url(#arrow)" />
+  
+  {/* Mức 3 - Nhân, chia */}
+  <rect x="150" y="130" width="300" height="35" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2" rx="8" />
+  <text x="300" y="153" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#92400e">3. Nhân (×), Chia (:)</text>
+  
+  {/* Mũi tên */}
+  <line x1="300" y1="165" x2="300" y2="180" stroke="#6b7280" strokeWidth="2" markerEnd="url(#arrow)" />
+  
+  {/* Mức 4 - Cộng, trừ */}
+  <rect x="150" y="185" width="300" height="35" fill="#fecaca" stroke="#ef4444" strokeWidth="2" rx="8" />
+  <text x="300" y="208" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#991b1b">4. Cộng (+), Trừ (-)</text>
+  
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+      <polygon points="0 0, 10 5, 0 10" fill="#6b7280" />
+    </marker>
+  </defs>
+</svg>
+</div>
+
+<h3 id="vi-du-co-ban" style="margin-top:2rem;">📝 2. Ví dụ cơ bản</h3>
+
+**Ví dụ 1:** Biểu thức không có dấu ngoặc
+
+a) $5 + 3 \times 4$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Nhân trước: $3 \times 4 = 12$
+
+**Bước 2:** Cộng sau: $5 + 12 = 17$
+
+**Đáp số:** $17$
+
+</div>
+
+b) $20 - 12 : 3$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Chia trước: $12 : 3 = 4$
+
+**Bước 2:** Trừ sau: $20 - 4 = 16$
+
+**Đáp số:** $16$
+
+</div>
+
+c) $2^3 + 5 \times 4$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Lũy thừa: $2^3 = 8$
+
+**Bước 2:** Nhân: $5 \times 4 = 20$
+
+**Bước 3:** Cộng: $8 + 20 = 28$
+
+**Đáp số:** $28$
+
+</div>
+
+**Ví dụ 2:** Biểu thức có dấu ngoặc
+
+a) $(5 + 3) \times 4$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Tính trong ngoặc: $5 + 3 = 8$
+
+**Bước 2:** Nhân: $8 \times 4 = 32$
+
+**Đáp số:** $32$
+
+</div>
+
+b) $100 - (20 + 15)$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Tính trong ngoặc: $20 + 15 = 35$
+
+**Bước 2:** Trừ: $100 - 35 = 65$
+
+**Đáp số:** $65$
+
+</div>
+
+c) $[(12 + 8) \times 2] : 5$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Ngoặc tròn: $12 + 8 = 20$
+
+**Bước 2:** Ngoặc vuông: $20 \times 2 = 40$
+
+**Bước 3:** Chia: $40 : 5 = 8$
+
+**Đáp số:** $8$
+
+</div>
+
+<h3 id="vi-du-phuc-tap" style="margin-top:2rem;">🔍 3. Ví dụ phức tạp</h3>
+
+**Ví dụ 3:** Biểu thức kết hợp nhiều phép tính
+
+a) $3 \times 5 + 2^3 - 10 : 2$
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Lũy thừa: $2^3 = 8$
+
+Biểu thức: $3 \times 5 + 8 - 10 : 2$
+
+**Bước 2:** Nhân và chia: $3 \times 5 = 15$, $10 : 2 = 5$
+
+Biểu thức: $15 + 8 - 5$
+
+**Bước 3:** Cộng và trừ từ trái sang phải:
+
+$15 + 8 = 23$
+
+$23 - 5 = 18$
+
+**Đáp số:** $18$
+
+</div>
+
+b) $(2^3 + 2) \times (15 - 3 \times 4)$
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Tính ngoặc thứ nhất:
+- Lũy thừa: $2^3 = 8$
+- Cộng: $8 + 2 = 10$
+
+**Bước 2:** Tính ngoặc thứ hai:
+- Nhân: $3 \times 4 = 12$
+- Trừ: $15 - 12 = 3$
+
+**Bước 3:** Nhân hai kết quả:
+
+$10 \times 3 = 30$
+
+**Đáp số:** $30$
+
+</div>
+
+c) $\{50 - [20 + (8 - 3) \times 2]\} : 5$
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Ngoặc tròn: $8 - 3 = 5$
+
+Biểu thức: $\{50 - [20 + 5 \times 2]\} : 5$
+
+**Bước 2:** Trong ngoặc vuông:
+- Nhân: $5 \times 2 = 10$
+- Cộng: $20 + 10 = 30$
+
+Biểu thức: $\{50 - 30\} : 5$
+
+**Bước 3:** Ngoặc nhọn: $50 - 30 = 20$
+
+**Bước 4:** Chia: $20 : 5 = 4$
+
+**Đáp số:** $4$
+
+</div>
+
+<h3 id="luu-y" style="margin-top:2rem;">⚠️ 4. Lưu ý quan trọng</h3>
+
+<div style="background:#fee2e2;border-left:4px solid #ef4444;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Sai lầm thường gặp:**
+
+**1. Không tuân thủ thứ tự:**
+
+❌ Sai: $5 + 3 \times 2 = 8 \times 2 = 16$
+
+✅ Đúng: $5 + 3 \times 2 = 5 + 6 = 11$
+
+**2. Quên tính trong ngoặc trước:**
+
+❌ Sai: $(5 + 3) \times 2 = 5 + 6 = 11$
+
+✅ Đúng: $(5 + 3) \times 2 = 8 \times 2 = 16$
+
+**3. Không tính lũy thừa trước:**
+
+❌ Sai: $2 + 3^2 = 5^2 = 25$
+
+✅ Đúng: $2 + 3^2 = 2 + 9 = 11$
+
+</div>
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<ThuTuPhepTinhInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Một cửa hàng có $5$ hộp bút, mỗi hộp $12$ cây. Bán đi $20$ cây.
+
+Viết biểu thức tính số bút còn lại và tính kết quả.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Biểu thức: $5 \times 12 - 20$
+
+**Bước 1:** Nhân: $5 \times 12 = 60$
+
+**Bước 2:** Trừ: $60 - 20 = 40$
+
+**Đáp số:** Còn lại $40$ cây bút
+
+</div>
+
+**📝 Bài toán 2:** Ba bạn An, Bình, Chi có tổng cộng $100$ viên bi. An có $25$ viên, Bình và Chi có số bi bằng nhau.
+
+Viết biểu thức tính số bi của mỗi bạn Bình và Chi.
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Biểu thức: $(100 - 25) : 2$
+
+**Bước 1:** Trong ngoặc: $100 - 25 = 75$
+
+**Bước 2:** Chia: $75 : 2 = 37$ (dư $1$)
+
+Nếu chia hết: Mỗi bạn có $37$ viên (còn dư $1$ viên)
+
+**Đáp số:** Mỗi bạn có $37$ viên bi
+
+</div>
+
+**📝 Bài toán 3:** Một công ty sản xuất $250$ sản phẩm/ngày. Trừ ngày thứ Bảy và Chủ Nhật nghỉ, công ty làm việc $5$ ngày/tuần.
+
+a) Viết biểu thức tính tổng sản phẩm sản xuất được trong $1$ tuần.
+
+b) Nếu mỗi sản phẩm bán được $50$ đồng, viết biểu thức tính doanh thu tuần.
+
+c) Tính kết quả cả hai biểu thức trên.
+
+<div style="background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Tổng sản phẩm 1 tuần: $250 \times 5$
+
+b) Doanh thu tuần: $(250 \times 5) \times 50$
+
+c) Số sản phẩm: $250 \times 5 = 1250$ (cái)
+   Doanh thu: $1250 \times 50 = 62500$ (đồng)
+
+**Đáp số:** a) 1250 sản phẩm; b) 62500 đồng
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Thứ tự thực hiện phép tính:**
+  1. **Ngoặc**: $( )$ → $[ ]$ → $\{ \}$
+  2. **Lũy thừa**: $a^n$
+  3. **Nhân, chia**: $\times, :$ (từ trái sang phải)
+  4. **Cộng, trừ**: $+, -$ (từ trái sang phải)
+- **Nhớ:** Ngoặc → Lũy thừa → Nhân/Chia → Cộng/Trừ
+- **Lưu ý:** Luôn tính từ trái sang phải khi các phép tính cùng mức ưu tiên
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ - Nhận biết):** Thực hiện phép tính:
+
+a) $25 + 5 \times 4$
+
+b) $50 - 20 : 5$
+
+c) $3^2 + 4 \times 6$
+
+d) $100 - 2^3 \times 5$
+
+**Bài 2 (Dễ - Nhận biết):** Thực hiện phép tính (có dấu ngoặc đơn):
+
+a) $(25 + 5) \times 4$
+
+b) $(50 - 20) : 5$
+
+c) $(3^2 + 7) : 2$
+
+d) $100 - (20 + 30)$
+
+**Bài 3 (Thông hiểu):** Thực hiện phép tính có lũy thừa:
+
+a) $4 \times 5 + 2^3 - 10 : 2$
+
+b) $(2^3 + 2) \times (15 - 3 \times 4)$
+
+c) $50 - [20 + (8 - 3) \times 2]$
+
+d) $\{100 - [50 - (20 - 5)]\} : 5$
+
+**Bài 4 (Thông hiểu):** Đặt dấu ngoặc để được kết quả đúng:
+
+a) $8 + 4 \times 2 = 24$
+
+b) $30 - 10 : 2 = 10$
+
+c) $6 + 3 \times 4 = 36$
+
+d) $20 - 5 + 3 = 12$
+
+**Bài 5 (Thông hiểu):** So sánh (không tính giá trị):
+
+a) $8 + 4 \times 2$ và $(8 + 4) \times 2$
+
+b) $30 - 10 : 2$ và $(30 - 10) : 2$
+
+c) $2^3 + 6$ và $(2 + 2)^2$
+
+d) $12 \times 3 + 4$ và $12 \times (3 + 4)$
+
+**Bài 6 (Vận dụng thực tế):** Một xe khách đi $60$ km/giờ. Trên đường gặp $3$ trạm nghỉ, mỗi trạm nghỉ $10$ phút.
+
+a) Viết biểu thức tính thời gian đi $240$ km (không kể nghỉ).
+
+b) Viết biểu thức tính tổng thời gian nghỉ.
+
+c) Viết biểu thức tính tổng thời gian cả hành trình.
+
+d) Tính kết quả (giờ, phút).
+
+**Bài 7 (Vận dụng thực tế):** Một hương ly có $40$ học sinh. Thầy giáo muốn chia thành các nhóm $5$ người, mỗi nhóm được phát $4$ cây bút.
+
+a) Viết biểu thức tính số nhóm.
+
+b) Viết biểu thức tính tổng số bút cần phát.
+
+c) Nếu mỗi cây bút giá $2500$ đồng, viết biểu thức tính tổng tiền mua bút.
+
+d) Tính kết quả.
+
+**Bài 8 (Vận dụng):** Tìm $x$ trong các biểu thức:
+
+a) $x + 5 \times 4 = 45$
+
+b) $(x - 10) \times 3 = 24$
+
+c) $100 - x : 5 = 90$
+
+d) $2^3 \times x + 10 = 42$
+
+**Bài 9 (Vận dụng thực tế):** Một cửa hàng bán được $120$ kg gạo. Giờ đầu bán $15$ kg/giờ trong $3$ giờ, giờ sau bán $20$ kg/giờ.
+
+a) Viết biểu thức tính số kg gạo bán được $3$ giờ đầu.
+
+b) Viết biểu thức tính số kg gạo còn lại.
+
+c) Viết biểu thức tính số giờ cần để bán hết gạo còn lại (bán $20$ kg/giờ).
+
+d) Tính tổng số giờ bán.
+
+**Bài 10 (Vận dụng cao):** So sánh $A = 50 - [20 + (8 - 3) \times 2]$ và $B = \{100 - [50 - (20 - 5)]\} : 5$.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:**
+a) $25 + 5 \times 4 = 25 + 20 = 45$
+
+b) $50 - 20 : 5 = 50 - 4 = 46$
+
+c) $3^2 + 4 \times 6 = 9 + 24 = 33$
+
+d) $100 - 2^3 \times 5 = 100 - 8 \times 5 = 100 - 40 = 60$
+
+---
+
+**Bài 2:**
+a) $(25 + 5) \times 4 = 30 \times 4 = 120$
+
+b) $(50 - 20) : 5 = 30 : 5 = 6$
+
+c) $(3^2 + 7) : 2 = (9 + 7) : 2 = 16 : 2 = 8$
+
+d) $100 - (20 + 30) = 100 - 50 = 50$
+
+---
+
+**Bài 3:**
+a) $4 \times 5 + 2^3 - 10 : 2$
+   - Lũy thừa: $2^3 = 8$ → $4 \times 5 + 8 - 10 : 2$
+   - Nhân, chia: $4 \times 5 = 20$, $10 : 2 = 5$ → $20 + 8 - 5$
+   - Cộng, trừ: $20 + 8 = 28$, $28 - 5 = 23$
+
+b) $(2^3 + 2) \times (15 - 3 \times 4)$
+   - Ngoặc 1: $2^3 = 8$, $8 + 2 = 10$
+   - Ngoặc 2: $3 \times 4 = 12$, $15 - 12 = 3$
+   - Nhân: $10 \times 3 = 30$
+
+c) $50 - [20 + (8 - 3) \times 2]$
+   - Ngoặc tròn: $8 - 3 = 5$
+   - Ngoặc vuông: $5 \times 2 = 10$, $20 + 10 = 30$
+   - Trừ: $50 - 30 = 20$
+
+d) $\{100 - [50 - (20 - 5)]\} : 5$
+   - Ngoặc tròn: $20 - 5 = 15$
+   - Ngoặc vuông: $50 - 15 = 35$
+   - Ngoặc nhọn: $100 - 35 = 65$
+   - Chia: $65 : 5 = 13$
+
+---
+
+**Bài 4:**
+a) $(8 + 4) \times 2 = 12 \times 2 = 24$ ✓
+
+b) $(30 - 10) : 2 = 20 : 2 = 10$ ✓
+
+c) $(6 + 3) \times 4 = 9 \times 4 = 36$ ✓
+
+d) $20 - (5 + 3) = 20 - 8 = 12$ ✓
+
+---
+
+**Bài 5:**
+a) $8 + 4 \times 2 = 8 + 8 = 16$; $(8 + 4) \times 2 = 12 \times 2 = 24$ → $16 < 24$
+
+b) $30 - 10 : 2 = 30 - 5 = 25$; $(30 - 10) : 2 = 20 : 2 = 10$ → $25 > 10$
+
+c) $2^3 + 6 = 8 + 6 = 14$; $(2 + 2)^2 = 4^2 = 16$ → $14 < 16$
+
+d) $12 \times 3 + 4 = 36 + 4 = 40$; $12 \times (3 + 4) = 12 \times 7 = 84$ → $40 < 84$
+
+---
+
+**Bài 6:**
+a) Thời gian đi: $240 : 60$ (giờ)
+
+b) Thời gian nghỉ: $3 \times 10$ (phút) = $30$ phút
+
+c) Tổng thời gian: $(240 : 60) + (3 \times 10 : 60)$ (giờ)
+
+d) $240 : 60 = 4$ giờ; $30$ phút = $0.5$ giờ; Tổng = $4.5$ giờ = $4$ giờ $30$ phút
+
+---
+
+**Bài 7:**
+a) Số nhóm: $40 : 5 = 8$ (nhóm)
+
+b) Tổng bút: $8 \times 4 = 32$ (cây)
+
+c) Tổng tiền: $32 \times 2500$ (đồng)
+
+d) Tổng tiền: $32 \times 2500 = 80000$ đồng
+
+---
+
+**Bài 8:**
+a) $x + 5 \times 4 = 45$ → $x + 20 = 45$ → $x = 45 - 20 = 25$ (ktra: $25 + 20 = 45$ ✓)
+
+b) $(x - 10) \times 3 = 24$ → $x - 10 = 24 : 3 = 8$ → $x = 8 + 10 = 18$ (ktra: $(18-10)\times3 = 24$ ✓)
+
+c) $100 - x : 5 = 90$ → $x : 5 = 100 - 90 = 10$ → $x = 10 \times 5 = 50$ (ktra: $100 - 50:5 = 90$ ✓)
+
+d) $2^3 \times x + 10 = 42$ → $8 \times x + 10 = 42$ → $8x = 32$ → $x = 4$ (ktra: $8 \times 4 + 10 = 42$ ✓)
+
+---
+
+**Bài 9:**
+a) Gạo bán 3h đầu: $15 \times 3 = 45$ kg
+
+b) Gạo còn lại: $120 - 45 = 75$ kg
+
+c) Giờ bán hết: $75 : 20 = 3$ (giờ) dư $15$ kg → Cần $4$ giờ (giờ cuối bán dư $15$ kg)
+
+d) Tổng giờ: $3 + 4 = 7$ giờ
+
+---
+
+**Bài 10:**
+Tính $A$:
+- $A = 50 - [20 + (8 - 3) \times 2]$
+- $= 50 - [20 + 5 \times 2]$
+- $= 50 - [20 + 10]$
+- $= 50 - 30 = 20$
+
+Tính $B$:
+- $B = \{100 - [50 - (20 - 5)]\} : 5$
+- $= \{100 - [50 - 15]\} : 5$
+- $= \{100 - 35\} : 5$
+- $= 65 : 5 = 13$
+
+Vậy $A = 20 > 13 = B$.
+
+</div>
+</details>
+

@@ -1,0 +1,1560 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-1-bai-1-tinh-don-dieu-cuc-tri.json';
+
+const gradeData = navigation.find((g) => g.grade === 12);
+const chapter = gradeData?.chapters.find((c) =>
+  c.lessons.some((l) => l.slug === "chuong-1/bai-1-tinh-don-dieu-cuc-tri"),
+);
+const lesson = chapter?.lessons.find(
+  (l) => l.slug === "chuong-1/bai-1-tinh-don-dieu-cuc-tri",
+);
+
+const chips = [
+  "📖 Lý thuyết",
+  "✍️ Ví dụ đủ dạng",
+  "🎯 Trắc nghiệm (10 MCQ)",
+  "📝 Bài tập tự luận",
+];
+const toc = [
+  {
+    id: "i-tính-đơn-điệu-của-hàm-số",
+    title: "I. Tính đơn điệu của hàm số",
+    level: 2,
+  },
+  {
+    id: "1-dinh-nghia-don-dieu",
+    title: "1. Định nghĩa & Điều kiện đạo hàm",
+    level: 3,
+  },
+  {
+    id: "2-vi-du-don-dieu",
+    title: "2. Ví dụ mẫu đơn điệu (Đủ 7 dạng hàm)",
+    level: 3,
+  },
+  { id: "ii-cực-trị-của-hàm-số", title: "II. Cực trị của hàm số", level: 2 },
+  {
+    id: "1-dinh-nghia-cuc-tri",
+    title: "1. Định nghĩa & Các quy tắc tìm cực trị",
+    level: 3,
+  },
+  {
+    id: "2-vi-du-cuc-tri",
+    title: "2. Ví dụ mẫu cực trị (Đủ 7 dạng hàm)",
+    level: 3,
+  },
+  {
+    id: "iii-đọc-bảng-biến-thiên-và-đồ-thị",
+    title: "III. Đọc đồ thị f'(x) & Bài toán tham số m",
+    level: 2,
+  },
+  {
+    id: "1-phuong-phap-doc-do-thi-f-phay",
+    title: "1. Đọc đồ thị f'(x) & Hàm hợp (Phương pháp & 3 Ví dụ)",
+    level: 3,
+  },
+  {
+    id: "2-phuong-phap-bai-toan-tham-so-m",
+    title: "2. Bài toán chứa tham số m (Phương pháp & 3 Ví dụ)",
+    level: 3,
+  },
+  {
+    id: "iv-ứng-dụng-thực-tế",
+    title: "IV. Ứng dụng bài toán thực tế (5 ví dụ nâng cao)",
+    level: 2,
+  },
+  {
+    id: "bai-tap-trac-nghiem",
+    title:
+      "🎯 V. Bài tập trắc nghiệm tự luyện (5 MCQ Đơn điệu + 5 MCQ Cực trị)",
+    level: 2,
+  },
+  {
+    id: "bai-tap-tu-luan",
+    title: "📝 VI. Bài tập tự luận tổng hợp (Bài lớn có câu nhỏ)",
+    level: 2,
+  },
+];
+
+const lyThuyetHtml = `<h2 id="i-tính-đơn-điệu-của-hàm-số">I. Tính đơn điệu của hàm số</h2>
+
+<h3 id="1-dinh-nghia-don-dieu">1. Định nghĩa & Điều kiện đủ nhờ đạo hàm</h3>
+<p>Cho hàm số $y = f(x)$ xác định trên khoảng $(a; b)$.</p>
+<ul>
+  <li>$f$ <strong>đồng biến</strong> (tăng) trên $(a; b)$ nếu với mọi $x_1, x_2 \\in (a; b)$: $x_1 < x_2 \\Rightarrow f(x_1) < f(x_2)$.</li>
+  <li>$f$ <strong>nghịch biến</strong> (giảm) trên $(a; b)$ nếu với mọi $x_1, x_2 \\in (a; b)$: $x_1 < x_2 \\Rightarrow f(x_1) > f(x_2)$.</li>
+</ul>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lý — Mối liên hệ giữa đạo hàm và tính đơn điệu</div>
+  <div class="content-box__body">
+    <p>Giả sử $f$ có đạo hàm trên khoảng $(a; b)$:</p>
+    <ul>
+      <li>Nếu $f'(x) > 0$ với mọi $x \\in (a; b)$ thì hàm số $f$ <strong>đồng biến</strong> trên $(a; b)$.</li>
+      <li>Nếu $f'(x) < 0$ với mọi $x \\in (a; b)$ thì hàm số $f$ <strong>nghịch biến</strong> trên $(a; b)$.</li>
+      <li>Nếu $f'(x) = 0$ với mọi $x \\in (a; b)$ thì hàm số $f$ <strong>không đổi</strong> (hằng số) trên $(a; b)$.</li>
+    </ul>
+    <p><em>Mở rộng:</em> Nếu $f'(x) \\ge 0$ (hoặc $f'(x) \\le 0$) trên $(a; b)$ và $f'(x) = 0$ chỉ tại <strong>hữu hạn điểm</strong> thì hàm số vẫn đồng biến (hoặc nghịch biến) trên khoảng $(a; b)$.</p>
+  </div>
+</div>
+
+<!-- JSXGraph Library Assets -->
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-sec1" class="jxgbox" style="width: 100%; height: 340px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: Kéo thả, phóng to, thu nhỏ và rê chuột để xem tọa độ.</em></p>
+</div>
+
+<h3 id="2-vi-du-don-dieu">2. Ví dụ mẫu xét tính đơn điệu (Đủ các dạng hàm số)</h3>
+
+<!-- VD 1: Hàm bậc 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Hàm bậc 3)</div>
+  <div class="content-box__body">
+    <p>Xét chiều biến thiên và các khoảng đơn điệu của hàm số $y = \\frac{1}{3}x^3 - 2x^2 + 3x - 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R}$.</p>
+        <p>• Đạo hàm: $y' = x^2 - 4x + 3$. Cho $y' = 0 \\Leftrightarrow x^2 - 4x + 3 = 0 \\Leftrightarrow x = 1$ hoặc $x = 3$.</p>
+        <p>• Bảng xét dấu $y'$: $y' > 0$ khi $x \\in (-\\infty; 1) \\cup (3; +\\infty)$; $y' < 0$ khi $x \\in (1; 3)$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số đồng biến trên các khoảng $(-\\infty; 1)$ và $(3; +\\infty)$; nghịch biến trên khoảng $(1; 3)$.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="271.4" y="25" text-anchor="middle" font-size="18">1</text>
+          <text x="462.8" y="25" text-anchor="middle" font-size="18">3</text>
+          <line x1="271.4" y1="40" x2="271.4" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="462.8" y1="40" x2="462.8" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <text x="271.4" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="462.8" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="175.7" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="367.1" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="561.4" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="105" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="271.4" y="105" text-anchor="middle" font-size="18">1/3</text>
+          <text x="462.8" y="185" text-anchor="middle" font-size="18">-1</text>
+          <text x="635" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <line x1="125" y1="175" x2="241.4" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="301.4" y1="115" x2="432.8" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="492.8" y1="175" x2="615" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2: Hàm trùng phương -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Hàm bậc 4 trùng phương)</div>
+  <div class="content-box__body">
+    <p>Xét chiều biến thiên của hàm số $y = -x^4 + 2x^2 + 3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R}$.</p>
+        <p>• Đạo hàm: $y' = -4x^3 + 4x = -4x(x^2 - 1) = -4x(x-1)(x+1)$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow x = 0, x = 1, x = -1$.</p>
+        <p>• Xét dấu $y'$: $y' > 0$ khi $x \\in (-\\infty; -1) \\cup (0; 1)$; $y' < 0$ khi $x \\in (-1; 0) \\cup (1; +\\infty)$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số đồng biến trên các khoảng $(-\\infty; -1)$ và $(0; 1)$; nghịch biến trên các khoảng $(-1; 0)$ và $(1; +\\infty)$.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="225" y="25" text-anchor="middle" font-size="18">-1</text>
+          <text x="370" y="25" text-anchor="middle" font-size="18">0</text>
+          <text x="515" y="25" text-anchor="middle" font-size="18">1</text>
+          <line x1="225" y1="40" x2="225" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="370" y1="40" x2="370" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="515" y1="40" x2="515" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <text x="225" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="370" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="515" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="152.5" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="297.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="442.5" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="587.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="105" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="225" y="105" text-anchor="middle" font-size="18">4</text>
+          <text x="370" y="185" text-anchor="middle" font-size="18">3</text>
+          <text x="515" y="105" text-anchor="middle" font-size="18">4</text>
+          <text x="635" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <line x1="125" y1="175" x2="195" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="255" y1="115" x2="340" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="400" y1="175" x2="485" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="545" y1="115" x2="615" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3: Hàm nhất biến bậc 1/bậc 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Hàm nhất biến $\\frac{ax+b}{cx+d}$)</div>
+  <div class="content-box__body">
+    <p>Xét chiều biến thiên của hàm số $y = \\frac{2x - 1}{x + 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = \\mathbb{R} \\setminus \\{-1\\}$.</p>
+        <p>• $y' = \\frac{2(1) - (-1)(1)}{(x+1)^2} = \\frac{3}{(x+1)^2} > 0$ với mọi $x \\ne -1$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số đồng biến trên từng khoảng $(-\\infty; -1)$ và $(-1; +\\infty)$. <em>(Chú ý: Không dùng ký hiệu hợp $\\cup$ khi kết luận các khoảng đồng biến)</em>.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="370" y="25" text-anchor="middle" font-size="18">-1</text>
+          <line x1="368" y1="40" x2="368" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="372" y1="40" x2="372" y2="200" stroke="black" stroke-width="1"/>
+          <text x="225" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="515" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="105" y="185" text-anchor="middle" font-size="18">2</text>
+          <text x="345" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="395" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="105" text-anchor="middle" font-size="18">2</text>
+          <line x1="125" y1="175" x2="325" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="415" y1="175" x2="615" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4: Hàm bậc 2 / bậc 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Hàm hữu tỉ bậc 2 / bậc 1)</div>
+  <div class="content-box__body">
+    <p>Tìm các khoảng đơn điệu của hàm số $y = \\frac{x^2 - 2x + 3}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = \\mathbb{R} \\setminus \\{1\\}$. Biến đổi $y = x - 1 + \\frac{2}{x-1}$.</p>
+        <p>• $y' = 1 - \\frac{2}{(x-1)^2} = \\frac{(x-1)^2 - 2}{(x-1)^2} = \\frac{x^2 - 2x - 1}{(x-1)^2}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow x^2 - 2x - 1 = 0 \\Leftrightarrow x = 1 - \\sqrt{2}$ hoặc $x = 1 + \\sqrt{2}$.</p>
+        <p>• $y' > 0$ khi $x \\in (-\\infty; 1-\\sqrt{2}) \\cup (1+\\sqrt{2}; +\\infty)$; $y' < 0$ khi $x \\in (1-\\sqrt{2}; 1) \\cup (1; 1+\\sqrt{2})$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số đồng biến trên các khoảng $(-\\infty; 1-\\sqrt{2})$ và $(1+\\sqrt{2}; +\\infty)$; nghịch biến trên các khoảng $(1-\\sqrt{2}; 1)$ và $(1; 1+\\sqrt{2})$.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          
+          <text x="225" y="25" text-anchor="middle" font-size="18">1 - \u221A2</text>
+          <text x="370" y="25" text-anchor="middle" font-size="18">1</text>
+          <text x="515" y="25" text-anchor="middle" font-size="18">1 + \u221A2</text>
+
+          <line x1="225" y1="40" x2="225" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="515" y1="40" x2="515" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+
+          <text x="225" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="515" y="65" text-anchor="middle" font-size="18">0</text>
+
+          <!-- Vạch đôi không xác định tại x0 -->
+          <line x1="367.5" y1="40" x2="367.5" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="372.5" y1="40" x2="372.5" y2="200" stroke="black" stroke-width="1"/>
+        
+          <text x="152.5" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="297.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="442.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="587.5" y="65" text-anchor="middle" font-size="18">+</text>
+
+          <!-- Nhánh 1: -∞ -> y1 -> -∞ -->
+          <text x="105" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="225" y="105" text-anchor="middle" font-size="18">-2\u221A2</text>
+          <text x="340" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+
+          <line x1="125" y1="175" x2="200" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="250" y1="115" x2="320" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+
+          <!-- Nhánh 2: +∞ -> y2 -> +∞ -->
+          <text x="400" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="515" y="185" text-anchor="middle" font-size="18">2\u221A2</text>
+          <text x="635" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+
+          <line x1="420" y1="115" x2="490" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="540" y1="175" x2="615" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5: Hàm căn thức -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Hàm chứa căn thức)</div>
+  <div class="content-box__body">
+    <p>Tìm các khoảng đơn điệu của hàm số $y = \\sqrt{4 - x^2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện $4 - x^2 \\ge 0 \\Leftrightarrow x \\in [-2; 2]$. Tập xác định $D = [-2; 2]$.</p>
+        <p>• Đạo hàm trên khoảng $(-2; 2)$: $y' = \\frac{-2x}{2\\sqrt{4 - x^2}} = \\frac{-x}{\\sqrt{4 - x^2}}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow x = 0$. Mẫu số $\\sqrt{4 - x^2} > 0, \\forall x \\in (-2; 2)$.</p>
+        <p>• Dấu của $y'$ cùng dấu với $-x$: $y' > 0$ khi $x \\in (-2; 0)$; $y' < 0$ khi $x \\in (0; 2)$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số đồng biến trên khoảng $(-2; 0)$ và nghịch biến trên khoảng $(0; 2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6: Hàm Mũ & Logarit -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Hàm logarit & mũ)</div>
+  <div class="content-box__body">
+    <p>Xét tính đơn điệu của hàm số $y = x \\ln x$ trên tập xác định của nó.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện $x > 0$. Tập xác định $D = (0; +\\infty)$.</p>
+        <p>• Đạo hàm: $y' = (x)' \\ln x + x (\\ln x)' = \\ln x + x \\cdot \\frac{1}{x} = \\ln x + 1$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow \\ln x = -1 \\Leftrightarrow x = e^{-1} = \\frac{1}{e}$.</p>
+        <p>• Với $0 < x < \\frac{1}{e} \\Rightarrow \\ln x < -1 \\Rightarrow y' < 0$.</p>
+        <p>• Với $x > \\frac{1}{e} \\Rightarrow \\ln x > -1 \\Rightarrow y' > 0$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số nghịch biến trên khoảng $(0; \\frac{1}{e})$ và đồng biến trên khoảng $(\\frac{1}{e}; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 7: Hàm Lượng giác -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Hàm lượng giác)</div>
+  <div class="content-box__body">
+    <p>Xét chiều biến thiên của hàm số $y = x - \\sin x$ trên đoạn $[0; 2\\pi]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đạo hàm: $y' = 1 - \\cos x$.</p>
+        <p>• Vì $-1 \\le \\cos x \\le 1$ với mọi $x \\Rightarrow y' = 1 - \\cos x \\ge 0, \\forall x \\in [0; 2\\pi]$.</p>
+        <p>• $y' = 0 \\Leftrightarrow \\cos x = 1 \\Leftrightarrow x = 0, x = 2\\pi$ (hữu hạn điểm).</p>
+        <p>• <strong>Kết luận:</strong> Hàm số $y = x - \\sin x$ đồng biến trên toàn bộ đoạn $[0; 2\\pi]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-cực-trị-của-hàm-số">II. Cực trị của hàm số</h2>
+
+<h3 id="1-dinh-nghia-cuc-tri">1. Định nghĩa & Các quy tắc tìm cực trị</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Cực đại & Cực tiểu</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ xác định trên khoảng $(a; b)$ chứa $x_0$:</p>
+    <ul>
+      <li>$x_0$ gọi là <strong>điểm cực đại</strong> của hàm số nếu tồn tại khoảng $(x_0 - h; x_0 + h) \\subset (a; b)$ sao cho $f(x) < f(x_0)$ với mọi $x \\ne x_0$. Giá trị $f(x_0)$ gọi là <strong>giá trị cực đại</strong> ($y_{CĐ}$).</li>
+      <li>$x_0$ gọi là <strong>điểm cực tiểu</strong> của hàm số nếu tồn tại khoảng $(x_0 - h; x_0 + h) \\subset (a; b)$ sao cho $f(x) > f(x_0)$ với mọi $x \\ne x_0$. Giá trị $f(x_0)$ gọi là <strong>giá trị cực tiểu</strong> ($y_{CT}$).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy tắc 1 (Dùng bảng biến thiên / dấu đạo hàm cấp 1)</div>
+  <div class="content-box__body">
+    <p>• Nếu $f'(x)$ đổi dấu từ <strong>dương sang âm</strong> khi $x$ đi qua $x_0$ (từ trái sang phải) thì $x_0$ là <strong>điểm cực đại</strong>.</p>
+    <p>• Nếu $f'(x)$ đổi dấu từ <strong>âm sang dương</strong> khi $x$ đi qua $x_0$ (từ trái sang phải) thì $x_0$ là <strong>điểm cực tiểu</strong>.</p>
+  </div>
+</div>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy tắc 2 (Dùng đạo hàm cấp hai f''(x))</div>
+  <div class="content-box__body">
+    <p>Giả sử $f'(x_0) = 0$ và $f$ có đạo hàm cấp hai tại $x_0$:</p>
+    <ul>
+      <li>Nếu $f''(x_0) < 0$ thì $x_0$ là <strong>điểm cực đại</strong>.</li>
+      <li>Nếu $f''(x_0) > 0$ thì $x_0$ là <strong>điểm cực tiểu</strong>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-sec2" class="jxgbox" style="width: 100%; height: 340px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: Điểm cực đại A(-1; 4) và Cực tiểu B(1; 0) cùng tiếp tuyến ngang.</em></p>
+</div>
+
+<h3 id="2-vi-du-cuc-tri">2. Ví dụ mẫu tìm cực trị (Đủ các dạng hàm số)</h3>
+
+<!-- VD 8: Cực trị hàm bậc 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Cực trị hàm bậc 3)</div>
+  <div class="content-box__body">
+    <p>Tìm các điểm cực trị và giá trị cực trị của hàm số $y = 2x^3 - 3x^2 - 12x + 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = \\mathbb{R}$.</p>
+        <p>• $y' = 6x^2 - 6x - 12 = 6(x^2 - x - 2) = 6(x+1)(x-2)$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow x = -1$ hoặc $x = 2$.</p>
+        <p>• $y'' = 12x - 6$.</p>
+        <p>• Tại $x = -1$: $y''(-1) = -18 < 0 \\Rightarrow x = -1$ là điểm cực đại, $y_{CĐ} = y(-1) = 8$.</p>
+        <p>• Tại $x = 2$: $y''(2) = 18 > 0 \\Rightarrow x = 2$ là điểm cực tiểu, $y_{CT} = y(2) = -19$.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="271.4" y="25" text-anchor="middle" font-size="18">-1</text>
+          <text x="462.8" y="25" text-anchor="middle" font-size="18">2</text>
+          <line x1="271.4" y1="40" x2="271.4" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="462.8" y1="40" x2="462.8" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <text x="271.4" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="462.8" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="175.7" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="367.1" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="561.4" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="105" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="271.4" y="105" text-anchor="middle" font-size="18">8</text>
+          <text x="462.8" y="185" text-anchor="middle" font-size="18">-19</text>
+          <text x="635" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <line x1="125" y1="175" x2="241.4" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="301.4" y1="115" x2="432.8" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="492.8" y1="175" x2="615" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 9: Cực trị hàm trùng phương -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 9 (Cực trị hàm bậc 4 trùng phương)</div>
+  <div class="content-box__body">
+    <p>Tìm các cực trị của hàm số $y = x^4 - 4x^2 + 3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = \\mathbb{R}$.</p>
+        <p>• $y' = 4x^3 - 8x = 4x(x^2 - 2) = 0 \\Leftrightarrow x = 0$ hoặc $x = \\pm \\sqrt{2}$.</p>
+        <p>• Dấu $y'$: Khi đi qua $x = -\\sqrt{2}$ và $x = \\sqrt{2}$, $y'$ đổi dấu từ $-$ sang $+$. Khi đi qua $x = 0$, $y'$ đổi dấu từ $+$ sang $-$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số đạt cực đại tại $x = 0$ với $y_{CĐ} = 3$; đạt cực tiểu tại 2 điểm $x = \\pm \\sqrt{2}$ với $y_{CT} = -1$.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="225" y="25" text-anchor="middle" font-size="18">-\u221A2</text>
+          <text x="370" y="25" text-anchor="middle" font-size="18">0</text>
+          <text x="515" y="25" text-anchor="middle" font-size="18">\u221A2</text>
+          <line x1="225" y1="40" x2="225" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="370" y1="40" x2="370" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="515" y1="40" x2="515" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <text x="225" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="370" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="515" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="152.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="297.5" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="442.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="587.5" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="105" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="225" y="185" text-anchor="middle" font-size="18">-1</text>
+          <text x="370" y="105" text-anchor="middle" font-size="18">3</text>
+          <text x="515" y="185" text-anchor="middle" font-size="18">-1</text>
+          <text x="635" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <line x1="125" y1="115" x2="195" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="255" y1="175" x2="340" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="400" y1="115" x2="485" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="545" y1="175" x2="615" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 10: Cực trị hàm nhất biến -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 10 (Cực trị hàm nhất biến $\\frac{ax+b}{cx+d}$)</div>
+  <div class="content-box__body">
+    <p>Xét sự tồn tại cực trị của hàm số $y = \\frac{3x + 2}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = \\mathbb{R} \\setminus \\{1\\}$.</p>
+        <p>• Đạo hàm: $y' = \\frac{3(-1) - 2(1)}{(x-1)^2} = \\frac{-5}{(x-1)^2} < 0$ với mọi $x \\ne 1$.</p>
+        <p>• Vì $y'$ luôn âm trên các khoảng xác định và không bao giờ bằng 0 hay đổi dấu nên hàm số <strong>không có cực trị</strong>.</p>
+        <p><em>Ghi nhớ:</em> Hàm nhất biến $y = \\frac{ax+b}{cx+d}$ luôn không có cực trị.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          
+          <text x="370" y="25" text-anchor="middle" font-size="18">1</text>
+          
+          <!-- Vạch đôi không xác định tại x0 -->
+          <line x1="367.5" y1="40" x2="367.5" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="372.5" y1="40" x2="372.5" y2="200" stroke="black" stroke-width="1"/>
+          
+          <text x="225" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="515" y="65" text-anchor="middle" font-size="18">-</text>
+          
+          <text x="110" y="105" text-anchor="middle" font-size="18">3</text>
+          <text x="338" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <line x1="135" y1="115" x2="315" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+
+          <text x="402" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="630" y="185" text-anchor="middle" font-size="18">3</text>
+          <line x1="425" y1="115" x2="605" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 11: Cực trị hàm bậc 2 / bậc 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 11 (Cực trị hàm bậc 2 / bậc 1)</div>
+  <div class="content-box__body">
+    <p>Tìm các điểm cực trị của hàm số $y = \\frac{x^2 + x + 1}{x + 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = \\mathbb{R} \\setminus \\{-1\\}$. Viết $y = x + \\frac{1}{x+1}$.</p>
+        <p>• $y' = 1 - \\frac{1}{(x+1)^2} = \\frac{(x+1)^2 - 1}{(x+1)^2} = \\frac{x^2 + 2x}{(x+1)^2} = \\frac{x(x+2)}{(x+1)^2}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow x = 0$ hoặc $x = -2$.</p>
+        <p>• Qua $x = -2$: $y'$ đổi dấu $+$ sang $-$ $\\Rightarrow$ Cực đại tại $x = -2$ với $y_{CĐ} = y(-2) = -3$.</p>
+        <p>• Qua $x = 0$: $y'$ đổi dấu $-$ sang $+$ $\\Rightarrow$ Cực tiểu tại $x = 0$ với $y_{CT} = y(0) = 1$.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\u221E</text>
+          
+          <text x="225" y="25" text-anchor="middle" font-size="18">-2</text>
+          <text x="370" y="25" text-anchor="middle" font-size="18">-1</text>
+          <text x="515" y="25" text-anchor="middle" font-size="18">0</text>
+
+          <line x1="225" y1="40" x2="225" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+          <line x1="515" y1="40" x2="515" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+
+          <text x="225" y="65" text-anchor="middle" font-size="18">0</text>
+          <text x="515" y="65" text-anchor="middle" font-size="18">0</text>
+
+          <!-- Vạch đôi không xác định tại x0 -->
+          <line x1="367.5" y1="40" x2="367.5" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="372.5" y1="40" x2="372.5" y2="200" stroke="black" stroke-width="1"/>
+        
+          <text x="152.5" y="65" text-anchor="middle" font-size="18">+</text>
+          <text x="297.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="442.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="587.5" y="65" text-anchor="middle" font-size="18">+</text>
+
+          <!-- Nhánh 1: -∞ -> y1 -> -∞ -->
+          <text x="105" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+          <text x="225" y="105" text-anchor="middle" font-size="18">-3</text>
+          <text x="340" y="185" text-anchor="middle" font-size="18">-\u221E</text>
+
+          <line x1="125" y1="175" x2="200" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="250" y1="115" x2="320" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+
+          <!-- Nhánh 2: +∞ -> y2 -> +∞ -->
+          <text x="400" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+          <text x="515" y="185" text-anchor="middle" font-size="18">1</text>
+          <text x="635" y="105" text-anchor="middle" font-size="18">+\u221E</text>
+
+          <line x1="420" y1="115" x2="490" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="540" y1="175" x2="615" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 12: Cực trị hàm căn thức -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 12 (Cực trị hàm chứa căn thức)</div>
+  <div class="content-box__body">
+    <p>Tìm các cực trị của hàm số $y = x \\sqrt{4 - x^2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TXĐ: $D = [-2; 2]$. Trên khoảng $(-2; 2)$:</p>
+        <p>• $y' = \\sqrt{4 - x^2} + x \\cdot \\frac{-x}{\\sqrt{4 - x^2}} = \\frac{4 - x^2 - x^2}{\\sqrt{4 - x^2}} = \\frac{4 - 2x^2}{\\sqrt{4 - x^2}}$.</p>
+        <p>• $y' = 0 \\Leftrightarrow 4 - 2x^2 = 0 \\Leftrightarrow x = \\pm \\sqrt{2}$.</p>
+        <p>• Lập bảng xét dấu $y'$ trên $(-2; 2)$:</p>
+        <p>- $y'$ đổi dấu $+$ sang $-$ qua $x = \\sqrt{2} \\Rightarrow x = \\sqrt{2}$ là điểm cực đại, $y_{CĐ} = 2$.</p>
+        <p>- $y'$ đổi dấu $-$ sang $+$ qua $x = -\\sqrt{2} \\Rightarrow x = -\\sqrt{2}$ là điểm cực tiểu, $y_{CT} = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+
+<hr />
+
+<h2 id="iii-đọc-bảng-biến-thiên-và-đồ-thị">III. Đọc đồ thị f'(x) & Bài toán chứa tham số m</h2>
+
+<h3 id="1-phuong-phap-doc-do-thi-f-phay">1. Đọc đồ thị f'(x) & Hàm hợp (Phương pháp & 3 Ví dụ từ Dễ đến Khó)</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp đọc đồ thị đạo hàm y = f'(x) & Xét hàm hợp g(x) = f(u(x))</div>
+  <div class="content-box__body">
+    <p><strong>1. Quy tắc xét dấu $f'(x)$ từ đồ thị $y = f'(x)$:</strong></p>
+    <ul>
+      <li>Khoảng đồ thị $y = f'(x)$ nằm <strong>phía trên trục hoành ($Ox$)</strong> $\\Rightarrow f'(x) > 0 \\Rightarrow$ Hàm số $f(x)$ <strong>đồng biến</strong>.</li>
+      <li>Khoảng đồ thị $y = f'(x)$ nằm <strong>phía dưới trục hoành ($Ox$)</strong> $\\Rightarrow f'(x) < 0 \\Rightarrow$ Hàm số $f(x)$ <strong>nghịch biến</strong>.</li>
+      <li>Giao điểm của đồ thị $y = f'(x)$ với trục hoành $Ox$ là nghiệm của phương trình $f'(x) = 0$.</li>
+    </ul>
+
+    <p><strong>2. Quy tắc xác định điểm cực trị của $f(x)$:</strong></p>
+    <ul>
+      <li>Điểm $x_0$ là điểm cực trị của $f(x) \\Leftrightarrow$ đồ thị $y = f'(x)$ <strong>cắt xuyên qua</strong> trục $Ox$ tại $x_0$ (nghiệm đơn/nghiệm bội lẻ).
+        <ul>
+          <li>Đổi dấu từ âm sang dương (từ dưới $Ox$ lên trên $Ox$) $\\Rightarrow x_0$ là <strong>điểm cực tiểu</strong>.</li>
+          <li>Đổi dấu từ dương sang âm (từ trên $Ox$ xuống dưới $Ox$) $\\Rightarrow x_0$ là <strong>điểm cực đại</strong>.</li>
+        </ul>
+      </li>
+      <li>Nếu đồ thị $y = f'(x)$ <strong>tiếp xúc</strong> với $Ox$ tại $x_0$ (nghiệm kép/nghiệm bội chẵn) mà không cắt qua $\\Rightarrow f'(x)$ không đổi dấu $\\Rightarrow x_0$ <strong>không phải điểm cực trị</strong>.</li>
+    </ul>
+
+    <p><strong>3. Phương pháp xét hàm hợp $g(x) = f(u(x))$:</strong></p>
+    <ul>
+      <li>Tính đạo hàm: $g'(x) = u'(x) \\cdot f'(u(x))$.</li>
+      <li>Cho $g'(x) = 0 \\Leftrightarrow u'(x) = 0$ hoặc $f'(u(x)) = 0$.</li>
+      <li>Lập bảng xét dấu $g'(x)$ hoặc giải bất phương trình $g'(x) > 0$ / $g'(x) < 0$ dựa trên khoảng xét dấu của $f'(u)$.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- VD 15: Đọc đồ thị f'(x) cơ bản (Mức Dễ) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 15 (Mức độ Dễ — Đọc đồ thị đạo hàm f'(x) cơ bản)</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ liên tục trên $\\mathbb{R}$ có đồ thị đạo hàm $y = f'(x)$ như hình vẽ bên dưới. Đồ thị $y = f'(x)$ cắt trục hoành tại hai điểm $x = -2$, $x = 3$ và tiếp xúc với trục hoành tại điểm $x = 1$.</p>
+    
+<div class="jxgbox-container" style="margin: 16px auto; max-width: 500px; text-align: center;">
+  <div id="jxg-board-ex15" class="jxgbox" style="width: 100%; height: 320px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị đạo hàm y = f'(x) tương tác JSXGraph.</em></p>
+</div>
+
+    <p>a) Tìm các khoảng đồng biến và nghịch biến của hàm số $y = f(x)$.</p>
+    <p>b) Xác định các điểm cực đại và cực tiểu của hàm số $y = f(x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Quan sát đồ thị $y = f'(x)$:</p>
+        <p>- Trên các khoảng $(-2; 1)$ và $(1; 3)$, đồ thị $f'(x)$ nằm hoàn toàn phía trên trục hoành $Ox \\Rightarrow f'(x) > 0$.</p>
+        <p>- Trên các khoảng $(-\\infty; -2)$ và $(3; +\\infty)$, đồ thị $f'(x)$ nằm hoàn toàn phía dưới trục hoành $Ox \\Rightarrow f'(x) < 0$.</p>
+        <p>- Phương trình $f'(x) = 0 \\Leftrightarrow x = -2, x = 1, x = 3$.</p>
+        <p>• <strong>Kết luận câu a (Tính đơn điệu):</strong> Hàm số $y = f(x)$ đồng biến trên các khoảng $(-2; 1)$ và $(1; 3)$ (hay đồng biến trên khoảng $(-2; 3)$); nghịch biến trên các khoảng $(-\\infty; -2)$ và $(3; +\\infty)$.</p>
+        <p>• <strong>Kết luận câu b (Cực trị):</strong></p>
+        <p>- Tại $x = -2$: $f'(x)$ đổi dấu từ âm sang dương khi qua $x = -2 \\Rightarrow x = -2$ là <strong>điểm cực tiểu</strong>.</p>
+        <p>- Tại $x = 1$: đồ thị tiếp xúc với $Ox$ (nghiệm kép), $f'(x)$ không đổi dấu khi đi qua $x = 1 \\Rightarrow x = 1$ <strong>không phải điểm cực trị</strong>.</p>
+        <p>- Tại $x = 3$: $f'(x)$ đổi dấu từ dương sang âm khi qua $x = 3 \\Rightarrow x = 3$ là <strong>điểm cực đại</strong>.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 16: Đọc đồ thị f'(x) cho hàm hợp g(x) = f(u(x)) (Mức TB) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 16 (Mức độ Trung bình — Xét tính đơn điệu & cực trị hàm hợp g(x) = f(3 - 2x))</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ có đồ thị đạo hàm $y = f'(x)$ như hình vẽ bên dưới (cắt trục $Ox$ tại 3 điểm phân biệt $x = -1$, $x = 1$, $x = 4$). Tìm các khoảng đơn điệu và các điểm cực trị của hàm số $g(x) = f(3 - 2x)$.</p>
+
+<div class="jxgbox-container" style="margin: 16px auto; max-width: 500px; text-align: center;">
+  <div id="jxg-board-ex16" class="jxgbox" style="width: 100%; height: 320px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị đạo hàm y = f'(x) cắt Ox tại -1, 1, 4.</em></p>
+</div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đạo hàm hàm hợp: $g'(x) = (3 - 2x)' \\cdot f'(3 - 2x) = -2 f'(3 - 2x)$.</p>
+        <p>• Tìm nghiệm $g'(x) = 0 \\Leftrightarrow f'(3 - 2x) = 0$. Dựa vào đồ thị $y = f'(x)$:</p>
+        <p>$$f'(u) = 0 \\Leftrightarrow \\left[ \\begin{array}{l} u = -1 \\\\ u = 1 \\\\ u = 4 \\end{array} \\right. \\Leftrightarrow \\left[ \\begin{array}{l} 3 - 2x = -1 \\\\ 3 - 2x = 1 \\\\ 3 - 2x = 4 \\end{array} \\right. \\Leftrightarrow \\left[ \\begin{array}{l} x = 2 \\\\ x = 1 \\\\ x = -\\frac{1}{2} \\end{array} \\right.$$</p>
+        <p>• Xét bất phương trình $g'(x) > 0 \\Leftrightarrow -2 f'(3 - 2x) > 0 \\Leftrightarrow f'(3 - 2x) < 0$.</p>
+        <p>• Từ đồ thị $y = f'(x)$, ta thấy $f'(u) < 0$ khi $u < -1$ hoặc $1 < u < 4$. Do đó:</p>
+        <p>$$\\left[ \\begin{array}{l} 3 - 2x < -1 \\\\ 1 < 3 - 2x < 4 \\end{array} \\right. \\Leftrightarrow \\left[ \\begin{array}{l} -2x < -4 \\\\ -2 < -2x < 1 \\end{array} \\right. \\Leftrightarrow \\left[ \\begin{array}{l} x > 2 \\\\ -\\frac{1}{2} < x < 1 \\end{array} \\right.$$</p>
+        <p>• <strong>Kết luận:</strong></p>
+        <p>- Hàm số $g(x)$ đồng biến trên các khoảng $\\left(-\\frac{1}{2}; 1\\right)$ và $(2; +\\infty)$.</p>
+        <p>- Hàm số $g(x)$ nghịch biến trên các khoảng $\\left(-\\infty; -\\frac{1}{2}\\right)$ và $(1; 2)$.</p>
+        <p>- Hàm số $g(x)$ có 3 điểm cực trị: Điểm cực đại $x = 1$; các điểm cực tiểu $x = -\\frac{1}{2}$ và $x = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 17: Tương quan 2 đồ thị g(x) = f(x) - h(x) (Mức Khó) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 17 (Mức độ Khó — Tương quan đồ thị giải bài toán g(x) = f(x) - h(x))</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ có đạo hàm liên tục trên $\\mathbb{R}$. Đồ thị của hàm số đạo hàm $y = f'(x)$ và parabol $y = x^2 - 1$ cắt nhau tại 3 điểm có hoành độ lần lượt là $x = -1$, $x = 1$, $x = 3$ như hình vẽ dưới đây.</p>
+
+<div class="jxgbox-container" style="margin: 16px auto; max-width: 500px; text-align: center;">
+  <div id="jxg-board-ex17" class="jxgbox" style="width: 100%; height: 340px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Tương quan hai đồ thị y = f'(x) và Parabol y = x² - 1 tương tác JSXGraph.</em></p>
+</div>
+
+    <p>Tìm các khoảng đơn điệu và các điểm cực trị của hàm số $g(x) = f(x) - \\frac{1}{3}x^3 + x + 2026$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tính đạo hàm: $g'(x) = f'(x) - (x^2 - 1)$.</p>
+        <p>• Nhận xét ý nghĩa hình học của $g'(x)$:</p>
+        <p>- $g'(x) > 0 \\Leftrightarrow f'(x) > x^2 - 1 \\Leftrightarrow$ Đồ thị $y = f'(x)$ nằm <strong>phía trên</strong> parabol $y = x^2 - 1$.</p>
+        <p>- $g'(x) < 0 \\Leftrightarrow f'(x) < x^2 - 1 \\Leftrightarrow$ Đồ thị $y = f'(x)$ nằm <strong>phía dưới</strong> parabol $y = x^2 - 1$.</p>
+        <p>- $g'(x) = 0 \\Leftrightarrow f'(x) = x^2 - 1 \\Leftrightarrow x = -1, x = 1, x = 3$.</p>
+        <p>• Dựa vào hình vẽ tương quan giữa hai đồ thị:</p>
+        <p>- Khi $x \\in (-1; 1) \\cup (3; +\\infty)$: Đồ thị $f'(x)$ nằm phía trên parabol $y = x^2 - 1 \\Rightarrow g'(x) > 0$.</p>
+        <p>- Khi $x \\in (-\\infty; -1) \\cup (1; 3)$: Đồ thị $f'(x)$ nằm phía dưới parabol $y = x^2 - 1 \\Rightarrow g'(x) < 0$.</p>
+        <p>• <strong>Kết luận:</strong></p>
+        <p>- Hàm số $g(x)$ đồng biến trên các khoảng $(-1; 1)$ và $(3; +\\infty)$.</p>
+        <p>- Hàm số $g(x)$ nghịch biến trên các khoảng $(-\\infty; -1)$ và $(1; 3)$.</p>
+        <p>- Hàm số $g(x)$ có 3 điểm cực trị: Cực đại tại $x = 1$; các điểm cực tiểu tại $x = -1$ và $x = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- PHẦN 2: BÀI TOÁN THAM SỐ M -->
+<h3 id="2-phuong-phap-bai-toan-tham-so-m">2. Bài toán chứa tham số m (Phương pháp & 3 Ví dụ từ Dễ đến Khó)</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải bài toán đơn điệu & cực trị chứa tham số m</div>
+  <div class="content-box__body">
+    <p><strong>Dạng 1: Hàm bậc ba $y = ax^3 + bx^2 + cx + d$ ($a \\ne 0$)</strong></p>
+    <ul>
+      <li>$y' = 3ax^2 + 2bx + c$.</li>
+      <li>Đồng biến trên $\\mathbb{R} \\Leftrightarrow y' \\ge 0, \\forall x \\in \\mathbb{R} \\Leftrightarrow \\begin{cases} a > 0 \\\\ \\Delta' = b^2 - 3ac \\le 0 \\end{cases}$.</li>
+      <li>Nghịch biến trên $\\mathbb{R} \\Leftrightarrow y' \\le 0, \\forall x \\in \\mathbb{R} \\Leftrightarrow \\begin{cases} a < 0 \\\\ \\Delta' = b^2 - 3ac \\le 0 \\end{cases}$.</li>
+      <li>Có 2 điểm cực trị $\\Leftrightarrow \\Delta' = b^2 - 3ac > 0$. Không có cực trị $\\Leftrightarrow \\Delta' \\le 0$.</li>
+    </ul>
+
+    <p><strong>Dạng 2: Hàm nhất biến $y = \\frac{ax+b}{cx+d}$ ($c \\ne 0$) trên khoảng $(K)$</strong></p>
+    <ul>
+      <li>$y' = \\frac{ad - bc}{(cx+d)^2}$. Nghiệm của mẫu số là $x_0 = -\\frac{d}{c}$.</li>
+      <li>Hàm số đồng biến trên khoảng $K \\Leftrightarrow \\begin{cases} ad - bc > 0 \\\\ x_0 = -\\frac{d}{c} \\notin K \\end{cases}$.</li>
+      <li>Hàm số nghịch biến trên khoảng $K \\Leftrightarrow \\begin{cases} ad - bc < 0 \\\\ x_0 = -\\frac{d}{c} \\notin K \\end{cases}$.</li>
+    </ul>
+
+    <p><strong>Dạng 3: Hàm trùng phương $y = ax^4 + bx^2 + c$ ($a \\ne 0$)</strong></p>
+    <ul>
+      <li>Có 3 điểm cực trị $\\Leftrightarrow a \\cdot b < 0$. Có đúng 1 điểm cực trị $\\Leftrightarrow a \\cdot b \\ge 0$.</li>
+      <li>Tọa độ 3 điểm cực trị khi $ab < 0$: $A(0; c)$, $B\\left(-\\sqrt{-\\frac{b}{2a}}; c - \\frac{b^2}{4a}\\right)$, $C\\left(\\sqrt{-\\frac{b}{2a}}; c - \\frac{b^2}{4a}\\right)$.</li>
+      <li>Công thức giải nhanh hình học cực trị:
+        <ul>
+          <li>Tam giác cực trị $ABC$ vuông cân tại $A \\Leftrightarrow b^3 + 8a = 0$.</li>
+          <li>Tam giác cực trị $ABC$ đều $\\Leftrightarrow b^3 + 24a = 0$.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <p><strong>Dạng 4: Phương pháp Cô lập tham số $m$</strong></p>
+    <ul>
+      <li>Đưa bất phương trình về dạng $m \\ge g(x), \\forall x \\in K \\Leftrightarrow m \\ge \\max_{K} g(x)$.</li>
+      <li>Hoặc $m \\le g(x), \\forall x \\in K \\Leftrightarrow m \\le \\min_{K} g(x)$.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- VD 18: Tham số m hàm bậc 3 (Mức Dễ) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 18 (Mức độ Dễ — Tìm m để hàm bậc ba đơn điệu trên R)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y = \\frac{1}{3}x^3 - (m-1)x^2 + (m+1)x + 3$ đồng biến trên khoảng $(-\\infty; +\\infty)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = \\mathbb{R}$.</p>
+        <p>• Đạo hàm: $y' = x^2 - 2(m-1)x + (m+1)$.</p>
+        <p>• Hàm số đồng biến trên $\\mathbb{R} \\Leftrightarrow y' \\ge 0, \\forall x \\in \\mathbb{R}$.</p>
+        <p>• Vì hệ số $a = 1 > 0$, tam thức bậc hai $y' \\ge 0, \\forall x \\in \\mathbb{R} \\Leftrightarrow \\Delta' \\le 0$.</p>
+        <p>• Tính biệt thức thu gọn:</p>
+        <p>$$\\Delta' = [-(m-1)]^2 - 1 \\cdot (m+1) = m^2 - 2m + 1 - m - 1 = m^2 - 3m$$</p>
+        <p>• Bất phương trình $\\Delta' \\le 0 \\Leftrightarrow m^2 - 3m \\le 0 \\Leftrightarrow 0 \\le m \\le 3$.</p>
+        <p>• <strong>Kết luận:</strong> $m \\in [0; 3]$ là tập hợp tất cả các giá trị cần tìm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 19: Tham số m hàm nhất biến trên khoảng (Mức TB) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 19 (Mức độ Trung bình — Tìm m để hàm nhất biến đơn điệu trên khoảng)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y = \\frac{mx - 4}{m - x}$ đồng biến trên khoảng $(2; +\\infty)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Viết lại hàm số: $y = \\frac{mx - 4}{-x + m}$. Tập xác định: $D = \\mathbb{R} \\setminus \\{m\\}$.</p>
+        <p>• Đạo hàm: $y' = \\frac{m \\cdot m - (-4)(-1)}{(-x + m)^2} = \\frac{m^2 - 4}{(m - x)^2}$.</p>
+        <p>• Để hàm số đồng biến trên khoảng $(2; +\\infty)$, ta phải có 2 điều kiện đồng thời:</p>
+        <p>1) Đạo hàm luôn dương: $y' > 0, \\forall x \\in (2; +\\infty) \\Leftrightarrow m^2 - 4 > 0 \\Leftrightarrow \\left[ \\begin{array}{l} m > 2 \\\\ m < -2 \\end{array} \\right.$.</p>
+        <p>2) Điểm gián đoạn $x = m$ không thuộc khoảng $(2; +\\infty) \\Leftrightarrow m \\notin (2; +\\infty) \\Leftrightarrow m \\le 2$.</p>
+        <p>• Kết hợp cả 2 điều kiện:</p>
+        <p>$$\\begin{cases} \\left[ \\begin{array}{l} m > 2 \\\\ m < -2 \\end{array} \\right. \\\\ m \\le 2 \\end{cases} \\Leftrightarrow m < -2$$</p>
+        <p>• <strong>Kết luận:</strong> Các giá trị tham số thỏa mãn là $m \\in (-\\infty; -2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 20: Tham số m cực trị trùng phương vuông cân (Mức Khó) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 20 (Mức độ Khó — Cực trị hàm trùng phương có yếu tố hình học tam giác vuông cân)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các giá trị của tham số $m$ để hàm số trùng phương $y = x^4 - 2(m+1)x^2 + m^2$ có 3 điểm cực trị $A, B, C$ tạo thành 3 đỉnh của một tam giác vuông cân.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đạo hàm: $y' = 4x^3 - 4(m+1)x = 4x[x^2 - (m+1)]$.</p>
+        <p>• Hàm số có 3 điểm cực trị $\\Leftrightarrow y' = 0$ có 3 nghiệm phân biệt $\\Leftrightarrow m + 1 > 0 \\Leftrightarrow m > -1$.</p>
+        <p>• Tọa độ 3 điểm cực trị khi $m > -1$ là:</p>
+        <p>- $A(0; m^2)$ (điểm cực đại nằm trên trục $Oy$).</p>
+        <p>- $B(-\\sqrt{m+1}; -2m - 1)$ (điểm cực tiểu).</p>
+        <p>- $C(\\sqrt{m+1}; -2m - 1)$ (điểm cực tiểu).</p>
+        <p>• Tọa độ hai vectơ: $\\vec{AB} = \\left(-\\sqrt{m+1}; -(m+1)^2\\right)$, $\\vec{AC} = \\left(\\sqrt{m+1}; -(m+1)^2\\right)$.</p>
+        <p>• Dễ thấy $AB = AC$ nên tam giác $ABC$ luôn cân tại $A$. Do đó tam giác $ABC$ vuông cân tại $A \\Leftrightarrow \\vec{AB} \\cdot \\vec{AC} = 0$:</p>
+        <p>$$\\vec{AB} \\cdot \\vec{AC} = -(\\sqrt{m+1})^2 + (m+1)^4 = -(m+1) + (m+1)^4 = 0$$</p>
+        <p>• Do $m > -1 \\Rightarrow m + 1 > 0$, chia 2 tế cho $(m+1)$:</p>
+        <p>$$-1 + (m+1)^3 = 0 \\Leftrightarrow (m+1)^3 = 1 \\Leftrightarrow m + 1 = 1 \\Leftrightarrow m = 0 \\text{ (thỏa mãn } m > -1\\text{)}$$</p>
+        <p>• <em>Mẹo dùng công thức nhanh:</em> Hàm trùng phương $y = ax^4 + bx^2 + c$ có 3 cực trị tạo thành tam giác vuông cân $\\Leftrightarrow b^3 + 8a = 0 \\Leftrightarrow [-2(m+1)]^3 + 8(1) = 0 \\Leftrightarrow -8(m+1)^3 + 8 = 0 \\Leftrightarrow m = 0$.</p>
+        <p>• <strong>Kết luận:</strong> $m = 0$ là giá trị duy nhất cần tìm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-ứng-dụng-thực-tế">IV. Ứng dụng bài toán thực tế (5 ví dụ nâng cao)</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải bài toán thực tế (Tối ưu hóa)</div>
+  <div class="content-box__body">
+    <p><strong>Bước 1:</strong> Chọn biến số thích hợp $x$ và tìm miền xác định (khoảng thực tế) cho $x$.</p>
+    <p><strong>Bước 2:</strong> Thiết lập biểu thức hàm số $f(x)$ đại diện cho đại lượng cần tối ưu (lợi nhuận, diện tích, thể tích, chi phí, thời gian,...).</p>
+    <p><strong>Bước 3:</strong> Tính đạo hàm $f'(x)$, tìm điểm cực trị và xét giá trị lớn nhất / nhỏ nhất trên miền xác định.</p>
+    <p><strong>Bước 4:</strong> Trả lời câu hỏi và đưa ra kết luận ý nghĩa thực tế.</p>
+  </div>
+</div>
+
+<!-- Ví dụ 21: Kinh tế - Lợi nhuận -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 21 (Bài toán Kinh tế — Tối ưu hóa lợi nhuận sản xuất)</div>
+  <div class="content-box__body">
+    <p>Một công ty công nghệ sản xuất một loại thiết bị điện tử. Chi phí sản xuất $x$ sản phẩm trong một tháng được cho bởi hàm số $C(x) = 0{,}05x^2 + 20x + 500$ (đơn vị: triệu đồng). Giá bán mỗi sản phẩm phụ thuộc vào số lượng sản xuất theo công thức $p(x) = 100 - 0{,}05x$ (triệu đồng/sản phẩm). Biết khả năng sản xuất tối đa của xưởng là $800$ sản phẩm/tháng. Tìm số sản phẩm $x$ công ty nên sản xuất mỗi tháng để lợi nhuận thu được là lớn nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Miền xác định của biến số: $x \\in (0; 800]$, $x \\in \\mathbb{N}^*$.</p>
+        <p>• Doanh thu bán $x$ sản phẩm là: $R(x) = x \\cdot p(x) = x(100 - 0{,}05x) = 100x - 0{,}05x^2$ (triệu đồng).</p>
+        <p>• Lợi nhuận thu được là: $L(x) = R(x) - C(x) = (100x - 0{,}05x^2) - (0{,}05x^2 + 20x + 500) = -0{,}1x^2 + 80x - 500$.</p>
+        <p>• Đạo hàm hàm lợi nhuận: $L'(x) = -0{,}2x + 80$.</p>
+        <p>• Cho $L'(x) = 0 \\Leftrightarrow -0{,}2x + 80 = 0 \\Leftrightarrow x = 400$ (thỏa mãn $0 < x \\le 800$).</p>
+        <p>• Vì $L''(x) = -0{,}2 < 0$ nên $L(x)$ đạt giá trị lớn nhất (cực đại) tại $x = 400$.</p>
+        <p>• <strong>Kết luận:</strong> Công ty nên sản xuất $400$ sản phẩm mỗi tháng để đạt lợi nhuận tối đa là $L(400) = -0{,}1(400)^2 + 80(400) - 500 = 15.500$ triệu đồng ($15{,}5$ tỷ đồng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 22: Kỹ thuật / Vật liệu - Thể tích hình trụ tối ưu -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 22 (Kỹ thuật — Tối ưu diện tích nguyên vật liệu bể nhiên liệu)</div>
+  <div class="content-box__body">
+    <p>Một xưởng cơ khí cần gia công một bể chứa nhiên liệu bằng thép có dạng hình trụ không nắp với thể tích cố định $V = 1000\\pi$ m³. Tìm bán kính đáy $r$ và chiều cao $h$ của bể trụ sao cho tổng diện tích thép cần dùng (diện tích đáy và diện tích xung quanh) là nhỏ nhất để tiết kiệm chi phí nguyên vật liệu.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $r > 0$ là bán kính đáy và $h > 0$ là chiều cao bể trụ (mét).</p>
+        <p>• Thể tích bể trụ không nắp: $V = \\pi r^2 h = 1000\\pi \\Rightarrow h = \\frac{1000}{r^2}$.</p>
+        <p>• Diện tích thép cần dùng (đáy tròn + xung quanh): $S(r) = S_{\\text{đáy}} + S_{xq} = \\pi r^2 + 2\\pi r h = \\pi r^2 + 2\\pi r \\left(\\frac{1000}{r^2}\\right) = \\pi r^2 + \\frac{2000\\pi}{r}$ ($r > 0$).</p>
+        <p>• Tính đạo hàm: $S'(r) = 2\\pi r - \\frac{2000\\pi}{r^2} = \\pi \\cdot \\frac{2r^3 - 2000}{r^2}$.</p>
+        <p>• Cho $S'(r) = 0 \\Leftrightarrow 2r^3 - 2000 = 0 \\Leftrightarrow r^3 = 1000 \\Leftrightarrow r = 10$ m.</p>
+        <p>• Bảng biến thiên cho thấy $S'(r) < 0$ với $0 < r < 10$ và $S'(r) > 0$ với $r > 10$. Do đó $S(r)$ đạt giá trị nhỏ nhất tại $r = 10$ m.</p>
+        <p>• Chiều cao tương ứng: $h = \\frac{1000}{10^2} = 10$ m.</p>
+        <p>• <strong>Kết luận:</strong> Bể nhiên liệu có bán kính đáy $r = 10$ m và chiều cao $h = 10$ m (tức bán kính bằng chiều cao) sẽ tốn ít thép nhất với diện tích tối thiểu $S_{min} = 300\\pi \\approx 942{,}48$ m².</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 23: Vật lý - Chuyển động cực đại -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 23 (Vật lý — Tìm vận tốc cực đại của chuyển động)</div>
+  <div class="content-box__body">
+    <p>Một mô hình tên lửa nước chuyển động theo quy luật phương trình quãng đường $s(t) = -t^3 + 9t^2 + 12t$ (trong đó $t$ là thời gian tính bằng giây từ lúc bắt đầu phóng, $t \\ge 0$, và $s(t)$ tính bằng mét). Tìm thời điểm $t$ mà vận tốc tên lửa đạt giá trị lớn nhất và giá trị vận tốc cực đại đó.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vận tốc tức thời của chuyển động là đạo hàm của quãng đường theo thời gian: $v(t) = s'(t) = -3t^2 + 18t + 12$ (m/s) với $t \\ge 0$.</p>
+        <p>• Để tìm thời điểm $t$ vận tốc $v(t)$ đạt GTLN, ta xét đạo hàm của $v(t)$: $v'(t) = -6t + 18$.</p>
+        <p>• Cho $v'(t) = 0 \\Leftrightarrow -6t + 18 = 0 \\Leftrightarrow t = 3$ giây.</p>
+        <p>• Vì $v''(t) = -6 < 0$ nên hàm vận tốc $v(t)$ đạt cực đại (và đạt GTLN) tại $t = 3$ s.</p>
+        <p>• Vận tốc cực đại của tên lửa là: $v_{max} = v(3) = -3(3)^2 + 18(3) + 12 = -27 + 54 + 12 = 39$ m/s.</p>
+        <p>• <strong>Kết luận:</strong> Tại thời điểm $t = 3$ giây kể từ lúc phóng, tên lửa đạt vận tốc lớn nhất là $39$ m/s ($140{,}4$ km/h).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 24: Giao thông & Chi phí nhiên liệu -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 24 (Giao thông — Tối ưu tổng chi phí vận tải đường dài)</div>
+  <div class="content-box__body">
+    <p>Một xe tải chở hàng chạy từ kho A đến kho B trên chặng đường dài $200$ km với vận tốc không đổi $v$ (km/h) nằm trong khoảng $[40; 100]$. Biết chi phí nhiên liệu cho mỗi giờ chạy xe phụ thuộc vào vận tốc theo biểu thức $F(v) = \\frac{v^2}{300} + 12$ (nghìn đồng/giờ). Tiền công cố định trả cho tài xế là $80$ nghìn đồng cho mỗi giờ lái xe. Tìm vận tốc $v$ để tổng chi phí chuyến đi là nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thời gian để xe chạy hết chặng đường $200$ km với vận tốc $v$ là: $t = \\frac{200}{v}$ (giờ).</p>
+        <p>• Tổng chi phí mỗi giờ bao gồm chi phí nhiên liệu và tiền công tài xế: $C_{1h}(v) = F(v) + 80 = \\left(\\frac{v^2}{300} + 12\\right) + 80 = \\frac{v^2}{300} + 92$ (nghìn đồng/giờ).</p>
+        <p>• Tổng chi phí toàn bộ chuyến đi $200$ km là: $C(v) = C_{1h}(v) \\cdot t = \\left(\\frac{v^2}{300} + 92\\right) \\cdot \\frac{200}{v} = \\frac{200v}{300} + \\frac{18400}{v} = \\frac{2}{3}v + \\frac{18400}{v}$ (nghìn đồng) với $v \\in [40; 100]$.</p>
+        <p>• Đạo hàm chi phí: $C'(v) = \\frac{2}{3} - \\frac{18400}{v^2} = \\frac{2v^2 - 55200}{3v^2}$.</p>
+        <p>• Cho $C'(v) = 0 \\Leftrightarrow 2v^2 = 55200 \\Leftrightarrow v^2 = 27600 \\Leftrightarrow v = \\sqrt{27600} = 20\\sqrt{69} \\approx 166{,}13$ km/h.</p>
+        <p>• Tuy nhiên $v \\in [40; 100]$. Trong đoạn $[40; 100]$, vì $v < 166{,}13$ nên $C'(v) < 0$ với mọi $v \\in [40; 100]$.</p>
+        <p>• Do $C'(v) < 0$ trên $[40; 100]$ nên hàm chi phí $C(v)$ nghịch biến liên tục trên đoạn $[40; 100]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 21: Xây dựng / Địa lý - Đường ống dẫn dầu tối ưu chi phí -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 21 (Địa lý & Xây dựng — Đường ống dẫn dầu kết hợp bờ biển và dưới biển)</div>
+  <div class="content-box__body">
+    <p>Một trạm lọc dầu A đặt trên đường bờ biển thẳng. Một giàn khoan dầu B nằm ở ngoài biển cách đường bờ biển một khoảng $BC = 6$ km ($C$ là chân đường vuông góc kẻ từ B xuống bờ biển). Khoảng cách từ trạm A đến C trên bờ biển là $10$ km. Người ta cần lắp đặt hệ thống ống dẫn dầu từ trạm A đến giàn khoan B bằng cách chạy ống dẫn trên bờ từ A đến một điểm D thuộc đoạn AC, sau đó chạy thẳng dưới biển từ D đến B. Chi phí lắp ống trên bờ là $30.000$ USD/km, chi phí dưới biển là $50.000$ USD/km. Xác định khoảng cách $AD$ để tổng chi phí lắp đặt đường ống dẫn dầu là nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đặt $CD = x$ (km) với $0 \\le x \\le 10$. Khoảng cách trên bờ $AD = 10 - x$ (km).</p>
+        <p>• Khoảng cách dưới biển $DB$ tính theo định lý Pitago trong tam giác vuông $BCD$: $DB = \\sqrt{BC^2 + CD^2} = \\sqrt{6^2 + x^2} = \\sqrt{36 + x^2}$ (km).</p>
+        <p>• Tổng chi phí lắp đặt (đơn vị: nghìn USD): $f(x) = 30(10 - x) + 50\\sqrt{36 + x^2} = 300 - 30x + 50\\sqrt{36 + x^2}$ với $x \\in [0; 10]$.</p>
+        <p>• Tính đạo hàm: $f'(x) = -30 + 50 \\cdot \\frac{x}{\\sqrt{36 + x^2}} = \\frac{50x - 30\\sqrt{36 + x^2}}{\\sqrt{36 + x^2}}$.</p>
+        <p>• Cho $f'(x) = 0 \\Leftrightarrow 50x = 30\\sqrt{36 + x^2} \\Leftrightarrow 5x = 3\\sqrt{36 + x^2} \\Leftrightarrow 25x^2 = 9(36 + x^2) \\Leftrightarrow 16x^2 = 324 \\Leftrightarrow x^2 = 20{,}25 \\Leftrightarrow x = 4{,}5$ km.</p>
+        <p>• So sánh giá trị $f(x)$ tại các điểm ranh giới và điểm cực trị:</p>
+        <p>- $f(0) = 300 + 50(6) = 600$ nghìn USD.</p>
+        <p>- $f(4{,}5) = 300 - 30(4{,}5) + 50\\sqrt{36 + 20{,}25} = 165 + 50(7{,}5) = 165 + 375 = 540$ nghìn USD.</p>
+        <p>- $f(10) = 300 - 300 + 50\\sqrt{136} \\approx 583{,}1$ nghìn USD.</p>
+        <p>• Vậy chi phí nhỏ nhất là $540.000$ USD khi $CD = 4{,}5$ km $\\Rightarrow AD = 10 - 4{,}5 = 5{,}5$ km.</p>
+        <p>• <strong>Kết luận:</strong> Cần đặt điểm D cách trạm A một khoảng $AD = 5{,}5$ km trên bờ biển để tổng chi phí lắp đặt là tối ưu nhất ($540.000$ USD).</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `
+<hr />
+<h2 id="bai-tap-tu-luan">📝 VI. Bài tập tự luận tổng hợp (Bài lớn có nhiều câu nhỏ)</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Rèn luyện tư duy (5 Bài lớn — 24 câu hỏi nhỏ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- BÀI 1 -->
+    <p><strong>Bài 1 (Xét chiều biến thiên của các hàm số).</strong> Xét chiều biến thiên và tìm các khoảng đơn điệu của các hàm số sau:</p>
+    <p>a) $y = -x^3 + 3x^2 - 4x + 1$</p>
+    <p>b) $y = x^4 - 2x^2 + 3$</p>
+    <p>c) $y = \\frac{3x + 1}{1 - x}$</p>
+    <p>d) $y = \\frac{x^2 - 3x + 2}{x + 1}$</p>
+    <p>e) $y = \\sqrt{2x - x^2}$</p>
+    <p>f) $y = 2\\sin x - x$ trên khoảng $(0; \\pi)$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $y' = -3x^2 + 6x - 4$. Ta có $\\Delta' = 9 - 12 = -3 < 0$ và $a = -3 < 0 \\Rightarrow y' < 0, \\forall x \\in \\mathbb{R}$. Vậy hàm số nghịch biến trên toàn bộ $\\mathbb{R}$.</p>
+        <p><strong>b)</strong> $y' = 4x^3 - 4x = 4x(x^2 - 1) = 0 \\Leftrightarrow x = 0, x = \\pm 1$. Hàm số đồng biến trên $(-1; 0)$ và $(1; +\\infty)$; nghịch biến trên $(-\\infty; -1)$ và $(0; 1)$.</p>
+        <p><strong>c)</strong> $y = \\frac{-3x - 1}{x - 1} \\Rightarrow y' = \\frac{-3(-1) - (-1)(1)}{(x-1)^2} = \\frac{4}{(x-1)^2} > 0, \\forall x \\ne 1$. Hàm số đồng biến trên từng khoảng $(-\\infty; 1)$ và $(1; +\\infty)$.</p>
+        <p><strong>d)</strong> $y = x - 4 + \\frac{6}{x+1} \\Rightarrow y' = 1 - \\frac{6}{(x+1)^2} = \\frac{x^2 + 2x - 5}{(x+1)^2} = 0 \\Leftrightarrow x = -1 \\pm \\sqrt{6}$. Đồng biến trên $(-\\infty; -1-\\sqrt{6})$ và $(-1+\\sqrt{6}; +\\infty)$; nghịch biến trên $(-1-\\sqrt{6}; -1)$ và $(-1; -1+\\sqrt{6})$.</p>
+        <p><strong>e)</strong> TXĐ $D = [0; 2]$. Trên khoảng $(0; 2)$: $y' = \\frac{1-x}{\\sqrt{2x-x^2}} = 0 \\Leftrightarrow x = 1$. Đồng biến trên khoảng $(0; 1)$, nghịch biến trên khoảng $(1; 2)$.</p>
+        <p><strong>f)</strong> $y' = 2\\cos x - 1 = 0 \\Leftrightarrow \\cos x = \\frac{1}{2} \\Leftrightarrow x = \\frac{\\pi}{3}$ trên $(0; \\pi)$. Đồng biến trên $(0; \\frac{\\pi}{3})$, nghịch biến trên $(\\frac{\\pi}{3}; \\pi)$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 2 -->
+    <p><strong>Bài 2 (Tìm cực trị của các hàm số).</strong> Tìm các điểm cực trị và giá trị cực trị tương ứng của các hàm số sau:</p>
+    <p>a) $y = x^3 - 3x^2 - 9x + 2$</p>
+    <p>b) $y = -x^4 + 4x^2 - 1$</p>
+    <p>c) $y = \\frac{x^2 + 4}{x}$</p>
+    <p>d) $y = x + \\sqrt{4 - x^2}$</p>
+    <p>e) $y = \\frac{\\ln x}{x^2}$</p>
+    <p>f) $y = \\sin^2 x - \\cos x$ trên khoảng $(0; \\pi)$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $y' = 3x^2 - 6x - 9 = 3(x+1)(x-3) = 0 \\Leftrightarrow x = -1, x = 3$. Cực đại tại $x = -1$ ($y_{CĐ} = 7$), cực tiểu tại $x = 3$ ($y_{CT} = -25$).</p>
+        <p><strong>b)</strong> $y' = -4x^3 + 8x = -4x(x^2 - 2) = 0 \\Leftrightarrow x = 0, x = \\pm \\sqrt{2}$. Cực đại tại $x = \\pm \\sqrt{2}$ ($y_{CĐ} = 3$), cực tiểu tại $x = 0$ ($y_{CT} = -1$).</p>
+        <p><strong>c)</strong> $y = x + \\frac{4}{x} \\Rightarrow y' = 1 - \\frac{4}{x^2} = 0 \\Leftrightarrow x = \\pm 2$. Cực đại tại $x = -2$ ($y_{CĐ} = -4$), cực tiểu tại $x = 2$ ($y_{CT} = 4$).</p>
+        <p><strong>d)</strong> TXĐ $[-2; 2]$. $y' = 1 - \\frac{x}{\\sqrt{4-x^2}} = 0 \\Leftrightarrow \\sqrt{4-x^2} = x \\Leftrightarrow x = \\sqrt{2}$ ($x > 0$). $y'$ đổi dấu $+$ sang $-$ qua $x = \\sqrt{2} \\Rightarrow$ Cực đại tại $x = \\sqrt{2}$ với $y_{CĐ} = 2\\sqrt{2}$.</p>
+        <p><strong>e)</strong> TXĐ $(0; +\\infty)$. $y' = \\frac{\\frac{1}{x} \\cdot x^2 - \\ln x \\cdot 2x}{x^4} = \\frac{1 - 2\\ln x}{x^3} = 0 \\Leftrightarrow \\ln x = \\frac{1}{2} \\Leftrightarrow x = \\sqrt{e}$. Cực đại tại $x = \\sqrt{e}$ với $y_{CĐ} = \\frac{1}{2e}$.</p>
+        <p><strong>f)</strong> $y = 1 - \\cos^2 x - \\cos x$. Đặt $t = \\cos x \\in (-1; 1)$. $y = 1 - t^2 - t \\Rightarrow y' = -2t - 1 = 0 \\Leftrightarrow t = -\\frac{1}{2} \\Leftrightarrow x = \\frac{2\\pi}{3}$. Cực đại tại $x = \\frac{2\\pi}{3}$ với $y_{CĐ} = \\frac{5}{4}$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 3 -->
+    <p><strong>Bài 3 (Bài toán chứa tham số $m$).</strong></p>
+    <p>a) Tìm $m$ để hàm số $y = \\frac{x^3}{3} - (m-1)x^2 + (m+1)x + 2$ đồng biến trên $\\mathbb{R}$.</p>
+    <p>b) Tìm $m$ để hàm số $y = \\frac{mx + 4}{x + m}$ nghịch biến trên khoảng $(1; +\\infty)$.</p>
+    <p>c) Tìm $m$ để hàm số $y = x^3 - 3mx^2 + 3(m^2 - 1)x + 1$ có 2 điểm cực trị $x_1, x_2$ thỏa mãn $x_1^2 + x_2^2 = 10$.</p>
+    <p>d) Tìm $m$ để hàm số trùng phương $y = x^4 - 2mx^2 + 2m - 1$ có 3 điểm cực trị tạo thành 3 đỉnh của một tam giác vuông cân.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $y' = x^2 - 2(m-1)x + (m+1) \\ge 0, \\forall x \\in \\mathbb{R} \\Leftrightarrow \\Delta' = (m-1)^2 - (m+1) \\le 0 \\Leftrightarrow m^2 - 3m \\le 0 \\Leftrightarrow 0 \\le m \\le 3$.</p>
+        <p><strong>b)</strong> TXĐ $D = \\mathbb{R} \\setminus \\{-m\\}$. $y' = \\frac{m^2 - 4}{(x+m)^2}$. Để nghịch biến trên $(1; +\\infty)$ cần: $\\begin{cases} m^2 - 4 < 0 \\\\ -m \\notin (1; +\\infty) \\end{cases} \\Leftrightarrow \\begin{cases} -2 < m < 2 \\\\ -m \\le 1 \\end{cases} \\Leftrightarrow \\begin{cases} -2 < m < 2 \\\\ m \\ge -1 \\end{cases} \\Leftrightarrow -1 \\le m < 2$.</p>
+        <p><strong>c)</strong> $y' = 3[x^2 - 2mx + (m^2 - 1)]$. Hàm số luôn có 2 điểm cực trị với mọi $m$ vì $\\Delta' = 1 > 0$. Vi-ét: $x_1 + x_2 = 2m, x_1 x_2 = m^2 - 1$. Ta có $x_1^2 + x_2^2 = (x_1+x_2)^2 - 2x_1 x_2 = 4m^2 - 2(m^2 - 1) = 2m^2 + 2 = 10 \\Leftrightarrow 2m^2 = 8 \\Leftrightarrow m = \\pm 2$.</p>
+        <p><strong>d)</strong> $y' = 4x^3 - 4mx = 4x(x^2 - m) = 0$. Hàm số có 3 điểm cực trị $\\Leftrightarrow m > 0$. Các điểm cực trị là $A(0; 2m-1)$, $B(-\\sqrt{m}; -m^2 + 2m - 1)$, $C(\\sqrt{m}; -m^2 + 2m - 1)$. Tam giác $ABC$ cân tại $A$. $ABC$ vuông cân tại $A \\Leftrightarrow \\vec{AB} \\cdot \\vec{AC} = 0 \\Leftrightarrow -\\sqrt{m} \\cdot \\sqrt{m} + (-m^2)^2 = 0 \\Leftrightarrow -m + m^4 = 0 \\Leftrightarrow m(m^3 - 1) = 0 \\Leftrightarrow m = 1$ (vì $m > 0$). Vậy $m = 1$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 4 -->
+    <p><strong>Bài 4 (Đọc biểu thức đạo hàm $f'(x)$).</strong></p>
+    <p>a) Cho hàm số $y = f(x)$ có đạo hàm $f'(x) = (x - 2)^2 (x + 1)^3 (x - 5)$. Tìm số điểm cực trị và điểm cực đại, cực tiểu của hàm số $y = f(x)$.</p>
+    <p>b) Cho hàm số $y = f(x)$ có đạo hàm $f'(x) = x(x-1)^2(x+2)$. Tìm các khoảng đồng biến và nghịch biến của hàm số hợp $g(x) = f(3 - x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $f'(x) = 0 \\Leftrightarrow x = 2$ (bội 2), $x = -1$ (bội 3 - nghiệm lẻ), $x = 5$ (nghiệm đơn). $f'(x)$ không đổi dấu qua $x = 2$. $f'(x) > 0$ khi $x \\in (-\\infty; -1) \\cup (5; +\\infty)$; $f'(x) < 0$ khi $x \\in (-1; 5)$. Kết luận: 2 điểm cực trị. Điểm cực đại $x = -1$, điểm cực tiểu $x = 5$.</p>
+        <p><strong>b)</strong> $g'(x) = (3-x)' \\cdot f'(3-x) = -f'(3-x)$. Xét $g'(x) > 0 \\Leftrightarrow f'(3-x) < 0$. Ta có $f'(u) = u(u-1)^2(u+2) < 0 \\Leftrightarrow u(u+2) < 0 \\Leftrightarrow -2 < u < 0$. Thay $u = 3-x$: $-2 < 3-x < 0 \\Leftrightarrow 3 < x < 5$. Vậy $g(x)$ đồng biến trên khoảng $(3; 5)$ và nghịch biến trên các khoảng $(-\\infty; 3)$ và $(5; +\\infty)$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 5 -->
+    <p><strong>Bài 5 (Ứng dụng thực tế tổng hợp nhiều câu nhỏ).</strong></p>
+    <p>a) Một nhà sản xuất thiết kế một vỏ hộp sữa dạng hình hộp chữ nhật không nắp có đáy là hình vuông cạnh $x$ (cm), chiều cao $h$ (cm) và thể tích chứa là $V = 216$ cm³. Tìm kích thước cạnh đáy $x$ để diện tích nguyên liệu làm hộp là nhỏ nhất.</p>
+    <p>b) Một xe khách chạy dịch vụ trên chặng đường $180$ km với vận tốc không đổi $v$ (km/h) ($40 \\le v \\le 90$). Chi phí nhiên liệu tính theo giờ là $F(v) = \\frac{v^2}{200} + 18$ (nghìn đồng/giờ), chi phí khấu hao xe và cầu đường cố định là $162$ nghìn đồng cho mỗi giờ chạy. Xác định vận tốc $v$ để tổng chi phí cho toàn chuyến đi là nhỏ nhất.</p>
+    <p>c) <em>(Tối ưu tầm nhìn)</em> Một bức tranh nghệ thuật cao $1{,}8$ m được treo thẳng đứng trên tường sao cho mép dưới của bức tranh cao hơn mắt người quan sát là $1{,}2$ m. Hỏi người quan sát phải đứng cách tường một khoảng $x$ (mét) bao nhiêu để góc nhìn bức tranh $\\theta$ là lớn nhất?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $V = x^2 h = 216 \\Rightarrow h = \\frac{216}{x^2}$. Diện tích hộp không nắp $S(x) = x^2 + 4xh = x^2 + \\frac{864}{x}$ ($x > 0$). $S'(x) = 2x - \\frac{864}{x^2} = 0 \\Leftrightarrow x^3 = 432 \\Leftrightarrow x = 6\\sqrt[3]{2} \\approx 7{,}56$ cm.</p>
+        <p><strong>b)</strong> Thời gian $t = \\frac{180}{v}$ (giờ). Tổng chi phí 1 giờ là $F(v) + 162 = \\frac{v^2}{200} + 180$. Tổng chi phí chuyến đi $C(v) = \\left(\\frac{v^2}{200} + 180\\right)\\frac{180}{v} = \\frac{9}{10}v + \\frac{32400}{v}$ với $v \\in [40; 90]$. $C'(v) = \\frac{9}{10} - \\frac{32400}{v^2} = 0 \\Leftrightarrow v^2 = 36000 \\Leftrightarrow v = 60\\sqrt{10} \\approx 189{,}7$ km/h. Vì $v \\in [40; 90]$ nên $C'(v) < 0$ với mọi $v \\in [40; 90]$. Do đó chi phí nhỏ nhất đạt được khi vận tốc cực đại $v = 90$ km/h với chi phí $C(90) = 81 + 360 = 441$ nghìn đồng ($441.000$ VNĐ).</p>
+        <p><strong>c)</strong> Mép dưới cao $1{,}2$ m, mép trên cao $1{,}2 + 1{,}8 = 3$ m so với tầm mắt. Góc nhìn $\\theta = \\arctan\\left(\\frac{3}{x}\\right) - \\arctan\\left(\\frac{1{,}2}{x}\\right)$. Sử dụng công thức hiệu $\\tan$: $\\tan\\theta = \\frac{\\frac{3}{x} - \\frac{1{,}2}{x}}{1 + \\frac{3}{x} \\cdot \\frac{1{,}2}{x}} = \\frac{1{,}8 x}{x^2 + 3{,}6}$. Để $\\theta$ lớn nhất thì $\\tan\\theta$ lớn nhất $\\Leftrightarrow f(x) = \\frac{x}{x^2 + 3{,}6}$ lớn nhất với $x > 0$. Ta có $f'(x) = \\frac{3{,}6 - x^2}{(x^2 + 3{,}6)^2} = 0 \\Leftrightarrow x = \\sqrt{3{,}6} = \\frac{3\\sqrt{10}}{5} \\approx 1{,}897$ m. Vậy người quan sát nên đứng cách tường khoảng $1{,}90$ m để có góc nhìn bức tranh lớn nhất.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || "Bài 1: Tính đơn điệu và cực trị của hàm số"}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || "Tính đơn điệu và cực trị của hàm số"} — SGK Toán 12 Kết nối tri thức.`}
+  grade={12}
+  chapterLabel={chapter?.title ||
+    "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số"}
+  activeSlug="chuong-1/bai-1-tinh-don-dieu-cuc-tri"
+  heroFrom="#7f1d1d"
+  heroTo="#991b1b"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 V. Bài tập trắc nghiệm tự luyện</h2>
+    <p>
+      Dưới đây là 10 câu hỏi trắc nghiệm tuyển chọn bao gồm 5 câu kiểm tra Tính
+      đơn điệu và 5 câu kiểm tra Cực trị của hàm số. Hệ thống sẽ hiển thị kết
+      quả và lời giải chi tiết ngay khi bạn chọn đáp án.
+    </p>
+    {
+      quizData && quizData.length > 0 && (
+        <QuizRenderer client:load items={quizData as any} />
+      )
+    }
+    <div set:html={tuLuanHtml} />
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">
+        Ngân hàng câu hỏi trắc nghiệm Tính đơn điệu & Cực trị
+      </h3>
+      <p class="quiz-cta-desc">
+        Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá
+        năng lực ngay!
+      </p>
+      <a
+        href="#ngan-hang-d1"
+        class="quiz-cta-btn"
+        style="background: linear-gradient(135deg, #7f1d1d, #991b1b); box-shadow: 0 6px 20px rgba(153, 27, 27, 0.4);"
+      >
+        🚀 Làm bài trắc nghiệm →
+      </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a
+          href="/hoc-toan/lop-12/"
+          class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev"
+          style="--nav-color:#991b1b;"
+        >
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Trang chính</span>
+            <span class="lmdx-lesson-nav__title">Toán 12</span>
+          </span>
+        </a>
+        <a
+          href="/hoc-toan/lop-12/chuong-1/bai-2-gtln-gtnn/"
+          class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next"
+          style="--nav-color:#991b1b;"
+        >
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title"
+              >Bài 2: Giá trị lớn nhất và giá trị nhỏ nhất của hàm số</span
+            >
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson1JSXGraph() {
+    if (typeof JXG === "undefined") {
+      setTimeout(initLesson1JSXGraph, 100);
+      return;
+    }
+
+    // Board 1: Monotonicity
+    if (document.getElementById("jxg-board-sec1")) {
+      const b1 = JXG.JSXGraph.initBoard("jxg-board-sec1", {
+        boundingbox: [-4, 7, 5, -6],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false,
+      });
+
+      const f_main = function (x) {
+        return (x * x * x) / 3 - x * x - 3 * x + 4;
+      };
+      const p1 = b1.create("functiongraph", [f_main, -4, -1], {
+        strokeColor: "#0284c7",
+        strokeWidth: 3,
+      });
+      const p2 = b1.create("functiongraph", [f_main, -1, 3], {
+        strokeColor: "#0284c7",
+        strokeWidth: 3,
+      });
+      const p3 = b1.create("functiongraph", [f_main, 3, 5], {
+        strokeColor: "#0284c7",
+        strokeWidth: 3,
+      });
+
+      const hoverGraph = () => {
+        p1.setAttribute({ strokeColor: "#16a34a" });
+        p2.setAttribute({ strokeColor: "#dc2626" });
+        p3.setAttribute({ strokeColor: "#16a34a" });
+      };
+      const outGraph = () => {
+        p1.setAttribute({ strokeColor: "#0284c7" });
+        p2.setAttribute({ strokeColor: "#0284c7" });
+        p3.setAttribute({ strokeColor: "#0284c7" });
+      };
+
+      p1.on("over", hoverGraph);
+      p1.on("out", outGraph);
+      p2.on("over", hoverGraph);
+      p2.on("out", outGraph);
+      p3.on("over", hoverGraph);
+      p3.on("out", outGraph);
+
+      b1.create("point", [-2.2, 3.25], {
+        name: "Đồng biến (f' > 0)",
+        color: "#16a34a",
+        size: 4,
+        fixed: true,
+        label: { offset: [-70, 15] },
+      });
+      b1.create("point", [1, 1.33], {
+        name: "Nghịch biến (f' < 0)",
+        color: "#dc2626",
+        size: 4,
+        fixed: true,
+        label: { offset: [10, -15] },
+      });
+      b1.create("point", [-1, 5.67], {
+        name: "x₀ (f'=0)",
+        color: "#d97706",
+        size: 4,
+        fixed: true,
+        label: { offset: [-20, 15] },
+      });
+      b1.create(
+        "segment",
+        [
+          [-1, 0],
+          [-1, 5.67],
+        ],
+        { dash: 2, strokeColor: "#d97706" },
+      );
+    }
+
+    // Board 2: Extrema
+    if (document.getElementById("jxg-board-sec2")) {
+      const b2 = JXG.JSXGraph.initBoard("jxg-board-sec2", {
+        boundingbox: [-3, 6, 3, -3],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false,
+      });
+      b2.create(
+        "functiongraph",
+        [
+          function (x) {
+            return x * x * x - 3 * x + 2;
+          },
+          -2.5,
+          2.2,
+        ],
+        { strokeColor: "#9333ea", strokeWidth: 3, name: "y = f(x)" },
+      );
+      b2.create("point", [-1, 4], {
+        name: "CỰC ĐẠI A(-1; 4)",
+        color: "#dc2626",
+        size: 5,
+        fixed: true,
+        label: { offset: [-50, 15] },
+      });
+      b2.create("point", [1, 0], {
+        name: "CỰC TIỂU B(1; 0)",
+        color: "#2563eb",
+        size: 5,
+        fixed: true,
+        label: { offset: [10, -15] },
+      });
+      b2.create(
+        "segment",
+        [
+          [-1, 0],
+          [-1, 4],
+        ],
+        { dash: 2, strokeColor: "#dc2626" },
+      );
+      b2.create(
+        "segment",
+        [
+          [0, 4],
+          [-1, 4],
+        ],
+        { dash: 2, strokeColor: "#dc2626" },
+      );
+      b2.create(
+        "line",
+        [
+          [-2.5, 4],
+          [2.5, 4],
+        ],
+        { strokeColor: "#dc2626", dash: 3, strokeWidth: 1.5 },
+      );
+      b2.create(
+        "line",
+        [
+          [-2.5, 0],
+          [2.5, 0],
+        ],
+        { strokeColor: "#2563eb", dash: 3, strokeWidth: 1.5 },
+      );
+    }
+
+    // Board 3: Ex 15 f'(x)
+    if (document.getElementById("jxg-board-ex15")) {
+      const b15 = JXG.JSXGraph.initBoard("jxg-board-ex15", {
+        boundingbox: [-3.5, 4, 4.5, -3],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false,
+      });
+      const f15 = function (x) {
+        return -0.15 * (x + 2) * Math.pow(x - 1, 2) * (x - 3);
+      };
+      b15.create("functiongraph", [f15, -3.2, 4.2], {
+        strokeColor: "#0284c7",
+        strokeWidth: 3,
+        name: "y = f'(x)",
+      });
+      b15.create("point", [-2, 0], {
+        name: "x = -2 (Cực tiểu)",
+        color: "#dc2626",
+        size: 4,
+        fixed: true,
+        label: { offset: [-40, -15] },
+      });
+      b15.create("point", [1, 0], {
+        name: "x = 1 (Nghiệm kép)",
+        color: "#d97706",
+        size: 4,
+        fixed: true,
+        label: { offset: [-30, 15] },
+      });
+      b15.create("point", [3, 0], {
+        name: "x = 3 (Cực đại)",
+        color: "#dc2626",
+        size: 4,
+        fixed: true,
+        label: { offset: [10, -15] },
+      });
+    }
+
+    // Board 4: Ex 16 f'(x) chain rule
+    if (document.getElementById("jxg-board-ex16")) {
+      const b16 = JXG.JSXGraph.initBoard("jxg-board-ex16", {
+        boundingbox: [-2.5, 4, 5.5, -4],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false,
+      });
+      const f16 = function (x) {
+        return 0.12 * (x + 1) * (x - 1) * (x - 4);
+      };
+      b16.create("functiongraph", [f16, -2.2, 5.2], {
+        strokeColor: "#e11d48",
+        strokeWidth: 3,
+        name: "y = f'(x)",
+      });
+      b16.create("point", [-1, 0], {
+        name: "x = -1",
+        color: "#2563eb",
+        size: 4,
+        fixed: true,
+        label: { offset: [-20, 15] },
+      });
+      b16.create("point", [1, 0], {
+        name: "x = 1",
+        color: "#2563eb",
+        size: 4,
+        fixed: true,
+        label: { offset: [-10, -15] },
+      });
+      b16.create("point", [4, 0], {
+        name: "x = 4",
+        color: "#2563eb",
+        size: 4,
+        fixed: true,
+        label: { offset: [10, 15] },
+      });
+    }
+
+    // Board 5: Ex 17 Tương quan đồ thị f'(x) và Parabol
+    if (document.getElementById("jxg-board-ex17")) {
+      const b17 = JXG.JSXGraph.initBoard("jxg-board-ex17", {
+        boundingbox: [-2.5, 10, 4.5, -3],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false,
+      });
+      b17.create(
+        "functiongraph",
+        [
+          function (x) {
+            return x * x - 1;
+          },
+          -2.2,
+          3.5,
+        ],
+        {
+          strokeColor: "#16a34a",
+          strokeWidth: 2.5,
+          dash: 2,
+          name: "y = x² - 1",
+        },
+      );
+      const f17 = function (x) {
+        return 0.25 * (x + 1) * (x - 1) * (x - 3) + (x * x - 1);
+      };
+      b17.create("functiongraph", [f17, -2.2, 3.5], {
+        strokeColor: "#db2777",
+        strokeWidth: 3,
+        name: "y = f'(x)",
+      });
+      b17.create("point", [-1, 0], {
+        name: "x = -1",
+        color: "#d97706",
+        size: 4,
+        fixed: true,
+        label: { offset: [-30, -15] },
+      });
+      b17.create("point", [1, 0], {
+        name: "x = 1",
+        color: "#d97706",
+        size: 4,
+        fixed: true,
+        label: { offset: [-10, 15] },
+      });
+      b17.create("point", [3, 8], {
+        name: "x = 3",
+        color: "#d97706",
+        size: 4,
+        fixed: true,
+        label: { offset: [10, 15] },
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLesson1JSXGraph);
+  } else {
+    initLesson1JSXGraph();
+  }
+</script>

@@ -1,0 +1,219 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-8-on-tap-chuong-8.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-8/on-tap-chuong-8'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-8/on-tap-chuong-8');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-tóm-tắt-lý-thuyết-trọng-tâm", "title": "I. Tóm tắt lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-quy-tắc-đếm-cơ-bản", "title": "1. Quy tắc đếm cơ bản", "level": 3 },
+  { "id": "2-hoán-vị-chỉnh-hợp-và-tổ-hợp", "title": "2. Hoán vị, Chỉnh hợp & Tổ hợp", "level": 3 },
+  { "id": "3-nhị-thức-newton", "title": "3. Nhị thức Newton bậc 4 và 5", "level": 3 },
+  { "id": "ii-dạng-toán-tổng-hợp-chương-viii", "title": "II. Dạng toán tổng hợp Chương VIII", "level": 2 },
+  { "id": "-dạng-1-các-bài-toán-đếm-tổ-hợp-thực-tế", "title": "🔷 Dạng 1: Các bài toán đếm thực tế", "level": 3 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-khai-triển-và-tìm-hệ-số-trong-nhị-thức-newton", "title": "🔷 Dạng 2: Khai triển & Tìm hệ số Nhị thức Newton", "level": 3 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp Chương VIII", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-lý-thuyết-trọng-tâm">I. Tóm tắt lý thuyết trọng tâm Chương VIII</h2>
+
+<h3 id="1-quy-tắc-đếm-cơ-bản">1. Quy tắc đếm cơ bản</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Quy tắc cộng & Quy tắc nhân</div>
+  <div class="content-box__body">
+    <p>• <strong>Quy tắc cộng:</strong> Phân thành các phương án độc lập $\\implies$ Tính tổng $m + n$.</p>
+    <p>• <strong>Quy tắc nhân:</strong> Thực hiện qua các công đoạn liên tiếp $\\implies$ Tính tích $m \\times n$.</p>
+  </div>
+</div>
+
+<h3 id="2-hoán-vị-chỉnh-hợp-và-tổ-hợp">2. Hoán vị, Chỉnh hợp & Tổ hợp</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Hoán vị, Chỉnh hợp, Tổ hợp</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Hoán vị $P_n$:</strong> Sắp xếp $n$ phần tử $\\implies P_n = n!$.</li>
+      <li><strong>Chỉnh hợp $A_n^k$:</strong> Chọn $k$ từ $n$ và xếp thứ tự $\\implies A_n^k = \\frac{n!}{(n-k)!}$.</li>
+      <li><strong>Tổ hợp $C_n^k$:</strong> Chọn $k$ từ $n$ không xếp thứ tự $\\implies C_n^k = \\frac{n!}{k!(n-k)!}$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="3-nhị-thức-newton">3. Nhị thức Newton bậc 4 và 5</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Khai triển Nhị thức Newton</div>
+  <div class="content-box__body">
+    <p>• $(a + b)^4 = a^4 + 4a^3b + 6a^2b^2 + 4ab^3 + b^4$.</p>
+    <p>• $(a + b)^5 = a^5 + 5a^4b + 10a^3b^2 + 10a^2b^3 + 5ab^4 + b^5$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-dạng-toán-tổng-hợp-chương-viii">II. Dạng toán tổng hợp Chương VIII</h2>
+
+<h3 id="-dạng-1-các-bài-toán-đếm-tổ-hợp-thực-tế">🔷 Dạng 1: Các bài toán đếm thực tế</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Một nhóm có 6 nam và 4 nữ. Chọn 5 người đi công tác sao cho có ít nhất 1 nữ. Có bao nhiêu cách chọn?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng số cách chọn 5 người bất kì từ 10 người: $C_{10}^5 = 252$ cách.</p>
+        <p>• Số cách chọn 5 người toàn nam (không có nữ nào): $C_6^5 = 6$ cách.</p>
+        <p>• Số cách chọn 5 người có ít nhất 1 nữ là $252 - 6 = 246$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Từ các chữ số $0, 1, 2, 3, 4, 5, 6$, có thể lập được bao nhiêu số tự nhiên gồm 4 chữ số khác nhau?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Gọi số cần tìm là $\\overline{abcd}$ ($a \\ne 0$):</p>
+        <p>• $a$ có 6 cách chọn (từ $\\{1,2,3,4,5,6\\}$).</p>
+        <p>• Chọn 3 chữ số còn lại $b, c, d$ có thứ tự từ 6 chữ số còn lại: $A_6^3 = 120$ cách.</p>
+        <p>• Số các số lập được là $6 \\times 120 = 720$ số.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h3 id="-dạng-2-khai-triển-và-tìm-hệ-số-trong-nhị-thức-newton">🔷 Dạng 2: Khai triển & Tìm hệ số Nhị thức Newton</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Tìm số hạng không chứa $x$ trong khai triển biểu thức $\\left(2x - \\frac{1}{x}\\right)^4$ (với $x \\ne 0$).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khai triển $\\left(2x - \\frac{1}{x}\\right)^4 = (2x)^4 - 4(2x)^3\\left(\\frac{1}{x}\\right) + 6(2x)^2\\left(\\frac{1}{x}\\right)^2 - 4(2x)\\left(\\frac{1}{x}\\right)^3 + \\left(\\frac{1}{x}\\right)^4$.</p>
+        <p>• Số hạng không chứa $x$ là số hạng thứ 3: $6(2x)^2\\left(\\frac{1}{x}\\right)^2 = 6 \\times 4 = 24$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $A_n^3 = 24 C_n^1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện $n \\ge 3, n \\in \\mathbb{N}^*$.</p>
+        <p>• PT $\\iff n(n-1)(n-2) = 24n \\iff (n-1)(n-2) = 24$ (do $n \\ge 3 > 0$).</p>
+        <p>$\\iff n^2 - 3n + 2 = 24 \\iff n^2 - 3n - 22 = 0 \\implies$ giải ra $n = 6$ (thỏa mãn).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp Chương VIII</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Chương VIII</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Giải bất phương trình: $C_n^2 - C_n^1 \\le 5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện: $n \\ge 2, n \\in \\mathbb{N}^*$.</p>
+        <p>• BPT $\\iff \\frac{n(n-1)}{2} - n \\le 5 \\iff n^2 - n - 2n \\le 10 \\iff n^2 - 3n - 10 \\le 0$.</p>
+        <p>• Nghiệm tam thức là $-2 \\le n \\le 5$. Kết hợp điều kiện $n \\ge 2$ và $n \\in \\mathbb{N}^* \\implies n \\in \\{2, 3, 4, 5\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập chương VIII'}
+  description={`Tóm tắt lý thuyết và bài tập tự luyện ${lesson?.title || 'Ôn tập chương VIII'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VIII: Đại số tổ hợp'}
+  activeSlug="chuong-8/on-tap-chuong-8"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức Ôn tập chương VIII. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập chương VIII</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-8/bai-25-nhi-thuc-newton/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 25: Nhị thức Newton</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-9/bai-26-bien-co-xac-suat/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 26: Biến cố và xác suất</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

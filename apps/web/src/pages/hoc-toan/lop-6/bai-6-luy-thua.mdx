@@ -1,0 +1,718 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 6: Lũy thừa với số mũ tự nhiên"
+description: "Khái niệm và tính chất của lũy thừa - Toán 6 KNTT Chương 1"
+grade: "Lớp 6"
+chapter: "Chương I: Tập hợp các số tự nhiên"
+currentSlug: "lop6/bai-6-luy-thua"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import PhepLuyThuaInteractive from '../../../components/hoc-toan/thcs/interactive/PhepLuyThuaInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Trong $2^5$, số $5$ được gọi là:",
+    option_a: "Cơ số",
+    option_b: "Số mũ",
+    option_c: "Lũy thừa",
+    option_d: "Tích",
+    correct_option: "B",
+    explanation: "Trong $2^5$, số $2$ là cơ số, số $5$ là số mũ.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $10^3$",
+    option_a: "$30$",
+    option_b: "$100$",
+    option_c: "$1000$",
+    option_d: "$10000$",
+    correct_option: "C",
+    explanation: "$10^3 = 10 \\times 10 \\times 10 = 1000$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $!a(2,3)!^!b(3,4)!$",
+    option_a: "$!tinh: !a! ** !b!!$",
+    option_b: "$!tinh: !a! * !b!!$",
+    option_c: "$!tinh: !a! + !b!!$",
+    option_d: "$!tinh: (!a! + 1) ** !b!!$",
+    correct_option: "A",
+    explanation: "$!a!^{!b!} = !tinh: !a! ** !b!!$.",
+    difficulty_level: "easy",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $2^3 \\times 2^4$ (viết kết quả dưới dạng lũy thừa)",
+    option_a: "$2^7$",
+    option_b: "$2^{12}$",
+    option_c: "$4^7$",
+    option_d: "$2^1$",
+    correct_option: "A",
+    explanation: "$2^3 \\times 2^4 = 2^{3+4} = 2^7$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $!a(2,3,5)!^!b(2,3)! \\times !a!^!c(3,4)!$",
+    option_a: "$!tinh: !a! ** (!b! + !c!)!$",
+    option_b: "$!tinh: !a! ** (!b! * !c!)!$",
+    option_c: "$!tinh: !a! ** (!b! + !c!) + 1!$",
+    option_d: "$!tinh: !a! ** (!b! + !c!) - 1!$",
+    correct_option: "A",
+    explanation: "$!a!^{!b!} \\times !a!^{!c!} = !a!^{!b! + !c!} = !tinh: !a! ** (!b! + !c!)!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $3^5 : 3^2$",
+    option_a: "$27$",
+    option_b: "$243$",
+    option_c: "$81$",
+    option_d: "$9$",
+    correct_option: "A",
+    explanation: "$3^5 : 3^2 = 3^{5-2} = 3^3 = 27$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính: $(!a:2:3!^!b(2,3)!)^3$",
+    option_a: "$!tinh: !a! ** (!b! * 3)!$",
+    option_b: "$!tinh: !a! ** (!b! + 3)!$",
+    option_c: "$!tinh: (!a! ** !b!) * 3!$",
+    option_d: "$!tinh: (!a! ** !b!) + 3!$",
+    correct_option: "A",
+    explanation: "$(!a!^{!b!})^3 = !a!^{!b! \\times 3} = !a!^{!tinh: !b! * 3!} = !tinh: !a! ** (!b! * 3)!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tính nhanh: $2^!b(3,4)! \\times 5^!b(3,4)!$",
+    option_a: "$!tinh: 10 ** !b!!$",
+    option_b: "$!tinh: 2 ** !b! + 5 ** !b!!$",
+    option_c: "$!tinh: 10 * !b!!$",
+    option_d: "$!tinh: 2 ** !b! * 5!$",
+    correct_option: "A",
+    explanation: "$2^{!b!} \\times 5^{!b!} = (2 \\times 5)^{!b!} = 10^{!b!} = !tinh: 10 ** !b!!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+
+  // ─── Phần 2: MSQ (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những đẳng thức nào đúng?",
+    option_a: "$2^3 \\times 2^4 = 2^7$",
+    option_b: "$3^5 : 3^2 = 3^3$",
+    option_c: "$(2^3)^2 = 2^6$",
+    option_d: "$2^3 + 2^2 = 2^5$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng theo quy tắc nhân, chia và lũy thừa của lũy thừa. D sai vì $2^3 + 2^2 = 8 + 4 = 12 \\ne 32 = 2^5$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Với $!a(2,3)!$ và $!b(2,3)!$, những đẳng thức nào đúng?",
+    option_a: "$!a!^{!b!} \\times !a!^{!tinh: !b! + 1!} = !a!^{!tinh: 2 * !b! + 1!}$",
+    option_b: "$!a!^{!b!} : !a!^{!tinh: !b! - 1!} = !a!$",
+    option_c: "$(!a!^{!b!})^{!tinh: !b! - 1!} = !a!^{!tinh: !b! * (!b! - 1)!}$",
+    option_d: "$!a!^{!b!} + !a!^{!tinh: !b! - 1!} = !a!^{!tinh: 2 * !b! - 1!}$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng theo quy tắc nhân, chia và lũy thừa của lũy thừa. D sai vì $!a!^{!b!} + !a!^{!tinh: !b! - 1!}$ không bằng một lũy thừa của $!a!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+
+  // ─── Phần 3: SA (2 câu) ─────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Tính: $!a(2,3,4)!^!b(2,3)!$",
+    correct_option: "!tinh: !a! ** !b!!",
+    explanation: "$!a!^{!b!} = !tinh: !a! ** !b!!$.",
+    difficulty_level: "easy",
+    is_dynamic: true,
+  },
+  {
+    type: "sa",
+    question: "Tính: $!a(2,3)!^!b(2,3)! \\times !a!^!c(2,3)!$",
+    correct_option: "!tinh: !a! ** (!b! + !c!)!",
+    explanation: "$!a!^{!b!} \\times !a!^{!c!} = !a!^{!b! + !c!} = !a!^{!tinh: !b! + !c!!} = !tinh: !a! ** (!b! + !c!)!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🔢 Lũy thừa — Nhân nhiều lần cùng một số</h3>
+
+Lũy thừa giúp viết gọn phép nhân lặp lại!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📐</div>
+    <strong>Viết gọn</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$2 \times 2 \times 2 = 2^3$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">⚡</div>
+    <strong>Tính nhanh</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">$10^3 = 1000$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🎯</div>
+    <strong>Ứng dụng</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Diện tích, thể tích</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="dinh-nghia">📖 1. Định nghĩa lũy thừa</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Lũy thừa bậc $n$ của số tự nhiên $a$ là tích của $n$ thừa số, mỗi thừa số bằng $a$, ký hiệu là $a^n$.
+
+$$a^n = \underbrace{a \times a \times a \times \ldots \times a}_{n \text{ thừa số}}$$
+
+Trong đó:
+- $a$: **cơ số**
+- $n$: **số mũ** ($n \geq 1$)
+- $a^n$: **lũy thừa**
+
+**Quy ước:**
+- $a^1 = a$
+- $a^0 = 1$ (với $a \neq 0$)
+
+</div>
+
+<div style="display:flex; gap:2.5rem; flex-wrap:wrap; justify-content:center; align-items:flex-start; margin:1.5rem 0;">
+  <div style="text-align:center;">
+    <strong style="color:#1e40af;">$4^2 = 4 \times 4 = 16$ ô vuông</strong>
+    <div style="display:grid; grid-template-columns:repeat(4, 2rem); gap:0.3rem; margin-top:.5rem;">
+      {Array.from({ length: 16 }).map((_, i) => (
+        <div key={i} style="background:#bfdbfe;border:1px solid #3b82f6;border-radius:4px;height:2rem;"></div>
+      ))}
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <strong style="color:#15803d;">$3^2 = 3 \times 3 = 9$ ô vuông</strong>
+    <div style="display:grid; grid-template-columns:repeat(3, 2rem); gap:0.3rem; margin-top:.5rem;">
+      {Array.from({ length: 9 }).map((_, i) => (
+        <div key={i} style="background:#bbf7d0;border:1px solid #22c55e;border-radius:4px;height:2rem;"></div>
+      ))}
+    </div>
+  </div>
+</div>
+
+**Ví dụ 1:** Viết dưới dạng lũy thừa
+
+a) $2 \times 2 \times 2 \times 2$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$2 \times 2 \times 2 \times 2 = 2^4$
+
+Đọc là: "hai mũ bốn" hoặc "hai lũy thừa bốn"
+
+</div>
+
+b) $5 \times 5 \times 5$
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$5 \times 5 \times 5 = 5^3$
+
+Đọc là: "năm mũ ba" hoặc "năm lập phương"
+
+</div>
+
+**Ví dụ 2:** Tính giá trị
+
+a) $3^2 = 3 \times 3 = 9$ (đọc là "ba bình phương")
+
+b) $2^5 = 2 \times 2 \times 2 \times 2 \times 2 = 32$
+
+c) $10^4 = 10 \times 10 \times 10 \times 10 = 10000$
+
+d) $1^{100} = 1$ (vì $1$ nhân với chính nó bao nhiêu lần cũng bằng $1$)
+
+<h3 id="tinh-chat" style="margin-top:2rem;">⚡ 2. Tính chất của lũy thừa</h3>
+
+<div class="box-dinh-ly">
+
+**Các quy tắc tính toán với lũy thừa:**
+
+**1. Nhân hai lũy thừa cùng cơ số:**
+
+$$a^m \times a^n = a^{m+n}$$
+
+**2. Chia hai lũy thừa cùng cơ số:**
+
+$$a^m : a^n = a^{m-n} \quad (a \neq 0, m \geq n)$$
+
+**3. Lũy thừa của lũy thừa:**
+
+$$(a^m)^n = a^{m \times n}$$
+
+**4. Lũy thừa của một tích:**
+
+$$(a \times b)^n = a^n \times b^n$$
+
+**5. Lũy thừa của một thương:**
+
+$$\left(\frac{a}{b}\right)^n = \frac{a^n}{b^n} \quad (b \neq 0)$$
+
+</div>
+
+**Ví dụ 3:** Áp dụng tính chất
+
+a) $2^3 \times 2^4$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$2^3 \times 2^4 = 2^{3+4} = 2^7 = 128$
+
+</div>
+
+b) $5^6 : 5^2$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$5^6 : 5^2 = 5^{6-2} = 5^4 = 625$
+
+</div>
+
+c) $(3^2)^3$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$(3^2)^3 = 3^{2 \times 3} = 3^6 = 729$
+
+</div>
+
+d) $(2 \times 5)^3$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$(2 \times 5)^3 = 2^3 \times 5^3 = 8 \times 125 = 1000$
+
+</div>
+
+<h3 id="luy-thua-10" style="margin-top:2rem;">🔟 3. Lũy thừa của 10</h3>
+
+<div class="box-dinh-ly">
+
+**Lũy thừa của 10:**
+
+$$10^n = \underbrace{100...0}_{n \text{ chữ số } 0}$$
+
+**Ví dụ:**
+- $10^1 = 10$
+- $10^2 = 100$
+- $10^3 = 1000$
+- $10^4 = 10000$
+- $10^6 = 1000000$ (một triệu)
+
+</div>
+
+**Ứng dụng:** Viết số dưới dạng tổng các lũy thừa của 10
+
+**Ví dụ 4:**
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$3456 = 3 \times 1000 + 4 \times 100 + 5 \times 10 + 6$
+
+$= 3 \times 10^3 + 4 \times 10^2 + 5 \times 10^1 + 6 \times 10^0$
+
+</div>
+
+<h3 id="so-sanh" style="margin-top:2rem;">📊 4. So sánh các lũy thừa</h3>
+
+**Quy tắc so sánh:**
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**1. Cùng cơ số:** Nếu $a > 1$ thì $a^m < a^n$ khi $m < n$
+
+Ví dụ: $2^3 < 2^5$ vì $3 < 5$
+
+**2. Cùng số mũ:** Nếu $n > 1$ thì $a^n < b^n$ khi $a < b$
+
+Ví dụ: $3^4 < 5^4$ vì $3 < 5$
+
+**3. Khác cơ số và số mũ:** Tính giá trị rồi so sánh
+
+Ví dụ: So sánh $2^5$ và $3^3$
+- $2^5 = 32$
+- $3^3 = 27$
+- Vậy $2^5 > 3^3$
+
+</div>
+
+**Ví dụ 5:** So sánh
+
+a) $2^{10}$ và $2^{15}$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Cùng cơ số $2 > 1$, mà $10 < 15$
+
+Vậy $2^{10} < 2^{15}$
+
+</div>
+
+b) $3^5$ và $5^3$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Tính giá trị:
+- $3^5 = 243$
+- $5^3 = 125$
+
+Vậy $3^5 > 5^3$
+
+</div>
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<PhepLuyThuaInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Một hình vuông có cạnh $5$ cm.
+
+a) Viết công thức tính diện tích hình vuông dưới dạng lũy thừa.
+
+b) Tính diện tích hình vuông.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Diện tích hình vuông: $S = a^2$ (với $a$ là độ dài cạnh)
+
+Với $a = 5$ cm: $S = 5^2$ cm²
+
+b) $S = 5^2 = 25$ cm²
+
+**Đáp số:** a) $S = 5^2$ cm²; b) $25$ cm²
+
+</div>
+
+**📝 Bài toán 2:** Một vi khuẩn phân chia thành $2$ con sau mỗi giờ.
+
+a) Sau $1$ giờ có bao nhiêu vi khuẩn? (Viết dưới dạng lũy thừa)
+
+b) Sau $5$ giờ có bao nhiêu vi khuẩn?
+
+c) Sau $10$ giờ có bao nhiêu vi khuẩn?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Sau 1 giờ: $2^1 = 2$ (con)
+
+b) Sau 5 giờ: $2^5 = 32$ (con)
+
+c) Sau 10 giờ: $2^{10} = 1024$ (con)
+
+**Đáp số:** a) $2$ con; b) $32$ con; c) $1024$ con
+
+</div>
+
+**📝 Bài toán 3:** Theo truyền thuyết, trên bàn cờ vua có $64$ ô. Người ta đặt $1$ hạt thóc vào ô thứ nhất, $2$ hạt vào ô thứ hai, $4$ hạt vào ô thứ ba, ... cứ mỗi ô sau gấp đôi ô trước.
+
+a) Viết số hạt thóc ở ô thứ nhất, ô thứ hai, ô thứ ba dưới dạng lũy thừa của $2$.
+
+b) Tính số hạt thóc ở ô thứ $6$.
+
+c) Tính số hạt thóc ở ô thứ $10$.
+
+<div style="background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Ô 1: $2^0 = 1$ (hạt); Ô 2: $2^1 = 2$ (hạt); Ô 3: $2^2 = 4$ (hạt)
+
+b) Ô thứ 6: $2^5 = 32$ (hạt)
+
+c) Ô thứ 10: $2^9 = 512$ (hạt)
+
+**Đáp số:** a) $2^0$, $2^1$, $2^2$; b) $32$ hạt; c) $512$ hạt
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Lũy thừa**: $a^n = a \times a \times \ldots \times a$ ($n$ thừa số)
+  - $a$: cơ số, $n$: số mũ
+  - $a^1 = a$, $a^0 = 1$ (với $a \neq 0$)
+- **Tính chất**:
+  - $a^m \times a^n = a^{m+n}$
+  - $a^m : a^n = a^{m-n}$ ($m \geq n$)
+  - $(a^m)^n = a^{m \times n}$
+  - $(a \times b)^n = a^n \times b^n$
+- **Lũy thừa của 10**: $10^n$ có $n$ chữ số $0$
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ - Nhận biết):** Viết dưới dạng lũy thừa:
+
+a) $3 \times 3 \times 3 \times 3 \times 3$
+
+b) $7 \times 7 \times 7$
+
+c) $10 \times 10 \times 10 \times 10$
+
+d) $2 \times 2 \times 2 \times 2 \times 2 \times 2$
+
+e) $a \times a \times a$ (với $a$ là số tự nhiên)
+
+**Bài 2 (Dễ - Nhận biết):** Tính giá trị:
+
+a) $4^3$
+
+b) $2^6$
+
+c) $10^5$
+
+d) $3^4$
+
+e) $1^{100}$
+
+**Bài 3 (Thông hiểu):** Áp dụng tính chất nhân, chia lũy thừa cùng cơ số:
+
+a) $2^4 \times 2^3$
+
+b) $5^7 : 5^3$
+
+c) $3^2 \times 3^5$
+
+d) $2^9 : 2^4$
+
+**Bài 4 (Thông hiểu):** Lũy thừa của lũy thừa và lũy thừa của một tích:
+
+a) $(2^3)^2$
+
+b) $(3^2)^3$
+
+c) $(2 \times 5)^3$
+
+d) $(4 \times 25)^2$
+
+**Bài 5 (Thông hiểu):** Viết số sau dưới dạng tổng các lũy thừa của 10:
+
+a) $5678$
+
+b) $2024$
+
+c) $10000$
+
+d) $9876$
+
+**Bài 6 (Thông hiểu):** So sánh:
+
+a) $2^8$ và $2^{10}$
+
+b) $3^5$ và $4^4$
+
+c) $5^3$ và $3^5$
+
+d) $10^3$ và $2^{10}$
+
+**Bài 7 (Vận dụng):** Tìm $x$ biết:
+
+a) $2^x = 32$
+
+b) $x^2 = 81$
+
+c) $3^x \times 3^2 = 3^7$
+
+d) $5^x : 5^2 = 5^4$
+
+**Bài 8 (Vận dụng thực tế):** Một hình lập phương có cạnh $4$ cm.
+
+a) Viết công thức tính thể tích hình lập phương dưới dạng lũy thừa.
+
+b) Tính thể tích hình lập phương.
+
+c) Nếu tăng cạnh lên gấp đôi, thể tích tăng lên bao nhiêu lần?
+
+d) Giải thích vì sao thể tích tăng như vậy.
+
+**Bài 9 (Vận dụng thực tế):** Trên bàn cờ vua có $64$ ô. Người ta đặt $1$ hạt thóc ở ô thứ nhất, $2$ hạt ở ô thứ hai, $4$ hạt ở ô thứ ba, ... cứ mỗi ô sau gấp đôi ô trước.
+
+a) Viết số hạt thóc ở ô thứ nhất, ô thứ hai, ô thứ ba dưới dạng lũy thừa của $2$.
+
+b) Tính số hạt thóc ở ô thứ $6$.
+
+c) Tính số hạt thóc ở ô thứ $10$.
+
+**Bài 10 (Vận dụng cao):** So sánh $2^{30}$ và $3^{20}$.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:**
+a) $3 \times 3 \times 3 \times 3 \times 3 = 3^5$
+
+b) $7 \times 7 \times 7 = 7^3$
+
+c) $10 \times 10 \times 10 \times 10 = 10^4$
+
+d) $2 \times 2 \times 2 \times 2 \times 2 \times 2 = 2^6$
+
+e) $a \times a \times a = a^3$
+
+---
+
+**Bài 2:**
+a) $4^3 = 4 \times 4 \times 4 = 64$
+
+b) $2^6 = 2 \times 2 \times 2 \times 2 \times 2 \times 2 = 64$
+
+c) $10^5 = 100000$
+
+d) $3^4 = 3 \times 3 \times 3 \times 3 = 81$
+
+e) $1^{100} = 1$ (vì $1$ nhân với chính nó bao nhiêu lần cũng bằng $1$)
+
+---
+
+**Bài 3:**
+a) $2^4 \times 2^3 = 2^{4+3} = 2^7 = 128$
+
+b) $5^7 : 5^3 = 5^{7-3} = 5^4 = 625$
+
+c) $3^2 \times 3^5 = 3^{2+5} = 3^7 = 2187$
+
+d) $2^9 : 2^4 = 2^{9-4} = 2^5 = 32$
+
+---
+
+**Bài 4:**
+a) $(2^3)^2 = 2^{3 \times 2} = 2^6 = 64$
+
+b) $(3^2)^3 = 3^{2 \times 3} = 3^6 = 729$
+
+c) $(2 \times 5)^3 = 2^3 \times 5^3 = 8 \times 125 = 1000$
+
+d) $(4 \times 25)^2 = 4^2 \times 25^2 = 16 \times 625 = 10000$
+
+---
+
+**Bài 5:**
+a) $5678 = 5 \times 10^3 + 6 \times 10^2 + 7 \times 10^1 + 8$
+
+b) $2024 = 2 \times 10^3 + 0 \times 10^2 + 2 \times 10^1 + 4 = 2 \times 10^3 + 2 \times 10 + 4$
+
+c) $10000 = 1 \times 10^4 = 10^4$
+
+d) $9876 = 9 \times 10^3 + 8 \times 10^2 + 7 \times 10^1 + 6$
+
+---
+
+**Bài 6:**
+a) Cùng cơ số $2 > 1$, mà $8 < 10$ nên $2^8 < 2^{10}$
+
+b) $3^5 = 243$; $4^4 = 256$; vì $243 < 256$ nên $3^5 < 4^4$
+
+c) $5^3 = 125$; $3^5 = 243$; vì $125 < 243$ nên $5^3 < 3^5$
+
+d) $10^3 = 1000$; $2^{10} = 1024$; vì $1000 < 1024$ nên $10^3 < 2^{10}$
+
+---
+
+**Bài 7:**
+a) $2^x = 32 = 2^5$ nên $x = 5$ (thử lại: $2^5 = 32$ ✓)
+
+b) $x^2 = 81 = 9^2$ nên $x = 9$ (vì $x$ là số tự nhiên)
+
+c) $3^x \times 3^2 = 3^{x+2} = 3^7$ nên $x + 2 = 7 \Rightarrow x = 5$ (thử lại: $3^5 \times 3^2 = 3^7$ ✓)
+
+d) $5^x : 5^2 = 5^{x-2} = 5^4$ nên $x - 2 = 4 \Rightarrow x = 6$ (thử lại: $5^6 : 5^2 = 5^4$ ✓)
+
+---
+
+**Bài 8:**
+a) Thể tích hình lập phương cạnh $a$: $V = a^3$. Với $a = 4$ cm: $V = 4^3$ cm³
+
+b) $V = 4^3 = 64$ cm³
+
+c) Khi cạnh tăng gấp đôi, cạnh mới là $2a = 8$ cm. Thể tích mới: $V' = 8^3 = 512$ cm³. Ta có $512 : 64 = 8$, vậy thể tích tăng gấp $8$ lần.
+
+d) Giải thích: $(2a)^3 = 2^3 \times a^3 = 8a^3 = 8V$. Vì thể tích tỉ lệ với lập phương của cạnh nên khi cạnh gấp đôi thì thể tích gấp $2^3 = 8$ lần.
+
+---
+
+**Bài 9:**
+a) Ô 1: $2^0 = 1$ (hạt); Ô 2: $2^1 = 2$ (hạt); Ô 3: $2^2 = 4$ (hạt)
+
+b) Ô thứ 6 có: $2^5 = 32$ (hạt)
+
+c) Ô thứ 10 có: $2^9 = 512$ (hạt)
+
+---
+
+**Bài 10:**
+Ta viết hai lũy thừa về cùng số mũ $10$:
+
+$2^{30} = 2^{3 \times 10} = (2^3)^{10} = 8^{10}$
+
+$3^{20} = 3^{2 \times 10} = (3^2)^{10} = 9^{10}$
+
+Vì $8 < 9$ và $10 > 1$ nên $8^{10} < 9^{10}$.
+
+Vậy $2^{30} < 3^{20}$.
+
+</div>
+</details>
+

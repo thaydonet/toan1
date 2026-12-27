@@ -1,0 +1,618 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-2-bai-9-euler-hamilton.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-2-bai-9-euler-hamilton'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-2-bai-9-euler-hamilton');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-đường-đi-và-chu-trình-euler",
+    "title": "I. Đường đi và Chu trình Euler",
+    "level": 2
+  },
+  {
+    "id": "ii-đường-đi-và-chu-trình-hamilton",
+    "title": "II. Đường đi và Chu trình Hamilton",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-kiểm-tra-điều-kiện-tồn-tại-đường-đi-và-chu-trình-euler",
+    "title": "🔷 Dạng 1: Kiểm tra tồn tại Đường đi & Chu trình Euler",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-đường-đi-và-chu-trình-euler-trong-đồ-thị",
+    "title": "🔷 Dạng 2: Tìm Đường đi & Chu trình Euler cụ thể",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-xác-định-đường-đi-và-chu-trình-hamilton",
+    "title": "🔷 Dạng 3: Xác định Đường đi & Chu trình Hamilton",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-7-cây-cầu-königsberg-và-bài-toán-vẽ-một-nét",
+    "title": "🔷 Dạng 4: Bài toán vẽ nét liền & 7 cây cầu Königsberg",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-đường-đi-và-chu-trình-euler">I. Đường đi và Chu trình Euler</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa khái niệm Euler</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Đường đi Euler:</strong> Đường đi đi qua mỗi <strong>cạnh</strong> của đồ thị đúng một lần.</li>
+      <li><strong>Chu trình Euler:</strong> Đường đi Euler khép kín (đỉnh đầu trùng đỉnh cuối).</li>
+      <li><strong>Đồ thị Euler:</strong> Đồ thị sở hữu chu trình Euler.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí Euler về sự tồn tại</div>
+  <div class="content-box__body">
+    <p>Cho $G$ là đồ thị vô hướng liên thông:</p>
+    <ol>
+      <li>$G$ có <strong>chu trình Euler</strong> $\\Leftrightarrow$ Mọi đỉnh của $G$ đều có <strong>bậc chẵn</strong>.</li>
+      <li>$G$ có <strong>đường đi Euler</strong> (không khép kín) $\\Leftrightarrow G$ có <strong>đúng 2 đỉnh bậc lẻ</strong> (đường đi sẽ bắt đầu từ 1 đỉnh bậc lẻ và kết thúc ở đỉnh bậc lẻ còn lại).</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-đường-đi-và-chu-trình-hamilton">II. Đường đi và Chu trình Hamilton</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa khái niệm Hamilton</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Đường đi Hamilton:</strong> Đường đi đi qua mỗi <strong>đỉnh</strong> của đồ thị đúng một lần.</li>
+      <li><strong>Chu trình Hamilton:</strong> Chu trình đi qua mỗi đỉnh của đồ thị đúng một lần (trừ đỉnh đầu/cuối lặp lại).</li>
+      <li><strong>Đồ thị Hamilton:</strong> Đồ thị chứa chu trình Hamilton.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí Dirac về đồ thị Hamilton</div>
+  <div class="content-box__body">
+    <p>Nếu đơn đồ thị $G$ có $n \\ge 3$ đỉnh và mọi đỉnh $v$ đều có $deg(v) \\ge \\dfrac{n}{2}$ thì $G$ là đồ thị Hamilton (chứa chu trình Hamilton).</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-kiểm-tra-điều-kiện-tồn-tại-đường-đi-và-chu-trình-euler">🔷 Dạng 1: Kiểm tra tồn tại Đường đi & Chu trình Euler</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tính bậc của tất cả các đỉnh trong đồ thị liên thông.</li>
+      <li>Nếu tất cả đỉnh bậc chẵn $\\Rightarrow$ Có chu trình Euler.</li>
+      <li>Nếu có đúng 2 đỉnh bậc lẻ $\\Rightarrow$ Có đường đi Euler.</li>
+      <li>Nếu số đỉnh bậc lẻ khác 0 và khác 2 $\\Rightarrow$ Không có đường đi Euler.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Đồ thị đầy đủ $K_4$ có chu trình Euler hay đường đi Euler không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $K_4$ có 4 đỉnh, bậc của mỗi đỉnh đều bằng 3 (số lẻ).</p>
+        <p>• Số đỉnh bậc lẻ là 4 (khác 0 và khác 2) $\\Rightarrow K_4$ **không có chu trình Euler lẫn đường đi Euler**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Đồ thị đầy đủ $K_5$ có chu trình Euler không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $K_5$ có 5 đỉnh, mỗi đỉnh bậc 4 (chẵn).</p>
+        <p>• Vì tất cả đỉnh có bậc chẵn nên $K_5$ **có chu trình Euler**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Đồ thị liên thông $G$ có bậc các đỉnh là $2, 2, 3, 3, 4$. $G$ có đường đi Euler không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có đúng 2 đỉnh bậc 3 (bậc lẻ) $\\Rightarrow G$ có đường đi Euler bắt đầu và kết thúc tại 2 đỉnh bậc 3 này.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Khi nào $K_n$ có chu trình Euler?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mỗi đỉnh có bậc $n-1$. Để bậc chẵn thì $n-1$ chẵn $\\Rightarrow n$ lẻ ($n = 3, 5, 7...$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-đường-đi-và-chu-trình-euler-trong-đồ-thị">🔷 Dạng 2: Tìm Đường đi & Chu trình Euler cụ thể</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Thuật toán Fleury</div>
+  <div class="content-box__body">
+    <p>Xuất phát từ một đỉnh (nếu có 2 đỉnh bậc lẻ thì xuất phát từ 1 trong 2 đỉnh đó). Đi qua các cạnh sao cho không đi qua **cầu** (cạnh mà nếu bỏ đi đồ thị bị mất liên thông) trừ khi không còn lựa chọn nào khác.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho đồ thị hình vuông $ABCD$ thêm đường chéo $AC$. Tìm một đường đi Euler của đồ thị.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Bậc các đỉnh: $deg(A) = 3, deg(B) = 2, deg(C) = 3, deg(D) = 2$.</p>
+        <p>• Có đúng 2 đỉnh bậc lẻ là $A$ và $C$. Đường đi Euler xuất phát từ $A$ và kết thúc ở $C$.</p>
+        <p>• Một đường đi Euler: $A \\to B \\to C \\to D \\to A \\to C$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho đồ thị chu trình $C_4: A-B-C-D-A$. Chỉ ra chu trình Euler của nó.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mọi đỉnh bậc 2 $\\Rightarrow$ Chu trình Euler là $A \\to B \\to C \\to D \\to A$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Chỉ ra một chu trình Euler của đồ thị này.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$A \\to B \\to C \\to A$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Nếu đồ thị có 2 đỉnh bậc lẻ $u$ và $v$, đường đi Euler bắt đầu tại $u$ sẽ kết thúc ở đỉnh nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bắt buộc kết thúc tại đỉnh $v$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xác-định-đường-đi-và-chu-trình-hamilton">🔷 Dạng 3: Xác định Đường đi & Chu trình Hamilton</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Tìm dãy các đỉnh $v_1, v_2, \\dots, v_n$ sao cho tất cả các đỉnh phân biệt đều được viếng thăm đúng 1 lần.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Đồ thị đầy đủ $K_n$ ($n \\ge 3$) có là đồ thị Hamilton không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, vì giữa 2 đỉnh bất kì đều có cạnh nối $\\Rightarrow v_1 \\to v_2 \\to \\dots \\to v_n \\to v_1$ luôn là một chu trình Hamilton.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho đồ thị hình ngôi sao $S_4$ gồm 1 đỉnh trung tâm $O$ nối với 4 đỉnh $A, B, C, D$. Đồ thị này có đường đi hay chu trình Hamilton không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Muốn đi giữa 2 đỉnh trong $\\{A, B, C, D\\}$ phải đi qua $O$. Nếu đi qua $O$ nhiều hơn 1 lần thì không phải Hamilton $\\Rightarrow$ **Không có đường đi lẫn chu trình Hamilton**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Chỉ ra 1 chu trình Hamilton trong khối lập phương $ABCD.A'B'C'D'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$A \\to B \\to C \\to D \\to D' \\to C' \\to B' \\to A' \\to A$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Phân biệt sự khác nhau cơ bản giữa khái niệm Euler và Hamilton.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Euler liên quan đến việc đi qua mọi **CẠNH** 1 lần; Hamilton liên quan đến việc đi qua mọi **ĐỈNH** 1 lần.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-7-cây-cầu-königsberg-và-bài-toán-vẽ-một-nét">🔷 Dạng 4: Bài toán vẽ nét liền & 7 cây cầu Königsberg</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Bài toán vẽ một nét (vẽ không nhấc bút)</div>
+  <div class="content-box__body">
+    <p>Một hình vẽ có thể vẽ bằng **một nét liền** không đè lên cạnh cũ khi và chỉ khi đồ thị tương ứng của nó có **chu trình Euler** hoặc **đường đi Euler** (tức là có 0 hoặc đúng 2 đỉnh bậc lẻ).</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Bài toán 7 cây cầu ở thành phố Königsberg: Có 4 vùng đất được nối với nhau bởi 7 cây cầu có số bậc các vùng đất lần lượt là 3, 3, 3, 5. Có thể đi dạo qua tất cả 7 cây cầu đúng 1 lần rồi quay về chỗ cũ được không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cả 4 đỉnh đều có bậc lẻ (3, 3, 3, 5).</p>
+        <p>• Vì số đỉnh bậc lẻ khác 0 và khác 2 nên đồ thị **không có đường đi Euler**. Do đó không thể thực hiện chuyến đi dạo như vậy.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình chiếc phong bì thư (hình chữ nhật có 2 đường chéo) có vẽ được bằng 1 nét liền không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đồ thị gồm 5 đỉnh (4 góc và giao điểm 2 đường chéo $O$).</p>
+        <p>• 4 đỉnh góc bậc 3, giao điểm $O$ bậc 4 $\\Rightarrow$ Có 4 đỉnh bậc lẻ $\\Rightarrow$ **Không vẽ được bằng 1 nét**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Hình ngôi sao 5 cánh có vẽ được bằng 1 nét không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, vì tất cả các đỉnh giao nhau đều có bậc chẵn (bậc 4 hoặc 2).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Nếu thêm 1 cây cầu nữa vào bài toán Königsberg để thành 8 cây cầu thì có thể đi dạo qua tất cả các cầu đúng 1 lần không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tùy thuộc vào vị trí thêm cầu. Nếu thêm cầu nối 2 vùng đất bậc lẻ làm cho số đỉnh bậc lẻ giảm xuống còn 2 thì sẽ đi được.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Euler & Hamilton (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Đường đi Euler là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đường đi qua mỗi cạnh của đồ thị đúng 1 lần.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Đường đi Hamilton là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đường đi qua mỗi đỉnh của đồ thị đúng 1 lần.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Nêu điều kiện cần và đủ để đồ thị liên thông có chu trình Euler.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tất cả các đỉnh đều có bậc chẵn.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Đồ thị có 2 đỉnh bậc lẻ thì có chu trình Euler không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không có chu trình Euler (chỉ có đường đi Euler không khép kín).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Nêu phát biểu Định lí Dirac về đồ thị Hamilton.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$n \\ge 3$ và $deg(v) \\ge n/2$ với mọi $v \\Rightarrow$ Đồ thị Hamilton.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Đồ thị $K_3$ có chu trình Euler không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, cả 3 đỉnh đều có bậc 2 (chẵn).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Đồ thị $K_3$ có chu trình Hamilton không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, $A \\to B \\to C \\to A$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Điều kiện để một hình phẳng có thể vẽ được bằng 1 nét liền không nhấc bút?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Số đỉnh bậc lẻ bằng 0 hoặc 2.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Thuật toán Fleury dùng để làm gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tìm đường đi hoặc chu trình Euler trong đồ thị.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Năm phát minh ra Lí thuyết đồ thị của Euler gắn với bài toán nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bài toán 7 cây cầu ở Königsberg (năm 1736).</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ2 - Bài 9: Đường đi Euler và đường đi Hamilton'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Đường đi Euler và đường đi Hamilton'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 2: Lí thuyết đồ thị'}
+  activeSlug="chuyen-de/chuyen-de-2-bai-9-euler-hamilton"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Đường đi Euler và đường đi Hamilton. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Đường đi Euler & Hamilton</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-2-bai-8-khai-niem-do-thi/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ2 - Bài 8: Khái niệm đồ thị</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-2-bai-10-duong-di-toi-uu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ2 - Bài 10: Tìm đường đi tối ưu</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

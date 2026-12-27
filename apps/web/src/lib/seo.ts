@@ -1,7 +1,10 @@
 import { getExperiencePath } from '@toan1/experience-sdk';
 import { experienceRegistry } from '../experiences/registry.js';
+import { GIAI_TOAN_TOPICS } from '../data/giai-toan/topics.js';
 import { getExperienceTypeLabel } from './catalog.js';
 import { learningCatalogs, learningTitle } from './hoc-toan/service.js';
+import { secondaryGradeCatalogs } from './hoc-toan/secondary-index.js';
+import { thcsQuizIndex } from './hoc-toan/thcs/quiz-index.js';
 import { gradeCatalogs } from './kham-pha/catalog.js';
 import { discoveryIndex } from './kham-pha/discovery-index.js';
 import { DISCOVERY_MINI_GAMES } from './kham-pha/mini-games-engine.js';
@@ -130,6 +133,28 @@ export function getSitemapEntries(
     }
   }
 
+  for (const catalog of secondaryGradeCatalogs) {
+    push(`/hoc-toan/lop-${catalog.grade}/`, 'weekly', '0.85');
+    for (const chapter of catalog.chapters) {
+      for (const lesson of chapter.lessons) {
+        push(lesson.url, 'monthly', '0.8');
+      }
+      if (chapter.reviewUrl) {
+        push(chapter.reviewUrl, 'monthly', '0.75');
+      }
+    }
+  }
+
+  push('/hoc-toan/cong-cu-thcs/', 'monthly', '0.8');
+  push('/hoc-toan/trac-nghiem-thcs/', 'weekly', '0.85');
+  push('/hoc-toan/trac-nghiem-thcs/tao-de/', 'monthly', '0.8');
+  for (const g of [6, 7, 8, 9]) {
+    push(`/hoc-toan/trac-nghiem-thcs/lop-${g}/`, 'weekly', '0.8');
+  }
+  for (const quiz of thcsQuizIndex) {
+    push(quiz.url, 'monthly', '0.75');
+  }
+
   for (let grade = 1; grade <= 12; grade += 1) {
     push(`/dau-truong-toan/lop-${grade}/`, 'weekly', '0.85');
   }
@@ -149,6 +174,10 @@ export function getSitemapEntries(
 
   for (const game of DISCOVERY_MINI_GAMES) {
     push(`/kham-pha/tro-choi/${game.slug}/`, 'monthly', '0.8');
+  }
+
+  for (const topic of GIAI_TOAN_TOPICS) {
+    push(`/giai-toan/${topic.slug}/`, 'monthly', '0.85');
   }
 
   return entries;
@@ -198,7 +227,7 @@ export function getRssItems(origin = SITE_ORIGIN, buildDate = new Date()): RssFe
       title: 'Học Toán Lớp 1–12 — Tiểu học, THCS & THPT',
       link: toAbsoluteUrl('/hoc-toan/', origin),
       description:
-        'Lộ trình Học Toán 3 cấp: Toán 1–5 theo sách Kết nối tri thức kèm câu hỏi tự kiểm tra; Toán 6–9 liên kết booktoan.com/toanc2/ và Toán 10–12 liên kết booktoan.com/sachtoan/.',
+        'Lộ trình Học Toán 3 cấp trực tiếp trên TOAN1.COM theo sách Kết nối tri thức: Toán 1–5 kèm học cụ tương tác, Toán 6–9 kèm 179 bộ đề trắc nghiệm động và Toán 10–12 kèm đồ thị JSXGraph.',
       category: 'Học Toán',
       pubDate,
     },
@@ -287,6 +316,40 @@ export function buildBreadcrumbJsonLd(
       position: index + 1,
       name: item.name,
       item: toAbsoluteUrl(item.path, origin),
+    })),
+  };
+}
+
+export function buildFaqPageJsonLd(
+  faqs: ReadonlyArray<{ question: string; answer: string }>,
+): Record<string, unknown> {
+  return {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+export function buildHowToJsonLd(
+  name: string,
+  description: string,
+  steps: ReadonlyArray<{ name: string; text: string }>,
+): Record<string, unknown> {
+  return {
+    '@type': 'HowTo',
+    name,
+    description,
+    step: steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.name,
+      text: step.text,
     })),
   };
 }

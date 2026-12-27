@@ -1,0 +1,268 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-7-bai-19-pt-duong-thang.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-19-pt-duong-thang'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-19-pt-duong-thang');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-vectơ-chỉ-phương-và-vectơ-pháp-tuyến", "title": "1. Vectơ chỉ phương & Vectơ pháp tuyến", "level": 3 },
+  { "id": "2-phương-trình-tham-số-của-đường-thẳng", "title": "2. Phương trình tham số", "level": 3 },
+  { "id": "3-phương-trình-tổng-quát-của-đường-thẳng", "title": "3. Phương trình tổng quát", "level": 3 },
+  { "id": "-dạng-1-lập-phương-trình-đường-thẳng-khi-biết-vcp-hoặc-vpt", "title": "🔷 Dạng 1: Viết PT đường thẳng khi biết VCP / VPT", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-viết-phương-trình-đường-thẳng-qua-2-điểm-đường-cao-trung-tuyến", "title": "🔷 Dạng 2: PT đường thẳng qua 2 điểm, đường cao, trung tuyến", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-chuyển-đổi-giữa-pt-tham-số-và-pt-tổng-quát", "title": "🔷 Dạng 3: Chuyển đổi giữa PT tham số và PT tổng quát", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-vectơ-chỉ-phương-và-vectơ-pháp-tuyến">1. Vectơ chỉ phương & Vectơ pháp tuyến</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa VCP và VPT</div>
+  <div class="content-box__body">
+    <p>• <strong>Vectơ chỉ phương (VCP):</strong> Vectơ $\\vec{u} \\ne \\vec{0}$ có giá song song hoặc trùng với đường thẳng $\\Delta$. Kí hiệu $\\vec{u} = (u_1; u_2)$.</p>
+    <p>• <strong>Vectơ pháp tuyến (VPT):</strong> Vectơ $\\vec{n} \\ne \\vec{0}$ có giá vuông góc với đường thẳng $\\Delta$. Kí hiệu $\\vec{n} = (a; b)$.</p>
+    <p>• <strong>Mối liên hệ:</strong> Nếu đường thẳng có VPT $\\vec{n} = (a; b)$ thì có VCP là $\\vec{u} = (-b; a)$ hoặc $(b; -a)$ vì $\\vec{n} \\cdot \\vec{u} = 0$.</p>
+  </div>
+</div>
+
+<h3 id="2-phương-trình-tham-số-của-đường-thẳng">2. Phương trình tham số</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phương trình tham số của đường thẳng</div>
+  <div class="content-box__body">
+    <p>Đường thẳng $\\Delta$ đi qua điểm $M_0(x_0; y_0)$ và có vectơ chỉ phương $\\vec{u} = (u_1; u_2)$ có phương trình tham số:</p>
+    <p style="text-align: center;">
+      $\\begin{cases} x = x_0 + u_1 t \\\\ y = y_0 + u_2 t \\end{cases} \\quad (t \\in \\mathbb{R})$
+    </p>
+    <p>Ứng với mỗi giá trị $t \\in \\mathbb{R}$ cho ta tọa độ một điểm $M(x; y)$ nằm trên $\\Delta$.</p>
+  </div>
+</div>
+
+<h3 id="3-phương-trình-tổng-quát-của-đường-thẳng">3. Phương trình tổng quát</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phương trình tổng quát của đường thẳng</div>
+  <div class="content-box__body">
+    <p>• Đường thẳng $\\Delta$ đi qua điểm $M_0(x_0; y_0)$ và có vectơ pháp tuyến $\\vec{n} = (a; b)$ có phương trình:</p>
+    <p style="text-align: center;">$a(x - x_0) + b(y - y_0) = 0 \\iff ax + by + c = 0 \\quad (a^2 + b^2 \\ne 0)$</p>
+    <p>trong đó $c = -a x_0 - b y_0$.</p>
+    <p>• <strong>Phương trình đường thẳng theo đoạn chắn:</strong> Đường thẳng cắt $Ox$ tại $A(a; 0)$ và cắt $Oy$ tại $B(0; b)$ ($a, b \\ne 0$) có phương trình: $\\frac{x}{a} + \\frac{y}{b} = 1$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-lập-phương-trình-đường-thẳng-khi-biết-vcp-hoặc-vpt">🔷 Dạng 1: Viết PT đường thẳng khi biết VCP / VPT</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Lập phương trình tổng quát và phương trình tham số của đường thẳng $\\Delta$ đi qua $A(1; 2)$ và có VPT $\\vec{n} = (3; -2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>PT tổng quát:</strong> $3(x - 1) - 2(y - 2) = 0 \\iff 3x - 2y + 1 = 0$.</p>
+        <p>• <strong>VPT $\\vec{n} = (3; -2) \\implies$ VCP $\\vec{u} = (2; 3)$.</strong></p>
+        <p>• <strong>PT tham số:</strong> $\\begin{cases} x = 1 + 2t \\\\ y = 2 + 3t \\end{cases} \\quad (t \\in \\mathbb{R})$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Viết phương trình tham số của đường thẳng d đi qua $M(-2; 3)$ và song song với đường thẳng $\\Delta: 2x - y + 5 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đường thẳng $\\Delta$ có VPT $\\vec{n} = (2; -1) \\implies$ VCP $\\vec{u} = (1; 2)$.</p>
+        <p>• Vì $d \\parallel \\Delta$ nên $d$ cũng nhận $\\vec{u} = (1; 2)$ làm VCP.</p>
+        <p>• PT tham số của $d$: $\\begin{cases} x = -2 + t \\\\ y = 3 + 2t \\end{cases} \\quad (t \\in \\mathbb{R})$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-viết-phương-trình-đường-thẳng-qua-2-điểm-đường-cao-trung-tuyến">🔷 Dạng 2: PT đường thẳng qua 2 điểm, đường cao, trung tuyến</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $A(1; 3), B(2; 1), C(-1; 4)$. Viết phương trình tổng quát của đường cao $AH$ kẻ từ $A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đường cao $AH \\perp BC$ nên $AH$ nhận $\\vec{BC}$ làm vectơ pháp tuyến.</p>
+        <p>• $\\vec{BC} = (-1 - 2; 4 - 1) = (-3; 3) = 3(-1; 1)$. Chọn VPT $\\vec{n} = (-1; 1)$.</p>
+        <p>• Đường thẳng $AH$ đi qua $A(1; 3)$ có VPT $\\vec{n} = (-1; 1)$ nên có PT:</p>
+        <p>$-1(x - 1) + 1(y - 3) = 0 \\iff -x + y - 2 = 0 \\iff x - y + 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường trung tuyến $AM$ của tam giác $ABC$ với $A(2; -1), B(0; 3), C(4; 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tọa độ trung điểm $M$ của $BC$: $x_M = \\frac{0+4}{2} = 2, y_M = \\frac{3+1}{2} = 2 \\implies M(2; 2)$.</p>
+        <p>• Vectơ chỉ phương $\\vec{AM} = (2-2; 2 - (-1)) = (0; 3)$. Đường thẳng đứng song song $Oy$.</p>
+        <p>• Phương trình tổng quát đường thẳng $AM$ đi qua $A(2; -1)$ có PTTQ là $x - 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-chuyển-đổi-giữa-pt-tham-số-và-pt-tổng-quát">🔷 Dạng 3: Chuyển đổi giữa PT tham số và PT tổng quát</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Chuyển phương trình tham số $d: \\begin{cases} x = 2 - 3t \\\\ y = 1 + 4t \\end{cases}$ sang phương trình tổng quát.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>Cách 1 (Khử t):</strong> $4x = 8 - 12t$ và $3y = 3 + 12t \\implies 4x + 3y = 11 \\iff 4x + 3y - 11 = 0$.</p>
+        <p>• <strong>Cách 2 (Qua VCP):</strong> $d$ qua $M(2; 1)$ có VCP $\\vec{u} = (-3; 4) \\implies$ VPT $\\vec{n} = (4; 3)$.</p>
+        <p>PTTQ: $4(x - 2) + 3(y - 1) = 0 \\iff 4x + 3y - 11 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Chuyển phương trình tổng quát $\\Delta: x - 2y + 4 = 0$ sang phương trình tham số.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy 1 điểm thuộc $\\Delta$: cho $y = 0 \\implies x = -4 \\implies M(-4; 0) \\in \\Delta$.</p>
+        <p>• VPT $\\vec{n} = (1; -2) \\implies$ VCP $\\vec{u} = (2; 1)$.</p>
+        <p>• Phương trình tham số: $\\begin{cases} x = -4 + 2t \\\\ y = t \\end{cases} \\quad (t \\in \\mathbb{R})$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Phương trình đường thẳng</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Cho tam giác $ABC$ có $A(2; 1), B(-1; 0), C(3; 4)$.</p>
+    <p>a) Viết phương trình các đường thẳng chứa các cạnh $AB, BC, CA$.</p>
+    <p>b) Viết phương trình đường trung trực của cạnh $BC$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) • $AB$: $\\vec{AB} = (-3; -1) \\implies \\vec{n}_{AB} = (1; -3)$. PTTQ: $1(x-2) - 3(y-1) = 0 \\iff x - 3y + 1 = 0$.</p>
+        <p>• $BC$: $\\vec{BC} = (4; 4) = 4(1; 1) \\implies \\vec{n}_{BC} = (1; -1)$. PTTQ: $1(x+1) - 1(y-0) = 0 \\iff x - y + 1 = 0$.</p>
+        <p>• $CA$: $\\vec{CA} = (-1; -3) \\implies \\vec{n}_{CA} = (3; -1)$. PTTQ: $3(x-3) - 1(y-4) = 0 \\iff 3x - y - 5 = 0$.</p>
+        <p>b) Trung điểm $M$ của $BC$ là $M(1; 2)$. Đường trung trực $d \\perp BC$ nên nhận $\\vec{BC} = (1; 1)$ làm VPT.</p>
+        <p>PTTQ đường trung trực: $1(x-1) + 1(y-2) = 0 \\iff x + y - 3 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 19: Phương trình đường thẳng'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phương trình đường thẳng'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VII: Phương pháp tọa độ trong mặt phẳng'}
+  activeSlug="chuong-7/bai-19-pt-duong-thang"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phương trình đường thẳng. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phương trình đường thẳng</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-6/on-tap-chuong-6/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 6</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-7/bai-20-vi-tri-tuong-doi-goc-kc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 20: Vị trí tương đối, Góc & Khoảng cách</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

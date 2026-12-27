@@ -1,0 +1,596 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-3-bai-10-phuong-sai-do-lech.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-3/bai-10-phuong-sai-do-lech'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-3/bai-10-phuong-sai-do-lech');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 8 Dạng ví dụ đủ loại', '🎯 Trắc nghiệm (10 MCQ)', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-số-trung-bình-của-mẫu-số-liệu-ghép-nhóm", "title": "I. Số trung bình của mẫu số liệu ghép nhóm", "level": 2 },
+  { "id": "1-dinh-nghia-so-trung-binh", "title": "1. Giá trị đại diện xᵢ & Công thức Số trung bình x̄", "level": 3 },
+  { "id": "2-y-nghia-so-trung-binh", "title": "2. Ý nghĩa của Số trung bình", "level": 3 },
+  { "id": "ii-phương-sai-và-độ-lệch-chuẩn-của-mẫu-số-liệu-ghép-nhóm", "title": "II. Phương sai & Độ lệch chuẩn của mẫu số liệu ghép nhóm", "level": 2 },
+  { "id": "1-dinh-nghia-phuong-sai", "title": "1. Định nghĩa & Công thức tính Phương sai S²", "level": 3 },
+  { "id": "2-cong-thuc-bien-doi-thu-gon", "title": "2. Công thức tính nhanh Phương sai S²", "level": 3 },
+  { "id": "3-dinh-nghia-do-lech-chuan", "title": "3. Công thức tính Độ lệch chuẩn S", "level": 3 },
+  { "id": "iii-y-nghia-thong-ke-va-ung-dung-thuc-tien", "title": "III. Ý nghĩa thống kê & Ứng dụng thực tiễn", "level": 2 },
+  { "id": "iv-do-thi-tuong-tac-minh-hoa", "title": "IV. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "v-vi-du-mau-chon-loc", "title": "V. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 VI. Bài tập trắc nghiệm tự luyện (10 MCQ có đáp án)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 VII. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-số-trung-bình-của-mẫu-số-liệu-ghép-nhóm">I. Số trung bình của mẫu số liệu ghép nhóm</h2>
+
+<h3 id="1-dinh-nghia-so-trung-binh">1. Giá trị đại diện $x_i$ & Công thức Số trung bình $\\bar{x}$</h3>
+<p>Đối với mẫu số liệu ghép nhóm gồm $k$ nhóm $[a_1; a_2), [a_2; a_3), \\dots, [a_k; a_{k+1})$ với tần số tương ứng $n_1, n_2, \\dots, n_k$ (cỡ mẫu $n = n_1 + n_2 + \\dots + n_k$):</p>
+<ul>
+  <li><strong>Giá trị đại diện $x_i$</strong> của nhóm $[a_i; a_{i+1})$ là trung điểm của nhóm đó:</li>
+</ul>
+<p style="text-align: center; font-weight: bold; color: #0369a1;">$$x_i = \\frac{a_i + a_{i+1}}{2} \\quad (i = 1, 2, \\dots, k)$$</p>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Số trung bình ghép nhóm x̄</div>
+  <div class="content-box__body">
+    <p><strong>Số trung bình $\\bar{x}$</strong> của mẫu số liệu ghép nhóm xấp xỉ bằng tổng các tích của giá trị đại diện với tần số tương ứng chia cho cỡ mẫu:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #b91c1c;">$$\\bar{x} = \\frac{n_1 x_1 + n_2 x_2 + \\dots + n_k x_k}{n} = \\frac{1}{n} \\sum_{i=1}^k n_i x_i$$</p>
+  </div>
+</div>
+
+<h3 id="2-y-nghia-so-trung-binh">2. Ý nghĩa của Số trung bình</h3>
+<p>Số trung bình đại diện cho vị trí trung tâm của dữ liệu. Tuy nhiên, số trung bình chỉ đo <em>xu thế trung tâm</em> mà không thể hiện được mức độ phân tán hoặc biến động của các số liệu xung quanh điểm trung tâm đó.</p>
+
+<hr />
+
+<h2 id="ii-phương-sai-và-độ-lệch-chuẩn-của-mẫu-số-liệu-ghép-nhóm">II. Phương sai & Độ lệch chuẩn của mẫu số liệu ghép nhóm</h2>
+
+<h3 id="1-dinh-nghia-phuong-sai">1. Định nghĩa & Công thức tính Phương sai $S^2$</h3>
+<p>Để đo độ lệch của các số liệu so với số trung bình $\\bar{x}$, người ta tính trung bình cộng của bình phương các khoảng cách từ từng giá trị đại diện $x_i$ đến $\\bar{x}$.</p>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Phương sai S² ghép nhóm</div>
+  <div class="content-box__body">
+    <p><strong>Phương sai $S^2$</strong> của mẫu số liệu ghép nhóm được tính theo công thức:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #15803d;">$$S^2 = \\frac{1}{n} \\left[ n_1(x_1 - \\bar{x})^2 + n_2(x_2 - \\bar{x})^2 + \\dots + n_k(x_k - \\bar{x})^2 \\right] = \\frac{1}{n} \\sum_{i=1}^k n_i (x_i - \\bar{x})^2$$</p>
+  </div>
+</div>
+
+<h3 id="2-cong-thuc-bien-doi-thu-gon">2. Công thức tính nhanh Phương sai $S^2$</h3>
+<p>Trong tính toán thực tế, công thức định nghĩa có thể dẫn đến sai số làm tròn khi $\\bar{x}$ là số thập phân lẻ. Ta thường dùng <strong>công thức biến đổi thu gọn</strong> sau:</p>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Công thức tính nhanh Phương sai S²</div>
+  <div class="content-box__body">
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #2563eb;">$$S^2 = \\frac{1}{n} \\left( n_1 x_1^2 + n_2 x_2^2 + \\dots + n_k x_k^2 \\right) - \\bar{x}^2 = \\left( \\frac{1}{n} \\sum_{i=1}^k n_i x_i^2 \\right) - \\bar{x}^2$$</p>
+    <p><em>Quy trình bấm máy:</em> Tính trung bình các bình phương minus bình phương số trung bình!</p>
+  </div>
+</div>
+
+<h3 id="3-dinh-nghia-do-lech-chuan">3. Công thức tính Độ lệch chuẩn $S$</h3>
+<p>Vì phương sai $S^2$ mang đơn vị đo là bình phương đơn vị của dữ liệu gốc (ví dụ: $\\text{kg}^2$, $\\text{triệu đồng}^2$), nên để có số đo cùng đơn vị với dữ liệu gốc, người ta căn bậc hai phương sai.</p>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Độ lệch chuẩn S</div>
+  <div class="content-box__body">
+    <p><strong>Độ lệch chuẩn $S$</strong> là căn bậc hai số học của phương sai:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #7c3aed;">$$S = \\sqrt{S^2}$$</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-y-nghia-thong-ke-va-ung-dung-thuc-tien">III. Ý nghĩa thống kê & Ứng dụng thực tiễn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Ý nghĩa & Ứng dụng thực tế của S² và S</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Đo mức độ phân tán:</strong> Phương sai $S^2$ và Độ lệch chuẩn $S$ đo độ biến động của các số liệu xung quanh giá trị trung bình $\\bar{x}$.
+        <ul>
+          <li>$S$ càng <strong>nhỏ</strong>: Các số liệu càng tập trung dày đặc gần $\\bar{x} \\Rightarrow$ dữ liệu có <strong>độ ổn định cao, đồng đều</strong>.</li>
+          <li>$S$ càng <strong>lớn</strong>: Các số liệu bị rải rác rộng xa $\\bar{x} \\Rightarrow$ dữ liệu có <strong>độ biến động mạnh, phân tán cao</strong>.</li>
+        </ul>
+      </li>
+      <li><strong>Đo rủi ro tài chính & chứng khoán:</strong> Trong quản trị danh mục đầu tư, độ lệch chuẩn $S$ đại diện cho <em>rủi ro biến động giá</em>. Cổ phiếu có $S$ nhỏ sẽ an toàn và ổn định hơn.</li>
+      <li><strong>Kiểm soát chất lượng công nghiệp:</strong> Trên dây chuyền sản xuất tự động, độ lệch chuẩn $S$ về kích thước/trọng lượng sản phẩm nhỏ chứng tỏ máy móc vận hành chính xác và ít lỗi.</li>
+      <li><strong>Thể thao & Giáo dục:</strong> Đánh giá phong độ thi đấu của vận động viên hoặc độ đồng đều kiến thức của các lớp học.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-do-thi-tuong-tac-minh-hoa">IV. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây thể hiện đường cong phân bố tần số dạng chuông (Phân bố chuẩn) cùng với vùng số liệu nằm trong khoảng $\\bar{x} \\pm S$ và $\\bar{x} \\pm 2S$, minh họa trực quan ý nghĩa của độ lệch chuẩn $S$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-normal" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #7c3aed; box-shadow: 0 4px 14px rgba(124,58,237,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Đường cong phân bố và dải độ lệch chuẩn x̄ ± S (chứa ~68% dữ liệu) và x̄ ± 2S (chứa ~95% dữ liệu).</em></p>
+</div>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-compare" class="jxgbox" style="width: 100%; height: 320px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 2: So sánh hai đường cong có cùng giá trị trung bình x̄ = 10 nhưng có S nhỏ (ổn định) và S lớn (phân tán).</em></p>
+</div>
+
+<hr />
+
+<h2 id="v-vi-du-mau-chon-loc">V. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)</h2>
+
+<!-- VD 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Dạng 1: Tính trọn bộ x̄, S² và S từ bảng ghép nhóm)</div>
+  <div class="content-box__body">
+    <p>Khảo sát số tiền điện (nghìn đồng) trong một tháng của 20 hộ gia đình:</p>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; margin:10px 0; text-align:center;">
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="border:1px solid #cbd5e1; padding:8px;">Số tiền điện (nghìn đồng)</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[100; 200)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[200; 300)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[300; 400)$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:8px; font-weight:bold;">Số hộ gia đình ($n_i$)</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">4</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">10</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">6</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Tính số trung bình $\\bar{x}$, phương sai $S^2$ và độ lệch chuẩn $S$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>Bước 1: Tìm giá trị đại diện $x_i$:</strong></p>
+        <ul>
+          <li>Nhóm 1 $[100; 200) \\Rightarrow x_1 = 150$, $n_1 = 4$.</li>
+          <li>Nhóm 2 $[200; 300) \\Rightarrow x_2 = 250$, $n_2 = 10$.</li>
+          <li>Nhóm 3 $[300; 400) \\Rightarrow x_3 = 350$, $n_3 = 6$.</li>
+        </ul>
+        <p>• Cỡ mẫu $n = 4 + 10 + 6 = 20$.</p>
+        <p>• <strong>Bước 2: Tính số trung bình $\\bar{x}$:</strong></p>
+        <p>$$\\bar{x} = \\frac{4(150) + 10(250) + 6(350)}{20} = \\frac{600 + 2500 + 2100}{20} = \\frac{5200}{20} = 260 \\text{ (nghìn đồng)}$$</p>
+        <p>• <strong>Bước 3: Tính phương sai $S^2$:</strong></p>
+        <p>$$S^2 = \\frac{4(150-260)^2 + 10(250-260)^2 + 6(350-260)^2}{20} = \\frac{4(-110)^2 + 10(-10)^2 + 6(90)^2}{20}$$</p>
+        <p>$$S^2 = \\frac{4(12100) + 10(100) + 6(8100)}{20} = \\frac{48400 + 1000 + 48600}{20} = \\frac{98000}{20} = 4900 \\text{ (nghìn đồng)}^2$$</p>
+        <p>• <strong>Bước 4: Tính độ lệch chuẩn $S$:</strong></p>
+        <p>$$S = \\sqrt{4900} = 70 \\text{ (nghìn đồng)}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Dạng 2: Sử dụng công thức thu gọn S² = (1/n)∑ n_i x_i² - x̄²)</div>
+  <div class="content-box__body">
+    <p>Điểm kiểm tra giữa kỳ 1 môn Vật lí của 40 học sinh được cho trong bảng ghép nhóm:</p>
+    <p style="text-align:center;">$[4; 6): 6$, $[6; 8): 24$, $[8; 10): 10$.</p>
+    <p>Sử dụng công thức thu gọn để tính phương sai $S^2$ và độ lệch chuẩn $S$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giá trị đại diện: $x_1 = 5, x_2 = 7, x_3 = 9$. Cỡ mẫu $n = 40$.</p>
+        <p>• Số trung bình: $\\bar{x} = \\frac{6(5) + 24(7) + 10(9)}{40} = \\frac{30 + 168 + 90}{40} = \\frac{288}{40} = 7,2$ điểm.</p>
+        <p>• Tính tổng các bình phương $\\sum n_i x_i^2 = 6(5^2) + 24(7^2) + 10(9^2) = 6(25) + 24(49) + 10(81) = 150 + 1176 + 810 = 2136$.</p>
+        <p>• Phương sai thu gọn: $S^2 = \\frac{2136}{40} - (7,2)^2 = 53,4 - 51,84 = 1,56$ điểm$^2$.</p>
+        <p>• Độ lệch chuẩn: $S = \\sqrt{1,56} \\approx 1,249$ điểm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Dạng 3: So sánh độ rủi ro giữa 2 cổ phiếu tài chính)</div>
+  <div class="content-box__body">
+    <p>Theo dõi tỷ lệ sinh lời hàng tháng (%) của hai cổ phiếu A và B trong 20 tháng:</p>
+    <ul>
+      <li><strong>Cổ phiếu A:</strong> $[-5; 0): 3$, $[0; 5): 14$, $[5; 10): 3$.</li>
+      <li><strong>Cổ phiếu B:</strong> $[-5; 0): 6$, $[0; 5): 8$, $[5; 10): 6$.</li>
+    </ul>
+    <p>a) Tính số trung bình và độ lệch chuẩn tỷ lệ sinh lời của hai cổ phiếu.</p>
+    <p>b) Nhà đầu tư ngại rủi ro nên chọn cổ phiếu nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giá trị đại diện từng nhóm: $x_1 = -2,5; x_2 = 2,5; x_3 = 7,5$. Cỡ mẫu $n = 20$.</p>
+        <p>• <strong>Cổ phiếu A:</strong></p>
+        <ul>
+          <li>$\\bar{x}_A = \\frac{3(-2,5) + 14(2,5) + 3(7,5)}{20} = \\frac{-7,5 + 35 + 22,5}{20} = \\frac{50}{20} = 2,5\\%$.</li>
+          <li>$\\sum n_i x_i^2 = 3(6,25) + 14(6,25) + 3(56,25) = 18,75 + 87,5 + 168,75 = 275$.</li>
+          <li>$S_A^2 = \\frac{275}{20} - (2,5)^2 = 13,75 - 6,25 = 7,5 \\Rightarrow S_A = \\sqrt{7,5} \\approx 2,74\\%$.</li>
+        </ul>
+        <p>• <strong>Cổ phiếu B:</strong></p>
+        <ul>
+          <li>$\\bar{x}_B = \\frac{6(-2,5) + 8(2,5) + 6(7,5)}{20} = \\frac{-15 + 20 + 45}{20} = \\frac{50}{20} = 2,5\\%$.</li>
+          <li>$\\sum n_i x_i^2 = 6(6,25) + 8(6,25) + 6(56,25) = 37,5 + 50 + 337,5 = 425$.</li>
+          <li>$S_B^2 = \\frac{425}{20} - (2,5)^2 = 21,25 - 6,25 = 15,0 \\Rightarrow S_B = \\sqrt{15} \\approx 3,87\\%$.</li>
+        </ul>
+        <p>• <strong>Kết luận:</strong> Cả hai cổ phiếu có cùng tỷ lệ sinh lời trung bình $\\bar{x} = 2,5\\%$, nhưng $S_A (2,74\\%) < S_B (3,87\\%)$. Do đó cổ phiếu A ít rủi ro biến động hơn, nhà đầu tư ngại rủi ro nên chọn cổ phiếu A.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Dạng 4: So sánh độ ổn định phong độ thể thao)</div>
+  <div class="content-box__body">
+    <p>Kết quả 50 lần bắn của hai vận động viên bắn súng X và Y (điểm số từ 6 đến 10):</p>
+    <ul>
+      <li><strong>Vận động viên X:</strong> $[6; 8): 5$, $[8; 9): 15$, $[9; 10]: 30$.</li>
+      <li><strong>Vận động viên Y:</strong> $[6; 8): 15$, $[8; 9): 20$, $[9; 10]: 15$.</li>
+    </ul>
+    <p>Vận động viên nào có phong độ thi đấu ổn định hơn?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vận động viên X có giá trị đại diện $x_1 = 7, x_2 = 8,5, x_3 = 9,5$.</p>
+        <p>• $\\bar{x}_X = \\frac{5(7) + 15(8,5) + 30(9,5)}{50} = \\frac{35 + 127,5 + 285}{50} = \\frac{447,5}{50} = 8,95$ điểm.</p>
+        <p>• $S_X^2 = \\frac{5(7-8,95)^2 + 15(8,5-8,95)^2 + 30(9,5-8,95)^2}{50} = \\frac{5(3,8025) + 15(0,2025) + 30(0,3025)}{50} = \\frac{19,0125 + 3,0375 + 9,075}{50} = \\frac{31,125}{50} = 0,6225 \\Rightarrow S_X \\approx 0,789$.</p>
+        <p>• Vận động viên Y: $\\bar{x}_Y = \\frac{15(7) + 20(8,5) + 15(9,5)}{50} = \\frac{105 + 170 + 142,5}{50} = \\frac{417,5}{50} = 8,35$ điểm.</p>
+        <p>• $S_Y^2 = \\frac{15(7-8,35)^2 + 20(8,5-8,35)^2 + 15(9,5-8,35)^2}{50} = \\frac{15(1,8225) + 20(0,0225) + 15(1,3225)}{50} = \\frac{27,3375 + 0,45 + 19,8375}{50} = \\frac{47,625}{50} = 0,9525 \\Rightarrow S_Y \\approx 0,976$.</p>
+        <p>• <strong>Kết luận:</strong> Vận động viên X vừa có điểm số trung bình cao hơn ($8,95 > 8,35$) vừa có độ lệch chuẩn nhỏ hơn ($0,789 < 0,976$), nên vận động viên X có phong độ thi đấu ổn định và xuất sắc hơn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Dạng 5: Xử lý dữ liệu từ Biểu đồ cột / Histogram)</div>
+  <div class="content-box__body">
+    <p>Một histogram biểu diễn thời gian chờ khám bệnh (phút) của 50 bệnh nhân tại phòng khám có các cột ghép nhóm:</p>
+    <p style="text-align:center;">$[10; 20): 10$, $[20; 30): 25$, $[30; 40): 15$.</p>
+    <p>Tính độ lệch chuẩn thời gian chờ của bệnh nhân.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giá trị đại diện $x_1 = 15, x_2 = 25, x_3 = 35$. Cỡ mẫu $n = 50$.</p>
+        <p>• $\\bar{x} = \\frac{10(15) + 25(25) + 15(35)}{50} = \\frac{150 + 625 + 525}{50} = \\frac{1300}{50} = 26$ phút.</p>
+        <p>• $S^2 = \\frac{10(15-26)^2 + 25(25-26)^2 + 15(35-26)^2}{50} = \\frac{10(121) + 25(1) + 15(81)}{50} = \\frac{1210 + 25 + 1215}{50} = \\frac{2450}{50} = 49$.</p>
+        <p>• Độ lệch chuẩn $S = \\sqrt{49} = 7$ phút.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Dạng 6: Bài toán tìm tần số m chưa biết)</div>
+  <div class="content-box__body">
+    <p>Cho mẫu số liệu ghép nhóm gồm 3 nhóm $[0; 4), [4; 8), [8; 12)$ có tần số lần lượt là $5, m, 5$. Biết số trung bình $\\bar{x} = 6$ và phương sai $S^2 = 3,2$. Tìm $m$ và tính độ lệch chuẩn $S$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giá trị đại diện $x_1 = 2, x_2 = 6, x_3 = 10$.</p>
+        <p>• Cỡ mẫu $n = 5 + m + 5 = m + 10$.</p>
+        <p>• Ta có $\\bar{x} = \\frac{5(2) + m(6) + 5(10)}{m + 10} = \\frac{60 + 6m}{m + 10} = 6$. (Thỏa mãn $\\forall m > 0$).</p>
+        <p>• Áp dụng công thức tính phương sai $S^2 = 3,2$:</p>
+        <p>$$S^2 = \\frac{5(2-6)^2 + m(6-6)^2 + 5(10-6)^2}{m+10} = \\frac{5(16) + 0 + 5(16)}{m+10} = \\frac{160}{m+10} = 3,2$$</p>
+        <p>• $\\Rightarrow m + 10 = \\frac{160}{3,2} = 50 \\Rightarrow m = 40$.</p>
+        <p>• Độ lệch chuẩn $S = \\sqrt{3,2} \\approx 1,789$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 7 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Dạng 7: Tính chất biến đổi tuyến tính y = a*x + b)</div>
+  <div class="content-box__body">
+    <p>Một mẫu số liệu ghép nhóm $X$ có số trung bình $\\bar{x} = 50$ và độ lệch chuẩn $S_x = 4$. Người ta chuyển đổi từng số liệu theo công thức $y_i = 2x_i + 10$. Hãy tính số trung bình $\\bar{y}$, phương sai $S_y^2$ và độ lệch chuẩn $S_y$ của mẫu số liệu mới $Y$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Theo tính chất biến đổi tuyến tính $y = ax + b$ với $a = 2, b = 10$:</p>
+        <p>• Số trung bình mới: $\\bar{y} = a\\bar{x} + b = 2(50) + 10 = 110$.</p>
+        <p>• Độ lệch chuẩn mới: $S_y = |a| \\cdot S_x = |2| \\cdot 4 = 8$.</p>
+        <p>• Phương sai mới: $S_y^2 = a^2 \\cdot S_x^2 = 2^2 \\cdot (4^2) = 4 \\cdot 16 = 64$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Dạng 8: Bài toán Nông nghiệp — Năng suất lúa)</div>
+  <div class="content-box__body">
+    <p>Khảo sát năng suất lúa (tấn/ha) của 100 hợp tác xã nông nghiệp:</p>
+    <p style="text-align:center;">$[5,0; 5,5): 10$, $[5,5; 6,0): 30$, $[6,0; 6,5): 40$, $[6,5; 7,0): 20$.</p>
+    <p>Tính phương sai và độ lệch chuẩn năng suất lúa để đánh giá sự đồng đều giữa các hợp tác xã.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giá trị đại diện $x_1 = 5,25; x_2 = 5,75; x_3 = 6,25; x_4 = 6,75$. Cỡ mẫu $n = 100$.</p>
+        <p>• Năng suất trung bình: $\\bar{x} = \\frac{10(5,25) + 30(5,75) + 40(6,25) + 20(6,75)}{100} = \\frac{52,5 + 172,5 + 250 + 135}{100} = \\frac{610}{100} = 6,10$ tấn/ha.</p>
+        <p>• Phương sai $S^2 = \\frac{10(5,25-6,1)^2 + 30(5,75-6,1)^2 + 40(6,25-6,1)^2 + 20(6,75-6,1)^2}{100}$</p>
+        <p>$$S^2 = \\frac{10(0,7225) + 30(0,1225) + 40(0,0225) + 20(0,4225)}{100} = \\frac{7,225 + 3,675 + 0,9 + 8,45}{100} = \\frac{20,25}{100} = 0,2025 \\text{ (tấn/ha)}^2$$</p>
+        <p>• Độ lệch chuẩn $S = \\sqrt{0,2025} = 0,45$ tấn/ha.</p>
+        <p>• <strong>Kết luận:</strong> Năng suất lúa trung bình đạt 6,10 tấn/ha với độ lệch chuẩn nhỏ $S = 0,45$ tấn/ha, thể hiện trình độ canh tác của các hợp tác xã khá đồng đều.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Phương sai & Độ lệch chuẩn (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Thời gian chạy 100m (giây) của 30 học sinh nam khối 12 ghép nhóm:</p>
+    <p style="text-align:center;">$[12; 13): 6$, $[13; 14): 18$, $[14; 15): 6$.</p>
+    <p>a) Tính số trung bình $\\bar{x}$.</p>
+    <p>b) Tính phương sai $S^2$ và độ lệch chuẩn $S$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Giá trị đại diện $x_1 = 12,5; x_2 = 13,5; x_3 = 14,5$. $\\bar{x} = \\frac{6(12,5) + 18(13,5) + 6(14,5)}{30} = 13,5$ giây.</p>
+        <p>b) $S^2 = \\frac{6(12,5-13,5)^2 + 18(0)^2 + 6(14,5-13,5)^2}{30} = \\frac{6(1) + 0 + 6(1)}{30} = \\frac{12}{30} = 0,4$ giây$^2$.</p>
+        <p>• $S = \\sqrt{0,4} \\approx 0,632$ giây.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — So sánh 2 dây chuyền đóng gói).</strong> Trọng lượng (gam) của các gói bánh từ hai dây chuyền A và B (mỗi dây chuyền kiểm tra 50 gói):</p>
+    <ul>
+      <li><strong>Dây chuyền A:</strong> $[490; 495): 5$, $[495; 500): 40$, $[500; 505): 5$.</li>
+      <li><strong>Dây chuyền B:</strong> $[490; 495): 15$, $[495; 500): 20$, $[500; 505): 15$.</li>
+    </ul>
+    <p>a) Tính số trung bình và độ lệch chuẩn của từng dây chuyền.</p>
+    <p>b) Dây chuyền nào vận hành chuẩn xác và ít lỗi hơn?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $x_1 = 492,5; x_2 = 497,5; x_3 = 502,5$.</p>
+        <p>• Dây chuyền A: $\\bar{x}_A = 497,5$ g; $S_A^2 = \\frac{5(-5)^2 + 40(0)^2 + 5(5)^2}{50} = \\frac{250}{50} = 5 \\Rightarrow S_A = \\sqrt{5} \\approx 2,24$ g.</p>
+        <p>• Dây chuyền B: $\\bar{x}_B = 497,5$ g; $S_B^2 = \\frac{15(-5)^2 + 20(0)^2 + 15(5)^2}{50} = \\frac{750}{50} = 15 \\Rightarrow S_B = \\sqrt{15} \\approx 3,87$ g.</p>
+        <p>b) Vì $S_A (2,24) < S_B (3,87)$ nên dây chuyền A đóng gói chuẩn xác và ít bị lệch chuẩn hơn.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Phân tích dữ liệu y tế).</strong> Khảo sát chỉ số đường huyết (mg/dL) của 100 bệnh nhân tiểu đường:</p>
+    <p style="text-align:center;">$[70; 100): 15$, $[100; 130): 45$, $[130; 160): 30$, $[160; 190): 10$.</p>
+    <p>a) Tính số trung bình $\\bar{x}$ và độ lệch chuẩn $S$.</p>
+    <p>b) Tính tỉ lệ bệnh nhân có chỉ số đường huyết nằm trong khoảng $[\\bar{x} - S; \\bar{x} + S]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $x_1 = 85, x_2 = 115, x_3 = 145, x_4 = 175$. Cỡ mẫu $n = 100$.</p>
+        <p>• $\\bar{x} = \\frac{15(85) + 45(115) + 30(145) + 10(175)}{100} = \\frac{1275 + 5175 + 4350 + 1750}{100} = 125,5$ mg/dL.</p>
+        <p>• $S^2 = \\frac{15(85-125,5)^2 + 45(115-125,5)^2 + 30(145-125,5)^2 + 10(175-125,5)^2}{100}$</p>
+        <p>$$S^2 = \\frac{15(1640,25) + 45(110,25) + 30(380,25) + 10(2450,25)}{100} = \\frac{24603,75 + 4961,25 + 11407,5 + 24502,5}{100} = 654,75$$</p>
+        <p>• $S = \\sqrt{654,75} \\approx 25,59$ mg/dL.</p>
+        <p>b) Khoảng $[\\bar{x} - S; \\bar{x} + S] = [99,91; 151,09]$. Các nhóm lân cận chính là nhóm 2 $[100; 130)$ và nhóm 3 $[130; 160)$ gồm $45 + 30 = 75$ bệnh nhân (chiếm khoảng 75%).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Biến đổi mẫu).</strong> Một bảng ghép nhóm $X$ có $\\bar{x} = 20$ và $S_x^2 = 9$.</p>
+    <p>a) Nếu tăng tất cả các số liệu lên 5 đơn vị ($y_i = x_i + 5$), tính $\\bar{y}, S_y^2, S_y$.</p>
+    <p>b) Nếu gấp đôi tất cả các số liệu ($z_i = 2x_i$), tính $\\bar{z}, S_z^2, S_z$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Với phép tịnh tiến $y = x + 5$ ($a=1, b=5$):</p>
+        <p>• $\\bar{y} = 20 + 5 = 25$.</p>
+        <p>• $S_y^2 = 1^2 \\cdot S_x^2 = 9 \\Rightarrow S_y = 3$. (Phép cộng tịnh tiến không làm thay đổi phương sai & độ lệch chuẩn).</p>
+        <p>b) Với phép nhân tỉ lệ $z = 2x$ ($a=2, b=0$):</p>
+        <p>• $\\bar{z} = 2(20) = 40$.</p>
+        <p>• $S_z^2 = 2^2 \\cdot S_x^2 = 4 \\cdot 9 = 36 \\Rightarrow S_z = 2 \\cdot 3 = 6$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Lâm nghiệp).</strong> Đo đường kính thân cây (cm) của 60 cây gỗ trồng trong rừng sản xuất:</p>
+    <p style="text-align:center;">$[20; 30): 10$, $[30; 40): 30$, $[40; 50): 15$, $[50; 60): 5$.</p>
+    <p>Tính số trung bình và độ lệch chuẩn để đánh giá xem rừng cây đã đạt độ đồng đều thu hoạch hay chưa.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x_1 = 25, x_2 = 35, x_3 = 45, x_4 = 55$. Cỡ mẫu $n = 60$.</p>
+        <p>• $\\bar{x} = \\frac{10(25) + 30(35) + 15(45) + 5(55)}{60} = \\frac{250 + 1050 + 675 + 275}{60} = \\frac{2250}{60} = 37,5$ cm.</p>
+        <p>• $S^2 = \\frac{10(25-37,5)^2 + 30(35-37,5)^2 + 15(45-37,5)^2 + 5(55-37,5)^2}{60}$</p>
+        <p>$$S^2 = \\frac{10(156,25) + 30(6,25) + 15(56,25) + 5(306,25)}{60} = \\frac{1562,5 + 187,5 + 843,75 + 1531,25}{60} = \\frac{4125}{60} = 68,75$$</p>
+        <p>• $S = \\sqrt{68,75} \\approx 8,29$ cm.</p>
+        <p>• <strong>Kết luận:</strong> Đường kính thân cây trung bình là $37,5$ cm với độ lệch chuẩn $S \\approx 8,29$ cm.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 10: Phương sai & Độ lệch chuẩn của mẫu số liệu ghép nhóm'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, công thức S² và S, ví dụ mẫu đủ 8 dạng bài, đồ thị mô phỏng phân bố chuẩn JSXGraph, bài tập trắc nghiệm và tự luận có lời giải."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương III: Thống kê'}
+  activeSlug="chuong-3/bai-10-phuong-sai-do-lech"
+  heroFrom="#6b21a8"
+  heroTo="#7c3aed"
+  heroAccent="#d8b4fe"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 VI. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm khách quan giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#a855f7; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Phương sai & Độ lệch chuẩn</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện kỹ năng bấm máy và giải nhanh các bài toán thống kê!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #7c3aed, #6d28d9); box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-3/bai-9-khoang-bien-thien/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#7c3aed;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 9: Khoảng biến thiên & Khoảng tứ phân vị</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-3/on-tap-chuong-3/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#7c3aed;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 3: Các số đặc trưng đo độ phân tán</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson10JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson10JSXGraph, 100);
+      return;
+    }
+
+    // Board 1: Normal Distribution & Standard Deviation Intervals
+    if (document.getElementById('jxg-board-normal')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-normal', {
+        boundingbox: [-4, 0.45, 4, -0.08],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const gauss = function(x) { return (1 / Math.sqrt(2 * Math.PI)) * Math.exp(-0.5 * x * x); };
+      b1.create('functiongraph', [gauss, -3.8, 3.8], {strokeColor: '#7c3aed', strokeWidth: 3, name: 'Phân bố chuẩn N(x̄, S²)'});
+
+      b1.create('line', [[0, 0], [0, 0.4]], {strokeColor: '#b91c1c', dash: 2, strokeWidth: 2});
+      b1.create('point', [0, 0.4], {name: 'Số trung bình x̄', color: '#b91c1c', size: 4, fixed: true, label: {offset: [-40, 10]}});
+
+      b1.create('line', [[-1, 0], [-1, 0.24]], {strokeColor: '#0284c7', dash: 3});
+      b1.create('line', [[1, 0], [1, 0.24]], {strokeColor: '#0284c7', dash: 3});
+      b1.create('point', [-1, 0], {name: 'x̄ - S', color: '#0284c7', size: 3, fixed: true, label: {offset: [-15, -15]}});
+      b1.create('point', [1, 0], {name: 'x̄ + S', color: '#0284c7', size: 3, fixed: true, label: {offset: [-15, -15]}});
+
+      b1.create('line', [[-2, 0], [-2, 0.054]], {strokeColor: '#059669', dash: 3});
+      b1.create('line', [[2, 0], [2, 0.054]], {strokeColor: '#059669', dash: 3});
+      b1.create('point', [-2, 0], {name: 'x̄ - 2S', color: '#059669', size: 3, fixed: true, label: {offset: [-20, -15]}});
+      b1.create('point', [2, 0], {name: 'x̄ + 2S', color: '#059669', size: 3, fixed: true, label: {offset: [-20, -15]}});
+
+      b1.create('text', [-0.5, 0.15, 'Vùng 68.3% (x̄ ± S)'], {fontSize: 11, strokeColor: '#0284c7'});
+    }
+
+    // Board 2: Compare Small S vs Large S
+    if (document.getElementById('jxg-board-compare')) {
+      const b2 = JXG.JSXGraph.initBoard('jxg-board-compare', {
+        boundingbox: [2, 0.6, 18, -0.08],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const mean = 10;
+      const fSmall = function(x) { return (1 / (1 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean)/1, 2)); };
+      b2.create('functiongraph', [fSmall, 3, 17], {strokeColor: '#16a34a', strokeWidth: 3, name: 'S nhỏ (Tập trung, Ổn định)'});
+
+      const fLarge = function(x) { return (1 / (2.5 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mean)/2.5, 2)); };
+      b2.create('functiongraph', [fLarge, 3, 17], {strokeColor: '#dc2626', strokeWidth: 3, dash: 2, name: 'S lớn (Phân tán, Rủi ro)'});
+
+      b2.create('line', [[10, 0], [10, 0.5]], {strokeColor: '#64748b', dash: 3});
+      b2.create('text', [10.2, 0.42, 'S nhỏ (Ít biến động)'], {fontSize: 12, strokeColor: '#16a34a'});
+      b2.create('text', [12.5, 0.18, 'S lớn (Nhiều rủi ro)'], {fontSize: 12, strokeColor: '#dc2626'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson10JSXGraph);
+  } else {
+    initLesson10JSXGraph();
+  }
+</script>

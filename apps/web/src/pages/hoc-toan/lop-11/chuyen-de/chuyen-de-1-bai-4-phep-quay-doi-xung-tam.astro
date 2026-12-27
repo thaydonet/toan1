@@ -1,0 +1,616 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-1-bai-4-phep-quay-doi-xung-tam.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-4-phep-quay-doi-xung-tam'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-4-phep-quay-doi-xung-tam');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-phép-quay",
+    "title": "I. Định nghĩa phép quay",
+    "level": 2
+  },
+  {
+    "id": "ii-phép-đối-xứng-tâm",
+    "title": "II. Phép đối xứng tâm",
+    "level": 2
+  },
+  {
+    "id": "iii-tính-chất-và-biểu-thức-tọa-độ",
+    "title": "III. Tính chất & Biểu thức tọa độ",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tìm-tọa-độ-ảnh-qua-phép-quay-góc-dac-biệt",
+    "title": "🔷 Dạng 1: Tọa độ ảnh qua phép quay $90^\\circ, -90^\\circ, 180^\\circ$",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-tọa-độ-ảnh-qua-phép-đối-xứng-tâm-i",
+    "title": "🔷 Dạng 2: Tìm tọa độ ảnh qua phép đối xứng tâm $I(x_0; y_0)$",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tìm-phương-trình-ảnh-của-đường-thẳng-và-đường-tròn",
+    "title": "🔷 Dạng 3: PT ảnh của đường thẳng & đường tròn qua phép quay/đối xứng tâm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tâm-đối-xứng-của-một-hình",
+    "title": "🔷 Dạng 4: Tìm tâm đối xứng của hình",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-phép-quay">I. Định nghĩa phép quay</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép quay</div>
+  <div class="content-box__body">
+    <p>Cho điểm $O$ cố định và góc lượng giác $\\alpha$. Phép biến hình biến điểm $O$ thành chính nó, biến mỗi điểm $M \\ne O$ thành điểm $M'$ sao cho $OM' = OM$ và góc lượng giác $(OM, OM') = \\alpha$ được gọi là <strong>phép quay tâm $O$ góc quay $\\alpha$</strong>, kí hiệu $Q_{(O, \\alpha)}$.</p>
+    <ul>
+      <li>$O$ là <strong>tâm quay</strong>, $\\alpha$ là <strong>góc quay</strong>.</li>
+      <li>Chiều dương góc quay ngược chiều kim đồng hồ, chiều âm cùng chiều kim đồng hồ.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-phép-đối-xứng-tâm">II. Phép đối xứng tâm</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Khái niệm Phép đối xứng tâm</div>
+  <div class="content-box__body">
+    <p>Phép đối xứng tâm $I$, kí hiệu $D_I$, là phép biến hình biến điểm $I$ thành chính nó, biến mỗi điểm $M \\ne I$ thành điểm $M'$ sao cho $I$ là <strong>trung điểm của đoạn thẳng $MM'$</strong>.</p>
+    <p>Phép đối xứng tâm $I$ chính là phép quay $Q_{(I, 180^\\circ)}$ hoặc $Q_{(I, -180^\\circ)}$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tính-chất-và-biểu-thức-tọa-độ">III. Tính chất & Biểu thức tọa độ</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các công thức tọa độ quay tâm O(0; 0)</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Góc quay $+90^\\circ$:</strong> $\\begin{cases} x' = -y \\\\ y' = x \\end{cases}$</li>
+      <li><strong>Góc quay $-90^\\circ$:</strong> $\\begin{cases} x' = y \\\\ y' = -x \\end{cases}$</li>
+      <li><strong>Đối xứng tâm $O(0; 0)$ (góc $180^\\circ$):</strong> $\\begin{cases} x' = -x \\\\ y' = -y \\end{cases}$</li>
+      <li><strong>Đối xứng tâm $I(x_0; y_0)$:</strong> $\\begin{cases} x' = 2x_0 - x \\\\ y' = 2y_0 - y \\end{cases}$</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tìm-tọa-độ-ảnh-qua-phép-quay-góc-dac-biệt">🔷 Dạng 1: Tọa độ ảnh qua phép quay $90^\\circ, -90^\\circ, 180^\\circ$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng trực tiếp công thức biểu thức tọa độ tâm $O$ với $\\alpha = 90^\\circ, -90^\\circ, 180^\\circ$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $A(2; -5)$. Tìm tọa độ $A_1 = Q_{(O, 90^\\circ)}(A)$ và $A_2 = Q_{(O, -90^\\circ)}(A)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Quay $+90^\\circ$: $x_1 = -(-5) = 5, y_1 = 2 \\Rightarrow A_1(5; 2)$.</p>
+        <p>• Quay $-90^\\circ$: $x_2 = -5, y_2 = -2 \\Rightarrow A_2(-5; -2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $B(-3; 1)$ qua phép quay tâm $O$ góc quay $180^\\circ$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Quay $180^\\circ$ tương đương đối xứng tâm $O \\Rightarrow B'(3; -1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho $M(-4; -2)$. Tìm $M' = Q_{(O, 90^\\circ)}(M)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$x' = -(-2) = 2, y' = -4 \\Rightarrow M'(2; -4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tìm $N$ biết $Q_{(O, -90^\\circ)}(N) = N'(3; 1)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phép ngược lại là quay $+90^\\circ \\Rightarrow x = -1, y = 3 \\Rightarrow N(-1; 3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-tọa-độ-ảnh-qua-phép-đối-xứng-tâm-i">🔷 Dạng 2: Tìm tọa độ ảnh qua phép đối xứng tâm $I(x_0; y_0)$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Dùng công thức trung điểm: $x' = 2x_I - x$ và $y' = 2y_I - y$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $I(1; 3)$ và $A(-2; 5)$. Tìm $A' = D_I(A)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x' = 2(1) - (-2) = 4$.</p>
+        <p>• $y' = 2(3) - 5 = 1$.</p>
+        <p>• Vậy $A'(4; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Biết $D_I(M) = M'$ với $M(3; 1)$ và $M'(1; 5)$. Tìm tọa độ tâm đối xứng $I$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$I$ là trung điểm $MM' \\Rightarrow x_I = (3 + 1)/2 = 2; y_I = (1 + 5)/2 = 3 \\Rightarrow I(2; 3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $B(0; -4)$ qua phép đối xứng tâm $I(2; 1)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$x' = 2(2) - 0 = 4; y' = 2(1) - (-4) = 6 \\Rightarrow B'(4; 6)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Phép đối xứng tâm $I$ có mấy điểm cố định?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có duy nhất 1 điểm cố định là chính tâm đối xứng $I$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tìm-phương-trình-ảnh-của-đường-thẳng-và-đường-tròn">🔷 Dạng 3: PT ảnh của đường thẳng & đường tròn qua phép quay/đối xứng tâm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>• Đường thẳng qua đối xứng tâm $I$: $d'$ song song hoặc trùng $d$.</p>
+    <p>• Đường thẳng qua quay $+90^\\circ$: $d'$ vuông góc với $d$.</p>
+    <p>• Đường tròn: lấy ảnh của tâm $I$, giữ nguyên bán kính $R$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình ảnh của $d: 2x - y + 1 = 0$ qua phép đối xứng tâm $I(1; 2)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x = 2(1) - x' = 2 - x', y = 2(2) - y' = 4 - y'$.</p>
+        <p>• Thế vào $d$: $2(2 - x') - (4 - y') + 1 = 0 \\Leftrightarrow 4 - 2x' - 4 + y' + 1 = 0 \\Leftrightarrow -2x' + y' + 1 = 0 \\Leftrightarrow 2x' - y' - 1 = 0$.</p>
+        <p>• Vậy $d': 2x - y - 1 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $(C): (x - 1)^2 + (y + 3)^2 = 4$ qua $Q_{(O, 90^\\circ)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(C)$ có tâm $I(1; -3), R = 2$.</p>
+        <p>• $I' = Q_{(O, 90^\\circ)}(I) = (3; 1)$.</p>
+        <p>• $(C'): (x - 3)^2 + (y - 1)^2 = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $d: x + 3y - 2 = 0$ qua phép quay $Q_{(O, 90^\\circ)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$x' = -y \\Rightarrow y = -x'; y' = x \\Rightarrow x = y'$. Thế vào $d: y' - 3x' - 2 = 0 \\Leftrightarrow 3x - y + 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của đường tròn $x^2 + y^2 = 9$ qua phép đối xứng tâm $I(2; -1)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$I(0;0) \\rightarrow I'(4; -2) \\Rightarrow (x-4)^2 + (y+2)^2 = 9$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tâm-đối-xứng-của-một-hình">🔷 Dạng 4: Tìm tâm đối xứng của hình</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Điểm $I$ là tâm đối xứng của hình $(H)$ nếu $D_I((H)) = (H)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Hình nào sau đây có tâm đối xứng: Hình bình hành, Hình tam giác đều, Hình thang cân?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chỉ có **Hình bình hành** (tâm đối xứng là giao điểm 2 đường chéo).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm tâm đối xứng của đồ thị hàm số $y = x^3 - 3x + 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tâm đối xứng của đồ thị hàm bậc ba là điểm uốn $I(x_0; y_0)$ có $y''(x_0) = 0 \\Rightarrow 6x = 0 \\Rightarrow x_0 = 0 \\Rightarrow I(0; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Tâm đối xứng của đồ thị hàm số nhất biến $y = \\dfrac{2x+1}{x-1}$ là điểm nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là giao điểm của 2 đường tiệm cận $I(1; 2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Hình tròn có bao nhiêu tâm đối xứng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có duy nhất 1 tâm đối xứng là tâm của đường tròn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép quay & Phép đối xứng tâm (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa phép quay tâm $O$ góc $\\alpha$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$OM' = OM$ và $(OM, OM') = \\alpha$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Nêu mối liên hệ giữa phép đối xứng tâm $I$ và phép quay.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Phép đối xứng tâm $I$ là phép quay $Q_{(I, 180^\\circ)}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tìm ảnh của $A(3; 4)$ qua $Q_{(O, 90^\\circ)}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$A'(-4; 3)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tìm ảnh của $B(-2; 5)$ qua $Q_{(O, -90^\\circ)}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$B'(5; 2)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm ảnh của $C(1; -3)$ qua $D_I$ với $I(2; 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x' = 4 - 1 = 3, y' = 2 - (-3) = 5 \\Rightarrow C'(3; 5)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tìm ảnh của $d: x - 2y + 5 = 0$ qua $D_O$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$-x + 2y + 5 = 0 \\Leftrightarrow x - 2y - 5 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tìm ảnh của $(C): (x-1)^2 + (y-2)^2 = 4$ qua $D_O$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$(x+1)^2 + (y+2)^2 = 4$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tam giác đều có tâm đối xứng không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không có tâm đối xứng.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Lục giác đều có mấy tâm đối xứng và mấy trục đối xứng?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>1 tâm đối xứng và 6 trục đối xứng.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Phép quay có phải là phép dời hình không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, bảo toàn khoảng cách giữa hai điểm bất kì.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ1 - Bài 4: Phép quay và phép đối xứng tâm'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép quay và phép đối xứng tâm'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 1: Phép biến hình trong mặt phẳng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-4-phep-quay-doi-xung-tam"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép quay và phép đối xứng tâm. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép quay & Phép đối xứng tâm</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-3-phep-doi-xung-truc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 3: Phép đối xứng trục</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-5-phep-doi-hinh/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 5: Phép dời hình</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

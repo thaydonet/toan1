@@ -1,5 +1,6 @@
 import { roundNice, escHtml } from './format';
 import { findRootsNumerical } from './algebra';
+import { analyzeFunctionForGraph } from './graph';
 
 function detectVarName(exprStr) {
   let varName = 'x';
@@ -187,6 +188,8 @@ export function doAsymptote(exprStr) {
       value: value,
       fullHtml: html,
       detail: '<strong>Tiệm cận</strong> của <em>' + escHtml(exprStr) + '</em>',
+      visual:
+        analyzeFunctionForGraph(exprStr, varName, { includeVariationTable: true }) ?? undefined,
     };
   } catch (e) {
     throw new Error('Không xác định được tiệm cận: ' + e.message, { cause: e });
@@ -259,6 +262,8 @@ export function doMonotonic(exprStr) {
         (dec.join(', ') || 'không có'),
       fullHtml: html,
       detail: '<strong>Chiều biến thiên</strong> của <em>' + escHtml(exprStr) + '</em>',
+      visual:
+        analyzeFunctionForGraph(exprStr, varName, { includeVariationTable: true }) ?? undefined,
     };
   } catch (e) {
     throw new Error('Không xét được tính đơn điệu: ' + e.message, { cause: e });
@@ -334,6 +339,8 @@ export function doExtremum(exprStr) {
       value: value,
       fullHtml: html,
       detail: '<strong>Cực trị</strong> của <em>' + escHtml(exprStr) + '</em>',
+      visual:
+        analyzeFunctionForGraph(exprStr, varName, { includeVariationTable: true }) ?? undefined,
     };
   } catch (e) {
     throw new Error('Không tìm được cực trị: ' + e.message, { cause: e });
@@ -428,9 +435,96 @@ export function doMinMax(exprStr, aStr, bStr, mode) {
         '; ' +
         escHtml(String(B)) +
         ']',
+      visual:
+        analyzeFunctionForGraph(exprStr, varName, { includeVariationTable: true }) ?? undefined,
     };
   } catch (e) {
     throw new Error('Không tính được min/max: ' + e.message, { cause: e });
+  }
+}
+
+export function doSurvey(exprStr) {
+  try {
+    const varName = detectVarName(exprStr);
+    const fNode = math.simplify(math.parse(exprStr));
+    const fpNode = math.simplify(math.derivative(fNode, varName));
+    const visual = analyzeFunctionForGraph(exprStr, varName, { includeVariationTable: true });
+    if (!visual) {
+      throw new Error('Không khảo sát được hàm số này.');
+    }
+
+    const lines = [];
+    lines.push(
+      `<div><strong>Hàm số:</strong> $y = ${escHtml(fNode.toTex({ parenthesis: 'auto' }))}$</div>`,
+    );
+    lines.push(
+      `<div><strong>Đạo hàm:</strong> $y' = ${escHtml(fpNode.toTex({ parenthesis: 'auto' }))}$</div>`,
+    );
+
+    if (visual.asymptotes?.vertical?.length) {
+      lines.push(
+        `<div><strong>Tiệm cận đứng:</strong> $${visual.asymptotes.vertical.map((v) => `${varName} = ${roundNice(v)}`).join(',\\; ')}$</div>`,
+      );
+    }
+    if (visual.asymptotes?.horizontal !== undefined) {
+      lines.push(
+        `<div><strong>Tiệm cận ngang:</strong> $y = ${roundNice(visual.asymptotes.horizontal)}$</div>`,
+      );
+    }
+    if (visual.asymptotes?.slant) {
+      lines.push(
+        `<div><strong>Tiệm cận xiên:</strong> $${escHtml(visual.asymptotes.slant.label)}$</div>`,
+      );
+    }
+
+    if (visual.extrema && visual.extrema.length > 0) {
+      visual.extrema.forEach((ext) => {
+        const lbl = ext.kind === 'max' ? 'Cực đại' : 'Cực tiểu';
+        lines.push(
+          `<div><strong>${lbl}:</strong> $(${roundNice(ext.x)};\\; ${roundNice(ext.y)})$</div>`,
+        );
+      });
+    } else {
+      lines.push('<div><strong>Cực trị:</strong> Hàm số không có cực trị.</div>');
+    }
+
+    if (visual.xIntercepts && visual.xIntercepts.length > 0) {
+      lines.push(
+        `<div><strong>Giao Ox:</strong> $${visual.xIntercepts.map((x) => `(${roundNice(x)};\\; 0)`).join(',\\; ')}$</div>`,
+      );
+    }
+    if (visual.yIntercept !== null && visual.yIntercept !== undefined) {
+      lines.push(`<div><strong>Giao Oy:</strong> $(0;\\; ${roundNice(visual.yIntercept)})$</div>`);
+    }
+
+    return {
+      value: `y' = ${fpNode.toString()}`,
+      latex: `y' = ${fpNode.toTex({ parenthesis: 'auto' })}`,
+      fullHtml: `<div>${lines.join('')}</div>`,
+      detail: `<strong>Khảo sát hàm số</strong> <em>${escHtml(exprStr)}</em> (kèm bảng biến thiên &amp; đồ thị)`,
+      visual,
+    };
+  } catch (e) {
+    throw new Error('Không khảo sát được hàm số: ' + e.message, { cause: e });
+  }
+}
+
+export function doGraph(exprStr) {
+  try {
+    const varName = detectVarName(exprStr);
+    const visual = analyzeFunctionForGraph(exprStr, varName, { includeVariationTable: false });
+    if (!visual) {
+      throw new Error('Không vẽ được đồ thị cho biểu thức này.');
+    }
+    const fNode = math.parse(exprStr);
+    return {
+      value: `y = ${exprStr}`,
+      latex: `y = ${fNode.toTex({ parenthesis: 'auto' })}`,
+      detail: `<strong>Đồ thị hàm số</strong> <em>y = ${escHtml(exprStr)}</em>`,
+      visual,
+    };
+  } catch (e) {
+    throw new Error('Không vẽ được đồ thị: ' + e.message, { cause: e });
   }
 }
 

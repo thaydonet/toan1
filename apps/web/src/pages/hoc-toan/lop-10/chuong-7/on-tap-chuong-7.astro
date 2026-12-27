@@ -1,0 +1,222 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-7-on-tap-chuong-7.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/on-tap-chuong-7'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/on-tap-chuong-7');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-tóm-tắt-lý-thuyết-trọng-tâm", "title": "I. Tóm tắt lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-phương-trình-đường-thẳng", "title": "1. Phương trình đường thẳng & Khoảng cách", "level": 3 },
+  { "id": "2-phương-trình-đường-tròn", "title": "2. Phương trình đường tròn", "level": 3 },
+  { "id": "3-ba-đường-conic", "title": "3. Ba đường Conic (Elip, Hypebol, Parabol)", "level": 3 },
+  { "id": "ii-dạng-toán-tổng-hợp-chương-vii", "title": "II. Dạng toán tổng hợp Chương VII", "level": 2 },
+  { "id": "-dạng-1-bài-toán-tọa-độ-đường-thẳng-và-khoảng-cách", "title": "🔷 Dạng 1: Viết PT đường thẳng & Khoảng cách", "level": 3 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-bài-toán-đường-tròn-và-tiếp-tuyến", "title": "🔷 Dạng 2: Đường tròn & Phương trình tiếp tuyến", "level": 3 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp Chương VII", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-lý-thuyết-trọng-tâm">I. Tóm tắt lý thuyết trọng tâm Chương VII</h2>
+
+<h3 id="1-phương-trình-đường-thẳng">1. Phương trình đường thẳng & Khoảng cách</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Đường thẳng & Khoảng cách</div>
+  <div class="content-box__body">
+    <p>• PTTQ: $ax + by + c = 0$ (VPT $\\vec{n} = (a; b)$). PTTS: $\\begin{cases} x = x_0 + u_1 t \\\\ y = y_0 + u_2 t \\end{cases}$.</p>
+    <p>• Khoảng cách từ $M_0(x_0; y_0)$ đến $\\Delta: ax+by+c=0$: $d(M_0, \\Delta) = \\frac{|a x_0 + b y_0 + c|}{\\sqrt{a^2+b^2}}$.</p>
+    <p>• Cosin góc giữa 2 đường thẳng: $\\cos \\varphi = \\frac{|a_1 a_2 + b_1 b_2|}{\\sqrt{a_1^2+b_1^2}\\sqrt{a_2^2+b_2^2}}$.</p>
+  </div>
+</div>
+
+<h3 id="2-phương-trình-đường-tròn">2. Phương trình đường tròn</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Đường tròn & Tiếp tuyến</div>
+  <div class="content-box__body">
+    <p>• Dạng chính chuẩn: $(x-a)^2 + (y-b)^2 = R^2$ (Tâm $I(a;b)$, bán kính $R$).</p>
+    <p>• Dạng khai triển: $x^2 + y^2 - 2ax - 2by + c = 0$ ($R = \\sqrt{a^2+b^2-c}$ với $a^2+b^2-c > 0$).</p>
+  </div>
+</div>
+
+<h3 id="3-ba-đường-conic">3. Ba đường Conic (Elip, Hypebol, Parabol)</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phương trình chính chuẩn 3 đường Conic</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Elip $(E)$:</strong> $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1 \\quad (a^2 = b^2 + c^2)$.</li>
+      <li><strong>Hypebol $(H)$:</strong> $\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1 \\quad (c^2 = a^2 + b^2)$.</li>
+      <li><strong>Parabol $(P)$:</strong> $y^2 = 2px \\quad (p > 0, F(p/2; 0))$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-dạng-toán-tổng-hợp-chương-vii">II. Dạng toán tổng hợp Chương VII</h2>
+
+<h3 id="-dạng-1-bài-toán-tọa-độ-đường-thẳng-và-khoảng-cách">🔷 Dạng 1: Viết PT đường thẳng & Khoảng cách</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $A(1; 1), B(4; 5), C(7; 1)$. Viết phương trình tổng quát của đường cao $AH$ và tính diện tích tam giác $ABC$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{BC} = (3; -4) \\implies AH$ có VPT $\\vec{n} = (3; -4)$. PTTQ của $AH$: $3(x-1) - 4(y-1) = 0 \\iff 3x - 4y + 1 = 0$.</p>
+        <p>• Cạnh $BC = \\sqrt{3^2+(-4)^2} = 5$. PTTQ cạnh $BC$: $4x + 3y - 31 = 0$.</p>
+        <p>• $h_A = d(A, BC) = \\frac{|4(1) + 3(1) - 31|}{\\sqrt{4^2+3^2}} = \\frac{24}{5} \\implies S = \\frac{1}{2}(5)\\left(\\frac{24}{5}\\right) = 12$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách giữa hai đường thẳng song song $\\Delta_1: x - 2y + 1 = 0$ và $\\Delta_2: x - 2y - 9 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy điểm $M(-1; 0) \\in \\Delta_1$.</p>
+        <p>• $d(\\Delta_1, \\Delta_2) = d(M, \\Delta_2) = \\frac{|-1 - 2(0) - 9|}{\\sqrt{1^2+(-2)^2}} = \\frac{10}{\\sqrt{5}} = 2\\sqrt{5}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h3 id="-dạng-2-bài-toán-đường-tròn-và-tiếp-tuyến">🔷 Dạng 2: Đường tròn & Phương trình tiếp tuyến</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình đường tròn $(C)$ đi qua $A(2; 3)$ và tiếp xúc với hai trục tọa độ $Ox, Oy$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $A(2; 3)$ ở góc phần tư thứ nhất nên tâm $I(R; R)$ với $R > 0$.</p>
+        <p>• $(C): (x - R)^2 + (y - R)^2 = R^2$.</p>
+        <p>• $A(2; 3) \\in (C) \\implies (2-R)^2 + (3-R)^2 = R^2 \\iff R^2 - 10R + 13 = 0 \\iff R = 5 \\pm \\sqrt{12}$.</p>
+        <p>Có 2 đường tròn thỏa mãn yêu cầu bài toán.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Lập phương trình chính chuẩn của Elip có độ dài trục lớn bằng $10$ và tâm sai $e = \\frac{c}{a} = \\frac{4}{5}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $2a = 10 \\implies a = 5 \\implies a^2 = 25$.</p>
+        <p>• $\\frac{c}{a} = \\frac{4}{5} \\implies c = 4 \\implies c^2 = 16$.</p>
+        <p>• $b^2 = a^2 - c^2 = 25 - 16 = 9$.</p>
+        <p>• Vậy $(E): \\frac{x^2}{25} + \\frac{y^2}{9} = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp Chương VII</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Chương VII</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Trong mặt phẳng $Oxy$, cho đường tròn $(C): x^2 + y^2 - 2x - 4y + 1 = 0$. Viết phương trình tiếp tuyến của $(C)$ kẻ từ điểm $P(4; 5)$ nằm ngoài đường tròn.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(C)$ có tâm $I(1; 2)$, $R = \\sqrt{1+4-1} = 2$.</p>
+        <p>• Đường thẳng $\\Delta$ qua $P(4; 5)$ có VPT $\\vec{n} = (a; b)$ ($a^2+b^2 \\ne 0$): $a(x-4) + b(y-5) = 0 \\iff ax + by - 4a - 5b = 0$.</p>
+        <p>• $d(I, \\Delta) = R \\iff \\frac{|a(1) + b(2) - 4a - 5b|}{\\sqrt{a^2+b^2}} = 2 \\iff |-3a - 3b| = 2\\sqrt{a^2+b^2} \\iff 9(a+b)^2 = 4(a^2+b^2)$.</p>
+        <p>$\\iff 5a^2 + 18ab + 5b^2 = 0$. Giải ra $a = -b/5$ hoặc $a = -5b$. Dẫn đến hai tiếp tuyến tương ứng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập chương VII'}
+  description={`Tóm tắt lý thuyết và bài tập tự luyện ${lesson?.title || 'Ôn tập chương VII'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VII: Phương pháp tọa độ trong mặt phẳng'}
+  activeSlug="chuong-7/on-tap-chuong-7"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức Ôn tập chương VII. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập chương VII</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-7/bai-22-ba-duong-conic/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 22: Ba đường conic</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-8/bai-23-quy-tac-dem/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 23: Quy tắc đếm</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,682 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-3-bai-9-so-dac-trung-trung-tam.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-3/bai-9-so-dac-trung-trung-tam'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-3/bai-9-so-dac-trung-trung-tam');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-số-trung-bình-của-mẫu-số-liệu-ghép-nhóm",
+    "title": "I. Số trung bình của mẫu số liệu ghép nhóm",
+    "level": 2
+  },
+  {
+    "id": "ii-trung-vị-và-tứ-phân-vị",
+    "title": "II. Trung vị và Tứ phân vị",
+    "level": 2
+  },
+  {
+    "id": "iii-mốt-của-mẫu-số-liệu-ghép-nhóm",
+    "title": "III. Mốt của mẫu số liệu ghép nhóm",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-số-trung-bình-của-mẫu-số-liệu-ghép-nhóm",
+    "title": "🔷 Dạng 1: Tính số trung bình x̄",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-trung-vị-me-và-các-tứ-phân-vị-q1-q2-q3",
+    "title": "🔷 Dạng 2: Tìm trung vị Me và Tứ phân vị",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tìm-mốt-mo-của-mẫu-số-liệu-ghép-nhóm",
+    "title": "🔷 Dạng 3: Tìm mốt Mo của mẫu ghép nhóm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-so-sánh-và-ý-nghĩa-của-các-số-đặc-trung",
+    "title": "🔷 Dạng 4: So sánh và Ý nghĩa các số đặc trưng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-số-trung-bình-của-mẫu-số-liệu-ghép-nhóm">I. Số trung bình của mẫu số liệu ghép nhóm</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức số trung bình $\\bar{x}$</div>
+  <div class="content-box__body">
+    <p>Giả sử mẫu số liệu gồm $k$ nhóm $[a_1; a_2), [a_2; a_3), \\dots, [a_k; a_{k+1}]$ với tần số tương ứng $m_1, m_2, \\dots, m_k$. Đặt $n = m_1 + m_2 + \\dots + m_k$.</p>
+    <p>Gọi $x_1, x_2, \\dots, x_k$ là giá trị đại diện của từng nhóm ($x_i = \\dfrac{a_i + a_{i+1}}{2}$). Số trung bình của mẫu số liệu ghép nhóm là:</p>
+    $$\\bar{x} = \\dfrac{m_1 x_1 + m_2 x_2 + \\dots + m_k x_k}{n}$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-trung-vị-và-tứ-phân-vị">II. Trung vị và Tứ phân vị</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 1. Trung vị $M_e$</div>
+  <div class="content-box__body">
+    <p>Giả sử nhóm $[a_p; a_{p+1})$ là nhóm đầu tiên có tần số tích lũy $cf_p \\ge \\dfrac{n}{2}$. Công thức tính trung vị là:</p>
+    $$M_e = a_p + \\dfrac{\\dfrac{n}{2} - cf_{p-1}}{m_p} \\cdot (a_{p+1} - a_p)$$
+    <p>Trong đó: $a_p$ là đầu mút trái của nhóm $p$; $m_p$ là tần số nhóm $p$; $cf_{p-1}$ là tần số tích lũy của nhóm trước nhóm $p$.</p>
+  </div>
+</div>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ 2. Tứ phân vị $Q_1, Q_2, Q_3$</div>
+  <div class="content-box__body">
+    <ul>
+      <li>$Q_2 = M_e$ (Trung vị).</li>
+      <li>Tứ phân vị thứ nhất $Q_1$: Nhóm thứ $p$ chứa $Q_1$ là nhóm đầu tiên có tần số tích lũy $cf_p \\ge \\dfrac{n}{4}$.
+        $$Q_1 = a_p + \\dfrac{\\dfrac{n}{4} - cf_{p-1}}{m_p} \\cdot (a_{p+1} - a_p)$$
+      </li>
+      <li>Tứ phân vị thứ ba $Q_3$: Nhóm thứ $p$ chứa $Q_3$ là nhóm đầu tiên có tần số tích lũy $cf_p \\ge \\dfrac{3n}{4}$.
+        $$Q_3 = a_p + \\dfrac{\\dfrac{3n}{4} - cf_{p-1}}{m_p} \\cdot (a_{p+1} - a_p)$$
+      </li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-mốt-của-mẫu-số-liệu-ghép-nhóm">III. Mốt của mẫu số liệu ghép nhóm</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức mốt $M_o$</div>
+  <div class="content-box__body">
+    <p>Nhóm chứa mốt là nhóm có tần số $m_j$ lớn nhất. Giả sử đó là nhóm $[a_j; a_{j+1})$. Công thức tính mốt $M_o$ là:</p>
+    $$M_o = a_j + \\dfrac{m_j - m_{j-1}}{(m_j - m_{j-1}) + (m_j - m_{j+1})} \\cdot (a_{j+1} - a_j)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-số-trung-bình-của-mẫu-số-liệu-ghép-nhóm">🔷 Dạng 1: Tính số trung bình $\\bar{x}$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tính giá trị đại diện $x_i = \\dfrac{a_i + a_{i+1}}{2}$ cho từng nhóm.</li>
+      <li>Nhân từng $x_i$ với tần số $m_i$ tương ứng.</li>
+      <li>Cộng tất cả các tích thu được rồi chia cho tổng số phần tử $n$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính số trung bình)</div>
+  <div class="content-box__body">
+    <p>Cho bảng tần số ghép nhóm chiều cao (cm) của 40 học sinh:</p>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:center;">
+        <thead>
+          <tr style="background:rgba(37,99,235,0.1);">
+            <th style="padding:6px; border:1px solid #cbd5e1;">Chiều cao (cm)</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[150; 155)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[155; 160)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[160; 165)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[165; 170]$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Số học sinh $m_i$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">5</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">15</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">12</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">8</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Tính chiều cao trung bình của 40 học sinh trên.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giá trị đại diện các nhóm lần lượt là: $x_1 = 152.5$, $x_2 = 157.5$, $x_3 = 162.5$, $x_4 = 167.5$.</p>
+        <p>• Tổng cỡ mẫu $n = 5 + 15 + 12 + 8 = 40$.</p>
+        <p>• Chiều cao trung bình:</p>
+        $$\\bar{x} = \\dfrac{5(152.5) + 15(157.5) + 12(162.5) + 8(167.5)}{40} = \\dfrac{762.5 + 2362.5 + 1950 + 1340}{40} = \\dfrac{6415}{40} = 160.375 \\text{ cm}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Nếu tất cả số liệu trong nhóm thứ hai $[155; 160)$ tăng thêm 2 cm thì số trung bình thay đổi như thế nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Giá trị đại diện nhóm 2 tăng từ $157.5$ lên $159.5$ (tăng 2 cm).</p>
+        <p>Số trung bình mới tăng thêm $\\dfrac{15 \\times 2}{40} = \\dfrac{30}{40} = 0.75 \\text{ cm}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho 2 nhóm: $[0; 10)$ với 10 người, $[10; 20]$ với 30 người. Tính số trung bình.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$x_1 = 5, x_2 = 15$. $\\bar{x} = \\dfrac{10(5) + 30(15)}{40} = \\dfrac{50 + 450}{40} = 12.5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho các giá trị đại diện $x_i = 10, 20, 30$ có tần số tương ứng $m_i = 2, 5, 3$. Tính $\\bar{x}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\bar{x} = \\dfrac{2(10) + 5(20) + 3(30)}{10} = \\dfrac{20 + 100 + 90}{10} = 21$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-trung-vị-me-và-các-tứ-phân-vị-q1-q2-q3">🔷 Dạng 2: Tìm trung vị $M_e$ và Tứ phân vị</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tính các tần số tích lũy $cf_i$.</li>
+      <li>Xác định nhóm chứa $M_e$ ($cf_p \\ge \\dfrac{n}{2}$), nhóm chứa $Q_1$ ($cf_p \\ge \\dfrac{n}{4}$), nhóm chứa $Q_3$ ($cf_p \\ge \\dfrac{3n}{4}$).</li>
+      <li>Áp dụng các công thức nội suy tương ứng.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tìm trung vị Me)</div>
+  <div class="content-box__body">
+    <p>Tìm trung vị $M_e$ cho mẫu số liệu Ví dụ 1 Dạng 1 ($n = 40$).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n = 40 \\Rightarrow \\dfrac{n}{2} = 20$.</p>
+        <p>• Tần số tích lũy: $cf_1 = 5, cf_2 = 20, cf_3 = 32, cf_4 = 40$.</p>
+        <p>Nhóm đầu tiên có $cf_p \\ge 20$ là nhóm 2 $[155; 160)$. Do đó $p = 2$, $a_2 = 155$, $m_2 = 15$, $cf_1 = 5$, độ dài $h = 5$.</p>
+        <p>Áp dụng công thức:</p>
+        $$M_e = 155 + \\dfrac{20 - 5}{15} \\cdot 5 = 155 + \\dfrac{15}{15} \\cdot 5 = 160 \\text{ cm}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tìm Q1 và Q3)</div>
+  <div class="content-box__body">
+    <p>Tìm $Q_1$ và $Q_3$ cho mẫu số liệu trên.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\dfrac{n}{4} = 10$. Nhóm chứa $Q_1$ là nhóm 2 $[155; 160)$ (vì $cf_2 = 20 \\ge 10$).</p>
+        $$Q_1 = 155 + \\dfrac{10 - 5}{15} \\cdot 5 = 155 + \\dfrac{5}{3} \\approx 156.67 \\text{ cm}$$
+        <p>• $\\dfrac{3n}{4} = 30$. Nhóm chứa $Q_3$ là nhóm 3 $[160; 165)$ (vì $cf_3 = 32 \\ge 30$).</p>
+        $$Q_3 = 160 + \\dfrac{30 - 20}{12} \\cdot 5 = 160 + \\dfrac{50}{12} \\approx 164.17 \\text{ cm}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho mẫu ghép nhóm: $[0; 4)$ có 10 phần tử, $[4; 8)$ có 20 phần tử, $[8; 12]$ có 10 phần tử ($n = 40$). Tìm $M_e$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{n}{2} = 20 \\Rightarrow cf_2 = 30 \\ge 20 \\Rightarrow$ Nhóm 2 $[4; 8)$.</p>
+        <p>$M_e = 4 + \\dfrac{20 - 10}{20} \\cdot 4 = 4 + 2 = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tìm $Q_1$ cho mẫu ở bài tập 2.1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{n}{4} = 10 \\Rightarrow cf_1 = 10 \\ge 10 \\Rightarrow$ Nhóm 1 $[0; 4)$.</p>
+        <p>$Q_1 = 0 + \\dfrac{10 - 0}{10} \\cdot 4 = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tìm-mốt-mo-của-mẫu-số-liệu-ghép-nhóm">🔷 Dạng 3: Tìm mốt $M_o$ của mẫu ghép nhóm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tìm nhóm có tần số lớn nhất $m_j$. Giả sử đó là nhóm $[a_j; a_{j+1})$.</li>
+      <li>Áp dụng công thức: $M_o = a_j + \\dfrac{m_j - m_{j-1}}{(m_j - m_{j-1}) + (m_j - m_{j+1})} \\cdot (a_{j+1} - a_j)$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính mốt Mo)</div>
+  <div class="content-box__body">
+    <p>Tìm mốt $M_o$ cho mẫu số liệu chiều cao ở Ví dụ 1 Dạng 1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nhóm có tần số lớn nhất là nhóm 2 $[155; 160)$ với tần số $m_2 = 15$.</p>
+        <p>• Ta có: $a_2 = 155$, $m_1 = 5$, $m_3 = 12$, độ dài $h = 5$.</p>
+        $$\\Delta_1 = m_2 - m_1 = 15 - 5 = 10$$
+        $$\\Delta_2 = m_2 - m_3 = 15 - 12 = 3$$
+        $$M_o = 155 + \\dfrac{10}{10 + 3} \\cdot 5 = 155 + \\dfrac{50}{13} \\approx 158.85 \\text{ cm}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Trường hợp nào mẫu số liệu ghép nhóm không có mốt hoặc có nhiều hơn 1 mốt?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Không có mốt khi tất cả các nhóm có tần số bằng nhau.</p>
+        <p>• Có nhiều mốt khi có từ 2 nhóm trở lên cùng có tần số đạt giá trị lớn nhất.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính mốt $M_o$ của mẫu số liệu: $[10; 20)$ có 4 người, $[20; 30)$ có 10 người, $[30; 40]$ có 6 người.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhóm chứa mốt $[20; 30)$ có $m_2 = 10$. $\\Delta_1 = 10 - 4 = 6$, $\\Delta_2 = 10 - 6 = 4$.</p>
+        <p>$M_o = 20 + \\dfrac{6}{6+4} \\cdot 10 = 20 + 6 = 26$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Mốt $M_o$ dùng để đại diện cho điều gì của mẫu số liệu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mốt đại diện cho giá trị xuất hiện nhiều nhất (xu thế phổ biến nhất) trong mẫu số liệu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-so-sánh-và-ý-nghĩa-của-các-số-đặc-trung">🔷 Dạng 4: So sánh và Ý nghĩa các số đặc trưng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Số trung bình $\\bar{x}$: Nhạy cảm với các số liệu bất thường (outliers).</li>
+      <li>Trung vị $M_e$: Không bị ảnh hưởng bởi số liệu bất thường, chia mẫu số liệu thành 2 phần bằng nhau.</li>
+      <li>Mốt $M_o$: Thường dùng trong kinh doanh (size áo bán chạy nhất, sản phẩm được yêu thích nhất...).</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một công ty có mức lương được chia làm 3 nhóm: $[5; 10)$ triệu (15 người), $[10; 15)$ triệu (20 người), $[50; 100]$ triệu (2 giám đốc). Nên dùng số trung bình hay trung vị để thể hiện mức lương đại diện cho nhân viên công ty?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mức lương 2 giám đốc ($50-100$ triệu) là giá trị bất thường kéo số trung bình lên cao (khoảng $15.8$ triệu), không phản ánh đúng đại đa số nhân viên.</p>
+        <p>Do đó nên sử dụng <strong>Trung vị $M_e$</strong> để đại diện cho mức lương của công ty.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Một cửa hàng giày thống kê cỡ giày bán ra trong tháng. Chủ cửa hàng nên quan tâm nhất đến số đặc trưng nào khi nhập hàng mới?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chủ cửa hàng nên quan tâm nhất đến <strong>Mốt $M_o$</strong> vì mốt chỉ ra cỡ giày bán chạy nhất để nhập số lượng nhiều hơn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Trong trường hợp mẫu số liệu không có giá trị dị biệt, số đặc trưng nào thường được ưu tiên sử dụng nhất?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Số trung bình $\\bar{x}$ thường được ưu tiên nhất.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$ đo đại lượng nào của mẫu số liệu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đo độ phân tán của $50\\%$ số liệu nằm ở giữa mẫu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Số đặc trưng trung tâm (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Cho mẫu ghép nhóm: $[0; 5)$ có 4 người, $[5; 10)$ có 10 người, $[10; 15]$ có 6 người. Tính số trung bình $\\bar{x}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x_1 = 2.5, x_2 = 7.5, x_3 = 12.5$. $n = 20$.</p>
+        <p>$\\bar{x} = \\dfrac{4(2.5) + 10(7.5) + 6(12.5)}{20} = \\dfrac{10 + 75 + 75}{20} = \\dfrac{160}{20} = 8$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tìm trung vị $M_e$ của mẫu số liệu ở Bài 1.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{n}{2} = 10 \\Rightarrow cf_2 = 14 \\ge 10 \\Rightarrow$ Nhóm 2 $[5; 10)$.</p>
+        <p>$M_e = 5 + \\dfrac{10 - 4}{10} \\cdot 5 = 5 + 3 = 8$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tìm mốt $M_o$ của mẫu số liệu ở Bài 1.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Nhóm mốt $[5; 10)$ có $m_2 = 10$. $\\Delta_1 = 10 - 4 = 6$, $\\Delta_2 = 10 - 6 = 4$.</p>
+        <p>$M_o = 5 + \\dfrac{6}{6+4} \\cdot 5 = 5 + 3 = 8$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính $Q_1$ và $Q_3$ cho mẫu số liệu Bài 1.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{n}{4} = 5 \\Rightarrow Q_1$ thuộc nhóm 2 $[5; 10)$. $Q_1 = 5 + \\dfrac{5 - 4}{10} \\cdot 5 = 5.5$.</p>
+        <p>$\\dfrac{3n}{4} = 15 \\Rightarrow Q_3$ thuộc nhóm 3 $[10; 15]$. $Q_3 = 10 + \\dfrac{15 - 14}{6} \\cdot 5 = 10.83$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Cho bảng tần số ghép nhóm có 4 nhóm bằng nhau $[20; 30), [30; 40), [40; 50), [50; 60]$ với tần số tương ứng $8, 12, 16, 4$. Tìm nhóm chứa mốt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Nhóm thứ 3 $[40; 50)$ có tần số lớn nhất bằng 16.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính mốt $M_o$ cho mẫu ở Bài 5.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$a_3 = 40$, $\\Delta_1 = 16 - 12 = 4$, $\\Delta_2 = 16 - 4 = 12$.</p>
+        <p>$M_o = 40 + \\dfrac{4}{4+12} \\cdot 10 = 40 + 2.5 = 42.5$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tính trung vị $M_e$ cho mẫu ở Bài 5 ($n = 40$).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{n}{2} = 20$. $cf_1 = 8, cf_2 = 20 \\ge 20 \\Rightarrow$ Nhóm 2 $[30; 40)$.</p>
+        <p>$M_e = 30 + \\dfrac{20 - 8}{12} \\cdot 10 = 30 + 10 = 40$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tính số trung bình $\\bar{x}$ cho mẫu ở Bài 5.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x_1 = 25, x_2 = 35, x_3 = 45, x_4 = 55$.</p>
+        <p>$\\bar{x} = \\dfrac{8(25) + 12(35) + 16(45) + 4(55)}{40} = \\dfrac{200 + 420 + 720 + 220}{40} = \\dfrac{1560}{40} = 39$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Ý nghĩa của tứ phân vị thứ nhất $Q_1$ là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có khoảng $25\\%$ số liệu nhỏ hơn hoặc bằng $Q_1$ và khoảng $75\\%$ số liệu lớn hơn hoặc bằng $Q_1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu tất cả các số liệu trong mẫu ghép nhóm đều nhân thêm 3 thì $\\bar{x}, M_e, M_o$ thay đổi như thế nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Cả $\\bar{x}, M_e, M_o$ đều gấp lên 3 lần.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 9: Các số đặc trưng đo xu thế trung tâm'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Các số đặc trưng đo xu thế trung tâm'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương III: Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm'}
+  activeSlug="chuong-3/bai-9-so-dac-trung-trung-tam"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Các số đặc trưng đo xu thế trung tâm. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Số đặc trưng trung tâm</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-3/bai-8-mau-so-lieu-ghep-nhom/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 8: Mẫu số liệu ghép nhóm</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-3/on-tap-chuong-3/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương III</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

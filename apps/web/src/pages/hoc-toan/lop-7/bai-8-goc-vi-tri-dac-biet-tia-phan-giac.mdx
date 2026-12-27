@@ -1,0 +1,540 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 8: Góc ở vị trí đặc biệt. Tia phân giác của một góc"
+description: "Góc kề bù, góc đối đỉnh, tia phân giác của một góc - Toán 7 KNTT Chương 3"
+grade: "Lớp 7"
+chapter: "Chương III: Góc và đường thẳng song song"
+currentSlug: "lop7/bai-8-goc-vi-tri-dac-biet-tia-phan-giac"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import GocViTriDacBietInteractive from '../../../components/hoc-toan/thcs/interactive/GocViTriDacBietInteractive';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Hai góc kề bù có đặc điểm nào sau đây?",
+    option_a: "Có một cạnh chung và hai cạnh còn lại là hai tia đối nhau",
+    option_b: "Chung đỉnh và bằng nhau",
+    option_c: "Có tổng bằng $90^\\circ$",
+    option_d: "Không có điểm chung",
+    correct_option: "A",
+    explanation: "Hai góc kề bù có một cạnh chung, hai cạnh còn lại là hai tia đối nhau, tổng số đo bằng $180^\\circ$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai góc kề bù có tổng số đo bằng:",
+    option_a: "$180^\\circ$",
+    option_b: "$90^\\circ$",
+    option_c: "$360^\\circ$",
+    option_d: "$270^\\circ$",
+    correct_option: "A",
+    explanation: "Hai góc kề bù luôn có tổng số đo bằng $180^\\circ$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai góc đối đỉnh thì luôn:",
+    option_a: "Bằng nhau",
+    option_b: "Bù nhau",
+    option_c: "Phụ nhau",
+    option_d: "Bằng nhau khi hai đường thẳng vuông góc",
+    correct_option: "A",
+    explanation: "Tính chất: Hai góc đối đỉnh thì bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tia phân giác của một góc chia góc đó thành:",
+    option_a: "Hai góc bằng nhau",
+    option_b: "Hai góc bù nhau",
+    option_c: "Hai góc phụ nhau",
+    option_d: "Hai góc vuông",
+    correct_option: "A",
+    explanation: "Tia phân giác nằm giữa hai cạnh của góc và tạo với hai cạnh hai góc bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho góc $xOy = 80^\\circ$. Tia phân giác $Oz$ tạo với tia $Ox$ một góc bằng:",
+    option_a: "$40^\\circ$",
+    option_b: "$80^\\circ$",
+    option_c: "$160^\\circ$",
+    option_d: "$20^\\circ$",
+    correct_option: "A",
+    explanation: "Tia phân giác chia góc thành hai góc bằng nhau: $80^\\circ : 2 = 40^\\circ$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai góc kề bù có một góc bằng ${tinh: !a!}\\circ$. Góc còn lại bằng:",
+    option_a: "${tinh: 180 - !a!}^\\circ$",
+    option_b: "$!a!^\\circ$",
+    option_c: "${tinh: 90 - !a!}^\\circ$",
+    option_d: "${tinh: 180 + !a!}^\\circ$",
+    correct_option: "A",
+    explanation: "Hai góc kề bù có tổng $180^\\circ$, góc còn lại bằng $180^\\circ - !a!^\\circ = {tinh: 180 - !a!}^\\circ$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "msq",
+    question: "Các khẳng định nào sau đây là ĐÚNG?",
+    option_a: "Hai góc đối đỉnh thì bằng nhau",
+    option_b: "Hai góc kề bù có tổng $180^\\circ$ và có một cạnh chung",
+    option_c: "Tia phân giác chia góc thành hai góc bằng nhau",
+    option_d: "Hai góc kề bù luôn phụ nhau",
+    correct_option: "A,B,C",
+    explanation: "Hai góc kề bù có tổng $180^\\circ$ (không phụ nhau). Ba khẳng định A, B, C đều đúng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho góc $xOy = 120^\\circ$. Nếu $Oz$ là tia phân giác của $\\widehat{xOy}$ thì $\\widehat{xOz} = \\widehat{zOy} = \\ldots$",
+    option_a: "$60^\\circ$",
+    option_b: "$120^\\circ$",
+    option_c: "$30^\\circ$",
+    option_d: "$90^\\circ$",
+    correct_option: "A",
+    explanation: "$\\widehat{xOz} = \\widehat{zOy} = \\dfrac{120^\\circ}{2} = 60^\\circ$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho góc $xOy = !a(40,60,80,100,120)!^\\circ$. Tia $Oz$ là tia phân giác của $\\widehat{xOy}$. Tính $\\widehat{xOz}$:",
+    option_a: "${tinh: !a! / 2}^\\circ$",
+    option_b: "$!a!^\\circ$",
+    option_c: "${tinh: 180 - !a!}^\\circ$",
+    option_d: "${tinh: 90 - !a!}^\\circ$",
+    correct_option: "A",
+    explanation: "Tia phân giác chia góc thành hai phần bằng nhau: $\\dfrac{!a!}{2} = {tinh: !a!/2}^\\circ$.",
+    difficulty_level: "hard",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Hai đường thẳng cắt nhau tạo thành mấy cặp góc đối đỉnh?",
+    option_a: "2 cặp",
+    option_b: "1 cặp",
+    option_c: "4 cặp",
+    option_d: "3 cặp",
+    correct_option: "A",
+    explanation: "Hai đường thẳng cắt nhau tạo thành hai cặp góc đối đỉnh.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Góc ở vị trí đặc biệt</h3>
+
+Các góc có thể ở những vị trí đặc biệt với nhau, tạo ra những tính chất thú vị giúp ích rất nhiều cho việc học hình học.
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📐</div>
+    <strong>Góc kề bù</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tổng = $180^\circ$</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">✖️</div>
+    <strong>Góc đối đỉnh</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Bằng nhau</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #9fc3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➗</div>
+    <strong>Tia phân giác</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Chia đôi góc</p>
+  </div>
+</div>
+
+**Em có biết?** Khi hai cánh cửa mở đối diện nhau trên cùng một bản lề, chúng tạo thành các góc kề bù. Đồng hồ treo tường có kim phút và kim giờ luôn tạo với nhau một góc; khi hai kim đối diện nhau chúng tạo góc bẹt $180^\circ$! Những khái niệm góc này có ở khắp nơi quanh ta.
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="goc-ke-bu">📐 1. Hai góc kề bù</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Hai góc kề bù là hai góc:
+- Có một cạnh chung.
+- Hai cạnh còn lại là hai tia đối nhau.
+
+**Tính chất:** Hai góc kề bù có tổng số đo bằng $180^\circ$.
+
+</div>
+
+**Ví dụ 1:** Cho hình vẽ, $OA$ và $OB$ là hai tia đối nhau, $OC$ là tia chung. Hãy chỉ ra các cặp góc kề bù trong hình.
+
+*Lời giải:* Hai góc $\widehat{AOC}$ và $\widehat{COB}$ là hai góc kề bù vì chúng có cạnh chung $OC$, và hai cạnh $OA$, $OB$ là hai tia đối nhau.
+
+**Hình vẽ minh họa:**
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="400" height="200" viewBox="0 0 400 200" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="40" y1="100" x2="360" y2="100" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="360,100 350,95 350,105" fill="#1f2937"/>
+  <line x1="200" y1="100" x2="200" y2="40" stroke="#3b82f6" stroke-width="2"/>
+  <polygon points="200,40 195,50 205,50" fill="#3b82f6"/>
+  <circle cx="200" cy="100" r="4" fill="#1f2937"/>
+  <text x="200" y="128" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">O</text>
+  <text x="26" y="108" font-size="16" font-weight="bold" fill="#1f2937">A</text>
+  <text x="370" y="108" font-size="16" font-weight="bold" fill="#1f2937">B</text>
+  <text x="208" y="28" font-size="16" font-weight="bold" fill="#3b82f6">C</text>
+  <path d="M 110,100 A 90,90 0 0,1 200,40" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="128" y="70" font-size="14" fill="#10b981">∠AOC</text>
+  <path d="M 200,40 A 90,90 0 0,1 290,100" fill="none" stroke="#f59e0b" stroke-width="2"/>
+  <text x="260" y="70" font-size="14" fill="#f59e0b">∠COB</text>
+</svg>
+</div>
+
+**Ví dụ 2:** Cho hai góc kề bù, một góc bằng $65^\circ$. Tính góc còn lại.
+
+*Lời giải:* Hai góc kề bù có tổng $180^\circ$ nên góc còn lại là: $180^\circ - 65^\circ = 115^\circ$.
+
+**Ví dụ 3:** Hai góc $xOz$ và $zOy$ là hai góc kề bù. Biết $\widehat{xOz} = 72^\circ$. Tính $\widehat{zOy}$.
+
+*Lời giải:* $\widehat{zOy} = 180^\circ - \widehat{xOz} = 180^\circ - 72^\circ = 108^\circ$.
+
+<h3 id="goc-doi-dinh">✖️ 2. Hai góc đối đỉnh</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:1rem 0;">
+
+**Định nghĩa:** Hai góc đối đỉnh là hai góc mà mỗi cạnh của góc này là tia đối của một cạnh của góc kia.
+
+**Tính chất:** Hai góc đối đỉnh thì bằng nhau.
+
+</div>
+
+**Ví dụ 1:** Hai đường thẳng cắt nhau tại điểm $O$. Hãy kể tên các cặp góc đối đỉnh.
+
+*Lời giải:* Ta đánh thứ tự các góc quanh điểm $O$ là $\widehat{O_1}$, $\widehat{O_2}$, $\widehat{O_3}$, $\widehat{O_4}$. Các cặp góc đối đỉnh là: cặp $(\widehat{O_1}, \widehat{O_3})$ và cặp $(\widehat{O_2}, \widehat{O_4})$.
+
+**Hình vẽ minh họa:**
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="400" height="300" viewBox="0 0 400 300" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="50" y1="150" x2="350" y2="150" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="350,150 340,145 340,155" fill="#1f2937"/>
+  <polygon points="50,150 60,145 60,155" fill="#1f2937"/>
+  <line x1="200" y1="50" x2="200" y2="250" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="200,50 195,60 205,60" fill="#1f2937"/>
+  <polygon points="200,250 195,240 205,240" fill="#1f2937"/>
+  <circle cx="200" cy="150" r="4" fill="#1f2937"/>
+  <text x="215" y="155" font-size="16" font-weight="bold" fill="#1f2937">O</text>
+  <text x="360" y="165" font-size="16" font-weight="bold" fill="#1f2937">A</text>
+  <text x="206" y="40" font-size="16" font-weight="bold" fill="#1f2937">B</text>
+  <text x="18" y="165" font-size="16" font-weight="bold" fill="#1f2937">C</text>
+  <text x="196" y="276" font-size="16" font-weight="bold" fill="#1f2937">D</text>
+  <path d="M 280,150 A 80,80 0 0,1 200,80" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+  <text x="248" y="112" font-size="15" font-weight="bold" fill="#10b981">1</text>
+  <path d="M 120,150 A 80,80 0 0,1 200,220" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2"/>
+  <text x="152" y="188" font-size="15" font-weight="bold" fill="#10b981">3</text>
+  <path d="M 200,80 A 80,80 0 0,1 120,150" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="2"/>
+  <text x="150" y="112" font-size="15" font-weight="bold" fill="#f59e0b">2</text>
+  <path d="M 200,220 A 80,80 0 0,1 280,150" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="2"/>
+  <text x="248" y="188" font-size="15" font-weight="bold" fill="#f59e0b">4</text>
+</svg>
+</div>
+
+**Ví dụ 2:** Hai đường thẳng cắt nhau tạo thành bốn góc. Biết một góc bằng $70^\circ$. Tính các góc còn lại.
+
+*Lời giải:* Gọi $\widehat{O_1}=70^\circ$. Khi đó:
+- $\widehat{O_3} = \widehat{O_1} = 70^\circ$ (đối đỉnh);
+- $\widehat{O_2} = 180^\circ - \widehat{O_1} = 180^\circ - 70^\circ = 110^\circ$ (kề bù);
+- $\widehat{O_4} = \widehat{O_2} = 110^\circ$ (đối đỉnh).
+
+**Ví dụ 3:** Hai góc đối đỉnh $\widehat{O_1}$ và $\widehat{O_3}$ có tổng số đo bằng $100^\circ$. Tính mỗi góc.
+
+*Lời giải:* Vì hai góc đối đỉnh bằng nhau, gọi số đo mỗi góc là $x$. Ta có $x + x = 100^\circ$ suy ra $x = 50^\circ$. Vậy mỗi góc bằng $50^\circ$.
+
+<h3 id="tia-phan-giac">➗ 3. Tia phân giác của một góc</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:1rem 0;">
+
+**Định nghĩa:** Tia phân giác của một góc là tia nằm giữa hai cạnh của góc và tạo với hai cạnh hai góc bằng nhau.
+
+Nếu $Oz$ là tia phân giác của $\widehat{xOy}$ thì:
+
+$$\widehat{xOz} = \widehat{zOy} = \dfrac{\widehat{xOy}}{2}$$
+
+</div>
+
+**Ví dụ 1:** Cho $\widehat{xOy} = \mathbf{80}^\circ$. Tia $Oz$ là tia phân giác của $\widehat{xOy}$. Tính $\widehat{xOz}$ và $\widehat{zOy}$.
+
+*Lời giải:* Vì $Oz$ là tia phân giác nên $\widehat{xOz} = \widehat{zOy} = \dfrac{80^\circ}{2} = 40^\circ$.
+
+**Hình vẽ minh họa:**
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="400" height="250" viewBox="0 0 400 250" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <line x1="200" y1="150" x2="350" y2="150" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="350,150 340,145 340,155" fill="#1f2937"/>
+  <line x1="200" y1="150" x2="250" y2="50" stroke="#1f2937" stroke-width="2"/>
+  <polygon points="250,50 245,60 255,55" fill="#1f2937"/>
+  <line x1="200" y1="150" x2="320" y2="70" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5,5"/>
+  <polygon points="320,70 312,75 318,80" fill="#3b82f6"/>
+  <circle cx="200" cy="150" r="4" fill="#1f2937"/>
+  <text x="185" y="172" font-size="16" font-weight="bold" fill="#1f2937">O</text>
+  <text x="360" y="156" font-size="16" font-weight="bold" fill="#1f2937">x</text>
+  <text x="254" y="40" font-size="16" font-weight="bold" fill="#1f2937">y</text>
+  <text x="328" y="66" font-size="16" font-weight="bold" fill="#3b82f6">z</text>
+  <path d="M 280,150 A 90,90 0 0,1 250,80" fill="none" stroke="#10b981" stroke-width="2"/>
+  <text x="268" y="120" font-size="14" fill="#10b981">α</text>
+  <path d="M 250,80 A 90,90 0 0,1 230,62" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+  <text x="232" y="72" font-size="14" fill="#10b981">α</text>
+</svg>
+</div>
+
+**Ví dụ 2:** Cho $\widehat{xOy} = 90^\circ$. Tia $Oz$ là tia phân giác. Tính $\widehat{xOz}$.
+
+*Lời giải:* $\widehat{xOz} = \dfrac{90^\circ}{2} = 45^\circ$.
+
+**Ví dụ 3:** Cho hai góc kề bù $\widehat{xOm}$ và $\widehat{mOy}$. Tia $Om$ nằm giữa hai tia $Ox$, $Oy$. Biết $\widehat{xOm} = 90^\circ$. Chứng tỏ $Om$ là tia phân giác của góc $\widehat{xOy}$.
+
+*Lời giải:* Vì $\widehat{xOm} + \widehat{mOy} = 180^\circ$ (kề bù), nên $\widehat{mOy} = 90^\circ$. Hai góc bằng nhau ($90^\circ = 90^\circ$) và $Om$ nằm giữa hai cạnh nên $Om$ là tia phân giác.
+
+<h3 id="goc-phu-bu">📊 4. Góc phụ nhau và góc bù nhau</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:1rem 0;">
+
+**Định nghĩa:**
+- Hai góc phụ nhau là hai góc có tổng số đo bằng $90^\circ$.
+- Hai góc bù nhau là hai góc có tổng số đo bằng $180^\circ$.
+
+</div>
+
+**Ví dụ 1:** Hai góc $30^\circ$ và $60^\circ$ là hai góc phụ nhau (vì $30^\circ + 60^\circ = 90^\circ$).
+
+**Ví dụ 2:** Hai góc $70^\circ$ và $110^\circ$ là hai góc bù nhau (vì $70^\circ + 110^\circ = 180^\circ$).
+
+**Ví dụ 3:** Tìm góc phụ và góc bù của góc $35^\circ$.
+
+*Lời giải:* Góc phụ của $35^\circ$: $90^\circ - 35^\circ = 55^\circ$. Góc bù của $35^\circ$: $180^\circ - 35^\circ = 145^\circ$.
+
+<h3 id="goc-tao-boi-hai-duong-thang">⚡ 5. Góc tạo bởi hai đường thẳng</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:1rem 0;">
+
+**Nhận xét:** Khi hai đường thẳng $xx'$ và $yy'$ cắt nhau tại $O$, ta được bốn góc đỉnh $O$. Bốn góc này chia thành hai cặp góc đối đỉnh bằng nhau.
+
+</div>
+
+**Ví dụ 1:** Hai đường thẳng $xx'$ và $yy'$ cắt nhau tại $O$, tạo thành góc $\widehat{xOy} = 90^\circ$. Tính các góc còn lại.
+
+*Lời giải:* $\widehat{xOy} = 90^\circ$ thì $\widehat{x'Oy'} = 90^\circ$ (đối đỉnh); $\widehat{yOx'} = 90^\circ$, $\widehat{xOy'} = 90^\circ$ (kề bù). Vậy bốn góc đều là góc vuông, ta nói hai đường thẳng vuông góc.
+
+**Ví dụ 2:** Hai đường thẳng cắt nhau tạo một góc $60^\circ$.
+
+*Lời giải:* Góc đối đỉnh với nó bằng $60^\circ$. Còn lại các góc kề bù bằng $180^\circ - 60^\circ = 120^\circ$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac" style="display:none">Thực hành tương tác</h3>
+
+<GocViTriDacBietInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan" style="display:none">Các dạng toán</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:1rem 0;">
+
+**Dạng 1: Nhận biết và tính góc kề bù**
+**Phương pháp giải:** Hai góc được coi là kề bù nếu chúng có một cạnh chung, hai cạnh còn lại là hai tia đối nhau, và tổng bằng $180^\circ$. Muốn tính góc còn lại ta lấy $180^\circ$ trừ đi góc đã cho.
+
+</div>
+
+**Ví dụ 1:** Chứng tỏ hai góc $\widehat{AOC}$ và $\widehat{AOD}$ vẽ bởi tia $OA$ chung là hai góc kề bù.
+
+**Ví dụ 2:** Hai góc kề bù, một bằng $37^\circ$. Tìm góc còn lại: $180^\circ - 37^\circ = 143^\circ$.
+
+**Ví dụ 3:** Tìm $x$ biết hai góc kề bù có số đo $3x$ và $2x - 20^\circ$.
+
+*Lời giải:* $3x + 2x - 20^\circ = 180^\circ \Rightarrow 5x = 200^\circ \Rightarrow x = 40^\circ$.
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:2rem 0 1rem;">
+
+**Dạng 2: Tính số đo góc bằng tính chất đối đỉnh**
+**Phương pháp giải:** Khi hai đường thẳng cắt nhau, dùng tính chất hai góc đối đỉnh bằng nhau và hai góc kề bù có tổng $180^\circ$ để suy ra các góc còn lại.
+
+</div>
+
+**Ví dụ 1:** Hai góc đối đỉnh bằng nhau, nếu một góc bằng $60^\circ$ thì góc đối đỉnh cũng bằng $60^\circ$.
+
+**Ví dụ 2:** Tính bốn góc tạo thành khi hai đường thẳng cắt nhau tạo góc $40^\circ$.
+
+*Lời giải:* Hai góc đối đỉnh bằng $40^\circ$; hai góc kề bù bằng $180^\circ - 40^\circ = 140^\circ$.
+
+**Ví dụ 3:** Hai góc đối đỉnh có tổng bằng $120^\circ$. Tìm mỗi góc.
+
+*Lời giải:* Nó mỗi góc bằng nhau, vậy mỗi góc là $120^\circ : 2 = 60^\circ$.
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:2rem 0 1rem 0;">
+
+**Dạng 3: Tính góc do tia phân giác**
+**Phương pháp giải:** Nếu $Oz$ là tia phân giác $\widehat{xOy}$ thì $\widehat{xOz} = \widehat{zOy} = \dfrac{\widehat{xOy}}{2}$.
+
+</div>
+
+**Ví dụ 1:** $\widehat{xOy}=70^\circ$, tia phân giác $Oz$. Tính $\widehat{xOz}$.
+
+*Lời giải:* $70^\circ:2 = 35^\circ$.
+
+**Ví dụ 2:** $\widehat{xOy} = 90^\circ$. Tia phân giác tạo với mỗi cạnh một góc $45^\circ$.
+
+**Ví dụ 3:** Tia phân giác chia một góc thành hai phần bằng $30^\circ$. Tính số đo góc đó.
+
+*Lời giải:* Góc đó bằng $30^\circ \times 2 = 60^\circ$.
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:2rem 0 1rem 0;">
+
+**Dạng 4: Tìm góc phụ và góc bù**
+**Phương pháp giải:** Góc phụ $= 90^\circ -$ (góc đã cho); Góc bù $= 180^\circ -$ (góc đã cho).
+
+</div>
+
+**Ví dụ 1:** Góc phụ của $55^\circ$ là $90^\circ - 55^\circ = 35^\circ$.
+
+**Ví dụ 2:** Góc bù của $115^\circ$ là $180^\circ - 115^\circ = 65^\circ$.
+
+**Ví dụ 3:** Một góc bằng một phần ba góc bù của nó. Tìm góc.
+
+*Lời giải:* Gọi góc là $x$, góc bù là $180^\circ - x$. Ta có $x = \dfrac{180 - x}{3}$, suy ra $3x = 180 - x$, vậy $x = 45^\circ$.
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:1rem;margin:2rem 0 1rem 0;">
+
+**Dạng 5: Vẽ tia phân giác góc trong bài toán tổng hợp**
+**Phương pháp giải:** Dùng định nghĩa và tính chất tia phân giác, kết hợp góc kề bù đối đỉnh để tính nhiều góc trong các bài phức tạp.
+
+</div>
+
+**Ví dụ 1:** Hai tia phân giác của hai góc kề bù thì vuông góc với nhau (tạo góc trọn $90^\circ$).
+
+**Ví dụ 2:** Tia phân giác chia góc $120^\circ$ thành hai góc mỗi góc $60^\circ$.
+
+**Ví dụ 3:** $\widehat{xOy} = 100^\circ$. Có $Oz$ là tia phân giác, tính mỗi phần.
+
+*Lời giải:* Mỗi phần bằng $100^\circ : 2 = 50^\circ$.
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Cánh cửa):** Một cánh cửa quay quanh bản lề. Khi mở ra, cánh cửa tạo với khung một góc $115^\circ$. Tính góc kề bù với góc đó (góc giữa cánh cửa và chân khung khi đóng).
+
+**Lời giải:** Hai góc là kề bù, nên góc cần tìm $= 180^\circ - 115^\circ = 65^\circ$.
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 2 (Chia bánh):** Một chiếc bánh hình tròn được cắt thành 4 miếng bằng nhau theo các tia kẻ từ tâm. Hỏi mỗi miếng có số đo góc bằng bao nhiêu? Nếu dùng tia phân giác chia đôi một miếng, mỗi phần nhỏ có số đo bao nhiêu?
+
+**Lời giải:** Bánh tròn đầy có góc $360^\circ$. Mỗi miếng (trong 4 phần bằng nhau) có góc $360^\circ : 4 = 90^\circ$. Tia phân giác chia mỗi miếng thành hai phần bằng nhau nên mỗi phần nhỏ là $90^\circ : 2 = 45^\circ$.
+
+</div>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 3 (Góc đường):** Trên giá để sách, hai thanh ngang và dọc gặp nhau ở một góc. Góc nhọn tạo bởi hai thanh bằng $50^\circ$. Tính góc đối đỉnh và góc kề bù của nó.
+
+**Lời giải:** Góc đối đỉnh $= 50^\circ$; góc kề bù bằng $180^\circ - 50^\circ = 130^\circ$.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="trac-nghiem" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Góc kề bù**: có một cạnh chung, hai cạnh còn lại là hai tia đối nhau, tổng bằng $180^\circ$.
+- **Góc đối đỉnh**: mỗi cạnh góc này là tia đối của cạnh góc kia; bằng nhau.
+- **Tia phân giác**: tia nằm giữa hai cạnh và chia góc thành hai góc bằng nhau; $\widehat{xOz}=\widehat{zOy}=\dfrac{\widehat{xOy}}{2}$.
+- **Góc phụ nhau**: tổng $90^\circ$; **Góc bù nhau**: tổng $180^\circ$.
+- Hai đường thẳng cắt nhau tạo thành hai cặp góc đối đỉnh.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ):** Hai góc kề bù, một góc bằng $55^\circ$. Tính góc còn lại.
+
+**Bài 2 (Dễ):** Hai đường thẳng cắt nhau tạo thành bốn góc. Một góc bằng $75^\circ$. Tính các góc còn lại.
+
+**Bài 3 (Dễ):** Cho $\widehat{xOy} = 120^\circ$. Tia $Oz$ là tia phân giác của $\widehat{xOy}$. Tính $\widehat{xOz}$ và $\widehat{zOy}$.
+
+**Bài 4 (Dễ):** Tìm góc phụ và góc bù của: a) $40^\circ$; b) $65^\circ$; c) $25^\circ$.
+
+**Bài 5 (TB):** Cho hai tùy $widehat{AOB}$ và $widehat{BOC}$ kề bù. Biết $\widehat{AOB} = 2\widehat{BOC}$. Tính mỗi góc.
+
+**Bài 6 (TB):** Hai đường thẳng $xy$ và $zt$ cắt nhau tại $O$. Biết $\widehat{xOz} = 60^\circ$. Tính $\widehat{yOt}$, $\widehat{xOt}$, $\widehat{yOz}$.
+
+**Bài 7 (TB):** Cho $\widehat{xOy} = 90^\circ$. Tia $Oz$ là tia phân giác. Tia $Ot$ là tia phân giác của $\widehat{xOz}$. Tính $\widehat{xOz}$, $\widehat{xOt}$.
+
+**Bài 8 (TB):** Cho hai góc kề bù $\widehat{AOB}$, $\widehat{BOC}$, biết $\widehat{AOB} - \widehat{BOC} = 40^\circ$. Tính mỗi góc.
+
+**Bài 9 (Khá):** Hai tia phân giác của hai góc kề bù vuông góc với nhau. Chứng minh.
+
+**Bài 10 (Khó):** Cho $\widehat{xOy} = 150^\circ$. Tia $Om$ là tia phân giác của $\widehat{xOy}$. Tính mỗi góc tạo thành.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số và hướng dẫn</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** $125^\circ$.
+
+**Bài 2:** Bốn góc: $75^\circ$, $105^\circ$, $75^\circ$, $105^\circ$.
+
+**Bài 3:** $\widehat{xOz} = \widehat{zOy} = 60^\circ$.
+
+**Bài 4:** a) Phụ $50^\circ$, bù $140^\circ$; b) Phụ $25^\circ$, bù $115^\circ$; c) Phụ $65^\circ$, bù $155^\circ$.
+
+**Bài 5:** $\widehat{AOB} = 120^\circ$, $\widehat{BOC} = 60^\circ$.
+
+**Bài 6:** $\widehat{yOt}=60^\circ$, $\widehat{xOt}=120^\circ$, $\widehat{yOz}=120^\circ$.
+
+**Bài 7:** $\widehat{xOz}=45^\circ$, $\widehat{xOt}=22,\!5^\circ$.
+
+**Bài 8:** $110^\circ$ và $70^\circ$.
+
+**Bài 9:** Gọi hai góc kề bù các tia phân giác tạo góc $\dfrac{180^\circ}{2}=90^\circ$ (vuông góc).
+
+**Bài 10:** Tia phân giác tạo hai góc mỗi góc $150^\circ : 2 = 75^\circ$.
+
+</div>
+</details>

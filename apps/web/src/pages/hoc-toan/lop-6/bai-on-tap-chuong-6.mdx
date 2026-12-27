@@ -1,0 +1,407 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Ôn tập chương 6 - Toán 6"
+description: "Ôn tập toàn bộ kiến thức chương 6 Toán 6 KNTT về phân số"
+grade: "Lớp 6"
+chapter: "Chương VI: Phân số"
+currentSlug: "lop6/bai-on-tap-chuong-6"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong6PhanSoInteractive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong6PhanSoInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Phân số $\\frac{3}{5}$ có tử số là bao nhiêu?",
+    option_a: "$3$",
+    option_b: "$5$",
+    option_c: "$8$",
+    option_d: "$15$",
+    correct_option: "A",
+    explanation: "Tử số là số ở trên, mẫu số là số ở dưới. Vậy tử số là 3",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "So sánh $\\frac{2}{3}$ và $\\frac{3}{4}$",
+    option_a: "$\\frac{2}{3} < \\frac{3}{4}$",
+    option_b: "$\\frac{2}{3} > \\frac{3}{4}$",
+    option_c: "$\\frac{2}{3} = \\frac{3}{4}$",
+    option_d: "Không so sánh được",
+    correct_option: "A",
+    explanation: "$\\frac{2}{3} = \\frac{8}{12}$ và $\\frac{3}{4} = \\frac{9}{12}$, nên $\\frac{2}{3} < \\frac{3}{4}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $\\frac{1}{2} + \\frac{1}{3}$ là",
+    option_a: "$\\frac{5}{6}$",
+    option_b: "$\\frac{2}{5}$",
+    option_c: "$\\frac{1}{5}$",
+    option_d: "$\\frac{2}{6}$",
+    correct_option: "A",
+    explanation: "$\\frac{1}{2} + \\frac{1}{3} = \\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $\\frac{3}{4} - \\frac{1}{4}$ là",
+    option_a: "$\\frac{1}{2}$",
+    option_b: "$\\frac{2}{4}$",
+    option_c: "$\\frac{2}{8}$",
+    option_d: "$\\frac{4}{8}$",
+    correct_option: "A",
+    explanation: "$\\frac{3}{4} - \\frac{1}{4} = \\frac{2}{4} = \\frac{1}{2}$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $\\frac{2}{3} \\times \\frac{3}{4}$ là",
+    option_a: "$\\frac{1}{2}$",
+    option_b: "$\\frac{6}{12}$",
+    option_c: "$\\frac{5}{7}$",
+    option_d: "$\\frac{6}{7}$",
+    correct_option: "A",
+    explanation: "$\\frac{2}{3} \\times \\frac{3}{4} = \\frac{6}{12} = \\frac{1}{2}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $\\frac{2}{3} \\div \\frac{4}{5}$ là",
+    option_a: "$\\frac{5}{6}$",
+    option_b: "$\\frac{8}{15}$",
+    option_c: "$\\frac{10}{12}$",
+    option_d: "$\\frac{6}{5}$",
+    correct_option: "A",
+    explanation: "$\\frac{2}{3} \\div \\frac{4}{5} = \\frac{2}{3} \\times \\frac{5}{4} = \\frac{10}{12} = \\frac{5}{6}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân số $\\frac{6}{9}$ rút gọn được thành",
+    option_a: "$\\frac{2}{3}$",
+    option_b: "$\\frac{3}{4}$",
+    option_c: "$\\frac{1}{3}$",
+    option_d: "$\\frac{2}{4}$",
+    correct_option: "A",
+    explanation: "$\\frac{6}{9} = \\frac{6÷3}{9÷3} = \\frac{2}{3}$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân số $\\frac{-3}{5}$ bằng phân số nào?",
+    option_a: "$\\frac{3}{-5}$",
+    option_b: "$\\frac{-3}{-5}$",
+    option_c: "$\\frac{3}{5}$",
+    option_d: "$\\frac{-6}{10}$",
+    correct_option: "A",
+    explanation: "$\\frac{-3}{5} = \\frac{3}{-5}$ (dấu âm có thể ở tử hoặc mẫu)",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Quy đồng mẫu số $\\frac{1}{2}$ và $\\frac{1}{3}$ được",
+    option_a: "$\\frac{3}{6}$ và $\\frac{2}{6}$",
+    option_b: "$\\frac{2}{6}$ và $\\frac{3}{6}$",
+    option_c: "$\\frac{1}{6}$ và $\\frac{1}{6}$",
+    option_d: "$\\frac{3}{6}$ và $\\frac{3}{6}$",
+    correct_option: "A",
+    explanation: "BCNN(2,3) = 6, nên $\\frac{1}{2} = \\frac{3}{6}$ và $\\frac{1}{3} = \\frac{2}{6}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân số $\\frac{5}{8}$ ở dạng tối giản chưa?",
+    option_a: "Rồi",
+    option_b: "Chưa",
+    option_c: "Không xác định",
+    option_d: "Tùy trường hợp",
+    correct_option: "A",
+    explanation: "ƯCLN(5,8) = 1, nên $\\frac{5}{8}$ đã ở dạng tối giản",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  // ─── Phần 2: MSQ (2 câu) ──────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Chọn các phát biểu đúng về phân số:",
+    option_a: "$\\frac{a}{b} = \\frac{a \\times k}{b \\times k}$ với $k \\neq 0$",
+    option_b: "$\\frac{a}{b} = \\frac{c}{d} \\Leftrightarrow a \\times d = b \\times c$",
+    option_c: "Phân số $\\frac{6}{9}$ đã ở dạng tối giản",
+    option_d: "$\\frac{-3}{5} = \\frac{3}{-5}$",
+    correct_options: ["A", "B", "D"],
+    explanation: "$\\frac{6}{9}=\\frac{2}{3}$ chưa tối giản (ƯCLN=3).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Kết quả của các phép tính sau là:",
+    option_a: "$\\frac{1}{2} + \\frac{1}{3} = \\frac{5}{6}$",
+    option_b: "$\\frac{3}{4} \\times \\frac{2}{5} = \\frac{3}{10}$",
+    option_c: "$\\frac{2}{3} \\div \\frac{4}{5} = \\frac{5}{6}$",
+    option_d: "$\\frac{5}{6} - \\frac{1}{3} = \\frac{1}{2}$",
+    correct_options: ["A", "B", "D"],
+    explanation: "$\\frac{2}{3}\\div\\frac{4}{5}=\\frac{2}{3}\\times\\frac{5}{4}=\\frac{10}{12}=\\frac{5}{6}$ cũng đúng! Tất cả đều đúng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  // ─── Phần 3: SA (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Tính: $\\frac{3}{4} + \\frac{2}{3} - \\frac{1}{6}$",
+    answer: "11/12",
+    explanation: "BCNN(4,3,6)=12. $\\frac{9}{12}+\\frac{8}{12}-\\frac{2}{12}=\\frac{15}{12}=\\frac{5}{4}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Một cửa hàng có 120kg gạo. Ngày thứ nhất bán $\\frac{2}{5}$, ngày thứ hai bán $\\frac{1}{3}$. Hỏi còn lại bao nhiêu kg?",
+    answer: "48",
+    explanation: "Đã bán: $\\frac{2}{5}+\\frac{1}{3}=\\frac{6}{15}+\\frac{5}{15}=\\frac{11}{15}$. Còn: $1-\\frac{11}{15}=\\frac{4}{15}$. Số kg còn: $120\\times\\frac{4}{15}=48$ kg.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Ôn tập chương 6 — Phân số</h3>
+
+Chương 6 giới thiệu khái niệm phân số - một cách biểu diễn mới của số, mở rộng khái niệm số tự nhiên.
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Khái niệm</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tử số, mẫu số</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">⚖️</div>
+    <strong>So sánh</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Quy đồng, rút gọn</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➕</div>
+    <strong>Phép tính</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Cộng, trừ, nhân, chia</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="ly-thuyet">📖 I. LÝ THUYẾT</h3>
+
+<h4 id="khai-niem">1. Khái niệm phân số</h4>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Phân số $\frac{a}{b}$ (đọc là "a phần b") là một cách biểu diễn số, trong đó:
+- $a$ gọi là **tử số** (số ở trên)
+- $b$ gọi là **mẫu số** (số ở dưới), $b \neq 0$
+
+</div>
+
+**Ví dụ:** $\frac{3}{5}$, $\frac{-2}{7}$, $\frac{0}{4}$
+
+**Chú ý:**
+- Mẫu số phải khác 0
+- Phân số có thể âm: $\frac{-a}{b} = \frac{a}{-b} = -\frac{a}{b}$
+
+<h4 id="rut-gon">2. Rút gọn phân số</h4>
+
+<div class="box-dinh-nghia">
+
+**Tính chất:** Nếu chia cả tử và mẫu cho cùng một ước chung, ta được phân số bằng phân số ban đầu.
+
+$$\frac{a}{b} = \frac{a÷d}{b÷d}$$ (với $d$ là ước chung của $a$ và $b$)
+
+**Phân số tối giản:** Phân số không thể rút gọn được nữa (ƯCLN của tử và mẫu bằng 1)
+
+</div>
+
+**Ví dụ:** $\frac{6}{9} = \frac{2}{3}$ (rút gọn cho 3)
+
+<h4 id="quy-dong">3. Quy đồng mẫu số</h4>
+
+<div class="box-dinh-nghia">
+
+**Quy đồng mẫu số:** Biến đổi các phân số khác mẫu thành các phân số có cùng mẫu.
+
+**Cách làm:**
+1. Tìm BCNN của các mẫu số
+2. Nhân cả tử và mẫu của mỗi phân số với thương của BCNN chia cho mẫu đó
+
+</div>
+
+**Ví dụ:** Quy đồng $\frac{1}{2}$ và $\frac{1}{3}$
+- BCNN(2,3) = 6
+- $\frac{1}{2} = \frac{3}{6}$ và $\frac{1}{3} = \frac{2}{6}$
+
+<h4 id="so-sanh">4. So sánh phân số</h4>
+
+**Cách so sánh:**
+- Cùng mẫu: So sánh tử số
+- Khác mẫu: Quy đồng rồi so sánh tử số
+- Với 1: Nếu tử < mẫu thì phân số < 1; tử = mẫu thì phân số = 1; tử > mẫu thì phân số > 1
+
+**Ví dụ:** $\frac{2}{3} < \frac{3}{4}$ (vì $\frac{8}{12} < \frac{9}{12}$)
+
+<h4 id="phep-toan">5. Phép tính với phân số</h4>
+
+**Cộng phân số:**
+$$\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}$$
+
+Hoặc quy đồng mẫu rồi cộng tử.
+
+**Trừ phân số:**
+$$\frac{a}{b} - \frac{c}{d} = \frac{ad - bc}{bd}$$
+
+**Nhân phân số:**
+$$\frac{a}{b} \times \frac{c}{d} = \frac{ac}{bd}$$
+
+**Chia phân số:**
+$$\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c} = \frac{ad}{bc}$$
+
+**Ví dụ:**
+- $\frac{1}{2} + \frac{1}{3} = \frac{3}{6} + \frac{2}{6} = \frac{5}{6}$
+- $\frac{2}{3} \times \frac{3}{4} = \frac{6}{12} = \frac{1}{2}$
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap">📝 II. LUYỆN TẬP - TRẮC NGHIỆM</h3>
+
+<OnTapChuong6PhanSoInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 III. VẬN DỤNG</h3>
+
+**Vận dụng 1:** Một cửa hàng có 200kg gạo. Ngày thứ nhất bán $\\dfrac{1}{4}$ số gạo, ngày thứ hai bán $\\dfrac{2}{5}$ số gạo. Hỏi sau hai ngày còn lại bao nhiêu kg gạo?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Ngày 1 bán: $\\dfrac{1}{4} \\times 200 = 50$ kg
+
+Ngày 2 bán: $\\dfrac{2}{5} \\times 200 = 80$ kg
+
+Còn lại: $200 - 50 - 80 = 70$ kg
+
+**Đáp số:** 70 kg
+
+</div>
+
+**Vận dụng 2:** Cho ba phân số: $\\dfrac{1}{2}, \\dfrac{2}{3}, \\dfrac{3}{5}$. a) Quy đồng mẫu; b) Sắp xếp tăng dần; c) Tính tổng.
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+a) BCNN(2,3,5) = 30: $\\dfrac{15}{30}, \\dfrac{20}{30}, \\dfrac{18}{30}$
+
+b) Tăng dần: $\\dfrac{1}{2} < \\dfrac{3}{5} < \\dfrac{2}{3}$
+
+c) Tổng: $\\dfrac{15+20+18}{30} = \\dfrac{53}{30} = 1\\dfrac{23}{30}$
+
+</div>
+
+**Vận dụng 3:** Một người đi từ A đến B. Giờ đầu đi $\\dfrac{1}{3}$ quãng đường, giờ tiếp đi $\\dfrac{2}{5}$ quãng đường, giờ cuối đi nốt 28km. Tính quãng đường AB.
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Phần còn lại: $1 - \\dfrac{1}{3} - \\dfrac{2}{5} = 1 - \\dfrac{5}{15} - \\dfrac{6}{15} = \\dfrac{4}{15}$
+
+Quãng đường AB: $28 \\div \\dfrac{4}{15} = 28 \\times \\dfrac{15}{4} = 105$ km
+
+**Đáp số:** 105 km
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+<h3 id="ghi-nho">💡 Những điều cần ghi nhớ</h3>
+
+- **Phân số:** $\frac{a}{b}$ với $a$ là tử, $b$ là mẫu ($b \neq 0$)
+- **Rút gọn:** Chia cả tử và mẫu cho ƯCLN
+- **Quy đồng:** Tìm BCNN của các mẫu
+- **So sánh:** Quy đồng rồi so sánh tử
+- **Cộng/Trừ:** Quy đồng mẫu rồi cộng/trừ tử
+- **Nhân:** $\frac{a}{b} \times \frac{c}{d} = \frac{ac}{bd}$
+- **Chia:** $\frac{a}{b} \div \frac{c}{d} = \frac{a}{b} \times \frac{d}{c}$
+- **Phân số âm:** $\frac{-a}{b} = \frac{a}{-b} = -\frac{a}{b}$
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu)</h3>
+
+**Câu 1:** Rút gọn phân số $\dfrac{18}{24}$.
+
+**Câu 2:** So sánh $\dfrac{3}{5}$ và $\dfrac{4}{7}$.
+
+**Câu 3:** Tính: $\dfrac{2}{3} + \dfrac{3}{4}$.
+
+**Câu 4:** Tính: $\dfrac{5}{6} - \dfrac{1}{3}$.
+
+**Câu 5:** Tính: $\dfrac{3}{4} \times \dfrac{2}{5}$.
+
+**Câu 6:** Tính: $\dfrac{2}{3} \div \dfrac{4}{5}$.
+
+**Câu 7:** Đổi $2\dfrac{3}{7}$ thành phân số.
+
+**Câu 8:** Đổi $\dfrac{31}{5}$ thành hỗn số.
+
+**Câu 9:** Tính: $\dfrac{-3}{8} + \dfrac{5}{8}$.
+
+**Câu 10:** Một cửa hàng có 180kg gạo. Ngày thứ nhất bán $\dfrac{1}{3}$, ngày thứ hai bán $\dfrac{1}{4}$. Hỏi còn lại bao nhiêu kg?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN</summary>
+
+**Câu 1:** ƯCLN(18,24) = 6. $\dfrac{18}{24} = \dfrac{3}{4}$.
+
+**Câu 2:** BCNN(5,7) = 35. $\dfrac{3}{5} = \dfrac{21}{35}$, $\dfrac{4}{7} = \dfrac{20}{35}$. Vì $21 > 20$ nên $\dfrac{3}{5} > \dfrac{4}{7}$.
+
+**Câu 3:** BCNN(3,4) = 12. $\dfrac{8}{12} + \dfrac{9}{12} = \dfrac{17}{12} = 1\dfrac{5}{12}$.
+
+**Câu 4:** BCNN(6,3) = 6. $\dfrac{5}{6} - \dfrac{2}{6} = \dfrac{3}{6} = \dfrac{1}{2}$.
+
+**Câu 5:** $\dfrac{3 \times 2}{4 \times 5} = \dfrac{6}{20} = \dfrac{3}{10}$.
+
+**Câu 6:** $\dfrac{2}{3} \times \dfrac{5}{4} = \dfrac{10}{12} = \dfrac{5}{6}$.
+
+**Câu 7:** $2\dfrac{3}{7} = \dfrac{2 \times 7 + 3}{7} = \dfrac{17}{7}$.
+
+**Câu 8:** $31 : 5 = 6$ dư $1$, nên $\dfrac{31}{5} = 6\dfrac{1}{5}$.
+
+**Câu 9:** $\dfrac{-3+5}{8} = \dfrac{2}{8} = \dfrac{1}{4}$.
+
+**Câu 10:** Đã bán: $\dfrac{1}{3} + \dfrac{1}{4} = \dfrac{4}{12} + \dfrac{3}{12} = \dfrac{7}{12}$. Còn: $180 \times \dfrac{5}{12} = 75$ kg.
+
+</details>

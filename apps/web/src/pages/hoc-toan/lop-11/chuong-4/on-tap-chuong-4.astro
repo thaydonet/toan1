@@ -1,0 +1,875 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-4-on-tap-chuong-4.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/on-tap-chuong-4'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/on-tap-chuong-4');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-tóm-tắt-kiến-thức-trọng-tâm-chương-iv",
+    "title": "I. Tóm tắt kiến thức trọng tâm Chương IV",
+    "level": 2
+  },
+  {
+    "id": "ii-sơ-đồ-hệ-thống-quan-hệ-song-song",
+    "title": "II. Sơ đồ hệ thống quan hệ song song",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-chứng-minh-hai-đường-thẳng-song-song--đường-thẳng-song-song-mặt-phẳng",
+    "title": "🔷 Dạng 1: Chứng minh ĐT // ĐT và ĐT // MP",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-chứng-minh-hai-mặt-phẳng-song-song",
+    "title": "🔷 Dạng 2: Chứng minh hai MP song song",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-xác-định-giao-tuyến-giao-điểm-và-thiết-diện",
+    "title": "🔷 Dạng 3: Giao tuyến, Giao điểm & Thiết diện",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-phép-chiếu-song-song-và-tỉ-số-đoạn-thẳng",
+    "title": "🔷 Dạng 4: Phép chiếu song song & Tỉ số đoạn thẳng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Ôn tập tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-kiến-thức-trọng-tâm-chương-iv">I. Tóm tắt kiến thức trọng tâm Chương IV</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Các quan hệ song song chính</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Hai đường thẳng song song:</strong> Cùng nằm trong một mặt phẳng và không có điểm chung.</li>
+      <li><strong>Đường thẳng song song mặt phẳng:</strong> Đường thẳng không nằm trong MP và song song với 1 đường thẳng nằm trong MP đó.</li>
+      <li><strong>Hai mặt phẳng song song:</strong> MP thứ nhất chứa 2 đường thẳng cắt nhau cùng song song với MP thứ hai.</li>
+      <li><strong>Phép chiếu song song:</strong> Phép chiếu theo phương $\\Delta$ lên MP $(P)$ bảo toàn tính thẳng hàng, song song và tỉ số các đoạn thẳng song song.</li>
+    </ul>
+  </div>
+</div>
+
+<div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <rect x="20" y="20" width="125" height="85" rx="8" fill="rgba(59, 130, 246, 0.12)" stroke="#2563eb" stroke-width="1.6" />
+  <text x="82" y="42" font-size="11.5" font-weight="bold" fill="#1e40af" text-anchor="middle">1. ĐT // ĐT</text>
+  <line x1="35" y1="62" x2="130" y2="62" stroke="#2563eb" stroke-width="2" />
+  <line x1="35" y1="82" x2="130" y2="82" stroke="#2563eb" stroke-width="2" />
+  <text x="135" y="65" font-size="10" font-weight="bold" fill="#2563eb">a</text>
+  <text x="135" y="85" font-size="10" font-weight="bold" fill="#2563eb">b</text>
+
+  <rect x="175" y="20" width="125" height="85" rx="8" fill="rgba(16, 185, 129, 0.12)" stroke="#059669" stroke-width="1.6" />
+  <text x="237" y="42" font-size="11.5" font-weight="bold" fill="#047857" text-anchor="middle">2. ĐT // MP</text>
+  <line x1="190" y1="60" x2="285" y2="60" stroke="#ef4444" stroke-width="2" />
+  <polygon points="190,95 215,75 285,75 260,95" fill="rgba(16, 185, 129, 0.25)" stroke="#059669" stroke-width="1.2" />
+  <text x="270" y="55" font-size="10" font-weight="bold" fill="#ef4444">a // (P)</text>
+
+  <rect x="20" y="130" width="125" height="90" rx="8" fill="rgba(168, 85, 247, 0.12)" stroke="#7c3aed" stroke-width="1.6" />
+  <text x="82" y="152" font-size="11.5" font-weight="bold" fill="#6b21a8" text-anchor="middle">3. MP // MP</text>
+  <polygon points="30,180 50,165 130,165 110,180" fill="rgba(168, 85, 247, 0.25)" stroke="#7c3aed" stroke-width="1.2" />
+  <polygon points="30,210 50,195 130,195 110,210" fill="rgba(168, 85, 247, 0.25)" stroke="#7c3aed" stroke-width="1.2" />
+  <text x="135" y="175" font-size="10" font-weight="bold" fill="#7c3aed">(P)</text>
+  <text x="135" y="205" font-size="10" font-weight="bold" fill="#7c3aed">(Q)</text>
+
+  <rect x="175" y="130" width="125" height="90" rx="8" fill="rgba(244, 63, 94, 0.12)" stroke="#e11d48" stroke-width="1.6" />
+  <text x="237" y="152" font-size="11.5" font-weight="bold" fill="#be123c" text-anchor="middle">4. Phép chiếu SS</text>
+  <line x1="190" y1="170" x2="230" y2="170" stroke="#e11d48" stroke-width="2" />
+  <line x1="190" y1="170" x2="200" y2="205" stroke="#94a3b8" stroke-dasharray="2,2" stroke-width="1.2" />
+  <line x1="230" y1="170" x2="240" y2="205" stroke="#94a3b8" stroke-dasharray="2,2" stroke-width="1.2" />
+  <polygon points="185,215 205,200 280,200 260,215" fill="rgba(244, 63, 94, 0.2)" stroke="#e11d48" stroke-width="1.2" />
+  <line x1="200" y1="205" x2="240" y2="205" stroke="#2563eb" stroke-width="2" />
+  <text x="250" y="210" font-size="9.5" font-weight="bold" fill="#2563eb">A'B'</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 1: Tổng quan 4 quan hệ song song trọng tâm của Chương IV</div>
+</div>
+
+<hr />
+
+<h2 id="ii-sơ-đồ-hệ-thống-quan-hệ-song-song">II. Sơ đồ hệ thống quan hệ song song</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Các định lí quan trọng nhất</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Định lí 3 giao tuyến:</strong> Ba MP cắt nhau từng đôi một theo 3 giao tuyến thì 3 giao tuyến đó đồng quy hoặc đôi một song song.</li>
+      <li><strong>Giao tuyến song song:</strong> $\\begin{cases} a // b \\\\ a \\subset (P), b \\subset (Q) \\\\ (P) \\cap (Q) = d \\end{cases} \\Rightarrow d // a // b$.</li>
+      <li><strong>MP cắt 2 MP song song:</b> $\\begin{cases} (P) // (Q) \\\\ (R) \\cap (P) = a \\\\ (R) \\cap (Q) = b \\end{cases} \\Rightarrow a // b$.</li>
+      <li><strong>Định lí Ta-lét không gian:</strong> 3 mặt phẳng song song chắn trên 2 cát tuyến các đoạn tương ứng tỉ lệ.</li>
+    </ol>
+  </div>
+</div>
+
+<div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <g transform="translate(10, 20)">
+    <polygon points="20,130 50,40 140,40 110,130" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.5" />
+    <polygon points="110,130 140,40 230,40 200,130" fill="url(#planeGradQ)" stroke="#059669" stroke-width="1.5" />
+    <polygon points="20,130 110,130 200,130 110,170" fill="url(#planeGradAmber)" stroke="#ca8a04" stroke-width="1.5" />
+
+    <line x1="20" y1="130" x2="110" y2="40" stroke="#ef4444" stroke-width="2.2" />
+    <line x1="110" y1="130" x2="200" y2="40" stroke="#ef4444" stroke-width="2.2" />
+    <line x1="200" y1="130" x2="290" y2="40" stroke="#ef4444" stroke-width="2.2" />
+
+    <text x="65" y="80" font-size="10.5" font-weight="bold" fill="#dc2626">d₁</text>
+    <text x="155" y="80" font-size="10.5" font-weight="bold" fill="#dc2626">d₂</text>
+    <text x="245" y="80" font-size="10.5" font-weight="bold" fill="#dc2626">d₃</text>
+    <text x="150" y="195" font-size="11" font-weight="bold" fill="#1e293b" text-anchor="middle">Ba giao tuyến đôi một song song: d₁ // d₂ // d₃</text>
+  </g>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 2: Định lí 3 giao tuyến: Cắt nhau từng đôi một thì 3 giao tuyến đồng quy hoặc song song</div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-chứng-minh-hai-đường-thẳng-song-song--đường-thẳng-song-song-mặt-phẳng">🔷 Dạng 1: Chứng minh ĐT // ĐT và ĐT // MP</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Để $a // b$: Dùng đường trung bình, Ta-lét phẳng, hoặc tính chất bắc cầu $a // c, b // c$.</li>
+      <li>Để $a // (P)$: Chứng minh $a \\not\\subset (P)$ và $a // b \\subset (P)$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ đáy hình bình hành. Gọi $M, N$ lần lượt là trung điểm $SA, SD$. Chứng minh $MN // (SBC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong $\\triangle SAD$, $MN$ là đường trung bình $\\Rightarrow MN // AD$.</p>
+        <p>• $ABCD$ là hình bình hành $\\Rightarrow AD // BC \\Rightarrow MN // BC$.</p>
+        <p>Vì $BC \\subset (SBC)$ và $MN \\not\\subset (SBC) \\Rightarrow MN // (SBC)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. Gọi $G$ là trọng tâm $\\triangle ACD$, $M$ trên $AB$ sao cho $AM = \\dfrac{1}{3}AB$. Chứng minh $MG // (BCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Dùng Ta-lét trong mặt phẳng trung tuyến chứng minh $MG // CD \\subset (BCD) \\Rightarrow MG // (BCD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. Gọi $I, J$ là trung điểm $AB, AC$. Chứng minh $IJ // (BCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$IJ // BC \\subset (BCD) \\Rightarrow IJ // (BCD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ đáy hình bình hành tâm $O$. Gọi $M$ là trung điểm $SC$. Chứng minh $OM // (SAD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$OM // SA \\subset (SAD) \\Rightarrow OM // (SAD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-chứng-minh-hai-mặt-phẳng-song-song">🔷 Dạng 2: Chứng minh hai MP song song</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Chứng minh MP $(\\alpha)$ chứa 2 đường thẳng cắt nhau cùng song song với MP $(\\beta)$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ đáy hình bình hành. Gọi $M, N, P, Q$ là trung điểm $SA, SB, SC, SD$. Chứng minh $(MNPQ) // (ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $MN // AB \\subset (ABCD) \\Rightarrow MN // (ABCD)$.</p>
+        <p>• $MQ // AD \\subset (ABCD) \\Rightarrow MQ // (ABCD)$.</p>
+        <p>Vì $MN \\cap MQ = \\{M\\} \\Rightarrow (MNPQ) // (ABCD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp $ABCD.A'B'C'D'$. Chứng minh $(ACD') // (A'C'B)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$AC // A'C' \\subset (A'C'B)$ và $AD' // BC' \\subset (A'C'B) \\Rightarrow (ACD') // (A'C'B)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. Gọi $M, N, P$ là trung điểm $AB, AC, AD$. Chứng minh $(MNP) // (BCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$MN // BC$ và $MP // BD \\Rightarrow (MNP) // (BCD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Hai mặt phẳng $(\\alpha) // (\\beta)$. Nếu $d \\subset (\\alpha)$ thì $d$ và $(\\beta)$ có điểm chung không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không có điểm chung nào.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xác-định-giao-tuyến-giao-điểm-và-thiết-diện">🔷 Dạng 3: Giao tuyến, Giao điểm & Thiết diện</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng các quy tắc giao tuyến song song, giao điểm bằng MP phụ và liên tiếp cắt các mặt tạo đa giác thiết diện.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ đáy hình bình hành. MP $(\\alpha)$ qua $M \\in SA$ song song với $AB, AD$. Xác định thiết diện.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Kẻ $MN // AB, MQ // AD, NP // BC, PQ // CD$. Thiết diện là hình bình hành $MNPQ$.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="50,195 150,195 220,145 120,145" fill="rgba(251, 191, 36, 0.22)" stroke="#ca8a04" stroke-width="1.8" />
+  <line x1="120" y1="145" x2="50" y2="195" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+  <line x1="120" y1="145" x2="220" y2="145" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+  <line x1="140" y1="35" x2="120" y2="145" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+
+  <line x1="140" y1="35" x2="50" y2="195" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="140" y1="35" x2="150" y2="195" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="140" y1="35" x2="220" y2="145" stroke="#2563eb" stroke-width="1.8" />
+
+  <polygon points="85,133 146,133 189,103 128,103" fill="rgba(244, 63, 94, 0.35)" stroke="#e11d48" stroke-width="2" />
+  <line x1="128" y1="103" x2="85" y2="133" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,3" />
+  <line x1="128" y1="103" x2="189" y2="103" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,3" />
+
+  <circle cx="85" cy="133" r="3.5" fill="#e11d48" /><text x="72" y="136" font-size="10.5" font-weight="bold" fill="#be123c">M</text>
+  <circle cx="146" cy="133" r="3.5" fill="#e11d48" /><text x="152" y="136" font-size="10.5" font-weight="bold" fill="#be123c">N</text>
+  <circle cx="189" cy="103" r="3.5" fill="#e11d48" /><text x="195" y="102" font-size="10.5" font-weight="bold" fill="#be123c">P</text>
+  <circle cx="128" cy="103" r="3.5" fill="#e11d48" /><text x="122" y="96" font-size="10.5" font-weight="bold" fill="#be123c">Q</text>
+
+  <text x="140" y="24" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">S</text>
+  <text x="40" y="202" font-size="11" font-weight="bold" fill="#1e40af">A</text>
+  <text x="155" y="204" font-size="11" font-weight="bold" fill="#1e40af">B</text>
+  <text x="226" y="148" font-size="11" font-weight="bold" fill="#1e40af">C</text>
+  <text x="110" y="142" font-size="11" font-weight="bold" fill="#64748b">D</text>
+
+  <text x="140" y="152" font-size="11" font-weight="bold" fill="#be123c" text-anchor="middle">Thiết diện là hình bình hành MNPQ</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 10: Thiết diện song song với đáy hình bình hành là hình bình hành</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm giao tuyến của $(SAB)$ và $(SCD)$ của hình chóp $S.ABCD$ đáy hình thang ($AB // CD$).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đường thẳng $Sx$ đi qua $S$ và $Sx // AB // CD$.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="50,190 190,190 220,145 100,145" fill="rgba(251, 191, 36, 0.22)" stroke="#ca8a04" stroke-width="1.8" />
+  <line x1="100" y1="145" x2="50" y2="190" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+  <line x1="100" y1="145" x2="220" y2="145" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+  <line x1="130" y1="50" x2="100" y2="145" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+
+  <line x1="130" y1="50" x2="50" y2="190" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="130" y1="50" x2="190" y2="190" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="130" y1="50" x2="220" y2="145" stroke="#2563eb" stroke-width="1.8" />
+
+  <line x1="40" y1="50" x2="240" y2="50" stroke="#ef4444" stroke-width="2.6" />
+  <text x="246" y="54" font-size="11.5" font-weight="bold" fill="#ef4444">Sx</text>
+
+  <circle cx="130" cy="50" r="4" fill="#ef4444" /><text x="130" y="38" font-size="11.5" font-weight="bold" fill="#ef4444" text-anchor="middle">S</text>
+  <text x="40" y="196" font-size="11" font-weight="bold" fill="#1e40af">A</text>
+  <text x="196" y="196" font-size="11" font-weight="bold" fill="#1e40af">B</text>
+  <text x="226" y="148" font-size="11" font-weight="bold" fill="#1e40af">C</text>
+  <text x="90" y="142" font-size="11" font-weight="bold" fill="#64748b">D</text>
+
+  <text x="140" y="75" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">Sx // AB // CD</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 11: Giao tuyến của $(SAB)$ và $(SCD)$ là tia $Sx // AB // CD$</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Thiết diện của hình chóp ngũ giác cắt bởi một mặt phẳng có tối đa bao nhiêu cạnh?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tối đa 6 cạnh (Lục giác).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. MP $(\\alpha)$ qua $AB$ cắt $CD$ tại $M$ có tồn tại không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có (mặt phẳng chứa $AB$ và điểm $M \\in CD$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-phép-chiếu-song-song-và-tỉ-số-đoạn-thẳng">🔷 Dạng 4: Phép chiếu song song & Tỉ số đoạn thẳng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Sử dụng các tính chất giữ nguyên tỉ số và song song của phép chiếu song song để tính độ dài, tỉ số.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $P // Q // R$ cắt $d_1$ tại $A, B, C$ và $d_2$ tại $D, E, F$. Biết $AB = 3, BC = 6, EF = 8$. Tính $DE$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Theo Ta-lét: $\\dfrac{DE}{EF} = \\dfrac{AB}{BC} = \\dfrac{3}{6} = \\dfrac{1}{2} \\Rightarrow DE = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình chiếu song song của tam giác đều là hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là một tam giác bất kì.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Hình chiếu song song có biến 2 đường thẳng song song thành 2 đường thẳng cắt nhau không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không bao giờ (chỉ thành 2 ĐT song song hoặc trùng nhau).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Phép chiếu song song giữ nguyên tỉ số nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tỉ số độ dài hai đoạn thẳng cùng thuộc một đường thẳng hoặc thuộc hai đường thẳng song song.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Ôn tập tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận ôn tập tổng hợp Chương IV (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Cho hình chóp $S.ABCD$ đáy hình bình hành. Gọi $M, N$ là trung điểm $SA, SB$. Chứng minh $MN // (ABCD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$MN // AB \\subset (ABCD) \\Rightarrow MN // (ABCD)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho tứ diện $ABCD$. Gọi $M, N, P$ là trung điểm $AB, AC, AD$. Chứng minh $(MNP) // (BCD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$MN // BC$ và $MP // BD \\Rightarrow (MNP) // (BCD)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho hình chóp $S.ABCD$ đáy hình bình hành. Tìm giao tuyến của $(SAB)$ và $(SCD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đường thẳng qua $S$ song song với $AB$ và $CD$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Cho hình hộp $ABCD.A'B'C'D'$. Chứng minh $BD // (B'D'C)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$BD // B'D' \\subset (B'D'C) \\Rightarrow BD // (B'D'C)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Phát biểu định lí Ta-lét trong không gian.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Ba mặt phẳng song song chắn trên 2 cát tuyến các đoạn thẳng tương ứng tỉ lệ.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Cho hình chóp $S.ABCD$ đáy hình bình hành. Gọi $M$ là trung điểm $SC$. Tìm giao điểm $SD$ với $(ABM)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Kẻ qua $M$ đường $Mx // CD$ cắt $SD$ tại $N$ (trung điểm $SD$). $N$ là giao điểm.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="50,190 150,190 220,140 120,140" fill="rgba(251, 191, 36, 0.22)" stroke="#ca8a04" stroke-width="1.8" />
+  <line x1="120" y1="140" x2="50" y2="190" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+  <line x1="120" y1="140" x2="220" y2="140" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+  <line x1="135" y1="35" x2="120" y2="140" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4,4" />
+
+  <line x1="135" y1="35" x2="50" y2="190" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="135" y1="35" x2="150" y2="190" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="135" y1="35" x2="220" y2="140" stroke="#2563eb" stroke-width="1.8" />
+
+  <circle cx="177.5" cy="87.5" r="3.5" fill="#ef4444" /><text x="185" y="88" font-size="11" font-weight="bold" fill="#ef4444">M</text>
+
+  <circle cx="127.5" cy="87.5" r="4" fill="#ef4444" /><text x="110" y="86" font-size="11" font-weight="bold" fill="#ef4444">N</text>
+  <line x1="127.5" y1="87.5" x2="177.5" y2="87.5" stroke="#ef4444" stroke-width="2.2" stroke-dasharray="3,3" />
+
+  <polygon points="50,190 150,190 177.5,87.5 127.5,87.5" fill="rgba(168, 85, 247, 0.28)" stroke="#7c3aed" stroke-width="1.6" />
+
+  <text x="135" y="24" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">S</text>
+  <text x="38" y="196" font-size="11" font-weight="bold" fill="#1e40af">A</text>
+  <text x="155" y="198" font-size="11" font-weight="bold" fill="#1e40af">B</text>
+  <text x="226" y="142" font-size="11" font-weight="bold" fill="#1e40af">C</text>
+  <text x="110" y="138" font-size="11" font-weight="bold" fill="#64748b">D</text>
+
+  <text x="150" y="112" font-size="10.5" font-weight="bold" fill="#7c3aed">MN // CD // AB</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 15: Tìm giao điểm $N = SD \cap (ABM)$ bằng đường song song $MN // CD$</div>
+</div>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Hình biểu diễn của hình tròn qua phép chiếu song song là hình gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là một hình elip.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Hai đường thẳng chéo nhau có bao nhiêu mặt phẳng song song chứa đường này và song song đường kia?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có đúng 1 mặt phẳng.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Hai mặt phẳng phân biệt cùng song song với mặt phẳng thứ ba thì như thế nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Song song với nhau.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Cho hình lăng trụ $ABC.A'B'C'$. Cặp mặt phẳng $(ABC)$ và $(A'B'C')$ có song song không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, hai mặt đáy của hình lăng trụ luôn song song với nhau.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập Chương IV: Quan hệ song song trong không gian'}
+  description={`Lý thuyết tổng hợp và bài tập có lời giải ${lesson?.title || 'Ôn tập Chương 4'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương IV: Quan hệ song song trong không gian'}
+  activeSlug="chuong-4/on-tap-chuong-4"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Chương IV. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương IV</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-4/bai-14-phep-chieu-song-song/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 14: Phép chiếu song song</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-5/bai-15-gioi-han-day-so/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 15: Giới hạn của dãy số</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

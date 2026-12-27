@@ -34,6 +34,15 @@ export function doVectorAB(ptA, ptB, nameA = 'A', nameB = 'B') {
     value: `(${resVal})`,
     latex: `\\vec{${nameA}${nameB}} = (x_{${nameB}} - x_{${nameA}};\\; y_{${nameB}} - y_{${nameA}}${dim === 3 ? `;\\; z_{${nameB}} - z_{${nameA}}` : ''}) = ${stepTex}`,
     detail: `<strong>Tọa độ vectơ $\\vec{${nameA}${nameB}}$</strong> trong ${dimStr} • Độ dài $|\\vec{${nameA}${nameB}}| = ${roundNice(len)}$`,
+    visual: {
+      kind: 'geometry',
+      dim: dim === 3 ? 3 : 2,
+      points: [
+        { label: nameA, coords: ptA, color: '#1a73e8' },
+        { label: nameB, coords: ptB, color: '#7c3aed' },
+      ],
+      vectors: [{ label: `${nameA}${nameB}`, from: ptA, to: ptB, color: '#1a73e8' }],
+    },
   };
 }
 
@@ -55,6 +64,17 @@ export function doMidpoint(ptA, ptB, nameA = 'A', nameB = 'B') {
     value: `(${resVal})`,
     latex: `M = ${stepTex}`,
     detail: `<strong>Tọa độ trung điểm $M$ của đoạn $${nameA}${nameB}$</strong> trong ${dimStr}`,
+    visual: {
+      kind: 'geometry',
+      dim: dim === 3 ? 3 : 2,
+      points: [
+        { label: nameA, coords: ptA, color: '#1a73e8' },
+        { label: nameB, coords: ptB, color: '#1a73e8' },
+        { label: 'M', coords: res, color: '#db2777' },
+      ],
+      vectors: [],
+      segments: [{ from: ptA, to: ptB }],
+    },
   };
 }
 
@@ -66,10 +86,32 @@ export function doCentroid(ptA, ptB, ptC, nameA = 'A', nameB = 'B', nameC = 'C')
   const resTex = res.map((v) => roundNice(v)).join(';\\; ');
   const resVal = res.map((v) => roundNice(v)).join('; ');
   const dimStr = dim === 2 ? 'Oxy (2D)' : 'Oxyz (3D)';
+  const mBC = ptB.map((b, i) => (b + ptC[i]) / 2);
+  const mCA = ptC.map((c, i) => (c + ptA[i]) / 2);
+  const mAB = ptA.map((a, i) => (a + ptB[i]) / 2);
   return {
     value: `(${resVal})`,
     latex: `G = \\left( ${resTex} \\right)`,
     detail: `<strong>Tọa độ trọng tâm $G$ của tam giác $${nameA}${nameB}${nameC}$</strong> trong ${dimStr}`,
+    visual: {
+      kind: 'geometry',
+      dim: dim === 3 ? 3 : 2,
+      points: [
+        { label: nameA, coords: ptA, color: '#1a73e8' },
+        { label: nameB, coords: ptB, color: '#1a73e8' },
+        { label: nameC, coords: ptC, color: '#1a73e8' },
+        { label: 'G', coords: res, color: '#db2777' },
+      ],
+      vectors: [],
+      segments: [
+        { from: ptA, to: ptB },
+        { from: ptB, to: ptC },
+        { from: ptC, to: ptA },
+        { from: ptA, to: mBC, dashed: true },
+        { from: ptB, to: mCA, dashed: true },
+        { from: ptC, to: mAB, dashed: true },
+      ],
+    },
   };
 }
 

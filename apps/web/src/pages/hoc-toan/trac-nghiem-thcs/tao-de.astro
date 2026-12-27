@@ -1,0 +1,61 @@
+---
+import ThcsLessonLayout from '../../../layouts/ThcsLessonLayout.astro';
+import ExamGenerator from '../../../components/hoc-toan/thcs/ui/ExamGenerator';
+import { curriculumData } from '../../../lib/hoc-toan/thcs/curriculum';
+
+const questionFiles = import.meta.glob('../../../data/hoc-toan/thcs-questions/**/*.json', {
+  eager: true,
+});
+
+const topicsMap: Record<string, Array<{ id: string; name: string; types: { mcq: number; tf: number; sa: number; tl: number } }>> = {};
+const questionsMap: Record<string, unknown[]> = {};
+
+function formatTopicName(topicId: string) {
+  if (!topicId) return 'Chủ đề chung';
+  const spaced = topicId.replace(/-/g, ' ');
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+for (const filePath in questionFiles) {
+  const file = questionFiles[filePath] as { meta?: { grade: string; lesson: string }; questions?: Array<{ topic?: string; type?: string }> };
+  if (!file.meta || !file.questions) continue;
+
+  const key = `${file.meta.grade}/${file.meta.lesson}`;
+  const topics: Record<string, { id: string; name: string; types: { mcq: number; tf: number; sa: number; tl: number } }> = {};
+  questionsMap[key] = file.questions;
+
+  for (const q of file.questions) {
+    const topicId = q.topic || 'chu-de-chung';
+    const qType = q.type || 'mcq';
+    topics[topicId] ??= {
+      id: topicId,
+      name: formatTopicName(topicId),
+      types: { mcq: 0, tf: 0, sa: 0, tl: 0 },
+    };
+
+    let t: 'mcq' | 'tf' | 'sa' | 'tl' = 'mcq';
+    if (qType === 'msq' || qType === 'tf') t = 'tf';
+    else if (qType === 'sa' || qType === 'fill') t = 'sa';
+    else if (qType === 'tl' || qType === 'essay') t = 'tl';
+    topics[topicId]!.types[t]++;
+  }
+
+  topicsMap[key] = Object.values(topics);
+}
+---
+
+<ThcsLessonLayout
+  title="Tạo đề Toán THCS từ Ngân hàng"
+  description="Chọn lớp, chủ đề, dạng câu hỏi và số lượng để tạo đề thi Toán THCS ngẫu nhiên trong giây lát."
+  currentSlug="trac-nghiem/tao-de"
+  canonicalPath="/hoc-toan/trac-nghiem-thcs/tao-de/"
+  fullWidth={true}
+  schemaType="WebPage"
+>
+  <ExamGenerator
+    client:load
+    curriculum={curriculumData as any}
+    topicsMap={topicsMap}
+    questionsMap={questionsMap as any}
+  />
+</ThcsLessonLayout>

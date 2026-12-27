@@ -1,0 +1,1543 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-4-bai-14-phep-chieu-song-song.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/bai-14-phep-chieu-song-song'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/bai-14-phep-chieu-song-song');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-phép-chiếu-song-song",
+    "title": "I. Khái niệm phép chiếu song song",
+    "level": 2
+  },
+  {
+    "id": "ii-các-tính-chất-của-phép-chiếu-song-song",
+    "title": "II. Các tính chất của phép chiếu song song",
+    "level": 2
+  },
+  {
+    "id": "iii-hình-biểu-diễn-của-một-hình-không-gian",
+    "title": "III. Hình biểu diễn của một hình không gian",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-xác-định-hình-chiếu-song-song-của-một-hình",
+    "title": "🔷 Dạng 1: Xác định hình chiếu song song",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-chứng-minh-tính-chất-bảo-toàn-tỉ-số-đoạn-thẳng",
+    "title": "🔷 Dạng 2: Bảo toàn tỉ số đoạn thẳng song song",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-vẽ-và-nhận-biết-hình-biểu-diễn-của-hình-không-gian",
+    "title": "🔷 Dạng 3: Hình biểu diễn của các hình không gian",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-tính-toán-tỉ-số-nhờ-phép-chiếu-song-song",
+    "title": "🔷 Dạng 4: Tính tỉ số nhờ phép chiếu song song",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-phép-chiếu-song-song">I. Khái niệm phép chiếu song song</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép chiếu song song</div>
+  <div class="content-box__body">
+    <p>Cho mặt phẳng $(P)$ và đường thẳng $\\Delta$ cắt $(P)$. VớI mỗi điểm $M$ trong không gian, đường thẳng qua $M$ song song hoặc trùng với $\\Delta$ cắt $(P)$ tại $M'$.</p>
+    <ul>
+      <li>Điểm $M'$ gọi là <strong>hình chiếu song song</strong> của điểm $M$ lên mặt phẳng $(P)$ theo phương $\\Delta$.</li>
+      <li>Mặt phẳng $(P)$ gọi là <strong>mặt phẳng chiếu</strong>, đường thẳng $\\Delta$ gọi là <strong>phương chiếu</strong>.</li>
+      <li>Phép đặt tương ứng mỗi điểm $M$ với hình chiếu $M'$ của nó gọi là <strong>phép chiếu song song</strong> theo phương $\\Delta$ lên mặt phẳng $(P)$.</li>
+    </ul>
+  </div>
+</div>
+
+<div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <!-- Plane (P) -->
+  <polygon points="30,190 120,120 290,120 200,190" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.8" />
+  <text x="50" y="180" font-size="12" font-weight="bold" fill="#1e40af">(P)</text>
+
+  <!-- Direction delta -->
+  <line x1="260" y1="20" x2="220" y2="100" stroke="#059669" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="250" y="45" font-size="12" font-weight="bold" fill="#047857">Δ (Phương chiếu)</text>
+
+  <!-- Point M and projecting line -->
+  <line x1="110" y1="40" x2="80" y2="160" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4,4" />
+  <circle cx="110" cy="40" r="4" fill="#ef4444" />
+  <text x="118" y="42" font-size="12" font-weight="bold" fill="#ef4444">M</text>
+  <circle cx="80" cy="160" r="4" fill="#2563eb" />
+  <text x="88" y="165" font-size="12" font-weight="bold" fill="#1e40af">M' = p(M)</text>
+
+  <!-- Point N and projecting line -->
+  <line x1="170" y1="55" x2="145" y2="155" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="4,4" />
+  <circle cx="170" cy="55" r="4" fill="#7c3aed" />
+  <text x="178" y="57" font-size="12" font-weight="bold" fill="#7c3aed">N</text>
+  <circle cx="145" cy="155" r="4" fill="#2563eb" />
+  <text x="153" y="160" font-size="12" font-weight="bold" fill="#1e40af">N'</text>
+
+  <!-- Segment MN and M'N' -->
+  <line x1="110" y1="40" x2="170" y2="55" stroke="#b91c1c" stroke-width="2.2" />
+  <line x1="80" y1="160" x2="145" y2="155" stroke="#1d4ed8" stroke-width="2.2" />
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 1: Phép chiếu song song điểm $M, N$ lên $(P)$ theo phương $\Delta$</div>
+</div>
+
+<hr />
+
+<h2 id="ii-các-tính-chất-của-phép-chiếu-song-song">II. Các tính chất của phép chiếu song song</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các tính chất bảo toàn quan trọng</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Phép chiếu song song biến một đường thẳng thành đường thẳng, biến đoạn thẳng thành đoạn thẳng, biến tia thành tia, biến góc thành góc (nói chung).</li>
+      <li>Biến hai đường thẳng song song thành hai đường thẳng song song hoặc trùng nhau.</li>
+      <li>Biến 3 điểm thẳng hàng thành 3 điểm thẳng hàng và bảo toàn thứ tự giữa các điểm đó.</li>
+      <li>Bảo toàn tỉ số độ dài của hai đoạn thẳng cùng nằm trên một đường thẳng hoặc nằm trên hai đường thẳng song song.</li>
+    </ol>
+  </div>
+</div>
+
+<div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <!-- Plane (P) -->
+  <polygon points="25,200 115,130 295,130 205,200" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.8" />
+  <text x="45" y="190" font-size="12" font-weight="bold" fill="#1e40af">(P)</text>
+
+  <!-- Line d in space with points A, B, C -->
+  <line x1="60" y1="45" x2="200" y2="70" stroke="#7c3aed" stroke-width="2" />
+  <circle cx="80" cy="48" r="3.5" fill="#7c3aed" />
+  <text x="75" y="38" font-size="11" font-weight="bold" fill="#7c3aed">A</text>
+  <circle cx="130" cy="57" r="3.5" fill="#7c3aed" />
+  <text x="127" y="47" font-size="11" font-weight="bold" fill="#7c3aed">B</text>
+  <circle cx="180" cy="66" r="3.5" fill="#7c3aed" />
+  <text x="180" y="56" font-size="11" font-weight="bold" fill="#7c3aed">C</text>
+
+  <!-- Rays of projection -->
+  <line x1="80" y1="48" x2="90" y2="170" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+  <line x1="130" y1="57" x2="140" y2="165" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+  <line x1="180" y1="66" x2="190" y2="160" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+
+  <!-- Projected line d' on (P) -->
+  <line x1="70" y1="172" x2="210" y2="158" stroke="#2563eb" stroke-width="2.2" />
+  <circle cx="90" cy="170" r="3.5" fill="#2563eb" />
+  <text x="86" y="188" font-size="11" font-weight="bold" fill="#1e40af">A'</text>
+  <circle cx="140" cy="165" r="3.5" fill="#2563eb" />
+  <text x="136" y="183" font-size="11" font-weight="bold" fill="#1e40af">B'</text>
+  <circle cx="190" cy="160" r="3.5" fill="#2563eb" />
+  <text x="186" y="178" font-size="11" font-weight="bold" fill="#1e40af">C'</text>
+  <text x="215" y="162" font-size="11" font-weight="bold" fill="#2563eb">d'</text>
+
+  <!-- Line parallel to delta projecting to a single point -->
+  <line x1="255" y1="45" x2="245" y2="155" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,4" />
+  <circle cx="255" cy="45" r="3.5" fill="#ef4444" />
+  <text x="262" y="50" font-size="11" font-weight="bold" fill="#ef4444">E</text>
+  <circle cx="250" cy="100" r="3.5" fill="#ef4444" />
+  <text x="257" y="105" font-size="11" font-weight="bold" fill="#ef4444">F</text>
+  <circle cx="245" cy="155" r="4.5" fill="#ef4444" />
+  <text x="228" y="175" font-size="11" font-weight="bold" fill="#ef4444">E' ≡ F'</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 2: Tính chất bảo toàn thẳng hàng, tỉ số $\dfrac{A'B'}{B'C'} = \dfrac{AB}{BC}$</div>
+</div>
+
+<hr />
+
+<h2 id="iii-hình-biểu-diễn-của-một-hình-không-gian">III. Hình biểu diễn của một hình không gian</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Quy tắc vẽ hình biểu diễn</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Hình biểu diễn của một hình $H$ trong không gian là hình chiếu song song của $H$ lên một mặt phẳng hoặc hình đồng dạng với hình chiếu đó.</li>
+      <li><strong>Tam giác:</strong> Hình biểu diễn của tam giác bất kì (vuông, cân, đều) đều là một tam giác.</li>
+      <li><strong>Hình chữ nhật / Hình vuông / Hình thoi:</strong> Hình biểu diễn chung là một <strong>hình bình hành</strong>.</li>
+      <li><strong>Đường tròn:</strong> Hình biểu diễn của đường tròn là một <strong>hình elip</strong>.</li>
+    </ul>
+  </div>
+</div>
+
+<div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <!-- Triangle representation -->
+  <g transform="translate(15, 20)">
+    <polygon points="40,15 15,65 75,65" fill="rgba(59, 130, 246, 0.2)" stroke="#2563eb" stroke-width="1.8" />
+    <text x="40" y="82" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1e40af">Tam giác</text>
+  </g>
+
+  <!-- Square/Rect -> Parallelogram -->
+  <g transform="translate(110, 20)">
+    <polygon points="30,15 90,15 70,65 10,65" fill="rgba(16, 185, 129, 0.22)" stroke="#059669" stroke-width="1.8" />
+    <text x="50" y="82" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#047857">Hình bình hành</text>
+    <text x="50" y="95" font-size="9" fill="#64748b" text-anchor="middle">(biểu diễn hình vuông, HCN)</text>
+  </g>
+
+  <!-- Circle -> Ellipse -->
+  <g transform="translate(215, 20)">
+    <ellipse cx="45" cy="40" rx="38" ry="24" fill="rgba(244, 63, 94, 0.2)" stroke="#e11d48" stroke-width="1.8" />
+    <line x1="7" y1="40" x2="83" y2="40" stroke="#e11d48" stroke-dasharray="3,3" stroke-width="1.2" />
+    <line x1="45" y1="16" x2="45" y2="64" stroke="#e11d48" stroke-dasharray="3,3" stroke-width="1.2" />
+    <circle cx="45" cy="40" r="2.5" fill="#e11d48" />
+    <text x="45" y="82" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#be123c">Hình elip</text>
+    <text x="45" y="95" font-size="9" fill="#64748b" text-anchor="middle">(biểu diễn hình tròn)</text>
+  </g>
+
+  <!-- Cube wireframe illustration below -->
+  <g transform="translate(90, 115)">
+    <!-- Back face -->
+    <rect x="35" y="10" width="70" height="60" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+    <!-- Front face -->
+    <rect x="15" y="35" width="70" height="60" fill="rgba(168, 85, 247, 0.15)" stroke="#7c3aed" stroke-width="1.8" />
+    <!-- Connecting edges -->
+    <line x1="15" y1="35" x2="35" y2="10" stroke="#7c3aed" stroke-width="1.8" />
+    <line x1="85" y1="35" x2="105" y2="10" stroke="#7c3aed" stroke-width="1.8" />
+    <line x1="85" y1="95" x2="105" y2="70" stroke="#7c3aed" stroke-width="1.8" />
+    <line x1="15" y1="95" x2="35" y2="70" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+    <text x="60" y="112" font-size="10.5" font-weight="bold" fill="#6b21a8" text-anchor="middle">Hình biểu diễn hình lập phương</text>
+  </g>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 3: Quy tắc biểu diễn các hình phẳng và đa diện trên mặt phẳng chiếu</div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-hình-chiếu-song-song-của-một-hình">🔷 Dạng 1: Xác định hình chiếu song song</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Xác định mặt phẳng chiếu $(P)$ và phương chiếu $\\Delta$.</li>
+      <li>Dựng đường thẳng qua các đỉnh song song với phương chiếu $\\Delta$ để tìm các đỉnh hình chiếu.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình lăng trụ tam giác $ABC.A'B'C'$. Tìm hình chiếu song song của tam giác $A'B'C'$ lên mặt phẳng $(ABC)$ theo phương $AA'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hình chiếu của $A'$ theo phương $AA'$ lên $(ABC)$ là điểm $A$.</p>
+        <p>• Hình chiếu của $B'$ theo phương $BB' // AA'$ lên $(ABC)$ là điểm $B$.</p>
+        <p>• Hình chiếu của $C'$ theo phương $CC' // AA'$ lên $(ABC)$ là điểm $C$.</p>
+        <p>Vậy hình chiếu song song của tam giác $A'B'C'$ chính là <strong>tam giác $ABC$</strong>.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="120,35 60,65 190,65" fill="rgba(244, 63, 94, 0.25)" stroke="#e11d48" stroke-width="2" />
+  <circle cx="120" cy="35" r="3.5" fill="#e11d48" /><text x="118" y="27" font-size="11" font-weight="bold" fill="#e11d48">A'</text>
+  <circle cx="60" cy="65" r="3.5" fill="#e11d48" /><text x="46" y="68" font-size="11" font-weight="bold" fill="#e11d48">B'</text>
+  <circle cx="190" cy="65" r="3.5" fill="#e11d48" /><text x="196" y="68" font-size="11" font-weight="bold" fill="#e11d48">C'</text>
+
+  <line x1="120" y1="35" x2="120" y2="145" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4,4" />
+  <line x1="60" y1="65" x2="60" y2="175" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="190" y1="65" x2="190" y2="175" stroke="#2563eb" stroke-width="1.8" />
+
+  <line x1="230" y1="50" x2="230" y2="110" stroke="#059669" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="238" y="80" font-size="11" font-weight="bold" fill="#047857">Phương AA'</text>
+
+  <polygon points="20,215 90,130 270,130 200,215" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.4" />
+  <text x="35" y="200" font-size="11" font-weight="bold" fill="#1e40af">(ABC)</text>
+
+  <polygon points="120,145 60,175 190,175" fill="rgba(59, 130, 246, 0.3)" stroke="#2563eb" stroke-width="2.2" />
+  <circle cx="120" cy="145" r="3.5" fill="#2563eb" /><text x="124" y="142" font-size="11" font-weight="bold" fill="#1e40af">A</text>
+  <circle cx="60" cy="175" r="3.5" fill="#2563eb" /><text x="46" y="180" font-size="11" font-weight="bold" fill="#1e40af">B</text>
+  <circle cx="190" cy="175" r="3.5" fill="#2563eb" /><text x="196" y="180" font-size="11" font-weight="bold" fill="#1e40af">C</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 4: Chiếu $\\triangle A'B'C'$ theo phương $AA'$ lên $(ABC)$ được chính $\\triangle ABC$</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình chiếu song song của một đoạn thẳng song song với phương chiếu là hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là một <strong>điểm</strong> duy nhất trên mặt phẳng chiếu.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="30,195 110,125 285,125 205,195" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.8" />
+  <text x="50" y="185" font-size="12" font-weight="bold" fill="#1e40af">(P)</text>
+
+  <line x1="250" y1="30" x2="225" y2="105" stroke="#059669" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="245" y="60" font-size="11" font-weight="bold" fill="#047857">Δ</text>
+
+  <line x1="150" y1="30" x2="130" y2="100" stroke="#ef4444" stroke-width="2.6" />
+  <circle cx="150" cy="30" r="4" fill="#ef4444" /><text x="158" y="34" font-size="11" font-weight="bold" fill="#ef4444">A</text>
+  <circle cx="130" cy="100" r="4" fill="#ef4444" /><text x="138" y="104" font-size="11" font-weight="bold" fill="#ef4444">B</text>
+  <text x="150" y="70" font-size="11" font-weight="bold" fill="#dc2626">AB // Δ</text>
+
+  <line x1="130" y1="100" x2="114" y2="155" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4,4" />
+  <circle cx="114" cy="155" r="5" fill="#b91c1c" />
+  <text x="125" y="162" font-size="11" font-weight="bold" fill="#b91c1c">A' ≡ B' (Một điểm duy nhất)</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 5: Đoạn thẳng song song phương chiếu thu về đúng một điểm trên $(P)$</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp $ABCD.A'B'C'D'$. Hình chiếu song song của điểm $D'$ lên $(ABCD)$ theo phương $CC'$ là điểm nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là điểm $D$ (vì $D'D // CC'$).</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="50,195 140,195 190,150 100,150" fill="rgba(59, 130, 246, 0.15)" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="100" y1="150" x2="100" y2="65" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+  <line x1="50" y1="195" x2="100" y2="150" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+  <line x1="100" y1="150" x2="190" y2="150" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+
+  <polygon points="50,110 140,110 190,65 100,65" fill="rgba(168, 85, 247, 0.2)" stroke="#7c3aed" stroke-width="1.8" />
+
+  <line x1="50" y1="195" x2="50" y2="110" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="140" y1="195" x2="140" y2="110" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="190" y1="150" x2="190" y2="65" stroke="#059669" stroke-width="2.2" />
+  <line x1="100" y1="65" x2="100" y2="150" stroke="#ef4444" stroke-width="2.4" stroke-dasharray="4,4" />
+
+  <circle cx="50" cy="195" r="3" fill="#2563eb" /><text x="38" y="202" font-size="11" font-weight="bold" fill="#1e40af">A</text>
+  <circle cx="140" cy="195" r="3" fill="#2563eb" /><text x="144" y="204" font-size="11" font-weight="bold" fill="#1e40af">B</text>
+  <circle cx="190" cy="150" r="3" fill="#2563eb" /><text x="195" y="154" font-size="11" font-weight="bold" fill="#1e40af">C</text>
+  <circle cx="100" cy="150" r="4" fill="#ef4444" /><text x="105" y="160" font-size="11" font-weight="bold" fill="#ef4444">D</text>
+
+  <circle cx="50" cy="110" r="3" fill="#7c3aed" /><text x="36" y="108" font-size="11" font-weight="bold" fill="#6b21a8">A'</text>
+  <circle cx="140" cy="110" r="3" fill="#7c3aed" /><text x="144" y="108" font-size="11" font-weight="bold" fill="#6b21a8">B'</text>
+  <circle cx="190" cy="65" r="3.5" fill="#059669" /><text x="195" y="64" font-size="11" font-weight="bold" fill="#047857">C'</text>
+  <circle cx="100" cy="65" r="4" fill="#ef4444" /><text x="92" y="58" font-size="11" font-weight="bold" fill="#ef4444">D'</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 6: Điểm $D'$ chiếu theo phương $CC'$ xuống $(ABCD)$ trùng với $D$</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Phép chiếu song song có biến 2 đường thẳng chéo nhau thành 2 đường thẳng song song được không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có thể (ví dụ chọn phương chiếu thích hợp sao cho hai mặt phẳng chiếu chứa hai đường thẳng chéo nhau đó song song với nhau).</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="30,195 110,125 285,125 205,195" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.8" />
+  <text x="50" y="185" font-size="12" font-weight="bold" fill="#1e40af">(P)</text>
+
+  <line x1="70" y1="40" x2="200" y2="40" stroke="#dc2626" stroke-width="2.2" />
+  <text x="206" y="44" font-size="11" font-weight="bold" fill="#dc2626">a</text>
+
+  <line x1="100" y1="75" x2="230" y2="75" stroke="#7c3aed" stroke-width="2.2" />
+  <text x="236" y="79" font-size="11" font-weight="bold" fill="#7c3aed">b (chéo a)</text>
+
+  <line x1="70" y1="40" x2="55" y2="150" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />
+  <line x1="200" y1="40" x2="185" y2="150" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />
+
+  <line x1="100" y1="75" x2="90" y2="175" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />
+  <line x1="230" y1="75" x2="220" y2="175" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />
+
+  <line x1="50" y1="150" x2="190" y2="150" stroke="#dc2626" stroke-width="2.2" />
+  <text x="196" y="154" font-size="11" font-weight="bold" fill="#dc2626">a'</text>
+
+  <line x1="85" y1="175" x2="225" y2="175" stroke="#7c3aed" stroke-width="2.2" />
+  <text x="231" y="179" font-size="11" font-weight="bold" fill="#7c3aed">b' // a'</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 7: Phép chiếu có thể biến hai đường thẳng chéo nhau thành hai đường thẳng song song</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-chứng-minh-tính-chất-bảo-toàn-tỉ-số-đoạn-thẳng">🔷 Dạng 2: Bảo toàn tỉ số đoạn thẳng song song</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nếu $AB // CD$ thì hình chiếu $A'B'$ và $C'D'$ cũng thỏa mãn $A'B' // C'D'$ và $\\dfrac{A'B'}{C'D'} = \\dfrac{AB}{CD}$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $M$ là trung điểm của đoạn thẳng $AB$. Gọi $A', B', M'$ lần lượt là hình chiếu song song của $A, B, M$ lên MP $(P)$. Chứng minh $M'$ là trung điểm của $A'B'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Theo tính chất phép chiếu song song bảo toàn tỉ số đoạn thẳng thuộc cùng một đường thẳng:</p>
+        $$\\dfrac{A'M'}{M'B'} = \\dfrac{AM}{MB} = 1 \\Rightarrow A'M' = M'B'$$
+        <p>Vậy $M'$ là trung điểm của đoạn thẳng $A'B'$.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="25,200 115,130 295,130 205,200" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.8" />
+  <text x="45" y="190" font-size="12" font-weight="bold" fill="#1e40af">(P)</text>
+
+  <line x1="70" y1="40" x2="230" y2="70" stroke="#e11d48" stroke-width="2.2" />
+  <circle cx="70" cy="40" r="3.5" fill="#e11d48" /><text x="65" y="30" font-size="11" font-weight="bold" fill="#e11d48">A</text>
+  <circle cx="150" cy="55" r="4" fill="#059669" /><text x="146" y="45" font-size="11" font-weight="bold" fill="#047857">M</text>
+  <circle cx="230" cy="70" r="3.5" fill="#e11d48" /><text x="235" y="65" font-size="11" font-weight="bold" fill="#e11d48">B</text>
+
+  <line x1="70" y1="40" x2="85" y2="165" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+  <line x1="150" y1="55" x2="165" y2="165" stroke="#059669" stroke-width="1.6" stroke-dasharray="3,3" />
+  <line x1="230" y1="70" x2="245" y2="165" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+
+  <line x1="85" y1="165" x2="245" y2="165" stroke="#2563eb" stroke-width="2.4" />
+  <circle cx="85" cy="165" r="3.5" fill="#2563eb" /><text x="80" y="183" font-size="11" font-weight="bold" fill="#1e40af">A'</text>
+  <circle cx="165" cy="165" r="4" fill="#059669" /><text x="160" y="183" font-size="11" font-weight="bold" fill="#047857">M'</text>
+  <circle cx="245" cy="165" r="3.5" fill="#2563eb" /><text x="240" y="183" font-size="11" font-weight="bold" fill="#1e40af">B'</text>
+
+  <text x="120" y="152" font-size="10.5" font-weight="bold" fill="#047857">A'M' = M'B'</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 8: Phép chiếu song song bảo toàn trung điểm của đoạn thẳng</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình chiếu song song của trọng tâm $G$ của tam giác $ABC$ có phải là trọng tâm của tam giác hình chiếu $A'B'C'$ không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có. Vì phép chiếu song song bảo toàn trung điểm các cạnh và tỉ số $\\dfrac{AG}{AM} = \\dfrac{2}{3}$, nên điểm $G'$ sẽ là trọng tâm tam giác $A'B'C'$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Nếu $\\vec{AM} = 3\\vec{MB}$ thì hình chiếu $A', M', B'$ thỏa mãn tỉ lệ vectơ nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\vec{A'M'} = 3\\vec{M'B'}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Góc giữa hai đường thẳng qua phép chiếu song song có được giữ nguyên không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nói chung là <strong>không</strong> được giữ nguyên (ví dụ góc vuông biểu diễn thành góc nhọn/tày trong hình bình hành).</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <g transform="translate(30, 30)">
+    <line x1="20" y1="90" x2="20" y2="20" stroke="#ef4444" stroke-width="2.2" />
+    <line x1="20" y1="90" x2="100" y2="90" stroke="#ef4444" stroke-width="2.2" />
+    <rect x="20" y="78" width="12" height="12" fill="none" stroke="#ef4444" stroke-width="1.4" />
+    <text x="60" y="112" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">Góc vuông 90° thực tế</text>
+  </g>
+
+  <line x1="145" y1="80" x2="185" y2="80" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow)" />
+  <text x="165" y="70" font-size="10.5" fill="#2563eb" font-weight="bold" text-anchor="middle">Chiếu SS</text>
+
+  <g transform="translate(195, 30)">
+    <line x1="20" y1="90" x2="60" y2="25" stroke="#2563eb" stroke-width="2.2" />
+    <line x1="20" y1="90" x2="100" y2="90" stroke="#2563eb" stroke-width="2.2" />
+    <path d="M 40,90 A 20 20 0 0 0 35,68" fill="none" stroke="#2563eb" stroke-width="1.4" />
+    <text x="60" y="112" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">Góc nhọn / tù biểu diễn</text>
+  </g>
+
+  <text x="160" y="180" font-size="11.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">Phép chiếu song song không bảo toàn độ lớn của góc</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 11: Góc giữa hai đường thẳng nói chung không được bảo toàn</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-vẽ-và-nhận-biết-hình-biểu-diễn-của-hình-không-gian">🔷 Dạng 3: Hình biểu diễn của các hình không gian</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Giữ nguyên tính song song và tỉ số các đoạn song song.</li>
+      <li>Vẽ nét liền cho cạnh nhìn thấy, nét đứt cho cạnh bị che khuất.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Hình biểu diễn của một hình vuông có phải luôn là hình vuông không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không. Hình biểu diễn của hình vuông qua phép chiếu song song nói chung là một <strong>hình bình hành</strong>.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <g transform="translate(25, 40)">
+    <rect x="10" y="10" width="80" height="80" fill="rgba(244, 63, 94, 0.2)" stroke="#e11d48" stroke-width="2" />
+    <text x="50" y="55" font-size="11" font-weight="bold" fill="#be123c" text-anchor="middle">Hình vuông</text>
+    <text x="50" y="110" font-size="10.5" font-weight="bold" fill="#475569" text-anchor="middle">Hình thực trong không gian</text>
+  </g>
+
+  <line x1="125" y1="80" x2="165" y2="80" stroke="#059669" stroke-width="2" marker-end="url(#arrow)" />
+
+  <g transform="translate(180, 40)">
+    <polygon points="35,10 115,10 85,90 5,90" fill="rgba(16, 185, 129, 0.22)" stroke="#059669" stroke-width="2" />
+    <text x="60" y="55" font-size="11" font-weight="bold" fill="#047857" text-anchor="middle">Hình bình hành</text>
+    <text x="60" y="110" font-size="10.5" font-weight="bold" fill="#475569" text-anchor="middle">Hình biểu diễn chuẩn</text>
+  </g>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 12: Hình biểu diễn của hình vuông (và hình chữ nhật) là hình bình hành</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình biểu diễn của lục giác đều có đặc điểm gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có các cặp cạnh đối diện song song và bằng nhau, tâm là trung điểm các đường chéo chính.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="110,60 210,60 250,110 200,160 100,160 60,110" fill="rgba(168, 85, 247, 0.2)" stroke="#7c3aed" stroke-width="2" />
+
+  <line x1="110" y1="60" x2="200" y2="160" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.4" />
+  <line x1="210" y1="60" x2="100" y2="160" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.4" />
+  <line x1="60" y1="110" x2="250" y2="110" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.4" />
+
+  <circle cx="155" cy="110" r="4" fill="#ef4444" />
+  <text x="155" y="126" font-size="11" font-weight="bold" fill="#ef4444" text-anchor="middle">O</text>
+
+  <text x="105" y="52" font-size="11" font-weight="bold" fill="#6b21a8">A</text>
+  <text x="215" y="52" font-size="11" font-weight="bold" fill="#6b21a8">B</text>
+  <text x="258" y="114" font-size="11" font-weight="bold" fill="#6b21a8">C</text>
+  <text x="204" y="174" font-size="11" font-weight="bold" fill="#6b21a8">D</text>
+  <text x="94" y="174" font-size="11" font-weight="bold" fill="#6b21a8">E</text>
+  <text x="46" y="114" font-size="11" font-weight="bold" fill="#6b21a8">F</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 13: Hình biểu diễn lục giác đều có các cạnh đối song song và bằng nhau</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Hình biểu diễn của hình thang cân là hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là một hình thang (có hai đáy song song với nhau).</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="100,50 200,50 250,140 50,140" fill="rgba(251, 191, 36, 0.25)" stroke="#d97706" stroke-width="2" />
+  <line x1="100" y1="50" x2="200" y2="50" stroke="#d97706" stroke-width="2.5" />
+  <line x1="50" y1="140" x2="250" y2="140" stroke="#d97706" stroke-width="2.5" />
+
+  <text x="150" y="42" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">Đáy nhỏ a</text>
+  <text x="150" y="160" font-size="11" font-weight="bold" fill="#b45309" text-anchor="middle">Đáy lớn b // a</text>
+  <text x="150" y="100" font-size="11.5" font-weight="bold" fill="#b45309" text-anchor="middle">Hình biểu diễn là một hình thang</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 14: Hình biểu diễn của hình thang cân vẫn là một hình thang (hai đáy song song)</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cạnh bị che khuất trong hình biểu diễn được vẽ bằng nét gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vẽ bằng <strong>nét đứt</strong>.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="160,30 60,180 250,180" fill="rgba(59, 130, 246, 0.15)" stroke="#2563eb" stroke-width="2" />
+  <line x1="160" y1="30" x2="140" y2="140" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,4" />
+  <line x1="60" y1="180" x2="140" y2="140" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,4" />
+  <line x1="250" y1="180" x2="140" y2="140" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,4" />
+
+  <circle cx="160" cy="30" r="3.5" fill="#2563eb" /><text x="160" y="20" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">S</text>
+  <circle cx="60" cy="180" r="3.5" fill="#2563eb" /><text x="48" y="185" font-size="11" font-weight="bold" fill="#1e40af">A</text>
+  <circle cx="140" cy="140" r="3.5" fill="#64748b" /><text x="146" y="136" font-size="11" font-weight="bold" fill="#475569">B (khuất)</text>
+  <circle cx="250" cy="180" r="3.5" fill="#2563eb" /><text x="256" y="185" font-size="11" font-weight="bold" fill="#1e40af">C</text>
+
+  <text x="160" y="210" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">Nét đứt biểu diễn các cạnh bị che khuất</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 15: Quy tắc nét vẽ: Nét liền thấy được, nét đứt bị che khuất</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-tính-toán-tỉ-số-nhờ-phép-chiếu-song-song">🔷 Dạng 4: Tính tỉ số nhờ phép chiếu song song</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dựng hình chiếu song song lên một mặt phẳng phẳng thích hợp để chuyển bài toán không gian về bài toán tỉ số phẳng.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABC$. Gọi $G$ là trọng tâm $\\triangle ABC$. Mặt phẳng $(\\alpha)$ song song với $GC$ cắt $SA, SB$ tại $M, N$. Chứng minh $MN // AB$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Dùng phép chiếu song song theo phương $GC$ lên mặt phẳng $(SAB)$ để suy ra $MN // AB$.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="160,25 70,175 250,175" fill="rgba(59, 130, 246, 0.12)" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="160" y1="25" x2="170" y2="135" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+  <line x1="70" y1="175" x2="170" y2="135" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+  <line x1="250" y1="175" x2="170" y2="135" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+
+  <circle cx="115" cy="100" r="3.5" fill="#ef4444" /><text x="100" y="100" font-size="11" font-weight="bold" fill="#ef4444">M</text>
+  <circle cx="205" cy="100" r="3.5" fill="#ef4444" /><text x="215" y="100" font-size="11" font-weight="bold" fill="#ef4444">N</text>
+  <line x1="115" y1="100" x2="205" y2="100" stroke="#ef4444" stroke-width="2.4" />
+
+  <text x="160" y="90" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">MN // AB</text>
+
+  <text x="160" y="16" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">S</text>
+  <text x="58" y="185" font-size="11" font-weight="bold" fill="#1e40af">A</text>
+  <text x="256" y="185" font-size="11" font-weight="bold" fill="#1e40af">B</text>
+  <text x="176" y="132" font-size="11" font-weight="bold" fill="#64748b">C</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 16: Mặt phẳng $(\alpha) // GC$ cắt $SA, SB$ tại đoạn $MN // AB$</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tỉ số diện tích của hình chiếu $S'$ và hình gốc $S$ bằng $1$ khi nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khi mặt phẳng chứa hình $S$ song song với mặt phẳng chiếu $(P)$.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="35,110 115,40 285,40 205,110" fill="url(#planeGradRose)" stroke="#e11d48" stroke-width="1.8" />
+  <text x="50" y="100" font-size="11" font-weight="bold" fill="#be123c">(Q)</text>
+
+  <polygon points="120,55 90,95 170,90" fill="rgba(244, 63, 94, 0.4)" stroke="#be123c" stroke-width="1.8" />
+  <text x="125" y="80" font-size="10.5" font-weight="bold" fill="#ffffff">Diện tích S</text>
+
+  <line x1="120" y1="55" x2="120" y2="155" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+  <line x1="90" y1="95" x2="90" y2="195" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+  <line x1="170" y1="90" x2="170" y2="190" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="3,3" />
+
+  <polygon points="35,210 115,140 285,140 205,210" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.8" />
+  <text x="50" y="200" font-size="11" font-weight="bold" fill="#1e40af">(P) // (Q)</text>
+
+  <polygon points="120,155 90,195 170,190" fill="rgba(59, 130, 246, 0.4)" stroke="#1d4ed8" stroke-width="1.8" />
+  <text x="125" y="180" font-size="10.5" font-weight="bold" fill="#ffffff">Diện tích S' = S</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 17: Khi $(Q) // (P)$, hình chiếu có kích thước và diện tích bằng hình gốc</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Hình chiếu song song của một hình cầu là hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là một hình tròn (có bán kính bằng bán kính hình cầu).</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="25,205 105,135 295,135 215,205" fill="url(#planeGradP)" stroke="#2563eb" stroke-width="1.6" />
+  <text x="45" y="195" font-size="11" font-weight="bold" fill="#1e40af">(P)</text>
+
+  <circle cx="160" cy="65" r="40" fill="rgba(168, 85, 247, 0.25)" stroke="#7c3aed" stroke-width="2" />
+  <ellipse cx="160" cy="65" rx="40" ry="12" fill="none" stroke="#7c3aed" stroke-dasharray="3,3" stroke-width="1.2" />
+  <text x="160" y="68" font-size="10.5" font-weight="bold" fill="#6b21a8" text-anchor="middle">Hình cầu (O, R)</text>
+
+  <line x1="120" y1="65" x2="120" y2="170" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />
+  <line x1="200" y1="65" x2="200" y2="170" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,3" />
+
+  <ellipse cx="160" cy="170" rx="40" ry="18" fill="rgba(59, 130, 246, 0.3)" stroke="#2563eb" stroke-width="2" />
+  <circle cx="160" cy="170" r="3" fill="#2563eb" />
+  <text x="160" y="174" font-size="10" font-weight="bold" fill="#1e40af" text-anchor="middle">O'</text>
+  <text x="160" y="195" font-size="10" font-weight="bold" fill="#1e40af" text-anchor="middle">Hình chiếu là hình tròn (elip biểu diễn)</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 18: Hình chiếu song song của hình cầu lên mặt phẳng</div>
+</div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Phương chiếu $\\Delta$ có thể song song với mặt phẳng chiếu $(P)$ được không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Không. Phương chiếu $\\Delta$ bắt buộc phải <strong>cắt</strong> mặt phẳng chiếu $(P)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép chiếu song song (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Nêu các yếu tố bảo toàn trong phép chiếu song song.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tính thẳng hàng, tính song song, thứ tự các điểm và tỉ số độ dài đoạn thẳng song song.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Hình biểu diễn của một hình vuông là hình gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là một hình bình hành.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho hình lăng trụ tam giác $ABC.A'B'C'$. Gọi $M$ là trung điểm $AB$. Hình chiếu của $M$ theo phương $AA'$ lên $(A'B'C')$ là điểm nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là trung điểm $M'$ của cạnh $A'B'$.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="120,40 60,70 180,70" fill="rgba(16, 185, 129, 0.2)" stroke="#059669" stroke-width="1.8" />
+  <circle cx="90" cy="55" r="3.5" fill="#ef4444" /><text x="76" y="52" font-size="10.5" font-weight="bold" fill="#ef4444">M'</text>
+
+  <polygon points="120,145 60,175 180,175" fill="rgba(59, 130, 246, 0.2)" stroke="#2563eb" stroke-width="1.8" />
+  <circle cx="90" cy="160" r="3.5" fill="#ef4444" /><text x="76" y="157" font-size="10.5" font-weight="bold" fill="#ef4444">M</text>
+
+  <line x1="60" y1="70" x2="60" y2="175" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="180" y1="70" x2="180" y2="175" stroke="#2563eb" stroke-width="1.8" />
+  <line x1="120" y1="40" x2="120" y2="145" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,3" />
+
+  <line x1="90" y1="160" x2="90" y2="55" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,4" />
+
+  <text x="120" y="32" font-size="11" font-weight="bold" fill="#047857" text-anchor="middle">A'</text>
+  <text x="46" y="72" font-size="11" font-weight="bold" fill="#047857">B'</text>
+  <text x="186" y="72" font-size="11" font-weight="bold" fill="#047857">C'</text>
+
+  <text x="120" y="190" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">A</text>
+  <text x="46" y="180" font-size="11" font-weight="bold" fill="#1e40af">B</text>
+  <text x="186" y="180" font-size="11" font-weight="bold" fill="#1e40af">C</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 19: Trung điểm $M$ của $AB$ chiếu lên $(A'B'C')$ thành trung điểm $M'$ của $A'B'$</div>
+</div>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Hình chiếu của hai đường thẳng cắt nhau có thể là 1 đường thẳng được không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, khi mặt phẳng chứa 2 đường thẳng đó song song với phương chiếu.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Phép chiếu song song biến tam giác vuông thành tam giác gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Thành một tam giác bất kì.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Phép chiếu song song có biến 2 đường thẳng chéo nhau thành 2 đường thẳng cắt nhau được không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, hình chiếu của chúng trên MP chiếu có thể cắt nhau tại 1 điểm.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Trong hình biểu diễn của hình lập phương, các mặt bên là hình gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là các hình bình hành.</p>
+        <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+  <svg viewBox="0 0 320 240" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="planeGradP" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradQ" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#10b981" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#047857" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradRose" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#be123c" stop-opacity="0.12" />
+      </linearGradient>
+      <linearGradient id="planeGradAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#d97706" stop-opacity="0.15" />
+      </linearGradient>
+      <linearGradient id="planeGradPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#6b21a8" stop-opacity="0.12" />
+      </linearGradient>
+      <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+      </marker>
+    </defs>
+    
+  <polygon points="50,190 140,190 190,145 100,145" fill="rgba(251, 191, 36, 0.25)" stroke="#ca8a04" stroke-width="1.8" />
+  <line x1="100" y1="145" x2="100" y2="60" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+  <line x1="50" y1="190" x2="100" y2="145" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+  <line x1="100" y1="145" x2="190" y2="145" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,4" />
+
+  <polygon points="50,105 140,105 190,60 100,60" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="1.8" />
+
+  <polygon points="50,190 140,190 140,105 50,105" fill="rgba(168, 85, 247, 0.15)" stroke="#7c3aed" stroke-width="1.8" />
+  <polygon points="140,190 190,145 190,60 140,105" fill="rgba(16, 185, 129, 0.18)" stroke="#059669" stroke-width="1.8" />
+
+  <text x="40" y="195" font-size="11" font-weight="bold" fill="#1e293b">A</text>
+  <text x="144" y="198" font-size="11" font-weight="bold" fill="#1e293b">B</text>
+  <text x="195" y="150" font-size="11" font-weight="bold" fill="#1e293b">C</text>
+  <text x="94" y="142" font-size="11" font-weight="bold" fill="#64748b">D</text>
+
+  <text x="38" y="102" font-size="11" font-weight="bold" fill="#2563eb">A'</text>
+  <text x="144" y="102" font-size="11" font-weight="bold" fill="#2563eb">B'</text>
+  <text x="195" y="58" font-size="11" font-weight="bold" fill="#2563eb">C'</text>
+  <text x="94" y="54" font-size="11" font-weight="bold" fill="#2563eb">D'</text>
+
+  <text x="120" y="222" font-size="11" font-weight="bold" fill="#475569" text-anchor="middle">Tất cả 6 mặt đều biểu diễn bởi các hình bình hành</text>
+
+  </svg>
+  <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">Hình 20: Hình biểu diễn hình lập phương với các mặt là hình bình hành</div>
+</div>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Phép chiếu vuông góc có phải là một trường hợp đặc biệt của phép chiếu song song không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, khi phương chiếu $\\Delta$ vuông góc với mặt phẳng chiếu $(P)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Phép chiếu song song có giữ nguyên độ dài đoạn thẳng không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Nói chung không (trừ khi đoạn thẳng song song với MP chiếu).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu 3 điểm $A, B, C$ thẳng hàng thì hình chiếu $A', B', C'$ có thẳng hàng không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có thẳng hàng (hoặc trùng thành 1 điểm nếu đường thẳng chứa $A,B,C$ song song với phương chiếu).</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 14: Phép chiếu song song'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép chiếu song song'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương IV: Quan hệ song song trong không gian'}
+  activeSlug="chuong-4/bai-14-phep-chieu-song-song"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép chiếu song song. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép chiếu song song</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-4/bai-13-hai-mp-song-song/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 13: Hai mặt phẳng song song</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-4/on-tap-chuong-4/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương IV</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

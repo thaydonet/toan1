@@ -1,0 +1,624 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-3-bai-12-ban-ve-ki-thuat.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-3-bai-12-ban-ve-ki-thuat'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-3-bai-12-ban-ve-ki-thuat');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-bản-vẽ-kĩ-thuật",
+    "title": "I. Khái niệm bản vẽ kĩ thuật",
+    "level": 2
+  },
+  {
+    "id": "ii-tỉ-lệ-và-kích-thước-trên-bản-vẽ",
+    "title": "II. Tỉ lệ và ghi kích thước",
+    "level": 2
+  },
+  {
+    "id": "iii-mặt-cắt-và-hình-cắt",
+    "title": "III. Mặt cắt và hình cắt",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-phân-tích-tỉ-lệ-bản-vẽ-và-tính-kích-thước-thực",
+    "title": "🔷 Dạng 1: Tỉ lệ bản vẽ & Tính kích thước thực",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-quy-tắc-ghi-kích-thước-và-bố-trí-khung-bản-vẽ",
+    "title": "🔷 Dạng 2: Quy tắc ghi kích thước & Bố trí bản vẽ",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-nhận-biết-mặt-cắt-và-hình-cắt",
+    "title": "🔷 Dạng 3: Nhận biết Mặt cắt & Hình cắt",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-quy-trình-đọc-bản-vẽ-chi-tiết-và-bản-vẽ-lắp",
+    "title": "🔷 Dạng 4: Đọc bản vẽ chi tiết & Bản vẽ lắp",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-bản-vẽ-kĩ-thuật">I. Khái niệm bản vẽ kĩ thuật</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Khái niệm Bản vẽ kĩ thuật</div>
+  <div class="content-box__body">
+    <p><strong>Bản vẽ kĩ thuật</strong> là tài liệu trình bày thông tin kĩ thuật của sản phẩm dưới dạng hình vẽ và các kí hiệu theo quy tắc thống nhất.</p>
+    <p>Các loại bản vẽ phổ biến:</p>
+    <ul>
+      <li><strong>Bản vẽ chi tiết:</strong> Biểu diễn hình dạng, kích thước và yêu cầu kĩ thuật của một chi tiết máy.</li>
+      <li><strong>Bản vẽ lắp:</strong> Biểu diễn vị trí tương quan và quan hệ lắp ghép giữa các chi tiết trong một bộ phận máy.</li>
+      <li><strong>Bản vẽ nhà:</strong> Biểu diễn hình dạng, kích thước của một ngôi nhà (mặt bằng, mặt đứng, mặt cắt).</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tỉ-lệ-và-kích-thước-trên-bản-vẽ">II. Tỉ lệ và ghi kích thước</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tỉ lệ bản vẽ</div>
+  <div class="content-box__body">
+    <p><strong>Tỉ lệ</strong> là tỉ số giữa kích thước đo được trên hình biểu diễn của bản vẽ và kích thước thực tương ứng trên vật thể.</p>
+    <ul>
+      <li><strong>Tỉ lệ nguyên hình:</strong> $1 : 1$</li>
+      <li><strong>Tỉ lệ thu nhỏ:</strong> $1 : 2, 1 : 5, 1 : 10, 1 : 100...$</li>
+      <li><strong>Tỉ lệ phóng to:</strong> $2 : 1, 5 : 1, 10 : 1...$</li>
+    </ul>
+    <p><em>Lưu ý:</em> Con số ghi kích thước trên bản vẽ <strong>luôn là kích thước thực</strong> của vật thể (đơn vị mm), không phụ thuộc vào tỉ lệ vẽ.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-mặt-cắt-và-hình-cắt">III. Mặt cắt và hình cắt</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Phân biệt Mặt cắt và Hình cắt</div>
+  <div class="content-box__body">
+    <p>Dùng một mặt phẳng tưởng tượng cắt qua vật thể để bộc lộ hình dạng bên trong:</p>
+    <ul>
+      <li><strong>Mặt cắt:</strong> Chỉ biểu diễn phần đường nét nằm <em>trên mặt phẳng cắt</em> (được gạch gạch chéo).</li>
+      <li><strong>Hình cắt:</strong> Biểu diễn phần mặt cắt <em>và cả các đường nét phía sau mặt phẳng cắt</em>.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-phân-tích-tỉ-lệ-bản-vẽ-và-tính-kích-thước-thực">🔷 Dạng 1: Tỉ lệ bản vẽ & Tính kích thước thực</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>• $Tỉ\\ lệ = \\dfrac{Kích\\ thước\\ trên\\ bản\\ vẽ}{Kích\\ thước\\ thực}$.</p>
+    <p>• Số ghi kích thước trên bản vẽ là kích thước thực của vật thể.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một trục máy có đường kính thực $d = 40$ mm. Nếu vẽ theo tỉ lệ $1:2$ thì đường kính hình vẽ trên bản vẽ có kích thước bao nhiêu mm? Con số ghi trên đường kích thước là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kích thước hình vẽ trên bản vẽ $= 40 \\times \\dfrac{1}{2} = 20$ mm.</p>
+        <p>• Con số ghi trên đường kích thước vẫn là **40** (kích thước thực).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Trên bản vẽ tỉ lệ $5:1$, kích thước đo được bằng thước kẻ trên giấy là $25$ mm. Kích thước thực của chi tiết đó là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kích thước thực $= 25 / 5 = 5$ mm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Một ngôi nhà rộng 8 m được vẽ trên bản vẽ với chiều rộng 80 mm. Tỉ lệ của bản vẽ nhà đó là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$8 \\text{ m} = 8000 \\text{ mm} \\Rightarrow Tỉ\\ lệ = \\dfrac{80}{8000} = \\dfrac{1}{100} \\to 1 : 100$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Đơn vị đo chiều dài mặc định trên bản vẽ kĩ thuật cơ khí (khi không ghi đơn vị) là gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mili-mét (mm).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-quy-tắc-ghi-kích-thước-và-bố-trí-khung-bản-vẽ">🔷 Dạng 2: Quy tắc ghi kích thước & Bố trí bản vẽ</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy tắc ghi kích thước tiêu chuẩn</div>
+  <div class="content-box__body">
+    <p>• Đường dóng kích thước vượt quá đường kích thước $2 - 3$ mm.</p>
+    <p>• Con số kích thước ghi phía trên đường kích thước nằm ngang, hoặc bên trái đường kích thước thẳng đứng.</p>
+    <p>• Kí hiệu $\\varnothing$ cho đường kính hình tròn, $R$ cho bán kính cung tròn.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Kí hiệu $\\varnothing 20$ trên bản vẽ có ý nghĩa gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có nghĩa là đường tròn hoặc hình trụ đó có **đường kính bằng 20 mm**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Khung tên trên bản vẽ kĩ thuật chứa những thông tin chủ yếu nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tên sản phẩm, vật liệu, tỉ lệ vẽ, người vẽ, người kiểm tra, tên cơ sở thiết kế...</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Kí hiệu $R 15$ trên bản vẽ nghĩa là gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bán kính của cung tròn bằng 15 mm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Đường dóng và đường kích thước được vẽ bằng nét gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vẽ bằng nét liền mảnh.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-nhận-biết-mặt-cắt-và-hình-cắt">🔷 Dạng 3: Nhận biết Mặt cắt & Hình cắt</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>• Mặt cắt: Chỉ thấy phần tiếp xúc trực tiếp với mặt phẳng cắt.</p>
+    <p>• Hình cắt: Thấy cả phần mặt cắt và các chi tiết nằm phía sau mặt cắt đó.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Khi nào sử dụng hình cắt thay vì dùng nét đứt mảnh để vẽ cấu trúc bên trong?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khi vật thể có cấu trúc bên trong phức tạp, nếu vẽ nhiều nét đứt sẽ gây rối mắt và khó đọc bản vẽ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Các đường gạch gạch chéo trên mặt cắt được vẽ bằng loại nét gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Được vẽ bằng **nét liền mảnh**, nghiêng $45^\\circ$ so với đường mép bản vẽ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Phân biệt mặt cắt rời và mặt cắt chập.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mặt cắt chập được vẽ ngay trên hình chiếu; mặt cắt rời được vẽ ngoài hình chiếu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Hình cắt một nửa (hình cắt bán phần) thích hợp áp dụng cho vật thể có đặc điểm gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng cho các vật thể có tính chất đối xứng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-quy-trình-đọc-bản-vẽ-chi-tiết-và-bản-vẽ-lắp">🔷 Dạng 4: Đọc bản vẽ chi tiết & Bản vẽ lắp</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các bước đọc bản vẽ chi tiết</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Đọc khung tên:</strong> Tên chi tiết, tỉ lệ, vật liệu...</li>
+      <li><strong>Phân tích hình chiếu:</strong> Xác định các hướng chiếu, hình cắt.</li>
+      <li><strong>Phân tích kích thước:</strong> Kích thước chung, kích thước từng phần.</li>
+      <li><strong>Yêu cầu kĩ thuật:</strong> Độ nhám bề mặt, xử lý nhiệt...</li>
+      <li><strong>Tổng hợp:</strong> Hình dung hình dạng hoàn chỉnh của chi tiết.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Bản vẽ lắp khác bản vẽ chi tiết ở những mục chính nào trong bảng nội dung?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bản vẽ lắp có thêm **bảng kê** danh mục các chi tiết và vị trí lắp ghép của chúng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Trình tự tháo lắp chi tiết máy được xác định dựa vào loại bản vẽ nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Dựa vào **Bản vẽ lắp**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Nêu bước đầu tiên khi đọc bất kì bản vẽ kĩ thuật nào.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đọc khung tên của bản vẽ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Bản vẽ nhà gồm những hình biểu diễn chính nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mặt bằng, mặt đứng và mặt cắt.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Bản vẽ kĩ thuật (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Thế nào là bản vẽ kĩ thuật?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Là tài liệu trình bày thông tin kĩ thuật của sản phẩm dưới dạng hình vẽ và kí hiệu tiêu chuẩn.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tỉ lệ $1:1$ được gọi là tỉ lệ gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tỉ lệ nguyên hình.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Kích thước ghi trên bản vẽ có thay đổi khi ta thay đổi tỉ lệ vẽ không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không, luôn ghi con số kích thước thực.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Khung tên bản vẽ kĩ thuật được đặt ở đâu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Góc dưới bên phải bản vẽ.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Kí hiệu $\\varnothing$ có ý nghĩa gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đường kính của hình tròn hoặc hình trụ.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Kí hiệu $R$ có ý nghĩa gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bán kính của cung tròn.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Phân biệt sự khác nhau giữa mặt cắt và hình cắt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Mặt cắt chỉ thể hiện phần nằm trên mặt phẳng cắt; hình cắt thể hiện cả mặt cắt và phần phía sau mặt phẳng cắt.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Đường gạch gạch chéo trên mặt cắt thể hiện điều gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Thể hiện phần vật liệu bị mặt phẳng cắt đi qua.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Bản vẽ lắp có phần nội dung nào mà bản vẽ chi tiết không có?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bảng kê các chi tiết.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Hình biểu diễn quan trọng nhất trong bản vẽ nhà là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Mặt bằng (thể hiện vị trí, diện tích các phòng, cửa...).</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ3 - Bài 12: Bản vẽ kĩ thuật'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Bản vẽ kĩ thuật'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 3: Một số yếu tố vẽ kĩ thuật'}
+  activeSlug="chuyen-de/chuyen-de-3-bai-12-ban-ve-ki-thuat"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Bản vẽ kĩ thuật. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Bản vẽ kĩ thuật</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-3-bai-11-hinh-chieu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ3 - Bài 11: Hình chiếu vuông góc</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Trang chủ</span>
+            <span class="lmdx-lesson-nav__title">Mục lục Toán 11</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

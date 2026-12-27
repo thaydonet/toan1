@@ -1,0 +1,557 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 17: Vị trí tương đối của hai đường tròn"
+description: "Vị trí tương đối của hai đường tròn, tính chất đường nối tâm và tiếp tuyến chung - Toán 9 KNTT Chương 5"
+grade: "Lớp 9"
+chapter: "Chương V: Đường tròn"
+currentSlug: "lop9/bai-17-vi-tri-tuong-doi-hai-duong-tron"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import CanBacHaiInteractive from '../../../components/hoc-toan/thcs/interactive/CanBacHaiInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ (với $R_1 > R_2$) cắt nhau khi khoảng cách nối tâm $d = O_1 O_2$ thỏa mãn:",
+    option_a: "$d = R_1 + R_2$",
+    option_b: "$R_1 - R_2 < d < R_1 + R_2$",
+    option_c: "$d < R_1 - R_2$",
+    option_d: "$d > R_1 + R_2$",
+    correct_option: "B",
+    explanation: "Khi hai đường tròn cắt nhau, chúng có đúng 2 điểm chung và khoảng cách nối tâm thỏa mãn bất đẳng thức tam giác: $R_1 - R_2 < d < R_1 + R_2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ tiếp xúc ngoài với nhau khi:",
+    option_a: "$d = R_1 + R_2$",
+    option_b: "$d = R_1 - R_2$",
+    option_c: "$d > R_1 + R_2$",
+    option_d: "$d = 0$",
+    correct_option: "A",
+    explanation: "Hai đường tròn tiếp xúc ngoài khi khoảng cách nối tâm đúng bằng tổng hai bán kính: $d = R_1 + R_2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu hai đường tròn cắt nhau tại hai điểm A và B thì đường nối tâm $O_1 O_2$ có tính chất gì đối với dây chung AB?",
+    option_a: "Đường nối tâm $O_1 O_2$ song song với AB",
+    option_b: "Đường nối tâm $O_1 O_2$ là đường trung trực của AB",
+    option_c: "Đường nối tâm $O_1 O_2$ bằng AB",
+    option_d: "Đường nối tâm $O_1 O_2$ đi qua một đầu mút của AB",
+    correct_option: "B",
+    explanation: "Tính chất đường nối tâm: Nếu hai đường tròn cắt nhau thì đường nối tâm là đường trung trực của dây chung.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hai đường tròn $(O_1; 8\\text{ cm})$ và $(O_2; 5\\text{ cm})$ có khoảng cách nối tâm $O_1 O_2 = 3\\text{ cm}$. Vị trí tương đối của hai đường tròn là:",
+    option_a: "Cắt nhau",
+    option_b: "Tiếp xúc ngoài",
+    option_c: "Tiếp xúc trong",
+    option_d: "Ở ngoài nhau",
+    correct_option: "C",
+    explanation: "Vì $d = 3\\text{ cm} = 8 - 5 = R_1 - R_2$ nên hai đường tròn tiếp xúc trong với nhau.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hai đường tròn $(O_1; 7\\text{ cm})$ và $(O_2; 4\\text{ cm})$ có khoảng cách nối tâm $O_1 O_2 = 12\\text{ cm}$. Hai đường tròn này có bao nhiêu tiếp tuyến chung?",
+    option_a: "1 tiếp tuyến chung",
+    option_b: "2 tiếp tuyến chung",
+    option_c: "3 tiếp tuyến chung",
+    option_d: "4 tiếp tuyến chung",
+    correct_option: "D",
+    explanation: "Vì $d = 12\\text{ cm} > 7 + 4 = 11\\text{ cm} = R_1 + R_2$ nên hai đường tròn ở ngoài nhau. Do đó có 4 tiếp tuyến chung (2 tiếp tuyến chung ngoài và 2 tiếp tuyến chung trong).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai đường tròn tiếp xúc ngoài $(O_1; 9\\text{ cm})$ và $(O_2; 4\\text{ cm})$. Độ dài tiếp tuyến chung ngoài MN bằng:",
+    option_a: "12 cm",
+    option_b: "13 cm",
+    option_c: "10 cm",
+    option_d: "6 cm",
+    correct_option: "A",
+    explanation: "Công thức tiếp tuyến chung ngoài của 2 đường tròn tiếp xúc ngoài: $MN = 2\\sqrt{R_1 R_2} = 2\\sqrt{9 \\times 4} = 2 \\times 6 = 12\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những khẳng định nào sau đây ĐÚNG về tiếp tuyến chung của hai đường tròn?",
+    option_a: "Hai đường tròn ở ngoài nhau có 4 tiếp tuyến chung",
+    option_b: "Hai đường tròn tiếp xúc ngoài có 3 tiếp tuyến chung",
+    option_c: "Hai đường tròn cắt nhau có 2 tiếp tuyến chung",
+    option_d: "Hai đường tròn tiếp xúc trong có 1 tiếp tuyến chung",
+    correct_option: "A,B,C,D",
+    explanation: "Cả 4 khẳng định đều hoàn toàn chính xác theo lý thuyết hình học SGK.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ cắt nhau tại A và B. Những kết luận nào ĐÚNG?",
+    option_a: "$O_1 A = O_1 B = R_1$",
+    option_b: "$O_2 A = O_2 B = R_2$",
+    option_c: "$O_1 O_2 \\perp AB$",
+    option_d: "$O_1 O_2$ đi qua trung điểm của AB",
+    correct_option: "A,B,C,D",
+    explanation: "Cả $O_1$ và $O_2$ đều cách đều $A$ và $B$ nên $O_1 O_2$ là đường trung trực của $AB$, suy ra $O_1 O_2 \\perp AB$ tại trung điểm của $AB$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hai đường tròn $(O_1; 10\\text{ cm})$ và $(O_2; 6\\text{ cm})$ cắt nhau tại A, B sao cho $O_1 O_2 = 12\\text{ cm}$. Độ dài dây chung AB bằng bao nhiêu cm? (Làm tròn 2 chữ số thập phân)",
+    correct_option: "9.92",
+    explanation: "Gọi H là giao của $O_1 O_2$ và AB $\\Rightarrow AH \\perp O_1 O_2$. Đặt $O_1 H = x \\Rightarrow O_2 H = 12 - x$. $10^2 - x^2 = 6^2 - (12-x)^2 \\Rightarrow 100 - x^2 = 36 - 144 + 24x - x^2 \\Rightarrow 24x = 208 \\Rightarrow x = 26/3\\text{ cm}$. $AH = \\sqrt{100 - (26/3)^2} = \\sqrt{224/9} = \\frac{4\\sqrt{14}}{3} \\approx 4,96\\text{ cm} \\Rightarrow AB = 2 AH \\approx 9,92\\text{ cm}$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hai đường tròn đồng tâm $(O; 10\\text{ cm})$ và $(O; 6\\text{ cm})$. Độ dài dây AB của đường tròn lớn tiếp xúc với đường tròn nhỏ bằng bao nhiêu cm?",
+    correct_option: "16",
+    explanation: "Dây AB tiếp xúc với $(O; 6)$ tại H $\\Rightarrow OH \\perp AB$ và $OH = 6\\text{ cm}$. $AH = \\sqrt{10^2 - 6^2} = 8\\text{ cm} \\Rightarrow AB = 2 AH = 16\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">⚙️ Hệ Thống Bánh Răng Truyền Động Cơ Khí</h3>
+
+Trong các máy móc cơ khí, đồng hồ đeo tay hay hộp số xe máy, các bánh răng hình tròn có bán kính $R_1$ và $R_2$ được ăn khớp với nhau để truyền lực quay.
+
+Về mặt hình học:
+- Hai bánh răng quay ăn khớp với nhau chính là hình ảnh hai đường tròn **tiếp xúc ngoài** tại đúng một điểm chung $A$.
+- Khoảng cách giữa hai tâm trục quay đúng bằng tổng bán kính hai bánh răng: $O_1 O_2 = R_1 + R_2$.
+- Điểm tiếp xúc $A$ luôn nằm trên đường thẳng nối hai tâm $O_1 O_2$.
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="420" height="180" viewBox="0 0 420 180" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Left Gear Circle */}
+  <circle cx="130" cy="90" r="60" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <circle cx="130" cy="90" r="4" fill="#2563eb"/>
+  <text x="130" y="75" font-size="12" font-weight="bold" fill="#1d4ed8" text-anchor="middle">O₁ (R₁ = 60)</text>
+
+  {/* Right Gear Circle */}
+  <circle cx="270" cy="90" r="40" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+  <circle cx="270" cy="90" r="4" fill="#16a34a"/>
+  <text x="270" y="75" font-size="12" font-weight="bold" fill="#15803d" text-anchor="middle">O₂ (R₂ = 40)</text>
+
+  {/* Line of Centers */}
+  <line x1="130" y1="90" x2="270" y2="90" stroke="#dc2626" stroke-width="2" stroke-dasharray="3"/>
+
+  {/* Tangent Point A */}
+  <circle cx="190" cy="90" r="4" fill="#dc2626"/>
+  <text x="190" y="115" font-size="12" font-weight="bold" fill="#dc2626" text-anchor="middle">A (Tiếp điểm)</text>
+
+  {/* Labels */}
+  <text x="200" y="160" font-size="12" font-weight="bold" fill="#1e293b" text-anchor="middle">Khoảng cách O₁O₂ = R₁ + R₂ = 100</text>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="vi-tri-tuong-doi-hai-duong-tron">📖 1. Ba vị trí tương đối của Hai đường tròn</h3>
+
+<div class="box-dinh-nghia">
+
+Cho hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ với $R_1 \ge R_2$. Gọi $d = O_1 O_2$ là khoảng cách giữa hai tâm.
+
+| Vị trí tương đối | Số điểm chung | Hệ thức giữa $d, R_1, R_2$ |
+| :--- | :---: | :--- |
+| **1. Hai đường tròn cắt nhau** | 2 | $R_1 - R_2 < d < R_1 + R_2$ |
+| **2. Hai đường tròn tiếp xúc nhau** | 1 | |
+| - *Tiếp xúc ngoài* | 1 | $d = R_1 + R_2$ |
+| - *Tiếp xúc trong* | 1 | $d = R_1 - R_2 > 0$ |
+| **3. Hai đường tròn không giao nhau** | 0 | |
+| - *Ở ngoài nhau* | 0 | $d > R_1 + R_2$ |
+| - *Đựng nhau (nằm trong nhau)* | 0 | $d < R_1 - R_2$ |
+| - *Đồng tâm* | 0 | $d = 0$ |
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Các Vị trí tương đối:**
+
+- **Ví dụ 1:** Xác định vị trí tương đối của hai đường tròn $(O_1; 7\text{ cm})$ và $(O_2; 4\text{ cm})$ khi khoảng cách $d = O_1 O_2$ bằng: $12\text{ cm}, 11\text{ cm}, 8\text{ cm}, 3\text{ cm}, 2\text{ cm}$.
+  - *Giải:* 
+    - $d = 12 > 7 + 4 = 11 \Rightarrow$ Hai đường tròn **ở ngoài nhau**.
+    - $d = 11 = 7 + 4 \Rightarrow$ Hai đường tròn **tiếp xúc ngoài**.
+    - $d = 8$ (thỏa mãn $7 - 4 = 3 < 8 < 11$) $\Rightarrow$ Hai đường tròn **cắt nhau**.
+    - $d = 3 = 7 - 4 \Rightarrow$ Hai đường tròn **tiếp xúc trong**.
+    - $d = 2 < 7 - 4 = 3 \Rightarrow$ Đường tròn $(O_1)$ **đựng** $(O_2)$.
+
+- **Ví dụ 2:** Cho hai đường tròn $(O_1; 10\text{ cm})$ và $(O_2; R_2)$ tiếp xúc ngoài với nhau. Biết $O_1 O_2 = 16\text{ cm}$. Tính bán kính $R_2$.
+  - *Giải:* Vì tiếp xúc ngoài $\Rightarrow O_1 O_2 = R_1 + R_2 \Rightarrow 16 = 10 + R_2 \Rightarrow R_2 = 6\text{ cm}$.
+
+- **Ví dụ 3:** Cho hai đường tròn $(O_1; 9\text{ cm})$ và $(O_2; 3\text{ cm})$ tiếp xúc trong với nhau. Tính khoảng cách nối tâm $O_1 O_2$.
+  - *Giải:* Vì tiếp xúc trong $\Rightarrow O_1 O_2 = R_1 - R_2 = 9 - 3 = 6\text{ cm}$.
+
+</div>
+
+<h3 id="duong-noi-tam-va-tiep-tuyen-chung" style="margin-top:2rem;">📖 2. Tính chất Đường nối tâm & Tiếp tuyến chung</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Tính chất đường nối tâm:**
+- **Đường nối tâm** $O_1 O_2$ là trục đối xứng của hình tạo bởi hai đường tròn.
+- **Nếu hai đường tròn cắt nhau** tại $A$ và $B$: Đường nối tâm $O_1 O_2$ là **đường trung trực** của dây chung $AB$ ($O_1 O_2 \perp AB$ tại trung điểm $H$ của $AB$).
+- **Nếu hai đường tròn tiếp xúc nhau**: Tiếp điểm $A$ nằm trên đường nối tâm $O_1 O_2$ ($O_1, A, O_2$ thẳng hàng).
+
+**2. Tiếp tuyến chung:**
+- **Tiếp tuyến chung ngoài:** Không cắt đoạn nối tâm $O_1 O_2$.
+- **Tiếp tuyến chung trong:** Cắt đoạn nối tâm $O_1 O_2$.
+
+| Vị trí tương đối | Số tiếp tuyến chung | Số TTC ngoài | Số TTC trong |
+| :--- | :---: | :---: | :---: |
+| Ở ngoài nhau | **4** | 2 | 2 |
+| Tiếp xúc ngoài | **3** | 2 | 1 |
+| Cắt nhau | **2** | 2 | 0 |
+| Tiếp xúc trong | **1** | 1 | 0 |
+| Đựng nhau / Đồng tâm | **0** | 0 | 0 |
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Tính chất Đường nối tâm:**
+
+- **Ví dụ 1:** Cho hai đường tròn $(O_1; 10\text{ cm})$ và $(O_2; 8\text{ cm})$ cắt nhau tại $A$ và $B$. Biết $AB = 12\text{ cm}$. Tính độ dài đường nối tâm $O_1 O_2$ (trong trường hợp hai tâm nằm khác phía so với dây $AB$).
+  - *Giải:* Gọi $H$ là giao điểm của $O_1 O_2$ và $AB \Rightarrow O_1 O_2 \perp AB$ tại $H$ và $HA = HB = 6\text{ cm}$.  
+    $O_1 H = \sqrt{O_1 A^2 - HA^2} = \sqrt{10^2 - 6^2} = 8\text{ cm}$.  
+    $O_2 H = \sqrt{O_2 A^2 - HA^2} = \sqrt{8^2 - 6^2} = \sqrt{28} = 2\sqrt{7}\text{ cm}$.  
+    Do hai tâm nằm khác phía nên $O_1 O_2 = O_1 H + O_2 H = 8 + 2\sqrt{7} \approx 13,29\text{ cm}$.
+
+- **Ví dụ 2:** Cho hai đường tròn $(O_1; 9\text{ cm})$ và $(O_2; 4\text{ cm})$ tiếp xúc ngoài tại $A$. Kẻ tiếp tuyến chung ngoài $MN$ ($M \in (O_1), N \in (O_2)$). Tính độ dài tiếp tuyến $MN$.
+  - *Giải:* Kẻ $O_2 K \perp O_1 M$ ($K \in O_1 M$). Tứ giác $MNO_2 K$ là hình chữ nhật $\Rightarrow MN = O_2 K$.  
+    $O_1 K = R_1 - R_2 = 9 - 4 = 5\text{ cm}$. Cạnh huyền $O_1 O_2 = R_1 + R_2 = 9 + 4 = 13\text{ cm}$.  
+    Trong $\Delta O_1 K O_2$ vuông tại $K$: $MN = O_2 K = \sqrt{O_1 O_2^2 - O_1 K^2} = \sqrt{13^2 - 5^2} = 12\text{ cm}$.
+
+- **Ví dụ 3:** Cho hai đường tròn $(O_1)$ và $(O_2)$ tiếp xúc ngoài tại $A$. Kẻ tiếp tuyến chung trong $Ax$ và tiếp tuyến chung ngoài $MN$. Chứng minh $\widehat{MAN} = 90^^\circ$.
+  - *Giải:* Tia $Ax$ cắt $MN$ tại $I$. Theo tính chất tiếp tuyến cắt nhau: $IA = IM$ và $IA = IN$.  
+    Suy ra $IA = IM = IN = \frac{MN}{2} \Rightarrow \Delta MAN$ có đường trung tuyến $AI = \frac{MN}{2} \Rightarrow \Delta MAN$ vuông tại $A \Rightarrow \widehat{MAN} = 90^^\circ$ (ĐPCM).
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Nhận biết vị trí tương đối của hai đường tròn**
+- **Phương pháp:** So sánh $d = O_1 O_2$ với $R_1 + R_2$ và $|R_1 - R_2|$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Điền vị trí tương đối của $(O_1; R_1)$ và $(O_2; R_2)$:
+  - a) $R_1 = 5, R_2 = 3, d = 9 \Rightarrow$ ..........
+  - b) $R_1 = 6, R_2 = 2, d = 4 \Rightarrow$ ..........
+  - c) $R_1 = 8, R_2 = 3, d = 7 \Rightarrow$ ..........
+  - *Lời giải:* a) Ở ngoài nhau ($9 > 8$); b) Tiếp xúc trong ($4 = 6 - 2$); c) Cắt nhau ($5 < 7 < 11$).
+
+- **Ví dụ 2:** Cho hai đường tròn $(O_1; 8\text{ cm})$ và $(O_2; 6\text{ cm})$. Tìm khoảng cách $d = O_1 O_2$ để hai đường tròn cắt nhau.
+  - *Lời giải:* $R_1 - R_2 < d < R_1 + R_2 \Leftrightarrow 8 - 6 < d < 8 + 6 \Leftrightarrow 2\text{ cm} < d < 14\text{ cm}$.
+
+- **Ví dụ 3:** Cho hai đường tròn $(O_1; 12)$ và $(O_2; R_2)$ tiếp xúc ngoài khi $O_1 O_2 = 20$. Tính $R_2$.
+  - *Lời giải:* $R_1 + R_2 = d \Rightarrow 12 + R_2 = 20 \Rightarrow R_2 = 8$.
+
+</div>
+
+#### **Dạng 2: Bài toán Hai đường tròn Cắt nhau**
+- **Phương pháp:** Sử dụng tính chất $O_1 O_2 \perp AB$ tại trung điểm $H$ của dây chung $AB$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho hai đường tròn $(O_1; 15\text{ cm})$ và $(O_2; 13\text{ cm})$ cắt nhau tại $A, B$. Biết dây chung $AB = 24\text{ cm}$. Tính $O_1 O_2$.
+  - *Lời giải:* $AH = 12\text{ cm}$.  
+    $O_1 H = \sqrt{15^2 - 12^2} = 9\text{ cm}$.  
+    $O_2 H = \sqrt{13^2 - 12^2} = 5\text{ cm}$.  
+    Nếu $O_1, O_2$ khác phía so với $AB \Rightarrow O_1 O_2 = 9 + 5 = 14\text{ cm}$.  
+    Nếu $O_1, O_2$ cùng phía so với $AB \Rightarrow O_1 O_2 = 9 - 5 = 4\text{ cm}$.
+
+- **Ví dụ 2:** Cho hai đường tròn $(O_1)$ và $(O_2)$ cắt nhau tại $A, B$. Qua $A$ vẽ đường thẳng song song với $O_1 O_2$ cắt $(O_1)$ tại $C$ và cắt $(O_2)$ tại $D$. Chứng minh $CD = 2 O_1 O_2$.
+  - *Lời giải:* Kẻ $O_1 M \perp CD, O_2 N \perp CD \Rightarrow M$ là trung điểm $AC, N$ là trung điểm $AD$.  
+    Tứ giác $MN O_2 O_1$ là hình chữ nhật $\Rightarrow MN = O_1 O_2$.  
+    Mà $CD = CA + AD = 2 MA + 2 AN = 2(MA + AN) = 2 MN = 2 O_1 O_2$ (ĐPCM).
+
+- **Ví dụ 3:** Cho hai đường tròn $(O_1)$ và $(O_2)$ cắt nhau tại $A, B$. Kẻ đường kính $AC$ của $(O_1)$ và đường kính $AD$ của $(O_2)$. Chứng minh 3 điểm $C, B, D$ thẳng hàng.
+  - *Lời giải:* $\widehat{ABC} = 90^^\circ$ (góc nội tiếp chắn nửa đường tròn $(O_1)$).  
+    $\widehat{ABD} = 90^^\circ$ (góc nội tiếp chắn nửa đường tròn $(O_2)$).  
+    $\widehat{CBD} = \widehat{ABC} + \widehat{ABD} = 90^^\circ + 90^^\circ = 180^^\circ \Rightarrow C, B, D$ thẳng hàng (ĐPCM).
+
+</div>
+
+#### **Dạng 3: Bài toán Hai đường tròn Tiếp xúc**
+- **Phương pháp:** Tiếp điểm $A$ luôn nằm trên đường nối tâm $O_1 O_2$. Áp dụng tính chất tiếp tuyến chung.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho 3 đường tròn $(A), (B), (C)$ đôi một tiếp xúc ngoài với nhau. Biết khoảng cách các tâm $AB = 8\text{ cm}, BC = 10\text{ cm}, CA = 6\text{ cm}$. Tính bán kính của 3 đường tròn.
+  - *Lời giải:* Gọi bán kính 3 đường tròn là $r_1, r_2, r_3$.  
+    $r_1 + r_2 = 8$; $r_2 + r_3 = 10$; $r_1 + r_3 = 6$.  
+    Cộng vế với vế: $2(r_1 + r_2 + r_3) = 24 \Rightarrow r_1 + r_2 + r_3 = 12$.  
+    Suy ra $r_3 = 12 - 8 = 4\text{ cm}$; $r_1 = 12 - 10 = 2\text{ cm}$; $r_2 = 12 - 6 = 6\text{ cm}$.
+
+- **Ví dụ 2:** Cho hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ tiếp xúc ngoài tại $A$. Một đường thẳng đi qua $A$ cắt $(O_1)$ tại $B$ và cắt $(O_2)$ tại $C$. Chứng minh $O_1 B // O_2 C$.
+  - *Lời giải:* $\Delta O_1 AB$ cân tại $O_1 \Rightarrow \widehat{O_1 BA} = \widehat{O_1 AB}$.  
+    $\Delta O_2 AC$ cân tại $O_2 \Rightarrow \widehat{O_2 CA} = \widehat{O_2 AC}$.  
+    Mà $\widehat{O_1 AB} = \widehat{O_2 AC}$ (đối đỉnh) $\Rightarrow \widehat{O_1 BA} = \widehat{O_2 CA}$.  
+    Hai góc này ở vị trí so le trong $\Rightarrow O_1 B // O_2 C$ (ĐPCM).
+
+- **Ví dụ 3:** Cho hai đường tròn $(O_1)$ và $(O_2)$ tiếp xúc trong tại $A$ ($R_1 > R_2$). Một dây $AB$ của $(O_1)$ cắt $(O_2)$ tại $C$. Chứng minh $O_2 C // O_1 B$.
+  - *Lời giải:* Hoàn toàn tương tự dùng hai tam giác cân $O_1 AB$ và $O_2 AC$ có góc đỉnh $A$ chung.
+
+</div>
+
+#### **Dạng 4: Tính Tiếp tuyến chung của hai đường tròn**
+- **Phương pháp:** 
+  - **TTC ngoài:** $d_{\text{tt}} = \sqrt{d^2 - (R_1 - R_2)^2}$. (Đặc biệt tiếp xúc ngoài: $d_{\text{tt}} = 2\sqrt{R_1 R_2}$).
+  - **TTC trong:** $d_{\text{tt}} = \sqrt{d^2 - (R_1 + R_2)^2}$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho hai đường tròn $(O_1; 8\text{ cm})$ và $(O_2; 3\text{ cm})$ có $O_1 O_2 = 13\text{ cm}$. Tính độ dài tiếp tuyến chung ngoài $MN$.
+  - *Lời giải:* $MN = \sqrt{O_1 O_2^2 - (R_1 - R_2)^2} = \sqrt{13^2 - (8 - 3)^2} = \sqrt{169 - 25} = \sqrt{144} = 12\text{ cm}$.
+
+- **Ví dụ 2:** Cho hai đường tròn $(O_1; 7\text{ cm})$ và $(O_2; 2\text{ cm})$ có $O_1 O_2 = 15\text{ cm}$. Tính độ dài tiếp tuyến chung trong $PQ$.
+  - *Lời giải:* $PQ = \sqrt{O_1 O_2^2 - (R_1 + R_2)^2} = \sqrt{15^2 - (7 + 2)^2} = \sqrt{225 - 81} = \sqrt{144} = 12\text{ cm}$.
+
+- **Ví dụ 3:** Cho hai đường tròn tiếp xúc ngoài $(O_1; 16\text{ cm})$ và $(O_2; 9\text{ cm})$. Tính độ dài tiếp tuyến chung ngoài $AB$.
+  - *Lời giải:* $AB = 2\sqrt{R_1 R_2} = 2\sqrt{16 \times 9} = 2\sqrt{144} = 2 \times 12 = 24\text{ cm}$.
+
+</div>
+
+#### **Dạng 5: Bài toán Tổng hợp Tiếp xúc và Đồng quy**
+- **Phương pháp:** Kết hợp tính chất tiếp tuyến cắt nhau và các tỉ số đồng dạng.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho hai đường tròn $(O_1)$ và $(O_2)$ tiếp xúc ngoài tại $A$. Vẽ tiếp tuyến chung ngoài $MN$ ($M \in (O_1), N \in (O_2)$). Tiếp tuyến chung trong tại $A$ cắt $MN$ tại $I$. Chứng minh đường tròn đường kính $O_1 O_2$ tiếp xúc với đường thẳng $MN$ tại $I$.
+  - *Lời giải:* $\widehat{O_1 I O_2} = 90^^\circ \Rightarrow I$ thuộc đường tròn đường kính $O_1 O_2$.  
+    Mặt khác $AI = IM = IN \Rightarrow I$ là trung điểm $MN$.  
+    $IO_1 O_2$ là tam giác vuông tại $I$, khoảng cách từ trung điểm $O_1 O_2$ đến $MN$ đúng bằng $R_I \Rightarrow MN$ tiếp xúc với đường tròn đường kính $O_1 O_2$ tại $I$.
+
+- **Ví dụ 2:** Cho hai đường tròn $(O_1)$ và $(O_2)$ cắt nhau tại $A, B$. Chứng minh đường thẳng $AB$ đi qua trung điểm của tiếp tuyến chung ngoài $MN$.
+  - *Lời giải:* Gọi $K$ là giao điểm của $AB$ và $MN$.  
+    Theo tính chất phương tích: $KM^2 = KA \cdot KB$ và $KN^2 = KA \cdot KB$.  
+    Suy ra $KM^2 = KN^2 \Rightarrow KM = KN \Rightarrow K$ là trung điểm $MN$ (ĐPCM).
+
+- **Ví dụ 3:** Cho hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ ở ngoài nhau. Chứng minh hai tiếp tuyến chung ngoài cắt nhau tại một điểm $P$ nằm trên đường nối tâm $O_1 O_2$.
+  - *Lời giải:* Do tính chất đối xứng của hai đường tròn qua đường nối tâm $O_1 O_2$, hai tiếp tuyến chung ngoài đối xứng qua $O_1 O_2$ nên phải cắt nhau tại một điểm $P$ thuộc $O_1 O_2$ (ĐPCM).
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Tỉ số Quay Bộ Bánh răng Máy cơ khí):**  
+Hai bánh răng hình tròn có bán kính $R_1 = 15\text{ cm}$ và $R_2 = 5\text{ cm}$ ăn khớp tiếp xúc ngoài với nhau.  
+a) Tính khoảng cách giữa hai trục quay $O_1 O_2$.  
+b) Khi bánh răng lớn quay được 10 vòng thì bánh răng nhỏ quay được bao nhiêu vòng?
+
+**Bài toán 2 (Giao thoa Vùng phủ sóng Ra-đa Hải quân):**  
+Hai trạm ra-đa hải quân đặt tại hai vị trí $O_1$ và $O_2$ cách nhau $d = 100\text{ km}$. Trạm $O_1$ có bán kính quét ra-đa $R_1 = 70\text{ km}$, trạm $O_2$ có bán kính quét $R_2 = 50\text{ km}$.  
+a) Xác định vị trí tương đối của hai vùng quét ra-đa.  
+b) Tính độ dài đoạn giao nối tâm $H_1 H_2$ thuộc cả hai vùng quét ra-đa.
+
+**Bài toán 3 (Kiến trúc Biểu tượng 5 Vòng tròn Olympic):**  
+Trong thiết kế biểu tượng 5 vòng tròn Olympic, hai vòng tròn kề nhau có bán kính bằng nhau $R_1 = R_2 = 40\text{ cm}$ và cắt nhau sao cho khoảng cách hai tâm $O_1 O_2 = 60\text{ cm}$. Tính độ dài dây chung $AB$ nối hai điểm giao nhau của hai vòng tròn.
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ tương tác dưới đây giúp bạn tự kiểm tra vị trí tương đối của hai đường tròn dựa trên khoảng cách nối tâm $d$ và bán kính $R_1, R_2$!
+</div>
+
+<CanBacHaiInteractive client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 17:**
+
+1. **Cắt nhau (2 điểm chung):** $R_1 - R_2 < d < R_1 + R_2$.  
+2. **Tiếp xúc (1 điểm chung):**  
+   - Tiếp xúc ngoài: $d = R_1 + R_2$.  
+   - Tiếp xúc trong: $d = R_1 - R_2$.  
+3. **Đường nối tâm:** Là đường trung trực của dây chung (khi cắt nhau); đi qua tiếp điểm (khi tiếp xúc).
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Xác định vị trí tương đối của hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ khi biết:  
+a) $R_1 = 10, R_2 = 6, O_1 O_2 = 16$  
+b) $R_1 = 12, R_2 = 5, O_1 O_2 = 7$  
+c) $R_1 = 9, R_2 = 4, O_1 O_2 = 10$  
+d) $R_1 = 8, R_2 = 3, O_1 O_2 = 12$  
+e) $R_1 = 15, R_2 = 6, O_1 O_2 = 7$  
+f) $R_1 = 10, R_2 = 4, O_1 O_2 = 0$
+
+**Bài 2:** Cho hai đường tròn $(O_1; 12\text{ cm})$ và $(O_2; R_2)$. Tìm $R_2$ hoặc khoảng cách $d = O_1 O_2$ trong các trường hợp:  
+a) $d = 20\text{ cm}$, hai đường tròn tiếp xúc ngoài.  
+b) $d = 5\text{ cm}$, hai đường tròn tiếp xúc trong.  
+c) $R_2 = 5\text{ cm}$, hai đường tròn cắt nhau. Tìm khoảng giá trị của $d$.  
+d) $R_2 = 4\text{ cm}$, hai đường tròn ở ngoài nhau. Tìm khoảng giá trị của $d$.  
+e) $R_2 = 6\text{ cm}$, hai đường tròn đựng nhau. Tìm khoảng giá trị của $d$.  
+f) Tiếp xúc ngoài có tiếp tuyến chung ngoài $MN = 12\text{ cm}$. Tính $R_2$.
+
+**Bài 3:** Tính độ dài tiếp tuyến chung ngoài $MN$ của hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ trong các trường hợp:  
+a) $R_1 = 16, R_2 = 9$, tiếp xúc ngoài  
+b) $R_1 = 25, R_2 = 4$, tiếp xúc ngoài  
+c) $R_1 = 11, R_2 = 3, O_1 O_2 = 17$  
+d) $R_1 = 10, R_2 = 2, O_1 O_2 = 10$  
+e) $R_1 = 7, R_2 = 1, O_1 O_2 = 10$  
+f) $R_1 = 9, R_2 = 1$, tiếp xúc ngoài
+
+**Bài 4:** Cho hai đường tròn $(O_1; 10\text{ cm})$ và $(O_2; 6\text{ cm})$ cắt nhau tại $A, B$. Biết $O_1 O_2 = 12\text{ cm}$.  
+a) Chứng minh $O_1 O_2 \perp AB$ tại trung điểm $H$ của $AB$.  
+b) Tính độ dài dây chung $AB$.
+
+**Bài 5:** Cho hai đường tròn $(O_1; R_1)$ và $(O_2; R_2)$ tiếp xúc ngoài tại $A$. Kẻ tiếp tuyến chung ngoài $MN$ ($M \in (O_1), N \in (O_2)$). Tiếp tuyến chung trong tại $A$ cắt $MN$ tại $I$.  
+a) Chứng minh $I$ là trung điểm $MN$.  
+b) Chứng minh $\widehat{MAN} = 90^^\circ$.  
+c) Chứng minh $\widehat{O_1 I O_2} = 90^^\circ$ và $MN = 2\sqrt{R_1 R_2}$.
+
+**Bài 6:** Cho hai đường tròn $(O_1)$ và $(O_2)$ cắt nhau tại $A$ và $B$. Qua $A$ kẻ đường thẳng vuông góc với $AB$ cắt $(O_1)$ tại $C$ và cắt $(O_2)$ tại $D$.  
+a) Chứng minh $AC$ và $AD$ lần lượt là đường kính của $(O_1)$ và $(O_2)$.  
+b) Chứng minh 3 điểm $C, B, D$ thẳng hàng và $CD = 2 O_1 O_2$.
+
+**Bài 7:** Cho hai đường tròn $(O_1; 9\text{ cm})$ và $(O_2; 4\text{ cm})$ tiếp xúc ngoài tại $A$. Kẻ tiếp tuyến chung ngoài $BC$ ($B \in (O_1), C \in (O_2)$).  
+a) Tính độ dài $BC$.  
+b) Tính diện tích tứ giác $O_1 BC O_2$.
+
+**Bài 8:** Cho hai đường tròn $(O_1)$ và $(O_2)$ tiếp xúc ngoài tại $A$. Kẻ đường thẳng qua $A$ cắt $(O_1)$ tại $B$ và cắt $(O_2)$ tại $C$. Chứng minh hai bán kính $O_1 B // O_2 C$ và hai tiếp tuyến tại $B$ và $C$ song song với nhau.
+
+**Bài 9 (Thực tế):** Một bộ bánh răng truyền động cơ khí gồm hai bánh răng tròn tiếp xúc ngoài có bán kính $R_1 = 20\text{ cm}$ và $R_2 = 8\text{ cm}$.  
+a) Tính khoảng cách hai trục quay $O_1 O_2$.  
+b) Khi bánh răng nhỏ quay được 50 vòng thì bánh răng lớn quay được bao nhiêu vòng?
+
+**Bài 10 (Thực tế):** Trong thiết kế hồ sơ quy hoạch công viên, hai hồ nước hình tròn $(O_1; 30\text{ m})$ và $(O_2; 20\text{ m})$ cắt nhau có khoảng cách nối tâm $O_1 O_2 = 40\text{ m}$. Tính độ rộng dây cầu đi bộ $AB$ nối hai điểm giao nhau của hai hồ nước.
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $10 + 6 = 16 \Rightarrow$ Tiếp xúc ngoài.  
+b) $12 - 5 = 7 \Rightarrow$ Tiếp xúc trong.  
+c) $9 - 4 = 5 < 10 < 9 + 4 = 13 \Rightarrow$ Cắt nhau.  
+d) $12 > 8 + 3 = 11 \Rightarrow$ Ở ngoài nhau.  
+e) $7 < 15 - 6 = 9 \Rightarrow$ Đựng nhau.  
+f) $d = 0 \Rightarrow$ Đồng tâm.
+
+---
+
+**Bài 2:**  
+a) $R_1 + R_2 = d \Rightarrow 12 + R_2 = 20 \Rightarrow R_2 = 8\text{ cm}$.  
+b) $R_1 - R_2 = d \Rightarrow 12 - R_2 = 5 \Rightarrow R_2 = 7\text{ cm}$.  
+c) $12 - 5 < d < 12 + 5 \Rightarrow 7\text{ cm} < d < 17\text{ cm}$.  
+d) $d > 12 + 4 \Rightarrow d > 16\text{ cm}$.  
+e) $d < 12 - 6 \Rightarrow d < 6\text{ cm}$.  
+f) $MN = 2\sqrt{12 R_2} = 12 \Rightarrow \sqrt{12 R_2} = 6 \Rightarrow 12 R_2 = 36 \Rightarrow R_2 = 3\text{ cm}$.
+
+---
+
+**Bài 3:**  
+a) $MN = 2\sqrt{16 \times 9} = 2 \times 12 = 24\text{ cm}$.  
+b) $MN = 2\sqrt{25 \times 4} = 2 \times 10 = 20\text{ cm}$.  
+c) $MN = \sqrt{17^2 - (11-3)^2} = \sqrt{289 - 64} = \sqrt{225} = 15\text{ cm}$.  
+d) $MN = \sqrt{10^2 - (10-2)^2} = \sqrt{100 - 64} = 6\text{ cm}$.  
+e) $MN = \sqrt{10^2 - (7-1)^2} = \sqrt{100 - 36} = 8\text{ cm}$.  
+f) $MN = 2\sqrt{9 \times 1} = 6\text{ cm}$.
+
+---
+
+**Bài 4:**  
+a) Vì $O_1 A = O_1 B = 10$ và $O_2 A = O_2 B = 6$ nên $O_1 O_2$ là đường trung trực của $AB \Rightarrow O_1 O_2 \perp AB$ tại trung điểm $H$ của $AB$.  
+b) Đặt $O_1 H = x \Rightarrow O_2 H = 12 - x$.  
+$10^2 - x^2 = 6^2 - (12-x)^2 \Rightarrow 100 - x^2 = 36 - 144 + 24x - x^2 \Rightarrow 24x = 208 \Rightarrow x = 26/3\text{ cm}$.  
+$AH = \sqrt{100 - (26/3)^2} = \frac{4\sqrt{14}}{3} \approx 4,96\text{ cm}$.  
+Dây chung $AB = 2 AH = \frac{8\sqrt{14}}{3} \approx 9,92\text{ cm}$.
+
+---
+
+**Bài 5:**  
+a) $IA = IM$ và $IA = IN \Rightarrow IM = IN = \frac{MN}{2} \Rightarrow I$ là trung điểm $MN$.  
+b) Trong $\Delta MAN$, đường trung tuyến $AI = \frac{MN}{2} \Rightarrow \Delta MAN$ vuông tại $A \Rightarrow \widehat{MAN} = 90^^\circ$.  
+c) $IO_1$ là phân giác $\widehat{AIM}$, $IO_2$ là phân giác $\widehat{AIN} \Rightarrow \widehat{O_1 I O_2} = 90^^\circ$.  
+In $\Delta O_1 I O_2$ vuông tại $I$, đường cao $IA \perp O_1 O_2$: $IA^2 = O_1 A \cdot O_2 A = R_1 R_2 \Rightarrow IA = \sqrt{R_1 R_2}$.  
+Do đó $MN = 2 IA = 2\sqrt{R_1 R_2}$ (ĐPCM).
+
+---
+
+**Bài 6:**  
+a) $\widehat{ABC} = 90^^\circ$ (do $AB \perp CD$ tại $A$). Tam giác $ABC$ có góc $\widehat{ABC} = 90^^\circ$ nội tiếp $(O_1) \Rightarrow AC$ là đường kính.  
+Tương tự $\widehat{ABD} = 90^^\circ \Rightarrow AD$ là đường kính của $(O_2)$.  
+b) $\widehat{CBD} = \widehat{ABC} + \widehat{ABD} = 90^^\circ + 90^^\circ = 180^^\circ \Rightarrow C, B, D$ thẳng hàng.  
+Kẻ $O_1 M \perp CD, O_2 N \perp CD \Rightarrow CD = 2 MN = 2 O_1 O_2$ (do $MN O_2 O_1$ là hình chữ nhật).
+
+---
+
+**Bài 7:**  
+a) $BC = 2\sqrt{R_1 R_2} = 2\sqrt{9 \times 4} = 2 \times 6 = 12\text{ cm}$.  
+b) $O_1 BC O_2$ là hình thang vuông ($O_1 B // O_2 C \perp BC$).  
+$S = \frac{(O_1 B + O_2 C) \cdot BC}{2} = \frac{(9 + 4) \cdot 12}{2} = 13 \times 6 = 78\text{ cm}^2$.
+
+---
+
+**Bài 8:**  
+$\Delta O_1 AB$ cân tại $O_1 \Rightarrow \widehat{O_1 BA} = \widehat{O_1 AB}$.  
+$\Delta O_2 AC$ cân tại $O_2 \Rightarrow \widehat{O_2 CA} = \widehat{O_2 AC}$.  
+Mà $\widehat{O_1 AB} = \widehat{O_2 AC}$ (đối đỉnh) $\Rightarrow \widehat{O_1 BA} = \widehat{O_2 CA} \Rightarrow O_1 B // O_2 C$.  
+Do $O_1 B // O_2 C$, hai tiếp tuyến tại $B$ và $C$ vuông góc với $O_1 B$ và $O_2 C$ nên chúng song song với nhau.
+
+---
+
+**Bài 9:**  
+a) $O_1 O_2 = R_1 + R_2 = 20 + 8 = 28\text{ cm}$.  
+b) Chu vi bánh lớn $C_1 = 2\pi(20) = 40\pi$. Chu vi bánh nhỏ $C_2 = 2\pi(8) = 16\pi$.  
+Khi bánh nhỏ quay 50 vòng, tổng quãng đường = $50 \times 16\pi = 800\pi\text{ cm}$.  
+Số vòng quay bánh lớn = $\frac{800\pi}{40\pi} = 20\text{ vòng}$.
+
+---
+
+**Bài 10:**  
+Gọi $H$ là trung điểm $AB \Rightarrow O_1 H \perp AB$. Đặt $O_1 H = x \Rightarrow O_2 H = 40 - x$.  
+$30^2 - x^2 = 20^2 - (40-x)^2 \Rightarrow 900 - x^2 = 400 - 1600 + 80x - x^2 \Rightarrow 80x = 2100 \Rightarrow x = 26,25\text{ m}$.  
+$AH = \sqrt{30^2 - 26,25^2} = \sqrt{900 - 689,0625} = \sqrt{210,9375} \approx 14,52\text{ m}$.  
+Độ dài cầu đi bộ $AB = 2 AH \approx 29,04\text{ m}$.
+
+</div>
+</details>

@@ -1,0 +1,220 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-6-on-tap-chuong-6.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/on-tap-chuong-6'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/on-tap-chuong-6');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-tóm-tắt-lý-thuyết-trọng-tâm", "title": "I. Tóm tắt lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-hàm-số-bậc-hai", "title": "1. Hàm số bậc hai & Parabol", "level": 3 },
+  { "id": "2-dấu-của-tam-thức-bậc-hai", "title": "2. Dấu của tam thức bậc hai", "level": 3 },
+  { "id": "3-phương-trình-quy-về-bậc-hai", "title": "3. PT quy về phương trình bậc hai", "level": 3 },
+  { "id": "ii-dạng-toán-tổng-hợp-chương-vi", "title": "II. Dạng toán tổng hợp Chương VI", "level": 2 },
+  { "id": "-dạng-1-khảo-sát-hàm-số-bậc-hai-và-bài-toán-thực-tế", "title": "🔷 Dạng 1: Hàm số bậc hai & Bài toán tối ưu", "level": 3 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-giải-bất-phương-trình-và-phương-trình-chứa-căn", "title": "🔷 Dạng 2: Giải BPT bậc hai & PT chứa căn", "level": 3 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp Chương VI", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-lý-thuyết-trọng-tâm">I. Tóm tắt lý thuyết trọng tâm Chương VI</h2>
+
+<h3 id="1-hàm-số-bậc-hai">1. Hàm số bậc hai & Parabol</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Cần nhớ về Parabol $y = ax^2 + bx + c$</div>
+  <div class="content-box__body">
+    <p>• Đỉnh $I\\left(-\\frac{b}{2a}; -\\frac{\\Delta}{4a}\\right)$, Trục đối xứng $x = -\\frac{b}{2a}$.</p>
+    <p>• $a > 0$: Bề lõm quay lên, đạt GTNN tại đỉnh. $a < 0$: Bề lõm quay xuống, đạt GTLN tại đỉnh.</p>
+  </div>
+</div>
+
+<h3 id="2-dấu-của-tam-thức-bậc-hai">2. Dấu của tam thức bậc hai</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Quy tắc xét dấu tam thức bậc hai</div>
+  <div class="content-box__body">
+    <p>• $\\Delta < 0$: $f(x)$ cùng dấu với $a$ trên $\\mathbb{R}$.</p>
+    <p>• $\\Delta = 0$: $f(x)$ cùng dấu với $a$ với mọi $x \\ne -\\frac{b}{2a}$.</p>
+    <p>• $\\Delta > 0$: 2 nghiệm $x_1 < x_2$. Quy tắc "Trong trái, ngoài cùng".</p>
+  </div>
+</div>
+
+<h3 id="3-phương-trình-quy-về-bậc-hai">3. PT quy về phương trình bậc hai</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các dạng phương trình vô tỉ cơ bản</div>
+  <div class="content-box__body">
+    <p>• $\\sqrt{f(x)} = \\sqrt{g(x)}$: Bình phương 2 vế $\\Rightarrow f(x) = g(x)$ và thử lại nghiệm làm $f(x) \\ge 0$.</p>
+    <p>• $\\sqrt{f(x)} = g(x)$: Bình phương 2 vế $\\Rightarrow f(x) = [g(x)]^2$ và thử lại nghiệm thỏa $g(x) \\ge 0$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-dạng-toán-tổng-hợp-chương-vi">II. Dạng toán tổng hợp Chương VI</h2>
+
+<h3 id="-dạng-1-khảo-sát-hàm-số-bậc-hai-và-bài-toán-thực-tế">🔷 Dạng 1: Hàm số bậc hai & Bài toán tối ưu</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Xác định phương trình parabol $(P): y = ax^2 + bx + c$ đi qua 3 điểm $A(0; -1), B(1; 0), C(2; 3)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thay tọa độ $A(0; -1) \\implies c = -1$.</p>
+        <p>• Thay $B(1; 0) \\implies a(1)^2 + b(1) - 1 = 0 \\iff a + b = 1$.</p>
+        <p>• Thay $C(2; 3) \\implies a(2)^2 + b(2) - 1 = 3 \\iff 4a + 2b = 4 \\iff 2a + b = 2$.</p>
+        <p>• Hệ $\\begin{cases} a + b = 1 \\\\ 2a + b = 2 \\end{cases} \\iff \\begin{cases} a = 1 \\\\ b = 0 \\end{cases}$. Vậy $(P): y = x^2 - 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để hàm số $y = x^2 - 2mx + m + 2$ đạt giá trị nhỏ nhất bằng $1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hàm số $a = 1 > 0$ đạt GTNN tại $x = m$.</p>
+        <p>• GTNN $= y(m) = m^2 - 2m^2 + m + 2 = -m^2 + m + 2 = 1 \\iff -m^2 + m + 1 = 0 \\iff m = \\frac{1 \\pm \\sqrt{5}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h3 id="-dạng-2-giải-bất-phương-trình-và-phương-trình-chứa-căn">🔷 Dạng 2: Giải BPT bậc hai & PT chứa căn</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sqrt{2x^2 + 3x - 5} = x + 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Bình phương 2 vế: $2x^2 + 3x - 5 = (x+1)^2 = x^2 + 2x + 1 \\iff x^2 + x - 6 = 0 \\iff x = 2$ hoặc $x = -3$.</p>
+        <p>• Thử lại với $x + 1 \\ge 0$:</p>
+        <p>+ $x = 2 \\implies 2 + 1 = 3 \\ge 0$ (Nhận).</p>
+        <p>+ $x = -3 \\implies -3 + 1 = -2 < 0$ (Loại).</p>
+        <p>Vậy phương trình có nghiệm $x = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Giải bất phương trình: $(x - 1)(x^2 - 4x + 3) \\le 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ta có $x^2 - 4x + 3 = (x-1)(x-3)$.</p>
+        <p>• BPT $\\iff (x-1)^2(x-3) \\le 0$.</p>
+        <p>• Vì $(x-1)^2 \\ge 0$ với mọi $x$, nên BPT $\\iff x - 3 \\le 0$ hoặc $(x-1)^2 = 0 \\iff x \\le 3$.</p>
+        <p>Tập nghiệm $S = (-\\infty; 3]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp Chương VI</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Chương VI</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Tìm tất cả các giá trị của $m$ để bất phương trình $x^2 - 2mx + m^2 - m + 1 > 0$ thỏa mãn với mọi $x \\in \\mathbb{R}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a = 1 > 0$. Yêu cầu $\\iff \\Delta' < 0$.</p>
+        <p>• $\\Delta' = (-m)^2 - (m^2 - m + 1) = m^2 - m^2 + m - 1 = m - 1 < 0 \\iff m < 1$.</p>
+        <p>Vậy $m < 1$ là giá trị cần tìm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập chương VI'}
+  description={`Tóm tắt lý thuyết và bài tập tự luyện ${lesson?.title || 'Ôn tập chương VI'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số, đồ thị và ứng dụng'}
+  activeSlug="chuong-6/on-tap-chuong-6"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức Ôn tập chương VI. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập chương VI</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-6/bai-18-pt-quy-ve-bac-hai/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 18: PT quy về bậc hai</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-7/bai-19-pt-duong-thang/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 19: Phương trình đường thẳng</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,349 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài Ôn tập Chương 4: Định lí Thales"
+description: "Tổng hợp kiến thức Định lí Thales, Đường trung bình của tam giác và Tính chất đường phân giác - Toán 8 KNTT Chương 4"
+grade: "Lớp 8"
+chapter: "Chương 4: Định lí Thales"
+currentSlug: "lop8/bai-on-tap-chuong-4"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong4Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong4Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có $DE // BC$ ($D \\in AB, E \\in AC$). Tỉ lệ thức nào sau đây SAI?",
+    option_a: "$\\dfrac{AD}{AB} = \\dfrac{EC}{AC}$",
+    option_b: "$\\dfrac{AD}{DB} = \\dfrac{AE}{EC}$",
+    option_c: "$\\dfrac{AD}{AB} = \\dfrac{AE}{AC}$",
+    option_d: "$\\dfrac{DE}{BC} = \\dfrac{AD}{AB}$",
+    correct_option: "A",
+    explanation: "A sai vì $\\dfrac{AD}{AB} = \\dfrac{AE}{AC}$, không phải $\\dfrac{EC}{AC}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có M, N lần lượt là trung điểm của AB và AC. Biết $MN = 6$ cm. Độ dài $BC$ bằng:",
+    option_a: "$12\\text{ cm}$",
+    option_b: "$6\\text{ cm}$",
+    option_c: "$3\\text{ cm}$",
+    option_d: "$18\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$BC = 2MN = 2 \\cdot 6 = 12\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có phân giác $AD$ ($D \\in BC$). Biết $AB = 6$ cm, $AC = 9$ cm, $BC = 10$ cm. Độ dài $DB$ là:",
+    option_a: "$4\\text{ cm}$",
+    option_b: "$6\\text{ cm}$",
+    option_c: "$5\\text{ cm}$",
+    option_d: "$3\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$\\dfrac{DB}{DC} = \\dfrac{6}{9} = \\dfrac{2}{3} \\Rightarrow DB = \\dfrac{2}{5} \\cdot 10 = 4\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình thang $ABCD$ ($AB // CD$) có $M, N$ là trung điểm hai cạnh bên $AD, BC$. Biết $AB = 8$ cm, $CD = 14$ cm. Độ dài $MN$ là:",
+    option_a: "$11\\text{ cm}$",
+    option_b: "$22\\text{ cm}$",
+    option_c: "$6\\text{ cm}$",
+    option_d: "$10\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$MN = \\dfrac{AB + CD}{2} = \\dfrac{8 + 14}{2} = 11\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tỉ số diện tích hai tam giác đồng dạng được tạo bởi đường thẳng song song với một cạnh bằng:",
+    option_a: "Bình phương tỉ số đồng dạng $k^2$",
+    option_b: "Tỉ số đồng dạng $k$",
+    option_c: "Gấp đôi tỉ số đồng dạng $2k$",
+    option_d: "Căn bậc hai tỉ số đồng dạng $\\sqrt{k}$",
+    correct_option: "A",
+    explanation: "Tỉ số diện tích của hai tam giác đồng dạng bằng bình phương tỉ số đồng dạng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những định lí/tính chất nào sau đây thuộc Chương 4 (Định lí Thales)?",
+    option_a: "Định lí Thales thuận và đảo trong tam giác",
+    option_b: "Tính chất đường trung bình của tam giác",
+    option_c: "Tính chất đường phân giác trong và ngoài của tam giác",
+    option_d: "Định lí Pythagore trong tam giác vuông",
+    correct_option: "A,B,C",
+    explanation: "A, B, C là 3 nội dung trụ cột của Chương 4.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho $\\triangle ABC$ có $MN // BC$ ($M \\in AB, N \\in AC$). Biết $AM = 2$ cm, $MB = 4$ cm, $MN = 3$ cm. Độ dài $BC$ bằng bao nhiêu cm?",
+    correct_option: "9",
+    explanation: "$AB = 6$ cm. $\\dfrac{MN}{BC} = \\dfrac{AM}{AB} \\Rightarrow \\dfrac{3}{BC} = \\dfrac{2}{6} = \\dfrac{1}{3} \\Rightarrow BC = 9$ cm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Ba đường trung tuyến của một tam giác cắt nhau tại một điểm. Điểm đó là:",
+    option_a: "Trọng tâm tam giác (chia trung tuyến tỉ số 2:1)",
+    option_b: "Trực tâm tam giác",
+    option_c: "Tâm đường tròn ngoại tiếp",
+    option_d: "Tâm đường tròn nội tiếp",
+    correct_option: "A",
+    explanation: "Giao điểm 3 đường trung tuyến là Trọng tâm tam giác.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có $AB = 6$ cm, $AC = 8$ cm. Phân giác $AD$. Tỉ số diện tích $\\dfrac{S_{\\triangle ABD}}{S_{\\triangle ACD}}$ bằng:",
+    option_a: "$\\dfrac{3}{4}$",
+    option_b: "$\\dfrac{9}{16}$",
+    option_c: "$\\dfrac{4}{3}$",
+    option_d: "$\\dfrac{16}{9}$",
+    correct_option: "A",
+    explanation: "Hai tam giác có chung chiều cao hạ từ A xuống BC nên $\\dfrac{S_{ABD}}{S_{ACD}} = \\dfrac{DB}{DC} = \\dfrac{AB}{AC} = \\dfrac{6}{8} = \\dfrac{3}{4}$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường trung bình của hình thang có độ dài bằng:",
+    option_a: "Nửa tổng hai đáy",
+    option_b: "Nửa hiệu hai đáy",
+    option_c: "Tổng hai đáy",
+    option_d: "Tích hai đáy",
+    correct_option: "A",
+    explanation: "Tính chất đường trung bình hình thang: $MN = \\dfrac{AB + CD}{2}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Ôn tập hệ thống kiến thức Chương 4
+
+Chương 4 cung cấp bộ công cụ mạnh mẽ nhất của hình học phẳng Lớp 8: **Định lí Thales**, **Đường trung bình** và **Tính chất đường phân giác**. Hãy cùng hệ thống lại các công thức và giải bài tập tổng hợp nào!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Sơ đồ tư duy & Các dạng toán trọng tâm
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="600" height="320" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+  <rect x="220" y="10" width="160" height="40" rx="8" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="300" y="35" text-anchor="middle" font-size="15" font-weight="bold" fill="white">CHƯƠNG 4: THALES</text>
+
+  <line x1="300" y1="50" x2="120" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="300" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="480" y2="100" stroke="#475569" stroke-width="2"/>
+
+  <rect x="20" y="100" width="200" height="180" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="120" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">ĐỊNH LÍ THALES</text>
+  <text x="30" y="155" font-size="13" fill="#1e3a8a">• Thuận: DE // BC</text>
+  <text x="30" y="180" font-size="13" fill="#1e3a8a">⇒ AD/AB = AE/AC</text>
+  <text x="30" y="205" font-size="13" fill="#1e3a8a">• Đảo: AD/DB = AE/EC</text>
+  <text x="30" y="230" font-size="13" fill="#1e3a8a">⇒ DE // BC</text>
+  <text x="30" y="255" font-size="13" fill="#1e3a8a">• Hệ quả: DE/BC = AD/AB</text>
+
+  <rect x="200" y="100" width="200" height="180" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="300" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#166534">ĐƯỜNG TRUNG BÌNH</text>
+  <text x="210" y="155" font-size="13" fill="#14532d">• M, N là trung điểm</text>
+  <text x="210" y="180" font-size="13" fill="#14532d">⇒ MN // BC</text>
+  <text x="210" y="205" font-size="13" fill="#14532d">⇒ MN = 1/2 BC</text>
+  <text x="210" y="230" font-size="13" fill="#14532d">• Hình thang:</text>
+  <text x="210" y="255" font-size="13" fill="#14532d">MN = (AB + CD)/2</text>
+
+  <rect x="380" y="100" width="200" height="180" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="480" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">ĐƯỜNG PHÂN GIÁC</text>
+  <text x="390" y="155" font-size="13" fill="#78350f">• Phân giác trong AD:</text>
+  <text x="390" y="180" font-size="13" fill="#78350f">DB/DC = AB/AC</text>
+  <text x="390" y="205" font-size="13" fill="#78350f">• Phân giác ngoài AE:</text>
+  <text x="390" y="230" font-size="13" fill="#78350f">EB/EC = AB/AC</text>
+  <text x="390" y="255" font-size="13" fill="#78350f">• AD ⊥ AE</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ tư duy tổng hợp kiến thức Chương 4</em></p>
+</div>
+
+---
+
+#### 1. Bảng so sánh 3 công cụ chính của Chương 4
+
+| Công cụ | Đòi hỏi đầu vào | Kết quả đầu ra |
+| :--- | :--- | :--- |
+| **Định lí Thales** | Đã có đường song song $DE // BC$ | Tỉ lệ các đoạn thẳng $\dfrac{AD}{AB} = \dfrac{AE}{AC}$ |
+| **Đường trung bình** | $M, N$ là trung điểm 2 cạnh | $MN // BC$ và $MN = \dfrac{1}{2}BC$ |
+| **Đường phân giác** | $AD$ là tia phân giác góc $A$ | Tỉ lệ hai đoạn đáy $\dfrac{DB}{DC} = \dfrac{AB}{AC}$ |
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Thử thách tổng hợp Ôn tập Chương 4</h3>
+
+<OnTapChuong4Interactive client:load />
+
+</LuyenTap>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Đo khoảng cách sông bằng tam giác đồng dạng Thales):** Để đo chiều rộng con sông $AB$, người ta cắm cọc $AC \perp AB$ dài $30$ m, chọn điểm $D$ trên $AC$ sao cho $AD = 10$ m. Kẻ $DE \perp AC$ cắt đường nhìn $BC$ tại $E$. Đo được $DE = 6$ m.
+
+a) Tính độ dài khoảng cách sông $AB$.  
+b) Tính tỉ số diện tích $\dfrac{S_{CDE}}{S_{CAB}}$.
+
+**Lời giải:**  
+a) Vì $DE // AB$ (cùng $\perp AC$), áp dụng hệ quả Thales trong $\triangle CAB$:  
+$$\dfrac{DE}{AB} = \dfrac{CD}{CA} = \dfrac{30 - 10}{30} = \dfrac{20}{30} = \dfrac{2}{3} \Rightarrow \dfrac{6}{AB} = \dfrac{2}{3} \Rightarrow AB = 9\text{ (m)}$$  
+b) Tỉ số diện tích $= \left(\dfrac{2}{3}\right)^2 = \dfrac{4}{9}$.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- Thành thạo lập tỉ số Thales, đường trung bình $MN = \dfrac{1}{2}BC$ và phân giác $\dfrac{DB}{DC} = \dfrac{AB}{AC}$.
+- Kết hợp linh hoạt 3 công cụ để chứng minh tỉ lệ, chứng minh song song và tính độ dài thực tế.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Ôn tập tỉ số Thales):** Cho $\triangle ABC$ có $DE // BC$ ($D \in AB, E \in AC$).
+
+a) Biết $AD = 3, DB = 6, AE = 4$. Tính $EC$.  
+b) Biết $AD = 2, AB = 8, AC = 12$. Tính $AE, EC$.  
+c) Biết $AD = 4, DB = 6, DE = 6$. Tính $BC$.  
+d) Biết $AE = 5, AC = 15, BC = 18$. Tính $DE$.  
+e) Cho $AD = x, DB = 4, AE = 6, EC = 8$. Tìm $x$.  
+f) Cho $AD = 3, DB = 5, AE = 6, EC = 10$. Kiểm tra xem $DE // BC$ hay không.
+
+**Bài 2 (Dễ — Ôn tập Đường trung bình):**
+
+a) Cho $\triangle ABC$ có $BC = 18$ cm. Gọi M, N là trung điểm AB, AC. Tính $MN$.  
+b) Cho $\triangle ABC$ có đường trung bình $MN = 8.5$ cm. Tính $BC$.  
+c) Cho hình thang $ABCD$ ($AB // CD$) có $AB = 6$ cm, $CD = 12$ cm. Tính đường trung bình $MN$.  
+d) Cho tam giác $ABC$ có chu vi $= 36$ cm. Tính chu vi tam giác nối 3 trung điểm.  
+e) Cho $\triangle ABC$ vuông tại A có $AB = 6$ cm, $AC = 8$ cm. Tính độ dài 3 đường trung bình.  
+f) Cho hình thang $ABCD$ có đường trung bình $MN = 10$ cm và $AB = 7$ cm. Tính $CD$.
+
+**Bài 3 (Trung bình — Ôn tập Đường phân giác):**
+
+a) Cho $\triangle ABC$ có $AB = 6$ cm, $AC = 9$ cm. Phân giác $AD$. Tính tỉ số $\dfrac{DB}{DC}$.  
+b) Cho $\triangle ABC$ có $AB = 8$ cm, $AC = 12$ cm, $BC = 15$ cm. Phân giác $AD$. Tính $DB, DC$.  
+c) Cho $\triangle ABC$ vuông tại A có $AB = 9$ cm, $AC = 12$ cm. Tính $BC$ và các đoạn $DB, DC$.  
+d) Cho $\triangle ABC$ có phân giác $AD$. Biết $DB = 3$ cm, $DC = 5$ cm và $AB = 6$ cm. Tính $AC$.  
+e) Cho $\triangle ABC$ có $AB = 5$ cm, $AC = 10$ cm, $BC = 12$ cm. Tính phân giác ngoài $EB$.  
+f) Cho $\triangle ABC$ có phân giác $AD$ và $AB = AC = 10$ cm. So sánh $DB$ và $DC$.
+
+**Bài 4 (Trung bình — Tam giác đồng dạng và Thales):** Cho $\triangle ABC$ có $DE // BC$ ($D \in AB, E \in AC$). Gọi M là trung điểm của BC. AM cắt DE tại N.
+
+a) Chứng minh N là trung điểm của DE.  
+b) Biết $DE = 8$ cm. Tính $DN$ và $NE$.
+
+**Bài 5 (Trung bình — Hình bình hành và Thales):** Cho hình bình hành $ABCD$. Gọi E là điểm trên cạnh AB. Đường thẳng CE cắt AD kéo dài tại F.
+
+a) Chứng minh $\triangle AE F \sim \triangle BCF$.  
+b) Chứng minh $\dfrac{AE}{AB} = \dfrac{AF}{DF}$.
+
+**Bài 6 (Khá — Hình thang và giao điểm đường chéo):** Cho hình thang $ABCD$ ($AB // CD$). Hai đường chéo AC và BD cắt nhau tại O. Qua O kẻ đường thẳng song song hai đáy cắt AD tại M và BC tại N.
+
+a) Chứng minh $\dfrac{OM}{CD} = \dfrac{ON}{CD}$.  
+b) Chứng minh $O$ là trung điểm của $MN$.  
+c) Chứng minh $\dfrac{1}{AB} + \dfrac{1}{CD} = \dfrac{2}{MN}$.
+
+**Bài 7 (Khá — Đường phân giác và trung tuyến trùng nhau):** Cho $\triangle ABC$ có $AD$ vừa là đường phân giác vừa là đường trung tuyến. Chứng minh $\triangle ABC$ là tam giác cân tại A.
+
+**Bài 8 (Khá - Nâng cao — Định lí Menelaus):** Cho $\triangle ABC$. Một đường thẳng cắt các cạnh AB, AC và đường thẳng BC lần lượt tại D, E, F. Chứng minh $\dfrac{AD}{DB} \cdot \dfrac{BF}{FC} \cdot \dfrac{CE}{EA} = 1$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Đo bề rộng tháp cổ):** Người ta dựng sơ đồ Thales để đo khoảng cách hai điểm A, B ở chân tháp cổ qua một đầm lầy. Biết $CD // AB$, $CD = 15$ m, $SD = 20$ m, $SB = 50$ m. Tính bề rộng $AB$.
+
+**Bài 10 (Ứng dụng thực tế 2 — Cắt thảm hình tam giác):** Một thợ may cắt một tấm thảm hình tam giác $ABC$ có $BC = 2.4$ m theo đường trung bình $MN // BC$. Tính độ dài dải nẹp cần may dọc theo đường cắt $MN$.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $EC = \dfrac{6 \cdot 4}{3} = 8$.
+b) $AE = \dfrac{2}{8} \cdot 12 = 3 \Rightarrow EC = 9$.
+c) $\dfrac{AD}{AB} = \dfrac{4}{10} = \dfrac{2}{5} \Rightarrow BC = \dfrac{5}{2} \cdot 6 = 15$.
+d) $DE = \dfrac{5}{15} \cdot 18 = 6$.
+e) $\dfrac{x}{4} = \dfrac{6}{8} = \dfrac{3}{4} \Rightarrow x = 3$.
+f) $\dfrac{3}{5} = \dfrac{6}{10} = \dfrac{3}{5} \Rightarrow DE // BC$.
+
+**Bài 2:**
+a) $MN = 9$ cm.
+b) $BC = 17$ cm.
+c) $MN = \dfrac{6 + 12}{2} = 9$ cm.
+d) Chu vi $= 18$ cm.
+e) $BC = 10$ cm $\Rightarrow 3$ đường trung bình là $3, 4, 5$ cm.
+f) $CD = 2MN - AB = 2(10) - 7 = 13$ cm.
+
+**Bài 3:**
+a) $\dfrac{2}{3}$.
+b) $DB = \dfrac{8}{20} \cdot 15 = 6$ cm, $DC = 9$ cm.
+c) $BC = 15$ cm $\Rightarrow DB = \dfrac{9}{21} \cdot 15 = \dfrac{45}{7}$ cm, $DC = \dfrac{60}{7}$ cm.
+d) $AC = \dfrac{5}{3} \cdot 6 = 10$ cm.
+e) $\dfrac{EB}{EB+12} = \dfrac{5}{10} = \dfrac{1}{2} \Rightarrow EB = 12$ cm.
+f) $\triangle ABC$ cân $\Rightarrow DB = DC = \dfrac{BC}{2}$.
+
+**Bài 4:**
+a) $\dfrac{DN}{BM} = \dfrac{AN}{AM} = \dfrac{NE}{MC}$. Do $BM = MC \Rightarrow DN = NE \Rightarrow N$ là trung điểm DE.
+b) $DN = NE = 4$ cm.
+
+**Bài 5:**
+a) $AD // BC \Rightarrow \triangle AEF \sim \triangle BCF$ (g-g).
+b) Sử dụng Thales.
+
+**Bài 6:**
+a) Sử dụng Thales trong $\triangle ACD$ và $\triangle BCD \Rightarrow \dfrac{OM}{CD} = \dfrac{AO}{AC} = \dfrac{BO}{BD} = \dfrac{ON}{CD} \Rightarrow OM = ON$.
+b) $O$ là trung điểm MN.
+c) Cộng hai tỉ số $\dfrac{OM}{AB} + \dfrac{OM}{CD} = 1 \Rightarrow \dfrac{1}{AB} + \dfrac{1}{CD} = \dfrac{1}{OM} = \dfrac{2}{MN}$.
+
+**Bài 7:**
+$AD$ phân giác $\Rightarrow \dfrac{DB}{DC} = \dfrac{AB}{AC}$. $AD$ trung tuyến $\Rightarrow DB = DC \Rightarrow \dfrac{AB}{AC} = 1 \Rightarrow AB = AC \Rightarrow \triangle ABC$ cân tại A.
+
+**Bài 8:**
+Chứng minh bằng cách vẽ đường song song và định lí Thales.
+
+**Bài 9:**
+$\dfrac{AB}{15} = \dfrac{50}{20} = 2.5 \Rightarrow AB = 37.5$ m.
+
+**Bài 10:**
+$MN = \dfrac{BC}{2} = \dfrac{2.4}{2} = 1.2$ m.
+
+</div>
+</details>

@@ -1,0 +1,562 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-3-bai-5-gtlg-0-180.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-3/bai-5-gtlg-0-180'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-3/bai-5-gtlg-0-180');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Giá trị lượng giác từ 0° đến 180°", "level": 2 },
+  { "id": "1-khai-niem-gtlg", "title": "1. Định nghĩa trên nửa đường tròn đơn vị", "level": 3 },
+  { "id": "2-bang-gtlg-dac-biet", "title": "2. Bảng giá trị lượng giác góc đặc biệt & Hai góc bù nhau", "level": 3 },
+  { "id": "3-cong-thuc-co-ban", "title": "3. Các hệ thức lượng giác cơ bản", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Tính GTLG của các góc đặc biệt", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Rút gọn biểu thức bằng góc bù (180° - α)", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tính các GTLN/GTNN khi biết 1 giá trị lượng giác", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Rút gọn và tính biểu thức lượng giác đồng bậc", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Hệ thức lượng giác giữa các góc trong tam giác", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Tọa độ điểm trên đường tròn đơn vị & Thực tế", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Giá trị lượng giác từ 0° đến 180°</h2>
+
+<h3 id="1-khai-niem-gtlg">1. Định nghĩa trên nửa đường tròn đơn vị</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa GTLG trên nửa đường tròn đơn vị</div>
+  <div class="content-box__body">
+    <p>Với mỗi góc $\\alpha$ ($0^\\circ \\le \\alpha \\le 180^\\circ$), ta xác định điểm $M(x_0; y_0)$ trên nửa đường tròn đơn vị sao cho $\\widehat{xOM} = \\alpha$. Khái niệm:</p>
+    <ul>
+      <li><strong>$\\sin \\alpha = y_0$</strong> (tung độ của $M$).</li>
+      <li><strong>$\\cos \\alpha = x_0$</strong> (hoành độ của $M$).</li>
+      <li><strong>$\\tan \\alpha = \\frac{y_0}{x_0} = \\frac{\\sin \\alpha}{\\cos \\alpha}$</strong> (với $\\alpha \\ne 90^\\circ$).</li>
+      <li><strong>$\\cot \\alpha = \\frac{x_0}{y_0} = \\frac{\\cos \\alpha}{\\sin \\alpha}$</strong> (với $\\alpha \\ne 0^\\circ, 180^\\circ$).</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-bang-gtlg-dac-biet">2. Bảng giá trị lượng giác góc đặc biệt & Hai góc bù nhau</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Giá trị lượng giác hai góc bù nhau ($\\alpha$ và $180^\\circ - \\alpha$)</div>
+  <div class="content-box__body">
+    <p>• $\\sin(180^\\circ - \\alpha) = \\sin \\alpha$</p>
+    <p>• $\\cos(180^\\circ - \\alpha) = -\\cos \\alpha$</p>
+    <p>• $\\tan(180^\\circ - \\alpha) = -\\tan \\alpha$</p>
+    <p>• $\\cot(180^\\circ - \\alpha) = -\\cot \\alpha$</p>
+  </div>
+</div>
+
+<h3 id="3-cong-thuc-co-ban">3. Các hệ thức lượng giác cơ bản</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các đồng nhất thức lượng giác quan trọng</div>
+  <div class="content-box__body">
+    <p>1. $\\sin^2 \\alpha + \\cos^2 \\alpha = 1$</p>
+    <p>2. $1 + \\tan^2 \\alpha = \\frac{1}{\\cos^2 \\alpha}$ (với $\\alpha \\ne 90^\\circ$)</p>
+    <p>3. $1 + \\cot^2 \\alpha = \\frac{1}{\\sin^2 \\alpha}$ (với $\\alpha \\ne 0^\\circ, 180^\\circ$)</p>
+    <p>4. $\\tan \\alpha \\cdot \\cot \\alpha = 1$</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Nửa đường tròn đơn vị biểu diễn điểm $M(x_0, y_0)$ tương ứng với góc $\alpha = 120^\circ$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-trig-circle" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Tung độ sin y_M và hoành độ cos x_M trên đường tròn đơn vị.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Tính GTLG của các góc đặc biệt</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Tra bảng góc đặc biệt hoặc biến đổi góc tù thành góc nhọn bù qua công thức $180^\\circ - \\alpha$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tính giá trị biểu thức góc đặc biệt)</div>
+  <div class="content-box__body">
+    <p>Tính giá trị của biểu thức $A = \\sin 30^\\circ + \\cos 60^\\circ - \\tan 45^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin 30^\\circ = \\frac{1}{2}$, $\\cos 60^\\circ = \\frac{1}{2}$, $\\tan 45^\\circ = 1$.</p>
+        <p>• $A = \\frac{1}{2} + \\frac{1}{2} - 1 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tính GTLG góc tù)</div>
+  <div class="content-box__body">
+    <p>Tính $\\sin 120^\\circ$ và $\\cos 150^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin 120^\\circ = \\sin(180^\\circ - 60^\\circ) = \\sin 60^\\circ = \\frac{\\sqrt{3}}{2}$.</p>
+        <p>• $\\cos 150^\\circ = -\\cos(180^\\circ - 30^\\circ) = -\\cos 30^\\circ = -\\frac{\\sqrt{3}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Tính biểu thức phức hợp)</div>
+  <div class="content-box__body">
+    <p>Tính $B = 2\\sin 135^\\circ + \\sqrt{3}\\tan 120^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin 135^\\circ = \\sin 45^\\circ = \\frac{\\sqrt{2}}{2} \\Rightarrow 2\\sin 135^\\circ = \\sqrt{2}$.</p>
+        <p>• $\\tan 120^\\circ = -\\tan 60^\\circ = -\\sqrt{3} \\Rightarrow \\sqrt{3}\\tan 120^\\circ = -3$.</p>
+        <p>• $B = \\sqrt{2} - 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Rút gọn biểu thức bằng góc bù (180° - α)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Ghép cặp các góc có tổng bằng $180^\\circ$ dựa vào $\\cos(180^\\circ - \\alpha) = -\\cos \\alpha$ để triệt tiêu.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Rút gọn tổng cosin)</div>
+  <div class="content-box__body">
+    <p>Tính $S = \\cos 10^\\circ + \\cos 20^\\circ + \\dots + \\cos 170^\\circ + \\cos 180^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Ghép cặp: $(\\cos 10^\\circ + \\cos 170^\\circ) = 0$, $(\\cos 20^\\circ + \\cos 160^\\circ) = 0, \\dots, (\\cos 80^\\circ + \\cos 100^\\circ) = 0$.</p>
+        <p>• Còn lại $\\cos 90^\\circ = 0$ và $\\cos 180^\\circ = -1$.</p>
+        <p>• $S = -1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Rút gọn tổng sin bình phương)</div>
+  <div class="content-box__body">
+    <p>Tính $P = \\sin^2 10^\\circ + \\sin^2 20^\\circ + \\sin^2 160^\\circ + \\sin^2 170^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin 170^\\circ = \\sin 10^\\circ \\Rightarrow \\sin^2 170^\\circ = \\sin^2 10^\\circ$.</p>
+        <p>• $\\sin 160^\\circ = \\sin 20^\\circ \\Rightarrow \\sin^2 160^\\circ = \\sin^2 20^\\circ$.</p>
+        <p>• $P = 2(\\sin^2 10^\\circ + \\sin^2 20^\\circ)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Rút gọn biểu thức chứa tang bù)</div>
+  <div class="content-box__body">
+    <p>Tính $Q = \\tan 20^\\circ + \\tan 160^\\circ + \\cot 40^\\circ + \\cot 140^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\tan 160^\\circ = -\\tan 20^\\circ \\Rightarrow \\tan 20^\\circ + \\tan 160^\\circ = 0$.</p>
+        <p>• $\\cot 140^\\circ = -\\cot 40^\\circ \\Rightarrow \\cot 40^\\circ + \\cot 140^\\circ = 0$.</p>
+        <p>• $Q = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tính các GTLN/GTNN khi biết 1 giá trị lượng giác</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Sử dụng $\\sin^2 \\alpha + \\cos^2 \\alpha = 1$. Chú ý góc tù thì $\\cos \\alpha < 0$, góc nhọn thì $\\cos \\alpha > 0$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Biết sin, tính cos góc tù)</div>
+  <div class="content-box__body">
+    <p>Cho $\\sin \\alpha = \\frac{4}{5}$ với $90^\\circ < \\alpha < 180^\\circ$. Tính $\\cos \\alpha$ và $\\tan \\alpha$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\cos^2 \\alpha = 1 - \\sin^2 \\alpha = 1 - \\frac{16}{25} = \\frac{9}{25}$.</p>
+        <p>• Vì $90^\\circ < \\alpha < 180^\\circ \\Rightarrow \\cos \\alpha < 0 \\Rightarrow \\cos \\alpha = -\\frac{3}{5}$.</p>
+        <p>• $\\tan \\alpha = \\frac{\\sin \\alpha}{\\cos \\alpha} = \\frac{4/5}{-3/5} = -\\frac{4}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Biết cos, tính sin và tan)</div>
+  <div class="content-box__body">
+    <p>Cho $\\cos \\alpha = -\\frac{12}{13}$. Tính $\\sin \\alpha$ và $\\cot \\alpha$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin^2 \\alpha = 1 - \\cos^2 \\alpha = 1 - \\frac{144}{169} = \\frac{25}{169}$.</p>
+        <p>• Với $0^\\circ \\le \\alpha \\le 180^\\circ$ thì $\\sin \\alpha \\ge 0 \\Rightarrow \\sin \\alpha = \\frac{5}{13}$.</p>
+        <p>• $\\cot \\alpha = \\frac{\\cos \\alpha}{\\sin \\alpha} = -\\frac{12}{5}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Biết tan, tính sin và cos)</div>
+  <div class="content-box__body">
+    <p>Cho $\\tan \\alpha = -3$. Tính $\\cos^2 \\alpha$ và $\\sin^2 \\alpha$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $1 + \\tan^2 \\alpha = \\frac{1}{\\cos^2 \\alpha} \\Rightarrow 1 + 9 = \\frac{1}{\\cos^2 \\alpha} \\Rightarrow \\cos^2 \\alpha = \\frac{1}{10}$.</p>
+        <p>• $\\sin^2 \\alpha = 1 - \\cos^2 \\alpha = \\frac{9}{10}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Rút gọn và tính biểu thức lượng giác đồng bậc</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Chia cả tử và mẫu cho $\\cos \\alpha$ (hoặc $\\cos^2 \\alpha$) để đưa về biểu thức theo $\\tan \\alpha$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Biểu thức bậc 1 theo tan)</div>
+  <div class="content-box__body">
+    <p>Cho $\\tan \\alpha = 3$. Tính giá trị biểu thức $A = \\frac{2\\sin \\alpha + 3\\cos \\alpha}{4\\sin \\alpha - 5\\cos \\alpha}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Chia cả tử và mẫu cho $\\cos \\alpha \\ne 0$:</p>
+        <p>• $A = \\frac{2\\tan \\alpha + 3}{4\\tan \\alpha - 5} = \\frac{2(3) + 3}{4(3) - 5} = \\frac{9}{7}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Biểu thức bậc 2 theo tan)</div>
+  <div class="content-box__body">
+    <p>Cho $\\tan \\alpha = 2$. Tính $B = \\frac{\\sin^2 \\alpha + 2\\sin \\alpha \\cos \\alpha - 3\\cos^2 \\alpha}{2\\sin^2 \\alpha + \\cos^2 \\alpha}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Chia cả tử và mẫu cho $\\cos^2 \\alpha$:</p>
+        <p>• $B = \\frac{\\tan^2 \\alpha + 2\\tan \\alpha - 3}{2\\tan^2 \\alpha + 1} = \\frac{4 + 4 - 3}{2(4) + 1} = \\frac{5}{9}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Tính tổng sin + cos từ tích)</div>
+  <div class="content-box__body">
+    <p>Cho $\\sin \\alpha + \\cos \\alpha = \\frac{5}{4}$. Tính $\\sin \\alpha \\cdot \\cos \\alpha$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Bình phương 2 vế: $(\\sin \\alpha + \\cos \\alpha)^2 = \\frac{25}{16}$.</p>
+        <p>• $\\sin^2 \\alpha + 2\\sin \\alpha \\cos \\alpha + \\cos^2 \\alpha = \\frac{25}{16} \\Leftrightarrow 1 + 2\\sin \\alpha \\cos \\alpha = \\frac{25}{16}$.</p>
+        <p>• $2\\sin \\alpha \\cos \\alpha = \\frac{9}{16} \\Rightarrow \\sin \\alpha \\cdot \\cos \\alpha = \\frac{9}{32}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Hệ thức lượng giác giữa các góc trong tam giác</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Vì $A + B + C = 180^\\circ \\Rightarrow A + B = 180^\\circ - C$. Suy ra $\\sin(A+B) = \\sin C$, $\\cos(A+B) = -\\cos C$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Chứng minh sin(A+B) = sin C)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Chứng minh $\\sin(A + B) = \\sin C$ và $\\cos(A + B) = -\\cos C$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Do $A + B = 180^\\circ - C$, áp dụng tính chất hai góc bù nhau:</p>
+        <p>• $\\sin(A + B) = \\sin(180^\\circ - C) = \\sin C$.</p>
+        <p>• $\\cos(A + B) = \\cos(180^\\circ - C) = -\\cos C$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Rút gọn biểu thức trong tam giác)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Rút gọn biểu thức $S = \\cos(A + B) + \\cos C$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\cos(A + B) = -\\cos C \\Rightarrow S = -\\cos C + \\cos C = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Góc nửa tam giác)</div>
+  <div class="content-box__body">
+    <p>Chứng minh $\\sin\\left(\\frac{A + B}{2}\\right) = \\cos\\left(\\frac{C}{2}\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\frac{A + B}{2} = 90^\\circ - \\frac{C}{2}$. Hai góc phụ nhau có $\\sin$ góc này bằng $\\cos$ góc kia.</p>
+        <p>• $\\sin\\left(\\frac{A + B}{2}\\right) = \\sin\\left(90^\\circ - \\frac{C}{2}\\right) = \\cos\\left(\\frac{C}{2}\\right)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Tọa độ điểm trên đường tròn đơn vị & Thực tế</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Điểm $M$ trên nửa đường tròn đơn vị ứng với góc $\\alpha$ có tọa độ $M(\\cos \\alpha; \\sin \\alpha)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Xác định tọa độ M ứng với α = 150°)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ điểm $M$ thuộc nửa đường tròn đơn vị sao cho góc $\\widehat{xOM} = 150^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $x_M = \\cos 150^\\circ = -\\frac{\\sqrt{3}}{2}$.</p>
+        <p>• $y_M = \\sin 150^\\circ = \\frac{1}{2}$.</p>
+        <p>• Tọa độ điểm $M\\left(-\\frac{\\sqrt{3}}{2}; \\frac{1}{2}\\right)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tìm góc α khi biết hoành độ x_M)</div>
+  <div class="content-box__body">
+    <p>Điểm $M$ trên nửa đường tròn đơn vị có hoành độ $x_M = -\\frac{\\sqrt{2}}{2}$. Tính góc $\\alpha = \\widehat{xOM}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\cos \\alpha = -\\frac{\\sqrt{2}}{2} \\Rightarrow \\alpha = 135^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Ứng dụng hướng nghiêng của mái nhà)</div>
+  <div class="content-box__body">
+    <p>Mái nhà thiết kế với độ dốc nghiêng góc $\\alpha = 30^\\circ$ so với phương nằm ngang. Chiều dài dốc mái là $L = 6\\text{ m}$. Tính chiều cao $h$ đỉnh mái so với xà ngang.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $h = L \\cdot \\sin \\alpha = 6 \\cdot \\sin 30^\\circ = 6 \\cdot \\frac{1}{2} = 3\\text{ m}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Giá trị lượng giác từ 0° đến 180° (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Tính giá trị của biểu thức $A = 4\\sin 30^\\circ - 2\\cos 60^\\circ + 3\\tan 135^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A = 4(1/2) - 2(1/2) + 3(-1) = 2 - 1 - 3 = -2$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu).</strong> Cho $\\sin \\alpha = \\frac{1}{3}$ với $90^\\circ < \\alpha < 180^\\circ$. Tính $\\cos \\alpha, \\tan \\alpha, \\cot \\alpha$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\cos^2 \\alpha = 1 - 1/9 = 8/9 \\Rightarrow \\cos \\alpha = -\\frac{2\\sqrt{2}}{3}$ (vì $\\alpha$ tù).</p>
+        <p>• $\\tan \\alpha = -\\frac{\\sqrt{2}}{4}, \\cot \\alpha = -2\\sqrt{2}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng).</strong> Rút gọn biểu thức $M = \\sin(180^\\circ - x) + \\cos(180^\\circ - x) + \\sin(90^\\circ - x) + \\cos(90^\\circ - x)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin(180^\\circ - x) = \\sin x$, $\\cos(180^\\circ - x) = -\\cos x$.</p>
+        <p>• $\\sin(90^\\circ - x) = \\cos x$, $\\cos(90^\\circ - x) = \\sin x$.</p>
+        <p>• $M = \\sin x - \\cos x + \\cos x + \\sin x = 2\\sin x$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao).</strong> Cho $\\tan \\alpha = \sqrt{2}$. Tính giá trị biểu thức $P = \\frac{3\\sin^2 \\alpha - \\sin \\alpha \\cos \\alpha + 2\\cos^2 \\alpha}{\\sin^2 \\alpha + 4\\cos^2 \\alpha}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Chia cả tử và mẫu cho $\\cos^2 \\alpha$:</p>
+        <p>• $P = \\frac{3\\tan^2 \\alpha - \\tan \\alpha + 2}{\\tan^2 \\alpha + 4} = \\frac{3(2) - \\sqrt{2} + 2}{2 + 4} = \\frac{8 - \\sqrt{2}}{6}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế).</strong> Một chiếc cần cẩu có cánh tay đòn dài $10\\text{ m}$ nâng hàng. Cánh tay đòn tạo với mặt đất phẳng một góc $\\alpha$. Tìm chiều cao $h$ của đầu cánh tay đòn khi $\\alpha = 45^\\circ$ và $\\alpha = 60^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Khi $\\alpha = 45^\\circ$: $h = 10 \\sin 45^\\circ = 5\\sqrt{2} \\approx 7.07\\text{ m}$.</p>
+        <p>• Khi $\\alpha = 60^\\circ$: $h = 10 \\sin 60^\\circ = 5\\sqrt{3} \\approx 8.66\\text{ m}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 5: Giá trị lượng giác của một góc từ 0° đến 180°'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương III: Hệ thức lượng trong tam giác'}
+  activeSlug="chuong-3/bai-5-gtlg-0-180"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Giá trị lượng giác từ 0° đến 180°</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-2/on-tap-chuong-2/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 2</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-3/bai-6-he-thuc-luong/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 6: Hệ thức lượng trong tam giác</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C3B5JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C3B5JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-trig-circle')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-trig-circle', {
+        boundingbox: [-1.5, 1.5, 1.5, -0.3],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      b.create('arc', [[0, 0], [1, 0], [-1, 0]], {strokeColor: '#059669', strokeWidth: 2});
+      const M = b.create('point', [-0.5, 0.866], {name: 'M(120°)', color: '#dc2626'});
+      b.create('segment', [[0, 0], M], {strokeColor: '#2563eb', strokeWidth: 2});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C3B5JSXGraph);
+  } else {
+    initToan10C3B5JSXGraph();
+  }
+</script>

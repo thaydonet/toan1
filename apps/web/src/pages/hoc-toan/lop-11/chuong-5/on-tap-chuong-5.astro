@@ -1,0 +1,628 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-5-on-tap-chuong-5.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/on-tap-chuong-5'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/on-tap-chuong-5');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-tóm-tắt-kiến-thức-trọng-tâm-chương-v",
+    "title": "I. Tóm tắt kiến thức trọng tâm Chương V",
+    "level": 2
+  },
+  {
+    "id": "ii-tổng-hợp-các-dạng-vô-định-thường-gặp",
+    "title": "II. Tổng hợp các dạng vô định thường gặp",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-giới-hạn-của-dãy-số",
+    "title": "🔷 Dạng 1: Tính giới hạn của dãy số",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-khử-các-dạng-vô-định-0/0-và-infinity/infinity-của-hàm-số",
+    "title": "🔷 Dạng 2: Khử dạng vô định 0/0 và ∞/∞",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-xét-tính-liên-tục-tại-một-điểm-và-trên-tập-xác-định",
+    "title": "🔷 Dạng 3: Xét tính liên tục tại điểm & trên tập",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-chứng-minh-phương-trình-có-nghiệm-dùng-định-lí-giá-trị-trung-gian",
+    "title": "🔷 Dạng 4: Chứng minh phương trình có nghiệm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Ôn tập tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-kiến-thức-trọng-tâm-chương-v">I. Tóm tắt kiến thức trọng tâm Chương V</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Nội dung cốt lõi của Chương V</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Giới hạn dãy số:</strong> $\\lim_{n \\to +\\infty} u_n = L$, giới hạn dãy phân thức, dãy chứa mũ $q^n$ và tổng cấp số nhân lùi vô hạn $S = \\dfrac{u_1}{1-q}$.</li>
+      <li><strong>Giới hạn hàm số:</strong> Giới hạn tại $x_0$, giới hạn 1 bên ($x_0^+, x_0^-$), giới hạn tại vô cực ($+\\infty, -\\infty$).</li>
+      <li><strong>Hàm số liên tục:</strong> $f(x)$ liên tục tại $x_0 \\Leftrightarrow \\lim_{x \\to x_0} f(x) = f(x_0)$. Định lí giá trị trung gian: $f(a)f(b) < 0 \\Rightarrow f(x)=0$ có nghiệm trong $(a; b)$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tổng-hợp-các-dạng-vô-định-thường-gặp">II. Tổng hợp các dạng vô định thường gặp</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Bảng phương pháp khử 4 dạng vô định</div>
+  <div class="content-box__body">
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:center; font-size:0.9rem;">
+        <thead>
+          <tr style="background:rgba(37,99,235,0.1);">
+            <th style="padding:6px; border:1px solid #cbd5e1;">Dạng vô định</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">Biểu thức</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">Phương pháp khử</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">$\\dfrac{0}{0}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\lim_{x \\to x_0} \\dfrac{f(x)}{g(x)}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">Phân tích nhân tử $(x-x_0)$ hoặc nhân liên hợp.</td>
+          </tr>
+          <tr style="background:rgba(0,0,0,0.02);">
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">$\\dfrac{\\infty}{\\infty}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\lim \\dfrac{P(n)}{Q(n)}$ hoặc $\\lim_{x \\to \\infty} \\dfrac{f(x)}{g(x)}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">Chia cả tử và mẫu cho $x^k$ hay $n^k$ có bậc cao nhất ở mẫu.</td>
+          </tr>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">$\\infty - \\infty$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\lim (\\sqrt{A} - \\sqrt{B})$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">Nhân liên hợp hoặc rút luỹ thừa bậc cao nhất ra ngoài.</td>
+          </tr>
+          <tr style="background:rgba(0,0,0,0.02);">
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">$0 \\cdot \\infty$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\lim [f(x) \\cdot g(x)]$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">Đưa về dạng $\\dfrac{0}{0}$ hoặc $\\dfrac{\\infty}{\\infty}$.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-giới-hạn-của-dãy-số">🔷 Dạng 1: Tính giới hạn của dãy số</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Chia bậc cao nhất ở mẫu.</li>
+      <li>Cấp số nhân lùi vô hạn: $S = \\dfrac{u_1}{1 - q}$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{4n^2 - n + 2}{3n^2 + 5}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cả tử và mẫu cho $n^2$: $L = \\dfrac{4}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính tổng $S = 3 + 1 + \\dfrac{1}{3} + \\dfrac{1}{9} + \\dots + \\dfrac{3}{3^n} + \\dots$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 3, q = 1/3 \\Rightarrow S = \\dfrac{3}{1 - 1/3} = \\dfrac{9}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{2^n + 5^n}{3 \\cdot 5^n - 4^n}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cho $5^n$: $L = \\dfrac{1}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\left(\\sqrt{n^2 + 5n} - n\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\dfrac{5}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-khử-các-dạng-vô-định-0/0-và-infinity/infinity-của-hàm-số">🔷 Dạng 2: Khử dạng vô định $0/0$ và $\\infty/\\infty$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dạng $0/0$: Phân tích nhân tử $(x-x_0)$ hoặc nhân liên hợp.</li>
+      <li>Dạng $\\infty/\\infty$: Chia cho bậc cao nhất.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 4} \\dfrac{x^2 - 16}{\\sqrt{x} - 2}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$$L = \\lim_{x \\to 4} \\dfrac{(x-4)(x+4)(\\sqrt{x}+2)}{x-4} = \\lim_{x \\to 4} (x+4)(\\sqrt{x}+2) = (8)(4) = 32$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to -\\infty} \\dfrac{\\sqrt{4x^2 + 5}}{x - 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Do $x \\to -\\infty$ nên $\\sqrt{x^2} = -x$. $L = \\lim_{x \\to -\\infty} \\dfrac{-x\\sqrt{4 + 5/x^2}}{x(1 - 1/x)} = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 2} \\dfrac{x^3 - 8}{x - 2}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 2} (x^2 + 2x + 4) = 12$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to +\\infty} \\left(\\sqrt{x^2 + x} - x\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\dfrac{1}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xét-tính-liên-tục-tại-một-điểm-và-trên-tập-xác-định">🔷 Dạng 3: Xét tính liên tục tại điểm & trên tập</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Kiểm tra điều kiện $\\lim_{x \\to x_0} f(x) = f(x_0)$.</li>
+      <li>Hoặc $\\lim_{x \\to x_0^+} f(x) = \\lim_{x \\to x_0^-} f(x) = f(x_0)$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm $a$ để hàm số $f(x) = \\begin{cases} \\dfrac{x^2 - 4}{x - 2} & \\text{khi } x \\ne 2 \\\\ a + 1 & \\text{khi } x = 2 \\end{cases}$ liên tục tại $x_0 = 2$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 2} f(x) = 4$. $f(2) = a + 1 \\Rightarrow a + 1 = 4 \\Rightarrow a = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hàm số $y = \\sqrt{x - 1}$ liên tục trên tập hợp nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Liên tục trên nửa khoảng $[1; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Hàm số $y = \\dfrac{x}{x^2 + 1}$ có liên tục trên $\\mathbb{R}$ không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, vì mẫu $x^2 + 1 > 0$ với mọi $x \\in \\mathbb{R}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để $f(x) = \\begin{cases} m x & \\text{khi } x \\le 1 \\\\ 3 & \\text{khi } x > 1 \\end{cases}$ liên tục tại $x_0 = 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$m(1) = 3 \\Rightarrow m = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-chứng-minh-phương-trình-có-nghiệm-dùng-định-lí-giá-trị-trung-gian">🔷 Dạng 4: Chứng minh phương trình có nghiệm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Chứng minh $f(x)$ liên tục trên $[a; b]$ và $f(a) \\cdot f(b) < 0$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Chứng minh phương trình $2x^3 - 6x + 1 = 0$ có ít nhất một nghiệm thuộc $(-2; 0)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$f(-2) = -3, f(0) = 1 \\Rightarrow f(-2)f(0) = -3 < 0$. $f(x)$ liên tục trên $[-2; 0] \\Rightarrow$ ĐPCM.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Chứng minh phương trình $x^4 - 3x - 1 = 0$ có nghiệm thuộc khoảng $(1; 2)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$f(1) = -3$, $f(2) = 16 - 6 - 1 = 9 \\Rightarrow f(1)f(2) = -27 < 0 \\Rightarrow$ ĐPCM.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Phương trình $x^3 + 3x - 1 = 0$ có bao nhiêu nghiệm thực trên $(0; 1)$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$f(0) = -1, f(1) = 3$. Đồ thị đồng biến nên có đúng 1 nghiệm duy nhất.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Nếu $f(a) \\cdot f(b) > 0$ thì phương trình $f(x) = 0$ chắc chắn vô nghiệm trên $(a; b)$ đúng hay sai?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Sai, nó vẫn có thể có nghiệm (ví dụ 2 nghiệm hoặc số chẵn nghiệm).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Ôn tập tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận ôn tập tổng hợp Chương V (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Tính $L = \\lim \\dfrac{3n^2 + 2n}{n^2 - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$L = 3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tính $L = \\lim_{x \\to 1} \\dfrac{x^2 - 3x + 2}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 1} (x - 2) = -1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tính $L = \\lim_{x \\to 0} \\dfrac{\\sqrt{1+3x} - 1}{x}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 0} \\dfrac{3}{\\sqrt{1+3x} + 1} = \\dfrac{3}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính $L = \\lim_{x \\to 2^+} \\dfrac{x + 1}{x - 2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$+\\infty$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm $m$ để $f(x) = \\begin{cases} \\dfrac{x^2 - 4}{x - 2} & \\text{khi } x \\ne 2 \\\\ m & \\text{khi } x = 2 \\end{cases}$ liên tục tại $x_0 = 2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$m = 4$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính tổng $S = 1 + \\dfrac{1}{3} + \\dfrac{1}{9} + \\dots + \\dfrac{1}{3^n} + \\dots$</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$S = \\dfrac{1}{1 - 1/3} = \\dfrac{3}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Chứng minh phương trình $x^3 - 3x + 1 = 0$ có 3 nghiệm phân biệt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Xét $f(-2)=-1, f(0)=1, f(1)=-1, f(2)=3$. Sử dụng định lý giá trị trung gian trên 3 khoảng.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tính $\\lim_{x \\to +\\infty} \\dfrac{2x + 1}{3x - 5}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{2}{3}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Hàm số $y = \\sqrt{x^2 - 9}$ liên tục trên những khoảng nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$(-\\infty; -3]$ và $[3; +\\infty)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Tính $\\lim_{n \\to +\\infty} \\left(\\sqrt{n^2 + 2n} - n\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$1$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập Chương V: Giới hạn. Hàm số liên tục'}
+  description={`Lý thuyết tổng hợp và bài tập có lời giải ${lesson?.title || 'Ôn tập Chương 5'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương V: Giới hạn. Hàm số liên tục'}
+  activeSlug="chuong-5/on-tap-chuong-5"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Chương V. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương V</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-5/bai-17-ham-so-lien-tuc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 17: Hàm số liên tục</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-6/bai-18-luy-thua/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 18: Luỹ thừa với số mũ thực</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

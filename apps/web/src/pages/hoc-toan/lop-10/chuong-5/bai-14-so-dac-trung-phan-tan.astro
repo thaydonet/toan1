@@ -1,0 +1,263 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-5-bai-14-so-dac-trung-phan-tan.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/bai-14-so-dac-trung-phan-tan'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/bai-14-so-dac-trung-phan-tan');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-khoảng-biến-thiên", "title": "1. Khoảng biến thiên (R)", "level": 3 },
+  { "id": "2-khoảng-tứ-phân-vị", "title": "2. Khoảng tứ phân vị (ΔQ)", "level": 3 },
+  { "id": "3-phương-sai-và-độ-lệch-chuẩn", "title": "3. Phương sai & Độ lệch chuẩn", "level": 3 },
+  { "id": "-dạng-1-tính-khoảng-biến-thiên-và-khoảng-tứ-phân-vị", "title": "🔷 Dạng 1: Tính Khoảng biến thiên & Khoảng tứ phân vị", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tính-phương-sai-và-độ-lệch-chuẩn", "title": "🔷 Dạng 2: Tính Phương sai s² & Độ lệch chuẩn s", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-so-sánh-độ-phân-tán-của-hai-mẫu-số-liệu", "title": "🔷 Dạng 3: So sánh độ phân tán của hai mẫu số liệu", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-khoảng-biến-thiên">1. Khoảng biến thiên ($R$)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Khoảng biến thiên</div>
+  <div class="content-box__body">
+    <p>• <strong>Khoảng biến thiên</strong>, kí hiệu là $R$, là hiệu giữa giá trị lớn nhất và giá trị nhỏ nhất của mẫu số liệu:</p>
+    <p style="text-align: center;">$R = x_{max} - x_{min}$</p>
+    <p>• Ý nghĩa: Đo độ rộng của mẫu số liệu. Tuy nhiên khoảng biến thiên dễ bị ảnh hưởng bởi giá trị bất thường.</p>
+  </div>
+</div>
+
+<h3 id="2-khoảng-tứ-phân-vị">2. Khoảng tứ phân vị ($\Delta_Q$)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Khoảng tứ phân vị</div>
+  <div class="content-box__body">
+    <p>• <strong>Khoảng tứ phân vị</strong>, kí hiệu là $\\Delta_Q$, là hiệu giữa tứ phân vị thứ ba $Q_3$ và tứ phân vị thứ nhất $Q_1$:</p>
+    <p style="text-align: center;">$\\Delta_Q = Q_3 - Q_1$</p>
+    <p>• <strong>Giá trị bất thường (outlier):</strong> Giá trị $x$ trong mẫu số liệu được coi là giá trị bất thường nếu $x < Q_1 - 1,5\\Delta_Q$ hoặc $x > Q_3 + 1,5\\Delta_Q$.</p>
+  </div>
+</div>
+
+<h3 id="3-phương-sai-và-độ-lệch-chuẩn">3. Phương sai & Độ lệch chuẩn</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Phương sai $s^2$ và Độ lệch chuẩn $s$</div>
+  <div class="content-box__body">
+    <p>• <strong>Phương sai</strong> của mẫu số liệu $x_1, x_2, ..., x_n$ có số trung bình $\\bar{x}$ là:</p>
+    <p style="text-align: center;">$s^2 = \\frac{(x_1 - \\bar{x})^2 + (x_2 - \\bar{x})^2 + ... + (x_n - \\bar{x})^2}{n}$</p>
+    <p>• <strong>Độ lệch chuẩn</strong> là căn bậc hai đại số của phương sai:</p>
+    <p style="text-align: center;">$s = \\sqrt{s^2}$</p>
+    <p>• Ý nghĩa: Phương sai và độ lệch chuẩn đo mức độ chênh lệch của các giá trị so với số trung bình. Độ lệch chuẩn càng nhỏ thì mẫu số liệu càng đồng đều, ít phân tán.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-khoảng-biến-thiên-và-khoảng-tứ-phân-vị">🔷 Dạng 1: Tính Khoảng biến thiên & Khoảng tứ phân vị</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Cho mẫu số liệu: $2, 5, 6, 8, 11, 15, 20$. Tìm khoảng biến thiên $R$ và khoảng tứ phân vị $\\Delta_Q$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoảng biến thiên: $R = x_{max} - x_{min} = 20 - 2 = 18$.</p>
+        <p>• Mẫu số liệu đã sắp xếp ($n = 7$): $Q_2 = 8$.</p>
+        <p>• $Q_1 = 5$, $Q_3 = 15$.</p>
+        <p>• Khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1 = 15 - 5 = 10$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Mẫu số liệu nhiệt độ trong tuần: $25, 27, 26, 28, 30, 29, 35$. Tìm các giá trị bất thường nếu có.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Sắp xếp: $25, 26, 27, 28, 29, 30, 35$.</p>
+        <p>• $Q_2 = 28$, $Q_1 = 26$, $Q_3 = 30 \\Rightarrow \\Delta_Q = 30 - 26 = 4$.</p>
+        <p>• $Q_1 - 1,5\\Delta_Q = 26 - 6 = 20$; $Q_3 + 1,5\\Delta_Q = 30 + 6 = 36$.</p>
+        <p>Tất cả các số liệu đều nằm trong $[20; 36]$ nên mẫu số liệu không có giá trị bất thường.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-phương-sai-và-độ-lệch-chuẩn">🔷 Dạng 2: Tính Phương sai s² & Độ lệch chuẩn s</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Tính phương sai và độ lệch chuẩn của mẫu số liệu: $3, 5, 7, 9$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số trung bình $\\bar{x} = \\frac{3 + 5 + 7 + 9}{4} = 6$.</p>
+        <p>• Phương sai $s^2 = \\frac{(3-6)^2 + (5-6)^2 + (7-6)^2 + (9-6)^2}{4} = \\frac{9 + 1 + 1 + 9}{4} = 5$.</p>
+        <p>• Độ lệch chuẩn $s = \\sqrt{5} \\approx 2,24$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Mẫu số liệu số điểm đạt được trong 5 lần bắn của một xạ thủ: $8, 9, 10, 9, 9$. Tính độ lệch chuẩn.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{x} = \\frac{8 + 9 + 10 + 9 + 9}{5} = 9$.</p>
+        <p>• $s^2 = \\frac{(8-9)^2 + 3(9-9)^2 + (10-9)^2}{5} = \\frac{1 + 0 + 1}{5} = 0,4$.</p>
+        <p>• $s = \\sqrt{0,4} \\approx 0,63$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-so-sánh-độ-phân-tán-của-hai-mẫu-số-liệu">🔷 Dạng 3: So sánh độ phân tán của hai mẫu số liệu</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Điểm số 5 lần thi của hai bạn An và Bình có cùng điểm trung bình $\\bar{x} = 8$. Độ lệch chuẩn điểm của An là $s_A = 0,5$, của Bình là $s_B = 1,8$. Bạn nào có phong độ thi đấu ổn định hơn?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $s_A = 0,5 < s_B = 1,8$ nên điểm số của An ít phân tán hơn so với điểm số của Bình.</p>
+        <p>• Vậy bạn An có phong độ thi đấu ổn định hơn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Hai máy A và B cùng đóng gói các bao đường 50kg. Số kg thực tế 5 bao của máy A có độ lệch chuẩn $s_A = 0,1$ kg, máy B có $s_B = 0,4$ kg. Máy nào đóng gói đồng đều hơn?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $s_A = 0,1 < s_B = 0,4$ nên máy A đóng gói đồng đều hơn máy B.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Các số đặc trưng đo độ phân tán</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Mẫu số liệu năng suất ngô (tấn/ha) tại 6 hộ nông dân là: $6,5; 6,8; 7,0; 6,6; 6,9; 7,2$.</p>
+    <p>Tính khoảng biến thiên, khoảng tứ phân vị, phương sai và độ lệch chuẩn của mẫu số liệu trên.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $R = 7,2 - 6,5 = 0,7$.</p>
+        <p>• Sắp xếp: $6,5; 6,6; 6,8; 6,9; 7,0; 7,2$. $Q_1 = 6,6, Q_3 = 7,0 \\Rightarrow \\Delta_Q = 0,4$.</p>
+        <p>• $\\bar{x} = \\frac{41}{6} \\approx 6,833$.</p>
+        <p>• $s^2 \\approx 0,0555$, $s \\approx 0,236$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 14: Các số đặc trưng đo độ phân tán'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Các số đặc trưng đo độ phân tán'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương V: Thống kê không ghép nhóm'}
+  activeSlug="chuong-5/bai-14-so-dac-trung-phan-tan"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Các số đặc trưng đo độ phân tán. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Các số đặc trưng đo độ phân tán</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-5/bai-13-so-dac-trung-trung-tam/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 13: Các số đặc trưng đo xu thế trung tâm</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-5/on-tap-chuong-5/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 5</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

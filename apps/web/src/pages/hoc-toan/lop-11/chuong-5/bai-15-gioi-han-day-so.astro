@@ -1,0 +1,662 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-5-bai-15-gioi-han-day-so.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/bai-15-gioi-han-day-so'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/bai-15-gioi-han-day-so');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-giới-hạn-hữu-hạn-của-dãy-số",
+    "title": "I. Giới hạn hữu hạn của dãy số",
+    "level": 2
+  },
+  {
+    "id": "ii-định-lí-về-giới-hạn-hữu-hạn",
+    "title": "II. Định lí về giới hạn hữu hạn",
+    "level": 2
+  },
+  {
+    "id": "iii-tổng-của-cấp-số-nhân-lùi-vô-hạn",
+    "title": "III. Tổng của cấp số nhân lùi vô hạn",
+    "level": 2
+  },
+  {
+    "id": "iv-giới-hạn-vô-cực-của-dãy-số",
+    "title": "IV. Giới hạn vô cực của dãy số",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-giới-hạn-của-dãy-số-dạng-phân-thức",
+    "title": "🔷 Dạng 1: Giới hạn dãy phân thức P(n)/Q(n)",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tính-giới-hạn-dãy-chứa-căn-thức-vô-cùng---vô-cùng",
+    "title": "🔷 Dạng 2: Giới hạn chứa căn thức (∞ - ∞)",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tính-giới-hạn-dãy-số-mũ-q^n",
+    "title": "🔷 Dạng 3: Giới hạn dãy chứa luỹ thừa q^n",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tính-tổng-của-cấp-số-nhân-lùi-vô-hạn",
+    "title": "🔷 Dạng 4: Tổng cấp số nhân lùi vô hạn",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-giới-hạn-hữu-hạn-của-dãy-số">I. Giới hạn hữu hạn của dãy số</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Giới hạn 0 và Giới hạn hữu hạn</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dãy số $(u_n)$ có <strong>giới hạn bằng 0</strong> khi $n \\to +\\infty$ nếu $|u_n|$ có thể nhỏ hơn một số dương bé tùy ý, kể từ một số hạng nào đó trở đi. Kí hiệu: $\\lim_{n \\to +\\infty} u_n = 0$ (viết gọn là $\\lim u_n = 0$).</li>
+      <li>Dãy số $(u_n)$ có <strong>giới hạn là số thực $L$</strong> nếu $\\lim (u_n - L) = 0$, kí hiệu $\\lim u_n = L$.</li>
+    </ul>
+
+    <p><strong>Các giới hạn đặc biệt:</strong></p>
+    <ul>
+      <li>$\\lim \\dfrac{1}{n^k} = 0$ với mọi $k > 0$.</li>
+      <li>$\\lim q^n = 0$ nếu $|q| < 1$.</li>
+      <li>$\\lim c = c$ (với $c$ là hằng số).</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-định-lí-về-giới-hạn-hữu-hạn">II. Định lí về giới hạn hữu hạn</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các phép toán trên giới hạn hữu hạn</div>
+  <div class="content-box__body">
+    <p>Giả sử $\\lim u_n = L$ và $\\lim v_n = M$. Khi đó:</p>
+    <ul>
+      <li>$\\lim (u_n + v_n) = L + M$</li>
+      <li>$\\lim (u_n - v_n) = L - M$</li>
+      <li>$\\lim (u_n \\cdot v_n) = L \\cdot M$</li>
+      <li>$\\lim \\dfrac{u_n}{v_n} = \\dfrac{L}{M}$ (với $M \\ne 0$)</li>
+      <li>Nếu $u_n \\ge 0$ thì $L \\ge 0$ và $\\lim \\sqrt{u_n} = \\sqrt{L}$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tổng-của-cấp-số-nhân-lùi-vô-hạn">III. Tổng của cấp số nhân lùi vô hạn</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức tính Tổng $S$</div>
+  <div class="content-box__body">
+    <p>Cấp số nhân vô hạn $(u_n)$ có công bội $q$ thỏa mãn $|q| < 1$ gọi là <strong>cấp số nhân lùi vô hạn</strong>.</p>
+    <p>Tổng của cấp số nhân lùi vô hạn đó được tính bằng công thức:</p>
+    $$S = u_1 + u_2 + \\dots + u_n + \\dots = \\dfrac{u_1}{1 - q}$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-giới-hạn-vô-cực-của-dãy-số">IV. Giới hạn vô cực của dãy số</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Các giới hạn vô cực cơ bản</div>
+  <div class="content-box__body">
+    <ul>
+      <li>$\\lim n^k = +\\infty$ với $k > 0$.</li>
+      <li>$\\lim q^n = +\\infty$ với $q > 1$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-giới-hạn-của-dãy-số-dạng-phân-thức">🔷 Dạng 1: Giới hạn dãy phân thức $P(n)/Q(n)$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Chia cả tử và mẫu cho $n^k$ với $k$ là số mũ cao nhất của $n$ ở mẫu.</li>
+      <li>Áp dụng các giới hạn cơ bản $\\lim \\dfrac{1}{n^p} = 0$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính giới hạn phân thức)</div>
+  <div class="content-box__body">
+    <p>Tính giới hạn $L = \\lim \\dfrac{3n^2 - 2n + 5}{2n^2 + 7}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cả tử và mẫu cho $n^2$:</p>
+        $$L = \\lim \\dfrac{3 - \\dfrac{2}{n} + \\dfrac{5}{n^2}}{2 + \\dfrac{7}{n^2}} = \\dfrac{3 - 0 + 0}{2 + 0} = \\dfrac{3}{2}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{n^3 + 2n}{5n^2 - 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cả tử và mẫu cho $n^2$:</p>
+        $$L = \\lim \\dfrac{n + \\dfrac{2}{n}}{5 - \\dfrac{1}{n^2}}$$
+        <p>Vì $\\lim \\left(n + \\dfrac{2}{n}\\right) = +\\infty$ và $\\lim \\left(5 - \\dfrac{1}{n^2}\\right) = 5 > 0$, do đó $L = +\\infty$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{4n + 1}{n^2 + 3}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cả tử và mẫu cho $n^2$: $L = \\lim \\dfrac{\\dfrac{4}{n} + \\dfrac{1}{n^2}}{1 + \\dfrac{3}{n^2}} = \\dfrac{0}{1} = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{(2n-1)(n+3)}{n^2 + 5}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tử số $= 2n^2 + 5n - 3$. $L = \\lim \\dfrac{2n^2 + 5n - 3}{n^2 + 5} = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-giới-hạn-dãy-chứa-căn-thức-vô-cùng---vô-cùng">🔷 Dạng 2: Giới hạn chứa căn thức (∞ - ∞)</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Nếu có dạng vô định $\\infty - \\infty$, nhân liên hợp:
+        $$\\sqrt{A} - \\sqrt{B} = \\dfrac{A - B}{\\sqrt{A} + \\sqrt{B}}$$
+      </li>
+      <li>Sau khi nhân liên hợp, chia tử và mẫu cho bậc cao nhất của $n$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Nhân liên hợp)</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\left(\\sqrt{n^2 + 2n} - n\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhân liên hợp với biểu thức $\\sqrt{n^2 + 2n} + n$:</p>
+        $$L = \\lim \\dfrac{(n^2 + 2n) - n^2}{\\sqrt{n^2 + 2n} + n} = \\lim \\dfrac{2n}{\\sqrt{n^2 + 2n} + n}$$
+        <p>Chia cả tử và mẫu cho $n$:</p>
+        $$L = \\lim \\dfrac{2}{\\sqrt{1 + \\dfrac{2}{n}} + 1} = \\dfrac{2}{\\sqrt{1} + 1} = 1$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\left(\\sqrt{4n^2 + n} - 2n\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$$L = \\lim \\dfrac{(4n^2 + n) - 4n^2}{\\sqrt{4n^2 + n} + 2n} = \\lim \\dfrac{n}{\\sqrt{4n^2 + n} + 2n} = \\lim \\dfrac{1}{\\sqrt{4 + \\dfrac{1}{n}} + 2} = \\dfrac{1}{2 + 2} = \\dfrac{1}{4}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\left(\\sqrt{n^2 + 4} - n\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\lim \\dfrac{4}{\\sqrt{n^2 + 4} + n} = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\sqrt{n+1} - \\sqrt{n}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\lim \\dfrac{1}{\\sqrt{n+1} + \\sqrt{n}} = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-giới-hạn-dãy-số-mũ-q^n">🔷 Dạng 3: Giới hạn dãy chứa luỹ thừa $q^n$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Chia cả tử và mẫu cho $c^n$ với $c$ là cơ số lớn nhất ở mẫu.</li>
+      <li>Áp dụng $\\lim q^n = 0$ nếu $|q| < 1$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{3 \\cdot 2^n - 5^n}{2 \\cdot 5^n + 4^n}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cả tử và mẫu cho $5^n$:</p>
+        $$L = \\lim \\dfrac{3 \\cdot \\left(\\dfrac{2}{5}\\right)^n - 1}{2 + \\left(\\dfrac{4}{5}\\right)^n} = \\dfrac{3(0) - 1}{2 + 0} = -\\dfrac{1}{2}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{3^n + 1}{2^n - 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cả tử và mẫu cho $2^n$:</p>
+        $$L = \\lim \\dfrac{\\left(\\dfrac{3}{2}\\right)^n + \\left(\\dfrac{1}{2}\\right)^n}{1 - \\left(\\dfrac{1}{2}\\right)^n}$$
+        <p>Vì $\\lim \\left(\\dfrac{3}{2}\\right)^n = +\\infty \\Rightarrow L = +\\infty$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{4^n + 2^n}{4^n - 3^n}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cho $4^n$: $L = \\lim \\dfrac{1 + (2/4)^n}{1 - (3/4)^n} = \\dfrac{1}{1} = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim \\dfrac{2^{n+1} + 3^n}{3^{n+1} - 2^n}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chia cho $3^n$: $L = \\lim \\dfrac{2(2/3)^n + 1}{3 - (2/3)^n} = \\dfrac{1}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tính-tổng-của-cấp-số-nhân-lùi-vô-hạn">🔷 Dạng 4: Tổng cấp số nhân lùi vô hạn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Xác định số hạng đầu $u_1$ và công bội $q$.</li>
+      <li>Kiểm tra $|q| < 1$.</li>
+      <li>Tính $S = \\dfrac{u_1}{1 - q}$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính tổng $S = 1 - \\dfrac{1}{2} + \\dfrac{1}{4} - \\dfrac{1}{8} + \\dots + \\left(-\\dfrac{1}{2}\\right)^n + \\dots$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số hạng đầu $u_1 = 1$, công bội $q = -\\dfrac{1}{2}$ có $|q| = \\dfrac{1}{2} < 1$.</p>
+        <p>• Tổng $S = \\dfrac{u_1}{1 - q} = \\dfrac{1}{1 - \\left(-\\dfrac{1}{2}\\right)} = \\dfrac{1}{\\dfrac{3}{2}} = \\dfrac{2}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Biểu diễn số thập phân vô hạn tuần hoàn $0.333\\dots = 0.(3)$ dưới dạng phân số.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$0.(3) = 0.3 + 0.03 + 0.003 + \\dots = \\dfrac{3}{10} + \\dfrac{3}{100} + \\dfrac{3}{1000} + \\dots$</p>
+        <p>Đây là tổng cấp số nhân lùi vô hạn với $u_1 = \\dfrac{3}{10}, q = \\dfrac{1}{10}$.</p>
+        $$S = \\dfrac{\\dfrac{3}{10}}{1 - \\dfrac{1}{10}} = \\dfrac{3}{9} = \\dfrac{1}{3}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Tính $S = 2 + \\dfrac{2}{3} + \\dfrac{2}{9} + \\dots + \\dfrac{2}{3^n} + \\dots$</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 2, q = 1/3 \\Rightarrow S = \\dfrac{2}{1 - 1/3} = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Đổi số thập phân vô hạn tuần hoàn $0.666\\dots = 0.(6)$ sang phân số.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 0.6, q = 0.1 \\Rightarrow S = \\dfrac{0.6}{0.9} = \\dfrac{2}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Giới hạn của dãy số (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Tính $L = \\lim \\dfrac{5n^2 - 3n + 1}{2n^2 + 4}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\dfrac{5}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tính $L = \\lim \\dfrac{n^2 + 1}{3n^3 + 2n}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$L = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tính $L = \\lim \\left(\\sqrt{n^2 + 6n} - n\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\lim \\dfrac{6n}{\\sqrt{n^2+6n} + n} = 3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính $L = \\lim \\left(\\sqrt{9n^2 + 3n} - 3n\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\lim \\dfrac{3n}{\\sqrt{9n^2+3n} + 3n} = \\dfrac{3}{6} = \\dfrac{1}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tính $L = \\lim \\dfrac{5 \\cdot 3^n - 4^n}{2 \\cdot 4^n + 3^n}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Chia $4^n \\Rightarrow L = -\\dfrac{1}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính tổng $S = 1 + \\dfrac{1}{5} + \\dfrac{1}{25} + \\dots + \\dfrac{1}{5^n} + \\dots$</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 1, q = 1/5 \\Rightarrow S = \\dfrac{1}{1 - 1/5} = \\dfrac{5}{4}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tính $L = \\lim \\left(n^3 - 2n^2 + 1\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$L = +\\infty$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Đổi $0.(12) = 0.121212\\dots$ ra phân số tối giản.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 0.12, q = 0.01 \\Rightarrow S = \\dfrac{0.12}{0.99} = \\dfrac{12}{99} = \\dfrac{4}{33}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tính $L = \\lim \\dfrac{1 + 2 + 3 + \\dots + n}{n^2 + 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tử số $= \\dfrac{n(n+1)}{2}$. $L = \\lim \\dfrac{n^2 + n}{2n^2 + 2} = \\dfrac{1}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu $\\lim u_n = 2$ và $\\lim v_n = -3$ thì $\\lim (3u_n - 2v_n)$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$3(2) - 2(-3) = 6 + 6 = 12$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 15: Giới hạn của dãy số'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Giới hạn của dãy số'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương V: Giới hạn. Hàm số liên tục'}
+  activeSlug="chuong-5/bai-15-gioi-han-day-so"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Giới hạn của dãy số. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Giới hạn dãy số</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-4/on-tap-chuong-4/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương IV</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-5/bai-16-gioi-han-ham-so/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 16: Giới hạn của hàm số</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

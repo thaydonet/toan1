@@ -1,0 +1,562 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Ôn tập chương 1 - Toán 6"
+description: "Ôn tập toàn bộ kiến thức chương 1 Toán 6 KNTT với lý thuyết, luyện tập, trắc nghiệm và bài tập tự luận"
+grade: "Lớp 6"
+chapter: "Chương I: Tập hợp các số tự nhiên"
+currentSlug: "lop6/bai-on-tap-chuong-1"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tập hợp các số tự nhiên nhỏ hơn 5 có bao nhiêu phần tử?",
+    option_a: "$5$",
+    option_b: "$4$",
+    option_c: "$6$",
+    option_d: "$3$",
+    correct_option: "A",
+    explanation: "Các số tự nhiên nhỏ hơn 5 là: 0, 1, 2, 3, 4. Có 5 phần tử.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số 2024 chia hết cho số nào?",
+    option_a: "$2$",
+    option_b: "$3$",
+    option_c: "$5$",
+    option_d: "$9$",
+    correct_option: "A",
+    explanation: "2024 có chữ số tận cùng là 4 (chẵn) nên chia hết cho 2.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giá trị của $2^3 + 3^2 - 4^1$ là:",
+    option_a: "$13$",
+    option_b: "$15$",
+    option_c: "$11$",
+    option_d: "$17$",
+    correct_option: "A",
+    explanation: "$2^3 + 3^2 - 4^1 = 8 + 9 - 4 = 13$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân tích 60 thành thừa số nguyên tố là:",
+    option_a: "$2^2 \\times 3 \\times 5$",
+    option_b: "$2 \\times 3^2 \\times 5$",
+    option_c: "$2^3 \\times 3 \\times 5$",
+    option_d: "$2 \\times 3 \\times 5^2$",
+    correct_option: "A",
+    explanation: "$60 = 4 \\times 15 = 2^2 \\times 3 \\times 5$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của $2 \\times 3^2 + 4 \\times 5 - 10 \\div 2$ là:",
+    option_a: "$33$",
+    option_b: "$38$",
+    option_c: "$28$",
+    option_d: "$43$",
+    correct_option: "A",
+    explanation: "$2 \\times 9 + 20 - 5 = 18 + 20 - 5 = 33$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số 135 chia hết cho những số nào?",
+    option_a: "$3$ và $5$",
+    option_b: "$2$ và $5$",
+    option_c: "$2$ và $3$",
+    option_d: "$2$, $3$ và $5$",
+    correct_option: "A",
+    explanation: "135 có tổng chữ số là 9 (chia hết cho 3) và tận cùng là 5 (chia hết cho 5).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong các số 2, 3, 4, 5, 6, những số nào là số nguyên tố?",
+    option_a: "$2, 3, 5$",
+    option_b: "$2, 4, 6$",
+    option_c: "$3, 4, 5$",
+    option_d: "$4, 5, 6$",
+    correct_option: "A",
+    explanation: "Số nguyên tố chỉ có 2 ước là 1 và chính nó. Vậy 2, 3, 5 là số nguyên tố.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tập hợp con của $\\{1, 2, 3\\}$ là:",
+    option_a: "$\\{1, 2\\}$",
+    option_b: "$\\{1, 2, 3, 4\\}$",
+    option_c: "$\\{4, 5\\}$",
+    option_d: "$\\{2, 3, 4\\}$",
+    correct_option: "A",
+    explanation: "$\\{1, 2\\}$ là tập con vì mọi phần tử của nó đều thuộc $\\{1, 2, 3\\}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Sắp xếp theo thứ tự tăng dần: 1005, 1050, 1500, 1055",
+    option_a: "$1005 < 1050 < 1055 < 1500$",
+    option_b: "$1005 < 1055 < 1050 < 1500$",
+    option_c: "$1050 < 1005 < 1055 < 1500$",
+    option_d: "$1005 < 1050 < 1500 < 1055$",
+    correct_option: "A",
+    explanation: "So sánh từng chữ số từ trái sang phải: 1005 < 1050 < 1055 < 1500",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số 2024 được phân tích thành thừa số nguyên tố là:",
+    option_a: "$2^3 \\times 11 \\times 23$",
+    option_b: "$2^2 \\times 11 \\times 46$",
+    option_c: "$2 \\times 1012$",
+    option_d: "$2^3 \\times 253$",
+    correct_option: "A",
+    explanation: "$2024 = 8 \\times 253 = 8 \\times 11 \\times 23 = 2^3 \\times 11 \\times 23$",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Ôn tập chương 1 — Tập hợp và Số tự nhiên</h3>
+
+Chương 1 là nền tảng quan trọng của toán học lớp 6. Hãy cùng ôn tập lại toàn bộ kiến thức để chuẩn bị tốt cho các chương tiếp theo!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📚</div>
+    <strong>Tập hợp</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Khái niệm cơ bản</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔢</div>
+    <strong>Số tự nhiên</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Phép tính cơ bản</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">⚡</div>
+    <strong>Lũy thừa</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Chia hết & Nguyên tố</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="ly-thuyet">📖 I. LÝ THUYẾT</h3>
+
+<h4 id="tap-hop">1. Tập hợp</h4>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Tập hợp là một nhóm các đối tượng được xác định rõ ràng. Mỗi đối tượng gọi là một phần tử.
+
+**Ký hiệu:**
+- $\in$ : thuộc (phần tử thuộc tập hợp)
+- $\notin$ : không thuộc
+- $\subset$ : tập con
+- $\emptyset$ : tập hợp rỗng
+
+</div>
+
+**Cách viết tập hợp:**
+- Liệt kê: $A = \{1, 2, 3, 4, 5\}$
+- Chỉ ra tính chất: $A = \{x \mid x \text{ là số tự nhiên}, x < 6\}$
+
+<h4 id="so-tu-nhien">2. Số tự nhiên</h4>
+
+<div class="box-dinh-ly">
+
+**Tập hợp số tự nhiên:** $\mathbb{N} = \{0, 1, 2, 3, ...\}$
+
+**Tập hợp số tự nhiên khác 0:** $\mathbb{N}^* = \{1, 2, 3, ...\}$
+
+</div>
+
+<h4 id="phep-cong-tru">3. Phép cộng và phép trừ</h4>
+
+**Tính chất:**
+- Giao hoán: $a + b = b + a$
+- Kết hợp: $(a + b) + c = a + (b + c)$
+- Phần tử trung hòa: $a + 0 = a$
+- Phép trừ: $a - b = c \Leftrightarrow a = b + c$ (với $a \geq b$)
+
+<h4 id="phep-nhan-chia">4. Phép nhân và phép chia</h4>
+
+**Tính chất phép nhân:**
+- Giao hoán: $a \times b = b \times a$
+- Kết hợp: $(a \times b) \times c = a \times (b \times c)$
+- Phân phối: $a \times (b + c) = a \times b + a \times c$
+
+**Phép chia:**
+- Chia hết: $a \vdots b$ nếu $a = b \times q$
+- Chia có dư: $a = b \times q + r$ (với $0 \leq r < b$)
+
+<h4 id="luy-thua">5. Lũy thừa</h4>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** $a^n = \underbrace{a \times a \times ... \times a}_{n \text{ lần}}$
+
+**Quy ước:** $a^1 = a$, $a^0 = 1$ (với $a \neq 0$)
+
+**Tính chất:**
+- $a^m \times a^n = a^{m+n}$
+- $(a^m)^n = a^{mn}$
+- $(a \times b)^n = a^n \times b^n$
+
+</div>
+
+<h4 id="thu-tu-phep-tinh">6. Thứ tự thực hiện phép tính</h4>
+
+**Quy tắc:** Lũy thừa → Nhân, chia (từ trái sang phải) → Cộng, trừ (từ trái sang phải)
+
+**Dấu ngoặc:** Tính trong ngoặc trước (ngoặc tròn → ngoặc vuông → ngoặc nhọn)
+
+<h4 id="dau-hieu-chia-het">7. Dấu hiệu chia hết</h4>
+
+<div class="box-dinh-ly">
+
+- **Chia hết cho 2:** Chữ số tận cùng là 0, 2, 4, 6, 8
+- **Chia hết cho 5:** Chữ số tận cùng là 0 hoặc 5
+- **Chia hết cho 3:** Tổng các chữ số chia hết cho 3
+- **Chia hết cho 9:** Tổng các chữ số chia hết cho 9
+
+</div>
+
+<h4 id="so-nguyen-to">8. Số nguyên tố và hợp số</h4>
+
+**Số nguyên tố:** Số tự nhiên lớn hơn 1, chỉ có hai ước là 1 và chính nó.
+
+**Hợp số:** Số tự nhiên lớn hơn 1, có nhiều hơn hai ước.
+
+**Phân tích thành thừa số nguyên tố:** Viết số dưới dạng tích của các số nguyên tố.
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap">📝 II. LUYỆN TẬP - TRẮC NGHIỆM</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 III. BÀI TẬP TỰ LUẬN</h3>
+
+<h4 id="bai-1">Bài 1: Tập hợp</h4>
+
+Cho tập hợp $A = \{x \mid x \text{ là số tự nhiên}, x < 5\}$
+
+a) Liệt kê các phần tử của tập hợp $A$
+
+b) Tập hợp $A$ có bao nhiêu phần tử?
+
+c) Số 4 có thuộc $A$ không?
+
+d) Số 5 có thuộc $A$ không?
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) $A = \{0, 1, 2, 3, 4\}$
+
+b) Tập hợp $A$ có 5 phần tử
+
+c) Có, $4 \in A$
+
+d) Không, $5 \notin A$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-2">Bài 2: So sánh và sắp xếp</h4>
+
+Sắp xếp các số sau theo thứ tự tăng dần: 2024, 2042, 2204, 2402, 2420
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+So sánh từng chữ số từ trái sang phải:
+
+$$2024 < 2042 < 2204 < 2402 < 2420$$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-3">Bài 3: Phép tính cơ bản</h4>
+
+Tính giá trị của biểu thức:
+
+a) $25 \times 4 + 150 \div 6$
+
+b) $(120 - 20) \times 3 - 100$
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) $25 \times 4 + 150 \div 6 = 100 + 25 = 125$
+
+b) $(120 - 20) \times 3 - 100 = 100 \times 3 - 100 = 300 - 100 = 200$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-4">Bài 4: Lũy thừa</h4>
+
+Tính:
+
+a) $2^3 + 3^2 - 4^1$
+
+b) $5^2 \times 2 - 10$
+
+c) $(2 + 3)^2 - 2^2$
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) $2^3 + 3^2 - 4^1 = 8 + 9 - 4 = 13$
+
+b) $5^2 \times 2 - 10 = 25 \times 2 - 10 = 50 - 10 = 40$
+
+c) $(2 + 3)^2 - 2^2 = 5^2 - 4 = 25 - 4 = 21$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-5">Bài 5: Thứ tự thực hiện phép tính</h4>
+
+Tính giá trị của biểu thức: $2 \times 3^2 + 4 \times 5 - 10 \div 2$
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+$$2 \times 3^2 + 4 \times 5 - 10 \div 2$$
+$$= 2 \times 9 + 4 \times 5 - 10 \div 2 \text{ (tính lũy thừa)}$$
+$$= 18 + 20 - 5 \text{ (tính nhân, chia)}$$
+$$= 38 - 5 = 33$$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-6">Bài 6: Dấu hiệu chia hết</h4>
+
+Trong các số 120, 135, 246, 350, 405, hãy tìm:
+
+a) Các số chia hết cho 2
+
+b) Các số chia hết cho 5
+
+c) Các số chia hết cho 3
+
+d) Các số chia hết cho cả 2 và 5
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) Chia hết cho 2: $120, 246, 350$
+
+b) Chia hết cho 5: $120, 135, 350, 405$
+
+c) Chia hết cho 3: $120, 135, 246, 405$
+
+d) Chia hết cho cả 2 và 5: $120, 350$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-7">Bài 7: Phân tích thành thừa số nguyên tố</h4>
+
+Phân tích các số sau thành thừa số nguyên tố:
+
+a) $60$
+
+b) $84$
+
+c) $100$
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) $60 = 2^2 \times 3 \times 5$
+
+b) $84 = 2^2 \times 3 \times 7$
+
+c) $100 = 2^2 \times 5^2$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-8">Bài 8: Bài toán thực tế</h4>
+
+Một cửa hàng bán sách có 5000 cuốn sách. Ngày thứ nhất bán được 1250 cuốn, ngày thứ hai bán được 1380 cuốn. Hỏi:
+
+a) Tổng số sách bán được trong hai ngày là bao nhiêu?
+
+b) Sau hai ngày, cửa hàng còn lại bao nhiêu cuốn sách?
+
+c) Nếu muốn chia đều số sách còn lại thành 10 phần bằng nhau, mỗi phần có bao nhiêu cuốn?
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) Tổng số sách bán được: $1250 + 1380 = 2630$ (cuốn)
+
+b) Số sách còn lại: $5000 - 2630 = 2370$ (cuốn)
+
+c) Mỗi phần có: $2370 \div 10 = 237$ (cuốn)
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-9">Bài 9: Bài toán kết hợp (Câu lớn)</h4>
+
+Một nhà máy sản xuất đồ chơi có 4 dây chuyền sản xuất:
+- Dây chuyền 1: 250 sản phẩm/ngày
+- Dây chuyền 2: 300 sản phẩm/ngày
+- Dây chuyền 3: 280 sản phẩm/ngày
+- Dây chuyền 4: 270 sản phẩm/ngày
+
+a) Tổng sản phẩm sản xuất trong 1 ngày là bao nhiêu?
+
+b) Trong 5 ngày, nhà máy sản xuất được bao nhiêu sản phẩm?
+
+c) Nếu mỗi hộp chứa 20 sản phẩm, 5 ngày sản xuất được bao nhiêu hộp?
+
+d) Dây chuyền 1 sản xuất ít hơn dây chuyền 2 bao nhiêu sản phẩm/ngày?
+
+e) Nếu muốn sản xuất 10000 sản phẩm, cần bao nhiêu ngày?
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) Tổng sản phẩm/ngày: $250 + 300 + 280 + 270 = 1100$ (sản phẩm)
+
+b) Trong 5 ngày: $1100 \times 5 = 5500$ (sản phẩm)
+
+c) Số hộp: $5500 \div 20 = 275$ (hộp)
+
+d) Chênh lệch: $300 - 250 = 50$ (sản phẩm/ngày)
+
+e) Số ngày cần: $10000 \div 1100 \approx 9,09$ ngày, tức cần **10 ngày**
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-10">Bài 10: Bài toán nâng cao (Câu lớn)</h4>
+
+Một trường học có 3 lớp 6. Lớp 6A có 40 học sinh, lớp 6B có 38 học sinh, lớp 6C có 42 học sinh.
+
+a) Tổng số học sinh của ba lớp là bao nhiêu?
+
+b) Nếu chia đều các học sinh thành các nhóm có 5 học sinh mỗi nhóm, được bao nhiêu nhóm?
+
+c) Nếu chia thành các nhóm có 6 học sinh mỗi nhóm, được bao nhiêu nhóm và còn dư bao nhiêu học sinh?
+
+d) Nếu chia thành các nhóm có 8 học sinh mỗi nhóm, được bao nhiêu nhóm và còn dư bao nhiêu học sinh?
+
+e) Tìm số học sinh tối đa của mỗi nhóm sao cho có thể chia đều ba lớp thành các nhóm bằng nhau (gợi ý: tìm ƯCLN của 40, 38, 42).
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) Tổng số học sinh: $40 + 38 + 42 = 120$ (học sinh)
+
+b) Chia thành nhóm 5 học sinh: $120 \div 5 = 24$ (nhóm)
+
+c) Chia thành nhóm 6 học sinh: $120 \div 6 = 20$ (nhóm), dư 0 học sinh
+
+d) Chia thành nhóm 8 học sinh: $120 \div 8 = 15$ (nhóm), dư 0 học sinh
+
+e) ƯCLN(40, 38, 42) = 2, nên mỗi nhóm tối đa **2 học sinh**
+
+</div>
+</details>
+
+</VanDung>
+
+<GhiNho>
+
+<h3 id="ghi-nho">💡 Những điều cần ghi nhớ</h3>
+
+- **Tập hợp**: nhóm các đối tượng xác định rõ ràng
+- **Ký hiệu**: $\in$ (thuộc), $\notin$ (không thuộc), $\subset$ (tập con)
+- **Số tự nhiên**: $\mathbb{N} = \{0, 1, 2, 3, ...\}$
+- **Phép tính**: Tuân theo thứ tự: Lũy thừa → Nhân, chia → Cộng, trừ
+- **Dấu hiệu chia hết**: Nhớ dấu hiệu cho 2, 3, 5, 9
+- **Số nguyên tố**: Chỉ có 2 ước là 1 và chính nó
+- **Phân tích thành thừa số nguyên tố**: Viết số dưới dạng tích của các số nguyên tố
+
+</GhiNho>

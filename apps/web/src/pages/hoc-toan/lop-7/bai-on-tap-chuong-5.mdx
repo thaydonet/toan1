@@ -1,0 +1,507 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Ôn tập chương 5 - Toán 7"
+description: "Ôn tập toàn bộ kiến thức chương 5 Toán 7 KNTT: Thu thập và biểu diễn dữ liệu, biểu đồ hình quạt, biểu đồ đoạn thẳng"
+grade: "Lớp 7"
+chapter: "Chương V: Thu thập và biểu diễn dữ liệu"
+currentSlug: "lop7/bai-on-tap-chuong-5"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong5Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong5Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Dữ liệu là:",
+    option_a: "Thông tin được thu thập từ các cuộc điều tra, thí nghiệm",
+    option_b: "Chỉ là những con số",
+    option_c: "Chỉ là những chữ cái",
+    option_d: "Không có ý nghĩa",
+    correct_option: "A",
+    explanation: "Dữ liệu là thông tin được thu thập từ các cuộc điều tra, thí nghiệm",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ hình quạt tròn được sử dụng để:",
+    option_a: "Biểu diễn tỉ lệ phần trăm của các thành phần trong một tổng thể",
+    option_b: "Biểu diễn sự thay đổi theo thời gian",
+    option_c: "Biểu diễn tần số của dữ liệu",
+    option_d: "Biểu diễn mối quan hệ giữa hai biến",
+    correct_option: "A",
+    explanation: "Biểu đồ hình quạt tròn biểu diễn tỉ lệ phần trăm của các thành phần",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ đoạn thẳng được sử dụng để:",
+    option_a: "Biểu diễn sự thay đổi của dữ liệu theo thời gian",
+    option_b: "Biểu diễn tỉ lệ phần trăm",
+    option_c: "Biểu diễn tần số",
+    option_d: "Biểu diễn mối quan hệ giữa hai biến",
+    correct_option: "A",
+    explanation: "Biểu đồ đoạn thẳng biểu diễn sự thay đổi theo thời gian",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tần số của một giá trị là:",
+    option_a: "Số lần giá trị đó xuất hiện trong dữ liệu",
+    option_b: "Giá trị lớn nhất trong dữ liệu",
+    option_c: "Giá trị nhỏ nhất trong dữ liệu",
+    option_d: "Trung bình cộng của dữ liệu",
+    correct_option: "A",
+    explanation: "Tần số là số lần giá trị đó xuất hiện",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tần số tương đối của một giá trị là:",
+    option_a: "Tỉ số giữa tần số và tổng số dữ liệu",
+    option_b: "Tần số chia cho 2",
+    option_c: "Tần số nhân với 2",
+    option_d: "Tần số cộng với tổng số dữ liệu",
+    correct_option: "A",
+    explanation: "Tần số tương đối = $\\frac{\\text{Tần số}}{\\text{Tổng số dữ liệu}}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trung bình cộng của dữ liệu được tính bằng:",
+    option_a: "Tổng các giá trị chia cho số lượng giá trị",
+    option_b: "Giá trị lớn nhất trừ giá trị nhỏ nhất",
+    option_c: "Giá trị xuất hiện nhiều nhất",
+    option_d: "Giá trị ở giữa khi sắp xếp theo thứ tự",
+    correct_option: "A",
+    explanation: "Trung bình cộng = $\\frac{\\text{Tổng các giá trị}}{\\text{Số lượng giá trị}}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số trung vị là:",
+    option_a: "Giá trị ở giữa khi sắp xếp dữ liệu theo thứ tự",
+    option_b: "Giá trị xuất hiện nhiều nhất",
+    option_c: "Trung bình cộng của dữ liệu",
+    option_d: "Giá trị lớn nhất",
+    correct_option: "A",
+    explanation: "Số trung vị là giá trị ở giữa khi sắp xếp theo thứ tự",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Mốt của dữ liệu là:",
+    option_a: "Giá trị xuất hiện nhiều nhất",
+    option_b: "Giá trị ở giữa",
+    option_c: "Trung bình cộng",
+    option_d: "Giá trị lớn nhất",
+    correct_option: "A",
+    explanation: "Mốt là giá trị xuất hiện nhiều nhất trong dữ liệu",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Bảng tần số được sử dụng để:",
+    option_a: "Tổng hợp và đếm số lần xuất hiện của mỗi giá trị",
+    option_b: "Biểu diễn sự thay đổi theo thời gian",
+    option_c: "Tính trung bình cộng",
+    option_d: "Tìm giá trị lớn nhất",
+    correct_option: "A",
+    explanation: "Bảng tần số tổng hợp số lần xuất hiện của mỗi giá trị",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ cột được sử dụng để:",
+    option_a: "So sánh các giá trị khác nhau",
+    option_b: "Biểu diễn tỉ lệ phần trăm",
+    option_c: "Biểu diễn sự thay đổi theo thời gian",
+    option_d: "Tính trung bình cộng",
+    correct_option: "A",
+    explanation: "Biểu đồ cột dùng để so sánh các giá trị khác nhau",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+];
+
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Ôn tập chương 5 — Thu thập và biểu diễn dữ liệu</h3>
+
+Chương 5 giới thiệu cách thu thập, tổ chức và biểu diễn dữ liệu. Hãy cùng ôn tập lại toàn bộ kiến thức!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Dữ liệu</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Thu thập, tổ chức</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📈</div>
+    <strong>Biểu đồ</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Hình quạt, đoạn thẳng</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔢</div>
+    <strong>Thống kê</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Trung bình, trung vị, mốt</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="ly-thuyet">📖 I. LÝ THUYẾT</h3>
+
+<h4 id="du-lieu">1. Dữ liệu</h4>
+
+**Định nghĩa:** Dữ liệu là thông tin được thu thập từ các cuộc điều tra, thí nghiệm hoặc quan sát.
+
+**Cách thu thập dữ liệu:**
+- Điều tra trực tiếp
+- Điều tra gián tiếp
+- Thí nghiệm
+- Quan sát
+
+<h4 id="tan-so">2. Tần số và tần số tương đối</h4>
+
+**Tần số:** Số lần một giá trị xuất hiện trong dữ liệu.
+
+**Tần số tương đối:** 
+$$\text{Tần số tương đối} = \frac{\text{Tần số}}{\text{Tổng số dữ liệu}}$$
+
+**Bảng tần số:** Bảng tổng hợp số lần xuất hiện của mỗi giá trị.
+
+<h4 id="trung-binh-cong">3. Trung bình cộng</h4>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Trung bình cộng của dữ liệu là:
+
+$$\bar{x} = \frac{x_1 + x_2 + ... + x_n}{n}$$
+
+(với $x_1, x_2, ..., x_n$ là các giá trị dữ liệu, $n$ là số lượng giá trị)
+
+</div>
+
+<h4 id="so-trung-vi">4. Số trung vị</h4>
+
+**Định nghĩa:** Số trung vị là giá trị ở giữa khi sắp xếp dữ liệu theo thứ tự tăng dần (hoặc giảm dần).
+
+**Cách tìm:**
+- Nếu số lượng dữ liệu là lẻ: Trung vị là giá trị ở giữa
+- Nếu số lượng dữ liệu là chẵn: Trung vị là trung bình cộng của hai giá trị ở giữa
+
+<h4 id="mot">5. Mốt</h4>
+
+**Định nghĩa:** Mốt là giá trị xuất hiện nhiều nhất trong dữ liệu.
+
+**Lưu ý:** Một dữ liệu có thể có một mốt, nhiều mốt hoặc không có mốt.
+
+<h4 id="bieu-do-hinh-quat">6. Biểu đồ hình quạt tròn</h4>
+
+**Định nghĩa:** Biểu đồ hình quạt tròn biểu diễn tỉ lệ phần trăm của các thành phần trong một tổng thể.
+
+**Cách vẽ:**
+- Tính tỉ lệ phần trăm của mỗi thành phần
+- Tính góc ở tâm: Góc = Tỉ lệ % × 360°
+- Vẽ các hình quạt tương ứng
+
+<h4 id="bieu-do-doan-thang">7. Biểu đồ đoạn thẳng</h4>
+
+**Định nghĩa:** Biểu đồ đoạn thẳng biểu diễn sự thay đổi của dữ liệu theo thời gian.
+
+**Cách vẽ:**
+- Vẽ hai trục: trục hoành (thời gian), trục tung (giá trị)
+- Đánh dấu các điểm tương ứng
+- Nối các điểm bằng các đoạn thẳng
+
+<h4 id="bieu-do-cot">8. Biểu đồ cột</h4>
+
+**Định nghĩa:** Biểu đồ cột dùng để so sánh các giá trị khác nhau.
+
+**Cách vẽ:**
+- Vẽ hai trục: trục hoành (các danh mục), trục tung (giá trị)
+- Vẽ các cột hình chữ nhật tương ứng với mỗi giá trị
+
+</KhamPha>
+
+<VanDung title="II. Các dạng toán ôn tập và Phương pháp giải">
+
+<h3 id="cac-dang-toan">🧩 II. Các dạng toán ôn tập và Phương pháp giải</h3>
+
+<h4 id="dang-1">Dạng 1: Phân loại dữ liệu và kiểm tra tính hợp lý của dữ liệu</h4>
+
+**Phương pháp:** 
+- Phân biệt dữ liệu định tính (chữ, tên, nhãn) và định lượng (số đo, số đếm).
+- Kiểm tra dữ liệu xem có vi phạm các quy tắc thực tế hay không (như số phần trăm tổng khác 100%, số âm cho chiều cao/điểm số...).
+
+**Ví dụ 1.1:** Kết quả điều tra sở thích phương tiện đi học của 40 học sinh: Xe đạp (18), Đi bộ (10), Xe buýt (8), Xe máy (4). 
+- a) Dữ liệu thu được thuộc loại định tính hay định lượng?
+- b) Kiểm tra xem tổng số liệu có hợp lý với tổng số học sinh không.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+
+- a) Dữ liệu tên phương tiện (xe đạp, đi bộ, xe buýt, xe máy) là dữ liệu định tính.
+- b) Tổng số học sinh trong điều tra là $18 + 10 + 8 + 4 = 40$ học sinh. Số liệu hoàn toàn hợp lý!
+
+</details>
+
+---
+
+<h4 id="dang-2">Dạng 2: Phân tích biểu đồ hình quạt tròn</h4>
+
+**Phương pháp:** 
+- Tính số lượng từng thành phần: $\text{Số lượng} = N \times \frac{\%}{100}$.
+- Góc ở tâm tương ứng: $\text{Góc} = \% \times 3.6^\circ$.
+
+**Ví dụ 2.1:** Một trường học có 600 học sinh. Biểu đồ quạt tròn cho biết tỉ lệ tham gia các câu lạc bộ: Thể thao (40%), Nghệ thuật (30%), Học thuật (20%), Kỹ năng (10%). Tính số học sinh tham gia CLB Thể thao và CLB Nghệ thuật.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+
+- Số học sinh CLB Thể thao: $600 \times 40\% = 240$ (học sinh).
+- Số học sinh CLB Nghệ thuật: $600 \times 30\% = 180$ (học sinh).
+
+</details>
+
+---
+
+<h4 id="dang-3">Dạng 3: Đọc và phân tích biểu đồ đoạn thẳng</h4>
+
+**Phương pháp:** Nhận xét xu hướng tăng, giảm, điểm cao nhất, điểm thấp nhất và khoảng biến động lớn nhất trên biểu đồ chuỗi thời gian.
+
+**Ví dụ 3.1:** Nhiệt độ trung bình trong 5 ngày liên tiếp: T2 ($25^\circ\text{C}$), T3 ($27^\circ\text{C}$), T4 ($32^\circ\text{C}$), T5 ($28^\circ\text{C}$), T6 ($24^\circ\text{C}$). Tính biên độ chênh lệch giữa ngày nóng nhất và ngày mát nhất.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+
+- Ngày nóng nhất: Thứ 4 ($32^\circ\text{C}$).
+- Ngày mát nhất: Thứ 6 ($24^\circ\text{C}$).
+- Chênh lệch: $32 - 24 = 8^\circ\text{C}$.
+
+</details>
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac">🎮 I. THỰC HÀNH TƯƠNG TÁC</h3>
+
+Hãy chọn đáp án đúng để ôn lại các kiến thức trọng tâm của Chương 5!
+
+<OnTapChuong5Interactive />
+
+</LuyenTap>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap">📝 II. LUYỆN TẬP - TRẮC NGHIỆM</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Bài toán (Dự án xanh - Khảo sát và Phân tích rác thải trường học):**
+Đội thanh niên xung kích trường THCS Hoa Sen tiến hành khảo sát phân loại rác thải thu gom trong 1 tuần:
+- Rác hữu cơ (thức ăn dư thừa, lá cây): 120 kg (40%)
+- Rác tái chế (giấy, vỏ chai nhựa, lon nhôm): 150 kg (50%)
+- Rác nguy hại/khác: 30 kg (10%)
+
+a) Lập bảng thống kê và tính góc ở tâm biểu diễn rác tái chế trên biểu đồ hình quạt tròn.
+   *Giải:* Góc ở tâm rác tái chế $= 50\% \times 360^\circ = 180^\circ$.
+b) Nhóm nghiên cứu nhận định rằng lượng rác tái chế chiếm một nửa tổng lượng rác thải. Nhận định này có chính xác không?
+   *Giải:* Đúng, vì $150 / (120 + 150 + 30) = 150 / 300 = 50\%$ (đúng một nửa).
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+<h3 id="ghi-nho">💡 Những điều cần ghi nhớ</h3>
+
+- **Dữ liệu**: Thông tin được thu thập từ điều tra, thí nghiệm
+- **Tần số**: Số lần giá trị xuất hiện
+- **Tần số tương đối**: $\frac{\text{Tần số}}{\text{Tổng số dữ liệu}}$
+- **Trung bình cộng**: $\bar{x} = \frac{\text{Tổng các giá trị}}{\text{Số lượng giá trị}}$
+- **Số trung vị**: Giá trị ở giữa khi sắp xếp theo thứ tự
+- **Mốt**: Giá trị xuất hiện nhiều nhất
+- **Biểu đồ hình quạt**: Biểu diễn tỉ lệ phần trăm
+- **Biểu đồ đoạn thẳng**: Biểu diễn sự thay đổi theo thời gian
+- **Góc ở tâm**: Tỉ lệ % × 360°
+
+</GhiNho>
+
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+<h4 id="bai-1">Bài 1: Phân loại dữ liệu</h4>
+
+Phân loại các dữ liệu sau thành định tính hoặc định lượng:
+- a) Điểm môn Ngữ văn cuối học kỳ 1 của 35 học sinh.
+- b) Xếp loại rèn luyện (Tốt, Khá, Đạt, Chưa đạt).
+- c) Chiều dài các cạnh của một tam giác (cm).
+- d) Tên các thủ đô trên thế giới.
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- a) Định lượng (số điểm)
+- b) Định tính (loại xếp loại)
+- c) Định lượng (số đo chiều dài)
+- d) Định tính (tên địa danh)
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-2">Bài 2: Tính hợp lý của dữ liệu</h4>
+
+Cho bảng thống kê điểm kiểm tra Toán của 5 học sinh: Nam (8), Hoa (9), An (11), Bình (-1), Cường (7.5). Tìm các dữ liệu không hợp lý và giải thích.
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- Điểm 11 không hợp lý vì thang điểm thi tối đa là 10.
+- Điểm -1 không hợp lý vì điểm số không thể là số âm.
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-3">Bài 3: Biểu đồ hình quạt tròn</h4>
+
+Kết quả khảo sát món ăn sáng yêu thích của 50 học sinh: Phở: 20 học sinh, Bánh mì: 15 học sinh, Xôi: 10 học sinh, Bún: 5 học sinh.
+- a) Tính tỉ lệ phần trăm của mỗi món ăn.
+- b) Tính góc ở tâm tương ứng biểu diễn mỗi món ăn trên biểu đồ hình quạt tròn.
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- a) Tỉ lệ %: Phở $= 40\%$, Bánh mì $= 30\%$, Xôi $= 20\%$, Bún $= 10\%$.
+- b) Góc ở tâm: Phở $= 144^\circ$, Bánh mì $= 108^\circ$, Xôi $= 72^\circ$, Bún $= 36^\circ$.
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-4">Bài 4: Phân tích biểu đồ hình quạt</h4>
+
+Một nông trường trồng trọt có tổng diện tích 120 ha. Biểu đồ quạt tròn cho biết diện tích trồng lúa chiếm 50%, ngô chiếm 25%, rau màu chiếm 15%, cây ăn quả chiếm 10%. Tính diện tích (ha) trồng từng loại cây.
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- Lúa: $120 \times 50\% = 60$ ha
+- Ngô: $120 \times 25\% = 30$ ha
+- Rau màu: $120 \times 15\% = 18$ ha
+- Cây ăn quả: $120 \times 10\% = 12$ ha
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-5">Bài 5: Biểu đồ đoạn thẳng</h4>
+
+Bảng nhiệt độ trung bình ngày tại một trạm đo trong tuần (đơn vị: $^\circ\text{C}$): Thứ 2 (22), Thứ 3 (24), Thứ 4 (28), Thứ 5 (26), Thứ 6 (25), Thứ 7 (23), Chủ nhật (21).
+- a) Nhiệt độ cao nhất và thấp nhất trong tuần là bao nhiêu?
+- b) Khoảng thời gian nào nhiệt độ tăng nhanh nhất?
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- a) Nhiệt độ cao nhất: $28^\circ\text{C}$ (Thứ 4); Thấp nhất: $21^\circ\text{C}$ (Chủ nhật).
+- b) Nhiệt độ tăng nhanh nhất từ Thứ 3 đến Thứ 4 (tăng $28 - 24 = 4^\circ\text{C}$).
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-6">Bài 6: Phân tích xu hướng số liệu</h4>
+
+Số sản phẩm bán ra của một doanh nghiệp trong 4 quý: Q1 (1200 sản phẩm), Q2 (1500 sản phẩm), Q3 (1400 sản phẩm), Q4 (2000 sản phẩm).
+- a) Doanh số tăng nhiều nhất ở quý nào so với quý trước đó?
+- b) Tính tổng số sản phẩm bán ra cả năm và doanh số trung bình mỗi quý.
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- a) Q2 tăng 300; Q3 giảm 100; Q4 tăng 600. Vậy Q4 tăng nhiều nhất ($+600$ sản phẩm).
+- b) Tổng sản phẩm: $1200 + 1500 + 1400 + 2000 = 6100$. Trung bình mỗi quý: $6100 / 4 = 1525$ sản phẩm.
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-7">Bài 7: Lựa chọn biểu đồ thích hợp</h4>
+
+Trong các tình huống sau, nên chọn biểu đồ hình quạt tròn hay biểu đồ đoạn thẳng?
+- a) Biểu diễn tỉ lệ đóng góp ngân sách của các ngành kinh tế trong năm 2023.
+- b) Theo dõi diễn biến giá vàng hàng ngày trong tháng 5.
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- a) Chọn **Biểu đồ hình quạt tròn** (biểu diễn tỉ lệ phần trăm cơ cấu).
+- b) Chọn **Biểu đồ đoạn thẳng** (theo dõi sự thay đổi theo thời gian).
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-8">Bài 8: Bài toán thực tế tổng hợp</h4>
+
+Một câu lạc bộ thể thao điều tra 100 thành viên về thời gian rèn luyện mỗi tuần (giờ): 20 người tập 2h; 40 người tập 4h; 30 người tập 6h; 10 người tập 8h.
+- a) Lập bảng tần số và tính số giờ rèn luyện trung bình của một thành viên.
+- b) Tính góc ở tâm biểu diễn nhóm người tập 4h/tuần trên biểu đồ hình quạt tròn.
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+- a) Trung bình $= (20 \times 2 + 40 \times 4 + 30 \times 6 + 10 \times 8) / 100 = (40 + 160 + 180 + 80)/100 = 4.6$ (giờ/tuần).
+- b) Nhóm 4h chiếm $40/100 = 40\%$. Góc ở tâm $= 40\% \times 360^\circ = 144^\circ$.
+
+</div>
+</details>
+

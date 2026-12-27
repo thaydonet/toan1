@@ -1,0 +1,469 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { curriculumData } from '../lib/hoc-toan/thcs/curriculum';
+import { buildBreadcrumbJsonLd, toAbsoluteUrl } from '../lib/seo';
+import '../styles/thcs-lesson.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  grade?: string;
+  chapter?: string;
+  currentSlug?: string;
+  canonicalPath?: string;
+  prevLesson?: { href: string; title: string };
+  nextLesson?: { href: string; title: string };
+  toc?: unknown;
+  fullWidth?: boolean;
+  schemaType?: 'LearningResource' | 'Course' | 'Quiz' | 'WebPage';
+}
+
+const {
+  title,
+  description = 'Bài học Toán THCS (Lớp 6–9) theo sách Kết nối tri thức với cuộc sống: lý thuyết trực quan, mô phỏng tương tác và trắc nghiệm động.',
+  grade,
+  chapter,
+  currentSlug = '',
+  canonicalPath: explicitCanonical,
+  prevLesson,
+  nextLesson,
+  fullWidth = false,
+  schemaType = 'LearningResource',
+} = Astro.props;
+
+const rawParts = currentSlug.replace(/^\/+|\/+$/g, '').split('/');
+const rawGrade = rawParts[0] || '';
+const gradeKey = rawGrade.replace(/^lop-(\d)$/, 'lop$1');
+const gradeMatch = gradeKey.match(/^lop(\d)$/);
+const gradeNum = gradeMatch ? Number(gradeMatch[1]) : undefined;
+const lessonSlug = rawParts[1] || '';
+
+const currentCurriculum = curriculumData[gradeKey];
+
+function deriveCanonical(): string {
+  if (explicitCanonical) return explicitCanonical;
+  if (gradeNum && lessonSlug) return `/hoc-toan/lop-${gradeNum}/${lessonSlug}/`;
+  if (gradeNum && !lessonSlug) return `/hoc-toan/lop-${gradeNum}/`;
+  if (currentSlug === 'cong-cu-toan-c2' || currentSlug === 'cong-cu-thcs') {
+    return '/hoc-toan/cong-cu-thcs/';
+  }
+  if (currentSlug.startsWith('trac-nghiem')) {
+    return '/hoc-toan/trac-nghiem-thcs/';
+  }
+  return Astro.url.pathname;
+}
+
+const canonicalPath = deriveCanonical();
+
+const getGradeIcon = (g: string) => {
+  if (g === 'lop6') return '🍕';
+  if (g === 'lop7') return '📐';
+  if (g === 'lop8') return '📈';
+  if (g === 'lop9') return '🧠';
+  return '📚';
+};
+
+// Check if matching THCS quiz JSON exists for this lesson
+const allQuizJsonKeys = Object.keys(
+  import.meta.glob('../data/hoc-toan/thcs-questions/**/*.json'),
+);
+const quizPath =
+  gradeNum && lessonSlug && allQuizJsonKeys.some((k) => k.endsWith(`/${gradeKey}/${lessonSlug}.json`))
+    ? `/hoc-toan/trac-nghiem-thcs/lop-${gradeNum}/${lessonSlug}/`
+    : null;
+
+const isQuizOrToolPage =
+  currentSlug.startsWith('trac-nghiem') || currentSlug.startsWith('cong-cu');
+
+const breadcrumbItems: Array<{ name: string; path: string }> = [
+  { name: 'Trang chủ', path: '/' },
+  { name: 'Học Toán', path: '/hoc-toan/' },
+];
+if (gradeNum) {
+  breadcrumbItems.push({ name: `Toán ${gradeNum}`, path: `/hoc-toan/lop-${gradeNum}/` });
+  if (lessonSlug) {
+    breadcrumbItems.push({ name: title, path: canonicalPath });
+  }
+} else if (currentSlug.startsWith('trac-nghiem')) {
+  breadcrumbItems.push({ name: 'Trắc nghiệm THCS', path: '/hoc-toan/trac-nghiem-thcs/' });
+  if (canonicalPath !== '/hoc-toan/trac-nghiem-thcs/') {
+    breadcrumbItems.push({ name: title, path: canonicalPath });
+  }
+} else {
+  breadcrumbItems.push({ name: title, path: canonicalPath });
+}
+
+const primaryEntity: Record<string, unknown> = {
+  '@type': schemaType,
+  name: gradeNum ? `${title} — Toán ${gradeNum}` : title,
+  description,
+  url: toAbsoluteUrl(canonicalPath),
+  inLanguage: 'vi',
+  isAccessibleForFree: true,
+};
+if (gradeNum) primaryEntity.educationalLevel = `Lớp ${gradeNum}`;
+if (schemaType === 'LearningResource') primaryEntity.learningResourceType = 'lesson';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [primaryEntity, buildBreadcrumbJsonLd(breadcrumbItems)],
+};
+const pageTitle =
+  gradeNum && lessonSlug
+    ? `${title} — Toán ${gradeNum} | TOAN1.COM`
+    : `${title} — Toán THCS | TOAN1.COM`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  canonicalPath={canonicalPath}
+  ogType={gradeNum && lessonSlug ? 'article' : 'website'}
+  jsonLd={jsonLd}
+>
+  <Fragment slot="head">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.37/dist/katex.min.css"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/jsxgraph@1.12.2/distrib/jsxgraph.css"
+    />
+    <script
+      is:inline
+      src="https://cdn.jsdelivr.net/npm/jsxgraph@1.12.2/distrib/jsxgraphcore.js"
+    ></script>
+    <script
+      is:inline
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.37/dist/katex.min.js"
+      crossorigin="anonymous"></script>
+    <script
+      is:inline
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.37/dist/contrib/auto-render.min.js"
+      crossorigin="anonymous"
+      onload="const root = document.querySelector('.thcs-lesson-scope'); if (root && window.renderMathInElement) { window.renderMathInElement(root, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false }); }"
+    ></script>
+  </Fragment>
+
+  <div class="thcs-lesson-scope" data-grade={gradeNum ?? ''}>
+    <div id="thcsBackdrop" class="thcs-backdrop"></div>
+
+    {
+      !fullWidth && (
+        <div class="thcs-mobile-bar">
+          <button type="button" id="thcsSidebarBtn" class="thcs-mobile-btn">
+            ☰ Mục lục bài học
+          </button>
+          {gradeNum && (
+            <a class="thcs-mobile-btn" href={`/hoc-toan/trac-nghiem-thcs/lop-${gradeNum}/`}>
+              📝 Trắc nghiệm Lớp {gradeNum}
+            </a>
+          )}
+        </div>
+      )
+    }
+
+    <div class="thcs-page-body">
+      {
+        !fullWidth &&
+          (currentCurriculum ? (
+            <aside id="thcsLeftSidebar" class="sidebar left-sidebar" aria-label={`Mục lục ${currentCurriculum.title}`}>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:1.1rem; padding-bottom:0.85rem; border-bottom:2px dashed #e2e8f0;">
+                <a
+                  href={`/hoc-toan/lop-${gradeNum}/`}
+                  style="display:flex; align-items:center; gap:0.5rem; text-decoration:none; color:inherit;"
+                >
+                  <span style="font-size:1.7rem;">{getGradeIcon(gradeKey)}</span>
+                  <div>
+                    <h3 style="font-size:1.05rem; color:#1e40af; margin:0;">{currentCurriculum.title}</h3>
+                    <span style="font-size:0.72rem; color:#64748b; font-weight:700;">MỤC LỤC KNTT</span>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  id="thcsSidebarClose"
+                  aria-label="Đóng mục lục"
+                  style="background:none; border:none; font-size:1.1rem; cursor:pointer; color:#64748b; padding:0.2rem 0.4rem;"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div class="curriculum-menu">
+                {currentCurriculum.volumes.map((vol) => (
+                  <div class="curriculum-volume" style="margin-bottom:1.25rem;">
+                    <div style="font-size:0.76rem; font-weight:800; color:#dc2626; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.55rem;">
+                      {vol.title}
+                    </div>
+                    {vol.chapters.map((chap) => (
+                      <div class="curriculum-chapter" style="margin-bottom:0.65rem;">
+                        <div style="font-size:0.82rem; font-weight:700; color:#b91c1c; margin-bottom:0.35rem; padding-left:0.2rem;">
+                          {chap.title}
+                        </div>
+                        <ul class="sidebar-lesson-list">
+                          {chap.lessons.map((lesson) => {
+                            const isActive =
+                              Boolean(lessonSlug) &&
+                              lesson.href === `/hoc-toan/lop-${gradeNum}/${lessonSlug}/`;
+                            const cleanTitle = lesson.title.replace(' (Demo)', '');
+                            return (
+                              <li>
+                                <a href={lesson.href} class={isActive ? 'active' : ''}>
+                                  <span>{cleanTitle}</span>
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+
+              <div style="margin-top:1rem; padding-top:0.8rem; border-top:1px dashed #cbd5e1; display:flex; flex-direction:column; gap:0.3rem;">
+                <a class="thcs-action-btn" href="/hoc-toan/?cap=thcs">← Tất cả lớp THCS</a>
+                <a class="thcs-action-btn" href={`/hoc-toan/trac-nghiem-thcs/lop-${gradeNum}/`}>
+                  📝 Trắc nghiệm Lớp {gradeNum}
+                </a>
+                <a class="thcs-action-btn" href="/hoc-toan/cong-cu-thcs/">🧮 Công cụ Toán C2</a>
+              </div>
+            </aside>
+          ) : (
+            <div id="thcsLeftSidebar" class="sidebar left-sidebar">
+              <slot name="home-sidebar" />
+            </div>
+          ))
+      }
+
+      <div class="main-content-wrapper">
+        <div class={`content-area thcs-lesson-main${fullWidth ? ' content-area--full' : ''}`}>
+          <nav class="thcs-breadcrumb" aria-label="Đường dẫn">
+            <a href="/hoc-toan/">Học Toán</a>
+            <span aria-hidden="true">›</span>
+            <a href="/hoc-toan/?cap=thcs">THCS</a>
+            {
+              gradeNum && (
+                <>
+                  <span aria-hidden="true">›</span>
+                  <a href={`/hoc-toan/lop-${gradeNum}/`}>Toán {gradeNum}</a>
+                </>
+              )
+            }
+            {
+              (lessonSlug || !gradeNum) && (
+                <>
+                  <span aria-hidden="true">›</span>
+                  <span>{title}</span>
+                </>
+              )
+            }
+          </nav>
+
+          {
+            (grade || chapter) && (
+              <div style="margin-bottom:1.75rem; padding-bottom:1.25rem; border-bottom:2px solid #e2e8f0;">
+                <div class="lesson-chapter">
+                  {grade && grade}
+                  {chapter && ` · ${chapter}`}
+                </div>
+                <h1 class="lesson-main-title">{title}</h1>
+              </div>
+            )
+          }
+
+          <slot />
+
+          {
+            (prevLesson || nextLesson) && (
+              <nav class="lesson-nav" aria-label="Điều hướng bài học">
+                {prevLesson ? <a href={prevLesson.href}>← {prevLesson.title}</a> : <span />}
+                {nextLesson && <a href={nextLesson.href}>{nextLesson.title} →</a>}
+              </nav>
+            )
+          }
+
+          {
+            gradeNum && lessonSlug && !isQuizOrToolPage && (
+              <div class="thcs-bridge-card">
+                <div>
+                  <strong style="display:block; font-size:0.95rem; color:#0f172a;">
+                    Luyện sâu &amp; lưu tiến độ bài học
+                  </strong>
+                  <span style="font-size:0.84rem; color:#64748b;">
+                    Đánh dấu hoàn thành ngay trên thiết bị, làm đề trắc nghiệm riêng hoặc dùng Máy tính Super.
+                  </span>
+                </div>
+                <div class="thcs-bridge-actions">
+                  <button
+                    type="button"
+                    id="thcsMarkCompleteBtn"
+                    class="thcs-action-btn thcs-action-btn--primary"
+                    data-key={`thcs-${gradeNum}/${lessonSlug}`}
+                  >
+                    ✓ Đánh dấu đã học xong
+                  </button>
+                  {quizPath && (
+                    <a class="thcs-action-btn" href={quizPath}>
+                      📝 Làm đề trắc nghiệm bài này →
+                    </a>
+                  )}
+                  <a class="thcs-action-btn" href="/giai-toan/">🧮 Máy tính Super</a>
+                  <a class="thcs-action-btn" href={`/dau-truong-toan/lop-${gradeNum}/`}>
+                    🏆 Đấu trường Toán {gradeNum}
+                  </a>
+                </div>
+              </div>
+            )
+          }
+
+          <p style="margin-top:1.25rem; font-size:0.8rem; color:#64748b; text-align:center;">
+            Tài liệu học tập &amp; tham khảo biên soạn cùng hệ sinh thái{' '}
+            <a
+              href="https://booktoan.com/"
+              target="_blank"
+              rel="noopener"
+              style="color:#1d4ed8; font-weight:600; text-decoration:underline;"
+            >
+              Booktoan.com
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+
+      {
+        !fullWidth && !isQuizOrToolPage && (
+          <aside id="thcsRightSidebar" class="sidebar right-sidebar" aria-label="Mục lục nội dung bài">
+            <div class="toc-container">
+              <h4 class="toc-title">MỤC LỤC BÀI HỌC</h4>
+              <ul id="thcsAutoToc" class="toc-list" />
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const scope = document.querySelector('.thcs-lesson-scope');
+    if (!scope) return;
+
+    // Mobile drawer
+    const sidebar = document.getElementById('thcsLeftSidebar');
+    const backdrop = document.getElementById('thcsBackdrop');
+    const openBtn = document.getElementById('thcsSidebarBtn');
+    const closeBtn = document.getElementById('thcsSidebarClose');
+    const setOpen = (open) => {
+      sidebar?.classList.toggle('open', open);
+      backdrop?.classList.toggle('open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    openBtn?.addEventListener('click', () => setOpen(true));
+    closeBtn?.addEventListener('click', () => setOpen(false));
+    backdrop?.addEventListener('click', () => setOpen(false));
+
+    // Mark complete
+    const STORAGE_KEY = 'toan1:hoc-toan-secondary-progress:v1';
+    const doneBtn = document.getElementById('thcsMarkCompleteBtn');
+    const key = doneBtn?.getAttribute('data-key');
+    const readMap = () => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    };
+    const syncBtn = () => {
+      if (!doneBtn || !key) return;
+      const done = Boolean(readMap()[key]);
+      doneBtn.classList.toggle('is-done', done);
+      doneBtn.textContent = done ? '✅ Đã học xong bài này' : '✓ Đánh dấu đã học xong';
+    };
+    syncBtn();
+    doneBtn?.addEventListener('click', () => {
+      if (!key) return;
+      const map = readMap();
+      if (map[key]) delete map[key];
+      else map[key] = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      } catch {
+        /* ignore */
+      }
+      syncBtn();
+    });
+
+    // Auto TOC from headings
+    const tocList = document.getElementById('thcsAutoToc');
+    const content = scope.querySelector('.thcs-lesson-main');
+    if (tocList && content) {
+      const slugify = (text) =>
+        text
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'd')
+          .replace(/[^a-z0-9\s-]/g, '')
+          .trim()
+          .replace(/\s+/g, '-');
+
+      const headings = Array.from(content.querySelectorAll('h2, h3')).filter((h) => {
+        if (window.getComputedStyle(h).display === 'none') return false;
+        return Boolean(h.textContent?.trim());
+      });
+      if (headings.length === 0) {
+        const right = document.getElementById('thcsRightSidebar');
+        if (right) right.style.display = 'none';
+      } else {
+        tocList.innerHTML = '';
+        headings.forEach((h) => {
+          if (!h.id) h.id = slugify(h.textContent || '');
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent?.trim() || '';
+          if (h.tagName === 'H3') {
+            a.style.paddingLeft = '0.75rem';
+            a.style.fontSize = '0.78rem';
+            a.style.opacity = '0.88';
+          }
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+      }
+    }
+
+    // Retry KaTeX auto-render
+    let tries = 0;
+    const ensureMath = () => {
+      if (window.renderMathInElement) {
+        try {
+          window.renderMathInElement(scope, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+            ],
+            throwOnError: false,
+          });
+        } catch {
+          /* ignore */
+        }
+        return;
+      }
+      if (tries++ < 25) setTimeout(ensureMath, 150);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureMath);
+    } else {
+      ensureMath();
+    }
+  })();
+</script>

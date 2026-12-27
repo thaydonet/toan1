@@ -36,6 +36,8 @@ import type {
   CommunityPostUpdate,
   DiscoveryMediaRow,
   DiscoveryMediaUpsert,
+  SolveHistoryRow,
+  SolveHistoryUpsert,
   ExamAttemptComplete,
   ExamAttemptInsert,
   ExamAttemptRow,
@@ -126,6 +128,7 @@ export function createMemoryRepository(
 ): MemoryRepository {
   const experiences = [...seedExperiences];
   const discoveryMedia = new Map<string, DiscoveryMediaRow>();
+  const solveHistory = new Map<string, SolveHistoryRow>();
   const challenges = [...seedChallenges];
   const attempts: AttemptInsert[] = [];
   const feedbacks: FeedbackInsert[] = [];
@@ -1233,7 +1236,8 @@ export function createMemoryRepository(
         }
         if (options.chapterId) {
           const m = chapNameById.get(options.chapterId);
-          if (!m || item.subject_name !== m.subject || item.chapter_name !== m.chapter) return false;
+          if (!m || item.subject_name !== m.subject || item.chapter_name !== m.chapter)
+            return false;
         }
         if (options.lessonId) {
           const m = lesNameById.get(options.lessonId);
@@ -1557,7 +1561,13 @@ export function createMemoryRepository(
         if (level === 'subject' && gs === src.s.slug) {
           bankQuestions.set(k, { ...q, grade: tgt.s.name, updated_at: now });
           movedQuestions += 1;
-        } else if (level === 'chapter' && src.c && tgt.c && gs === src.s.slug && cs === src.c.slug) {
+        } else if (
+          level === 'chapter' &&
+          src.c &&
+          tgt.c &&
+          gs === src.s.slug &&
+          cs === src.c.slug
+        ) {
           bankQuestions.set(k, {
             ...q,
             grade: tgt.s.name,
@@ -2417,6 +2427,73 @@ export function createMemoryRepository(
 
     async deleteDiscoveryMedia(slug: string): Promise<boolean> {
       return discoveryMedia.delete(slug);
+    },
+
+    async listSolveHistory(
+      userId: string,
+      options: { favoritesOnly?: boolean; limit?: number } = {},
+    ): Promise<SolveHistoryRow[]> {
+      const limit = Math.max(1, Math.min(200, options.limit ?? 100));
+      return [...solveHistory.values()]
+        .filter((r) => r.user_id === userId && (!options.favoritesOnly || r.is_favorite === 1))
+        .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+        .slice(0, limit);
+    },
+
+    async upsertSolveHistory(item: SolveHistoryUpsert): Promise<SolveHistoryRow> {
+      const now = new Date().toISOString();
+      const existing = solveHistory.get(item.id);
+      // Không ghi đè bản ghi của người dùng khác nếu trùng ID.
+      if (existing && existing.user_id !== item.userId) {
+        return {
+          id: item.id,
+          user_id: item.userId,
+          query: item.query,
+          interpreted_as: item.interpretedAs,
+          result_value: item.resultValue,
+          result_latex: item.resultLatex,
+          topic: item.topic,
+          is_favorite: item.isFavorite,
+          created_at: item.createdAt || now,
+          updated_at: item.updatedAt || now,
+        };
+      }
+      const row: SolveHistoryRow = {
+        id: item.id,
+        user_id: item.userId,
+        query: item.query,
+        interpreted_as: item.interpretedAs,
+        result_value: item.resultValue,
+        result_latex: item.resultLatex,
+        topic: item.topic,
+        is_favorite: item.isFavorite,
+        created_at: existing?.created_at ?? item.createdAt ?? now,
+        updated_at: item.updatedAt ?? now,
+      };
+      solveHistory.set(item.id, row);
+      return row;
+    },
+
+    async toggleSolveHistoryFavorite(
+      id: string,
+      userId: string,
+      isFavorite: boolean,
+    ): Promise<SolveHistoryRow | null> {
+      const existing = solveHistory.get(id);
+      if (!existing || existing.user_id !== userId) return null;
+      const updated: SolveHistoryRow = {
+        ...existing,
+        is_favorite: isFavorite ? 1 : 0,
+        updated_at: new Date().toISOString(),
+      };
+      solveHistory.set(id, updated);
+      return updated;
+    },
+
+    async deleteSolveHistoryItem(id: string, userId: string): Promise<boolean> {
+      const existing = solveHistory.get(id);
+      if (!existing || existing.user_id !== userId) return false;
+      return solveHistory.delete(id);
     },
   };
 }

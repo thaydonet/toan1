@@ -1,0 +1,400 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 18: Thu thập và phân loại dữ liệu"
+description: "Các phương pháp thu thập dữ liệu, phân loại dữ liệu định tính, định lượng và tính hợp lý của dữ liệu - Toán 8 KNTT Chương 5"
+grade: "Lớp 8"
+chapter: "Chương 5: Dữ liệu và biểu diễn dữ liệu"
+currentSlug: "lop8/bai-18-thu-thap-du-lieu"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import ThuThapDuLieuInteractive from '../../../components/hoc-toan/thcs/interactive/ThuThapDuLieuInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Dữ liệu nào sau đây là Dữ liệu định lượng?",
+    option_a: "Chiều cao của học sinh (cm)",
+    option_b: "Tên môn học yêu thích",
+    option_c: "Xếp loại học lực",
+    option_d: "Nơi sinh của học sinh",
+    correct_option: "A",
+    explanation: "Dữ liệu định lượng là dữ liệu biểu thị dưới dạng số (chiều cao, cân nặng, điểm số,...).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dữ liệu nào sau đây là Dữ liệu định tính có thể sắp thứ tự?",
+    option_a: "Mức độ hài lòng của khách hàng (Rất hài lòng, Hài lòng, Không hài lòng)",
+    option_b: "Tên các loài hoa",
+    option_c: "Số lượng máy tính bán ra",
+    option_d: "Màu sắc xe máy",
+    correct_option: "A",
+    explanation: "Mức độ hài lòng là dữ liệu chữ có thứ bậc từ cao đến thấp.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phương pháp thu thập dữ liệu nào là Thu thập gián tiếp?",
+    option_a: "Tìm kiếm thông tin từ niên giám thống kê trên trang web",
+    option_b: "Phỏng vấn trực tiếp từng người",
+    option_c: "Đo chiều cao các bạn trong lớp",
+    option_d: "Làm phiếu khảo sát trắc nghiệm",
+    correct_option: "A",
+    explanation: "Thu thập gián tiếp là lấy dữ liệu có sẵn từ sách báo, tài liệu, trang web công khai.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dãy dữ liệu nào sau đây KHÔNG HỢP LÝ về tuổi của học sinh lớp 8?",
+    option_a: "13; 14; -5; 14",
+    option_b: "13; 14; 14; 13",
+    option_c: "14; 14; 13; 14",
+    option_d: "13; 13; 14; 14",
+    correct_option: "A",
+    explanation: "Tuổi học sinh không thể là số âm (-5).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dữ liệu định lượng rời rạc thường biểu thị:",
+    option_a: "Số lượng vật thể (đếm được như số học sinh, số xe)",
+    option_b: "Số đo liên tục như chiều dài, nhiệt độ",
+    option_c: "Tên gọi cảm xúc",
+    option_d: "Nhãn hiệu hàng hóa",
+    correct_option: "A",
+    explanation: "Dữ liệu rời rạc thu được từ việc đếm các số nguyên.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những dãy dữ liệu nào sau đây là Dữ liệu định tính?",
+    option_a: "Các môn thể thao: Bóng đá, Cầu lông, Bơi lội",
+    option_b: "Xếp loại học tập: Giỏi, Khá, Trung bình, Yếu",
+    option_c: "Số bàn thắng: 2, 3, 1, 0",
+    option_d: "Chiều cao: 155 cm, 160 cm, 158 cm",
+    correct_option: "A,B",
+    explanation: "A và B biểu thị bằng từ ngữ/chữ cái (định tính). C và D là số (định lượng).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Khảo sát điểm thi học sinh thu được: 7, 8, 9, 11, 8.5. Điểm số nào KHÔNG HỢP LÝ trong thang điểm 10?",
+    correct_option: "11",
+    explanation: "Thang điểm tối đa là 10, nên điểm 11 là không hợp lý.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Để thu thập dữ liệu về nhiệt độ không khí tại một địa phương trong ngày, người ta thường dùng phương pháp nào?",
+    option_a: "Quan sát và đo đạc trực tiếp",
+    option_b: "Phỏng vấn người dân",
+    option_c: "Làm phiếu trắc nghiệm ý kiến",
+    option_d: "Đoán mò",
+    correct_option: "A",
+    explanation: "Đo đạc trực tiếp bằng nhiệt kế.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dữ liệu thu thập được cần đảm bảo tính chất nào?",
+    option_a: "Tính đại diện và tính hợp lý",
+    option_b: "Càng nhiều càng tốt không cần kiểm tra",
+    option_c: "Chỉ lấy số nguyên",
+    option_d: "Chỉ lấy ý kiến của 1 người",
+    correct_option: "A",
+    explanation: "Dữ liệu phải đại diện cho mẫu nghiên cứu và đảm bảo tính hợp lý thực tế.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Dữ liệu nào sau đây là Dữ liệu định lượng liên tục?",
+    option_a: "Cân nặng của các bạn trong lớp (kg)",
+    option_b: "Số anh chị em trong gia đình",
+    option_c: "Số xe máy của mỗi hộ gia đình",
+    option_d: "Số cuốn sách trong thư viện",
+    correct_option: "A",
+    explanation: "Cân nặng là số đo liên tục (có thể mang giá trị thập phân lẻ như 45.5 kg).",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Thống kê bắt đầu từ việc **Thu thập và Phân loại dữ liệu**. Nắm vững kĩ năng phân loại dữ liệu định tính, định lượng và kiểm tra tính hợp lý là bước đầu tiên để trở thành một nhà phân tích dữ liệu thông thái!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Thu thập và Phân loại Dữ liệu
+
+- **Thu thập trực tiếp:** Làm phiếu hỏi, phỏng vấn, quan sát, thí nghiệm, đo đạc.
+- **Thu thập gián tiếp:** Thu thập từ sách báo, tài liệu, trang web thống kê uy tín.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="480" height="220" viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg">
+  <rect x="180" y="10" width="120" height="35" rx="6" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="240" y="32" text-anchor="middle" font-size="14" font-weight="bold" fill="white">DỮ LIỆU</text>
+
+  <line x1="240" y1="45" x2="120" y2="80" stroke="#475569" stroke-width="2"/>
+  <line x1="240" y1="45" x2="360" y2="80" stroke="#475569" stroke-width="2"/>
+
+  <rect x="40" y="80" width="160" height="35" rx="6" fill="#0284c7" stroke="#0369a1" stroke-width="2"/>
+  <text x="120" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="white">ĐỊNH TÍNH (Chữ)</text>
+
+  <rect x="280" y="80" width="160" height="35" rx="6" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+  <text x="360" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="white">ĐỊNH LƯỢNG (Số)</text>
+
+  <line x1="120" y1="115" x2="70" y2="150" stroke="#475569" stroke-width="2"/>
+  <line x1="120" y1="115" x2="170" y2="150" stroke="#475569" stroke-width="2"/>
+
+  <rect x="10" y="150" width="120" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="70" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369a1">Không thứ tự</text>
+  <text x="70" y="190" text-anchor="middle" font-size="10" fill="#334155">(Màu sắc, Tên)</text>
+
+  <rect x="140" y="150" width="120" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="200" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#0369a1">Sắp thứ tự</text>
+  <text x="200" y="190" text-anchor="middle" font-size="10" fill="#334155">(Xếp loại học lực)</text>
+
+  <line x1="360" y1="115" x2="310" y2="150" stroke="#475569" stroke-width="2"/>
+  <line x1="360" y1="115" x2="410" y2="150" stroke="#475569" stroke-width="2"/>
+
+  <rect x="270" y="150" width="100" height="50" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="320" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">Rời rạc</text>
+  <text x="320" y="190" text-anchor="middle" font-size="10" fill="#334155">(Số người, Số xe)</text>
+
+  <rect x="380" y="150" width="90" height="50" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="425" y="172" text-anchor="middle" font-size="11" font-weight="bold" fill="#15803d">Liên tục</text>
+  <text x="425" y="190" text-anchor="middle" font-size="10" fill="#334155">(Chiều cao, Nặng)</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ phân loại dữ liệu thống kê</em></p>
+</div>
+
+- **Dữ liệu định tính (phi số):**
+  - Không thể sắp thứ tự: Màu sắc, quê quán, sở thích,...
+  - Có thể sắp thứ tự: Trình độ học vấn, xếp loại học lực (Giỏi > Khá > TB), kích cỡ quần áo (S, M, L).
+- **Dữ liệu định lượng (số liệu):**
+  - Rời rạc: Số học sinh, số bàn thắng (đếm được).
+  - Liên tục: Chiều cao, cân nặng, nhiệt độ, thời gian (đo đạc được).
+
+**Ví dụ 1:** Phân loại dữ liệu: "Tên các câu lạc bộ thể thao trong trường".  
+*Lời giải:* Dữ liệu định tính không thể sắp thứ tự.
+
+**Ví dụ 2:** Phân loại dữ liệu: "Số điểm 10 môn Toán của từng học sinh trong lớp".  
+*Lời giải:* Dữ liệu định lượng rời rạc.
+
+**Ví dụ 3:** Phân loại dữ liệu: "Xếp loại chất lượng sản phẩm (Đạt, Không đạt)".  
+*Lời giải:* Dữ liệu định tính có thể sắp thứ tự.
+
+---
+
+#### 2. Tính hợp lý của Dữ liệu
+
+Dữ liệu thu thập phải đảm bảo tiêu chí:
+- Đúng định dạng và tiêu chuẩn thực tế (ví dụ: tuổi không âm, điểm thi từ 0 đến 10).
+- Nằm trong phạm vi hợp lý của đại lượng cần đo.
+
+**Ví dụ 1:** Kiểm tra tính hợp lý của dãy số liệu chiều cao học sinh (m): `1.52; 1.60; -1.45; 1.58`.  
+*Lời giải:* Giá trị `-1.45` không hợp lý vì chiều cao không thể là số âm.
+
+**Ví dụ 2:** Kiểm tra dãy số liệu tuổi học sinh lớp 8: `13; 14; 14; 130`.  
+*Lời giải:* Giá trị `130` không hợp lý vì học sinh lớp 8 thông thường chỉ 13 - 14 tuổi.
+
+**Ví dụ 3:** Dãy số liệu điểm thi Toán: `8; 9; 10; 7.5; 8.2`.  
+*Lời giải:* Dữ liệu hoàn toàn hợp lý.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Thu thập & Phân loại dữ liệu</h3>
+
+<ThuThapDuLieuInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Phân loại dữ liệu thống kê**
+**Phương pháp:** Xác định dữ liệu là chữ (định tính) hay số (định lượng), sau đó phân loại nhóm nhỏ.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Phát hiện dữ liệu không hợp lý trong dãy cho trước**
+**Phương pháp:** So sánh từng giá trị trong dãy với thực tế và tiêu chuẩn dữ liệu.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Lập phiếu khảo sát nhu cầu ăn trưa học sinh):** Lớp trưởng 8A lập phiếu khảo sát nhu cầu suất ăn trưa với các thông tin: (1) Họ và tên, (2) Lớp, (3) Món ăn đăng ký (Cơm gà, Cơm sườn, Mì xào), (4) Số tiền trả (nghìn đồng).
+
+a) Phân loại dữ liệu thu được từ các thông tin (3) và (4).  
+b) Đề xuất phương pháp thu thập dữ liệu hiệu quả nhất cho lớp trưởng.
+
+**Lời giải:**  
+a) (3) Món ăn là Dữ liệu định tính không thể sắp thứ tự. (4) Số tiền là Dữ liệu định lượng rời rạc.  
+b) Tạo phiếu khảo sát trắc nghiệm online (Google Form) hoặc phát phiếu chọn món cho các tổ trưởng tổng hợp.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Phân loại dữ liệu**: Định tính (không thứ tự / có thứ tự) và Định lượng (rời rạc / liên tục).
+- **Tính hợp lý**: Kiểm tra kiểu dữ liệu, miền giá trị thực tế và tính đại diện.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Phân loại dữ liệu định tính & định lượng):** Phân loại các loại dữ liệu sau:
+
+a) Tên các tỉnh/thành phố ở Việt Nam.  
+b) Số học sinh giỏi của các lớp 8 trong trường.  
+c) Cân nặng của các bạn học sinh lớp 8A (kg).  
+d) Xếp loại thi đua các lớp (Nhất, Nhì, Ba, Tư).  
+e) Điểm thi môn Ngữ văn cuối học kỳ 1.  
+f) Nhãn hiệu điện thoại thông minh đang sử dụng.
+
+**Bài 2 (Dễ — Kiểm tra tính hợp lý của dữ liệu):** Tìm các giá trị không hợp lý trong các dãy dữ liệu sau:
+
+a) Nhiệt độ trung bình các tháng ở Hà Nội (°C): `18; 20; 25; 100; 30`.  
+b) Chiều cao học sinh lớp 8 (m): `1.50; 1.55; 0.20; 1.62`.  
+c) Điểm kiểm tra Toán: `7; 8.5; 9; -2; 10`.  
+d) Số thành viên mỗi gia đình: `3; 4; 5; 3.5; 2`.  
+e) Mức độ yêu thích đọc sách: `Rất thích; Thích; Bình thường; 100`.  
+f) Năm sinh của học sinh lớp 8: `2010; 2010; 1905; 2011`.
+
+**Bài 3 (Trung bình — Phương pháp thu thập dữ liệu):** Nêu phương pháp thu thập dữ liệu phù hợp (Trực tiếp hay Gián tiếp) cho các nghiên cứu sau:
+
+a) Tìm hiểu tỉ lệ dân số các quốc gia Đông Nam Á.  
+b) Đo nhịp tim của các vận động viên sau khi chạy 100m.  
+c) Đánh giá mức độ hài lòng của học sinh đối với bếp ăn nhà trường.  
+d) Thống kê lượng mưa các tháng trong năm tại Thành phố Hồ Chí Minh.  
+e) Khảo sát món ăn sáng ưa thích của học sinh lớp 8A.  
+f) Tìm hiểu diện tích các tỉnh thành tại Việt Nam.
+
+**Bài 4 (Trung bình — Lập phiếu khảo sát):** Lớp 8B muốn tổ chức một chuyến tham quan ngoại khóa.
+
+a) Hãy thiết kế 3 câu hỏi thu thập dữ liệu cho chuyến đi.  
+b) Xác định loại dữ liệu tương ứng thu được cho từng câu hỏi.
+
+**Bài 5 (Trung bình — Đánh giá tính đại diện của mẫu):** Để đánh giá thời gian sử dụng Internet trung bình của học sinh toàn trường:
+
+a) Bạn Nam chỉ phỏng vấn các bạn học sinh trong đội tuyển Tin học. Dữ liệu đó có tính đại diện cho toàn trường không? Giải thích.  
+b) Đề xuất cách chọn mẫu điều tra đảm bảo tính đại diện.
+
+**Bài 6 (Khá — Chuẩn hóa dữ liệu):** Cho dãy dữ liệu ghi lại size giày của 10 học sinh: `36; 37; 36; 38; 39; 37; 38; 45; 36; 37`. Hãy phát hiện giá trị nghi ngờ và đề xuất cách xử lý.
+
+**Bài 7 (Khá — Bảng phân loại dữ liệu tổng hợp):** Hãy lập bảng phân loại 5 loại thông tin cá nhân của học sinh: Họ tên, Ngày sinh, Chiều cao, Nhóm máu, Kết quả rèn luyện.
+
+**Bài 8 (Khá - Nâng cao — Xử lý nhiễu dữ liệu thực nghiệm):** Trong một thí nghiệm vật lý đo thời gian rơi tự do của một vật từ độ cao 2m thu được các số liệu (giây): `0.63; 0.64; 0.62; 2.50; 0.63`. Hãy giải thích vì sao có giá trị `2.50` và cách giải quyết.
+
+**Bài 9 (Ứng dụng thực tế 1 — Khảo sát thị trường cửa hàng sách):** Một cửa hàng sách muốn nhập thêm sách tham khảo Toán 8. Chủ cửa hàng nên thu thập dữ liệu từ đâu và bằng phương pháp nào để quyết định số lượng nhập sách?
+
+**Bài 10 (Ứng dụng thực tế 2 — Quản lý tiêm chủng y tế trường học):** Nhân viên y tế trường học thu thập dữ liệu tiêm chủng vắc-xin của 300 học sinh khối 8. Hãy phân loại các dữ liệu cần thu thập (Tên, Lớp, Số mũi tiêm, Tiền sử dị ứng) và kiểm tra tính hợp lý.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) Định tính không thể sắp thứ tự.
+b) Định lượng rời rạc.
+c) Định lượng liên tục.
+d) Định tính có thể sắp thứ tự.
+e) Định lượng liên tục.
+f) Định tính không thể sắp thứ tự.
+
+**Bài 2:**
+a) `100` (°C) không hợp lý.
+b) `0.20` (m) không hợp lý.
+c) `-2` không hợp lý.
+d) `3.5` (người) không hợp lý.
+e) `100` không hợp lý.
+f) `1905` không hợp lý.
+
+**Bài 3:**
+a) Gián tiếp (niên giám thống kê/web).
+b) Trực tiếp (đo đạc thực nghiệm).
+c) Trực tiếp (phiếu khảo sát).
+d) Gián tiếp (tài liệu khí tượng).
+e) Trực tiếp (hỏi trực tiếp/bảng hỏi).
+f) Gián tiếp (bản đồ/sách địa lý).
+
+**Bài 4:**
+a) Q1: Bạn muốn đi địa điểm nào? Q2: Bạn có thể đi vào ngày nào? Q3: Dự trù kinh phí bạn đóng góp là bao nhiêu?  
+b) Q1: Định tính không thứ tự. Q2: Định tính/định lượng. Q3: Định lượng.
+
+**Bài 5:**
+a) Không có tính đại diện vì học sinh đội tuyển Tin học thường dùng máy tính/Internet nhiều hơn mức trung bình của học sinh toàn trường.  
+b) Nên chọn ngẫu nhiên các học sinh từ tất cả các lớp của các khối lớp khác nhau.
+
+**Bài 6:**
+Giá trị `45` là bất thường so với size trung bình `36-39` của học sinh. Cần xác minh lại xem có ghi nhầm không.
+
+**Bài 7:**
+- Họ tên: Định tính không thứ tự.
+- Ngày sinh: Dữ liệu thời gian.
+- Chiều cao: Định lượng liên tục.
+- Nhóm máu: Định tính không thứ tự.
+- Kết quả rèn luyện: Định tính có thứ tự.
+
+**Bài 8:**
+Giá trị `2.50` s xảy ra do bấm nhầm đồng hồ bấm giờ hoặc vật rơi bị vướng. Cần loại bỏ giá trị nhiễu này khi tính trung bình.
+
+**Bài 9:**
+Thu thập gián tiếp từ doanh số bán sách các tháng trước và thu thập trực tiếp bằng khảo sát giáo viên/học sinh các trường lân cận.
+
+**Bài 10:**
+- Tên, Lớp: Định tính.
+- Số mũi tiêm: Định lượng rời rạc ($\ge 0$).
+- Tiền sử dị ứng: Định tính.
+- Hợp lý: Số mũi tiêm từ $0$ đến $5$, không có số âm.
+
+</div>
+</details>

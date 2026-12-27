@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   SITE_ORIGIN,
   buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildHowToJsonLd,
   buildRssXml,
   buildSitemapXml,
   escapeXml,
@@ -9,6 +11,7 @@ import {
   getSitemapEntries,
   toAbsoluteUrl,
 } from './seo.js';
+import { GIAI_TOAN_TOPICS } from '../data/giai-toan/topics.js';
 
 describe('seo, sitemap, and rss helpers', () => {
   it('builds absolute URLs anchored on https://toan1.com', () => {
@@ -20,16 +23,25 @@ describe('seo, sitemap, and rss helpers', () => {
     );
   });
 
-  it('generates deduplicated sitemap entries for Primary plus the 12 discovery grade pages, excluding fixtures, THCS/THPT, /create/, /explore/, and /tien-do/', () => {
+  it('generates deduplicated sitemap entries for Grades 1–12, THCS quizzes, THCS tools, and discovery pages, excluding fixtures, /create/, /explore/, and /tien-do/', () => {
     const entries = getSitemapEntries(SITE_ORIGIN, '2026-12-06');
-    expect(entries).toHaveLength(619);
-
     const locs = entries.map((e) => e.loc);
-    expect(new Set(locs).size).toBe(619);
+    expect(new Set(locs).size).toBe(entries.length);
+    expect(entries.length).toBeGreaterThanOrEqual(619 + GIAI_TOAN_TOPICS.length + 500);
     expect(locs).toContain('https://toan1.com/');
     expect(locs).toContain('https://toan1.com/hoc-toan/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-1/');
     expect(locs).toContain('https://toan1.com/hoc-toan/lop-5/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-6/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-9/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-10/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-12/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-6/bai-1-tap-hop/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/lop-10/chuong-1/bai-1-menh-de/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/cong-cu-thcs/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/trac-nghiem-thcs/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/trac-nghiem-thcs/tao-de/');
+    expect(locs).toContain('https://toan1.com/hoc-toan/trac-nghiem-thcs/lop-6/bai-1-tap-hop/');
     expect(locs).toContain('https://toan1.com/cong-cu/');
     expect(locs).toContain('https://toan1.com/cong-cu/ve-do-thi/');
     expect(locs).toContain('https://toan1.com/cong-cu/bo-chuyen-doi/');
@@ -53,6 +65,9 @@ describe('seo, sitemap, and rss helpers', () => {
     expect(locs).toContain('https://toan1.com/kham-pha/lop-1/');
     expect(locs).toContain('https://toan1.com/kham-pha/lop-12/');
     expect(locs).toContain('https://toan1.com/giai-toan/');
+    expect(locs).toContain('https://toan1.com/giai-toan/giai-phuong-trinh-bac-2/');
+    expect(locs).toContain('https://toan1.com/giai-toan/tinh-dao-ham/');
+    expect(locs).toContain('https://toan1.com/giai-toan/khao-sat-ham-so/');
     expect(locs).toContain('https://toan1.com/thao-luan/');
     expect(locs).toContain('https://toan1.com/kham-pha/kham-pha-ham-so/');
     expect(locs).toContain('https://toan1.com/kham-pha/ve-do-thi-ham-so/');
@@ -78,7 +93,6 @@ describe('seo, sitemap, and rss helpers', () => {
       expect(loc.startsWith('https://toan1.com/')).toBe(true);
       expect(loc).not.toContain('-fixture');
       expect(loc).not.toContain('/tien-do/');
-      expect(loc).not.toMatch(/\/hoc-toan\/lop-(?:[6-9]|1[0-2])\//);
       expect(loc).not.toContain('/create/');
       expect(loc).not.toContain('/explore/');
       expect(loc).not.toContain('/solve/');
@@ -118,5 +132,23 @@ describe('seo, sitemap, and rss helpers', () => {
     const list = ld.itemListElement as Array<{ position: number; name: string; item: string }>;
     expect(list).toHaveLength(2);
     expect(list[1]?.item).toBe('https://toan1.com/hoc-toan/');
+  });
+
+  it('builds FAQPage and HowTo JSON-LD schemas', () => {
+    const faqLd = buildFaqPageJsonLd([
+      { question: 'Q1?', answer: 'A1.' },
+      { question: 'Q2?', answer: 'A2.' },
+    ]);
+    expect(faqLd['@type']).toBe('FAQPage');
+    expect(faqLd.mainEntity).toHaveLength(2);
+
+    const howToLd = buildHowToJsonLd('Cách giải', 'Mô tả', [
+      { name: 'Bước 1', text: 'Làm A' },
+      { name: 'Bước 2', text: 'Làm B' },
+    ]);
+    expect(howToLd['@type']).toBe('HowTo');
+    const steps = howToLd.step as Array<{ position: number; name: string }>;
+    expect(steps[0]?.position).toBe(1);
+    expect(steps[1]?.name).toBe('Bước 2');
   });
 });

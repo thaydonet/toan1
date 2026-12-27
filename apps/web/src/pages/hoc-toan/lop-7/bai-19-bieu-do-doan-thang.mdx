@@ -1,0 +1,515 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 19: Biểu đồ đoạn thẳng"
+description: "Biểu đồ đoạn thẳng - Toán 7 KNTT Chương 5"
+grade: "Lớp 7"
+chapter: "Chương V: Thu thập và biểu diễn dữ liệu"
+currentSlug: "lop7/bai-19-bieu-do-doan-thang"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import BieuDoDoanThangInteractive from '../../../components/hoc-toan/thcs/interactive/BieuDoDoanThangInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Biểu đồ đoạn thẳng thích hợp để biểu diễn:",
+    option_a: "Sự thay đổi của dữ liệu theo thời gian",
+    option_b: "Chỉ số lượng cố định",
+    option_c: "Tỉ lệ phần trăm",
+    option_d: "Màu sắc",
+    correct_option: "A",
+    explanation: "Biểu đồ đoạn thẳng thích hợp để biểu diễn sự thay đổi của dữ liệu theo thời gian.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong biểu đồ đoạn thẳng, các điểm dữ liệu được nối với nhau bằng:",
+    option_a: "Các đoạn thẳng",
+    option_b: "Các đường cong",
+    option_c: "Các mũi tên",
+    option_d: "Không nối",
+    correct_option: "A",
+    explanation: "Các điểm dữ liệu được nối với nhau bằng các đoạn thẳng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Ưu điểm của biểu đồ đoạn thẳng là:",
+    option_a: "Thể hiện rõ xu hướng thay đổi",
+    option_b: "Khó vẽ",
+    option_c: "Không chính xác",
+    option_d: "Chỉ dùng cho số nhỏ",
+    correct_option: "A",
+    explanation: "Biểu đồ đoạn thẳng thể hiện rõ xu hướng tăng, giảm của dữ liệu theo thời gian.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trục ngang trong biểu đồ đoạn thẳng thường biểu diễn:",
+    option_a: "Thời gian hoặc các mốc thời gian",
+    option_b: "Số lượng",
+    option_c: "Tỉ lệ phần trăm",
+    option_d: "Màu sắc",
+    correct_option: "A",
+    explanation: "Trục ngang thường biểu diễn thời gian hoặc các mốc thời gian.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Biểu đồ đoạn thẳng giúp ta:",
+    option_a: "Nhận biết xu hướng tăng giảm",
+    option_b: "So sánh giá trị giữa các thời điểm",
+    option_c: "Dự đoán xu hướng tương lai",
+    option_d: "Xác định giá trị lớn nhất, nhỏ nhất",
+    correct_option: "A,B,C,D",
+    explanation: "Biểu đồ đoạn thẳng có tất cả các ưu điểm trên.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nhiệt độ tăng từ 25°C lên 30°C. Nhiệt độ đã tăng thêm bao nhiêu độ?",
+    option_a: "5°C",
+    option_b: "10°C",
+    option_c: "15°C",
+    option_d: "25°C",
+    correct_option: "A",
+    explanation: "Nhiệt độ tăng: 30°C - 25°C = 5°C.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nhiệt độ tăng từ !a(20,22,25)!°C lên !b(28,30,32,35)!°C. Nhiệt độ đã tăng thêm bao nhiêu độ?",
+    option_a: "${tinh: !b! - !a!}°C",
+    option_b: "${tinh: !b! - !a! + 2}°C",
+    option_c: "${tinh: !b! - !a! - 2}°C",
+    option_d: "${tinh: !b! - !a! + 5}°C",
+    correct_option: "A",
+    explanation: "Nhiệt độ tăng thêm: !b!°C − !a!°C = ${tinh: !b! - !a!}°C.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Doanh số bán hàng của một cửa hàng tăng từ !a(40,45,50)! triệu đồng lên !b(52,56,60)! triệu đồng. Doanh số đã tăng thêm bao nhiêu triệu đồng?",
+    option_a: "${tinh: !b! - !a!} triệu đồng",
+    option_b: "${tinh: !b! - !a! + 5} triệu đồng",
+    option_c: "${tinh: !b! - !a! - 3} triệu đồng",
+    option_d: "${tinh: !b! - !a! + 10} triệu đồng",
+    correct_option: "A",
+    explanation: "Doanh số tăng thêm: !b! − !a! = ${tinh: !b! - !a!} triệu đồng.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Trong biểu đồ đoạn thẳng thể hiện nhiệt độ trong tuần, nhiệt độ cao nhất là 35°C vào thứ 4, thấp nhất là 20°C vào thứ 7. Biên độ biến thiên nhiệt độ là:",
+    option_a: "10°C",
+    option_b: "15°C",
+    option_c: "20°C",
+    option_d: "25°C",
+    correct_option: "B",
+    explanation: "Biên độ = Giá trị lớn nhất - Giá trị nhỏ nhất = 35°C - 20°C = 15°C.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Khi vẽ biểu đồ đoạn thẳng từ bảng số liệu, cần lưu ý:",
+    option_a: "Chọn thang đo phù hợp cho trục dọc",
+    option_b: "Ghi rõ đơn vị đo trên trục dọc",
+    option_c: "Nối các điểm theo thứ tự thời gian",
+    option_d: "Vẽ đường cong thay vì đoạn thẳng",
+    correct_option: "A,B,C",
+    explanation: "Cần chọn thang đo phù hợp, ghi rõ đơn vị, và nối điểm theo thứ tự thời gian bằng đoạn thẳng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Biểu đồ đoạn thẳng</h3>
+
+Biểu đồ đoạn thẳng giúp ta thấy rõ sự thay đổi của dữ liệu theo thời gian!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📈</div>
+    <strong>Xu hướng</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tăng hay giảm</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">⏱️</div>
+    <strong>Thời gian</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Theo dõi biến đổi</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Dữ liệu</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Các điểm nối nhau</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem">📖 1. Khái niệm biểu đồ đoạn thẳng</h3>
+
+<div class="box-dinh-nghia">
+
+**Biểu đồ đoạn thẳng** (hay biểu đồ đường) là biểu đồ dùng các điểm biểu diễn dữ liệu và nối các điểm đó bằng các đoạn thẳng.
+
+Biểu đồ này thích hợp để biểu diễn sự thay đổi của dữ liệu theo thời gian hoặc theo một biến số liên tục.
+
+</div>
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="400" height="300" viewBox="0 0 400 300" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Trục tọa độ */}
+  <line x1="50" y1="250" x2="350" y2="250" stroke="#1f2937" stroke-width="2"/>
+  <line x1="50" y1="250" x2="50" y2="50" stroke="#1f2937" stroke-width="2"/>
+  
+  {/* Mũi tên */}
+  <polygon points="350,250 345,245 345,255" fill="#1f2937"/>
+  <polygon points="50,50 45,55 55,55" fill="#1f2937"/>
+  
+  {/* Nhãn trục */}
+  <text x="360" y="255" font-size="12" fill="#1f2937">Tháng</text>
+  <text x="30" y="45" font-size="12" fill="#1f2937">°C</text>
+  
+  {/* Các điểm dữ liệu */}
+  <circle cx="80" cy="200" r="4" fill="#3b82f6"/>
+  <circle cx="130" cy="180" r="4" fill="#3b82f6"/>
+  <circle cx="180" cy="150" r="4" fill="#3b82f6"/>
+  <circle cx="230" cy="120" r="4" fill="#3b82f6"/>
+  <circle cx="280" cy="100" r="4" fill="#3b82f6"/>
+  <circle cx="330" cy="90" r="4" fill="#3b82f6"/>
+  
+  {/* Nối các điểm */}
+  <polyline points="80,200 130,180 180,150 230,120 280,100 330,90" 
+    fill="none" stroke="#3b82f6" stroke-width="2"/>
+  
+  {/* Nhãn trục ngang */}
+  <text x="75" y="270" font-size="11" text-anchor="middle" fill="#6b7280">T1</text>
+  <text x="125" y="270" font-size="11" text-anchor="middle" fill="#6b7280">T2</text>
+  <text x="175" y="270" font-size="11" text-anchor="middle" fill="#6b7280">T3</text>
+  <text x="225" y="270" font-size="11" text-anchor="middle" fill="#6b7280">T4</text>
+  <text x="275" y="270" font-size="11" text-anchor="middle" fill="#6b7280">T5</text>
+  <text x="325" y="270" font-size="11" text-anchor="middle" fill="#6b7280">T6</text>
+  
+  {/* Nhãn trục dọc */}
+  <text x="40" y="255" font-size="11" text-anchor="end" fill="#6b7280">20</text>
+  <text x="40" y="205" font-size="11" text-anchor="end" fill="#6b7280">22</text>
+  <text x="40" y="155" font-size="11" text-anchor="end" fill="#6b7280">25</text>
+  <text x="40" y="105" font-size="11" text-anchor="end" fill="#6b7280">28</text>
+  <text x="40" y="55" font-size="11" text-anchor="end" fill="#6b7280">32</text>
+  
+  {/* Tiêu đề */}
+  <text x="200" y="25" font-size="14" font-weight="bold" text-anchor="middle" fill="#1f2937">Nhiệt độ trung bình các tháng</text>
+</svg>
+</div>
+
+<h3 id="thanh-phan" style="margin-top:2rem;">📖 2. Các thành phần của biểu đồ đoạn thẳng</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**1. Tiêu đề:** Tên của biểu đồ, mô tả nội dung
+
+**2. Trục ngang (Ox):** Biểu diễn thời gian hoặc biến số độc lập
+- Ví dụ: tháng, năm, ngày, tuần
+
+**3. Trục dọc (Oy):** Biểu diễn giá trị dữ liệu
+- Ví dụ: nhiệt độ, doanh số, điểm số
+
+**4. Các điểm dữ liệu:** Biểu diễn giá trị tại mỗi thời điểm
+
+**5. Các đoạn thẳng:** Nối các điểm dữ liệu với nhau
+
+**6. Chú thích:** Giải thích ý nghĩa (nếu có nhiều đường)
+
+</div>
+
+<h3 id="cach-ve" style="margin-top:2rem;">📖 3. Các bước vẽ biểu đồ đoạn thẳng</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Bước 1:** Vẽ hệ trục tọa độ Oxy
+
+Trục ngang (Ox) và trục dọc (Oy) vuông góc với nhau.
+
+**Bước 2:** Chia độ và ghi nhãn cho các trục
+
+- Trục ngang: các mốc thời gian (tháng 1, 2, 3...)
+- Trục dọc: các giá trị dữ liệu (0, 10, 20, 30...)
+
+**Bước 3:** Đánh dấu các điểm dữ liệu
+
+Với mỗi cặp (thời gian, giá trị), đánh dấu một điểm trên biểu đồ.
+
+**Bước 4:** Nối các điểm bằng đoạn thẳng
+
+Nối các điểm theo thứ tự thời gian.
+
+**Bước 5:** Ghi tiêu đề và chú thích
+
+</div>
+
+**Ví dụ:** Nhiệt độ trung bình các tháng (°C):
+
+| Tháng | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Nhiệt độ | 20 | 22 | 25 | 28 | 30 | 32 |
+
+Từ bảng này, ta vẽ biểu đồ đoạn thẳng như hình trên.
+
+<h3 id="doc-bieu-do" style="margin-top:2rem;">📖 4. Cách đọc và phân tích biểu đồ đoạn thẳng</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Nhận biết xu hướng:**
+
+- **Đường đi lên:** Dữ liệu tăng theo thời gian
+- **Đường đi xuống:** Dữ liệu giảm theo thời gian
+- **Đường nằm ngang:** Dữ liệu không đổi
+- **Đường gấp khúc:** Dữ liệu tăng giảm không đều
+
+**So sánh giá trị:**
+
+- Điểm cao nhất: giá trị lớn nhất
+- Điểm thấp nhất: giá trị nhỏ nhất
+- So sánh giữa các thời điểm
+
+**Dự đoán xu hướng:**
+
+Dựa vào xu hướng hiện tại để dự đoán giá trị tương lai.
+
+</div>
+
+<h3 id="uu-nhuoc-diem" style="margin-top:2rem;">📖 5. Ưu điểm và nhược điểm</h3>
+
+**Ưu điểm:**
+
+- Thể hiện rõ xu hướng thay đổi theo thời gian
+- Dễ nhận biết sự tăng giảm
+- Có thể so sánh nhiều dữ liệu (vẽ nhiều đường)
+- Giúp dự đoán xu hướng tương lai
+
+**Nhược điểm:**
+
+- Không thích hợp cho dữ liệu rời rạc
+- Có thể gây hiểu lầm nếu không chọn thang đo phù hợp
+- Khó đọc khi có quá nhiều đường
+
+</KhamPha>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan">🧩 II. Các dạng toán và Phương pháp giải</h3>
+
+<h4 id="dang-1">Dạng 1: Đọc và đọc xu hướng biến đổi từ biểu đồ đoạn thẳng</h4>
+
+**Phương pháp:** 
+- Quan sát hướng của các đoạn thẳng: đi lên (tăng), đi xuống (giảm), nằm ngang (không đổi).
+- Xác định điểm cao nhất (giá trị lớn nhất) và điểm thấp nhất (giá trị nhỏ nhất) trên biểu đồ.
+
+**Ví dụ 1.1:** Biểu đồ thể hiện số mét đường làm được trong các ngày từ Thứ 2 đến Thứ 6: T2 (15m), T3 (20m), T4 (25m), T5 (20m), T6 (30m). Trong khoảng thời gian nào số mét đường làm được giảm?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0fdf4;border-radius:8px;border:1px solid #86efac;">
+<summary style="cursor:pointer;font-weight:600;color:#16a34a;">Lời giải</summary>
+
+Từ Thứ 4 (25m) đến Thứ 5 (20m) đoạn thẳng đi xuống, do đó số mét đường làm được giảm từ Thứ 4 đến Thứ 5.
+
+</details>
+
+---
+
+<h4 id="dang-2">Dạng 2: Phân tích và so sánh số liệu giữa các thời điểm</h4>
+
+**Phương pháp:** 
+- Tìm giá trị ứng với mỗi thời điểm trên trục Oy.
+- Thực hiện các phép tính cộng, trừ để tính độ chênh lệch hoặc tỉ lệ tăng/giảm giữa các mốc thời gian.
+
+**Ví dụ 2.1:** Chiều cao của cây trồng sau 4 tuần: Tuần 1 (5cm), Tuần 2 (12cm), Tuần 3 (18cm), Tuần 4 (25cm). Hỏi trong tuần nào cây phát triển (tăng chiều cao) nhanh nhất?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0fdf4;border-radius:8px;border:1px solid #86efac;">
+<summary style="cursor:pointer;font-weight:600;color:#16a34a;">Lời giải</summary>
+
+- Tăng từ T1 đến T2: $12 - 5 = 7$ cm.
+- Tăng từ T2 đến T3: $18 - 12 = 6$ cm.
+- Tăng từ T3 đến T4: $25 - 18 = 7$ cm.
+Vậy cây phát triển nhanh nhất trong Tuần 2 (tăng 7cm) và Tuần 4 (tăng 7cm).
+
+</details>
+
+---
+
+<h4 id="dang-3">Dạng 3: Vẽ biểu đồ đoạn thẳng từ bảng số liệu</h4>
+
+**Phương pháp:** 
+- Vẽ trục Ox (thời gian) và Oy (giá trị).
+- Đánh dấu tọa độ từng điểm (thời gian, giá trị).
+- Nối các điểm liên tiếp bằng đoạn thẳng.
+
+**Ví dụ 3.1:** Hãy nêu các bước chính để biểu diễn số lượng xe bán ra trong 6 tháng đầu năm lên biểu đồ đoạn thẳng.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0fdf4;border-radius:8px;border:1px solid #86efac;">
+<summary style="cursor:pointer;font-weight:600;color:#16a34a;">Lời giải</summary>
+
+1. Vẽ hệ trục vuông góc: trục ngang chia 6 tháng (1 đến 6), trục đứng chia số xe.
+2. Chấm điểm doanh số tương ứng của từng tháng.
+3. Nối các điểm lần lượt từ Tháng 1 đến Tháng 6 bằng đoạn thẳng.
+4. Ghi tiêu đề biểu đồ.
+
+</details>
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac">🎮 Thực hành tương tác</h3>
+
+Hãy kéo các nhãn vào vị trí đúng để luyện tập đọc và phân tích biểu đồ đoạn thẳng!
+
+<BieuDoDoanThangInteractive />
+
+</LuyenTap>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Bài toán (Theo dõi chiều cao phát triển của học sinh):**
+Bảng theo dõi chiều cao của bạn Minh từ 10 tuổi đến 14 tuổi:
+- 10 tuổi: 138 cm
+- 11 tuổi: 143 cm
+- 12 tuổi: 150 cm
+- 13 tuổi: 160 cm
+- 14 tuổi: 165 cm
+
+a) Hãy nhận xét về sự phát triển chiều cao của Minh qua các năm. (Chiều cao tăng liên tục từ 10 đến 14 tuổi).
+b) Bạn Minh phát triển chiều cao nhanh nhất trong độ tuổi nào?
+   *Giải:* Từ 12 đến 13 tuổi, chiều cao tăng mạnh nhất: $160 - 150 = 10$ cm/năm.
+c) Tổng số cm chiều cao tăng thêm từ 10 đến 14 tuổi là bao nhiêu?
+   *Giải:* $165 - 138 = 27$ cm.
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Biểu đồ đoạn thẳng**: nối các điểm dữ liệu bằng đoạn thẳng
+- **Thích hợp**: biểu diễn sự thay đổi theo thời gian
+- **Ưu điểm**: thể hiện rõ xu hướng tăng giảm
+- **Đọc biểu đồ**: nhận biết xu hướng, so sánh, dự đoán
+- **Thành phần**: tiêu đề, trục Ox (thời gian), trục Oy (giá trị)
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Doanh số bán hàng của một cửa hàng (triệu đồng):
+
+| Tháng | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Doanh số | 50 | 55 | 60 | 58 | 65 | 70 |
+
+a) Vẽ biểu đồ đoạn thẳng
+
+b) Tháng nào có doanh số cao nhất? Thấp nhất?
+
+c) Nhận xét xu hướng doanh số
+
+**Bài 2:** Số lượng sách mượn tại thư viện mỗi ngày trong tuần:
+
+Thứ 2: 30, Thứ 3: 35, Thứ 4: 40, Thứ 5: 38, Thứ 6: 45, Thứ 7: 50
+
+a) Lập bảng thống kê
+
+b) Vẽ biểu đồ đoạn thẳng
+
+c) Ngày nào có nhiều người mượn sách nhất?
+
+**Bài 3:** Quan sát biểu đồ đoạn thẳng về nhiệt độ trong ngày:
+
+6h: 20°C, 9h: 25°C, 12h: 30°C, 15h: 32°C, 18h: 28°C, 21h: 22°C
+
+a) Nhiệt độ cao nhất vào lúc nào?
+
+b) Nhiệt độ thay đổi như thế nào từ 6h đến 15h?
+
+c) Nhiệt độ thay đổi như thế nào từ 15h đến 21h?
+
+**Bài 4:** Cân nặng của Bình qua các tháng (kg):
+
+Tháng 1: 45, Tháng 2: 46, Tháng 3: 47, Tháng 4: 48, Tháng 5: 49
+
+a) Vẽ biểu đồ đoạn thẳng
+
+b) Cân nặng của Bình thay đổi như thế nào?
+
+c) Dự đoán cân nặng tháng 6
+
+**Bài 5:** So sánh hai biểu đồ đoạn thẳng và biểu đồ cột. Khi nào nên dùng biểu đồ đoạn thẳng?
+
+**Bài 6:** Điểm kiểm tra của hai bạn An và Bình qua 5 lần:
+
+| Lần | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| An | 7 | 7.5 | 8 | 8.5 | 9 |
+| Bình | 8 | 7.5 | 7 | 7.5 | 8 |
+
+Vẽ hai đường trên cùng một biểu đồ và nhận xét.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** 
+b) Cao nhất: tháng 6 (70 triệu); Thấp nhất: tháng 1 (50 triệu)
+c) Xu hướng tăng, có giảm nhẹ tháng 4
+
+**Bài 2:** 
+c) Thứ 7 (50 quyển)
+
+**Bài 3:** 
+a) 15h (32°C)
+b) Tăng dần từ 20°C lên 32°C
+c) Giảm dần từ 32°C xuống 22°C
+
+**Bài 4:** 
+b) Tăng đều 1 kg mỗi tháng
+c) Dự đoán: 50 kg
+
+**Bài 5:** Dùng biểu đồ đoạn thẳng khi muốn thể hiện sự thay đổi theo thời gian, xu hướng tăng giảm. Dùng biểu đồ cột khi muốn so sánh số lượng giữa các nhóm.
+
+**Bài 6:** An có xu hướng tăng đều, Bình có xu hướng giảm rồi tăng lại. An tiến bộ hơn Bình.
+
+</div>
+</details>

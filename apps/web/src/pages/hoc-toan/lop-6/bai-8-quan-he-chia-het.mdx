@@ -1,0 +1,688 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 8: Quan hệ chia hết và tính chất"
+description: "Khái niệm và tính chất của quan hệ chia hết - Toán 6 KNTT Chương 2"
+grade: "Lớp 6"
+chapter: "Chương II: Tính chia hết trong tập hợp các số tự nhiên"
+currentSlug: "lop6/bai-8-quan-he-chia-het"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import QuanHeChiaHetInteractive from '../../../components/hoc-toan/thcs/interactive/QuanHeChiaHetInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Số nào chia hết cho $5$?",
+    option_a: "$23$",
+    option_b: "$35$",
+    option_c: "$47$",
+    option_d: "$52$",
+    correct_option: "B",
+    explanation: "$35 = 5 \\times 7$ nên $35$ chia hết cho $5$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu $a$ chia hết cho $b$ và $b$ chia hết cho $c$ thì:",
+    option_a: "$a$ chia hết cho $c$",
+    option_b: "$c$ chia hết cho $a$",
+    option_c: "$a = b = c$",
+    option_d: "Không kết luận được",
+    correct_option: "A",
+    explanation: "Theo tính chất bắc cầu: $a \\vdots b$ và $b \\vdots c$ thì $a \\vdots c$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số $0$ có chia hết cho mọi số tự nhiên khác $0$ không?",
+    option_a: "Có",
+    option_b: "Không",
+    option_c: "Chỉ chia hết cho $1$",
+    option_d: "Chỉ chia hết cho $10$",
+    correct_option: "A",
+    explanation: "$0$ chia hết cho mọi số tự nhiên khác $0$ vì $0 = 0 \\times a$ với mọi $a \\neq 0$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu $a$ chia hết cho $b$ thì $a + b$ có chia hết cho $b$ không?",
+    option_a: "Có",
+    option_b: "Không",
+    option_c: "Tùy trường hợp",
+    option_d: "Không xác định",
+    correct_option: "A",
+    explanation: "Nếu $a \\vdots b$ thì $a + b \\vdots b$ theo tính chất của quan hệ chia hết.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số $!tinh: !b! * !k!!$ có chia hết cho $!b(2,3,4,5,6)!$ không?",
+    option_a: "Có",
+    option_b: "Không",
+    option_c: "Không xác định",
+    option_d: "Tùy trường hợp",
+    correct_option: "A",
+    explanation: "$!tinh: !b! * !k!! = !b! \\times !k!$ nên chia hết cho $!b!$.",
+    difficulty_level: "easy",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Số nào là ước của $36$?",
+    option_a: "$18$",
+    option_b: "$20$",
+    option_c: "$27$",
+    option_d: "$14$",
+    correct_option: "A",
+    explanation: "$36 = 18 \\times 2$ nên $18$ là ước của $36$. Các số còn lại không chia hết cho $36$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số nào KHÔNG chia hết cho $!m(2,3,4)!$?",
+    option_a: "$!tinh: !m! * 4!!$",
+    option_b: "$!tinh: !m! * 6!!$",
+    option_c: "$!tinh: !m! * 8!!$",
+    option_d: "$!tinh: !m! * 5 + 1!!$",
+    correct_option: "D",
+    explanation: "$!tinh: !m! * 5 + 1!! = !m! \\times 5 + 1$ chia cho $!m!$ dư $1$ nên không chia hết cho $!m!$. Ba số còn lại đều là bội của $!m!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Biết $!tinh: !m! * 5!!$ chia hết cho $!m(3,4,5)!$. Hỏi $!tinh: !m! * 5 * 3!!$ có chia hết cho $!m!$ không?",
+    option_a: "Có",
+    option_b: "Không",
+    option_c: "Không xác định",
+    option_d: "Tùy trường hợp",
+    correct_option: "A",
+    explanation: "Theo tính chất về tích: nếu $a \\vdots m$ thì $(a \\times k) \\vdots m$ với mọi số tự nhiên $k$. Ở đây $a = !tinh: !m! * 5!$, $k = 3$.",
+    difficulty_level: "easy",
+    is_dynamic: true,
+  },
+
+  // ─── Phần 2: MSQ (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những số nào chia hết cho $3$?",
+    option_a: "$12$",
+    option_b: "$15$",
+    option_c: "$18$",
+    option_d: "$20$",
+    correct_option: "A,B,C",
+    explanation: "$12 = 3 \\times 4$, $15 = 3 \\times 5$, $18 = 3 \\times 6$ đều chia hết cho $3$. $20$ không chia hết cho $3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những số nào là ước của $24$?",
+    option_a: "$3$",
+    option_b: "$5$",
+    option_c: "$8$",
+    option_d: "$12$",
+    correct_option: "A,C,D",
+    explanation: "$24 = 3 \\times 8$, $24 = 8 \\times 3$, $24 = 12 \\times 2$ nên $3$, $8$, $12$ là ước của $24$. $5$ không chia hết $24$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+
+  // ─── Phần 3: SA (2 câu) ─────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Tìm số dư khi chia $25$ cho $7$.",
+    correct_option: "4",
+    explanation: "$25 = 7 \\times 3 + 4$, số dư là $4$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho phép chia có dư: $a : !b(4,7)! = !q(5,9)!$ (dư $!r(1,3)!$). Tìm $a$.",
+    correct_option: "!tinh: !b! * !q! + !r!!",
+    explanation: "$a = !b! \\times !q! + !r! = !tinh: !b! * !q!! + !r! = !tinh: !b! * !q! + !r!!$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">➗ Quan hệ chia hết — Nền tảng số học</h3>
+
+Chia hết là một trong những khái niệm quan trọng nhất trong toán học!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">✓</div>
+    <strong>Chia hết</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Không có số dư</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">⚡</div>
+    <strong>Tính chất</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Quy tắc tính toán</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🎯</div>
+    <strong>Ứng dụng</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Giải toán thực tế</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="dinh-nghia">📖 1. Định nghĩa quan hệ chia hết</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Cho hai số tự nhiên $a$ và $b$ với $b \neq 0$. Ta nói $a$ **chia hết** cho $b$ nếu tồn tại số tự nhiên $q$ sao cho $a = b \times q$.
+
+**Ký hiệu:** $a \vdots b$ (đọc là "$a$ chia hết cho $b$")
+
+**Các tên gọi:**
+- $a$ chia hết cho $b$
+- $b$ là **ước** của $a$
+- $a$ là **bội** của $b$
+
+**Ví dụ:**
+- $15 \vdots 3$ vì $15 = 3 \times 5$
+- $20 \vdots 4$ vì $20 = 4 \times 5$
+- $12 \vdots 6$ vì $12 = 6 \times 2$
+
+</div>
+
+**Ví dụ 1:** Kiểm tra quan hệ chia hết
+
+a) $24$ có chia hết cho $6$ không?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$24 = 6 \times 4$
+
+Vậy $24 \vdots 6$ (24 chia hết cho 6)
+
+</div>
+
+b) $17$ có chia hết cho $5$ không?
+
+<div style="background:#fee2e2;border-left:4px solid #ef4444;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$17 = 5 \times 3 + 2$ (còn dư 2)
+
+Vậy $17$ không chia hết cho $5$
+
+</div>
+
+<h3 id="tinh-chat-co-ban" style="margin-top:2rem;">⚡ 2. Tính chất cơ bản</h3>
+
+<div class="box-dinh-ly">
+
+**Tính chất 1:** Số $0$ chia hết cho mọi số tự nhiên khác $0$
+
+$$0 \vdots a \quad (a \neq 0)$$
+
+**Tính chất 2:** Mọi số tự nhiên đều chia hết cho $1$
+
+$$a \vdots 1$$
+
+**Tính chất 3:** Mọi số tự nhiên khác $0$ đều chia hết cho chính nó
+
+$$a \vdots a \quad (a \neq 0)$$
+
+**Tính chất 4 (Bắc cầu):** Nếu $a \vdots b$ và $b \vdots c$ thì $a \vdots c$
+
+Ví dụ: $24 \vdots 6$ và $6 \vdots 3$ nên $24 \vdots 3$
+
+</div>
+
+**Ví dụ 2:** Áp dụng tính chất
+
+a) $0 \vdots 7$ đúng hay sai?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Đúng**, vì $0 = 7 \times 0$
+
+</div>
+
+b) Biết $36 \vdots 12$ và $12 \vdots 4$. Hỏi $36$ có chia hết cho $4$ không?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Theo tính chất bắc cầu: $36 \vdots 4$
+
+Thật vậy: $36 = 4 \times 9$
+
+</div>
+
+<h3 id="tinh-chat-tong-hieu" style="margin-top:2rem;">➕ 3. Tính chất về tổng và hiệu</h3>
+
+<div class="box-dinh-ly">
+
+**Tính chất 5:** Nếu $a \vdots m$ và $b \vdots m$ thì:
+
+- $(a + b) \vdots m$
+- $(a - b) \vdots m$ (với $a \geq b$)
+
+**Ví dụ:**
+- $12 \vdots 3$ và $9 \vdots 3$ nên $(12 + 9) = 21 \vdots 3$
+- $15 \vdots 5$ và $10 \vdots 5$ nên $(15 - 10) = 5 \vdots 5$
+
+**Tính chất 6:** Nếu $a \vdots m$ và $b$ không chia hết cho $m$ thì:
+
+- $(a + b)$ không chia hết cho $m$
+- $(a - b)$ không chia hết cho $m$
+
+</div>
+
+**Ví dụ 3:** Áp dụng tính chất tổng và hiệu
+
+a) Biết $18 \vdots 6$ và $24 \vdots 6$. Tính $18 + 24$ có chia hết cho $6$ không?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Theo tính chất 5: $(18 + 24) \vdots 6$
+
+Thật vậy: $18 + 24 = 42 = 6 \times 7$
+
+</div>
+
+b) Biết $30 \vdots 5$ và $12 \vdots 4$ (12 không chia hết cho 5). Hỏi $30 + 12$ có chia hết cho $5$ không?
+
+<div style="background:#fee2e2;border-left:4px solid #ef4444;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Theo tính chất 6: $(30 + 12)$ không chia hết cho $5$
+
+Thật vậy: $30 + 12 = 42 = 5 \times 8 + 2$ (dư 2)
+
+</div>
+
+<h3 id="tinh-chat-tich" style="margin-top:2rem;">✖️ 4. Tính chất về tích</h3>
+
+<div class="box-dinh-ly">
+
+**Tính chất 7:** Nếu $a \vdots m$ thì $(a \times k) \vdots m$ với mọi số tự nhiên $k$
+
+**Ví dụ:** $12 \vdots 3$ nên $12 \times 5 = 60 \vdots 3$
+
+**Tính chất 8:** Nếu $a \vdots m$ và $a \vdots n$ với $m, n$ là hai số nguyên tố cùng nhau thì $a \vdots (m \times n)$
+
+**Ví dụ:** $30 \vdots 2$ và $30 \vdots 3$ nên $30 \vdots 6$ (vì $6 = 2 \times 3$)
+
+</div>
+
+**Ví dụ 4:** Áp dụng tính chất tích
+
+a) Biết $15 \vdots 5$. Hỏi $15 \times 7$ có chia hết cho $5$ không?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Theo tính chất 7: $(15 \times 7) \vdots 5$
+
+Thật vậy: $15 \times 7 = 105 = 5 \times 21$
+
+</div>
+
+b) Biết $24 \vdots 2$ và $24 \vdots 3$. Hỏi $24$ có chia hết cho $6$ không?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Vì $2$ và $3$ nguyên tố cùng nhau, theo tính chất 8: $24 \vdots 6$
+
+Thật vậy: $24 = 6 \times 4$
+
+</div>
+
+<h3 id="chia-co-du" style="margin-top:2rem;">📊 5. Phép chia có dư</h3>
+
+<div class="box-dinh-nghia">
+
+**Định lý chia có dư:** Cho hai số tự nhiên $a$ và $b$ với $b \neq 0$. Luôn tồn tại duy nhất hai số tự nhiên $q$ (thương) và $r$ (số dư) sao cho:
+
+$$a = b \times q + r \quad \text{với } 0 \leq r < b$$
+
+**Chú ý:**
+- Nếu $r = 0$ thì $a \vdots b$
+- Nếu $r \neq 0$ thì $a$ không chia hết cho $b$
+
+</div>
+
+**Ví dụ 5:** Phép chia có dư
+
+a) $23 = 5 \times 4 + 3$
+
+- Số bị chia: $a = 23$
+- Số chia: $b = 5$
+- Thương: $q = 4$
+- Số dư: $r = 3$
+
+b) $50 = 7 \times 7 + 1$
+
+- Số bị chia: $a = 50$
+- Số chia: $b = 7$
+- Thương: $q = 7$
+- Số dư: $r = 1$
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<QuanHeChiaHetInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Một lớp học có $36$ học sinh. Cô giáo muốn chia đều thành các nhóm.
+
+a) Có thể chia thành $6$ nhóm được không?
+
+b) Có thể chia thành $5$ nhóm được không?
+
+c) Có thể chia thành bao nhiêu nhóm? (Liệt kê các cách chia)
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) $36 = 6 \times 6$, vậy $36 \vdots 6$. **Có thể** chia thành 6 nhóm, mỗi nhóm 6 học sinh.
+
+b) $36 = 5 \times 7 + 1$ (dư 1), vậy $36$ không chia hết cho $5$. **Không thể** chia đều thành 5 nhóm.
+
+c) Các cách chia: 1, 2, 3, 4, 6, 9, 12, 18, 36 nhóm (các ước của 36)
+
+</div>
+
+**📝 Bài toán 2:** Một cửa hàng có $48$ quyển vở và $60$ cây bút. Người bán muốn chia đều vào các túi quà, mỗi túi có số vở và số bút như nhau.
+
+a) Có thể chia thành $6$ túi được không?
+
+b) Có thể chia thành $8$ túi được không?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Kiểm tra:
+- $48 = 6 \times 8$ (48 chia hết cho 6)
+- $60 = 6 \times 10$ (60 chia hết cho 6)
+
+**Có thể** chia thành 6 túi: mỗi túi 8 vở và 10 bút.
+
+b) Kiểm tra:
+- $48 = 8 \times 6$ (48 chia hết cho 8)
+- $60 = 8 \times 7 + 4$ (60 không chia hết cho 8)
+
+**Không thể** chia đều thành 8 túi.
+
+</div>
+
+**📝 Bài toán 3:** Nhà trường mua $96$ quyển vở và $72$ cây bút để làm phần thưởng. Cô tổng phụ trách muốn chia đều thành các phần thưởng, mỗi phần có cả vở và bút như nhau.
+
+a) Có thể chia thành $8$ phần thưởng được không?
+
+b) Có thể chia thành $9$ phần thưởng được không?
+
+c) Từ kết quả trên, em hãy cho biết: nếu $96 \vdots 8$ và $72 \vdots 8$ thì tổng $(96 + 72)$ có chia hết cho $8$ không?
+
+<div style="background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Kiểm tra:
+- $96 = 8 \times 12$ (96 chia hết cho 8)
+- $72 = 8 \times 9$ (72 chia hết cho 8)
+
+**Có thể** chia thành 8 phần thưởng: mỗi phần 12 vở và 9 bút.
+
+b) Kiểm tra:
+- $96 = 9 \times 10 + 6$ (96 không chia hết cho 9)
+
+Vì 96 không chia hết cho 9 nên **không thể** chia đều thành 9 phần thưởng.
+
+c) Vì $96 \vdots 8$ và $72 \vdots 8$ nên theo tính chất về tổng: $(96 + 72) \vdots 8$.
+
+Thật vậy: $96 + 72 = 168 = 8 \times 21$.
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Định nghĩa**: $a \vdots b$ nếu $a = b \times q$
+- **Tính chất cơ bản**:
+  - $0 \vdots a$ (với $a \neq 0$)
+  - $a \vdots 1$ và $a \vdots a$
+  - Bắc cầu: $a \vdots b$ và $b \vdots c$ thì $a \vdots c$
+- **Tổng, hiệu**: $a \vdots m$ và $b \vdots m$ thì $(a \pm b) \vdots m$
+- **Tích**: $a \vdots m$ thì $(a \times k) \vdots m$
+- **Chia có dư**: $a = b \times q + r$ với $0 \leq r < b$
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ - Nhận biết):** Kiểm tra các số sau có chia hết cho số đã cho không:
+
+a) $45$ cho $9$
+
+b) $37$ cho $6$
+
+c) $72$ cho $8$
+
+d) $100$ cho $7$
+
+**Bài 2 (Dễ - Nhận biết):** Liệt kê:
+
+a) Các số chia hết cho $5$ từ $10$ đến $30$.
+
+b) Các ước của $12$.
+
+c) Các bội của $4$ không vượt quá $20$.
+
+**Bài 3 (Dễ - Nhận biết):** Viết số:
+
+a) Số tự nhiên nhỏ nhất khác $0$ chia hết cho $7$.
+
+b) Số tự nhiên lớn nhất có hai chữ số chia hết cho $9$.
+
+c) Số tự nhiên lớn nhất có ba chữ số chia hết cho $2$ và $5$.
+
+**Bài 4 (Thông hiểu):** Áp dụng tính chất bắc cầu:
+
+a) Biết $48 \vdots 12$ và $12 \vdots 4$. Hỏi $48$ có chia hết cho $4$ không?
+
+b) Biết $60 \vdots 15$ và $15 \vdots 5$. Hỏi $60$ có chia hết cho $5$ không?
+
+c) Biết $90 \vdots 18$ và $18 \vdots 6$. Hỏi $90$ có chia hết cho $6$ không?
+
+d) Biết $120 \vdots 24$ và $24 \vdots 8$. Hỏi $120$ có chia hết cho $8$ không?
+
+**Bài 5 (Thông hiểu):** Áp dụng tính chất tổng và hiệu:
+
+a) Biết $18 \vdots 6$ và $24 \vdots 6$. Hỏi $18 + 24$ có chia hết cho $6$ không?
+
+b) Biết $30 \vdots 5$ và $20 \vdots 5$. Hỏi $30 - 20$ có chia hết cho $5$ không?
+
+c) Biết $21 \vdots 7$ và $35 \vdots 7$. Hỏi $21 + 35$ có chia hết cho $7$ không?
+
+d) Biết $40 \vdots 8$ và $16 \vdots 8$. Hỏi $40 - 16$ có chia hết cho $8$ không?
+
+**Bài 6 (Thông hiểu):** Thực hiện phép chia có dư, chỉ rõ thương và số dư:
+
+a) $47 : 6$
+
+b) $83 : 9$
+
+c) $100 : 13$
+
+d) $125 : 11$
+
+**Bài 7 (Vận dụng):** Tìm $x$:
+
+a) $x \vdots 5$ và $x < 25$ (liệt kê tất cả giá trị)
+
+b) $x \vdots 7$ và $10 < x < 30$
+
+c) $x$ là ước của $18$ và $x > 4$
+
+**Bài 8 (Vận dụng thực tế):** Một vườn cam có $72$ cây được trồng thành các hàng đều nhau, mỗi hàng có số cây bằng nhau.
+
+a) Có thể trồng thành $8$ hàng được không? Nếu được, mỗi hàng có bao nhiêu cây?
+
+b) Có thể trồng thành $9$ hàng được không?
+
+c) Liệt kê tất cả các cách trồng có thể (số hàng là ước của $72$).
+
+**Bài 9 (Vận dụng thực tế):** Một cửa hàng có thùng gạo thứ nhất $56$ kg và thùng gạo thứ hai $48$ kg. Người bán muốn đóng đều thành các túi, mỗi túi $8$ kg.
+
+a) Thùng thứ nhất đóng được bao nhiêu túi?
+
+b) Thùng thứ hai đóng được bao nhiêu túi?
+
+c) Nếu đóng chung cả hai thùng, tổng số túi là bao nhiêu? Chứng tỏ tổng $(56 + 48)$ chia hết cho $8$.
+
+**Bài 10 (Vận dụng cao):** Tìm số tự nhiên $x$ lớn nhất có hai chữ số sao cho $x \times 5$ chia hết cho $8$.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:**
+a) $45 = 9 \times 5$ ⇒ $45 \vdots 9$. **Có.**
+
+b) $37 = 6 \times 6 + 1$ (dư 1) ⇒ $37$ không chia hết cho $6$. **Không.**
+
+c) $72 = 8 \times 9$ ⇒ $72 \vdots 8$. **Có.**
+
+d) $100 = 7 \times 14 + 2$ (dư 2) ⇒ $100$ không chia hết cho $7$. **Không.**
+
+---
+
+**Bài 2:**
+a) Các số từ $10$ đến $30$ chia hết cho $5$: $10, 15, 20, 25, 30$.
+
+b) Ước của $12$: $1, 2, 3, 4, 6, 12$ (các số chia hết cho $12$).
+
+c) Bội của $4$ không vượt quá $20$: $0, 4, 8, 12, 16, 20$.
+
+---
+
+**Bài 3:**
+a) Số nhỏ nhất khác $0$ chia hết cho $7$ là $7$.
+
+b) Các bội của $9$ có hai chữ số: $18, 27, ..., 99$. Lớn nhất là $99$.
+
+c) Số chia hết cho $2$ và $5$ phải tận cùng bằng $0$. Số lớn nhất có ba chữ số tận cùng $0$ là $990$.
+
+---
+
+**Bài 4:**
+a) Theo bắc cầu: $48 \vdots 12$ và $12 \vdots 4$ ⇒ $48 \vdots 4$. **Có** ($48 = 4 \times 12$).
+
+b) **Có** ($60 = 5 \times 12$).
+
+c) **Có** ($90 = 6 \times 15$).
+
+d) **Có** ($120 = 8 \times 15$).
+
+---
+
+**Bài 5:**
+a) $18 \vdots 6$, $24 \vdots 6$ ⇒ $(18 + 24) \vdots 6$. **Có.** Thật vậy $18 + 24 = 42 = 6 \times 7$.
+
+b) $30 \vdots 5$, $20 \vdots 5$ ⇒ $(30 - 20) \vdots 5$. **Có.** Thật vậy $30 - 20 = 10 = 5 \times 2$.
+
+c) **Có.** $21 + 35 = 56 = 7 \times 8$.
+
+d) **Có.** $40 - 16 = 24 = 8 \times 3$.
+
+---
+
+**Bài 6:**
+a) $47 = 6 \times 7 + 5$ ⇒ thương $7$, dư $5$.
+
+b) $83 = 9 \times 9 + 2$ ⇒ thương $9$, dư $2$.
+
+c) $100 = 13 \times 7 + 9$ ⇒ thương $7$, dư $9$.
+
+d) $125 = 11 \times 11 + 4$ ⇒ thương $11$, dư $4$.
+
+---
+
+**Bài 7:**
+a) $x \vdots 5$, $x < 25$ ⇒ $x \in \{0, 5, 10, 15, 20\}$.
+
+b) $x \vdots 7$, $10 < x < 30$ ⇒ $x \in \{14, 21, 28\}$.
+
+c) Ước của $18$: $1, 2, 3, 6, 9, 18$. Điều kiện $x > 4$ ⇒ $x \in \{6, 9, 18\}$.
+
+---
+
+**Bài 8:**
+a) $72 = 8 \times 9$ ⇒ trồng được $8$ hàng, mỗi hàng $9$ cây.
+
+b) $72 = 9 \times 8$ ⇒ trồng được $9$ hàng, mỗi hàng $8$ cây.
+
+c) Ước của $72$: $1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72$. Vậy có thể trồng thành $1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36$ hoặc $72$ hàng.
+
+---
+
+**Bài 9:**
+a) Thùng thứ nhất: $56 : 8 = 7$ (túi).
+
+b) Thùng thứ hai: $48 : 8 = 6$ (túi).
+
+c) Tổng số túi: $7 + 6 = 13$ (túi).
+
+Chứng tỏ: $56 = 8 \times 7$, $48 = 8 \times 6$ nên $56 + 48 = 8 \times (7 + 6) = 8 \times 13 = 104$. Vậy $(56 + 48) \vdots 8$.
+
+---
+
+**Bài 10:**
+Ta cần $8 \vdots (x \times 5)$, tức $x \times 5$ chia hết cho $8$.
+
+Vì $5$ không chia hết cho $8$ và $8$ là tích của các thừa số $2 \times 2 \times 2$ (không chứa thừa số $5$), nên để $x \times 5 \vdots 8$ thì $x \vdots 8$.
+
+Các số chia hết cho $8$ có hai chữ số: $16, 24, 32, ..., 96$. Số lớn nhất là $96$.
+
+Thử lại: $96 \times 5 = 480 = 8 \times 60$ ✓.
+
+**Đáp số:** $x = 96$.
+
+</div>
+</details>
+

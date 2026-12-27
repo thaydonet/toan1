@@ -1,0 +1,579 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 20: Tỉ lệ thức"
+description: "Tỉ lệ thức và tính chất - Toán 7 KNTT Chương 6"
+grade: "Lớp 7"
+chapter: "Chương VI: Tỉ lệ thức và đại lượng tỉ lệ"
+currentSlug: "lop7/bai-20-ti-le-thuc"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tỉ lệ thức là gì?",
+    option_a: "Đẳng thức của hai tỉ số",
+    option_b: "Tổng của hai số",
+    option_c: "Hiệu của hai số",
+    option_d: "Tích của hai số",
+    correct_option: "A",
+    explanation: "Tỉ lệ thức là đẳng thức của hai tỉ số: $\\dfrac{a}{b} = \\dfrac{c}{d}$",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong tỉ lệ thức $\\dfrac{a}{b} = \\dfrac{c}{d}$, a và d gọi là:",
+    option_a: "Ngoại tỉ",
+    option_b: "Trung tỉ",
+    option_c: "Tỉ số",
+    option_d: "Phân số",
+    correct_option: "A",
+    explanation: "a và d là hai ngoại tỉ, b và c là hai trung tỉ.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính chất cơ bản của tỉ lệ thức là:",
+    option_a: "Tích ngoại tỉ bằng tích trung tỉ",
+    option_b: "Tổng ngoại tỉ bằng tổng trung tỉ",
+    option_c: "Hiệu ngoại tỉ bằng hiệu trung tỉ",
+    option_d: "Thương ngoại tỉ bằng thương trung tỉ",
+    correct_option: "A",
+    explanation: "Nếu $\\dfrac{a}{b} = \\dfrac{c}{d}$ thì $a \\cdot d = b \\cdot c$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho tỉ lệ thức $\\dfrac{2}{3} = \\dfrac{4}{6}$. Tích ngoại tỉ là:",
+    option_a: "12",
+    option_b: "8",
+    option_c: "6",
+    option_d: "24",
+    correct_option: "A",
+    explanation: "Tích ngoại tỉ: $2 \\times 6 = 12$. Tích trung tỉ: $3 \\times 4 = 12$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Từ tỉ lệ thức $\\dfrac{a}{b} = \\dfrac{c}{d}$ có thể suy ra:",
+    option_a: "$a \\cdot d = b \\cdot c$",
+    option_b: "$\\dfrac{a}{c} = \\dfrac{b}{d}$",
+    option_c: "$\\dfrac{b}{a} = \\dfrac{d}{c}$",
+    option_d: "$a + d = b + c$",
+    correct_option: "A,B,C",
+    explanation: "Từ tỉ lệ thức có thể suy ra tích ngoại tỉ bằng tích trung tỉ và các tỉ lệ thức khác bằng cách hoán đổi.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tìm $x$ trong tỉ lệ thức $\\dfrac{x}{3} = \\dfrac{4}{6}$:",
+    option_a: "2",
+    option_b: "3",
+    option_c: "4",
+    option_d: "6",
+    correct_option: "A",
+    explanation: "$x \\times 6 = 3 \\times 4 = 12 \\Rightarrow x = 2$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tìm $x$ trong tỉ lệ thức $\\dfrac{!a(2,3,4,5)!}{x} = \\dfrac{!b(6,8,10)!}{!c(12,16,20)!}$:",
+    option_a: "${tinh: !a! * !c! / !b!}",
+    option_b: "${tinh: !a! * !c! / !b! + 1}",
+    option_c: "${tinh: !a! * !c! / !b! - 1}",
+    option_d: "${tinh: !a! * !c! / !b! + 2}",
+    correct_option: "A",
+    explanation: "Ta có $x = \\dfrac{!a! \\times !c!}{!b!} = ${tinh: !a! * !c! / !b!}$.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tỉ số nào sau đây bằng với tỉ số $\\dfrac{15}{25}$?",
+    option_a: "$\\dfrac{3}{5}$",
+    option_b: "$\\dfrac{5}{3}$",
+    option_c: "$\\dfrac{2}{5}$",
+    option_d: "$\\dfrac{3}{10}$",
+    correct_option: "A",
+    explanation: "Rút gọn $\\dfrac{15}{25} = \\dfrac{3}{5}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho 4 số $2, 4, 8, 16$. Lập được bao nhiêu tỉ lệ thức từ 4 số này?",
+    option_a: "4",
+    option_b: "8",
+    option_c: "2",
+    option_d: "1",
+    correct_option: "A",
+    explanation: "Vì $2 \\times 16 = 4 \\times 8 = 32$ nên lập được 4 tỉ lệ thức.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tìm $x$ biết $\\dfrac{x}{5} = \\dfrac{-4}{10}$:",
+    option_a: "-2",
+    option_b: "2",
+    option_c: "-8",
+    option_d: "8",
+    correct_option: "A",
+    explanation: "$x = \\dfrac{5 \\times (-4)}{10} = \\dfrac{-20}{10} = -2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Tỉ lệ thức</h3>
+
+Tỉ lệ thức là một công cụ quan trọng trong toán học và đời sống!
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">=</div>
+    <strong>Đẳng thức</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Hai tỉ số bằng nhau</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">×</div>
+    <strong>Tính chất</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tích ngoại tỉ = tích trung tỉ</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="dinh-nghia">📖 1. Định nghĩa tỉ lệ thức</h3>
+
+<div class="box-dinh-nghia">
+
+**Tỉ lệ thức** là đẳng thức của hai tỉ số:
+
+$$\frac{a}{b} = \frac{c}{d} \quad \text{hoặc} \quad a : b = c : d$$
+
+Trong đó:
+- $a, d$ gọi là **ngoại tỉ**
+- $b, c$ gọi là **trung tỉ**
+
+</div>
+
+**Ví dụ 1:**
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+- $\frac{2}{3} = \frac{4}{6}$ là một tỉ lệ thức
+  - Ngoại tỉ: 2 và 6
+  - Trung tỉ: 3 và 4
+
+- $\frac{6}{9} = \frac{2}{3}$ là một tỉ lệ thức
+  - Ngoại tỉ: 6 và 3
+  - Trung tỉ: 9 và 2
+
+- $3 : 5 = 6 : 10$ là một tỉ lệ thức
+  - Ngoại tỉ: 3 và 10
+  - Trung tỉ: 5 và 6
+
+</div>
+
+<h3 id="tinh-chat" style="margin-top:2rem;">📖 2. Tính chất cơ bản của tỉ lệ thức</h3>
+
+<div class="box-dinh-ly">
+
+**Tính chất 1:** Nếu $\frac{a}{b} = \frac{c}{d}$ thì $a \cdot d = b \cdot c$
+
+(Tích ngoại tỉ bằng tích trung tỉ)
+
+**Tính chất 2 (Đảo):** Nếu $a \cdot d = b \cdot c$ và $b, d \neq 0$ thì $\frac{a}{b} = \frac{c}{d}$
+
+</div>
+
+**Ví dụ 2:** Kiểm tra $\frac{3}{4} = \frac{9}{12}$ có phải là tỉ lệ thức không?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Tích ngoại tỉ: $3 \times 12 = 36$
+
+Tích trung tỉ: $4 \times 9 = 36$
+
+Vì $3 \times 12 = 4 \times 9$ nên $\frac{3}{4} = \frac{9}{12}$ là tỉ lệ thức.
+
+</div>
+
+<h3 id="tinh-chat-hoan-vi" style="margin-top:2rem;">📖 3. Tính chất hoán vị</h3>
+
+<div class="box-dinh-ly">
+
+Từ tỉ lệ thức $\frac{a}{b} = \frac{c}{d}$ ta có thể suy ra:
+
+**1. Hoán vị ngoại tỉ:** $\frac{d}{b} = \frac{c}{a}$
+
+**2. Hoán vị trung tỉ:** $\frac{a}{c} = \frac{b}{d}$
+
+**3. Đảo tỉ lệ thức:** $\frac{b}{a} = \frac{d}{c}$
+
+**4. Hoán vị cả hai:** $\frac{d}{c} = \frac{b}{a}$
+
+</div>
+
+**Ví dụ 3:** Từ tỉ lệ thức $\frac{2}{3} = \frac{4}{6}$, hãy viết các tỉ lệ thức khác.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+- Hoán vị ngoại tỉ: $\frac{6}{3} = \frac{4}{2}$ hay $\frac{6}{3} = \frac{4}{2} = 2$
+
+- Hoán vị trung tỉ: $\frac{2}{4} = \frac{3}{6}$ hay $\frac{2}{4} = \frac{3}{6} = \frac{1}{2}$
+
+- Đảo tỉ lệ thức: $\frac{3}{2} = \frac{6}{4}$ hay $\frac{3}{2} = \frac{6}{4} = 1.5$
+
+</div>
+
+<h3 id="tim-so-chua-biet" style="margin-top:2rem;">📖 4. Tìm số chưa biết trong tỉ lệ thức</h3>
+
+**Phương pháp:** Áp dụng tính chất tích ngoại tỉ bằng tích trung tỉ.
+
+**Ví dụ 4:** Tìm $x$ trong tỉ lệ thức $\frac{x}{5} = \frac{6}{15}$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Áp dụng tính chất tỉ lệ thức:
+
+$x \times 15 = 5 \times 6$
+
+$15x = 30$
+
+$x = 2$
+
+**Vậy** $x = 2$
+
+</div>
+
+**Ví dụ 5:** Tìm $x$ trong tỉ lệ thức $\frac{3}{x} = \frac{9}{12}$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Áp dụng tính chất tỉ lệ thức:
+
+$3 \times 12 = x \times 9$
+
+$36 = 9x$
+
+$x = 4$
+
+**Vậy** $x = 4$
+
+</div>
+
+<h3 id="ung-dung" style="margin-top:2rem;">📖 5. Ứng dụng của tỉ lệ thức</h3>
+
+Tỉ lệ thức được ứng dụng rộng rãi trong:
+
+- **Bản đồ:** Tỉ lệ bản đồ 1:100000 nghĩa là 1 cm trên bản đồ tương ứng 100000 cm = 1 km ngoài thực tế
+- **Công thức hóa học:** Tỉ lệ các nguyên tố trong hợp chất
+- **Nấu ăn:** Tỉ lệ nguyên liệu trong công thức
+- **Kinh tế:** Tỉ lệ giá cả, lãi suất
+- **Hình học:** Tỉ lệ các cạnh trong tam giác đồng dạng
+
+</KhamPha>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan">🧩 II. Các dạng toán và Phương pháp giải</h3>
+
+<h4 id="dang-1">Dạng 1: Kiểm tra lập tỉ lệ thức từ hai tỉ số</h4>
+
+**Phương pháp:** 
+- Rút gọn hai tỉ số về dạng tối giản. Nếu hai tỉ số sau khi rút gọn bằng nhau thì lập thành tỉ lệ thức.
+- Hoặc dùng tính chất tích ngoại tỉ và tích trung tỉ: kiểm tra xem $a \cdot d = b \cdot c$ hay không.
+
+**Ví dụ 1.1:** Hai tỉ số $\dfrac{1.2}{4.2}$ và $\dfrac{2}{7}$ có lập thành tỉ lệ thức không?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta có $\dfrac{1.2}{4.2} = \dfrac{12}{42} = \dfrac{2}{7}$. Vì vậy $\dfrac{1.2}{4.2} = \dfrac{2}{7}$ là một tỉ lệ thức.
+</details>
+
+**Ví dụ 1.2:** Các tỉ số sau có lập thành tỉ lệ thức không: $\dfrac{15}{21}$ và $\dfrac{12.5}{17.5}$?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Rút gọn tỉ số thứ nhất: $\dfrac{15}{21} = \dfrac{15 : 3}{21 : 3} = \dfrac{5}{7}$.
+Rút gọn tỉ số thứ hai: $\dfrac{12.5}{17.5} = \dfrac{125}{175} = \dfrac{5}{7}$.
+Vì hai tỉ số đều bằng $\dfrac{5}{7}$, nên chúng lập thành một tỉ lệ thức: $\dfrac{15}{21} = \dfrac{12.5}{17.5}$.
+</details>
+
+**Ví dụ 1.3:** Hai tỉ số $2\dfrac{1}{3} : 7$ và $3\dfrac{1}{4} : 13$ có lập thành tỉ lệ thức không?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta tính từng tỉ số:
+$2\dfrac{1}{3} : 7 = \dfrac{7}{3} \cdot \dfrac{1}{7} = \dfrac{1}{3}$
+$3\dfrac{1}{4} : 13 = \dfrac{13}{4} \cdot \dfrac{1}{13} = \dfrac{1}{4}$
+Vì $\dfrac{1}{3} \neq \dfrac{1}{4}$ nên hai tỉ số này không lập thành tỉ lệ thức.
+</details>
+
+**Bài toán thực tế 1.1:** Một cửa hàng bán gạo, hôm qua bán được 40 kg gạo Tám xoan thu được 800 nghìn đồng. Hôm nay cửa hàng bán được 15 kg gạo Tám xoan thu được 300 nghìn đồng. Tỉ số giữa khối lượng gạo và số tiền thu được của hai ngày có lập thành tỉ lệ thức không?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Tỉ số giữa khối lượng gạo và số tiền hôm qua: $\dfrac{40}{800} = \dfrac{1}{20}$.
+Tỉ số giữa khối lượng gạo và số tiền hôm nay: $\dfrac{15}{300} = \dfrac{1}{20}$.
+Vì hai tỉ số bằng nhau nên chúng lập thành tỉ lệ thức $\dfrac{40}{800} = \dfrac{15}{300}$.
+</details>
+
+**Bài toán thực tế 1.2:** Để làm một cái bánh, công thức A dùng 300g bột và 150g đường. Công thức B dùng 500g bột và 200g đường. Hỏi tỉ số giữa lượng bột và lượng đường ở hai công thức có bằng nhau không (có lập thành tỉ lệ thức không)?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Tỉ số ở công thức A: $\dfrac{300}{150} = 2$.
+Tỉ số ở công thức B: $\dfrac{500}{200} = \dfrac{5}{2} = 2.5$.
+Vì $2 \neq 2.5$ nên tỉ số ở hai công thức không bằng nhau (không lập thành tỉ lệ thức).
+</details>
+
+**Bài toán thực tế 1.3:** Bản đồ thứ nhất vẽ với tỉ lệ khoảng cách bản đồ / thực tế là 2 cm / 10 km. Bản đồ thứ hai vẽ với tỉ lệ 5 cm / 25 km. Tỉ lệ của hai bản đồ này có tương đương nhau không?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Đổi 10 km = 1000000 cm. Tỉ số bản đồ thứ nhất: $\dfrac{2}{1000000} = \dfrac{1}{500000}$.
+Đổi 25 km = 2500000 cm. Tỉ số bản đồ thứ hai: $\dfrac{5}{2500000} = \dfrac{1}{500000}$.
+Hai tỉ số bằng nhau nên lập thành tỉ lệ thức. Vậy hai bản đồ có cùng tỉ lệ.
+</details>
+
+---
+
+<h4 id="dang-2">Dạng 2: Tìm thành phần chưa biết (tìm $x$) trong tỉ lệ thức</h4>
+
+**Phương pháp:** Dùng tính chất $a \cdot d = b \cdot c$:
+- $x = \dfrac{b \cdot c}{d}$ nếu $x$ ở vị trí $a$.
+- $x = \dfrac{a \cdot d}{c}$ nếu $x$ ở vị trí $b$.
+
+**Ví dụ 2.1:** Tìm $x$, biết $\dfrac{x}{1.5} = \dfrac{4}{3}$.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Theo tính chất tỉ lệ thức: $x \cdot 3 = 1.5 \cdot 4 \Rightarrow 3x = 6 \Rightarrow x = 2$.
+</details>
+
+**Ví dụ 2.2:** Tìm $x$ trong tỉ lệ thức: $2.5 : 7.5 = x : \dfrac{3}{5}$.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Tỉ lệ thức có thể viết lại: $\dfrac{2.5}{7.5} = \dfrac{x}{0.6}$.
+Áp dụng tính chất: $7.5 \cdot x = 2.5 \cdot 0.6 = 1.5 \Rightarrow x = \dfrac{1.5}{7.5} = 0.2 = \dfrac{1}{5}$.
+</details>
+
+**Ví dụ 2.3:** Tìm $x$ biết $\dfrac{-3}{x} = \dfrac{x}{-27}$ (với $x \neq 0$).
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Áp dụng tính chất tỉ lệ thức:
+$x \cdot x = (-3) \cdot (-27)$
+$x^2 = 81$
+Vậy $x = 9$ hoặc $x = -9$.
+</details>
+
+**Bài toán thực tế 2.1:** Một người đi xe máy với vận tốc không đổi. Biết trong 2 giờ người đó đi được 70 km. Hỏi để đi được quãng đường 175 km thì người đó mất bao lâu?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi thời gian cần tìm là $x$ (giờ). Vì vận tốc không đổi nên tỉ số giữa quãng đường và thời gian là không đổi.
+Ta có tỉ lệ thức: $\dfrac{70}{2} = \dfrac{175}{x}$
+Suy ra: $70 \cdot x = 2 \cdot 175 = 350 \Rightarrow x = 350 : 70 = 5$.
+Vậy người đó đi mất 5 giờ.
+</details>
+
+**Bài toán thực tế 2.2:** Để pha một loại nước chấm, người ta trộn 3 muỗng nước mắm với 5 muỗng nước lọc. Nếu nhà hàng cần pha với 30 muỗng nước lọc thì cần bao nhiêu muỗng nước mắm?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi số muỗng nước mắm cần dùng là $x$.
+Ta có tỉ lệ thức: $\dfrac{3}{5} = \dfrac{x}{30}$
+Suy ra $5 \cdot x = 3 \cdot 30 = 90 \Rightarrow x = 90 : 5 = 18$.
+Vậy cần 18 muỗng nước mắm.
+</details>
+
+**Bài toán thực tế 2.3:** Số tiền lương của hai công nhân tỉ lệ với số sản phẩm họ làm được. Công nhân A làm được 120 sản phẩm và nhận 6 triệu đồng. Công nhân B làm được 150 sản phẩm. Hỏi công nhân B nhận được bao nhiêu tiền?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi số tiền công nhân B nhận được là $x$ (triệu đồng).
+Ta có tỉ lệ thức: $\dfrac{120}{6} = \dfrac{150}{x}$
+Suy ra $120 \cdot x = 6 \cdot 150 = 900 \Rightarrow x = 900 : 120 = 7.5$.
+Vậy công nhân B nhận được 7.5 triệu đồng.
+</details>
+
+---
+
+<h4 id="dang-3">Dạng 3: Lập tất cả các tỉ lệ thức từ một đẳng thức tích</h4>
+
+**Phương pháp:** Từ đẳng thức $a \cdot d = b \cdot c$ ($a,b,c,d \neq 0$), có thể lập 4 tỉ lệ thức bằng cách hoán vị ngoại tỉ hoặc trung tỉ.
+
+**Ví dụ 3.1:** Lập các tỉ lệ thức từ đẳng thức $3 \cdot 8 = 4 \cdot 6$.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Bốn tỉ lệ thức thu được là:
+1. $\dfrac{3}{4} = \dfrac{6}{8}$ &nbsp;&nbsp;&nbsp;&nbsp; 2. $\dfrac{3}{6} = \dfrac{4}{8}$ &nbsp;&nbsp;&nbsp;&nbsp; 3. $\dfrac{8}{4} = \dfrac{6}{3}$ &nbsp;&nbsp;&nbsp;&nbsp; 4. $\dfrac{8}{6} = \dfrac{4}{3}$
+</details>
+
+**Ví dụ 3.2:** Có thể lập được tỉ lệ thức nào từ 4 số: 2; 3; 6; 9?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta thấy $2 \cdot 9 = 3 \cdot 6$ (cùng bằng 18). Do đó ta lập được 4 tỉ lệ thức:
+1. $\dfrac{2}{3} = \dfrac{6}{9}$
+2. $\dfrac{2}{6} = \dfrac{3}{9}$
+3. $\dfrac{9}{3} = \dfrac{6}{2}$
+4. $\dfrac{9}{6} = \dfrac{3}{2}$
+</details>
+
+**Ví dụ 3.3:** Cho đẳng thức $x \cdot y = (-5) \cdot z$ (với $x,y,z \neq 0$). Viết tất cả các tỉ lệ thức từ đẳng thức này.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Bốn tỉ lệ thức thu được:
+1. $\dfrac{x}{-5} = \dfrac{z}{y}$
+2. $\dfrac{x}{z} = \dfrac{-5}{y}$
+3. $\dfrac{y}{-5} = \dfrac{z}{x}$
+4. $\dfrac{y}{z} = \dfrac{-5}{x}$
+</details>
+
+**Bài toán thực tế 3.1:** Một cửa hàng bán được $a$ áo với giá $d$ nghìn đồng/áo, và bán được $b$ quần với giá $c$ nghìn đồng/quần. Biết rằng tổng doanh thu bán áo bằng tổng doanh thu bán quần ($a \cdot d = b \cdot c$). Hãy lập các tỉ lệ thức biểu diễn mối quan hệ này.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Từ $a \cdot d = b \cdot c$, ta lập được 4 tỉ lệ thức:
+1. $\dfrac{a}{b} = \dfrac{c}{d}$
+2. $\dfrac{a}{c} = \dfrac{b}{d}$
+3. $\dfrac{d}{b} = \dfrac{c}{a}$
+4. $\dfrac{d}{c} = \dfrac{b}{a}$
+</details>
+
+**Bài toán thực tế 3.2:** Diện tích hai hình chữ nhật bằng nhau: hình thứ nhất dài 12m, rộng 4m; hình thứ hai dài 8m, rộng 6m. Từ đó lập các tỉ lệ thức mô tả tỉ lệ giữa chiều dài và chiều rộng của chúng.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta có $12 \cdot 4 = 8 \cdot 6 = 48$. Các tỉ lệ thức:
+1. $\dfrac{12}{8} = \dfrac{6}{4}$
+2. $\dfrac{12}{6} = \dfrac{8}{4}$
+3. $\dfrac{4}{8} = \dfrac{6}{12}$
+4. $\dfrac{4}{6} = \dfrac{8}{12}$
+</details>
+
+**Bài toán thực tế 3.3:** Trọng lượng riêng của chất lỏng A là $10 \text{ N/m}^3$, chất lỏng B là $15 \text{ N/m}^3$. Biết thể tích của A là $3 \text{ m}^3$ và B là $2 \text{ m}^3$ thì chúng có cùng trọng lượng ($10 \cdot 3 = 15 \cdot 2 = 30$ N). Hãy viết 4 tỉ lệ thức biểu diễn.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Từ đẳng thức $10 \cdot 3 = 15 \cdot 2$, ta có 4 tỉ lệ thức:
+1. $\dfrac{10}{15} = \dfrac{2}{3}$
+2. $\dfrac{10}{2} = \dfrac{15}{3}$
+3. $\dfrac{3}{15} = \dfrac{2}{10}$
+4. $\dfrac{3}{2} = \dfrac{15}{10}$
+</details>
+
+</VanDung>
+
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+
+
+<GhiNho>
+
+- **Tỉ lệ thức**: $\frac{a}{b} = \frac{c}{d}$ (đẳng thức hai tỉ số)
+- **Ngoại tỉ**: $a, d$ - **Trung tỉ**: $b, c$
+- **Tính chất**: $a \cdot d = b \cdot c$ (tích ngoại tỉ = tích trung tỉ)
+- **Hoán vị**: có thể hoán đổi ngoại tỉ, trung tỉ, hoặc đảo tỉ lệ thức
+- **Tìm x**: dùng tính chất tích ngoại tỉ = tích trung tỉ
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Kiểm tra xem các tỉ số sau có lập thành tỉ lệ thức không:
+a) $\dfrac{18}{24}$ và $\dfrac{21}{28}$
+b) $3.5 : 1.5$ và $14 : 6$
+
+**Bài 2:** Lập tất cả các tỉ lệ thức có thể từ đẳng thức sau: $6 \cdot 14 = 7 \cdot 12$
+
+**Bài 3:** Cho 4 số: $3, 9, 27, 81$. Có thể lập được bao nhiêu tỉ lệ thức từ 4 số trên? Hãy viết ra 2 tỉ lệ thức trong số đó.
+
+**Bài 4:** Tìm $x$ trong các tỉ lệ thức sau:
+a) $\dfrac{x}{5} = \dfrac{12}{20}$
+b) $\dfrac{7}{x} = \dfrac{-21}{15}$
+
+**Bài 5:** Tìm $x$ biết:
+a) $x : 1.2 = 0.5 : 2.4$
+b) $\dfrac{x}{2} = \dfrac{8}{x}$ (với $x > 0$)
+
+**Bài 6:** Một chiếc xe máy tiêu thụ hết 2.5 lít xăng để đi được 100 km. Hỏi với 4 lít xăng, xe máy đó có thể đi được quãng đường bao nhiêu km?
+
+**Bài 7:** Để tổ chức một buổi tiệc cho 20 người cần 5 kg thịt bò. Hỏi để tổ chức buổi tiệc tương tự cho 45 người thì cần bao nhiêu kg thịt bò?
+
+**Bài 8:** Cho tỉ lệ thức $\dfrac{a}{b} = \dfrac{c}{d}$ (với $a, b, c, d \neq 0$). Chứng minh rằng $\dfrac{a + b}{b} = \dfrac{c + d}{d}$.
+
+**Bài 9:** Hai số $x$ và $y$ có tỉ số là $\dfrac{x}{y} = \dfrac{3}{4}$ và tổng $x + y = 35$. Tìm $x$ và $y$.
+
+**Bài 10:** Trên bản đồ tỉ lệ 1:2000000, khoảng cách giữa Hà Nội và Hải Phòng đo được là 5.2 cm. Hỏi khoảng cách thực tế giữa hai thành phố là bao nhiêu km?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** 
+a) Có (Rút gọn đều bằng $\dfrac{3}{4}$). 
+b) Có (Rút gọn đều bằng $\dfrac{7}{3}$).
+
+**Bài 2:** $\dfrac{6}{7} = \dfrac{12}{14}$; $\dfrac{6}{12} = \dfrac{7}{14}$; $\dfrac{14}{7} = \dfrac{12}{6}$; $\dfrac{14}{12} = \dfrac{7}{6}$
+
+**Bài 3:** Lập được từ $3 \cdot 81 = 9 \cdot 27$. Có 4 tỉ lệ thức. (Ví dụ: $\dfrac{3}{9} = \dfrac{27}{81}$ và $\dfrac{3}{27} = \dfrac{9}{81}$)
+
+**Bài 4:** a) $x = 3$; b) $x = -5$
+
+**Bài 5:** a) $x = 0.25$; b) $x^2 = 16 \Rightarrow x = 4$ (vì $x > 0$)
+
+**Bài 6:** Giải $\dfrac{2.5}{100} = \dfrac{4}{x} \Rightarrow x = 160$ km.
+
+**Bài 7:** Giải $\dfrac{5}{20} = \dfrac{x}{45} \Rightarrow x = 11.25$ kg.
+
+**Bài 8:** $\dfrac{a}{b} = \dfrac{c}{d} \Rightarrow \dfrac{a}{b} + 1 = \dfrac{c}{d} + 1 \Rightarrow \dfrac{a+b}{b} = \dfrac{c+d}{d}$.
+
+**Bài 9:** Từ $\dfrac{x}{3} = \dfrac{y}{4} = \dfrac{x+y}{3+4} = \dfrac{35}{7} = 5 \Rightarrow x = 15; y = 20$.
+
+**Bài 10:** Khoảng cách thực tế: $5.2 \cdot 2000000 = 10400000$ cm = $104$ km.
+
+</div>
+</details>

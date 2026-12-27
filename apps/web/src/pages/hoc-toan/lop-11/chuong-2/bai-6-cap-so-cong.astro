@@ -1,0 +1,671 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-2-bai-6-cap-so-cong.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-2/bai-6-cap-so-cong'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-2/bai-6-cap-so-cong');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-cấp-số-cộng",
+    "title": "I. Định nghĩa cấp số cộng",
+    "level": 2
+  },
+  {
+    "id": "ii-số-hạng-tổng-quát",
+    "title": "II. Số hạng tổng quát",
+    "level": 2
+  },
+  {
+    "id": "iii-tính-chất-các-số-hạng-của-cấp-số-cộng",
+    "title": "III. Tính chất các số hạng",
+    "level": 2
+  },
+  {
+    "id": "iv-tổng-n-số-hạng-đầu-tiên",
+    "title": "IV. Tổng n số hạng đầu tiên",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-nhận-biết-dãy-số-là-cấp-số-cộng-và-tìm-công-sai-d",
+    "title": "🔷 Dạng 1: Nhận biết CSC & Tìm công sai d",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-số-hạng-đầu-u1-và-công-sai-d-của-cấp-số-cộng",
+    "title": "🔷 Dạng 2: Tìm số hạng u1 và công sai d",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tính-tổng-n-số-hạng-đầu-tiên-sn",
+    "title": "🔷 Dạng 3: Tính tổng n số hạng đầu tiên Sn",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-thực-tế-và-ứng-dụng-cấp-số-cộng",
+    "title": "🔷 Dạng 4: Bài toán thực tế liên quan đến CSC",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-cấp-số-cộng">I. Định nghĩa cấp số cộng</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Cấp số cộng</div>
+  <div class="content-box__body">
+    <p><strong>Cấp số cộng</strong> là một dãy số (hữu hạn hoặc vô hạn), trong đó kể từ số hạng thứ hai, mỗi số hạng đều bằng số hạng đứng ngay trước nó cộng với một số không đổi $d$.</p>
+    $$u_{n+1} = u_n + d \\quad (n \\in \\mathbb{N}^*)$$
+    <p>Số $d$ được gọi là <strong>công sai</strong> của cấp số cộng.</p>
+    <ul>
+      <li>Khi $d = 0$, cấp số cộng là một dãy số không đổi ($u_1 = u_2 = u_3 = \\dots$).</li>
+      <li>Khi $d > 0$, cấp số cộng là dãy số tăng.</li>
+      <li>Khi $d < 0$, cấp số cộng là dãy số giảm.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-số-hạng-tổng-quát">II. Số hạng tổng quát</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức số hạng tổng quát</div>
+  <div class="content-box__body">
+    <p>Nếu cấp số cộng $(u_n)$ có số hạng đầu $u_1$ và công sai $d$ thì số hạng tổng quát $u_n$ được tính theo công thức:</p>
+    $$u_n = u_1 + (n - 1)d \\quad (n \\ge 2)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tính-chất-các-số-hạng-của-cấp-số-cộng">III. Tính chất các số hạng của cấp số cộng</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Tính chất 3 số hạng liên tiếp</div>
+  <div class="content-box__body">
+    <p>Trong một cấp số cộng, mỗi số hạng (trừ số hạng đầu và số hạng cuối đối với dãy hữu hạn) đều là <strong>trung bình cộng</strong> của hai số hạng đứng kề nó:</p>
+    $$u_k = \\dfrac{u_{k-1} + u_{k+1}}{2} \\ \\Leftrightarrow \\ 2u_k = u_{k-1} + u_{k+1} \\quad (k \\ge 2)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-tổng-n-số-hạng-đầu-tiên">IV. Tổng $n$ số hạng đầu tiên</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức tính tổng $S_n$</div>
+  <div class="content-box__body">
+    <p>Cho cấp số cộng $(u_n)$ với số hạng đầu $u_1$ và công sai $d$. Đặt $S_n = u_1 + u_2 + \\dots + u_n$. Ta có hai công thức tính tổng:</p>
+    <ol>
+      <li>$$S_n = \\dfrac{n(u_1 + u_n)}{2}$$</li>
+      <li>$$S_n = \\dfrac{n[2u_1 + (n - 1)d]}{2}$$</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-nhận-biết-dãy-số-là-cấp-số-cộng-và-tìm-công-sai-d">🔷 Dạng 1: Nhận biết CSC & Tìm công sai $d$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Tính hiệu $u_{n+1} - u_n$. Nếu $u_{n+1} - u_n = d$ (hằng số không phụ thuộc $n$), thì $(u_n)$ là cấp số cộng với công sai $d$.</li>
+      <li>Nếu hiệu phụ thuộc vào $n$ thì dãy số đó không phải là cấp số cộng.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Chứng minh dãy số là cấp số cộng)</div>
+  <div class="content-box__body">
+    <p>Chứng minh dãy số $(u_n)$ với $u_n = 5 - 3n$ là một cấp số cộng. Tìm số hạng đầu $u_1$ và công sai $d$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Xét hiệu $u_{n+1} - u_n$:</p>
+        $$u_{n+1} - u_n = [5 - 3(n+1)] - (5 - 3n) = 5 - 3n - 3 - 5 + 3n = -3$$
+        <p>Vì hiệu là số không đổi $d = -3$ với mọi $n \\ge 1$, nên $(u_n)$ là một cấp số cộng.</p>
+        <p>Số hạng đầu: $u_1 = 5 - 3(1) = 2$, công sai $d = -3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tìm x để 3 số lập thành cấp số cộng)</div>
+  <div class="content-box__body">
+    <p>Tìm $x$ để ba số $x + 1, 3x, 4x + 2$ theo thứ tự lập thành một cấp số cộng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Theo tính chất trung bình cộng:</p>
+        $$2(3x) = (x + 1) + (4x + 2) \\Leftrightarrow 6x = 5x + 3 \\Leftrightarrow x = 3$$
+        <p>Vậy với $x = 3$, ba số $4, 9, 14$ lập thành một cấp số cộng có công sai $d = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Xét xem dãy số $u_n = 2^n$ có phải là cấp số cộng không.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_{n+1} - u_n = 2^{n+1} - 2^n = 2^n(2-1) = 2^n$ phụ thuộc vào $n$.</p>
+        <p>Do đó dãy số $u_n = 2^n$ <strong>không phải</strong> là cấp số cộng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để 3 số $1; m; 9$ lập thành một cấp số cộng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$2m = 1 + 9 = 10 \\Leftrightarrow m = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-số-hạng-đầu-u1-và-công-sai-d-của-cấp-số-cộng">🔷 Dạng 2: Tìm số hạng $u_1$ và công sai $d$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Biểu diễn các giả thiết trong đề bài theo $u_1$ và $d$ bằng công thức $u_n = u_1 + (n-1)d$.</li>
+      <li>Thiết lập hệ phương trình 2 ẩn $u_1$ và $d$, sau đó giải hệ tìm $u_1$ và $d$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Giải hệ phương trình tìm u1 và d)</div>
+  <div class="content-box__body">
+    <p>Cho cấp số cộng $(u_n)$ thỏa mãn: $\\begin{cases} u_2 + u_5 = 19 \\\\ u_3 + u_8 = 31 \\end{cases}$. Tìm $u_1$ và $d$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biểu diễn qua $u_1$ và $d$:</p>
+        $$\\begin{cases} (u_1 + d) + (u_1 + 4d) = 19 \\\\ (u_1 + 2d) + (u_1 + 7d) = 31 \\end{cases} \\Leftrightarrow \\begin{cases} 2u_1 + 5d = 19 \\\\ 2u_1 + 9d = 31 \\end{cases}$$
+        <p>Trừ hai phương trình: $4d = 12 \\Leftrightarrow d = 3$.</p>
+        <p>Thay vào pt đầu: $2u_1 + 5(3) = 19 \\Leftrightarrow 2u_1 = 4 \\Leftrightarrow u_1 = 2$.</p>
+        <p>Vậy $u_1 = 2$ và $d = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tìm số hạng tổng quát u_n)</div>
+  <div class="content-box__body">
+    <p>Cho cấp số cộng $(u_n)$ có $u_4 = 10$ và $u_7 = 19$. Tìm số hạng thứ 20.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $u_7 - u_4 = 3d \\Leftrightarrow 19 - 10 = 3d \\Leftrightarrow 3d = 9 \\Leftrightarrow d = 3$.</p>
+        <p>Suy ra $u_1 = u_4 - 3d = 10 - 3(3) = 1$.</p>
+        <p>Số hạng thứ 20: $u_{20} = u_1 + 19d = 1 + 19(3) = 1 + 57 = 58$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho cấp số cộng $(u_n)$ có $u_1 = -3$ và $d = 4$. Tìm số hạng $u_{15}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_{15} = u_1 + 14d = -3 + 14(4) = -3 + 56 = 53$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Cho cấp số cộng $(u_n)$ có $\\begin{cases} u_1 + u_3 = 8 \\\\ u_2 + u_6 = 20 \\end{cases}$. Tìm $u_1$ và $d$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\begin{cases} 2u_1 + 2d = 8 \\\\ 2u_1 + 6d = 20 \\end{cases} \\Rightarrow 4d = 12 \\Rightarrow d = 3, u_1 = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-tổng-n-số-hạng-đầu-tiên-sn">🔷 Dạng 3: Tính tổng $n$ số hạng đầu tiên $S_n$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng công thức $S_n = \\dfrac{n[2u_1 + (n-1)d]}{2}$ hoặc $S_n = \\dfrac{n(u_1 + u_n)}{2}$.</li>
+      <li>Nếu đề cho $S_n$ và yêu cầu tìm $n$, giải phương trình bậc hai theo $n$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính tổng Sn)</div>
+  <div class="content-box__body">
+    <p>Tính tổng $50$ số hạng đầu tiên của cấp số cộng $(u_n)$ biết $u_1 = 5$ và $d = 3$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng công thức:</p>
+        $$S_{50} = \\dfrac{50 [2(5) + 49(3)]}{2} = 25 \\times (10 + 147) = 25 \\times 157 = 3925$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tìm n biết tổng Sn)</div>
+  <div class="content-box__body">
+    <p>Cho cấp số cộng $(u_n)$ có $u_1 = 1$ và $d = 4$. Hỏi phải lấy bao nhiêu số hạng đầu tiên để tổng của chúng bằng $190$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $S_n = \\dfrac{n[2(1) + (n-1)4]}{2} = \\dfrac{n(4n - 2)}{2} = n(2n - 1) = 2n^2 - n$.</p>
+        <p>Theo đề bài: $2n^2 - n = 190 \\Leftrightarrow 2n^2 - n - 190 = 0$.</p>
+        <p>Giải pt: $\\left[\\begin{array}{l} n = 10 \\text{ (nhận)} \\\\ n = -9.5 \\text{ (loại)} \\end{array}\\right.$.</p>
+        <p>Vậy cần lấy $10$ số hạng đầu tiên.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính tổng $S = 1 + 4 + 7 + 10 + \\dots + 97$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đây là tổng CSC có $u_1 = 1, d = 3, u_n = 97$.</p>
+        <p>$97 = 1 + (n-1)3 \\Rightarrow (n-1)3 = 96 \\Rightarrow n - 1 = 32 \\Rightarrow n = 33$.</p>
+        <p>$S_{33} = \\dfrac{33(1 + 97)}{2} = 33 \\times 49 = 1617$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho cấp số cộng có $u_1 = 3$ và $S_{20} = 440$. Tìm công sai $d$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$S_{20} = \\dfrac{20[2(3) + 19d]}{2} = 10(6 + 19d) = 60 + 190d = 440$.</p>
+        <p>$190d = 380 \\Leftrightarrow d = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-thực-tế-và-ứng-dụng-cấp-số-cộng">🔷 Dạng 4: Bài toán thực tế liên quan đến CSC</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Mô hình hóa bài toán thực tế (tiền lương tăng đều mỗi năm, số ghế xếp tăng theo hàng...) thành một cấp số cộng.</li>
+      <li>Xác định chính xác $u_1, d, n$ hoặc tổng $S_n$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Bài toán xếp ghế rạp hát)</div>
+  <div class="content-box__body">
+    <p>Một rạp hát có 25 hàng ghế. Hàng đầu tiên có 20 ghế. Mỗi hàng sau có nhiều hơn hàng liền trước 2 ghế. Hỏi rạp hát có tất cả bao nhiêu ghế?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Số ghế ở các hàng lập thành một cấp số cộng $(u_n)$ với $u_1 = 20$, công sai $d = 2$ và số hàng $n = 25$.</p>
+        <p>Tổng số ghế của rạp hát là tổng $S_{25}$:</p>
+        $$S_{25} = \\dfrac{25 [2(20) + 24(2)]}{2} = 25 \\times \\dfrac{40 + 48}{2} = 25 \\times 44 = 1100 \\text{ ghế}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Bài toán tăng lương)</div>
+  <div class="content-box__body">
+    <p>Một người được tuyển dụng vào công ty với mức lương năm đầu tiên là 120 triệu đồng. Kể từ năm thứ hai, mỗi năm người đó được tăng thêm 10 triệu đồng. Hỏi sau 10 năm làm việc, tổng số tiền lương người đó nhận được là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tiền lương mỗi năm lập thành CSC có $u_1 = 120$ triệu, công sai $d = 10$ triệu và $n = 10$.</p>
+        $$S_{10} = \\dfrac{10 [2(120) + 9(10)]}{2} = 5 \\times (240 + 90) = 5 \\times 330 = 1650 \\text{ triệu đồng}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Một tháp chuông đồng hồ đánh số tiếng chuông đúng bằng số giờ (vào lúc 1 giờ đánh 1 tiếng, 2 giờ đánh 2 tiếng...). Hỏi trong 1 ngày (24 giờ), đồng hồ đánh tổng cộng bao nhiêu tiếng chuông?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Một ngày chia làm 2 vòng 12 giờ. Mỗi vòng đánh: $S_{12} = \\dfrac{12(1+12)}{2} = 78$ tiếng.</p>
+        <p>Tổng tiếng chuông trong 24 giờ: $78 \\times 2 = 156$ tiếng chuông.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Một vận động viên chạy cự ly dài: ngày đầu chạy 5 km, mỗi ngày tiếp theo chạy tăng thêm 500m (0.5 km). Sau 14 ngày, tổng quãng đường vận động viên đó đã chạy là bao nhiêu km?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 5, d = 0.5, n = 14$.</p>
+        <p>$S_{14} = \\dfrac{14[2(5) + 13(0.5)]}{2} = 7 \\times (10 + 6.5) = 7 \\times 16.5 = 115.5\\text{ km}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Cấp số cộng (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Cho cấp số cộng $(u_n)$ có $u_1 = 4, d = -2$. Tìm $u_{10}$ và $S_{10}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_{10} = 4 + 9(-2) = -14$. $S_{10} = \\dfrac{10(4 - 14)}{2} = -50$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tìm số hạng đầu $u_1$ và công sai $d$ của CSC biết: $\\begin{cases} u_1 + u_5 = 10 \\\\ u_4 + u_6 = 26 \\end{cases}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\begin{cases} 2u_1 + 4d = 10 \\\\ 2u_1 + 8d = 26 \\end{cases} \\Rightarrow 4d = 16 \\Rightarrow d = 4, u_1 = -3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho CSC $(u_n)$ có $u_3 = 12$ và $u_8 = 32$. Hỏi $84$ là số hạng thứ bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$5d = 32 - 12 = 20 \\Rightarrow d = 4$. $u_1 = u_3 - 2d = 4$. $u_n = 4 + (n-1)4 = 4n = 84 \\Rightarrow n = 21$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tìm $x$ để 3 số $x-1, 2x+1, 5x-1$ theo thứ tự lập thành một cấp số cộng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2(2x+1) = (x-1) + (5x-1) \\Leftrightarrow 4x + 2 = 6x - 2 \\Leftrightarrow 2x = 4 \\Leftrightarrow x = 2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tính tổng các số tự nhiên chia hết cho 3 nhỏ hơn 100.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Các số: $3, 6, 9, \\dots, 99$. CSC có $u_1 = 3, d = 3, u_n = 99 \\Rightarrow n = 33$.</p>
+        <p>$S_{33} = \\dfrac{33(3+99)}{2} = 33 \\times 51 = 1683$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Cho một CSC có $u_1 = 2$ và tổng 15 số hạng đầu bằng 345. Tìm công sai $d$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$S_{15} = \\dfrac{15[2(2) + 14d]}{2} = 15(2 + 7d) = 345 \\Rightarrow 2 + 7d = 23 \\Rightarrow 7d = 21 \\Rightarrow d = 3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Chứng minh rằng nếu $a, b, c$ lập thành một cấp số cộng thì $a^2 + 2bc = c^2 + 2ab$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$a,b,c$ là CSC $\\Rightarrow a+c = 2b \\Rightarrow a-c = 2b - 2c$.</p>
+        <p>Đơn giản vế: $a^2 - c^2 = 2ab - 2bc = 2b(a-c)$. Vì $a^2 - c^2 = (a-c)(a+c) = (a-c)2b$, nên đẳng thức luôn đúng (ĐPCM).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tìm 4 số hạng liên tiếp của một cấp số cộng biết tổng của chúng bằng 20 và tổng bình phương của chúng bằng 120.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đặt 4 số là $a-3x, a-x, a+x, a+3x$. Tổng $= 4a = 20 \\Rightarrow a = 5$.</p>
+        <p>Tổng bình phương $= 4a^2 + 20x^2 = 100 + 20x^2 = 120 \\Rightarrow 20x^2 = 20 \\Rightarrow x = 1$ hoặc $x = -1$.</p>
+        <p>Vậy 4 số là $2, 4, 6, 8$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tìm số hạng đầu và công sai của CSC biết $S_n = 2n^2 + 3n$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = S_1 = 2(1)^2 + 3(1) = 5$.</p>
+        <p>$S_2 = 2(2)^2 + 3(2) = 14 \\Rightarrow u_2 = S_2 - S_1 = 14 - 5 = 9$.</p>
+        <p>Công sai $d = u_2 - u_1 = 9 - 5 = 4$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Một người xếp 100 hình tròn nhỏ thành các hàng sao cho hàng thứ nhất có 1 hình, hàng thứ hai có 2 hình, hàng thứ 3 có 3 hình... Hỏi xếp được tối đa bao nhiêu hàng và còn dư bao nhiêu hình?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tổng hình tròn ở $n$ hàng: $S_n = \\dfrac{n(n+1)}{2} \\le 100 \\Rightarrow n(n+1) \\le 200$.</p>
+        <p>Với $n = 13 \\Rightarrow 13 \\times 14 = 182 \\Rightarrow S_{13} = 91$ hình.</p>
+        <p>Với $n = 14 \\Rightarrow S_{14} = 105$ hình (vượt quá 100).</p>
+        <p>Vậy xếp được tối đa 13 hàng và còn dư $100 - 91 = 9$ hình tròn.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 6: Cấp số cộng'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Cấp số cộng'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương II: Dãy số. Cấp số cộng và cấp số nhân'}
+  activeSlug="chuong-2/bai-6-cap-so-cong"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Cấp số cộng. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Cấp số cộng</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-2/bai-5-day-so/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 5: Dãy số</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-2/bai-7-cap-so-nhan/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 7: Cấp số nhân</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

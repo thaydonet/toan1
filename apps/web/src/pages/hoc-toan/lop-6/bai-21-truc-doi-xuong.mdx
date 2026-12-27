@@ -1,0 +1,564 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 21: Hình có trục đối xứng"
+description: "Hình có trục đối xứng - Toán 6 KNTT Chương 5"
+grade: "Lớp 6"
+chapter: "Chương V: Tính đối xứng của hình phẳng trong tự nhiên"
+currentSlug: "lop6/bai-21-truc-doi-xuong"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TrucDoiXungInteractive from '../../../components/hoc-toan/thcs/interactive/TrucDoiXungInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Hình nào dưới đây có trục đối xứng?",
+    option_a: "Hình tam giác đều",
+    option_b: "Hình thang",
+    option_c: "Hình tam giác vuông",
+    option_d: "Hình tam giác cân",
+    correct_option: "A",
+    explanation: "Tam giác đều có 3 trục đối xứng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Chữ cái nào sau đây có trục đối xứng?",
+    option_a: "Chữ A",
+    option_b: "Chữ F",
+    option_c: "Chữ G",
+    option_d: "Chữ P",
+    correct_option: "A",
+    explanation: "Chữ A có trục đối xứng là đường thẳng đi qua đỉnh và trung điểm cạnh đáy.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình vuông có bao nhiêu trục đối xứng?",
+    option_a: "2",
+    option_b: "3",
+    option_c: "4",
+    option_d: "6",
+    correct_option: "C",
+    explanation: "Hình vuông có 4 trục đối xứng: 2 đường chéo và 2 đường thẳng đi qua trung điểm các cạnh đối.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình tròn có bao nhiêu trục đối xứng?",
+    option_a: "1",
+    option_b: "2",
+    option_c: "4",
+    option_d: "Vô số",
+    correct_option: "D",
+    explanation: "Hình tròn có vô số trục đối xứng vì mọi đường thẳng đi qua tâm đều là trục đối xứng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình thoi có bao nhiêu trục đối xứng?",
+    option_a: "1",
+    option_b: "2",
+    option_c: "3",
+    option_d: "4",
+    correct_option: "B",
+    explanation: "Hình thoi có 2 trục đối xứng là hai đường chéo.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình chữ nhật có bao nhiêu trục đối xứng?",
+    option_a: "1",
+    option_b: "2",
+    option_c: "3",
+    option_d: "4",
+    correct_option: "B",
+    explanation: "Hình chữ nhật có 2 trục đối xứng là các đường thẳng đi qua trung điểm của hai cạnh đối diện.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác đều có bao nhiêu trục đối xứng?",
+    option_a: "1",
+    option_b: "2",
+    option_c: "3",
+    option_d: "6",
+    correct_option: "C",
+    explanation: "Tam giác đều có 3 trục đối xứng, mỗi trục là đường thẳng từ một đỉnh đến trung điểm cạnh đối diện.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình lục giác đều có bao nhiêu trục đối xứng?",
+    option_a: "3",
+    option_b: "4",
+    option_c: "6",
+    option_d: "8",
+    correct_option: "C",
+    explanation: "Hình lục giác đều có 6 trục đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  // ─── Phần 2: MSQ (2 câu) ───────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những chữ cái nào sau đây có trục đối xứng?",
+    option_a: "A",
+    option_b: "H",
+    option_c: "O",
+    option_d: "N",
+    correct_option: "A,B,C",
+    explanation: "Chữ A, H, O có trục đối xứng. Chữ N không có trục đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những hình nào sau đây có từ 2 trục đối xứng trở lên?",
+    option_a: "Hình vuông",
+    option_b: "Hình chữ nhật",
+    option_c: "Hình thang cân",
+    option_d: "Hình thoi",
+    correct_option: "A,B,D",
+    explanation: "Hình vuông (4), chữ nhật (2), thoi (2) có từ 2 trục. Thang cân chỉ có 1 trục.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  // ─── Phần 3: SA (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Hình vuông có bao nhiêu trục đối xứng?",
+    correct_option: "4",
+    explanation: "Hình vuông có 4 trục đối xứng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Hình tròn có bao nhiêu trục đối xứng?",
+    correct_option: "Vô số",
+    explanation: "Hình tròn có vô số trục đối xứng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong title="Khởi động">
+<h3>1. Hình có trục đối xứng trong thực tế</h3>
+
+Quan sát hình con bướm dưới đây. Em thấy điều gì khi hai cánh của con bướm gập lại?
+
+<div style="text-align:center;margin:2rem 0;">
+<svg viewBox="0 0 200 150" style="width:100%;max-width:200px;height:auto;">
+  {/* Thân bướm */}
+  <ellipse cx="100" cy="75" rx="5" ry="40" fill="#f59e0b"/>
+  {/* Cánh trái */}
+  <path d="M 95 40 Q 30 10 30 75 Q 30 140 95 110" fill="#fbbf24" stroke="#d97706" strokeWidth="2"/>
+  {/* Cánh phải */}
+  <path d="M 105 40 Q 170 10 170 75 Q 170 140 105 110" fill="#fbbf24" stroke="#d97706" strokeWidth="2"/>
+  {/* Đốm cánh trái */}
+  <circle cx="55" cy="60" r="8" fill="#f97316" opacity="0.7"/>
+  <circle cx="60" cy="90" r="5" fill="#f97316" opacity="0.7"/>
+  {/* Đốm cánh phải */}
+  <circle cx="145" cy="60" r="8" fill="#f97316" opacity="0.7"/>
+  <circle cx="140" cy="90" r="5" fill="#f97316" opacity="0.7"/>
+  {/* Đầu */}
+  <circle cx="100" cy="35" r="8" fill="#1e3a8a"/>
+  {/* Râu */}
+  <path d="M 95 28 Q 85 10 80 15" fill="none" stroke="#1e3a8a" strokeWidth="1.5"/>
+  <path d="M 105 28 Q 115 10 120 15" fill="none" stroke="#1e3a8a" strokeWidth="1.5"/>
+</svg>
+</div>
+
+Khi gập hai cánh của con bướm lại, chúng sẽ **chồng khít** lên nhau. Điều này cho thấy con bướm có tính **đối xứng**.
+
+Tương tự, gấp đôi hình tròn theo đường thẳng đi qua tâm, ta thấy hai nửa hình tròn **chồng khít** lên nhau.
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="truc-doi-xung" style="margin-top:2rem;">📖 1. Trục đối xứng là gì?</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Đường thẳng $d$ là **trục đối xứng** của hình $H$ nếu khi ta gấp hình $H$ theo đường thẳng $d$, hai phần của hình $H$ sẽ **chồng khít** lên nhau.
+
+**Hình có trục đối xứng** (còn gọi là hình **đối xứng trục**) là hình có đường thẳng mhi gấp theo đường thẳng đó, haià k phần của hình sẽ trùng nhau.
+
+</div>
+
+**Ví dụ 1:** Các hình có trục đối xứng
+
+<div style="display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center;margin:1.5rem 0;">
+<svg viewBox="0 0 150 120" style="width:120px;height:auto;">
+  {/* Hình tam giác đều */}
+  <polygon points="75,15 25,105 125,105" fill="#dbeafe" stroke="#1e40af" strokeWidth="2"/>
+  {/* Trục đối xứng */}
+  <line x1="75" y1="15" x2="75" y2="105" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  <text x="75" y="118" textAnchor="middle" fontSize="10" fill="#ef4444">3 trục</text>
+</svg>
+
+<svg viewBox="0 0 150 120" style="width:120px;height:auto;">
+  {/* Hình vuông */}
+  <rect x="25" y="25" width="100" height="100" fill="#d1fae5" stroke="#059669" strokeWidth="2"/>
+  {/* Trục đối xứng */}
+  <line x1="25" y1="25" x2="125" y2="125" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  <line x1="125" y1="25" x2="25" y2="125" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  <line x1="75" y1="25" x2="75" y2="125" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  <line x1="25" y1="75" x2="125" y2="75" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  <text x="75" y="118" textAnchor="middle" fontSize="10" fill="#ef4444">4 trục</text>
+</svg>
+
+<svg viewBox="0 0 150 120" style="width:120px;height:auto;">
+  {/* Hình tròn */}
+  <circle cx="75" cy="60" r="45" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2"/>
+  {/* Trục đối xứng */}
+  <line x1="30" y1="60" x2="120" y2="60" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  <line x1="75" y1="15" x2="75" y2="105" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  <text x="75" y="118" textAnchor="middle" fontSize="10" fill="#ef4444">Vô số</text>
+</svg>
+</div>
+
+<h3 id="vi-du-thuc-te" style="margin-top:2rem;">📖 2. Một số ví dụ thực tế</h3>
+
+**a) Các chữ cái có trục đối xứng**
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1.5rem 0;">
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#1e40af">A</text>
+  <line x1="20" y1="15" x2="60" y2="65" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#1e40af">H</text>
+  <line x1="40" y1="15" x2="40" y2="65" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+  <line x1="20" y1="40" x2="60" y2="40" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#1e40af">E</text>
+  <line x1="20" y1="40" x2="60" y2="40" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#1e40af">O</text>
+  <circle cx="40" cy="40" r="20" fill="none" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#1e40af">I</text>
+  <line x1="40" y1="20" x2="40" y2="60" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+</div>
+
+**b) Các số có trục đối xứng**
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1.5rem 0;">
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#059669">0</text>
+  <line x1="20" y1="40" x2="60" y2="40" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#059669">8</text>
+  <line x1="20" y1="40" x2="60" y2="40" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+  <line x1="40" y1="15" x2="40" y2="65" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+
+<svg viewBox="0 0 80 80" style="width:60px;height:auto;">
+  <text x="40" y="55" textAnchor="middle" fontSize="40" fontFamily="Arial" fontWeight="bold" fill="#05969">3</text>
+  <line x1="25" y1="30" x2="55" y2="30" stroke="#ef4444" strokeWidth="1" strokeDasharray="4,2"/>
+</svg>
+</div>
+
+**c) Trục đối xứng của một số hình học đã học**
+
+<div class="box-luu-y" style="background:#fff7ed;border-left:4px solid #f97316;border-radius:8px;padding:1rem;margin:1rem 0;">
+
+| Hình | Số trục đối xứng | Vị trí trục đối xứng |
+|------|-------------------|----------------------|
+| Đoạn thẳng | 2 | Đường thẳng chứa đoạn thẳng và đường trung trực |
+| Tam giác đều | 3 | Đường thẳng từ mỗi đỉnh đến trung điểm cạnh đối |
+| Hình vuông | 4 | 2 đường chéo và 2 đường qua trung điểm các cạnh |
+| Hình chữ nhật | 2 | Đường thẳng qua trung điểm hai cạnh đối |
+| Hình thoi | 2 | Hai đường chéo |
+| Hình tròn | Vô số | Mọi đường thẳng đi qua tâm |
+| Hình thang cân | 1 | Đường thẳng qua trung điểm hai đáy |
+| Lục giác đều | 6 | 3 đường qua các cặp đỉnh đối, 3 đường qua trung điểm các cạnh đối |
+
+</div>
+
+<h3 id="vd-truc-doi-xung" style="margin-top:2rem;">📖 3. Vẽ trục đối xứng của các hình</h3>
+
+**Ví dụ 2:** Vẽ trục đối xứng của hình thang cân
+
+<svg viewBox="0 0 300 200" style="width:100%;max-width:300px;height:auto;margin:1.5rem 0;">
+  {/* Hình thang cân */}
+  <polygon points="60,150 100,50 200,50 240,150" fill="#fef3c7" stroke="#f59e0b" strokeWidth="2"/>
+  
+  {/* Trục đối xứng */}
+  <line x1="150" y1="30" x2="150" y2="170" stroke="#ef4444" strokeWidth="2" strokeDasharray="5,3"/>
+  
+  {/* Các đỉnh */}
+  <circle cx="60" cy="150" r="3" fill="#ef4444"/>
+  <circle cx="100" cy="50" r="3" fill="#ef4444"/>
+  <circle cx="200" cy="50" r="3" fill="#ef4444"/>
+  <circle cx="240" cy="150" r="3" fill="#ef4444"/>
+  
+  {/* Nhãn */}
+  <text x="50" y="155" textAnchor="end" fontSize="14" fill="#1e40af">A</text>
+  <text x="100" y="40" textAnchor="middle" fontSize="14" fill="#1e40af">B</text>
+  <text x="200" y="40" textAnchor="middle" fontSize="14" fill="#1e40af">C</text>
+  <text x="250" y="155" textAnchor="start" fontSize="14" fill="#1e40af">D</text>
+  
+  {/* Nhãn trục */}
+  <text x="160" y="45" fontSize="11" fill="#ef4444">d</text>
+</svg>
+
+Hình thang cân $ABCD$ (với $AB \parallel CD$) có trục đối xứng là đường thẳng đi qua trung điểm của hai đáy $AB$ và $CD$.
+
+</KhamPha>
+
+<LuyenTap title="Luyện tập">
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<TrucDoiXungInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+**Bài 1:** Trong các chữ cái sau, chữ nào có trục đối xứng?
+
+$A, H, E, O, M, N, P$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+- Các chữ có trục đối xứng: **A, H, E, O**
+- Chữ A có 1 trục (đường thẳng đứng)
+- Chữ H có 2 trục (đường đứng và đường ngang)
+- Chữ E có 1 trục (đường ngang)
+- Chữ O có vô số trục (mọi đường kính)
+
+</div>
+
+**Bài 2:** Hình lục giác đều có bao nhiêu trục đối xứng?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Hình lục giác đều có **6 trục đối xứng**, bao gồm:
+- 3 đường thẳng đi qua các cặp đỉnh đối diện
+- 3 đường thẳng đi qua trung điểm của các cặp cạnh đối diện
+
+<svg viewBox="0 0 200 200" style="width:100%;max-width:200px;height:auto;margin:1rem auto;">
+  {/* Lục giác đều */}
+  <polygon points="100,20 170,60 170,140 100,180 30,140 30,60" fill="#dbeafe" stroke="#1e40af" strokeWidth="2"/>
+  
+  {/* Trục đối xứng - đường chéo dọc */}
+  <line x1="100" y1="20" x2="100" y2="180" stroke="#ef4444" strokeWidth="2" strokeDasharray="4,2"/>
+  
+  {/* Trục đối xứng - đường chéo chéo */}
+  <line x1="30" y1="60" x2="170" y2="140" stroke="#ef4444" strokeWidth="2" strokeDasharray="4,2"/>
+  <line x1="30" y1="140" x2="170" y2="60" stroke="#ef4444" strokeWidth="2" strokeDasharray="4,2"/>
+  
+  {/* Trục đối xứng - đường ngang và xiên */}
+  <line x1="30" y1="100" x2="170" y2="100" stroke="#ef4444" strokeWidth="2" strokeDasharray="4,2"/>
+</svg>
+
+</div>
+
+**Bài 3:** Cho hình chữ nhật có chiều dài 8cm, chiều rộng 5cm. Hỏi hình chữ nhật có mấy trục đối xứng?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Hình chữ nhật có **2 trục đối xứng**, đó là:
+- Đường thẳng đi qua trung điểm của hai cạnh dài (song song với cạnh dài)
+- Đường thẳng đi qua trung điểm của hai cạnh ngắn (song song với cạnh ngắn)
+
+<svg viewBox="0 0 250 160" style="width:100%;max-width:250px;height:auto;margin:1rem auto;">
+  {/* Hình chữ nhật */}
+  <rect x="30" y="30" width="190" height="100" fill="#d1fae5" stroke="#059669" strokeWidth="2"/>
+  
+  {/* Trục đối xứng dọc */}
+  <line x1="125" y1="30" x2="125" y2="130" stroke="#ef4444" strokeWidth="2" strokeDasharray="4,2"/>
+  
+  {/* Trục đối xứng ngang */}
+  <line x1="30" y1="80" x2="220" y2="80" stroke="#ef4444" strokeWidth="2" strokeDasharray="4,2"/>
+  
+  {/* Nhãn */}
+  <text x="20" y="85" textAnchor="end" fontSize="12" fill="#059669">8cm</text>
+  <text x="125" y="150" textAnchor="middle" fontSize="12" fill="#059669">5cm</text>
+</svg>
+
+</div>
+
+</LuyenTap>
+
+<VanDung title="Vận dụng">
+
+**Bài 1:** Hãy tìm một số hình ảnh trong thực tế có trục đối xứng và vẽ phác trục đối xứng của chúng.
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Một số hình ảnh có trục đối xứng trong thực tế:
+- **Cánh bướm**: trục là đường thẳng dọc đi qua thân bướm
+- **Chiếc lá**: trục là đường thẳng đi qua cuống lá và đỉnh lá
+- **Mặt người** (nhiều người): trục là đường thẳng đi qua hai mắt và mũi
+- **Biển báo giao thông**: nhiều biển báo có trục đối xứng
+- **Kiến trúc**: Tháp Chàm, một số công trình kiến trúc
+
+</div>
+
+**Bài 2:** Tại sao nhiều công trình kiến trúc lại có thiết kế đối xứng?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+Các công trình kiến trúc thường có thiết kế đối xứng vì:
+- Tạo cảm giác **cân đối, hài hòa**
+- Thể hiện **tính thẩm mỹ** cao
+- Tạo sự **ổn định, vững chắc** về mặt cảm nhận
+- Giúp **cân bằng** các yếu tố trong không gian
+
+</div>
+
+**📝 Bài toán 3:** Cho tam giác đều cạnh $6$ cm.
+
+a) Vẽ tam giác đều đó và tất cả các trục đối xứng.
+
+b) Mỗi trục đối xứng đi qua những điểm nào?
+
+<div style="background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Tam giác đều ABC cạnh $6$ cm có $3$ trục đối xứng.
+
+b) Mỗi trục đối xứng đi qua một đỉnh và trung điểm cạnh đối diện:
+- Trục đi qua A và trung điểm BC
+- Trục đi qua B và trung điểm AC
+- Trục đi qua C và trung điểm AB
+
+</div>
+
+</VanDung>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Tổng kết bài học:**
+
+**1. Trục đối xứng là gì?**
+- Đường thẳng $d$ là trục đối xứng của hình $H$ nếu khi gập hình $H$ theo đường thẳng $d$, hai phần của hình sẽ chồng khít lên nhau.
+
+**2. Hình có trục đối xứng**
+- Các hình thường gặp:
+  - Đoạn thẳng: 2 trục
+  - Tam giác đều: 3 trục
+  - Hình thang cân: 1 trục
+  - Hình chữ nhật: 2 trục
+  - Hình thoi: 2 trục
+  - Hình vuông: 4 trục
+  - Hình tròn: vô số trục
+  - Lục giác đều: 6 trục
+
+**3. Ứng dụng**
+- Tính đối xứng tạo nên sự cân đối, hài hòa trong tự nhiên và kiến trúc.
+
+</div>
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ - Nhận biết):** Hình vuông có bao nhiêu trục đối xứng?
+
+**Bài 2 (Dễ - Nhận biết):** Hình chữ nhật có bao nhiêu trục đối xứng?
+
+**Bài 3 (Dễ - Nhận biết):** Hình tròn có bao nhiêu trục đối xứng?
+
+**Bài 4 (Dễ - Nhận biết):** Chữ "A" có trục đối xứng không? Vẽ trục đó.
+
+**Bài 5 (Thông hiểu):** Vẽ trục đối xứng của hình tam giác đều.
+
+**Bài 6 (Thông hiểu):** Cho biết hình nào có nhiều trục đối xứng nhất: hình vuông, hình chữ nhật, hay hình thoi?
+
+**Bài 7 (Thông hiểu):** Giải thích vì sao hình tròn có vô số trục đối xứng.
+
+**Bài 8 (Vận dụng):** Tìm 3 hình ảnh trong thực tế có trục đối xứng và vẽ phác trục.
+
+**Bài 9 (Vận dụng):** Cho hình thang cân ABCD có $AB \parallel CD$. Vẽ trục đối xứng của hình thang cân.
+
+**Bài 10 (Vận dụng cao):** Chứng minh rằng tam giác đều có đúng 3 trục đối xứng.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:** Hình vuông có $4$ trục đối xứng.
+
+---
+
+**Bài 2:** Hình chữ nhật có $2$ trục đối xứng.
+
+---
+
+**Bài 3:** Hình tròn có vô số trục đối xứng.
+
+---
+
+**Bài 4:** Có. Trục đối xứng của chữ "A" là đường thẳng đứng đi qua đỉnh A và trung điểm cạnh đáy.
+
+---
+
+**Bài 5:** Tam giác đều ABC có 3 trục: đường thẳng từ A đến trung điểm BC, từ B đến trung điểm AC, từ C đến trung điểm AB.
+
+---
+
+**Bài 6:** Hình vuông có nhiều nhất ($4$ trục). Hình chữ nhật và thoi đều có $2$ trục.
+
+---
+
+**Bài 7:** Mọi đường thẳng đi qua tâm hình tròn đều là trục đối xứng vì khi gập hình tròn theo đường thẳng đó, hai nửa hình tròn luôn trùng khít.
+
+---
+
+**Bài 8:** Ví dụ: cánh bướm (trục đi qua thân), chiếc lá (trục đi qua cuống và đỉnh), mặt người (trục đi qua mũi).
+
+---
+
+**Bài 9:** Trục đối xứng của hình thang cân ABCD là đường thẳng đi qua trung điểm của hai đáy AB và CD.
+
+---
+
+**Bài 10:** Tam giác đều ABC có 3 đường trung tuyến (cũng là đường cao, đường phân giác). Mỗi đường là một trục đối xứng vì khi gập tam giác theo đường đó, hai nửa tam giác trùng khít. Không có trục nào khác vì chỉ có 3 đường thẳng từ đỉnh đến cạnh đối.
+
+</div>
+</details>
+
+

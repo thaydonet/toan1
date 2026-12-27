@@ -1,0 +1,645 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-2-on-tap-chuong-2.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-2/on-tap-chuong-2'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-2/on-tap-chuong-2');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-tóm-tắt-kiến-thức-trọng-tâm-chương-ii",
+    "title": "I. Tóm tắt kiến thức trọng tâm Chương II",
+    "level": 2
+  },
+  {
+    "id": "ii-bảng-so-sánh-cấp-số-cộng-và-cấp-số-nhân",
+    "title": "II. So sánh Cấp số cộng và Cấp số nhân",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-bài-tập-về-dãy-số-tăng-giảm-bị-chặn",
+    "title": "🔷 Dạng 1: Dãy số tăng, giảm & bị chặn",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-bài-tập-về-cấp-số-cộng",
+    "title": "🔷 Dạng 2: Bài tập Cấp số cộng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-bài-tập-về-cấp-số-nhân",
+    "title": "🔷 Dạng 3: Bài tập Cấp số nhân",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-kết-hợp-csc---csn-và-bài-toán-thực-tế",
+    "title": "🔷 Dạng 4: Bài toán kết hợp CSC - CSN & Thực tế",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Ôn tập tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-kiến-thức-trọng-tâm-chương-ii">I. Tóm tắt kiến thức trọng tâm Chương II</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 1. Dãy số</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dãy số vô hạn $(u_n) = u(n)$ với $n \\in \\mathbb{N}^*$.</li>
+      <li>Dãy tăng: $u_{n+1} > u_n \\ \\forall n$. Dãy giảm: $u_{n+1} < u_n \\ \\forall n$.</li>
+      <li>Dãy bị chặn: Tồn tại $m, M$ sao cho $m \\le u_n \\le M \\ \\forall n$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-bảng-so-sánh-cấp-số-cộng-và-cấp-số-nhân">II. So sánh Cấp số cộng và Cấp số nhân</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Bảng đối chiếu CSC và CSN</div>
+  <div class="content-box__body">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 0.95rem;">
+        <thead>
+          <tr style="background: rgba(37, 99, 235, 0.1); border-bottom: 2px solid rgba(37, 99, 235, 0.2);">
+            <th style="padding: 8px; border: 1px solid #cbd5e1;">Đại lượng / Đặc điểm</th>
+            <th style="padding: 8px; border: 1px solid #cbd5e1;">Cấp số cộng (CSC)</th>
+            <th style="padding: 8px; border: 1px solid #cbd5e1;">Cấp số nhân (CSN)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Định nghĩa</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$u_{n+1} = u_n + d$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$u_{n+1} = u_n \\cdot q$</td>
+          </tr>
+          <tr style="background: rgba(0,0,0,0.02);">
+            <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Số hạng tổng quát</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$u_n = u_1 + (n-1)d$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$u_n = u_1 \\cdot q^{n-1}$</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Tính chất 3 số liên tiếp</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$2u_k = u_{k-1} + u_{k+1}$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$u_k^2 = u_{k-1} \\cdot u_{k+1}$</td>
+          </tr>
+          <tr style="background: rgba(0,0,0,0.02);">
+            <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">Tổng $n$ số hạng đầu $S_n$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$S_n = \\dfrac{n[2u_1 + (n-1)d]}{2}$</td>
+            <td style="padding: 8px; border: 1px solid #cbd5e1;">$S_n = u_1 \\cdot \\dfrac{1 - q^n}{1 - q} \\ (q \\ne 1)$</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-bài-tập-về-dãy-số-tăng-giảm-bị-chặn">🔷 Dạng 1: Dãy số tăng, giảm & bị chặn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Xét hiệu $u_{n+1} - u_n$ hoặc tỉ số $\\dfrac{u_{n+1}}{u_n}$.</li>
+      <li>Tách phân thức hoặc dùng bất đẳng thức để đánh giá miền giá trị của $u_n$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Xét tính đơn điệu và bị chặn của dãy số $u_n = \\dfrac{n}{n+1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hiệu $u_{n+1} - u_n = \\dfrac{n+1}{n+2} - \\dfrac{n}{n+1} = \\dfrac{(n+1)^2 - n(n+2)}{(n+2)(n+1)} = \\dfrac{1}{(n+2)(n+1)} > 0 \\Rightarrow$ Dãy số tăng.</p>
+        <p>• Đánh giá: $u_n = 1 - \\dfrac{1}{n+1}$. Với $n \\ge 1 \\Rightarrow 0 < \\dfrac{1}{n+1} \\le \\dfrac{1}{2} \\Rightarrow \\dfrac{1}{2} \\le u_n < 1 \\Rightarrow$ Dãy số bị chặn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho dãy số $u_1 = 1, u_{n+1} = u_n + 2n + 1$. Dự đoán công thức $u_n$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 1^2$, $u_2 = 1 + 3 = 4 = 2^2$, $u_3 = 4 + 5 = 9 = 3^2$.</p>
+        <p>Dự đoán CTTQ: $u_n = n^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Xét tính bị chặn của dãy số $u_n = \\dfrac{3n^2 - 1}{n^2 + 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_n = 3 - \\dfrac{4}{n^2+1}$. Vì $n \\ge 1 \\Rightarrow 2 \\le n^2+1 \\Rightarrow 0 < \\dfrac{4}{n^2+1} \\le 2 \\Rightarrow 1 \\le u_n < 3$. Dãy bị chặn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Xét tính đơn điệu của dãy số $u_n = \\dfrac{2^n}{n!}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{u_{n+1}}{u_n} = \\dfrac{2}{n+1} \\le 1$ với mọi $n \\ge 1$. Dãy số giảm từ $n=2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-bài-tập-về-cấp-số-cộng">🔷 Dạng 2: Bài tập Cấp số cộng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Thiết lập hệ phương trình tìm $u_1, d$.</li>
+      <li>Dùng công thức tổng $S_n$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho CSC $(u_n)$ biết $\\begin{cases} u_1 + u_7 = 26 \\\\ u_3 + u_5 = 26 \\end{cases}$ và $S_7 = 91$. Tìm $u_1$ và $d$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có $S_7 = \\dfrac{7(u_1 + u_7)}{2} = \\dfrac{7(26)}{2} = 91$ (đúng).</p>
+        <p>Biến đổi $2u_1 + 6d = 26 \\Leftrightarrow u_1 + 3d = 13 \\Rightarrow u_4 = 13$. Với $u_1 = 1 \\Rightarrow d = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm 3 số hạng liên tiếp của một CSC biết tổng của chúng bằng 15 và tích bằng 105.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Gọi 3 số là $a-d, a, a+d$. Tổng $= 3a = 15 \\Rightarrow a = 5$.</p>
+        <p>Tích $= 5(5-d)(5+d) = 5(25-d^2) = 105 \\Rightarrow 25-d^2 = 21 \\Rightarrow d^2 = 4 \\Rightarrow d = \\pm 2$.</p>
+        <p>Ba số là $3, 5, 7$ (hoặc $7, 5, 3$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho CSC có $u_1 = -5, d = 3$. Tìm $n$ để $S_n = 390$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$S_n = \\dfrac{n[2(-5) + (n-1)3]}{2} = \\dfrac{n(3n - 13)}{2} = 390 \\Rightarrow 3n^2 - 13n - 780 = 0 \\Rightarrow n = 20$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tìm $x$ để $1, x, 7$ là một CSC.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$2x = 1 + 7 = 8 \\Rightarrow x = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-bài-tập-về-cấp-số-nhân">🔷 Dạng 3: Bài tập Cấp số nhân</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng công thức số hạng tổng quát $u_n = u_1 q^{n-1}$ và tổng $S_n = u_1 \\dfrac{1-q^n}{1-q}$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho CSN $(u_n)$ có $u_2 = 4$ và $u_4 = 16$. Tìm $u_1$ và $q$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$q^2 = \\dfrac{u_4}{u_2} = \\dfrac{16}{4} = 4 \\Rightarrow q = 2$ hoặc $q = -2$.</p>
+        <p>• TH1: $q = 2 \\Rightarrow u_1 = 2$.</p>
+        <p>• TH2: $q = -2 \\Rightarrow u_1 = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính tổng vô hạn $S = 2 + 1 + \\dfrac{1}{2} + \\dfrac{1}{4} + \\dots$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$u_1 = 2, q = 1/2 \\Rightarrow S = \\dfrac{2}{1 - 1/2} = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Cho CSN có $u_1 = 5, q = 3$. Tìm $n$ để $S_n = 2020$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$S_n = 5 \\cdot \\dfrac{3^n - 1}{2} = 2020 \\Rightarrow 3^n - 1 = 808 \\Rightarrow 3^n = 809 \\Rightarrow$ Không có $n \\in \\mathbb{N}^*$ thỏa mãn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tìm $x > 0$ để $x, 4, 16$ là một CSN.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$4^2 = x \\cdot 16 \\Rightarrow 16 = 16x \\Rightarrow x = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-kết-hợp-csc---csn-và-bài-toán-thực-tế">🔷 Dạng 4: Bài toán kết hợp CSC - CSN & Thực tế</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Kết hợp tính chất 3 số hạng CSC ($2b = a + c$) và CSN ($b^2 = ac$).</li>
+      <li>Mô hình hóa bài toán tài chính, dân số bằng công thức tương ứng.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho 3 số $a, b, c$ theo thứ tự lập thành một CSC. Nếu cộng thêm 1 vào số thứ nhất, cộng thêm 2 vào số thứ hai và cộng thêm 9 vào số thứ ba thì thu được 3 số mới theo thứ tự lập thành một CSN. Tìm 3 số $a, b, c$ biết tổng của chúng bằng 15.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>CSC có tổng $a+b+c = 15 \\Rightarrow 3b = 15 \\Rightarrow b = 5$.</p>
+        <p>Gọi 3 số ban đầu là $5-d, 5, 5+d$.</p>
+        <p>Ba số mới: $6-d, 7, 14+d$ lập thành CSN $\\Rightarrow 7^2 = (6-d)(14+d)$.</p>
+        <p>$49 = 84 - 8d - d^2 \\Leftrightarrow d^2 + 8d - 35 = 0 \\Leftrightarrow d = 3$ hoặc $d = -11$.</p>
+        <p>• Nếu $d = 3 \\Rightarrow 3$ số là $2, 5, 8$.</p>
+        <p>• Nếu $d = -11 \\Rightarrow 3$ số là $16, 5, -6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Một người gửi tiết kiệm 50 triệu đồng theo hình thức lãi kép với lãi suất 0.6%/tháng. Sau bao nhiêu tháng thì người đó thu được số tiền trên 60 triệu đồng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$50(1.006)^n > 60 \\Leftrightarrow (1.006)^n > 1.2 \\Leftrightarrow n > \\log_{1.006}(1.2) \\approx 30.47$.</p>
+        <p>Vậy sau ít nhất 31 tháng thì số tiền thu được lớn hơn 60 triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Tìm $x, y$ sao cho các số $1, x, y$ theo thứ tự lập thành CSC, và các số $1, x, y+2$ lập thành CSN.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>CSC: $2x = 1 + y \\Rightarrow y = 2x - 1$.</p>
+        <p>CSN: $x^2 = 1(y+2) = 2x - 1 + 2 = 2x + 1 \\Leftrightarrow x^2 - 2x - 1 = 0 \\Rightarrow x = 1 \\pm \\sqrt{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Một chuỗi siêu thị tăng số lượng cửa hàng mỗi năm thêm 20%. Nếu năm đầu tiên có 10 cửa hàng thì sau 4 năm chuỗi này có bao nhiêu cửa hàng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$N_4 = 10 \\times (1.2)^3 = 10 \\times 1.728 = 17.28 \\Rightarrow \\approx 17$ cửa hàng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Ôn tập tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận ôn tập tổng hợp Chương II (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Xét tính tăng giảm của dãy số $u_n = \\dfrac{2n-3}{n+1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$u_{n+1} - u_n = \\dfrac{5}{(n+2)(n+1)} > 0 \\Rightarrow$ Dãy số tăng.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tìm số hạng đầu $u_1$ và công sai $d$ của CSC biết $u_4 = 10$ và $u_9 = 25$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$5d = 25 - 10 = 15 \\Rightarrow d = 3$. $u_1 = 10 - 3(3) = 1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho CSC có $u_1 = 3, d = 4$. Tính tổng 30 số hạng đầu $S_{30}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$S_{30} = \\dfrac{30[2(3) + 29(4)]}{2} = 15(6 + 116) = 15 \\times 122 = 1830$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tìm $u_1$ và $q$ của CSN biết $u_1 + u_3 = 10$ và $u_2 + u_4 = 20$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{u_2+u_4}{u_1+u_3} = q = \\dfrac{20}{10} = 2$. $u_1(1 + 4) = 10 \\Rightarrow 5u_1 = 10 \\Rightarrow u_1 = 2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Cho CSN có $u_1 = 2, q = 3$. Tìm $n$ để $u_n = 486$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2 \\cdot 3^{n-1} = 486 \\Rightarrow 3^{n-1} = 243 = 3^5 \\Rightarrow n-1 = 5 \\Rightarrow n = 6$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính tổng vô hạn $S = 3 + 1 + \\dfrac{1}{3} + \\dfrac{1}{9} + \\dots$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$S = \\dfrac{3}{1 - 1/3} = \\dfrac{9}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tìm $x$ để 3 số $x-2, x+1, 3x-1$ lập thành CSC.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2(x+1) = (x-2) + (3x-1) \\Leftrightarrow 2x + 2 = 4x - 3 \\Leftrightarrow 2x = 5 \\Leftrightarrow x = 2.5$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tìm $x > 0$ để 3 số $x, 6, 12x$ lập thành CSN.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$6^2 = 12x^2 \\Rightarrow 36 = 12x^2 \\Rightarrow x^2 = 3 \\Rightarrow x = \\sqrt{3}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tính tổng tất cả các số có 2 chữ số chia hết cho 5.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Các số: $10, 15, 20, \\dots, 95$. $u_1 = 10, d = 5, u_n = 95 \\Rightarrow n = 18$.</p>
+        <p>$S_{18} = \\dfrac{18(10+95)}{2} = 9 \\times 105 = 945$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Một người vay ngân hàng 100 triệu đồng với lãi suất 1%/tháng. Mỗi tháng người đó trả cố định 5 triệu đồng cả vốn lẫn lãi. Hỏi sau bao nhiêu tháng người đó trả hết nợ?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Số tiền nợ sau $n$ tháng: $A_n = A(1+r)^n - a \\cdot \\dfrac{(1+r)^n - 1}{r} = 0$.</p>
+        <p>$100(1.01)^n = 5 \\cdot \\dfrac{(1.01)^n - 1}{0.01} = 500[(1.01)^n - 1] \\Rightarrow 400(1.01)^n = 500 \\Rightarrow (1.01)^n = 1.25$.</p>
+        <p>$n = \\log_{1.01}(1.25) \\approx 22.4$. Vậy sau 23 tháng thì trả hết nợ.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập Chương II: Dãy số. Cấp số cộng và cấp số nhân'}
+  description={`Lý thuyết tổng hợp và bài tập có lời giải ${lesson?.title || 'Ôn tập Chương 2'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương II: Dãy số. Cấp số cộng và cấp số nhân'}
+  activeSlug="chuong-2/on-tap-chuong-2"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Chương II. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương II</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-2/bai-7-cap-so-nhan/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 7: Cấp số nhân</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-3/bai-8-mau-so-lieu-ghep-nhom/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 8: Mẫu số liệu ghép nhóm</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

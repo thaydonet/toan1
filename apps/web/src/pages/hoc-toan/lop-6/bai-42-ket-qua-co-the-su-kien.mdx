@@ -1,0 +1,352 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 42: Kết quả có thể và sự kiện trong trò chơi, thí nghiệm"
+description: "Khái niệm kết quả có thể, sự kiện, không gian mẫu - Toán 6 KNTT Chương IX"
+grade: "Lớp 6"
+chapter: "Chương IX: Dữ liệu và xác suất thực nghiệm"
+currentSlug: "lop6/bai-42-ket-qua-co-the-su-kien"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import KetQuaCoTheXayRaInteractive from '../../../components/hoc-toan/thcs/interactive/KetQuaCoTheXayRaInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Kết quả có thể là gì?",
+    option_a: "Những kết quả có thể xảy ra trong một thí nghiệm",
+    option_b: "Kết quả chắc chắn xảy ra",
+    option_c: "Kết quả không thể xảy ra",
+    option_d: "Kết quả đã xảy ra",
+    correct_option: "A",
+    explanation: "Kết quả có thể là những kết quả có thể xảy ra trong một thí nghiệm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Sự kiện là gì?",
+    option_a: "Một tập hợp các kết quả có thể",
+    option_b: "Chỉ một kết quả",
+    option_c: "Kết quả không thể xảy ra",
+    option_d: "Kết quả chắc chắn xảy ra",
+    correct_option: "A",
+    explanation: "Sự kiện là một tập hợp các kết quả có thể xảy ra.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Không gian mẫu là gì?",
+    option_a: "Tập hợp tất cả các kết quả có thể xảy ra",
+    option_b: "Chỉ một kết quả",
+    option_c: "Kết quả không thể xảy ra",
+    option_d: "Kết quả chắc chắn xảy ra",
+    correct_option: "A",
+    explanation: "Không gian mẫu là tập hợp tất cả các kết quả có thể xảy ra.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi tung một xúc xắc, không gian mẫu có bao nhiêu phần tử?",
+    option_a: "6 phần tử",
+    option_b: "2 phần tử",
+    option_c: "1 phần tử",
+    option_d: "12 phần tử",
+    correct_option: "A",
+    explanation: "Không gian mẫu khi tung xúc xắc: Ω = &#123;1, 2, 3, 4, 5, 6&#125; có 6 phần tử.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi tung một đồng xu, sự kiện 'được mặt sấp' có mấy phần tử?",
+    option_a: "1 phần tử",
+    option_b: "2 phần tử",
+    option_c: "3 phần tử",
+    option_d: "0 phần tử",
+    correct_option: "A",
+    explanation: "Sự kiện 'được mặt sấp' = &#123;Sấp&#125; chỉ có 1 phần tử.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi tung xúc xắc, sự kiện 'được số lớn hơn 6' là sự kiện nào?",
+    option_a: "Sự kiện không thể",
+    option_b: "Sự kiện chắc chắn",
+    option_c: "Sự kiện ngẫu nhiên",
+    option_d: "Không gian mẫu",
+    correct_option: "A",
+    explanation: "Tung xúc xắc chỉ ra số từ 1-6, nên 'được số lớn hơn 6' không thể xảy ra.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi tung xúc xắc, sự kiện 'được số từ 1 đến 6' là sự kiện nào?",
+    option_a: "Sự kiện chắc chắn",
+    option_b: "Sự kiện không thể",
+    option_c: "Sự kiện ngẫu nhiên",
+    option_d: "Không gian mẫu",
+    correct_option: "A",
+    explanation: "Luôn luôn ra số từ 1-6 khi tung xúc xắc nên đây là sự kiện chắc chắn.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Rút một lá bài từ bộ 52 lá, sự kiện 'rút được lá Cơ' có bao nhiêu phần tử?",
+    option_a: "13 phần tử",
+    option_b: "1 phần tử",
+    option_c: "4 phần tử",
+    option_d: "52 phần tử",
+    correct_option: "A",
+    explanation: "Bộ bài có 13 lá Cơ, nên sự kiện này có 13 phần tử.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Khi tung xúc xắc, những sự kiện nào sau đây là sự kiện ngẫu nhiên?",
+    option_a: "Được số chẵn",
+    option_b: "Được số lớn hơn 6",
+    option_c: "Được số lẻ",
+    option_d: "Được số nguyên tố",
+    correct_options: ["A", "C", "D"],
+    explanation: "Sự kiện ngẫu nhiên là sự kiện có thể xảy ra hoặc không. 'Số lớn hơn 6' là sự kiện không thể.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Để xác định không gian mẫu khi rút viên bi từ hộp, cần biết gì?",
+    option_a: "Tổng số viên bi trong hộp",
+    option_b: "Màu sắc hoặc loại của từng viên bi",
+    option_c: "Viên bi nào được rút trước đó",
+    option_d: "Kích thước hộp",
+    correct_options: ["A", "B"],
+    explanation: "Cần biết tổng số viên bi và màu sắc/loại để liệt kê tất cả kết quả có thể.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tung hai xúc xắc cùng lúc. a) Không gian mẫu có bao nhiêu phần tử? Liệt kê. b) Nêu sự kiện A: 'Tổng hai mặt bằng 7'. c) Nêu sự kiện B: 'Cả hai mặt đều chẵn'.",
+    answer: "a) 36 phần tử (6×6). Liệt kê: (1,1),(1,2),...,(6,6). b) A = &#123;(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)&#125; có 6 pt. c) B = &#123;(2,2),(2,4),(2,6),(4,2),(4,4),(4,6),(6,2),(6,4),(6,6)&#125; có 9 pt.",
+    explanation: "Tung 2 xúc xắc có 6×6 = 36 kết quả. Liệt kê từng sự kiện theo điều kiện.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Một hộp có 3 viên bi đỏ, 2 viên bi xanh, 1 viên vàng. Rút ngẫu nhiên 1 viên. a) Không gian mẫu. b) Sự kiện 'Rút được bi không phải đỏ'. c) Sự kiện 'Rút được bi đỏ hoặc vàng'.",
+    answer: "a) Ω = &#123;Đỏ₁, Đỏ₂, Đỏ₃, Xanh₁, Xanh₂, Vàng&#125; hoặc Ω = &#123;Đỏ, Xanh, Vàng&#125; (tùy cách mô tả). b) = &#123;Xanh₁, Xanh₂, Vàng&#125; có 3 pt. c) = &#123;Đỏ₁, Đỏ₂, Đỏ₃, Vàng&#125; có 4 pt.",
+    explanation: "Liệt kê không gian mẫu đầy đủ, sau đó lọc theo điều kiện từng sự kiện.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🔷 Kết quả có thể và sự kiện</h3>
+
+Trong trò chơi và thí nghiệm, có những kết quả có thể xảy ra. Hãy cùng tìm hiểu!
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🎲</div>
+    <strong>Kết quả có thể</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Có thể xảy ra</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📌</div>
+    <strong>Sự kiện</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tập hợp kết quả</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem-ket-qua">📖 1. Kết quả có thể</h3>
+
+<div class="box-dinh-nghia">
+
+**Kết quả có thể** là những kết quả có thể xảy ra trong một thí nghiệm hoặc trò chơi.
+
+**Ví dụ:**
+- Tung đồng xu: Sấp hoặc Ngửa
+- Tung xúc xắc: 1, 2, 3, 4, 5, hoặc 6
+- Rút thẻ từ bộ bài: Cơ, Chuồn, Tép, Bích
+
+</div>
+
+<h3 id="khong-gian-mau" style="margin-top:2rem;">📖 2. Không gian mẫu</h3>
+
+<div class="box-dinh-nghia">
+
+**Không gian mẫu** là tập hợp tất cả các kết quả có thể xảy ra trong một thí nghiệm.
+
+Ký hiệu: Ω (Omega)
+
+</div>
+
+**Ví dụ không gian mẫu:**
+
+- **Tung đồng xu:** Ω = &#123; Sấp, Ngửa &#125;
+- **Tung xúc xắc:** Ω = &#123; 1, 2, 3, 4, 5, 6 &#125;
+- **Rút thẻ từ bộ bài:** Ω = &#123; Cơ, Chuồn, Tép, Bích &#125;
+
+<h3 id="khai-niem-su-kien" style="margin-top:2rem;">📖 3. Sự kiện</h3>
+
+<div class="box-dinh-nghia">
+
+**Sự kiện** là một tập hợp các kết quả có thể xảy ra.
+
+Sự kiện là một tập con của không gian mẫu.
+
+</div>
+
+**Ví dụ sự kiện:**
+
+**Khi tung xúc xắc:**
+
+- Sự kiện A: "Được số chẵn" = &#123; 2, 4, 6 &#125;
+- Sự kiện B: "Được số lẻ" = &#123; 1, 3, 5 &#125;
+- Sự kiện C: "Được số lớn hơn 3" = &#123; 4, 5, 6 &#125;
+- Sự kiện D: "Được số 1" = &#123; 1 &#125;
+
+<h3 id="phan-loai-su-kien" style="margin-top:2rem;">📖 4. Phân loại sự kiện</h3>
+
+**Sự kiện chắc chắn**
+
+Là sự kiện luôn xảy ra.
+
+**Ví dụ:** Khi tung xúc xắc, sự kiện "được số từ 1 đến 6" luôn xảy ra.
+
+**Sự kiện không thể**
+
+Là sự kiện không bao giờ xảy ra.
+
+**Ví dụ:** Khi tung xúc xắc, sự kiện "được số 7" không thể xảy ra.
+
+**Sự kiện có thể**
+
+Là sự kiện có thể xảy ra hoặc không xảy ra.
+
+**Ví dụ:** Khi tung xúc xắc, sự kiện "được số chẵn" có thể xảy ra.
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<KetQuaCoTheXayRaInteractive client:load />
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Một hộp có 5 viên bi: 2 viên đỏ, 2 viên xanh, 1 viên vàng. Rút ngẫu nhiên 1 viên bi.
+
+a) Xác định không gian mẫu
+
+b) Nêu sự kiện "Rút được viên bi đỏ"
+
+c) Nêu sự kiện "Rút được viên bi xanh"
+
+d) Nêu sự kiện "Rút được viên bi vàng"
+
+**📝 Bài toán 2:** Quay một bánh xe có 6 ô đánh số từ 1 đến 6.
+
+a) Xác định không gian mẫu
+
+b) Nêu sự kiện A: "Được số chia hết cho 3"
+
+c) Nêu sự kiện B: "Được số nguyên tố"
+
+d) Sự kiện nào có nhiều phần tử hơn?
+
+**📝 Bài toán 3:** Gieo một con xúc xắc.
+
+a) Nêu 3 sự kiện chắc chắn
+
+b) Nêu 2 sự kiện không thể xảy ra
+
+c) Nêu 3 sự kiện ngẫu nhiên có đúng 3 phần tử
+
+</VanDung>
+
+### Bài tập tự luận
+
+**Bài 1:** Tung một đồng xu. a) Không gian mẫu? b) Sự kiện "Được mặt sấp"? c) Sự kiện "Được mặt ngửa"?
+
+**Bài 2:** Tung xúc xắc. a) Không gian mẫu? b) Sự kiện "Được số chẵn"? c) Sự kiện "Được số lớn hơn 4"?
+
+**Bài 3:** Hộp có 4 viên bi: 1 đỏ, 2 xanh, 1 vàng. Rút 1 viên. a) Không gian mẫu? b) Sự kiện "Rút được bi đỏ"? c) Sự kiện "Rút được bi không phải vàng"?
+
+**Bài 4:** Quay bánh xe 8 ô (1-8). a) Không gian mẫu? b) Sự kiện "Được số chia hết cho 2"? c) Sự kiện "Được số nguyên tố"?
+
+**Bài 5:** Túi 5 thẻ (2,4,6,8,10). Rút 1 thẻ. a) Không gian mẫu? b) Sự kiện "Được số chia hết cho 4"? c) Sự kiện "Được số lớn hơn 5"?
+
+**Bài 6:** Gieo 2 đồng xu. a) Không gian mẫu (4 kết quả). b) Sự kiện "Cả hai đều sấp". c) Sự kiện "Có ít nhất 1 mặt ngửa".
+
+**Bài 7:** Chọn 1 ngày trong tuần. a) Không gian mẫu. b) Sự kiện "Cuối tuần". c) Sự kiện "Ngày bắt đầu bằng chữ T".
+
+**Bài 8:** Tung xúc xắc. Phân loại: a) "Được số từ 1 đến 6". b) "Được số 7". c) "Được số 3". d) "Được số lớn hơn 0".
+
+**Bài 9:** Hộp 6 viên bi (3 đỏ, 2 xanh, 1 vàng). a) Không gian mẫu? b) Sự kiện "Rút được bi xanh hoặc vàng"? c) Sự kiện "Rút được bi đỏ"?
+
+**Bài 10:** Gieo 2 xúc xắc. a) Tổng 2 mặt bằng 7 có bao nhiêu cách? b) Cả hai mặt đều lẻ có bao nhiêu cách? c) Sự kiện nào lớn hơn?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** a) Ω = &#123;Sấp, Ngửa&#125;. b) A = &#123;Sấp&#125;. c) B = &#123;Ngửa&#125;.
+
+**Bài 2:** a) Ω = &#123;1,2,3,4,5,6&#125;. b) A = &#123;3,6&#125; (2 pt). c) B = &#123;2,3,5&#125; (3 pt).
+
+**Bài 3:** a) Ω = &#123;Đỏ, Xanh₁, Xanh₂, Vàng&#125;. b) A = &#123;Đỏ&#125; (1 pt). c) B = &#123;Đỏ, Xanh₁, Xanh₂&#125; (3 pt).
+
+**Bài 4:** a) Ω = &#123;1,2,3,4,5,6,7,8&#125;. b) A = &#123;2,4,6,8&#125; (4 pt). c) B = &#123;2,3,5,7&#125; (4 pt).
+
+**Bài 5:** a) Ω = &#123;2,4,6,8,10&#125;. b) A = &#123;4,8&#125; (2 pt). c) B = &#123;6,8,10&#125; (3 pt).
+
+**Bài 6:** a) Ω = &#123;(S,S),(S,N),(N,S),(N,N)&#125;. b) A = &#123;(S,S)&#125; (1 pt). c) B = &#123;(S,N),(N,S),(N,N)&#125; (3 pt).
+
+**Bài 7:** a) Ω = &#123;T2,T3,T4,T5,T6,T7,CN&#125;. b) A = &#123;T7,CN&#125; (2 pt). c) B = &#123;T2,T3,T4,T5,T6,T7&#125; (6 pt).
+
+**Bài 8:** a) Chắc chắn. b) Không thể. c) Ngẫu nhiên. d) Chắc chắn.
+
+**Bài 9:** a) Ω = &#123;Đỏ₁,Đỏ₂,Đỏ₃,Xanh₁,Xanh₂,Vàng&#125;. b) = &#123;Xanh₁,Xanh₂,Vàng&#125; (3 pt). c) = &#123;Đỏ₁,Đỏ₂,Đỏ₃&#125; (3 pt).
+
+**Bài 10:** a) 6 cách: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1). b) 9 cách: (1,1),(1,3),(1,5),(3,1),(3,3),(3,5),(5,1),(5,3),(5,5). c) Sự kiện b) lớn hơn (9 > 6).
+
+</div>
+</details>
+
+<GhiNho>
+
+- **Kết quả có thể:** Những kết quả có thể xảy ra trong thí nghiệm
+- **Không gian mẫu:** Tập hợp tất cả các kết quả có thể (Ω)
+- **Sự kiện:** Tập hợp các kết quả có thể xảy ra
+- **Sự kiện chắc chắn:** Luôn xảy ra
+- **Sự kiện không thể:** Không bao giờ xảy ra
+- **Sự kiện có thể:** Có thể xảy ra hoặc không
+
+</GhiNho>

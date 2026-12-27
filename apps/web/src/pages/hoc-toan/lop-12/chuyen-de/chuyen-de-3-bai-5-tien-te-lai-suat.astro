@@ -1,0 +1,644 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuyen-de-chuyen-de-3-bai-5-tien-te-lai-suat.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-3-bai-5-tien-te-lai-suat'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-3-bai-5-tien-te-lai-suat');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Tiền tệ và Lãi suất", "level": 2 },
+  { "id": "1-lai-don-va-lai-kep", "title": "1. Công thức Lãi đơn & Lãi kép", "level": 3 },
+  { "id": "2-tiet-kiem-dinh-ky", "title": "2. Tiền gửi tiết kiệm định kỳ hàng tháng", "level": 3 },
+  { "id": "3-ghep-lai-lien-tuc-lam-phat", "title": "3. Ghép lãi liên tục & Ảnh hưởng của Lạm phát", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Bài toán Lãi đơn A_n = A_0(1 + n.r)", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Bài toán Lãi kép cơ bản A_n = A_0(1 + r)^n (Gửi một lần)", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Bài toán Tiền gửi tiết kiệm định kỳ hàng tháng", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Bài toán Ghép lãi liên tục A(t) = A_0 . e^(rt)", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Bài toán Tỉ lệ lạm phát & Sức mua thực tế của đồng tiền", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán Quy tắc 72 & Thời gian nhân đôi số tiền vốn", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Tiền tệ và Lãi suất</h2>
+
+<h3 id="1-lai-don-va-lai-kep">1. Công thức Lãi đơn & Lãi kép</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ So sánh Lãi đơn và Lãi kép</div>
+  <div class="content-box__body">
+    <p>• <strong>Lãi đơn:</strong> Tiền lãi chỉ tính trên tiền gốc ban đầu $A_0$ qua $n$ kỳ hạn với lãi suất $r$/kỳ hạn:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #2563eb;">$$A_n = A_0 (1 + n \\cdot r)$$</p>
+    <p>• <strong>Lãi kép:</strong> Tiền lãi ở mỗi kỳ được cộng dồn vào tiền gốc để tính lãi cho kỳ tiếp theo (lãi mẹ đẻ lãi con):</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #d97706;">$$A_n = A_0 (1 + r)^n$$</p>
+  </div>
+</div>
+
+<h3 id="2-tiet-kiem-dinh-ky">2. Tiền gửi tiết kiệm định kỳ hàng tháng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tiền gửi định kỳ (Đầu mỗi tháng gửi số tiền m)</div>
+  <div class="content-box__body">
+    <p>Mỗi tháng gửi số tiền cố định $m$ vào ngân hàng với lãi suất kép $r$/tháng. Sau $n$ tháng, tổng số tiền cả gốc lẫn lãi thu được là:</p>
+    <p style="text-align: center; font-size: 1.2rem; font-weight: bold; color: #059669;">$$A_n = \\frac{m}{r} \\left[ (1+r)^n - 1 \\right] (1+r)$$</p>
+  </div>
+</div>
+
+<h3 id="3-ghep-lai-lien-tuc-lam-phat">3. Ghép lãi liên tục & Ảnh hưởng của Lạm phát</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Ghép lãi liên tục & Lạm phát</div>
+  <div class="content-box__body">
+    <p>• <strong>Ghép lãi liên tục:</strong> $A(t) = A_0 \\cdot e^{rt}$ (với $r$ là lãi suất danh nghĩa năm, $t$ là số năm).</p>
+    <p>• <strong>Tác động lạm phát:</strong> Giá hàng hóa sau $t$ năm với tỷ lệ lạm phát $i$/năm: $P_t = P_0 (1+i)^t$.</p>
+    <p>• <strong>Quy tắc 72 (Nhân đôi số tiền):</strong> $t \\approx \\frac{72}{r(\\%)}$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây so sánh tốc độ tăng trưởng của Lãi đơn (đường thẳng) và Lãi kép (đường cong mũ) qua 10 năm.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-interest" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #d97706; box-shadow: 0 4px 14px rgba(217,119,6,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Lãi kép (đường màu cam) vượt xa Lãi đơn (đường màu xanh) theo thời gian.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Bài toán Lãi đơn A_n = A_0(1 + n.r)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Áp dụng $A_n = A_0 (1 + n \\cdot r)$. Tiền lãi thu được là $I = A_0 \\cdot n \\cdot r$.</p>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tính tiền gửi lãi đơn sau 3 năm)</div>
+  <div class="content-box__body">
+    <p>Gửi tiết kiệm 100 triệu đồng với lãi suất đơn 6%/năm. Tính tổng số tiền thu được sau 3 năm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A_3 = 100 \\times (1 + 3 \\times 0,06) = 100 \\times 1,18 = 118$ triệu đồng.</p>
+        <p>• Tiền lãi thu được sau 3 năm là 18 triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tính lãi suất đơn theo tháng)</div>
+  <div class="content-box__body">
+    <p>Cho vay ngắn hạn 50 triệu đồng trong 5 tháng thu được 2,5 triệu đồng tiền lãi. Tìm lãi suất đơn hàng tháng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $I = A_0 \\cdot n \\cdot r \\Rightarrow 2,5 = 50 \\times 5 \\times r \\Rightarrow 250 r = 2,5 \\Rightarrow r = 0,01 = 1\\%$/tháng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Thời gian cần thiết để lãi đơn đạt mốc mục tiêu)</div>
+  <div class="content-box__body">
+    <p>Gửi 200 triệu đồng lãi đơn 7,5%/năm. Hỏi sau bao lâu tổng số tiền nhận được là 245 triệu đồng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tiền lãi cần có: $I = 245 - 200 = 45$ triệu.</p>
+        <p>• $45 = 200 \\times 0,075 \\times n \\Rightarrow 15 n = 45 \\Rightarrow n = 3$ năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Bài toán Lãi kép cơ bản A_n = A_0(1 + r)^n (Gửi một lần)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Áp dụng $A_n = A_0 (1 + r)^n$. Nếu tính theo tháng thì $r_{\\text{tháng}} = \\frac{r_{\\text{năm}}}{12}$ và số kỳ $n$ là tổng số tháng.</p>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tính số tiền lãi kép sau 5 năm)</div>
+  <div class="content-box__body">
+    <p>Gửi 200 triệu đồng vào ngân hàng lãi suất kép 7%/năm. Tính số tiền nhận được sau 5 năm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A_5 = 200 \\times (1 + 0,07)^5 = 200 \\times (1,07)^5 \\approx 280,51$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Lãi kép ghép lãi hàng tháng)</div>
+  <div class="content-box__body">
+    <p>Gửi 100 triệu đồng lãi suất 6%/năm ghép lãi hàng tháng. Tính tổng số tiền thu được sau 2 năm (24 tháng).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lãi suất mỗi tháng: $r = \\frac{6\\%}{12} = 0,5\\% = 0,005$.</p>
+        <p>• $A_{24} = 100 \\times (1 + 0,005)^{24} = 100 \\times (1,005)^{24} \\approx 112,72$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Tìm tiền gốc ban đầu cần gửi)</div>
+  <div class="content-box__body">
+    <p>Muốn có 500 triệu đồng sau 4 năm gửi ngân hàng lãi suất kép 8%/năm thì ban đầu phải gửi bao nhiêu tiền?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A_0 = \\frac{A_n}{(1+r)^n} = \\frac{500}{(1,08)^4} = \\frac{500}{1,36049} \\approx 367,51$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Bài toán Tiền gửi tiết kiệm định kỳ hàng tháng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Áp dụng $A_n = \\frac{m}{r} \\left[ (1+r)^n - 1 \\right] (1+r)$ khi gửi tiền vào đầu mỗi tháng.</p>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Mỗi tháng gửi 5 triệu sau 1 năm)</div>
+  <div class="content-box__body">
+    <p>Đầu mỗi tháng anh Nam gửi tiết kiệm 5 triệu đồng với lãi suất kép 0,6%/tháng. Tính tổng số tiền thu được sau 12 tháng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A_{12} = \\frac{5}{0,006} \\left[ (1,006)^{12} - 1 \\right] \\times 1,006 = 833,33 \\times 0,07442 \\times 1,006 \\approx 62,39$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Tìm số tiền m cần gửi hàng tháng để mua xe)</div>
+  <div class="content-box__body">
+    <p>Chị Hoa muốn mua xe máy 50 triệu sau 2 năm (24 tháng). Lãi suất ngân hàng 0,5%/tháng. Mỗi tháng chị Hoa cần gửi bao nhiêu tiền?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $m = \\frac{A_n \\cdot r}{\\left[ (1+r)^n - 1 \\right] (1+r)} = \\frac{50 \\times 0,005}{\\left[ (1,005)^{24} - 1 \\right] (1,005)} = \\frac{0,25}{0,12716 \\times 1,005} \\approx 1,956$ triệu đồng (khoảng 1.956.000đ/tháng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (So sánh tổng tiền gốc gửi và tiền lãi nhận được)</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 3.1 (gửi 5 triệu/tháng sau 12 tháng có 62,39 triệu), tính tổng số tiền lãi thu được từ ngân hàng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng số tiền gốc thực gửi: $5 \\times 12 = 60$ triệu đồng.</p>
+        <p>• Tổng tiền lãi thu được: $62,39 - 60 = 2,39$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Bài toán Ghép lãi liên tục A(t) = A_0 . e^(rt)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Áp dụng $A(t) = A_0 \\cdot e^{rt}$ với $r$ là lãi suất liên tục/năm, $t$ là số năm.</p>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Ghép lãi liên tục 8%/năm sau 3 năm)</div>
+  <div class="content-box__body">
+    <p>Gửi 100 triệu đồng với lãi suất 8%/năm ghép lãi liên tục. Tính số tiền thu được sau 3 năm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A(3) = 100 \\times e^{0,08 \\times 3} = 100 \\times e^{0,24} \\approx 127,12$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (So sánh ghép lãi hàng năm và ghép lãi liên tục)</div>
+  <div class="content-box__body">
+    <p>Gửi 100 triệu đồng 8%/năm sau 3 năm theo ghép lãi hàng năm. So sánh tiền lãi với ghép lãi liên tục ở Ví dụ 4.1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ghép lãi hàng năm: $A_3 = 100 \\times (1,08)^3 \\approx 125,97$ triệu đồng.</p>
+        <p>• Ghép lãi liên tục thu được nhiều hơn: $127,12 - 125,97 = 1,15$ triệu đồng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Thời gian để số tiền tăng gấp 3 theo ghép lãi liên tục)</div>
+  <div class="content-box__body">
+    <p>Gửi tiền lãi suất 6%/năm ghép lãi liên tục. Hỏi sau bao lâu số tiền vốn tăng gấp 3 lần?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $3 A_0 = A_0 \\cdot e^{0,06 t} \\Leftrightarrow e^{0,06 t} = 3 \\Rightarrow 0,06 t = \\ln 3 \\Rightarrow t = \\frac{\\ln 3}{0,06} \\approx 18,31$ năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Bài toán Tỉ lệ lạm phát & Sức mua thực tế của đồng tiền</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Áp dụng $P_t = P_0 (1+i)^t$ để tính giá hàng hóa sau lạm phát $i$/năm.</p>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Tính giá bát phở sau 5 năm lạm phát)</div>
+  <div class="content-box__body">
+    <p>Hiện tại giá 1 bát phở là 40.000đ. Tỷ lệ lạm phát trung bình là 4%/năm. Tính giá bát phở sau 5 năm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P_5 = 40.000 \\times (1 + 0,04)^5 = 40.000 \\times (1,04)^5 \\approx 48.666$đ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Lãi suất thực tế sau khi trừ lạm phát)</div>
+  <div class="content-box__body">
+    <p>Ngân hàng trả lãi suất tiền gửi 7%/năm, lạm phát là 3%/năm. Tìm tỷ lệ tăng trưởng sức mua thực tế của số tiền gửi.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lãi suất thực tế $r_{\\text{thực}} = \\frac{1+r}{1+i} - 1 = \\frac{1,07}{1,03} - 1 \\approx 0,0388 = 3,88\\%$/năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Sức mua của 100 triệu sau 10 năm lạm phát)</div>
+  <div class="content-box__body">
+    <p>Cất 100 triệu đồng trong két sắt (không lấy lãi). Lạm phát trung bình 3.5%/năm. Hỏi sau 10 năm sức mua của 100 triệu đó tương đương bao nhiêu tiền hiện tại?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Sức mua thực tế $PV = \\frac{100}{(1,035)^{10}} = \\frac{100}{1,4106} \\approx 70,89$ triệu đồng (mất khoảng 29,11% sức mua).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán Quy tắc 72 & Thời gian nhân đôi số tiền vốn</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Ước tính số năm nhân đôi tiền vốn: $n \\approx \\frac{72}{r(\\%)}$.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Ước tính thời gian nhân đôi với r = 9%/năm)</div>
+  <div class="content-box__body">
+    <p>Đầu tư khoản tiền với lãi suất 9%/năm. Dùng Quy tắc 72 ước tính sau bao nhiêu năm tiền vốn tăng gấp đôi.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n \\approx \\frac{72}{9} = 8$ năm.</p>
+        <p>• <em>Kiểm tra chính xác:</em> $(1,09)^8 \\approx 1,9925 \\approx 2$ lần.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Tìm lãi suất r để tiền gấp đôi sau 6 năm)</div>
+  <div class="content-box__body">
+    <p>Muốn số tiền vốn nhân đôi sau 6 năm thì cần đầu tư với lãi suất kép hàng năm là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Theo Quy tắc 72: $r \\approx \\frac{72}{6} = 12\\%$/năm.</p>
+        <p>• <em>Tính chính xác:</em> $(1+r)^6 = 2 \\Rightarrow 1+r = \\sqrt[6]{2} \\approx 1,1225 \\Rightarrow r \\approx 12,25\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Tăng gấp 4 lần số tiền ban đầu)</div>
+  <div class="content-box__body">
+    <p>Lãi suất 6%/năm. Hỏi sau khoảng bao nhiêu năm số tiền ban đầu tăng gấp 4 lần?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thời gian nhân đôi 1 lần: $n_1 = 72 / 6 = 12$ năm.</p>
+        <p>• Tăng gấp 4 lần là nhân đôi 2 lần liên tiếp: $n = 2 \\times 12 = 24$ năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Tiền tệ và Lãi suất (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Gửi 150 triệu đồng lãi suất kép 6,5%/năm. Tính số tiền thu được sau 4 năm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A_4 = 150 \\times (1,065)^4 \\approx 192,97$ triệu đồng.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Tiền gửi hàng tháng).</strong> Mỗi tháng gửi 3 triệu đồng vào ngân hàng lãi suất 0,5%/tháng. Sau 2 năm thu được bao nhiêu tiền?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $A_{24} = \\frac{3}{0,005} [(1,005)^{24} - 1] (1,005) \\approx 76,68$ triệu đồng.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Ghép lãi liên tục).</strong> Gửi 200 triệu ghép lãi liên tục 7%/năm. Hỏi sau mấy năm tổng tiền thu được vượt quá 300 triệu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $200 e^{0,07 t} > 300 \\Leftrightarrow e^{0,07 t} > 1,5 \\Rightarrow 0,07 t > \\ln 1,5 \\Rightarrow t > 5,79$ năm (khoảng 5 năm 10 tháng).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Ảnh hưởng lạm phát).</strong> Một chiếc xe ô tô hiện tại giá 800 triệu. Tỷ lệ lạm phát 4%/năm. Sau 5 năm giá xe là bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P_5 = 800 \\times (1,04)^5 \\approx 973,33$ triệu đồng.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Lập kế hoạch tài chính).</strong> Bác Bình gửi 500 triệu lãi suất 7,2%/năm. Áp dụng Quy tắc 72, sau bao nhiêu năm tiền của bác Bình đạt 1 tỷ?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n \\approx \\frac{72}{7,2} = 10$ năm.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Chuyên đề 3 - Bài 5: Tiền tệ và lãi suất'}
+  description="Lý thuyết chi tiết chuẩn SGK Chuyên đề Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chuyên đề 3: Một số yếu tố của Toán tài chính'}
+  activeSlug="chuyen-de/chuyen-de-3-bai-5-tien-te-lai-suat"
+  heroFrom="#d97706"
+  heroTo="#b45309"
+  heroAccent="#fbbf24"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#fbbf24; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Tiền tệ và Lãi suất</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #d97706, #b45309); box-shadow: 0 6px 20px rgba(217, 119, 6, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-2-bai-4-dao-ham-toi-uu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#d97706;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 4: Vận dụng đạo hàm tối ưu</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-3-bai-6-tin-dung-vay-no/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#d97706;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 6: Tín dụng và vay nợ</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initChuyenDe3Bai5JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initChuyenDe3Bai5JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-interest')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-interest', {
+        boundingbox: [-1, 250, 11, -20],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      // Simple Interest: A_n = 100(1 + 0.07*n)
+      b.create('functiongraph', [function(n){ return 100*(1 + 0.07*n); }, 0, 10], {strokeColor: '#2563eb', strokeWidth: 2, name: 'Lãi đơn'});
+      // Compound Interest: A_n = 100(1.07)^n
+      b.create('functiongraph', [function(n){ return 100*Math.pow(1.07, n); }, 0, 10], {strokeColor: '#d97706', strokeWidth: 3, name: 'Lãi kép'});
+
+      b.create('text', [6, 190, 'Lãi kép A_n = 100(1.07)^n'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#d97706'});
+      b.create('text', [6, 130, 'Lãi đơn A_n = 100(1+0.07n)'], {fontSize: 12, fontWeight: 'bold', strokeColor: '#2563eb'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChuyenDe3Bai5JSXGraph);
+  } else {
+    initChuyenDe3Bai5JSXGraph();
+  }
+</script>

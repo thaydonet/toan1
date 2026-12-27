@@ -1,0 +1,216 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-9-bai-27-thuc-hanh-xac-suat.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-9/bai-27-thuc-hanh-xac-suat'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-9/bai-27-thuc-hanh-xac-suat');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-sơ-đồ-hình-cây-trong-tính-xác-suất", "title": "1. Sơ đồ hình cây trong tính xác suất", "level": 3 },
+  { "id": "2-ước-lượng-xác-suất-bằng-tần-suất", "title": "2. Ước lượng xác suất bằng tần suất", "level": 3 },
+  { "id": "3-ứng-dụng-xác-suất-trong-thực-tế", "title": "3. Ứng dụng xác suất trong thực tế", "level": 3 },
+  { "id": "-dạng-1-tính-xác-suất-bằng-sơ-đồ-hình-cây", "title": "🔷 Dạng 1: Tính xác suất bằng Sơ đồ hình cây", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-ước-lượng-xác-suất-từ-số-liệu-thực-nghiệm", "title": "🔷 Dạng 2: Ước lượng xác suất từ số liệu thực nghiệm", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-sơ-đồ-hình-cây-trong-tính-xác-suất">1. Sơ đồ hình cây trong tính xác suất</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Sử dụng Sơ đồ hình cây</div>
+  <div class="content-box__body">
+    <p>• Trong các bài toán gieo xúc xắc, tung đồng xu nhiều lần hoặc chọn liên tiếp các phần tử, sơ đồ hình cây giúp minh họa trực quan từng nhánh kết quả.</p>
+    <p>• Đếm số lá cây tương ứng với không gian mẫu $n(\\Omega)$ và số lá cây thỏa mãn biến cố $n(A)$ để tính $P(A) = \\frac{n(A)}{n(\\Omega)}$.</p>
+  </div>
+</div>
+
+<h3 id="2-ước-lượng-xác-suất-bằng-tần-suất">2. Ước lượng xác suất bằng tần suất</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Mối liên hệ giữa Xác suất và Tần suất tương đối</div>
+  <div class="content-box__body">
+    <p>• Khi thực hiện phép thử $N$ lần và biến cố $A$ xuất hiện $m$ lần thì tỉ số $f_n(A) = \\frac{m}{N}$ gọi là <strong>tần suất tương đối</strong> của biến cố $A$.</p>
+    <p>• Khi số lần thực hiện phép thử $N$ rất lớn thì tần suất tương đối $f_n(A)$ xấp xỉ xác suất $P(A)$ của biến cố đó.</p>
+  </div>
+</div>
+
+<h3 id="3-ứng-dụng-xác-suất-trong-thực-tế">3. Ứng dụng xác suất trong thực tế</h3>
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Các lĩnh vực ứng dụng thực tế</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Kiểm định chất lượng sản phẩm:</strong> Đánh giá tỉ lệ phế phẩm trong lô hàng.</li>
+      <li><strong>Y học & Sinh học:</strong> Đánh giá tỉ lệ di truyền tính trạng, hiệu quả thuốc.</li>
+      <li><strong>Bảo hiểm & Kinh tế:</strong> Đánh giá rủi ro tài chính, tính phí bảo hiểm.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-xác-suất-bằng-sơ-đồ-hình-cây">🔷 Dạng 1: Tính xác suất bằng Sơ đồ hình cây</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Gieo 3 đồng xu cân đối. Sử dụng sơ đồ hình cây để tính xác suất biến cố $A$: "Có đúng 2 đồng xu xuất hiện mặt sấp (S)".</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Không gian mẫu $\\Omega$ có $2^3 = 8$ nhánh lá: $\\{SSS, SSN, SNS, SNN, NSS, NSN, NNS, NNN\\}$.</p>
+        <p>• Các kết quả có đúng 2 mặt S: $\\{SSN, SNS, NSS\\} \\implies n(A) = 3$.</p>
+        <p>• Xác suất $P(A) = \\frac{3}{8}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Vòng quay may mắn gồm 4 phần bằng nhau ghi số $1, 2, 3, 4$. Bạn An quay 2 lần. Tính xác suất để tổng số điểm của 2 lần quay bằng 5.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $n(\\Omega) = 4 \\times 4 = 16$.</p>
+        <p>• Các cặp $(x; y)$ có tổng $x + y = 5$ là: $(1; 4), (2; 3), (3; 2), (4; 1) \\implies n(A) = 4$.</p>
+        <p>• Xác suất $P(A) = \\frac{4}{16} = \\frac{1}{4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-ước-lượng-xác-suất-từ-số-liệu-thực-nghiệm">🔷 Dạng 2: Ước lượng xác suất từ số liệu thực nghiệm</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Kiểm tra ngẫu nhiên 500 sản phẩm từ một nhà máy thì phát hiện có 15 phế phẩm. Hãy ước lượng xác suất một sản phẩm do nhà máy này sản xuất ra bị phế phẩm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tần suất tương đối phế phẩm là $f = \\frac{15}{500} = 0,03 = 3\\%$.</p>
+        <p>• Do số lượng kiểm tra khá lớn ($N = 500$) nên ta ước lượng xác suất để một sản phẩm bất kì bị lỗi là $P \\approx 0,03 = 3\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Thống kê cho thấy trong 1000 trẻ em sơ sinh tại một bệnh viện có 515 bé trai. Hãy ước lượng xác suất một em bé sơ sinh ra đời là bé gái.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số bé gái là $1000 - 515 = 485$.</p>
+        <p>• Tần suất tương đối sinh bé gái là $f = \\frac{485}{1000} = 0,485$.</p>
+        <p>• Vậy xác suất sinh con gái được ước lượng khoảng $0,485$ (hay $48,5\\%$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Thực hành xác suất</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Một xạ thủ bắn 2 phát đạn độc lập vào mục tiêu. Xác suất trúng đích của phát thứ nhất là $0,8$, phát thứ hai là $0,7$. Tính xác suất để mục tiêu bị trúng đạn (ít nhất 1 phát trúng).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xác suất phát thứ nhất trượt: $1 - 0,8 = 0,2$.</p>
+        <p>• Xác suất phát thứ hai trượt: $1 - 0,7 = 0,3$.</p>
+        <p>• Xác suất cả 2 phát đều trượt (biến cố đối): $P(\\overline{A}) = 0,2 \\times 0,3 = 0,06$.</p>
+        <p>• Xác suất mục tiêu bị trúng đạn là $P(A) = 1 - 0,06 = 0,94$ (hay $94\\%$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 27: Thực hành xác suất'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Thể hiện xác suất của biến cố trong một số bài toán thực tế'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương IX: Tính xác suất theo định nghĩa cổ điển'}
+  activeSlug="chuong-9/bai-27-thuc-hanh-xac-suat"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Thực hành xác suất. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Thực hành xác suất</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-9/bai-26-bien-co-xac-suat/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 26: Biến cố và xác suất</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-9/on-tap-chuong-9/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 9</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

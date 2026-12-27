@@ -1,0 +1,641 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-3-bai-9-khoang-bien-thien.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-3/bai-9-khoang-bien-thien'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-3/bai-9-khoang-bien-thien');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 8 Dạng ví dụ đủ loại', '🎯 Trắc nghiệm (10 MCQ)', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-khoảng-biến-thiên-của-mẫu-số-liệu-ghép-nhóm", "title": "I. Khoảng biến thiên của mẫu số liệu ghép nhóm", "level": 2 },
+  { "id": "1-dinh-nghia-khoang-bien-thien", "title": "1. Định nghĩa & Công thức tính Khoảng biến thiên R", "level": 3 },
+  { "id": "2-y-nghia-khoang-bien-thien", "title": "2. Ý nghĩa & Ưu nhược điểm của R", "level": 3 },
+  { "id": "ii-khoảng-tứ-phân-vị-của-mẫu-số-liệu-ghép-nhóm", "title": "II. Khoảng tứ phân vị của mẫu số liệu ghép nhóm", "level": 2 },
+  { "id": "1-tu-phan-vi-ghep-nhom", "title": "1. Tứ phân vị Q₁, Q₂, Q₃ của mẫu số liệu ghép nhóm", "level": 3 },
+  { "id": "2-cong-thuc-khoang-tu-phan-vi", "title": "2. Công thức Khoảng tứ phân vị ΔQ & Các bước xác định", "level": 3 },
+  { "id": "3-y-nghia-va-gia-tri-ngoai-le", "title": "3. Ý nghĩa & Phát hiện giá trị bất thường (Outliers)", "level": 3 },
+  { "id": "iii-do-thi-tuong-tac-minh-hoa", "title": "III. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iv-vi-du-mau-chon-loc", "title": "IV. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 V. Bài tập trắc nghiệm tự luyện (10 MCQ có đáp án)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 VI. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-khoảng-biến-thiên-của-mẫu-số-liệu-ghép-nhóm">I. Khoảng biến thiên của mẫu số liệu ghép nhóm</h2>
+
+<h3 id="1-dinh-nghia-khoang-bien-thien">1. Định nghĩa & Công thức tính Khoảng biến thiên $R$</h3>
+<p>Trong thực tế, các mẫu số liệu thu được thường có số lượng lớn và được phân chia thành các nhóm liên tiếp. Giả sử mẫu số liệu ghép nhóm được cho dưới dạng $k$ nhóm:</p>
+
+<p style="text-align: center; font-weight: 600; color: #1e40af;">$[a_1; a_2), [a_2; a_3), \\dots, [a_k; a_{k+1})$ với tần số tương ứng là $n_1, n_2, \\dots, n_k$.</p>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Khoảng biến thiên R</div>
+  <div class="content-box__body">
+    <p>• <strong>Khoảng biến thiên $R$</strong> của mẫu số liệu ghép nhóm là hiệu số giữa đầu mút phải của nhóm cuối cùng ($a_{k+1}$) và đầu mút trái của nhóm đầu tiên ($a_1$):</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #b91c1c;">$$R = a_{k+1} - a_1$$</p>
+    <p>Trong đó:</p>
+    <ul>
+      <li>$a_1$: Giá trị nhỏ nhất có thể của dữ liệu thuộc nhóm đầu tiên.</li>
+      <li>$a_{k+1}$: Giá trị lớn nhất có thể của dữ liệu thuộc nhóm cuối cùng.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-y-nghia-khoang-bien-thien">2. Ý nghĩa & Ưu nhược điểm của $R$</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Ý nghĩa thống kê & Đánh giá</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Ý nghĩa:</strong> Khoảng biến thiên $R$ phản ánh độ rộng toàn bộ của khoảng giá trị mà số liệu bao phủ. Khoảng biến thiên càng lớn thì dữ liệu càng phân tán rộng.</li>
+      <li><strong>Ưu điểm:</strong> Dễ tính toán, dễ hiểu, cho cái nhìn sơ bộ nhanh chóng về quy mô của mẫu số liệu.</li>
+      <li><strong>Nhược điểm:</strong> Chỉ phụ thuộc vào hai giá trị biên ($a_1$ và $a_{k+1}$), hoàn toàn bỏ qua sự phân bố của số liệu ở bên trong. Do đó, $R$ rất nhạy cảm với các <em>giá trị bất thường (outliers)</em>.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-khoảng-tứ-phân-vị-của-mẫu-số-liệu-ghép-nhóm">II. Khoảng tứ phân vị của mẫu số liệu ghép nhóm</h2>
+
+<h3 id="1-tu-phan-vi-ghep-nhom">1. Tứ phân vị $Q_1, Q_2, Q_3$ của mẫu số liệu ghép nhóm</h3>
+<p>Tứ phân vị chia mẫu số liệu thành 4 phần có số lượng quan sát bằng nhau (mỗi phần chứa khoảng 25% tổng số liệu):</p>
+<ul>
+  <li>$Q_1$: Tứ phân vị thứ nhất (Trung vị của nửa dưới).</li>
+  <li>$Q_2$: Tứ phân vị thứ hai (chính là Số trung vị $M_e$).</li>
+  <li>$Q_3$: Tứ phân vị thứ ba (Trung vị của nửa trên).</li>
+</ul>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">📐 Công thức xác định Tứ phân vị ghép nhóm</div>
+  <div class="content-box__body">
+    <p><strong>• Tính $Q_1$:</strong> Giả sử $Q_1$ thuộc nhóm thứ $p$ là $[a_p; a_{p+1})$. Khi đó:</p>
+    <p style="text-align: center; font-size: 1.1rem; font-weight: bold; color: #0d9488;">$$Q_1 = a_p + \\frac{\\frac{n}{4} - C_{p-1}}{n_p} \\cdot (a_{p+1} - a_p)$$</p>
+    
+    <p><strong>• Tính $Q_3$:</strong> Giả sử $Q_3$ thuộc nhóm thứ $q$ là $[a_q; a_{q+1})$. Khi đó:</p>
+    <p style="text-align: center; font-size: 1.1rem; font-weight: bold; color: #0d9488;">$$Q_3 = a_q + \\frac{\\frac{3n}{4} - C_{q-1}}{n_q} \\cdot (a_{q+1} - a_q)$$</p>
+
+    <p>Trong đó:</p>
+    <ul>
+      <li>$n$: Tổng cỡ mẫu ($n = n_1 + n_2 + \\dots + n_k$).</li>
+      <li>$n_p, n_q$: Tần số của nhóm chứa $Q_1$ và $Q_3$.</li>
+      <li>$C_{p-1}, C_{q-1}$: Tần số tích lũy của các nhóm trước nhóm chứa $Q_1$ và $Q_3$.</li>
+      <li>$a_{p+1} - a_p$: Độ rộng của nhóm chứa $Q_1$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-cong-thuc-khoang-tu-phan-vi">2. Công thức Khoảng tứ phân vị $\\Delta_Q$ & Các bước xác định</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Khoảng tứ phân vị ΔQ</div>
+  <div class="content-box__body">
+    <p><strong>Khoảng tứ phân vị $\\Delta_Q$</strong> của mẫu số liệu ghép nhóm là hiệu số giữa tứ phân vị thứ ba $Q_3$ và tứ phân vị thứ nhất $Q_1$:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #2563eb;">$$\\Delta_Q = Q_3 - Q_1$$</p>
+  </div>
+</div>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy trình 4 bước tính Khoảng tứ phân vị</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1: Lập bảng tần số tích lũy $C_i$</strong> cho các nhóm $[a_i; a_{i+1})$.</li>
+      <li><strong>Bước 2: Tìm nhóm chứa $Q_1$</strong> (nhóm đầu tiên có tần số tích lũy $C_p \\ge \\frac{n}{4}$) và tính $Q_1$ theo công thức.</li>
+      <li><strong>Bước 3: Tìm nhóm chứa $Q_3$</strong> (nhóm đầu tiên có tần số tích lũy $C_q \\ge \\frac{3n}{4}$) và tính $Q_3$ theo công thức.</li>
+      <li><strong>Bước 4: Tính $\\Delta_Q = Q_3 - Q_1$</strong> và ghi rõ đơn vị đo.</li>
+    </ol>
+  </div>
+</div>
+
+<h3 id="3-y-nghia-va-gia-tri-ngoai-le">3. Ý nghĩa & Phát hiện giá trị bất thường (Outliers)</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Ý nghĩa & Tiêu chuẩn phát hiện Giá trị bất thường</div>
+  <div class="content-box__body">
+    <p>• <strong>Ý nghĩa:</strong> $\\Delta_Q$ đo độ phân tán của **50% số liệu ở phần trung tâm** của mẫu. Giá trị $\\Delta_Q$ càng nhỏ thì 50% số liệu trung tâm càng tập trung gần trung vị.</p>
+    <p>• <strong>Khắc phục nhược điểm của R:</strong> Khoảng tứ phân vị không bị ảnh hưởng bởi các giá trị quá lớn hoặc quá nhỏ ở hai đầu biên.</p>
+    <p>• <strong>Tiêu chuẩn phát hiện Giá trị ngoại lệ (Outliers):</strong> Một giá trị $x$ được coi là bất thường nếu nằm ngoài khoảng:</p>
+    <p style="text-align: center; font-weight: bold; color: #dc2626;">$$[Q_1 - 1,5 \\Delta_Q; \\quad Q_3 + 1,5 \\Delta_Q]$$</p>
+    <ul>
+      <li>$x < Q_1 - 1,5 \\Delta_Q$: Giá trị ngoại lệ phía dưới.</li>
+      <li>$x > Q_3 + 1,5 \\Delta_Q$: Giá trị ngoại lệ phía trên.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- JSXGraph Library Assets -->
+<hr />
+
+<h2 id="iii-do-thi-tuong-tac-minh-hoa">III. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây thể hiện đường cong tần số tích lũy (Ogive) giúp xác định vị trí của $Q_1, Q_2, Q_3$ cũng như Biểu đồ hộp (Boxplot) minh họa Khoảng biến thiên $R$ và Khoảng tứ phân vị $\\Delta_Q$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-ogive" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #0d9488; box-shadow: 0 4px 14px rgba(13,148,136,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Đường cong tần số tích lũy (Ogive) & vị trí chiếu xác định Q₁, Q₂, Q₃.</em></p>
+</div>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-boxplot" class="jxgbox" style="width: 100%; height: 260px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 14px rgba(37,99,235,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 2: Biểu đồ hộp (Boxplot) minh họa R = aₖ₊₁ - a₁ và ΔQ = Q₃ - Q₁.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iv-vi-du-mau-chon-loc">IV. Ví dụ mẫu chọn lọc (Đủ 8 dạng bài chi tiết)</h2>
+
+<!-- VD 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Dạng 1: Tính khoảng biến thiên R cơ bản)</div>
+  <div class="content-box__body">
+    <p>Khảo sát tuổi thọ (năm) của 40 bóng đèn LED được cho trong bảng ghép nhóm sau:</p>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; margin:10px 0; text-align:center;">
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="border:1px solid #cbd5e1; padding:8px;">Tuổi thọ (năm)</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[2; 4)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[4; 6)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[6; 8)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[8; 10)$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:8px; font-weight:bold;">Số lượng bóng đèn</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">5</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">12</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">18</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Tìm khoảng biến thiên $R$ của mẫu số liệu trên và nêu ý nghĩa.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nhóm đầu tiên là $[2; 4) \\Rightarrow a_1 = 2$.</p>
+        <p>• Nhóm cuối cùng là $[8; 10) \\Rightarrow a_5 = 10$.</p>
+        <p>• Khoảng biến thiên: $R = a_5 - a_1 = 10 - 2 = 8$ (năm).</p>
+        <p>• <strong>Ý nghĩa:</strong> Sự chênh lệch tuổi thọ giữa bóng đèn có tuổi thọ nhỏ nhất có thể và lớn nhất có thể không vượt quá 8 năm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Dạng 2: Tính Khoảng tứ phân vị ΔQ)</div>
+  <div class="content-box__body">
+    <p>Thời gian giải một bài toán (phút) của 40 học sinh được ghi lại như sau:</p>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; margin:10px 0; text-align:center;">
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="border:1px solid #cbd5e1; padding:8px;">Thời gian (phút)</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[4; 8)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[8; 12)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[12; 16)$</th>
+            <th style="border:1px solid #cbd5e1; padding:8px;">$[16; 20)$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:8px; font-weight:bold;">Số học sinh</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">6</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">14</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">15</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;">5</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Tính khoảng tứ phân vị $\\Delta_Q$ của mẫu số liệu ghép nhóm này.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cỡ mẫu $n = 6 + 14 + 15 + 5 = 40$. Lập bảng tần số tích lũy $C_i$:</p>
+        <ul>
+          <li>Nhóm 1 $[4; 8)$: $n_1 = 6, C_1 = 6$.</li>
+          <li>Nhóm 2 $[8; 12)$: $n_2 = 14, C_2 = 20$.</li>
+          <li>Nhóm 3 $[12; 16)$: $n_3 = 15, C_3 = 35$.</li>
+          <li>Nhóm 4 $[16; 20)$: $n_4 = 5, C_4 = 40$.</li>
+        </ul>
+        <p>• <strong>Tìm $Q_1$:</strong> Ta có $\\frac{n}{4} = 10$. Nhóm chứa $Q_1$ là nhóm 2 $[8; 12)$ vì $C_1 = 6 < 10 \\le C_2 = 20$.</p>
+        <p>Áp dụng công thức: $Q_1 = 8 + \\frac{10 - 6}{14} \\cdot (12 - 8) = 8 + \\frac{4}{14} \\cdot 4 = 8 + \\frac{8}{7} \\approx 9,14$ (phút).</p>
+        <p>• <strong>Tìm $Q_3$:</strong> Ta có $\\frac{3n}{4} = 30$. Nhóm chứa $Q_3$ là nhóm 3 $[12; 16)$ vì $C_2 = 20 < 30 \\le C_3 = 35$.</p>
+        <p>Áp dụng công thức: $Q_3 = 12 + \\frac{30 - 20}{15} \\cdot (16 - 12) = 12 + \\frac{10}{15} \\cdot 4 = 12 + \\frac{8}{3} \\approx 14,67$ (phút).</p>
+        <p>• <strong>Khoảng tứ phân vị:</strong> $\\Delta_Q = Q_3 - Q_1 = 14,67 - 9,14 = 5,53$ (phút).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Dạng 3: Số liệu cho dưới dạng Tần số tương đối %)</div>
+  <div class="content-box__body">
+    <p>Thống kê mức thu nhập hàng tháng (triệu đồng) của người lao động tại một công ty dưới dạng tỉ lệ phần trăm (%):</p>
+    <p style="text-align:center;">$[6; 10): 20\\%$, $[10; 14): 45\\%$, $[14; 18): 25\\%$, $[18; 22): 10\\%$.</p>
+    <p>Tính khoảng biến thiên $R$ và khoảng tứ phân vị $\\Delta_Q$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoảng biến thiên $R = 22 - 6 = 16$ (triệu đồng).</p>
+        <p>• Để tính $\\Delta_Q$, giả sử tổng số lao động là $n = 100$ (tần số tương đối chính là tần số tuyệt đối trên 100):</p>
+        <ul>
+          <li>Nhóm 1 $[6; 10)$: $n_1 = 20, C_1 = 20$.</li>
+          <li>Nhóm 2 $[10; 14)$: $n_2 = 45, C_2 = 65$.</li>
+          <li>Nhóm 3 $[14; 18)$: $n_3 = 25, C_3 = 90$.</li>
+          <li>Nhóm 4 $[18; 22)$: $n_4 = 10, C_4 = 100$.</li>
+        </ul>
+        <p>• $\\frac{n}{4} = 25 \\Rightarrow$ $Q_1$ thuộc nhóm 2 $[10; 14)$. $Q_1 = 10 + \\frac{25 - 20}{45} \\cdot 4 = 10 + \\frac{4}{9} \\approx 10,44$.</p>
+        <p>• $\\frac{3n}{4} = 75 \\Rightarrow$ $Q_3$ thuộc nhóm 3 $[14; 18)$. $Q_3 = 14 + \\frac{75 - 65}{25} \\cdot 4 = 14 + 1,6 = 15,6$.</p>
+        <p>• $\\Delta_Q = 15,6 - 10,44 = 5,16$ (triệu đồng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Dạng 4: So sánh độ phân tán của hai mẫu số liệu)</div>
+  <div class="content-box__body">
+    <p>Kết quả thi thử môn Toán của hai lớp 12A (50 học sinh) và 12B (50 học sinh) được thu thập như sau:</p>
+    <ul>
+      <li><strong>Lớp 12A:</strong> $[4; 6): 10$, $[6; 8): 30$, $[8; 10): 10$.</li>
+      <li><strong>Lớp 12B:</strong> $[4; 6): 20$, $[6; 8): 10$, $[8; 10): 20$.</li>
+    </ul>
+    <p>Hãy tính khoảng biến thiên $R$ và khoảng tứ phân vị $\\Delta_Q$ của từng lớp, từ đó nhận xét xem học sinh lớp nào có điểm số đồng đều hơn ở phần trung tâm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>Khoảng biến thiên R:</strong> Cả hai lớp đều có $R = 10 - 4 = 6$ điểm.</p>
+        <p>• <strong>Tính $\\Delta_Q$ Lớp 12A ($n=50, n/4=12.5, 3n/4=37.5$):</strong></p>
+        <ul>
+          <li>Nhóm chứa $Q_1$ là $[6; 8)$: $Q_1 = 6 + \\frac{12,5 - 10}{30} \\cdot 2 = 6 + \\frac{5}{30} = 6,17$.</li>
+          <li>Nhóm chứa $Q_3$ là $[6; 8)$: $Q_3 = 6 + \\frac{37,5 - 10}{30} \\cdot 2 = 6 + \\frac{55}{30} = 7,83$.</li>
+          <li>$\\Delta_{Q, 12A} = 7,83 - 6,17 = 1,66$ điểm.</li>
+        </ul>
+        <p>• <strong>Tính $\\Delta_Q$ Lớp 12B ($n=50, n/4=12.5, 3n/4=37.5$):</strong></p>
+        <ul>
+          <li>Nhóm chứa $Q_1$ là $[4; 6)$: $Q_1 = 4 + \\frac{12,5 - 0}{20} \\cdot 2 = 5,25$.</li>
+          <li>Nhóm chứa $Q_3$ là $[8; 10)$: $Q_3 = 8 + \\frac{37,5 - 30}{20} \\cdot 2 = 8,75$.</li>
+          <li>$\\Delta_{Q, 12B} = 8,75 - 5,25 = 3,50$ điểm.</li>
+        </ul>
+        <p>• <strong>Kết luận:</strong> Mặc dù hai lớp có cùng khoảng biến thiên $R = 6$, nhưng $\\Delta_{Q, 12A} (1,66) < \\Delta_{Q, 12B} (3,50)$, chứng tỏ 50% số liệu trung tâm của lớp 12A tập trung dày đặc hơn, điểm số đồng đều hơn lớp 12B.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Dạng 5: Phát hiện giá trị ngoại lệ / Outliers)</div>
+  <div class="content-box__body">
+    <p>Một mẫu số liệu ghép nhóm khảo sát trọng lượng (kg) của 100 sản phẩm có các tứ phân vị là $Q_1 = 15,2$ kg và $Q_3 = 18,8$ kg. Hãy xác định ranh giới để phát hiện các sản phẩm có trọng lượng bất thường (outliers).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1 = 18,8 - 15,2 = 3,6$ kg.</p>
+        <p>• Ngưỡng dưới: $Q_1 - 1,5 \\Delta_Q = 15,2 - 1,5 \\cdot (3,6) = 15,2 - 5,4 = 9,8$ kg.</p>
+        <p>• Ngưỡng trên: $Q_3 + 1,5 \\Delta_Q = 18,8 + 1,5 \\cdot (3,6) = 18,8 + 5,4 = 24,2$ kg.</p>
+        <p>• <strong>Kết luận:</strong> Sản phẩm có trọng lượng $x < 9,8$ kg hoặc $x > 24,2$ kg được coi là sản phẩm bất thường (ngoại lệ).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Dạng 6: Bài toán chứa tham số tần số m chưa biết)</div>
+  <div class="content-box__body">
+    <p>Cho mẫu số liệu ghép nhóm gồm 5 nhóm $[10; 20), [20; 30), [30; 40), [40; 50), [50; 60)$ có tần số tương ứng là $4, m, 10, 8, 3$. Biết khoảng biến thiên $R = 50$. Tìm $m$ biết rằng nhóm chứa tứ phân vị thứ nhất $Q_1$ là nhóm $[20; 30)$ và $Q_1 = 24$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tổng cỡ mẫu $n = 4 + m + 10 + 8 + 3 = m + 25$.</p>
+        <p>• Nhóm chứa $Q_1$ là $[20; 30) \\Rightarrow a_p = 20$, độ rộng $a_{p+1} - a_p = 10$, tần số $n_p = m$, tần số tích lũy trước đó $C_{p-1} = 4$.</p>
+        <p>• Áp dụng công thức $Q_1 = 20 + \\frac{\\frac{m+25}{4} - 4}{m} \\cdot 10 = 24$.</p>
+        <p>• Biến đổi: $\\frac{\\frac{m+25}{4} - 4}{m} \\cdot 10 = 4 \\Leftrightarrow \\frac{m + 25 - 16}{4m} \\cdot 10 = 4 \\Leftrightarrow \\frac{10m + 90}{4m} = 4$.</p>
+        <p>• $\\Leftrightarrow 16m = 10m + 90 \\Leftrightarrow 6m = 90 \\Leftrightarrow m = 15$.</p>
+        <p>• <strong>Kết luận:</strong> Vậy $m = 15$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 7 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Dạng 7: Bài toán thực tế Kinh tế — Thương mại)</div>
+  <div class="content-box__body">
+    <p>Doanh thu hàng ngày (triệu đồng) của một siêu thị điện máy trong 60 ngày được ghi chép lại:</p>
+    <p style="text-align:center;">$[30; 40): 8$, $[40; 50): 18$, $[50; 60): 22$, $[60; 70): 12$.</p>
+    <p>Hãy tìm $Q_1, Q_3$ và khoảng tứ phân vị $\\Delta_Q$ để siêu thị phân tích xu hướng doanh thu ở giai đoạn ổn định nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cỡ mẫu $n = 60$. Tần số tích lũy: $C_1 = 8, C_2 = 26, C_3 = 48, C_4 = 60$.</p>
+        <p>• $\\frac{n}{4} = 15 \\Rightarrow Q_1$ thuộc nhóm $[40; 50)$. $Q_1 = 40 + \\frac{15 - 8}{18} \\cdot 10 = 40 + \\frac{70}{18} \\approx 43,89$ (triệu đồng).</p>
+        <p>• $\\frac{3n}{4} = 45 \\Rightarrow Q_3$ thuộc nhóm $[50; 60)$. $Q_3 = 50 + \\frac{45 - 26}{22} \\cdot 10 = 50 + \\frac{190}{22} \\approx 58,64$ (triệu đồng).</p>
+        <p>• Khoảng tứ phân vị $\\Delta_Q = 58,64 - 43,89 = 14,75$ (triệu đồng).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Dạng 8: Bài toán thực tế Y học — Chiều cao trẻ em)</div>
+  <div class="content-box__body">
+    <p>Khảo sát chiều cao (cm) của 80 trẻ mầm non 5 tuổi có bảng số liệu ghép nhóm:</p>
+    <p style="text-align:center;">$[95; 100): 10$, $[100; 105): 28$, $[105; 110): 32$, $[110; 115): 10$.</p>
+    <p>Tính khoảng biến thiên $R$, khoảng tứ phân vị $\\Delta_Q$ và xác định khoảng giá trị chiều cao của 50% số trẻ trung tâm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoảng biến thiên $R = 115 - 95 = 20$ cm.</p>
+        <p>• Cỡ mẫu $n = 80$. Tần số tích lũy: $C_1 = 10, C_2 = 38, C_3 = 70, C_4 = 80$.</p>
+        <p>• $\\frac{n}{4} = 20 \\Rightarrow Q_1$ thuộc nhóm $[100; 105)$. $Q_1 = 100 + \\frac{20 - 10}{28} \\cdot 5 = 100 + \\frac{50}{28} \\approx 101,79$ cm.</p>
+        <p>• $\\frac{3n}{4} = 60 \\Rightarrow Q_3$ thuộc nhóm $[105; 110)$. $Q_3 = 105 + \\frac{60 - 38}{32} \\cdot 5 = 105 + \\frac{110}{32} \\approx 108,44$ cm.</p>
+        <p>• Khoảng tứ phân vị $\\Delta_Q = 108,44 - 101,79 = 6,65$ cm.</p>
+        <p>• <strong>Kết luận:</strong> 50% số trẻ ở phần trung tâm có chiều cao dao động trong khoảng từ $101,79$ cm đến $108,44$ cm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Khoảng biến thiên & Khoảng tứ phân vị (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Thời gian xem ti vi mỗi ngày (phút) của 50 học sinh THPT được ghép nhóm như sau:</p>
+    <p style="text-align:center;">$[0; 30): 8$, $[30; 60): 16$, $[60; 90): 18$, $[90; 120): 8$.</p>
+    <p>a) Tính khoảng biến thiên $R$ của mẫu số liệu.</p>
+    <p>b) Xác định các tứ phân vị $Q_1, Q_3$ và khoảng tứ phân vị $\\Delta_Q$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $R = 120 - 0 = 120$ (phút).</p>
+        <p>b) Cỡ mẫu $n = 50$. Tần số tích lũy: $C_1 = 8, C_2 = 24, C_3 = 42, C_4 = 50$.</p>
+        <p>• $\\frac{n}{4} = 12,5 \\Rightarrow Q_1$ thuộc $[30; 60)$: $Q_1 = 30 + \\frac{12,5 - 8}{16} \\cdot 30 = 38,44$ phút.</p>
+        <p>• $\\frac{3n}{4} = 37,5 \\Rightarrow Q_3$ thuộc $[60; 90)$: $Q_3 = 60 + \\frac{37,5 - 24}{18} \\cdot 30 = 82,5$ phút.</p>
+        <p>• $\\Delta_Q = 82,5 - 38,44 = 44,06$ phút.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — So sánh hai mẫu).</strong> Lượng mưa hàng tháng (mm) tại hai trạm A và B trong 12 tháng năm 2025 được thống kê ghép nhóm:</p>
+    <ul>
+      <li><strong>Trạm A:</strong> $[0; 100): 3$, $[100; 200): 6$, $[200; 300): 3$.</li>
+      <li><strong>Trạm B:</strong> $[0; 100): 1$, $[100; 200): 10$, $[200; 300): 1$.</li>
+    </ul>
+    <p>a) Tính $R$ và $\\Delta_Q$ cho từng trạm.</p>
+    <p>b) Lượng mưa ở trạm nào ít biến động hơn ở phần trung tâm?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Cả 2 trạm đều có $R = 300 - 0 = 300$ mm.</p>
+        <p>• Trạm A ($n=12, n/4=3, 3n/4=9$): $Q_1 = 100$, $Q_3 = 200 \\Rightarrow \\Delta_{Q,A} = 100$ mm.</p>
+        <p>• Trạm B ($n=12, n/4=3, 3n/4=9$): $Q_1 = 100 + \\frac{3-1}{10} \\cdot 100 = 120$; $Q_3 = 100 + \\frac{9-1}{10} \\cdot 100 = 180 \\Rightarrow \\Delta_{Q,B} = 60$ mm.</p>
+        <p>b) Trạm B có $\\Delta_{Q,B} = 60 < 100 = \\Delta_{Q,A}$, nên lượng mưa ở trạm B ít biến động hơn ở vùng 50% trung tâm.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Kiểm tra Ngoại lệ).</strong> Đo vận tốc (km/h) của 120 phương tiện tham gia giao thông trên một tuyến đường thu được $Q_1 = 48,5$ km/h và $Q_3 = 62,0$ km/h.</p>
+    <p>a) Tính khoảng tứ phân vị $\\Delta_Q$.</p>
+    <p>b) Xe chạy với vận tốc 85 km/h có bị coi là chạy quá tốc độ bất thường (outlier) không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $\\Delta_Q = 62,0 - 48,5 = 13,5$ km/h.</p>
+        <p>b) Ngưỡng bất thường phía trên: $Q_3 + 1,5 \\Delta_Q = 62,0 + 1,5 \\cdot 13,5 = 62,0 + 20,25 = 82,25$ km/h.</p>
+        <p>Vì $85 \\text{ km/h} > 82,25 \\text{ km/h}$ nên xe chạy với vận tốc 85 km/h chính là một giá trị bất thường (outlier).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Lập bảng & Tham số).</strong> Một xưởng cơ khí ghi lại độ dày (mm) của các chi tiết máy sản xuất ra:</p>
+    <p style="text-align:center;">$[19,5; 19,8): 5$, $[19,8; 20,1): 25$, $[20,1; 20,4): 50$, $[20,4; 20,7): 20$.</p>
+    <p>a) Tính khoảng biến thiên $R$ và khoảng tứ phân vị $\\Delta_Q$.</p>
+    <p>b) Xưởng quy định các chi tiết lệch quá $1,5\\Delta_Q$ so với vùng trung tâm là phế phẩm. Hãy xác định dải kích thước chuẩn để chi tiết không bị loại bỏ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $R = 20,7 - 19,5 = 1,2$ mm.</p>
+        <p>• $n = 100$. Tích lũy: $C_1 = 5, C_2 = 30, C_3 = 80, C_4 = 100$.</p>
+        <p>• $n/4 = 25 \\Rightarrow Q_1 \\in [19,8; 20,1): Q_1 = 19,8 + \\frac{25-5}{25} \\cdot 0,3 = 20,04$ mm.</p>
+        <p>• $3n/4 = 75 \\Rightarrow Q_3 \\in [20,1; 20,4): Q_3 = 20,1 + \\frac{75-30}{50} \\cdot 0,3 = 20,37$ mm.</p>
+        <p>• $\\Delta_Q = 20,37 - 20,04 = 0,33$ mm.</p>
+        <p>b) Ngưỡng dưới: $20,04 - 1,5(0,33) = 19,545$ mm.</p>
+        <p>• Ngưỡng trên: $20,37 + 1,5(0,33) = 20,865$ mm.</p>
+        <p>• Dải kích thước đạt chuẩn là $[19,545 \\text{ mm}; 20,865 \\text{ mm}]$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Tài chính).</strong> Khảo sát số tiền tiết kiệm hàng tháng (triệu đồng) của 200 hộ gia đình:</p>
+    <p style="text-align:center;">$[0; 5): 30$, $[5; 10): 70$, $[10; 15): 60$, $[15; 20): 40$.</p>
+    <p>Tìm $R, Q_1, Q_3, \\Delta_Q$ và đưa ra nhận xét về mức độ phân tán tiền tiết kiệm của 50% hộ gia đình ở mức trung bình.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $R = 20 - 0 = 20$ triệu đồng.</p>
+        <p>• $n = 200$. Tích lũy: $C_1 = 30, C_2 = 100, C_3 = 160, C_4 = 200$.</p>
+        <p>• $n/4 = 50 \\Rightarrow Q_1 \\in [5; 10): Q_1 = 5 + \\frac{50-30}{70} \\cdot 5 = 6,43$ triệu đồng.</p>
+        <p>• $3n/4 = 150 \\Rightarrow Q_3 \\in [10; 15): Q_3 = 10 + \\frac{150-100}{60} \\cdot 5 = 14,17$ triệu đồng.</p>
+        <p>• $\\Delta_Q = 14,17 - 6,43 = 7,74$ triệu đồng.</p>
+        <p>• <strong>Nhận xét:</strong> 50% số hộ gia đình trung tâm tiết kiệm từ $6,43$ triệu đến $14,17$ triệu đồng/tháng, với độ phân tán là $7,74$ triệu đồng.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 9: Khoảng biến thiên & Khoảng tứ phân vị của mẫu số liệu ghép nhóm'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, công thức R và ΔQ, ví dụ mẫu đủ các dạng bài, đồ thị mô phỏng Ogive & Boxplot JSXGraph, bài tập trắc nghiệm và tự luận có lời giải."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương III: Thống kê'}
+  activeSlug="chuong-3/bai-9-khoang-bien-thien"
+  heroFrom="#0f766e"
+  heroTo="#0d9488"
+  heroAccent="#5eead4"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 V. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm khách quan giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#38bdf8; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Khoảng biến thiên & Tứ phân vị</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #0d9488, #059669); box-shadow: 0 6px 20px rgba(13, 148, 136, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-2/on-tap-chuong-2/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#0d9488;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 2: Vectơ & Hệ tọa độ trong không gian</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-3/bai-10-phuong-sai-do-lech/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#0d9488;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 10: Phương sai & Độ lệch chuẩn của mẫu số liệu ghép nhóm</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson9JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson9JSXGraph, 100);
+      return;
+    }
+
+    // Board 1: Ogive Curve
+    if (document.getElementById('jxg-board-ogive')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-ogive', {
+        boundingbox: [-2, 110, 22, -15],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      
+      const pts = [[4, 0], [8, 15], [12, 50], [16, 87.5], [20, 100]];
+      
+      b1.create('spline', [[4, 8, 12, 16, 20], [0, 15, 50, 87.5, 100]], {strokeColor: '#0d9488', strokeWidth: 3, name: 'Đường Ogive (%)'});
+
+      b1.create('line', [[0, 25], [20, 25]], {strokeColor: '#e11d48', dash: 2, strokeWidth: 1.5});
+      b1.create('point', [9.14, 25], {name: 'Q₁ (9.14)', color: '#e11d48', size: 4, fixed: true, label: {offset: [-20, 12]}});
+
+      b1.create('line', [[0, 50], [20, 50]], {strokeColor: '#d97706', dash: 2, strokeWidth: 1.5});
+      b1.create('point', [12, 50], {name: 'Q₂ = Me (12.0)', color: '#d97706', size: 4, fixed: true, label: {offset: [-30, 12]}});
+
+      b1.create('line', [[0, 75], [20, 75]], {strokeColor: '#2563eb', dash: 2, strokeWidth: 1.5});
+      b1.create('point', [14.67, 75], {name: 'Q₃ (14.67)', color: '#2563eb', size: 4, fixed: true, label: {offset: [10, -12]}});
+    }
+
+    // Board 2: Boxplot Diagram
+    if (document.getElementById('jxg-board-boxplot')) {
+      const b2 = JXG.JSXGraph.initBoard('jxg-board-boxplot', {
+        boundingbox: [2, 6, 22, -2],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const y = 2;
+      b2.create('segment', [[4, y], [9.14, y]], {strokeColor: '#64748b', strokeWidth: 2});
+      b2.create('segment', [[14.67, y], [20, y]], {strokeColor: '#64748b', strokeWidth: 2});
+      
+      b2.create('segment', [[4, y - 0.5], [4, y + 0.5]], {strokeColor: '#b91c1c', strokeWidth: 3, name: 'a₁ = 4'});
+      b2.create('segment', [[20, y - 0.5], [20, y + 0.5]], {strokeColor: '#b91c1c', strokeWidth: 3, name: 'a₅ = 20'});
+
+      b2.create('polygon', [[9.14, 1], [14.67, 1], [14.67, 3], [9.14, 3]], {fillColor: '#38bdf8', fillOpacity: 0.3, strokeColor: '#0284c7', strokeWidth: 2});
+      
+      b2.create('segment', [[12, 1], [12, 3]], {strokeColor: '#d97706', strokeWidth: 3});
+
+      b2.create('text', [4, 4, 'a₁ = 4'], {fontSize: 12, strokeColor: '#b91c1c'});
+      b2.create('text', [9.14, 4.2, 'Q₁ = 9.14'], {fontSize: 12, strokeColor: '#0284c7'});
+      b2.create('text', [12, 0.2, 'Q₂ = 12'], {fontSize: 12, strokeColor: '#d97706'});
+      b2.create('text', [14.67, 4.2, 'Q₃ = 14.67'], {fontSize: 12, strokeColor: '#0284c7'});
+      b2.create('text', [20, 4, 'a₅ = 20'], {fontSize: 12, strokeColor: '#b91c1c'});
+
+      b2.create('text', [11, 4.8, '← ΔQ = 5.53 →'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#2563eb'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson9JSXGraph);
+  } else {
+    initLesson9JSXGraph();
+  }
+</script>

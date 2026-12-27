@@ -1,0 +1,632 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-1-bai-3-phep-doi-xung-truc.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-3-phep-doi-xung-truc'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-3-phep-doi-xung-truc');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-phép-đối-xứng-trục",
+    "title": "I. Định nghĩa phép đối xứng trục",
+    "level": 2
+  },
+  {
+    "id": "ii-tính-chất-của-phép-đối-xứng-trục",
+    "title": "II. Tính chất của phép đối xứng trục",
+    "level": 2
+  },
+  {
+    "id": "iii-trục-đối-xứng-của-một-hình",
+    "title": "III. Trục đối xứng của một hình",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tìm-tọa-độ-ảnh-của-điểm-qua-phép-đối-xứng-trục",
+    "title": "🔷 Dạng 1: Tìm tọa độ ảnh của điểm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-phương-trình-ảnh-của-đường-thẳng",
+    "title": "🔷 Dạng 2: Tìm phương trình ảnh của đường thẳng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tìm-phương-trình-ảnh-của-đường-tròn",
+    "title": "🔷 Dạng 3: Tìm phương trình ảnh của đường tròn",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-xác-định-trục-đối-xứng-và-bài-toán-ngắn-nhất",
+    "title": "🔷 Dạng 4: Trục đối xứng & Bài toán khoảng cách ngắn nhất",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-phép-đối-xứng-trục">I. Định nghĩa phép đối xứng trục</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép đối xứng trục</div>
+  <div class="content-box__body">
+    <p>Cho đường thẳng $d$. Phép biến hình biến mỗi điểm $M$ thành điểm $M'$ sao cho $d$ là <strong>đường trung trực</strong> của đoạn thẳng $MM'$ được gọi là <strong>phép đối xứng qua đường thẳng $d$</strong> (hay phép đối xứng trục $d$), kí hiệu $D_d$.</p>
+    <ul>
+      <li>Nếu $M \\in d$ thì $D_d(M) = M$.</li>
+      <li>Đường thẳng $d$ được gọi là <strong>trục đối xứng</strong>.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tính-chất-của-phép-đối-xứng-trục">II. Tính chất của phép đối xứng trục</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các tính chất cơ bản</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bảo toàn khoảng cách:</strong> $D_d$ là một phép dời hình.</li>
+      <li>Biến một đường thẳng thành đường thẳng. (Nếu đường thẳng vuông góc với $d$ thì biến thành chính nó).</li>
+      <li>Biến một đoạn thẳng thành đoạn thẳng bằng nó.</li>
+      <li>Biến một tam giác thành tam giác bằng nó.</li>
+      <li>Biến một đường tròn thành đường tròn có cùng bán kính.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-trục-đối-xứng-của-một-hình">III. Trục đối xứng của một hình</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Khái niệm Trục đối xứng của hình</div>
+  <div class="content-box__body">
+    <p>Đường thẳng $d$ được gọi là <strong>trục đối xứng</strong> của hình $(H)$ nếu $D_d((H)) = (H)$.</p>
+    <p>Biểu thức tọa độ với các trục đặc biệt:</p>
+    <ul>
+      <li>Đường thẳng $Ox$: $\\begin{cases} x' = x \\\\ y' = -y \\end{cases}$</li>
+      <li>Đường thẳng $Oy$: $\\begin{cases} x' = -x \\\\ y' = y \\end{cases}$</li>
+      <li>Đường phân giác $y = x$: $\\begin{cases} x' = y \\\\ y' = x \\end{cases}$</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tìm-tọa-độ-ảnh-của-điểm-qua-phép-đối-xứng-trục">🔷 Dạng 1: Tìm tọa độ ảnh của điểm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng biểu thức tọa độ trục $Ox, Oy$ hoặc dùng công thức trung điểm và độ vuông góc khi đối xứng qua $d: Ax + By + C = 0$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $A(3; -2)$. Tìm tọa độ $A_1 = D_{Ox}(A)$ và $A_2 = D_{Oy}(A)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đối xứng qua $Ox$: $A_1(3; 2)$.</p>
+        <p>• Đối xứng qua $Oy$: $A_2(-3; -2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $M(1; 4)$ qua phép đối xứng qua đường thẳng $d: x - y + 1 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $M'(x'; y')$. Trung điểm $I\\left(\\dfrac{x'+1}{2}; \\dfrac{y'+4}{2}\\right) \\in d \\Rightarrow \\dfrac{x'+1}{2} - \\dfrac{y'+4}{2} + 1 = 0 \\Leftrightarrow x' - y' - 1 = 0$.</p>
+        <p>• $\\vec{MM'} = (x'-1; y'-4)$ cùng phương $\\vec{n}_d(1; -1) \\Rightarrow \\dfrac{x'-1}{1} = \\dfrac{y'-4}{-1} \\Leftrightarrow x' + y' - 5 = 0$.</p>
+        <p>• Giải hệ $\\begin{cases} x' - y' = 1 \\\\ x' + y' = 5 \\end{cases} \\Rightarrow \\begin{cases} x' = 3 \\\\ y' = 2 \\end{cases} \\Rightarrow M'(3; 2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $B(-2; 5)$ qua phép đối xứng trục $Ox$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B'(-2; -5)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $C(4; 1)$ qua phép đối xứng qua đường thẳng $y = x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$C'(1; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-phương-trình-ảnh-của-đường-thẳng">🔷 Dạng 2: Tìm phương trình ảnh của đường thẳng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>• Khi đối xứng qua $Ox$: thay $y = -y'$.</p>
+    <p>• Khi đối xứng qua $Oy$: thay $x = -x'$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình đường thẳng $d'$ là ảnh của $d: 2x - 3y + 6 = 0$ qua phép đối xứng trục $Ox$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $x = x', y = -y'$ vào $d$:</p>
+        <p>• $2x' - 3(-y') + 6 = 0 \\Leftrightarrow 2x' + 3y' + 6 = 0$.</p>
+        <p>• Vậy $d': 2x + 3y + 6 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $d: x + 4y - 2 = 0$ qua phép đối xứng trục $Oy$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $x = -x', y = y'$:</p>
+        <p>• $-x' + 4y' - 2 = 0 \\Leftrightarrow x' - 4y' + 2 = 0$.</p>
+        <p>• Vậy $d': x - 4y + 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $d: 5x - y + 3 = 0$ qua $D_{Ox}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$5x + y + 3 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Khi nào $D_d(\\Delta) = \\Delta$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khi $\\Delta \\equiv d$ hoặc $\\Delta \\perp d$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tìm-phương-trình-ảnh-của-đường-tròn">🔷 Dạng 3: Tìm phương trình ảnh của đường tròn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tìm tâm $I(a; b)$ và bán kính $R$ của $(C)$.</li>
+      <li>Tìm tâm ảnh $I' = D_d(I)$. Bán kính $R' = R$.</li>
+      <li>Viết phương trình $(C')$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho đường tròn $(C): (x - 2)^2 + (y + 1)^2 = 16$. Tìm ảnh $(C')$ của $(C)$ qua $D_{Ox}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $I(2; -1)$, bán kính $R = 4$.</p>
+        <p>• $I' = D_{Ox}(I) = (2; 1)$. Bán kính $R' = 4$.</p>
+        <p>• $(C'): (x - 2)^2 + (y - 1)^2 = 16$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh $(C')$ của $(C): x^2 + y^2 - 6x + 4y + 4 = 0$ qua $D_{Oy}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $I(3; -2), R = 3$.</p>
+        <p>• $I' = D_{Oy}(I) = (-3; -2)$.</p>
+        <p>• $(C'): (x + 3)^2 + (y + 2)^2 = 9$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $(x-1)^2 + (y-3)^2 = 25$ qua phép đối xứng qua đường thẳng $y = x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$I(1; 3) \\Rightarrow I'(3; 1) \\Rightarrow (x-3)^2 + (y-1)^2 = 25$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Số trục đối xứng của một đường tròn là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vô số (mọi đường thẳng đi qua tâm của đường tròn).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-xác-định-trục-đối-xứng-và-bài-toán-ngắn-nhất">🔷 Dạng 4: Trục đối xứng & Bài toán khoảng cách ngắn nhất</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Để tìm điểm $M \\in d$ sao cho $MA + MB$ nhỏ nhất (khi $A, B$ cùng phía với $d$): lấy $A'$ đối xứng với $A$ qua $d$, khi đó $M = A'B \\cap d$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 2), B(3; 4)$. Tìm điểm $M \\in Ox$ sao cho $MA + MB$ nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy $A'(1; -2)$ đối xứng với $A$ qua $Ox$.</p>
+        <p>• Với mọi $M \\in Ox$: $MA + MB = MA' + MB \\ge A'B$. Đẳng thức xảy ra khi $M = A'B \\cap Ox$.</p>
+        <p>• PTTT $A'B$: đi qua $A'(1; -2)$ và $B(3; 4) \\Rightarrow \\dfrac{x - 1}{2} = \\dfrac{y + 2}{6} \\Leftrightarrow 3x - y - 5 = 0$.</p>
+        <p>• Cho $y = 0 \\Rightarrow x = 5/3 \\Rightarrow M(5/3; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình tam giác đều có bao nhiêu trục đối xứng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có 3 trục đối xứng (3 đường trung trực của 3 cạnh).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Hình chữ nhật (không phải hình vuông) có bao nhiêu trục đối xứng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có 2 trục đối xứng (2 đường trung trực của các cạnh đối diện).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Hình vuông có bao nhiêu trục đối xứng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có 4 trục đối xứng (2 đường trung trực cạnh và 2 đường chéo).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép đối xứng trục (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Nêu định nghĩa phép đối xứng trục $d$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$d$ là đường trung trực của đoạn $MM'$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tìm ảnh của $A(4; -3)$ qua $D_{Ox}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$A'(4; 3)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tìm ảnh của $B(-5; 2)$ qua $D_{Oy}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$B'(5; 2)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tìm ảnh của $d: x - 2y + 3 = 0$ qua $D_{Ox}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x + 2y + 3 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm ảnh của $d: 3x + y - 4 = 0$ qua $D_{Oy}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$-3x + y - 4 = 0 \\Leftrightarrow 3x - y + 4 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tìm ảnh của $(x-3)^2 + (y+2)^2 = 9$ qua $D_{Ox}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$(x-3)^2 + (y-2)^2 = 9$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Phép đối xứng trục có giữ nguyên bán kính đường tròn không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, vì đây là phép dời hình.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tam giác cân có bao nhiêu trục đối xứng?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có 1 trục đối xứng (đường cao ứng với cạnh đáy).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Hình thang cân có bao nhiêu trục đối xứng?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có 1 trục đối xứng (đường thẳng đi qua trung điểm 2 đáy).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Hai phép đối xứng qua 2 đường thẳng song song liên tiếp tương đương với phép gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tương đương với một phép tịnh tiến.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ1 - Bài 3: Phép đối xứng trục'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép đối xứng trục'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 1: Phép biến hình trong mặt phẳng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-3-phep-doi-xung-truc"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép đối xứng trục. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép đối xứng trục</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-2-phep-tinh-tien/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 2: Phép tịnh tiến</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-4-phep-quay-doi-xung-tam/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 4: Phép quay và đối xứng tâm</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

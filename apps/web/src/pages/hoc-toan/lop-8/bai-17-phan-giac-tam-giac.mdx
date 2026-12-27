@@ -1,0 +1,365 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 17: Tính chất đường phân giác của tam giác"
+description: "Định lí tính chất đường phân giác trong và ngoài của tam giác - Toán 8 KNTT Chương 4"
+grade: "Lớp 8"
+chapter: "Chương 4: Định lí Thales"
+currentSlug: "lop8/bai-17-phan-giac-tam-giac"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import PhanGiacTamGiacInteractive from '../../../components/hoc-toan/thcs/interactive/PhanGiacTamGiacInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Cho tam giác ABC có AD là đường phân giác trong góc A ($D \\in BC$). Tỉ lệ thức nào sau đây ĐÚNG?",
+    option_a: "$\\dfrac{DB}{DC} = \\dfrac{AB}{AC}$",
+    option_b: "$\\dfrac{DB}{DC} = \\dfrac{AC}{AB}$",
+    option_c: "$\\dfrac{DB}{AB} = \\dfrac{DC}{BC}$",
+    option_d: "$\\dfrac{AD}{BC} = \\dfrac{AB}{AC}$",
+    correct_option: "A",
+    explanation: "Định lí tính chất đường phân giác trong tam giác: $\\dfrac{DB}{DC} = \\dfrac{AB}{AC}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có phân giác $AD$. Biết $AB = 4$ cm, $AC = 6$ cm, $DB = 3$ cm. Độ dài $DC$ bằng:",
+    option_a: "$4.5\\text{ cm}$",
+    option_b: "$9\\text{ cm}$",
+    option_c: "$2\\text{ cm}$",
+    option_d: "$5\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$\\dfrac{3}{DC} = \\dfrac{4}{6} = \\dfrac{2}{3} \\Rightarrow DC = \\dfrac{3 \\cdot 3}{2} = 4.5\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có $AB = 6$ cm, $AC = 9$ cm, $BC = 10$ cm. Phân giác $AD$ chia cạnh $BC$ thành 2 đoạn $DB$ và $DC$. Độ dài $DB$ là:",
+    option_a: "$4\\text{ cm}$",
+    option_b: "$6\\text{ cm}$",
+    option_c: "$5\\text{ cm}$",
+    option_d: "$3\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$\\dfrac{DB}{DC} = \\dfrac{6}{9} = \\dfrac{2}{3} \\Rightarrow DB = \\dfrac{2}{2+3} \\cdot 10 = 4\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính chất đường phân giác có áp dụng cho tia phân giác góc ngoài của tam giác không?",
+    option_a: "Có (khi hai cạnh kề không bằng nhau)",
+    option_b: "Không",
+    option_c: "Chỉ cho tam giác vuông",
+    option_d: "Chỉ cho tam giác cân",
+    correct_option: "A",
+    explanation: "Định lí vẫn đúng cho tia phân giác góc ngoài: $\\dfrac{E'B}{E'C} = \\dfrac{AB}{AC}$ (với $AB \\neq AC$).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ cân tại A. Phân giác $AD$ của góc A có tính chất đặc biệt gì?",
+    option_a: "Vừa là đường trung tuyến, vừa là đường cao",
+    option_b: "Chỉ là đường phân giác",
+    option_c: "Bằng một nửa cạnh BC",
+    option_d: "Song song với BC",
+    correct_option: "A",
+    explanation: "Trong tam giác cân, đường phân giác xuất phát từ đỉnh cân đồng thời là đường trung tuyến và đường cao.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho $\\triangle ABC$ có phân giác trong $AD$ và phân giác ngoài $AE$ ($D, E \\in BC$). Những khẳng định nào ĐÚNG?",
+    option_a: "$\\dfrac{DB}{DC} = \\dfrac{AB}{AC}$",
+    option_b: "$\\dfrac{EB}{EC} = \\dfrac{AB}{AC}$ ($AB \\neq AC$)",
+    option_c: "$AD \\perp AE$",
+    option_d: "$AD = AE$",
+    correct_option: "A,B,C",
+    explanation: "A, B đúng theo tính chất phân giác trong và ngoài. C đúng vì hai tia phân giác của hai góc kề bù vuông góc với nhau.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho $\\triangle ABC$ vuông tại A có $AB = 3$ cm, $AC = 4$ cm. Đường phân giác $AD$ chia cạnh huyền $BC = 5$ cm thành 2 đoạn $DB$ và $DC$. Độ dài $DB$ bằng bao nhiêu cm (viết dưới dạng phân số tối giản $a/b$)?",
+    correct_option: "15/7",
+    explanation: "$\\dfrac{DB}{DC} = \\dfrac{3}{4} \\Rightarrow DB = \\dfrac{3}{7} \\cdot 5 = \\dfrac{15}{7}$ cm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu điểm D trên cạnh BC của $\\triangle ABC$ thỏa mãn $\\dfrac{DB}{DC} = \\dfrac{AB}{AC}$ thì AD là:",
+    option_a: "Đường phân giác góc A của tam giác ABC",
+    option_b: "Đường cao của tam giác ABC",
+    option_c: "Đường trung tuyến của tam giác ABC",
+    option_d: "Đường trung trực của cạnh BC",
+    correct_option: "A",
+    explanation: "Đây là định lí đảo của tính chất đường phân giác.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có $AB = 8$ cm, $AC = 12$ cm. Phân giác $AD$ chia $BC$ thành hai đoạn thỏa mãn $DC - DB = 2$ cm. Độ dài $BC$ bằng:",
+    option_a: "$10\\text{ cm}$",
+    option_b: "$8\\text{ cm}$",
+    option_c: "$12\\text{ cm}$",
+    option_d: "$14\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$\\dfrac{DB}{DC} = \\dfrac{8}{12} = \\dfrac{2}{3} \\Rightarrow \\dfrac{DC - DB}{3 - 2} = \\dfrac{2}{1} = 2 \\Rightarrow DB = 4, DC = 6 \\Rightarrow BC = 10\\text{ cm}$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Ba đường phân giác trong của một tam giác cắt nhau tại một điểm. Điểm đó là:",
+    option_a: "Tâm đường tròn nội tiếp tam giác",
+    option_b: "Tâm đường tròn ngoại tiếp tam giác",
+    option_c: "Trọng tâm tam giác",
+    option_d: "Trực tâm tam giác",
+    correct_option: "A",
+    explanation: "Giao điểm 3 đường phân giác trong là tâm đường tròn nội tiếp tam giác (cách đều 3 cạnh).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Một tính chất đẹp đẽ của đường phân giác: **Đường phân giác chia cạnh đối diện thành hai đoạn thẳng tương ứng tỉ lệ với hai cạnh kề**. Bài học này giúp bạn vận dụng linh hoạt tính chất phân giác để giải quyết các bài toán tính độ dài và chứng minh tỉ lệ!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Tính chất đường phân giác trong tam giác
+
+**Định lý:** Trong tam giác, đường phân giác của một góc chia cạnh đối diện thành hai đoạn thẳng tương ứng tỉ lệ với hai cạnh kề hai đoạn ấy.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="340" height="180" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="120,20 40,160 300,160" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+  <line x1="120" y1="20" x2="160" y2="160" stroke="#dc2626" stroke-width="2"/>
+  <text x="115" y="15" font-size="14" font-weight="bold" fill="#1e40af">A</text>
+  <text x="25" y="170" font-size="14" font-weight="bold" fill="#1e40af">B</text>
+  <text x="305" y="170" font-size="14" font-weight="bold" fill="#1e40af">C</text>
+  <text x="160" y="175" font-size="14" font-weight="bold" fill="#dc2626">D</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Hình 1: AD là đường phân giác trong góc A của tam giác ABC $\Rightarrow \dfrac{DB}{DC} = \dfrac{AB}{AC}$</em></p>
+</div>
+
+$$\dfrac{DB}{DC} = \dfrac{AB}{AC} \quad \text{hoặc} \quad \dfrac{DB}{AB} = \dfrac{DC}{AC}$$
+
+**Ví dụ 1:** Cho $\triangle ABC$ có $AB = 5$ cm, $AC = 8$ cm. Phân giác $AD$ chia $BC$ thành 2 đoạn $DB, DC$. Tính tỉ số $\dfrac{DB}{DC}$.  
+*Lời giải:* $\dfrac{DB}{DC} = \dfrac{AB}{AC} = \dfrac{5}{8}$.
+
+**Ví dụ 2:** Cho $\triangle ABC$ có phân giác $AD$. Biết $AB = 6$ cm, $AC = 9$ cm, $DB = 4$ cm. Tính $DC$.  
+*Lời giải:* $\dfrac{DB}{DC} = \dfrac{AB}{AC} \Rightarrow \dfrac{4}{DC} = \dfrac{6}{9} = \dfrac{2}{3} \Rightarrow DC = 6$ cm.
+
+**Ví dụ 3:** Cho $\triangle ABC$ có $AB = 4$ cm, $AC = 6$ cm, $BC = 5$ cm. Phân giác $AD$ cắt $BC$ tại D. Tính $DB$ và $DC$.  
+*Lời giải:* $\dfrac{DB}{DC} = \dfrac{4}{6} = \dfrac{2}{3} \Rightarrow DB = \dfrac{2}{5} \cdot 5 = 2$ cm; $DC = 3$ cm.
+
+---
+
+#### 2. Tính chất tia phân giác của góc ngoài
+
+- Định lý vẫn đúng đối với tia phân giác của góc ngoài của tam giác (khi $AB \neq AC$).
+
+$$\dfrac{E'B}{E'C} = \dfrac{AB}{AC}$$
+
+**Ví dụ 1:** Cho $\triangle ABC$ có $AB = 4$ cm, $AC = 6$ cm. Tia phân giác góc ngoài tại đỉnh A cắt đường thẳng $BC$ tại $E$. Tính tỉ số $\dfrac{EB}{EC}$.  
+*Lời giải:* $\dfrac{EB}{EC} = \dfrac{AB}{AC} = \dfrac{4}{6} = \dfrac{2}{3}$.
+
+**Ví dụ 2:** Cho $\triangle ABC$ có $AB = 6$ cm, $AC = 10$ cm, $BC = 8$ cm. Tia phân giác góc ngoài tại A cắt $BC$ kéo dài tại $E$. Tính $EB$.  
+*Lời giải:* $\dfrac{EB}{EC} = \dfrac{6}{10} = \dfrac{3}{5} \Rightarrow \dfrac{EB}{EB + 8} = \dfrac{3}{5} \Rightarrow 5EB = 3EB + 24 \Rightarrow 2EB = 24 \Rightarrow EB = 12$ cm.
+
+**Ví dụ 3:** Cho phân giác trong $AD$ và phân giác ngoài $AE$ của góc A. Tính góc $\widehat{DAE}$.  
+*Lời giải:* $\widehat{DAE} = 90^\circ$ vì phân giác của hai góc kề bù luôn vuông góc với nhau.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Tính chất Đường phân giác</h3>
+
+<PhanGiacTamGiacInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Tính độ dài đoạn thẳng trên cạnh đáy**
+**Phương pháp:** Lập tỉ lệ $\dfrac{DB}{DC} = \dfrac{AB}{AC}$ và kết hợp $DB + DC = BC$.
+
+</div>
+
+**Ví dụ 1:** Cho $\triangle ABC$ có $AB = 12$ cm, $AC = 15$ cm, $BC = 18$ cm. Phân giác $AD$. Tính $DB$ và $DC$.  
+*Lời giải:* $\dfrac{DB}{DC} = \dfrac{12}{15} = \dfrac{4}{5} \Rightarrow DB = \dfrac{4}{9} \cdot 18 = 8$ cm; $DC = 10$ cm.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Chứng minh hai tỉ số bằng nhau hoặc chứng minh đường phân giác**
+**Phương pháp:** Sử dụng tỉ lệ thức đảo $\dfrac{DB}{DC} = \dfrac{AB}{AC} \Rightarrow AD$ là phân giác.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Chia khu đất hình tam giác thành 2 phần theo tỉ lệ tường rào):** Một khu đất hình tam giác $ABC$ có hai cạnh tường rào $AB = 40$ m, $AC = 60$ m và cạnh tiền bối $BC = 50$ m. Người ta xây một bức tường phân giác $AD$ để chia khu đất thành 2 phần.
+
+a) Tính tỉ số diện tích giữa 2 phần đất $\triangle ABD$ và $\triangle ACD$.  
+b) Tính độ dài đoạn tường tiền bối $DB$ và $DC$.
+
+**Lời giải:**  
+a) Hai tam giác $\triangle ABD$ và $\triangle ACD$ có chung chiều cao hạ từ A xuống BC.  
+Do đó $\dfrac{S_{ABD}}{S_{ACD}} = \dfrac{DB}{DC} = \dfrac{AB}{AC} = \dfrac{40}{60} = \dfrac{2}{3}$.  
+b) $\dfrac{DB}{DC} = \dfrac{2}{3} \Rightarrow DB = \dfrac{2}{5} \cdot 50 = 20$ (m); $DC = 30$ (m).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Phân giác trong**: $\dfrac{DB}{DC} = \dfrac{AB}{AC}$.
+- **Phân giác ngoài**: $\dfrac{EB}{EC} = \dfrac{AB}{AC}$ ($AB \neq AC$).
+- **Góc giữa phân giác trong & ngoài**: $\widehat{DAE} = 90^\circ$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Tính tỉ số phân giác):** Cho $\triangle ABC$ có phân giác $AD$ ($D \in BC$).
+
+a) Cho $AB = 6$ cm, $AC = 9$ cm. Tính tỉ số $\dfrac{DB}{DC}$.  
+b) Cho $AB = 8$ cm, $AC = 10$ cm. Tính tỉ số $\dfrac{DB}{DC}$.  
+c) Cho $AB = 12$ cm, $AC = 16$ cm, $DB = 3$ cm. Tính $DC$.  
+d) Cho $AB = 5$ cm, $AC = 7$ cm, $DC = 4.2$ cm. Tính $DB$.  
+e) Cho $AB = AC = 8$ cm. So sánh $DB$ và $DC$.  
+f) Cho $AB = 6$ cm, $AC = 10$ cm, $BC = 12$ cm. Tính $DB$.
+
+**Bài 2 (Dễ — Tính độ dài hai đoạn chia bởi phân giác):**
+
+a) Cho $\triangle ABC$ có $AB = 4$ cm, $AC = 6$ cm, $BC = 5$ cm. Tính $DB, DC$.  
+b) Cho $\triangle ABC$ có $AB = 8$ cm, $AC = 12$ cm, $BC = 15$ cm. Tính $DB, DC$.  
+c) Cho $\triangle ABC$ vuông tại A có $AB = 6$ cm, $AC = 8$ cm. Tính $BC$ và các đoạn $DB, DC$.  
+d) Cho $\triangle ABC$ vuông tại A có $AB = 5$ cm, $BC = 13$ cm. Tính $AC$ và các đoạn $DB, DC$.  
+e) Cho $\triangle ABC$ có $AB = 9$ cm, $AC = 12$ cm. Biết $DC - DB = 2$ cm. Tính $BC$.  
+f) Cho $\triangle ABC$ có phân giác $AD$. Biết $\dfrac{DB}{DC} = \dfrac{3}{4}$ và $AB = 9$ cm. Tính $AC$.
+
+**Bài 3 (Trung bình — Đường phân giác góc ngoài):** Cho $\triangle ABC$ có $AB = 6$ cm, $AC = 10$ cm, $BC = 8$ cm. Đường phân giác góc ngoài tại đỉnh A cắt đường thẳng BC tại E.
+
+a) Tính tỉ số $\dfrac{EB}{EC}$.  
+b) Tính độ dài đoạn $EB$.  
+c) Tính độ dài đoạn $EC$.  
+d) Gọi D là chân đường phân giác trong góc A. Tính độ dài $DE$.  
+e) Chứng minh $AD \perp AE$.  
+f) Tính diện tích $\triangle ADE$ biết chiều cao $AH = 4.8$ cm.
+
+**Bài 4 (Trung bình — Tam giác cân và đường phân giác):** Cho $\triangle ABC$ cân tại A, phân giác $BD$ ($D \in AC$). Know $AB = 15$ cm, $BC = 10$ cm.
+
+a) Tính $AD$ và $DC$.  
+b) Kẻ $DE // BC (E \in AB)$. Tính $DE$.
+
+**Bài 5 (Trung bình — Phân giác trong tam giác vuông):** Cho $\triangle ABC$ vuông tại A. Đường phân giác $BD$ ($D \in AC$). Biết $AD = 3$ cm, $DC = 5$ cm.
+
+a) Tính tỉ số $\dfrac{AB}{BC}$.  
+b) Tính độ dài các cạnh $AB, BC, AC$.
+
+**Bài 6 (Khá — Ba đường phân giác đồng quy):** Cho $\triangle ABC$. Các đường phân giác $AD, BE, CF$ cắt nhau tại $I$. Chứng minh $\dfrac{AI}{ID} = \dfrac{AB + AC}{BC}$.
+
+**Bài 7 (Khá — Tam giác đồng dạng từ phân giác):** Cho $\triangle ABC$ có phân giác $AD$. Trên tia đối của tia $AD$ lấy điểm $E$ sao cho $\widehat{CDE} = \widehat{BAC}$. Chứng minh $\triangle ABD \sim \triangle ECD$.
+
+**Bài 8 (Khá - Nâng cao — Định lí Menelaus & Phân giác):** Cho $\triangle ABC$ có 3 đường phân giác $AD, BE, CF$. Chứng minh $\dfrac{DB}{DC} \cdot \dfrac{EC}{EA} \cdot \dfrac{FA}{FB} = 1$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Thiết kế góc mở ống dẫn nước):** Một ống dẫn nước chính rẽ nhánh thành 2 đường ống phụ $AB = 3$ m và $AC = 5$ m hợp với nhau một góc tại A. Người ta đặt một van tiết lưu theo đường phân giác $AD$ cắt đoạn kết nối $BC = 4$ m tại D. Tính độ dài đoạn $DB$ và $DC$.
+
+**Bài 10 (Ứng dụng thực tế 2 — Cánh buồm tam giác):** Một cánh buồm hình tam giác $ABC$ có $AB = 6$ m, $AC = 9$ m, $BC = 10$ m. Người ta may một dải gia cố $AD$ theo đường phân giác góc A. Tính độ dài hai đoạn $DB$ và $DC$ trên viền dưới cánh buồm.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $\dfrac{6}{9} = \dfrac{2}{3}$.
+b) $\dfrac{8}{10} = \dfrac{4}{5}$.
+c) $DC = \dfrac{3 \cdot 16}{12} = 4$ cm.
+d) $DB = \dfrac{5 \cdot 4.2}{7} = 3$ cm.
+e) $DB = DC$.
+f) $DB = \dfrac{6}{6+10} \cdot 12 = \dfrac{6}{16} \cdot 12 = 4.5$ cm.
+
+**Bài 2:**
+a) $DB = 2$ cm, $DC = 3$ cm.
+b) $DB = 6$ cm, $DC = 9$ cm.
+c) $BC = 10$ cm $\Rightarrow DB = \dfrac{3}{7} \cdot 10 = \dfrac{30}{7}$ cm, $DC = \dfrac{40}{7}$ cm.
+d) $AC = 12$ cm $\Rightarrow DB = \dfrac{5}{18} \cdot 13 = \dfrac{65}{18}$ cm, $DC = \dfrac{169}{18}$ cm.
+e) $\dfrac{DB}{DC} = \dfrac{3}{4} \Rightarrow \dfrac{DC - DB}{4 - 3} = 2 \Rightarrow DB = 6, DC = 8 \Rightarrow BC = 14$ cm.
+f) $AC = \dfrac{4}{3} \cdot 9 = 12$ cm.
+
+**Bài 3:**
+a) $\dfrac{EB}{EC} = \dfrac{6}{10} = \dfrac{3}{5}$.
+b) $\dfrac{EB}{EB + 8} = \dfrac{3}{5} \Rightarrow 2EB = 24 \Rightarrow EB = 12$ cm.
+c) $EC = 12 + 8 = 20$ cm.
+d) $DB = 3$ cm $\Rightarrow DE = EB + DB = 12 + 3 = 15$ cm.
+e) Phân giác trong và phân giác ngoài vuông góc nhau $\Rightarrow AD \perp AE$.
+f) $S = \dfrac{1}{2} \cdot AH \cdot DE = \dfrac{1}{2} \cdot 4.8 \cdot 15 = 36$ cm².
+
+**Bài 4:**
+a) $AC = 15$ cm $\Rightarrow \dfrac{DC}{DA} = \dfrac{10}{15} = \dfrac{2}{3} \Rightarrow DC = 6$ cm, $AD = 9$ cm.
+b) $DE // BC \Rightarrow \dfrac{DE}{BC} = \dfrac{AD}{AC} = \dfrac{9}{15} = \dfrac{3}{5} \Rightarrow DE = \dfrac{3}{5} \cdot 10 = 6$ cm.
+
+**Bài 5:**
+a) $AC = 8$ cm $\Rightarrow \dfrac{AB}{BC} = \dfrac{AD}{DC} = \dfrac{3}{5}$.
+b) Đặt $AB = 3x, BC = 5x \Rightarrow (3x)^2 + 8^2 = (5x)^2 \Rightarrow 16x^2 = 64 \Rightarrow x = 2 \Rightarrow AB = 6$ cm, $BC = 10$ cm.
+
+**Bài 6:**
+Áp dụng tính chất phân giác trong $\triangle ABD$ với phân giác BI: $\dfrac{AI}{ID} = \dfrac{AB}{BD}$. Lại có $BD = \dfrac{AB}{AB+AC} BC \Rightarrow \dfrac{AI}{ID} = \dfrac{AB + AC}{BC}$.
+
+**Bài 7:**
+Chứng minh 2 góc bằng nhau $\Rightarrow \triangle ABD \sim \triangle ECD$ (g-g).
+
+**Bài 8:**
+Nhân 3 tỉ số: $\dfrac{AB}{AC} \cdot \dfrac{BC}{BA} \cdot \dfrac{CA}{CB} = 1$.
+
+**Bài 9:**
+$DB = \dfrac{3}{3+5} \cdot 4 = 1.5$ m; $DC = 2.5$ m.
+
+**Bài 10:**
+$DB = \dfrac{6}{6+9} \cdot 10 = 4$ m; $DC = 6$ m.
+
+</div>
+</details>

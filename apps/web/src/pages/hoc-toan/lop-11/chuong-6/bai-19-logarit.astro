@@ -1,0 +1,657 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-6-bai-19-logarit.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-19-logarit'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-19-logarit');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-lôgarit",
+    "title": "I. Khái niệm lôgarit",
+    "level": 2
+  },
+  {
+    "id": "ii-tính-chất-của-lôgarit",
+    "title": "II. Tính chất của lôgarit",
+    "level": 2
+  },
+  {
+    "id": "iii-công-thức-đổi-cơ-số",
+    "title": "III. Công thức đổi cơ số",
+    "level": 2
+  },
+  {
+    "id": "iv-lôgarit-thập-phân-và-lôgarit-tự-nhiên",
+    "title": "IV. Lôgarit thập phân & Lôgarit tự nhiên",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-giá-trị-và-rút-gọn-biểu-thức-lôgarit",
+    "title": "🔷 Dạng 1: Tính giá trị & Rút gọn lôgarit",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-biểu-diễn-lôgarit-theo-các-lôgarit-cho-trước",
+    "title": "🔷 Dạng 2: Biểu diễn lôgarit theo a, b",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-áp-dụng-công-thức-đổi-cơ-số",
+    "title": "🔷 Dạng 3: Áp dụng công thức đổi cơ số",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-so-sánh-các-lôgarit",
+    "title": "🔷 Dạng 4: So sánh các lôgarit",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-lôgarit">I. Khái niệm lôgarit</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Lôgarit</div>
+  <div class="content-box__body">
+    <p>Cho hai số thực dương $a, b$ với $a \\ne 1$. Số $\\alpha$ thỏa mãn $a^\\alpha = b$ được gọi là <strong>lôgarit cơ số $a$ của $b$</strong>, kí hiệu là $\\log_a b$.</p>
+    $$\\alpha = \\log_a b \\Leftrightarrow a^\\alpha = b$$
+    <p><strong>Chú ý:</strong> Không có lôgarit của số âm và số 0 ($b > 0$). Cơ số $a > 0$ và $a \\ne 1$.</p>
+
+    <p><strong>Các tính chất cơ bản:</strong></p>
+    <ul>
+      <li>$\\log_a 1 = 0$</li>
+      <li>$\\log_a a = 1$</li>
+      <li>$\\log_a a^b = b$</li>
+      <li>$a^{\\log_a b} = b$</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tính-chất-của-lôgarit">II. Tính chất của lôgarit</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Quy tắc tính lôgarit</div>
+  <div class="content-box__body">
+    <p>Cho $a > 0, a \\ne 1$ và $x, y > 0$:</p>
+    <ul>
+      <li><strong>Lôgarit của một tích:</strong> $\\log_a (x \\cdot y) = \\log_a x + \\log_a y$</li>
+      <li><strong>Lôgarit của một thương:</strong> $\\log_a \\left(\\dfrac{x}{y}\\right) = \\log_a x - \\log_a y$</li>
+      <li><strong>Lôgarit của luỹ thừa:</strong> $\\log_a x^k = k \\log_a x$ (với mọi $k \\in \\mathbb{R}$)</li>
+      <li>$\\log_a \\sqrt[n]{x} = \\dfrac{1}{n} \\log_a x$</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-công-thức-đổi-cơ-số">III. Công thức đổi cơ số</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức đổi cơ số</div>
+  <div class="content-box__body">
+    <p>Cho $a, b, c > 0$ với $a \\ne 1, c \\ne 1$:</p>
+    $$\\log_a b = \\dfrac{\\log_c b}{\\log_c a}$$
+    <p><strong>Hệ quả:</strong></p>
+    <ul>
+      <li>$\\log_a b = \\dfrac{1}{\\log_b a}$ (với $b \\ne 1$)</li>
+      <li>$\\log_{a^k} b = \\dfrac{1}{k} \\log_a b$ (với $k \\ne 0$)</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-lôgarit-thập-phân-và-lôgarit-tự-nhiên">IV. Lôgarit thập phân & Lôgarit tự nhiên</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Lôgarit cơ số 10 và cơ số e</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Lôgarit thập phân:</strong> Lôgarit cơ số 10, kí hiệu $\\log b$ hoặc $\\lg b$.</li>
+      <li><strong>Lôgarit tự nhiên:</strong> Lôgarit cơ số $e \\approx 2.71828$, kí hiệu $\\ln b$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-giá-trị-và-rút-gọn-biểu-thức-lôgarit">🔷 Dạng 1: Tính giá trị & Rút gọn lôgarit</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Phân tích các số dưới dấu lôgarit về các thừa số nguyên tố.</li>
+      <li>Dùng tính chất tích, thương, luỹ thừa để biến đổi.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính $A = \\log_2 8 + \\log_3 81 - \\log_5 125$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\log_2 8 = \\log_2 2^3 = 3$.</p>
+        <p>• $\\log_3 81 = \\log_3 3^4 = 4$.</p>
+        <p>• $\\log_5 125 = \\log_5 5^3 = 3$.</p>
+        <p>$A = 3 + 4 - 3 = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Rút gọn $B = \\log_2 3 \\cdot \\log_3 5 \\cdot \\log_5 8$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Áp dụng công thức nối cơ số $\\log_a b \\cdot \\log_b c = \\log_a c$:</p>
+        $$B = \\log_2 5 \\cdot \\log_5 8 = \\log_2 8 = \\log_2 2^3 = 3$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính $P = \\log_4 16 + \\log_{\\frac{1}{2}} 8$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\log_4 16 = 2$, $\\log_{2^{-1}} 2^3 = -3 \\Rightarrow P = 2 - 3 = -1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Rút gọn $P = 4^{\\log_2 5}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$4^{\\log_2 5} = (2^2)^{\\log_2 5} = (2^{\\log_2 5})^2 = 5^2 = 25$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-biểu-diễn-lôgarit-theo-các-lôgarit-cho-trước">🔷 Dạng 2: Biểu diễn lôgarit theo a, b</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Phân tích số cần biểu diễn thành thừa số nguyên tố.</li>
+      <li>Áp dụng quy tắc lôgarit để đưa về các $a = \\log_x y, b = \\log_x z$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $a = \\log_2 3$ và $b = \\log_2 5$. Biểu diễn $\\log_2 60$ theo $a$ và $b$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phân tích $60 = 2^2 \\cdot 3 \\cdot 5$:</p>
+        $$\\log_2 60 = \\log_2 (2^2 \\cdot 3 \\cdot 5) = \\log_2 2^2 + \\log_2 3 + \\log_2 5 = 2 + a + b$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $\\log_2 3 = a$. Biểu diễn $\\log_{12} 18$ theo $a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đổi về cơ số 2:</p>
+        $$\\log_{12} 18 = \\dfrac{\\log_2 18}{\\log_2 12} = \\dfrac{\\log_2 (2 \\cdot 3^2)}{\\log_2 (2^2 \\cdot 3)} = \\dfrac{1 + 2\\log_2 3}{2 + \\log_2 3} = \\dfrac{1 + 2a}{2 + a}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho $\\log_2 5 = a$. Tính $\\log_2 40$ theo $a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\log_2 40 = \\log_2 (2^3 \\cdot 5) = 3 + a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Cho $\\lg 2 = a$. Tính $\\lg 5$ theo $a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\lg 5 = \\lg \\left(\\dfrac{10}{2}\\right) = \\lg 10 - \\lg 2 = 1 - a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-áp-dụng-công-thức-đổi-cơ-số">🔷 Dạng 3: Áp dụng công thức đổi cơ số</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng $\\log_a b = \\dfrac{\\log_c b}{\\log_c a}$ hoặc $\\log_{a^k} b = \\dfrac{1}{k} \\log_a b$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính $P = \\log_{\\sqrt{2}} 8 + \\log_9 27$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\log_{2^{\\frac{1}{2}}} 2^3 = 3 \\cdot \\dfrac{1}{1/2} = 6$.</p>
+        <p>• $\\log_{3^2} 3^3 = \\dfrac{3}{2}$.</p>
+        <p>$P = 6 + \\dfrac{3}{2} = \\dfrac{15}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Rút gọn $P = \\log_a b^2 + \\log_{a^2} b^4$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = 2 \\log_a b + \\dfrac{4}{2} \\log_a b = 2 \\log_a b + 2 \\log_a b = 4 \\log_a b$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính $P = \\log_{\\sqrt{3}} 9$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\log_{3^{1/2}} 3^2 = 2 \\times 2 = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho $a, b > 0, a \\ne 1, b \\ne 1$. Tính $P = \\log_a b \\cdot \\log_b a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-so-sánh-các-lôgarit">🔷 Dạng 4: So sánh các lôgarit</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nếu $a > 1$: $\\log_a x > \\log_a y \\Leftrightarrow x > y > 0$.</li>
+      <li>Nếu $0 < a < 1$: $\\log_a x > \\log_a y \\Leftrightarrow 0 < x < y$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>So sánh $A = \\log_2 5$ và $B = \\log_2 7$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Cơ số $a = 2 > 1$. Vì $5 < 7 \\Rightarrow \\log_2 5 < \\log_2 7 \\Rightarrow A < B$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>So sánh $A = \\log_{0.5} 3$ và $B = \\log_{0.5} 5$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Cơ số $a = 0.5 < 1$. Vì $3 < 5 \\Rightarrow \\log_{0.5} 3 > \\log_{0.5} 5 \\Rightarrow A > B$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>So sánh $\\log_3 10$ và $2$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$2 = \\log_3 9$. Vì $10 > 9 \\Rightarrow \\log_3 10 > 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Biết $\\log_a 2 < \\log_a 3$. Tìm điều kiện của $a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $2 < 3$ và giữ nguyên chiều $\\Rightarrow a > 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Lôgarit (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Tính $A = \\log_3 27 + \\log_2 \\dfrac{1}{8}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$3 - 3 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Rút gọn $B = \\log_a (a^3 \\sqrt{a})$ với $a > 0, a \\ne 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\log_a (a^{7/2}) = \\dfrac{7}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $\\log_2 3 = a$. Tính $\\log_2 36$ theo $a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\log_2 (4 \\times 9) = \\log_2 4 + \\log_2 9 = 2 + 2a$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Rút gọn $P = 9^{\\log_3 4}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$(3^2)^{\\log_3 4} = (3^{\\log_3 4})^2 = 4^2 = 16$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tính $P = \\log_2 3 \\cdot \\log_3 4 \\cdot \\log_4 5 \\dots \\log_{31} 32$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\log_2 32 = \\log_2 2^5 = 5$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> So sánh $\\log_{\\frac{1}{3}} 4$ và $\\log_{\\frac{1}{3}} 5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Cơ số $1/3 < 1 \\Rightarrow \\log_{1/3} 4 > \\log_{1/3} 5$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho $\\lg 2 = a, \\lg 3 = b$. Tính $\\lg 15$ theo $a, b$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lg 15 = \\lg (3 \\times 5) = \\lg 3 + \\lg 5 = b + (1 - a) = 1 - a + b$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tính $P = \\log_4 8$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\log_{2^2} 2^3 = \\dfrac{3}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tìm điều kiện để biểu thức $\\log_x (3 - x)$ có nghĩa.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\begin{cases} x > 0, x \\ne 1 \\\\ 3 - x > 0 \\end{cases} \\Leftrightarrow x \\in (0; 3) \\setminus \\{1\\}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Rút gọn $A = \\ln (e^3 \\cdot \\sqrt{e})$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\ln (e^{7/2}) = \\dfrac{7}{2}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 19: Lôgarit'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Lôgarit'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số mũ và hàm số lôgarit'}
+  activeSlug="chuong-6/bai-19-logarit"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Lôgarit. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Lôgarit</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-6/bai-18-luy-thua/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 18: Luỹ thừa với số mũ thực</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-6/bai-20-ham-so-mu-va-logarit/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 20: Hàm số mũ và lôgarit</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

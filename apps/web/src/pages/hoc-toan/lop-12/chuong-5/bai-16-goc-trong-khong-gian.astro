@@ -1,0 +1,714 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-5-bai-16-goc-trong-khong-gian.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/bai-16-goc-trong-khong-gian'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/bai-16-goc-trong-khong-gian');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Góc & Khoảng cách", "level": 2 },
+  { "id": "1-goc-giua-hai-duong-thang", "title": "1. Góc giữa hai Đường thẳng", "level": 3 },
+  { "id": "2-goc-giua-duong-thang-va-mp", "title": "2. Góc giữa Đường thẳng và Mặt phẳng", "level": 3 },
+  { "id": "3-goc-giua-hai-mp", "title": "3. Góc giữa hai Mặt phẳng", "level": 3 },
+  { "id": "4-khoang-cach", "title": "4. Khoảng cách từ điểm đến ĐT & giữa 2 ĐT chéo nhau", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Tính góc giữa hai đường thẳng", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Tính góc giữa đường thẳng và mặt phẳng", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tính góc giữa hai mặt phẳng", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Tính khoảng cách từ điểm đến đường thẳng", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Tính khoảng cách giữa hai đường thẳng chéo nhau", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán tham số m & Bài toán thực tế", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Góc & Khoảng cách</h2>
+
+<h3 id="1-goc-giua-hai-duong-thang">1. Góc giữa hai Đường thẳng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Góc giữa hai đường thẳng</div>
+  <div class="content-box__body">
+    <p>Góc $\\varphi$ giữa $d_1, d_2$ có VCP $\\vec{u}_1 = (a_1; b_1; c_1)$ và $\\vec{u}_2 = (a_2; b_2; c_2)$ ($0^\\circ \\le \\varphi \\le 90^\\circ$):</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #b91c1c;">$$\\cos \\varphi = \\frac{|\\vec{u}_1 \\cdot \\vec{u}_2|}{|\\vec{u}_1| |\\vec{u}_2|} = \\frac{|a_1 a_2 + b_1 b_2 + c_1 c_2|}{\\sqrt{a_1^2 + b_1^2 + c_1^2} \\cdot \\sqrt{a_2^2 + b_2^2 + c_2^2}}$$</p>
+  </div>
+</div>
+
+<h3 id="2-goc-giua-duong-thang-va-mp">2. Góc giữa Đường thẳng và Mặt phẳng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Góc giữa Đường thẳng và Mặt phẳng</div>
+  <div class="content-box__body">
+    <p>Góc $\\alpha$ giữa đường thẳng $d$ (VCP $\\vec{u} = (a; b; c)$) và mặt phẳng $(P)$ (VPT $\\vec{n} = (A; B; C)$) ($0^\\circ \\le \\alpha \\le 90^\\circ$):</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #0284c7;">$$\\sin \\alpha = \\frac{|\\vec{u} \\cdot \\vec{n}|}{|\\vec{u}| |\\vec{n}|} = \\frac{|Aa + Bb + Cc|}{\\sqrt{A^2 + B^2 + C^2} \\cdot \\sqrt{a^2 + b^2 + c^2}}$$</p>
+  </div>
+</div>
+
+<h3 id="3-goc-giua-hai-mp">3. Góc giữa hai Mặt phẳng</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Công thức Góc giữa hai Mặt phẳng</div>
+  <div class="content-box__body">
+    <p>Góc $\\theta$ giữa hai mặt phẳng $(P)$ và $(Q)$ có VPT $\\vec{n}_1, \\vec{n}_2$ ($0^\\circ \\le \\theta \\le 90^\\circ$):</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #059669;">$$\\cos \\theta = \\frac{|\\vec{n}_1 \\cdot \\vec{n}_2|}{|\\vec{n}_1| |\\vec{n}_2|}$$</p>
+  </div>
+</div>
+
+<h3 id="4-khoang-cach">4. Khoảng cách từ điểm đến ĐT & giữa 2 ĐT chéo nhau</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Khoảng cách từ điểm M đến đường thẳng d</div>
+  <div class="content-box__body">
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #7c3aed;">$$d(M, d) = \\frac{|[\\vec{M_0 M}, \\vec{u}]|}{|\\vec{u}|}$$</p>
+  </div>
+</div>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Khoảng cách giữa hai đường thẳng chéo nhau</div>
+  <div class="content-box__body">
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #d97706;">$$d(d_1, d_2) = \\frac{|[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2}|}{|[\\vec{u}_1, \\vec{u}_2]|}$$</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây mô phỏng mối quan hệ góc $\\alpha$ giữa đường thẳng $d$ và hình chiếu $d'$ trên mặt phẳng $(P)$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-angle" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #7c3aed; box-shadow: 0 4px 14px rgba(124,58,237,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Góc α = 30° giữa đường thẳng d và mặt phẳng (P).</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Tính góc giữa hai đường thẳng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Tìm hai vectơ chỉ phương $\\vec{u}_1, \\vec{u}_2$ của hai đường thẳng.</li>
+      <li><strong>Bước 2:</strong> Áp dụng công thức $\\cos(d_1, d_2) = \\frac{|\\vec{u}_1 \\cdot \\vec{u}_2|}{|\\vec{u}_1| |\\vec{u}_2|}$.</li>
+      <li><strong>Bước 3:</strong> Suy ra số đo góc $\\varphi = \\arccos(\\dots)$ ($0^\\circ \\le \\varphi \\le 90^\\circ$).</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tính góc giữa hai đường thẳng chính đống)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa hai đường thẳng $d_1: \\frac{x-1}{1} = \\frac{y-2}{1} = \\frac{z}{0}$ và $d_2: \\frac{x}{0} = \\frac{y-1}{1} = \\frac{z+1}{1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u}_1 = (1; 1; 0)$ và $\\vec{u}_2 = (0; 1; 1)$.</p>
+        <p>$$\\cos(d_1, d_2) = \\frac{|1(0) + 1(1) + 0(1)|}{\\sqrt{1+1+0} \\cdot \\sqrt{0+1+1}} = \\frac{1}{\\sqrt{2} \\cdot \\sqrt{2}} = \\frac{1}{2}$$</p>
+        <p>• Suy ra góc giữa hai đường thẳng bằng $\\varphi = 60^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tính góc giữa hai đường thẳng tham số)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa hai đường thẳng $d_1: \\begin{cases} x = 1 + t \\\\ y = 2 - t \\\\ z = 3 + \\sqrt{2}t \\end{cases}$ và $d_2: \\begin{cases} x = 2 - t' \\\\ y = 1 + t' \\\\ z = 5 + \\sqrt{2}t' \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u}_1 = (1; -1; \\sqrt{2})$ và $\\vec{u}_2 = (-1; 1; \\sqrt{2})$.</p>
+        <p>$$\\cos(d_1, d_2) = \\frac{|1(-1) + (-1)(1) + \\sqrt{2}(\\sqrt{2})|}{\\sqrt{1+1+2} \\cdot \\sqrt{1+1+2}} = \\frac{|-1 - 1 + 2|}{2 \\cdot 2} = 0$$</p>
+        <p>• Kết luận: Hai đường thẳng vuông góc với nhau, góc $\\varphi = 90^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Tính góc giữa đường thẳng và trục hoành Ox)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa đường thẳng $d: \\frac{x-1}{\\sqrt{3}} = \\frac{y+2}{1} = \\frac{z}{0}$ và trục $Ox$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP của $d$ là $\\vec{u} = (\\sqrt{3}; 1; 0)$. Vectơ đơn vị trục $Ox$ là $\\vec{i} = (1; 0; 0)$.</p>
+        <p>$$\\cos(d, Ox) = \\frac{|\\sqrt{3}(1) + 1(0) + 0(0)|}{\\sqrt{3 + 1 + 0} \\cdot 1} = \\frac{\\sqrt{3}}{2 \\cdot 1} = \\frac{\\sqrt{3}}{2}$$</p>
+        <p>• Suy ra góc giữa $d$ và trục $Ox$ bằng $30^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Tính góc giữa đường thẳng và mặt phẳng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Tìm VCP $\\vec{u} = (a; b; c)$ của đường thẳng $d$ và VPT $\\vec{n} = (A; B; C)$ của $(P)$.</li>
+      <li><strong>Bước 2:</strong> Áp dụng công thức $\\sin \\alpha = \\frac{|\\vec{u} \\cdot \\vec{n}|}{|\\vec{u}| |\\vec{n}|}$.</li>
+      <li><strong>Bước 3:</strong> Suy ra góc $\\alpha = \\arcsin(\\dots)$ ($0^\\circ \\le \\alpha \\le 90^\\circ$).</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tính góc giữa đường thẳng và mặt phẳng cơ bản)</div>
+  <div class="content-box__body">
+    <p>Tính góc $\\alpha$ giữa đường thẳng $d: \\frac{x-1}{1} = \\frac{y}{0} = \\frac{z+1}{1}$ và mặt phẳng $(P): x + y + 2 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u} = (1; 0; 1)$ và VPT $\\vec{n} = (1; 1; 0)$.</p>
+        <p>$$\\sin \\alpha = \\frac{|1(1) + 0(1) + 1(0)|}{\\sqrt{1+0+1} \\cdot \\sqrt{1+1+0}} = \\frac{1}{\\sqrt{2} \\cdot \\sqrt{2}} = \\frac{1}{2}$$</p>
+        <p>• Suy ra góc giữa $d$ và $(P)$ bằng $\\alpha = 30^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Trường hợp đường thẳng vuông góc với mặt phẳng)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa đường thẳng $d: \\begin{cases} x = 2t \\\\ y = -t \\\\ z = 2t \\end{cases}$ và mặt phẳng $(P): 2x - y + 2z - 5 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{u} = (2; -1; 2)$ và VPT $\\vec{n} = (2; -1; 2)$. Vì $\\vec{u} = \\vec{n}$ nên $d \\perp (P)$.</p>
+        <p>• $\\sin \\alpha = \\frac{|4 + 1 + 4|}{3 \\cdot 3} = \\frac{9}{9} = 1 \\Rightarrow \\alpha = 90^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Góc giữa đường thẳng đi qua 2 điểm và mặt phẳng đoạn chắn)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa đường thẳng $AB$ với $A(0;0;0), B(1;1;1)$ và mặt phẳng $(Q): \\frac{x}{1} + \\frac{y}{1} + \\frac{z}{2} = 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VCP $\\vec{AB} = (1; 1; 1)$. Phương trình $(Q): 2x + 2y + z - 2 = 0 \\Rightarrow \\vec{n}_Q = (2; 2; 1)$.</p>
+        <p>$$\\sin \\alpha = \\frac{|1(2) + 1(2) + 1(1)|}{\\sqrt{1+1+1} \\cdot \\sqrt{4+4+1}} = \\frac{5}{\\sqrt{3} \\cdot 3} = \\frac{5\\sqrt{3}}{9} \\Rightarrow \\alpha \\approx 74,2^\\circ$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tính góc giữa hai mặt phẳng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Tìm hai vectơ pháp tuyến $\\vec{n}_1, \\vec{n}_2$ của hai mặt phẳng.</li>
+      <li><strong>Bước 2:</strong> Tính $\\cos \\theta = \\frac{|\\vec{n}_1 \\cdot \\vec{n}_2|}{|\\vec{n}_1| |\\vec{n}_2|}$.</li>
+      <li><strong>Bước 3:</strong> Suy ra số đo góc $\\theta = \\arccos(\\dots)$ ($0^\\circ \\le \\theta \\le 90^\\circ$).</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tính góc giữa hai mặt phẳng cơ bản)</div>
+  <div class="content-box__body">
+    <p>Tính góc $\\theta$ giữa hai mặt phẳng $(P): x + z + 1 = 0$ và $(Q): y + z - 2 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VPT $\\vec{n}_1 = (1; 0; 1)$ và $\\vec{n}_2 = (0; 1; 1)$.</p>
+        <p>$$\\cos \\theta = \\frac{|1(0) + 0(1) + 1(1)|}{\\sqrt{1+0+1} \\cdot \\sqrt{0+1+1}} = \\frac{1}{\\sqrt{2} \\cdot \\sqrt{2}} = \\frac{1}{2}$$</p>
+        <p>• Suy ra góc giữa hai mặt phẳng bằng $\\theta = 60^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Góc giữa mặt phẳng nghiêng và mặt phẳng tọa độ Oxy)</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa mặt phẳng $(\\alpha): x + y + \\sqrt{2}z - 5 = 0$ và mặt phẳng $(Oxy)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VPT $\\vec{n}_\\alpha = (1; 1; \\sqrt{2})$ và VPT $\\vec{k} = (0; 0; 1)$ của $(Oxy)$.</p>
+        <p>$$\\cos \\theta = \\frac{|1(0) + 1(0) + \\sqrt{2}(1)|}{\\sqrt{1 + 1 + 2} \\cdot 1} = \\frac{\\sqrt{2}}{2 \\cdot 1} = \\frac{\\sqrt{2}}{2}$$</p>
+        <p>• Suy ra góc $\\theta = 45^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Tính góc giữa 2 mặt phẳng vuông góc)</div>
+  <div class="content-box__body">
+    <p>Chứng minh hai mặt phẳng $(P): 2x - y + z - 1 = 0$ và $(Q): x + 3y + z + 4 = 0$ vuông góc với nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{n}_1 = (2; -1; 1)$ và $\\vec{n}_2 = (1; 3; 1)$.</p>
+        <p>• Tích vô hướng: $\\vec{n}_1 \\cdot \\vec{n}_2 = 2(1) + (-1)(3) + 1(1) = 2 - 3 + 1 = 0$.</p>
+        <p>• Do đó $\\cos \\theta = 0 \\Rightarrow \\theta = 90^\\circ$ (Hai mặt phẳng $(P)$ và $(Q)$ vuông góc).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Tính khoảng cách từ điểm đến đường thẳng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Cách 1 (Dùng công thức tích có hướng):</strong> $d(M, d) = \\frac{|[\\vec{M_0 M}, \\vec{u}]|}{|\\vec{u}|}$ với $M_0 \\in d$.</li>
+      <li><strong>Cách 2 (Dùng tọa độ hình chiếu H):</strong> Tìm $H \\in d$ sao cho $MH \\perp d$, sau đó tính $d(M, d) = MH = \\sqrt{(x_H-x_M)^2 + (y_H-y_M)^2 + (z_H-z_M)^2}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Khoảng cách từ điểm đến đường thẳng bằng tích có hướng)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách từ điểm $M(2; 3; 1)$ đến đường thẳng $d: \\begin{cases} x = 1 + 2t \\\\ y = -1 + t \\\\ z = 2t \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Lấy $M_0(1; -1; 0) \\in d$, VCP $\\vec{u} = (2; 1; 2)$. $\\vec{M_0 M} = (1; 4; 1)$.</p>
+        <p>• $[\\vec{M_0 M}, \\vec{u}] = (7; 0; -7) \\Rightarrow |[\\vec{M_0 M}, \\vec{u}]| = \\sqrt{49 + 0 + 49} = 7\\sqrt{2}$.</p>
+        <p>• $|\\vec{u}| = \\sqrt{4 + 1 + 4} = 3 \\Rightarrow d(M, d) = \\frac{7\\sqrt{2}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Khoảng cách từ điểm đến trục tọa độ Oz)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách từ điểm $A(3; 4; 5)$ đến trục $Oz$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hình chiếu vuông góc của $A(3; 4; 5)$ lên trục $Oz$ là điểm $H(0; 0; 5)$.</p>
+        <p>• Khoảng cách $d(A, Oz) = AH = \\sqrt{(3-0)^2 + (4-0)^2 + (5-5)^2} = \\sqrt{9 + 16 + 0} = \\sqrt{25} = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Khoảng cách giữa hai đường thẳng song song)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách giữa hai đường thẳng song song $d_1: \\frac{x-1}{1} = \\frac{y}{2} = \\frac{z}{-1}$ và $d_2: \\frac{x}{1} = \\frac{y-2}{2} = \\frac{z-1}{-1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $d_1 \\parallel d_2$ nên khoảng cách $d(d_1, d_2) = d(M_1, d_2)$ với $M_1(1; 0; 0) \\in d_1$.</p>
+        <p>• Lấy $M_2(0; 2; 1) \\in d_2$, VCP $\\vec{u} = (1; 2; -1)$. $\\vec{M_2 M_1} = (1; -2; -1)$.</p>
+        <p>• $[\\vec{M_2 M_1}, \\vec{u}] = (4; 0; 4) \\Rightarrow |[\\vec{M_2 M_1}, \\vec{u}]| = \\sqrt{16+0+16} = 4\\sqrt{2}$.</p>
+        <p>• $|\\vec{u}| = \\sqrt{1+4+1} = \\sqrt{6} \\Rightarrow d(d_1, d_2) = \\frac{4\\sqrt{2}}{\\sqrt{6}} = \\frac{4}{\\sqrt{3}} = \\frac{4\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Tính khoảng cách giữa hai đường thẳng chéo nhau</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Xác định $M_1 \\in d_1, \\vec{u}_1$ và $M_2 \\in d_2, \\vec{u}_2$.</li>
+      <li><strong>Bước 2:</strong> Tính tích có hướng $[\\vec{u}_1, \\vec{u}_2]$ và tích hỗn hợp $[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2}$.</li>
+      <li><strong>Bước 3:</strong> Áp dụng công thức $d(d_1, d_2) = \\frac{|[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2}|}{|[\\vec{u}_1, \\vec{u}_2]|}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Khoảng cách 2 đường chéo nhau cơ bản)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách giữa hai đường thẳng chéo nhau $d_1: \\begin{cases} x = 1 + t \\\\ y = 2 \\\\ z = -1 \\end{cases}$ và $d_2: \\begin{cases} x = 0 \\\\ y = t' \\\\ z = 1 \\end{cases}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $M_1(1; 2; -1) \\in d_1, \\vec{u}_1 = (1; 0; 0)$ và $M_2(0; 0; 1) \\in d_2, \\vec{u}_2 = (0; 1; 0)$.</p>
+        <p>• $[\\vec{u}_1, \\vec{u}_2] = (0; 0; 1) \\Rightarrow |[\\vec{u}_1, \\vec{u}_2]| = 1$. $\\vec{M_1 M_2} = (-1; -2; 2)$.</p>
+        <p>• Tích hỗn hợp $[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2} = 0(-1) + 0(-2) + 1(2) = 2$.</p>
+        <p>• $d(d_1, d_2) = \\frac{|2|}{1} = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Khoảng cách giữa hai đường vuông góc nhau)</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách giữa hai đường thẳng $d_1: \\frac{x-1}{1} = \\frac{y}{2} = \\frac{z}{-1}$ và $d_2: \\frac{x}{2} = \\frac{y-1}{1} = \\frac{z-2}{1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $M_1(1; 0; 0), \\vec{u}_1 = (1; 2; -1)$ và $M_2(0; 1; 2), \\vec{u}_2 = (2; 1; 1)$.</p>
+        <p>• $[\\vec{u}_1, \\vec{u}_2] = (3; -3; -3) = 3(1; -1; -1) \\Rightarrow |[\\vec{u}_1, \\vec{u}_2]| = 3\\sqrt{3}$.</p>
+        <p>• $\\vec{M_1 M_2} = (-1; 1; 2)$. Tích hỗn hợp $3(-1) - 3(1) - 3(2) = -12$.</p>
+        <p>• $d(d_1, d_2) = \\frac{|-12|}{3\\sqrt{3}} = \\frac{4}{\\sqrt{3}} = \\frac{4\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Khoảng cách 2 đường thẳng thuộc 2 mặt phẳng song song)</div>
+  <div class="content-box__body">
+    <p>Cho $d_1 \\subset (P): x + 2y - 2z + 1 = 0$ và $d_2 \\subset (Q): x + 2y - 2z - 5 = 0$. Tính khoảng cách $d(d_1, d_2)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $(P) \\parallel (Q)$ nên khoảng cách giữa hai đường thẳng $d_1 \\subset (P)$ và $d_2 \\subset (Q)$ bằng khoảng cách giữa hai mặt phẳng song song $(P)$ và $(Q)$:</p>
+        <p>$$d(d_1, d_2) = d((P), (Q)) = \\frac{|1 - (-5)|}{\\sqrt{1^2 + 2^2 + (-2)^2}} = \\frac{6}{3} = 2$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán tham số m & Bài toán thực tế</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Giải phương trình chứa m:</strong> Thay các vectơ pháp tuyến/chỉ phương vào công thức góc $\\cos \\phi, \\sin \\alpha$ hoặc khoảng cách $d = k$ để lập phương trình theo $m$.</li>
+      <li><strong>Mô hình thực tế:</strong> Chuyển các mặt phẳng mái nhà, góc nghiêng tấm pin mặt trời thành góc giữa hai mặt phẳng Oxyz.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Tìm m để hai mặt phẳng tạo với nhau góc 60 độ)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để hai mặt phẳng $(P): x + my - z + 1 = 0$ và $(Q): mx - y + z - 3 = 0$ tạo với nhau góc $60^\\circ$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{n}_1 = (1; m; -1), \\vec{n}_2 = (m; -1; 1)$.</p>
+        <p>$$\\cos 60^\\circ = \\frac{|1(m) + m(-1) + (-1)(1)|}{\\sqrt{1 + m^2 + 1} \\cdot \\sqrt{m^2 + 1 + 1}} = \\frac{|-1|}{m^2 + 2} = \\frac{1}{2}$$</p>
+        <p>$$\\Leftrightarrow m^2 + 2 = 2 \\Leftrightarrow m^2 = 0 \\Rightarrow m = 0$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Góc nghiêng của tấm pin năng lượng mặt trời)</div>
+  <div class="content-box__body">
+    <p>Một tấm pin mặt trời phẳng $(P): x + y + \\sqrt{2}z - 10 = 0$ lắp trên mái nhà. Tính góc nghiêng $\\theta$ của tấm pin so với mặt đất $(Oxy): z = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• VPT $\\vec{n}_P = (1; 1; \\sqrt{2})$ và VPT $\\vec{n}_{Oxy} = (0; 0; 1)$.</p>
+        <p>$$\\cos \\theta = \\frac{|1(0) + 1(0) + \\sqrt{2}(1)|}{\\sqrt{1 + 1 + 2} \\cdot 1} = \\frac{\\sqrt{2}}{2 \\cdot 1} = \\frac{\\sqrt{2}}{2}$$</p>
+        <p>• Suy ra góc nghiêng tấm pin $\\theta = 45^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Góc nghiêng cầu treo trong kỹ thuật xây dựng)</div>
+  <div class="content-box__body">
+    <p>Một dây cáp treo chịu lực có VCP $\\vec{u}_1 = (2; 1; 2)$ và dây cáp thứ hai có VCP $\\vec{u}_2 = (1; 2; 2)$. Tính góc nghiêng $\\phi$ giữa hai dây cáp.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $|\\vec{u}_1| = \\sqrt{4+1+4} = 3$ và $|\\vec{u}_2| = \\sqrt{1+4+4} = 3$.</p>
+        <p>$$\\cos \\phi = \\frac{|2(1) + 1(2) + 2(2)|}{3 \\cdot 3} = \\frac{8}{9} \\Rightarrow \\phi = \\arccos(8/9) \\approx 27,27^\\circ$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Góc & Khoảng cách (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Tính góc trong các trường hợp sau:</p>
+    <p>a) Góc giữa hai đường thẳng $d_1: \\frac{x}{1} = \\frac{y}{0} = \\frac{z}{1}$ và $d_2: \\frac{x}{0} = \\frac{y}{1} = \\frac{z}{1}$.</p>
+    <p>b) Góc giữa mặt phẳng $(P): x + y - 2 = 0$ và $(Q): y + z + 1 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $\\cos \\phi = \\frac{|1(0)+0(1)+1(1)|}{\\sqrt{2}\\sqrt{2}} = \\frac{1}{2} \\Rightarrow \\phi = 60^\\circ$.</p>
+        <p>b) $\\cos \\theta = \\frac{|1(0)+1(1)+0(1)|}{\\sqrt{2}\\sqrt{2}} = \\frac{1}{2} \\Rightarrow \\theta = 60^\\circ$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Góc giữa Đường thẳng & Mặt phẳng).</strong> Tính góc $\\alpha$ giữa đường thẳng $d: \\frac{x-1}{2} = \\frac{y+1}{-1} = \\frac{z}{2}$ và mặt phẳng $(P): x + y + 4 = 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{u} = (2; -1; 2), \\vec{n} = (1; 1; 0)$.</p>
+        <p>$$\\sin \\alpha = \\frac{|2(1) + (-1)(1) + 2(0)|}{\\sqrt{4+1+4} \\sqrt{1+1+0}} = \\frac{1}{3\\sqrt{2}} = \\frac{\\sqrt{2}}{6} \\Rightarrow \\alpha \\approx 13,63^\\circ$$</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Khoảng cách từ điểm đến đường thẳng).</strong> Cho điểm $A(3; 1; 2)$ và đường thẳng $\\Delta: \\begin{cases} x = t \\\\ y = 1 + t \\\\ z = 2t \\end{cases}$. Tính khoảng cách $d(A, \\Delta)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $M_0(0; 1; 0) \\in \\Delta, \\vec{u} = (1; 1; 2)$. $\\vec{M_0 A} = (3; 0; 2)$.</p>
+        <p>• $[\\vec{M_0 A}, \\vec{u}] = (-2; -4; 3) \\Rightarrow |[\\vec{M_0 A}, \\vec{u}]| = \\sqrt{29}$. $|\\vec{u}| = \\sqrt{6} \\Rightarrow d(A, \\Delta) = \\sqrt{\\frac{29}{6}}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Khoảng cách giữa 2 đường chéo nhau).</strong> Tính khoảng cách giữa hai đường thẳng $d_1: \\frac{x-1}{1} = \\frac{y}{2} = \\frac{z}{-1}$ và $d_2: \\frac{x}{2} = \\frac{y-1}{1} = \\frac{z-2}{1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $[\\vec{u}_1, \\vec{u}_2] = 3(1; -1; -1) \\Rightarrow |[\\vec{u}_1, \\vec{u}_2]| = 3\\sqrt{3}$. $\\vec{M_1 M_2} = (-1; 1; 2)$.</p>
+        <p>• Tích hỗn hợp $[\\vec{u}_1, \\vec{u}_2] \\cdot \\vec{M_1 M_2} = -12 \\Rightarrow d(d_1, d_2) = \\frac{|-12|}{3\\sqrt{3}} = \\frac{4\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Xây dựng / Cầu treo).</strong> Trong một thiết kế cầu treo, dây cáp thứ nhất có hướng $\\vec{u}_1 = (2; 1; 2)$ và dây cáp thứ hai có hướng $\\vec{u}_2 = (1; 2; 2)$. Tính góc giữa hai dây cáp.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\cos \\phi = \\frac{|2(1) + 1(2) + 2(2)|}{3 \\cdot 3} = \\frac{8}{9} \\Rightarrow \\phi = \\arccos(8/9) \\approx 27,27^\\circ$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 16: Góc và khoảng cách trong không gian'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương V: Phương pháp tọa độ trong không gian'}
+  activeSlug="chuong-5/bai-16-goc-trong-khong-gian"
+  heroFrom="#6d28d9"
+  heroTo="#7c3aed"
+  heroAccent="#c4b5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#c4b5fd; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Góc & Khoảng cách</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #7c3aed, #6d28d9); box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-5/bai-15-pt-duong-thang/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#7c3aed;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 15: Phương trình đường thẳng trong không gian</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-5/bai-17-pt-mat-cau/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#7c3aed;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 17: Phương trình mặt cầu</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson16JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson16JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-angle')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-angle', {
+        boundingbox: [-1, 5, 5, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const H = b.create('point', [1, 1], {name: 'H', color: '#7c3aed', fixed: true});
+      const M = b.create('point', [4, 3], {name: 'M', color: '#b91c1c', fixed: true});
+      b.create('line', [H, M], {strokeColor: '#7c3aed', strokeWidth: 3, name: 'd'});
+
+      const Mp = b.create('point', [4, 1], {name: "M'", color: '#059669', fixed: true});
+      b.create('line', [M, Mp], {strokeColor: '#64748b', dash: 2});
+      b.create('line', [H, Mp], {strokeColor: '#059669', strokeWidth: 2, name: "d'"});
+
+      b.create('text', [2.5, 1.8, 'Góc α = 30°'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#7c3aed'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson16JSXGraph);
+  } else {
+    initLesson16JSXGraph();
+  }
+</script>

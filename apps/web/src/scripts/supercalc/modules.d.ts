@@ -1,39 +1,34 @@
 declare module './engine' {
-  export interface SolutionStep {
-    title: string;
-    explanation?: string;
-    latex?: string;
-  }
-  export interface ComputeResult {
-    value: string;
-    latex?: string;
-    detail?: string;
-    fullHtml?: string;
-    steps?: SolutionStep[];
-    interpretedAs?: string;
-    aiSource?: 'rule' | 'llm' | 'ocr';
-    extractedText?: string;
-    aiNote?: string;
-    error?: boolean;
-  }
+  import type { ComputeResult } from './types';
+  export type { ComputeResult, SolutionStep, ViewMode } from './types';
   export function compute(raw: string): ComputeResult;
 }
 
 declare module './ui' {
-  import type { ComputeResult } from './engine';
-  export type ViewMode = 'answer-first' | 'steps-first';
+  import type { ComputeResult, ViewMode } from './types';
+  export type { ViewMode };
   export interface ChatUIOptions {
     viewMode?: ViewMode;
     onFillInput?: (text: string) => void;
     onRetryWithAi?: (raw: string, msgEl: HTMLElement) => void;
+    onToggleFavorite?: (
+      query: string,
+      result: ComputeResult,
+      btn: HTMLButtonElement,
+      historyId?: string,
+    ) => void;
+    onAssignClass?: (query: string, result: ComputeResult) => void;
+    canAssignClass?: boolean;
   }
   export interface ChatUI {
     appendUserMsg: (text: string) => void;
     appendUserImageMsg: (previewUrl: string, caption?: string) => void;
     appendTyping: (label?: string) => HTMLElement;
-    appendBotMsg: (query: string, result: ComputeResult) => HTMLElement;
+    appendBotMsg: (query: string, result: ComputeResult, historyId?: string) => HTMLElement;
     setViewMode: (mode: ViewMode) => void;
     getViewMode: () => ViewMode;
+    setCanAssignClass: (canAssign: boolean) => void;
+    syncFavoriteButton: (historyId: string, isFavorite: boolean) => void;
   }
   export function createChatUI(chatArea: HTMLElement, opts?: ChatUIOptions): ChatUI;
 }

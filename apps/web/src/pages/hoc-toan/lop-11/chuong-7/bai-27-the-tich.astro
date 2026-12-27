@@ -1,0 +1,607 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-7-bai-27-the-tich.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-27-the-tich'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-27-the-tich');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-thể-tích-khối-lăng-trụ-và-khối-hộp",
+    "title": "I. Thể tích khối lăng trụ và khối hộp",
+    "level": 2
+  },
+  {
+    "id": "ii-thể-tích-khối-chóp-và-khối-chóp-cụt",
+    "title": "II. Thể tích khối chóp và khối chóp cụt",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-thể-tích-khối-chóp-có-cạnh-bên-vuông-góc-mặt-đáy",
+    "title": "🔷 Dạng 1: Khối chóp có cạnh bên vuông góc đáy",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tính-thể-tích-khối-chóp-đều-và-tứ-diện-đều",
+    "title": "🔷 Dạng 2: Khối chóp đều & Tứ diện đều",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tính-thể-tích-khối-lăng-trụ-và-khối-hộp",
+    "title": "🔷 Dạng 3: Khối lăng trụ & khối hộp",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tỉ-số-thể-tích-và-thể-tích-khối-chóp-cụt",
+    "title": "🔷 Dạng 4: Tỉ số thể tích & Khối chóp cụt",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-thể-tích-khối-lăng-trụ-và-khối-hộp">I. Thể tích khối lăng trụ và khối hộp</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Thể tích Khối lăng trụ</div>
+  <div class="content-box__body">
+    <p>Thể tích của khối lăng trụ có diện tích đáy $B$ và chiều cao $h$ được tính bằng:</p>
+    $$V = B \\cdot h$$
+    <ul>
+      <li><strong>Khối hộp chữ nhật:</strong> $V = a \\cdot b \\cdot c$.</li>
+      <li><strong>Khối lập phương:</strong> $V = a^3$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-thể-tích-khối-chóp-và-khối-chóp-cụt">II. Thể tích khối chóp và khối chóp cụt</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Thể tích Khối chóp & Khối chóp cụt</div>
+  <div class="content-box__body">
+    <p><strong>Thể tích khối chóp:</strong> Cho diện tích đáy $B$ và chiều cao $h$:</p>
+    $$V = \\dfrac{1}{3} B \\cdot h$$
+    <p><strong>Thể tích khối chóp cụt:</strong> Cho diện tích hai đáy $B, B'$ và chiều cao $h$:</p>
+    $$V = \\dfrac{1}{3} h \\left(B + B' + \\sqrt{B B'}\\right)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-thể-tích-khối-chóp-có-cạnh-bên-vuông-góc-mặt-đáy">🔷 Dạng 1: Khối chóp có cạnh bên vuông góc đáy</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Chiều cao $h = SA$ (với $SA \\perp \\text{đáy}$).</li>
+      <li>Tính diện tích đa giác đáy $B$.</li>
+      <li>Áp dụng $V = \\dfrac{1}{3} B \\cdot h$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABC$ có $SA \\perp (ABC)$, $SA = a\\sqrt{3}$, đáy $ABC$ là tam giác vuông tại $B$ có $AB = a, BC = a\\sqrt{2}$. Tính thể tích khối chóp $S.ABC$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Diện tích đáy $\\triangle ABC$: $B = S_{\\triangle ABC} = \\dfrac{1}{2} AB \\cdot BC = \\dfrac{1}{2} \\cdot a \\cdot a\\sqrt{2} = \\dfrac{a^2\\sqrt{2}}{2}$.</p>
+        <p>• Chiều cao $h = SA = a\\sqrt{3}$.</p>
+        <p>• Thể tích:</p>
+        $$V = \\dfrac{1}{3} B \\cdot h = \\dfrac{1}{3} \\cdot \\dfrac{a^2\\sqrt{2}}{2} \\cdot a\\sqrt{3} = \\dfrac{a^3\\sqrt{6}}{6}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD)$ và góc giữa $SC$ và $(ABCD)$ bằng $45^\\circ$. Tính thể tích $S.ABCD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Góc giữa $SC$ và $(ABCD)$ là $\\widehat{SCA} = 45^\\circ$.</p>
+        <p>• $AC = a\\sqrt{2} \\Rightarrow SA = AC \\tan 45^\\circ = a\\sqrt{2}$.</p>
+        <p>• $B = a^2 \\Rightarrow V = \\dfrac{1}{3} a^2 \\cdot a\\sqrt{2} = \\dfrac{a^3\\sqrt{2}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $SA = 2a$, $\\triangle ABC$ đều cạnh $a$. Tính $V$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B = a^2\\sqrt{3}/4 \\Rightarrow V = \\dfrac{1}{3} \\cdot \\dfrac{a^2\\sqrt{3}}{4} \\cdot 2a = \\dfrac{a^3\\sqrt{3}}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình chữ nhật $AB = a, AD = 2a, SA = a, SA \\perp (ABCD)$. Tính $V$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B = 2a^2 \\Rightarrow V = \\dfrac{1}{3} (2a^2) a = \\dfrac{2a^3}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-thể-tích-khối-chóp-đều-và-tứ-diện-đều">🔷 Dạng 2: Khối chóp đều & Tứ diện đều</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Đường cao $SO$ trùng với tâm đường tròn ngoại tiếp đa giác đáy. Dùng Pythagore trong tam giác vuông $SOA$ để tính chiều cao $h = SO$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính thể tích khối tứ diện đều $ABCD$ cạnh $a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Diện tích đáy $\\triangle BCD$: $B = \\dfrac{a^2\\sqrt{3}}{4}$.</p>
+        <p>• Gọi $O$ là trọng tâm $\\triangle BCD \\Rightarrow AO \\perp (BCD)$. $BO = \\dfrac{2}{3} \\cdot \\dfrac{a\\sqrt{3}}{2} = \\dfrac{a\\sqrt{3}}{3}$.</p>
+        <p>• Chiều cao $h = AO = \\sqrt{AB^2 - BO^2} = \\sqrt{a^2 - \\dfrac{a^2}{3}} = \\dfrac{a\\sqrt{6}}{3}$.</p>
+        <p>• Thể tích: $V = \\dfrac{1}{3} \\cdot \\dfrac{a^2\\sqrt{3}}{4} \\cdot \\dfrac{a\\sqrt{6}}{3} = \\dfrac{a^3\\sqrt{2}}{12}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp tứ giác đều $S.ABCD$ có tất cả các cạnh bằng $a$. Tính thể tích $S.ABCD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $B = a^2$. Gọi $O = AC \\cap BD \\Rightarrow AO = \\dfrac{a\\sqrt{2}}{2}$.</p>
+        <p>• Chiều cao $SO = \\sqrt{SA^2 - AO^2} = \\sqrt{a^2 - \\dfrac{a^2}{2}} = \\dfrac{a\\sqrt{2}}{2}$.</p>
+        <p>• $V = \\dfrac{1}{3} a^2 \\cdot \\dfrac{a\\sqrt{2}}{2} = \\dfrac{a^3\\sqrt{2}}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tính thể tích tứ diện đều cạnh $2a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{(2a)^3 \\sqrt{2}}{12} = \\dfrac{8a^3\\sqrt{2}}{12} = \\dfrac{2a^3\\sqrt{2}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Cho chóp tam giác đều $S.ABC$ đáy cạnh $a$, cạnh bên $a\\sqrt{2}$. Tính $V$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$AO = a\\sqrt{3}/3 \\Rightarrow SO = \\sqrt{2a^2 - a^2/3} = a\\sqrt{15}/3 \\Rightarrow V = \\dfrac{1}{3} \\cdot \\dfrac{a^2\\sqrt{3}}{4} \\cdot \\dfrac{a\\sqrt{15}}{3} = \\dfrac{a^3\\sqrt{5}}{12}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-thể-tích-khối-lăng-trụ-và-khối-hộp">🔷 Dạng 3: Khối lăng trụ & khối hộp</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Sử dụng $V = B \\cdot h$. Nếu là lăng trụ đứng thì $h$ bằng độ dài cạnh bên.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho lăng trụ đứng $ABC.A'B'C'$ có đáy $ABC$ là tam giác vuông tại $A$ với $AB = a, AC = a\\sqrt{3}$ và cạnh bên $AA' = 2a$. Tính thể tích lăng trụ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $B = S_{\\triangle ABC} = \\dfrac{1}{2} a \\cdot a\\sqrt{3} = \\dfrac{a^2\\sqrt{3}}{2}$.</p>
+        <p>• $h = AA' = 2a$.</p>
+        <p>• $V = B \\cdot h = \\dfrac{a^2\\sqrt{3}}{2} \\cdot 2a = a^3\\sqrt{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính thể tích khối hộp chữ nhật có ba kích thước $a, 2a, 3a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$V = a \\times 2a \\times 3a = 6a^3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Cho lăng trụ tam giác đều $ABC.A'B'C'$ có tất cả các cạnh bằng $a$. Tính $V$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B = a^2\\sqrt{3}/4, h = a \\Rightarrow V = \\dfrac{a^3\\sqrt{3}}{4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tính đường chéo của khối lập phương có thể tích bằng $8a^3$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Cạnh $x = \\sqrt[3]{8a^3} = 2a \\Rightarrow$ Đường chéo $D = 2a\\sqrt{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tỉ-số-thể-tích-và-thể-tích-khối-chóp-cụt">🔷 Dạng 4: Tỉ số thể tích & Khối chóp cụt</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Công thức tỉ số thể tích Simson (Cho chóp tam giác)</div>
+  <div class="content-box__body">
+    <p>Cho chóp $S.ABC$. Lấy $A' \\in SA, B' \\in SB, C' \\in SC$:</p>
+    $$\\dfrac{V_{S.A'B'C'}}{V_{S.ABC}} = \\dfrac{SA'}{SA} \\cdot \\dfrac{SB'}{SB} \\cdot \\dfrac{SC'}{SC}$$
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có thể tích $V = 24$. Gọi $M, N$ lần lượt là trung điểm $SA, SB$. Tính $V_{S.MNC}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$$\\dfrac{V_{S.MNC}}{V_{S.ABC}} = \\dfrac{SM}{SA} \\cdot \\dfrac{SN}{SB} \\cdot \\dfrac{SC}{SC} = \\dfrac{1}{2} \\cdot \\dfrac{1}{2} \\cdot 1 = \\dfrac{1}{4}$$
+        <p>Suy ra $V_{S.MNC} = \\dfrac{1}{4} \\times 24 = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính thể tích khối chóp cụt có diện tích 2 đáy lần lượt là $4 \\text{ cm}^2, 9 \\text{ cm}^2$ và chiều cao $h = 6 \\text{ cm}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$$V = \\dfrac{1}{3} \\cdot 6 \\cdot \\left(4 + 9 + \\sqrt{4 \\times 9}\\right) = 2 \\cdot (13 + 6) = 38 \\text{ cm}^3$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$. Mặt phẳng $(\\alpha)$ đi qua trung điểm $SA, SB, SC$ chia khối chóp thành 2 phần. Tỉ số thể tích 2 phần là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phần trên $= 1/8$, phần dưới $= 7/8 \\Rightarrow$ Tỉ số là $\\dfrac{1}{7}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Tính thể tích chóp cụt có $B = 1, B' = 4, h = 3$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{1}{3} (3) (1 + 4 + 2) = 7$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Thể tích (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Viết công thức thể tích khối chóp và lăng trụ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Chóp: $V = \\dfrac{1}{3} Bh$. Lăng trụ: $V = Bh$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho $S.ABC$ có $SA \\perp (ABC), SA = 3a, S_{\\triangle ABC} = 2a^2$. Tính $V$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{1}{3} (2a^2)(3a) = 2a^3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $S.ABCD$ đáy hình vuông cạnh $a, SA \\perp (ABCD), SA = a$. Tính $V$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{a^3}{3}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính thể tích khối lập phương cạnh $3a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = (3a)^3 = 27a^3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Thể tích khối tứ diện đều cạnh $a$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{a^3\\sqrt{2}}{12}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Cho lăng trụ đứng $ABC.A'B'C'$ đáy $\\triangle ABC$ vuông tại $A$ có $AB=a, AC=2a, AA'=3a$. Tính $V$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$B = a^2 \\Rightarrow V = a^2 \\times 3a = 3a^3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Nếu cạnh khối lập phương tăng lên 2 lần thì thể tích tăng lên bao nhiêu lần?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tăng lên $2^3 = 8$ lần.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Cho $S.ABC$ có $V = 16$. Gọi $M$ là trung điểm $SA$. Tính $V_{M.ABC}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V_{M.ABC} = \\dfrac{1}{2} V = 8$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tính thể tích hình hộp chữ nhật có ba kích thước $1, 2, 4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = 1 \\times 2 \\times 4 = 8$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Phát biểu công thức thể tích khối chóp cụt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{1}{3} h (B + B' + \\sqrt{BB'})$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 27: Thể tích'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Thể tích'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VII: Quan hệ vuông góc trong không gian'}
+  activeSlug="chuong-7/bai-27-the-tich"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Thể tích khối đa diện. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Thể tích</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-7/bai-26-khoang-cach/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 26: Khoảng cách</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-7/on-tap-chuong-7/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương VII</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

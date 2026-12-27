@@ -1,0 +1,1662 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-2-bai-6-vecto-trong-khong-gian.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-2/bai-6-vecto-trong-khong-gian'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-2/bai-6-vecto-trong-khong-gian');
+
+const chips = ['📖 Lý thuyết & Quy tắc', '✍️ 15 Ví dụ (Cơ bản - VDC)', '🎯 Trắc nghiệm (10 MCQ)', '📝 8 Bài tự luận chuyên sâu'];
+const toc = [
+  { "id": "i-khai-niem-vecto-khong-gian", "title": "I. Khái niệm Vectơ trong không gian (Định nghĩa, SVG & 5 Ví dụ)", "level": 2 },
+  { "id": "1-khai-niem-dinh-nghia", "title": "1. Định nghĩa, Độ dài & Sự bằng nhau của vectơ", "level": 3 },
+  { "id": "2-do-thi-b6-sec1", "title": "2. Đồ thị tương tác JSXGraph minh họa Vectơ hình hộp", "level": 3 },
+  { "id": "3-vi-du-b6-sec1", "title": "3. 5 Ví dụ mẫu Khái niệm Vectơ (Cơ bản đến Vận dụng cao)", "level": 3 },
+  { "id": "ii-phep-cong-tru-nhan-vecto", "title": "II. Các phép toán Vectơ & Quy tắc Hình hộp (Định nghĩa, SVG & 5 Ví dụ)", "level": 2 },
+  { "id": "1-quy-tac-hinh-hop", "title": "1. Quy tắc 3 điểm, Quy tắc hình bình hành & Quy tắc Hình hộp", "level": 3 },
+  { "id": "2-do-thi-b6-sec2", "title": "2. Đồ thị tương tác JSXGraph minh họa Quy tắc hình hộp", "level": 3 },
+  { "id": "3-vi-du-b6-sec2", "title": "3. 5 Ví dụ mẫu Phép toán & Quy tắc hình hộp (Cơ bản đến Vận dụng cao)", "level": 3 },
+  { "id": "iii-tich-vo-huong-va-goc", "title": "III. Tích vô hướng & Góc giữa 2 Vectơ (Định nghĩa, SVG & 5 Ví dụ)", "level": 2 },
+  { "id": "1-dinh-nghia-tich-vo-huong", "title": "1. Công thức Tích vô hướng & Góc giữa 2 vectơ", "level": 3 },
+  { "id": "2-do-thi-b6-sec3", "title": "2. Đồ thị tương tác JSXGraph minh họa Góc 2 vectơ", "level": 3 },
+  { "id": "3-vi-du-b6-sec3", "title": "3. 5 Ví dụ mẫu Tích vô hướng & Góc (Cơ bản đến Vận dụng cao)", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 MCQ động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận rèn luyện tư duy (8 Bài lớn — 28 câu hỏi nhỏ)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-khai-niem-vecto-khong-gian">I. Khái niệm Vectơ trong không gian</h2>
+
+<h3 id="1-khai-niem-dinh-nghia">1. Định nghĩa, Độ dài & Sự bằng nhau của vectơ</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Vectơ trong không gian</div>
+  <div class="content-box__body">
+    <p>• <strong>Vectơ trong không gian</strong> là một đoạn thẳng có hướng, tức là đã chỉ rõ điểm đầu và điểm cuối. Vectơ có điểm đầu $A$ và điểm cuối $B$ ký hiệu là $\\vec{AB}$.</p>
+    <p>• <strong>Độ dài của vectơ</strong> $\\vec{AB}$ là khoảng cách giữa điểm $A$ và điểm $B$, ký hiệu là $|\\vec{AB}| = AB$.</p>
+    <p>• <strong>Giá của vectơ:</strong> Đường thẳng đi qua điểm đầu và điểm cuối của vectơ.</p>
+    <p>• <strong>Hai vectơ cùng phương:</strong> Hai vectơ có giá song song hoặc trùng nhau.</p>
+    <p>• <strong>Hai vectơ cùng hướng / ngược hướng:</strong> Hai vectơ cùng phương có thể cùng hướng hoặc ngược hướng.</p>
+    <p>• <strong>Hai vectơ bằng nhau:</strong> Hai vectơ $\\vec{u}$ và $\\vec{v}$ bằng nhau (ký hiệu $\\vec{u} = \\vec{v}$) nếu chúng <strong>cùng hướng</strong> và <strong>cùng độ dài</strong> ($|\\vec{u}| = |\\vec{v}|$).</p>
+    <p>• <strong>Vectơ đối:</strong> Vectơ đối của $\\vec{u}$ là vectơ ngược hướng với $\\vec{u}$ và có cùng độ dài với $\\vec{u}$, ký hiệu là $-\\vec{u}$. Ta có $\\vec{BA} = -\\vec{AB}$.</p>
+    <p>• <strong>Vectơ không ($\\vec{0}$):</strong> Vectơ có điểm đầu và điểm cuối trùng nhau (độ dài bằng $0$, hướng tùy ý).</p>
+  </div>
+</div>
+
+<!-- SVG Minh họa Định nghĩa Vectơ -->
+<div style="margin: 1.5rem auto; max-width: 580px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); text-align: center;">
+  <svg viewBox="0 0 540 220" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-def-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+      </marker>
+      <marker id="arr-def-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#16a34a" />
+      </marker>
+      <marker id="arr-def-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+      </marker>
+    </defs>
+
+    <!-- Nền mặt phẳng nhẹ (P) để thể hiện không gian -->
+    <polygon points="40,30 500,30 460,200 10,200" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1.2" />
+    <text x="30" y="190" font-family="system-ui, sans-serif" font-size="13" font-style="italic" font-weight="bold" fill="#64748b">(P)</text>
+
+    <!-- Đường thẳng d (giá của vecto AB) -->
+    <line x1="30" y1="80" x2="270" y2="80" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.5" />
+    <text x="275" y="84" font-family="system-ui, sans-serif" font-size="12" font-style="italic" fill="#64748b">giá d</text>
+
+    <!-- Vecto AB -->
+    <line x1="70" y1="80" x2="210" y2="80" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-def-blue)" />
+    <circle cx="70" cy="80" r="4.5" fill="#1e3a8a" />
+    <circle cx="210" cy="80" r="4" fill="#2563eb" />
+    <text x="65" y="102" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a">A (Gốc)</text>
+    <text x="195" y="102" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a">B (Ngọn)</text>
+    <text x="130" y="70" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#2563eb">u = AB</text>
+
+    <!-- Hai vecto bằng nhau u = v -->
+    <line x1="60" y1="150" x2="190" y2="150" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-def-green)" />
+    <circle cx="60" cy="150" r="4" fill="#166534" />
+    <text x="110" y="142" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#16a34a">v (u = v)</text>
+    <text x="50" y="170" font-family="system-ui, sans-serif" font-size="11" fill="#475569">Cùng hướng &amp; độ dài</text>
+
+    <!-- Vecto đối -u -->
+    <line x1="470" y1="120" x2="340" y2="120" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-def-red)" />
+    <circle cx="470" cy="120" r="4" fill="#991b1b" />
+    <text x="385" y="112" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">-u (Vectơ đối)</text>
+    <text x="350" y="142" font-family="system-ui, sans-serif" font-size="11" fill="#dc2626">Ngược hướng, cùng độ dài</text>
+
+    <!-- Ký hiệu độ dài -->
+    <line x1="330" y1="60" x2="470" y2="60" stroke="#6366f1" stroke-width="2" marker-end="url(#arr-def-blue)" />
+    <text x="370" y="52" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#4338ca">Độ dài |u| = AB</text>
+  </svg>
+  <div style="font-size: 0.84rem; color: #475569; font-weight: 500; margin-top: 6px;">
+    💡 <strong>Hình 1:</strong> Minh họa gốc, ngọn, giá, độ dài của vectơ $\\vec{AB}$, hai vectơ bằng nhau và vectơ đối.
+  </div>
+</div>
+
+<h3 id="2-do-thi-b6-sec1">2. Đồ thị tương tác JSXGraph minh họa Vectơ hình hộp</h3>
+
+<!-- JSXGraph Assets & Board 1 -->
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b6-sec1" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Mô phỏng hình học 3D JSXGraph: Các vectơ cạnh và đường chéo trong hình hộp $ABCD.A'B'C'D'$.</em></p>
+</div>
+
+<h3 id="3-vi-du-b6-sec1">3. 5 Ví dụ mẫu Khái niệm Vectơ (Cơ bản đến Vận dụng cao)</h3>
+
+<!-- VD 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Xác định các vectơ bằng nhau trong hình hộp)</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp $ABCD.A'B'C'D'$. Hãy chỉ ra các vectơ bằng vectơ $\\vec{AB}$ và các vectơ đối của vectơ $\\vec{AA'}$.</p>
+
+    <!-- SVG Hình Ví dụ 1 -->
+    <div style="margin: 1rem auto; max-width: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 440 250" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd1-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+          <marker id="arr-vd1-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#ea580c" />
+          </marker>
+        </defs>
+
+        <!-- Đáy dưới ABCD: A(100,210), B(260,210), C(340,160), D(180,160) -->
+        <!-- Đáy trên A'B'C'D': A'(80,110), B'(240,110), C'(320,60), D'(160,60) -->
+        <!-- Cạnh khuất nét đứt -->
+        <line x1="100" y1="210" x2="180" y2="160" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5" />
+        <line x1="180" y1="160" x2="160" y2="60" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5" />
+
+        <!-- Các vectơ bằng AB (màu xanh dương đậm): AB, DC, A'B', D'C' -->
+        <line x1="100" y1="210" x2="260" y2="210" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-vd1-blue)" />
+        <line x1="180" y1="160" x2="340" y2="160" stroke="#2563eb" stroke-dasharray="5,3" stroke-width="2.5" marker-end="url(#arr-vd1-blue)" />
+        <line x1="80" y1="110" x2="240" y2="110" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-vd1-blue)" />
+        <line x1="160" y1="60" x2="320" y2="60" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-vd1-blue)" />
+
+        <!-- Cạnh khác -->
+        <line x1="260" y1="210" x2="340" y2="160" stroke="#64748b" stroke-width="1.5" />
+        <line x1="240" y1="110" x2="320" y2="60" stroke="#64748b" stroke-width="1.5" />
+        <line x1="80" y1="110" x2="160" y2="60" stroke="#64748b" stroke-width="1.5" />
+
+        <!-- Vectơ cột: AA' (xanh), và vectơ đối A'A (cam) -->
+        <line x1="100" y1="210" x2="80" y2="110" stroke="#9333ea" stroke-width="2.5" marker-end="url(#arr-vd1-blue)" />
+        <line x1="240" y1="110" x2="260" y2="210" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-vd1-orange)" />
+        <line x1="320" y1="60" x2="340" y2="160" stroke="#ea580c" stroke-width="2" marker-end="url(#arr-vd1-orange)" />
+
+        <!-- Đỉnh và nhãn -->
+        <circle cx="100" cy="210" r="4" fill="#1e293b" /><text x="85" y="225" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">A</text>
+        <circle cx="260" cy="210" r="4" fill="#1e293b" /><text x="268" y="225" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">B</text>
+        <circle cx="340" cy="160" r="4" fill="#1e293b" /><text x="348" y="165" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">C</text>
+        <circle cx="180" cy="160" r="4" fill="#94a3b8" /><text x="165" y="160" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#64748b">D</text>
+
+        <circle cx="80" cy="110" r="4" fill="#1e293b" /><text x="65" y="110" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">A'</text>
+        <circle cx="240" cy="110" r="4" fill="#1e293b" /><text x="246" y="105" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">B'</text>
+        <circle cx="320" cy="60" r="4" fill="#1e293b" /><text x="328" y="60" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">C'</text>
+        <circle cx="160" cy="60" r="4" fill="#1e293b" /><text x="145" y="55" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">D'</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 2:</strong> Các vectơ màu xanh lam $\\vec{AB} = \\vec{DC} = \\vec{A'B'} = \\vec{D'C'}$; các vectơ cột màu cam là vectơ đối của $\\vec{AA'}$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong hình hộp $ABCD.A'B'C'D'$, các mặt đều là hình bình hành.</p>
+        <p>• Các vectơ cùng hướng và có độ dài bằng $\\vec{AB}$ là: $\\vec{DC}$, $\\vec{A'B'}$, $\\vec{D'C'}$. Do đó $\\vec{AB} = \\vec{DC} = \\vec{A'B'} = \\vec{D'C'}$.</p>
+        <p>• Vectơ đối của $\\vec{AA'}$ là vectơ có cùng độ dài nhưng ngược hướng, đó là: $\\vec{A'A}$, $\\vec{B'B}$, $\\vec{C'C}$, $\\vec{D'D}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Độ dài vectơ trong tứ diện đều)</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện đều $ABCD$ cạnh $a$. Tính độ dài của các vectơ $\\vec{AB} + \\vec{BC}$ và $\\vec{AB} - \\vec{AC}$.</p>
+
+    <!-- SVG Hình Ví dụ 2: Tứ diện đều -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd2-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+          <marker id="arr-vd2-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+        </defs>
+
+        <!-- Đỉnh A(200, 30), B(90, 190), C(210, 210), D(320, 170) -->
+        <line x1="90" y1="190" x2="320" y2="170" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5" />
+        <line x1="200" y1="30" x2="320" y2="170" stroke="#64748b" stroke-width="1.8" />
+        <line x1="210" y1="210" x2="320" y2="170" stroke="#64748b" stroke-width="1.8" />
+
+        <!-- Vectơ AB, BC, AC -->
+        <line x1="200" y1="30" x2="90" y2="190" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-vd2-blue)" />
+        <line x1="90" y1="190" x2="210" y2="210" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-vd2-blue)" />
+        <line x1="200" y1="30" x2="210" y2="210" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-vd2-red)" />
+
+        <circle cx="200" cy="30" r="4.5" fill="#1e293b" /><text x="195" y="20" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">A</text>
+        <circle cx="90" cy="190" r="4.5" fill="#1e293b" /><text x="70" y="195" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">B</text>
+        <circle cx="210" cy="210" r="4.5" fill="#1e293b" /><text x="210" y="228" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">C</text>
+        <circle cx="320" cy="170" r="4" fill="#94a3b8" /><text x="330" y="175" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">D</text>
+
+        <text x="110" y="105" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#2563eb">AB</text>
+        <text x="145" y="210" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#2563eb">BC</text>
+        <text x="220" y="125" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">AC = AB + BC</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 3:</strong> Tứ diện đều $ABCD$ và vectơ tổng $\\vec{AB} + \\vec{BC} = \\vec{AC}$ (màu đỏ).
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Theo quy tắc 3 điểm: $\\vec{AB} + \\vec{BC} = \\vec{AC} \\Rightarrow |\\vec{AB} + \\vec{BC}| = |\\vec{AC}| = AC = a$.</p>
+        <p>• Theo quy tắc hiệu: $\\vec{AB} - \\vec{AC} = \\vec{CB} \\Rightarrow |\\vec{AB} - \\vec{AC}| = |\\vec{CB}| = CB = a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Chứng minh 3 điểm thẳng hàng bằng vectơ)</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABC$. Gọi $M, N$ lần lượt là trung điểm của $SA, SB$. Chứng minh rằng $\\vec{MN} = \\frac{1}{2}\\vec{AB}$ và suy ra $MN \\parallel AB$.</p>
+
+    <!-- SVG Hình Ví dụ 3 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd3-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#16a34a" />
+          </marker>
+          <marker id="arr-vd3-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+        </defs>
+
+        <!-- S(190, 25), A(80, 200), B(240, 200), C(320, 160) -->
+        <line x1="80" y1="200" x2="320" y2="160" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5" />
+        <line x1="190" y1="25" x2="320" y2="160" stroke="#64748b" stroke-width="1.6" />
+        <line x1="240" y1="200" x2="320" y2="160" stroke="#64748b" stroke-width="1.6" />
+
+        <line x1="190" y1="25" x2="80" y2="200" stroke="#64748b" stroke-width="1.8" />
+        <line x1="190" y1="25" x2="240" y2="200" stroke="#64748b" stroke-width="1.8" />
+
+        <!-- Điểm M(135, 112.5), N(215, 112.5) -->
+        <line x1="135" y1="112.5" x2="215" y2="112.5" stroke="#16a34a" stroke-width="2.8" marker-end="url(#arr-vd3-green)" />
+        <line x1="80" y1="200" x2="240" y2="200" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-vd3-blue)" />
+
+        <circle cx="190" cy="25" r="4.5" fill="#1e293b" /><text x="185" y="15" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">S</text>
+        <circle cx="80" cy="200" r="4.5" fill="#1e293b" /><text x="65" y="210" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">A</text>
+        <circle cx="240" cy="200" r="4.5" fill="#1e293b" /><text x="245" y="215" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">B</text>
+        <circle cx="320" cy="160" r="4" fill="#94a3b8" /><text x="328" y="165" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">C</text>
+
+        <circle cx="135" cy="112.5" r="4" fill="#16a34a" /><text x="110" y="115" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#166534">M</text>
+        <circle cx="215" cy="112.5" r="4" fill="#16a34a" /><text x="222" y="115" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#166534">N</text>
+
+        <text x="155" y="103" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#16a34a">MN</text>
+        <text x="150" y="218" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#2563eb">AB = 2 MN</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 4:</strong> Vectơ $\\vec{MN}$ cùng hướng và có độ dài bằng nửa $\\vec{AB}$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong tam giác $SAB$, $MN$ là đường trung bình $\\Rightarrow MN \\parallel AB$ và $MN = \\frac{1}{2}AB$.</p>
+        <p>• Vì vectơ $\\vec{MN}$ và $\\vec{AB}$ cùng hướng nên $\\vec{MN} = \\frac{1}{2}\\vec{AB}$.</p>
+        <p>• Do $\\vec{MN} = \\frac{1}{2}\\vec{AB} \\Rightarrow$ hai giá của hai vectơ song song với nhau $\\Rightarrow MN \\parallel AB$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4 MỚI -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Vận dụng: Dựng điểm và vectơ trên lăng trụ tam giác)</div>
+  <div class="content-box__body">
+    <p>Cho hình lăng trụ tam giác $ABC.A'B'C'$. Gọi $M$ là trung điểm cạnh $BC$.</p>
+    <p>a) Hãy chỉ ra các vectơ cùng phương với $\\vec{BB'}$ và các vectơ bằng vectơ $\\vec{B'C'}$.</p>
+    <p>b) Xác định vị trí điểm $K$ trong không gian thỏa mãn $\\vec{AK} = \\vec{AA'} + \\vec{AM}$.</p>
+
+    <!-- SVG Hình Ví dụ 4 -->
+    <div style="margin: 1rem auto; max-width: 460px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 420 250" style="width: 100%; height: auto; max-height: 240px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd4-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+          <marker id="arr-vd4-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+        </defs>
+
+        <!-- Đáy dưới: A(90, 220), B(250, 220), C(190, 175) -->
+        <!-- Đáy trên: A'(90, 90), B'(250, 90), C'(190, 45) -->
+        <line x1="90" y1="220" x2="190" y2="175" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5" />
+        <line x1="190" y1="175" x2="250" y2="220" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5" />
+        <line x1="190" y1="175" x2="190" y2="45" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.5" />
+
+        <line x1="90" y1="220" x2="250" y2="220" stroke="#64748b" stroke-width="1.6" />
+        <line x1="90" y1="90" x2="250" y2="90" stroke="#64748b" stroke-width="1.6" />
+        <line x1="250" y1="90" x2="190" y2="45" stroke="#64748b" stroke-width="1.6" />
+        <line x1="90" y1="90" x2="190" y2="45" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- Cột đứng -->
+        <line x1="90" y1="220" x2="90" y2="90" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-vd4-blue)" />
+        <line x1="250" y1="220" x2="250" y2="90" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- Trung điểm M(220, 197.5) của BC -->
+        <line x1="90" y1="220" x2="220" y2="197.5" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-vd4-blue)" />
+        <!-- Điểm K tương ứng là trung điểm M' của B'C': K(220, 67.5) -->
+        <line x1="90" y1="220" x2="220" y2="67.5" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-vd4-red)" />
+        <line x1="90" y1="90" x2="220" y2="67.5" stroke="#9333ea" stroke-dasharray="4,3" stroke-width="1.8" />
+        <line x1="220" y1="197.5" x2="220" y2="67.5" stroke="#dc2626" stroke-dasharray="3,3" stroke-width="1.8" />
+
+        <circle cx="90" cy="220" r="4" fill="#1e293b" /><text x="75" y="235" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">A</text>
+        <circle cx="250" cy="220" r="4" fill="#1e293b" /><text x="258" y="230" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">B</text>
+        <circle cx="190" cy="175" r="4" fill="#94a3b8" /><text x="175" y="175" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">C</text>
+
+        <circle cx="90" cy="90" r="4" fill="#1e293b" /><text x="75" y="90" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">A'</text>
+        <circle cx="250" cy="90" r="4" fill="#1e293b" /><text x="258" y="95" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">B'</text>
+        <circle cx="190" cy="45" r="4" fill="#1e293b" /><text x="185" y="38" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">C'</text>
+
+        <circle cx="220" cy="197.5" r="3.5" fill="#16a34a" /><text x="228" y="208" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#166534">M</text>
+        <circle cx="220" cy="67.5" r="4" fill="#dc2626" /><text x="228" y="65" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">K (M')</text>
+
+        <text x="50" y="155" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#2563eb">AA'</text>
+        <text x="145" y="220" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#16a34a">AM</text>
+        <text x="160" y="130" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">AK</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 5:</strong> Điểm $K$ được dựng qua quy tắc hình bình hành $AMM'A'$ chính là trung điểm $M'$ của $B'C'$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Trong hình lăng trụ tam giác:</p>
+        <p>• Các cạnh bên $AA', BB', CC'$ song song với nhau. Do đó, các vectơ cùng phương với $\\vec{BB'}$ là: $\\vec{B'B}, \\vec{AA'}, \\vec{A'A}, \\vec{CC'}, \\vec{C'C}$.</p>
+        <p>• Vì tứ giác $BCC'B'$ là hình bình hành nên $\\vec{B'C'} = \\vec{BC}$.</p>
+        <p><strong>b)</strong> Gọi $M'$ là trung điểm của cạnh $B'C'$ trên đáy trên.</p>
+        <p>• Vì $BCC'B'$ là hình bình hành và $M, M'$ lần lượt là trung điểm hai cạnh đối nên đoạn thẳng $MM' \\parallel AA'$ và $MM' = AA'$.</p>
+        <p>• Do đó tứ giác $AMM'A'$ là hình bình hành, suy ra:</p>
+        <p>$$\\vec{AA'} + \\vec{AM} = \\vec{AM'}$$</p>
+        <p>• Theo giả thiết $\\vec{AK} = \\vec{AA'} + \\vec{AM} \\Rightarrow \\vec{AK} = \\vec{AM'} \\Rightarrow K \\equiv M'$.</p>
+        <p>• Vậy điểm $K$ chính là trung điểm của đoạn thẳng $B'C'$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5 MỚI: BÀI TẬP KHÓ VDC -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔥 Ví dụ 5 (Vận dụng cao: Quỹ tích điểm & Tâm tỉ cự trong không gian)</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. Tìm tập hợp tất cả các điểm $M$ trong không gian thỏa mãn đẳng thức vectơ:</p>
+    <p style="text-align: center;">
+      $$|2\\vec{MA} + 3\\vec{MB} - \\vec{MC}| = |\\vec{MB} - \\vec{MD}|$$
+    </p>
+
+    <!-- SVG Hình Ví dụ 5 -->
+    <div style="margin: 1rem auto; max-width: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 440 240" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sphereGrad" cx="40%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.6"/>
+            <stop offset="70%" stop-color="#3b82f6" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.1"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Tâm I cố định và Mặt cầu bán kính R = BD/4 -->
+        <circle cx="220" cy="120" r="65" fill="url(#sphereGrad)" stroke="#2563eb" stroke-width="2" />
+        <ellipse cx="220" cy="120" rx="65" ry="20" fill="none" stroke="#3b82f6" stroke-dasharray="4,4" stroke-width="1.2" />
+
+        <!-- Điểm I và bán kính R -->
+        <circle cx="220" cy="120" r="4.5" fill="#dc2626" />
+        <text x="215" y="112" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">I (Tâm cố định)</text>
+
+        <!-- Điểm M trên mặt cầu -->
+        <circle cx="275" cy="85" r="4.5" fill="#16a34a" />
+        <text x="282" y="80" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#16a34a">M (Di động)</text>
+        <line x1="220" y1="120" x2="275" y2="85" stroke="#16a34a" stroke-width="2" />
+        <text x="238" y="94" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#16a34a">R = BD/4</text>
+
+        <!-- Tứ diện nhỏ minh họa ngoài -->
+        <path d="M 50,60 L 100,180 L 140,160 Z" fill="none" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="50" y1="60" x2="140" y2="160" stroke="#94a3b8" stroke-width="1.2" />
+        <circle cx="50" cy="60" r="3" fill="#64748b" /><text x="40" y="55" font-size="11">A</text>
+        <circle cx="100" cy="180" r="3" fill="#64748b" /><text x="95" y="195" font-size="11">B</text>
+        <circle cx="140" cy="160" r="3" fill="#64748b" /><text x="145" y="165" font-size="11">C</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 6:</strong> Quỹ tích các điểm $M$ thỏa mãn đẳng thức vectơ là mặt cầu tâm $I$ bán kính $R = \\frac{BD}{4}$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>Bước 1: Rút gọn vế trái bằng tâm tỉ cự:</strong></p>
+        <p>Xét tổng các hệ số: $2 + 3 - 1 = 4 \\neq 0$. Luôn tồn tại duy nhất điểm $I$ sao cho:</p>
+        <p style="text-align: center;">$2\\vec{IA} + 3\\vec{IB} - \\vec{IC} = \\vec{0}$</p>
+        <p>Chèn điểm $A$ vào hệ thức trên để xác định vị trí cố định của $I$:</p>
+        <p>$$3(\\vec{AB} - \\vec{AI}) - (\\vec{AC} - \\vec{AI}) = -2\\vec{AI} \\Leftrightarrow 4\\vec{AI} = 3\\vec{AB} - \\vec{AC} \\Leftrightarrow \\vec{AI} = \\frac{3}{4}\\vec{AB} - \\frac{1}{4}\\vec{AC}$$</p>
+        <p>Với mọi điểm $M$, ta có:</p>
+        <p>$$2\\vec{MA} + 3\\vec{MB} - \\vec{MC} = 2(\\vec{MI} + \\vec{IA}) + 3(\\vec{MI} + \\vec{IB}) - (\\vec{MI} + \\vec{IC}) = 4\\vec{MI} + \\underbrace{(2\\vec{IA} + 3\\vec{IB} - \\vec{IC})}_{=\\vec{0}} = 4\\vec{MI}$$</p>
+        <p>Do đó: $|2\\vec{MA} + 3\\vec{MB} - \\vec{MC}| = |4\\vec{MI}| = 4MI$.</p>
+        <p>• <strong>Bước 2: Rút gọn vế phải:</strong></p>
+        <p>$$\\vec{MB} - \\vec{MD} = \\vec{DB} \\Rightarrow |\\vec{MB} - \\vec{MD}| = |\\vec{DB}| = BD$$</p>
+        <p>• <strong>Bước 3: Kết luận quỹ tích:</strong></p>
+        <p>$$4MI = BD \\Leftrightarrow MI = \\frac{BD}{4}$$</p>
+        <p>Vì điểm $I$ cố định và khoảng cách $BD$ không đổi nên $MI$ không đổi. Vậy tập hợp các điểm $M$ trong không gian là <strong>mặt cầu tâm $I$ bán kính $R = \\frac{BD}{4}$</strong>.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-phep-cong-tru-nhan-vecto">II. Các phép toán Vectơ & Quy tắc Hình hộp</h2>
+
+<h3 id="1-quy-tac-hinh-hop">1. Quy tắc 3 điểm, Quy tắc hình bình hành & Quy tắc Hình hộp</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Hệ thống các quy tắc vectơ cơ bản trong không gian</div>
+  <div class="content-box__body">
+    <p>• <strong>Quy tắc 3 điểm (nối ngọn với gốc):</strong> Với ba điểm $A, B, C$ bất kỳ trong không gian, ta luôn có:</p>
+    <p style="text-align: center;">
+      $$\\vec{AB} + \\vec{BC} = \\vec{AC}$$
+    </p>
+    <p>• <strong>Quy tắc hiệu 2 vectơ chung gốc:</strong></p>
+    <p style="text-align: center;">
+      $$\\vec{AB} - \\vec{AC} = \\vec{CB}$$
+    </p>
+    <p>• <strong>Quy tắc hình bình hành:</strong> Nếu $ABCD$ là hình bình hành thì tổng hai vectơ cạnh chung gốc bằng vectơ đường chéo:</p>
+    <p style="text-align: center;">
+      $$\\vec{AB} + \\vec{AD} = \\vec{AC}$$
+    </p>
+    <p>• 📌 <strong>Quy tắc Hình hộp (Đặc trưng Hình học không gian):</strong> Cho hình hộp $ABCD.A'B'C'D'$. Tổng của ba vectơ xuất phát từ cùng một đỉnh bằng vectơ đường chéo xuất phát từ đỉnh đó:</p>
+    <p style="text-align: center;">
+      $$\\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{AC'}$$
+    </p>
+    <p>• <strong>Điều kiện đồng phẳng của ba vectơ:</strong> Ba vectơ $\\vec{a}, \\vec{b}, \\vec{c}$ gọi là đồng phẳng nếu các giá của chúng cùng song song với một mặt phẳng. Khi $\\vec{a}, \\vec{b}$ không cùng phương thì:</p>
+    <p style="text-align: center;">
+      $$\\vec{c} \\text{ đồng phẳng với } \\vec{a}, \\vec{b} \\iff \\exists! \\, m, n \\in \\mathbb{R}: \\vec{c} = m\\vec{a} + n\\vec{b}$$
+    </p>
+  </div>
+</div>
+
+<!-- SVG Minh họa Các quy tắc cộng trừ -->
+<div style="margin: 1.5rem auto; max-width: 580px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); text-align: center;">
+  <svg viewBox="0 0 540 210" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-rule-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+      </marker>
+      <marker id="arr-rule-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+      </marker>
+      <marker id="arr-rule-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#16a34a" />
+      </marker>
+    </defs>
+
+    <!-- Nửa trái: Quy tắc 3 điểm -->
+    <text x="120" y="25" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Quy tắc 3 điểm</text>
+    <line x1="30" y1="160" x2="130" y2="70" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-rule-blue)" />
+    <line x1="130" y1="70" x2="210" y2="160" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-rule-blue)" />
+    <line x1="30" y1="160" x2="210" y2="160" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-rule-red)" />
+
+    <circle cx="30" cy="160" r="4" fill="#1e293b" /><text x="18" y="175" font-weight="bold" font-size="13">A</text>
+    <circle cx="130" cy="70" r="4" fill="#1e293b" /><text x="128" y="58" font-weight="bold" font-size="13">B</text>
+    <circle cx="210" cy="160" r="4" fill="#1e293b" /><text x="215" y="175" font-weight="bold" font-size="13">C</text>
+
+    <text x="65" y="110" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">AB</text>
+    <text x="175" y="110" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">BC</text>
+    <text x="120" y="185" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#dc2626">AC = AB + BC</text>
+
+    <!-- Phân cách dọc -->
+    <line x1="260" y1="20" x2="260" y2="190" stroke="#e2e8f0" stroke-width="2" />
+
+    <!-- Nửa phải: Quy tắc hình bình hành -->
+    <text x="400" y="25" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Quy tắc Hình bình hành</text>
+    <!-- A(300, 160), B(430, 160), D(350, 80), C(480, 80) -->
+    <line x1="300" y1="160" x2="430" y2="160" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-rule-blue)" />
+    <line x1="300" y1="160" x2="350" y2="80" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-rule-green)" />
+    <line x1="300" y1="160" x2="480" y2="80" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-rule-red)" />
+
+    <line x1="350" y1="80" x2="480" y2="80" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.4" />
+    <line x1="430" y1="160" x2="480" y2="80" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.4" />
+
+    <circle cx="300" cy="160" r="4" fill="#1e293b" /><text x="288" y="175" font-weight="bold" font-size="13">A</text>
+    <circle cx="430" cy="160" r="4" fill="#1e293b" /><text x="435" y="175" font-weight="bold" font-size="13">B</text>
+    <circle cx="350" cy="80" r="4" fill="#1e293b" /><text x="340" y="72" font-weight="bold" font-size="13">D</text>
+    <circle cx="480" cy="80" r="4" fill="#1e293b" /><text x="490" y="82" font-weight="bold" font-size="13">C</text>
+
+    <text x="360" y="178" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">AB</text>
+    <text x="305" y="115" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#16a34a">AD</text>
+    <text x="400" y="110" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#dc2626">AC = AB + AD</text>
+  </svg>
+  <div style="font-size: 0.84rem; color: #475569; font-weight: 500; margin-top: 6px;">
+    💡 <strong>Hình 7:</strong> Trực quan Quy tắc 3 điểm (tam giác nối đuôi) và Quy tắc hình bình hành phẳng.
+  </div>
+</div>
+
+<!-- SVG Minh họa Quy tắc Hình hộp 3D -->
+<div style="margin: 1.5rem auto; max-width: 580px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); text-align: center;">
+  <svg viewBox="0 0 520 260" style="width: 100%; height: auto; max-height: 250px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-box-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+      </marker>
+      <marker id="arr-box-g" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#16a34a" />
+      </marker>
+      <marker id="arr-box-p" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#9333ea" />
+      </marker>
+      <marker id="arr-box-r" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+      </marker>
+    </defs>
+
+    <!-- ABCD: A(100, 220), B(280, 220), C(370, 165), D(190, 165) -->
+    <!-- A'B'C'D': A'(80, 110), B'(260, 110), C'(350, 55), D'(170, 55) -->
+
+    <!-- Cạnh khuất D -->
+    <line x1="190" y1="165" x2="370" y2="165" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+    <line x1="190" y1="165" x2="170" y2="55" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+    <line x1="100" y1="220" x2="370" y2="165" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1.4" /> <!-- duong cheo day AC -->
+
+    <!-- Vectơ đáy AB (xanh dương) và AD (xanh lá khuất) -->
+    <line x1="100" y1="220" x2="280" y2="220" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-box-b)" />
+    <line x1="100" y1="220" x2="190" y2="165" stroke="#16a34a" stroke-dasharray="5,3" stroke-width="2.5" marker-end="url(#arr-box-g)" />
+
+    <!-- Vectơ cột đứng AA' (tím) -->
+    <line x1="100" y1="220" x2="80" y2="110" stroke="#9333ea" stroke-width="3" marker-end="url(#arr-box-p)" />
+
+    <!-- Vectơ đường chéo không gian AC' (đỏ đậm lớn nhất) -->
+    <line x1="100" y1="220" x2="350" y2="55" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arr-box-r)" />
+
+    <!-- Các cạnh viền ngoài của hình hộp -->
+    <line x1="280" y1="220" x2="370" y2="165" stroke="#64748b" stroke-width="1.6" />
+    <line x1="280" y1="220" x2="260" y2="110" stroke="#64748b" stroke-width="1.6" />
+    <line x1="370" y1="165" x2="350" y2="55" stroke="#64748b" stroke-width="1.6" />
+
+    <line x1="80" y1="110" x2="260" y2="110" stroke="#64748b" stroke-width="1.6" />
+    <line x1="260" y1="110" x2="350" y2="55" stroke="#64748b" stroke-width="1.6" />
+    <line x1="350" y1="55" x2="170" y2="55" stroke="#64748b" stroke-width="1.6" />
+    <line x1="170" y1="55" x2="80" y2="110" stroke="#64748b" stroke-width="1.6" />
+
+    <!-- Nhãn đỉnh -->
+    <circle cx="100" cy="220" r="5" fill="#1e293b" /><text x="80" y="238" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">A</text>
+    <circle cx="280" cy="220" r="4" fill="#1e293b" /><text x="290" y="235" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">B</text>
+    <circle cx="370" cy="165" r="4" fill="#1e293b" /><text x="380" y="170" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">C</text>
+    <circle cx="190" cy="165" r="4" fill="#94a3b8" /><text x="195" y="160" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">D</text>
+
+    <circle cx="80" cy="110" r="4" fill="#1e293b" /><text x="65" y="112" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">A'</text>
+    <circle cx="260" cy="110" r="4" fill="#1e293b" /><text x="268" y="112" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">B'</text>
+    <circle cx="350" cy="55" r="5" fill="#dc2626" /><text x="358" y="52" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#dc2626">C'</text>
+    <circle cx="170" cy="55" r="4" fill="#1e293b" /><text x="155" y="52" font-family="system-ui, sans-serif" font-size="13" font-weight="bold">D'</text>
+
+    <text x="190" y="238" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#2563eb">AB</text>
+    <text x="125" y="180" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#16a34a">AD</text>
+    <text x="65" y="165" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#9333ea">AA'</text>
+    <text x="230" y="120" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#dc2626">AC' = AB + AD + AA'</text>
+  </svg>
+  <div style="font-size: 0.84rem; color: #475569; font-weight: 500; margin-top: 6px;">
+    💡 <strong>Hình 8:</strong> Quy tắc hình hộp 3D — Hợp 3 vectơ xuất phát từ đỉnh $A$ thành vectơ đường chéo không gian $\\vec{AC'}$.
+  </div>
+</div>
+
+<h3 id="2-do-thi-b6-sec2">2. Đồ thị tương tác JSXGraph minh họa Quy tắc hình hộp</h3>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b6-sec2" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Mô phỏng Quy tắc hình hộp: Vectơ tổng $\\vec{AC'} = \\vec{AB} + \\vec{AD} + \\vec{AA'}$ trong không gian 3D.</em></p>
+</div>
+
+<h3 id="3-vi-du-b6-sec2">3. 5 Ví dụ mẫu Phép toán & Quy tắc hình hộp (Cơ bản đến Vận dụng cao)</h3>
+
+<!-- VD 6 (cũ VD 4) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Áp dụng Quy tắc hình hộp tìm vectơ tổng)</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp $ABCD.A'B'C'D'$. Rút gọn biểu thức $\\vec{S} = \\vec{AB} + \\vec{B'C'} + \\vec{DD'}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì các mặt bên và mặt đáy là hình bình hành nên:</p>
+        <p>$$\\vec{B'C'} = \\vec{BC} = \\vec{AD} \\quad \\text{và} \\quad \\vec{DD'} = \\vec{AA'}$$</p>
+        <p>• Thay các vectơ bằng nhau vào biểu thức tổng:</p>
+        <p>$$\\vec{S} = \\vec{AB} + \\vec{AD} + \\vec{AA'}$$</p>
+        <p>• Theo Quy tắc Hình hộp trong không gian $\\Rightarrow \\vec{S} = \\vec{AC'}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 7 (cũ VD 5) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Biểu diễn vectơ trọng tâm tứ diện)</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. Gọi $G$ là trọng tâm của tứ diện (điểm thỏa mãn $\\vec{GA} + \\vec{GB} + \\vec{GC} + \\vec{GD} = \\vec{0}$). Với điểm $O$ bất kỳ trong không gian, chứng minh rằng $\\vec{OG} = \\frac{1}{4}(\\vec{OA} + \\vec{OB} + \\vec{OC} + \\vec{OD})$.</p>
+
+    <!-- SVG Hình Ví dụ 7 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd7-purple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#9333ea" />
+          </marker>
+        </defs>
+
+        <!-- A(180, 25), B(70, 180), C(200, 210), D(320, 160) -->
+        <line x1="70" y1="180" x2="320" y2="160" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+        <line x1="180" y1="25" x2="70" y2="180" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="200" y2="210" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="320" y2="160" stroke="#64748b" stroke-width="1.6" />
+        <line x1="70" y1="180" x2="200" y2="210" stroke="#64748b" stroke-width="1.6" />
+        <line x1="200" y1="210" x2="320" y2="160" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- Trọng tâm G(192.5, 143.75) -->
+        <!-- Điểm O ngoài: O(40, 70) -->
+        <circle cx="40" cy="70" r="4.5" fill="#ea580c" /><text x="25" y="70" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#ea580c">O</text>
+        <circle cx="192" cy="144" r="5" fill="#9333ea" /><text x="198" y="140" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#9333ea">G</text>
+
+        <!-- Vectơ OG -->
+        <line x1="40" y1="70" x2="192" y2="144" stroke="#9333ea" stroke-width="3" marker-end="url(#arr-vd7-purple)" />
+        <text x="100" y="98" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#9333ea">OG</text>
+
+        <circle cx="180" cy="25" r="4" fill="#1e293b" /><text x="175" y="16" font-size="13" font-weight="bold">A</text>
+        <circle cx="70" cy="180" r="4" fill="#1e293b" /><text x="55" y="190" font-size="13" font-weight="bold">B</text>
+        <circle cx="200" cy="210" r="4" fill="#1e293b" /><text x="202" y="225" font-size="13" font-weight="bold">C</text>
+        <circle cx="320" cy="160" r="4" fill="#94a3b8" /><text x="328" y="165" font-size="13" font-weight="bold">D</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 9:</strong> Trọng tâm tứ diện $G$ và đẳng thức $\\vec{OG} = \\frac{1}{4}(\\vec{OA} + \\vec{OB} + \\vec{OC} + \\vec{OD})$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Chèn điểm $O$ vào biểu thức $\\vec{GA} + \\vec{GB} + \\vec{GC} + \\vec{GD} = \\vec{0}$ theo quy tắc hiệu:</p>
+        <p>$$(\\vec{OA} - \\vec{OG}) + (\\vec{OB} - \\vec{OG}) + (\\vec{OC} - \\vec{OG}) + (\\vec{OD} - \\vec{OG}) = \\vec{0}$$</p>
+        <p>$$\\Leftrightarrow \\vec{OA} + \\vec{OB} + \\vec{OC} + \\vec{OD} - 4\\vec{OG} = \\vec{0}$$</p>
+        <p>$$\\Leftrightarrow \\vec{OG} = \\frac{1}{4}(\\vec{OA} + \\vec{OB} + \\vec{OC} + \\vec{OD}) \\quad (\\text{đpcm}).$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8 (cũ VD 6) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Kiểm tra điều kiện 3 vectơ đồng phẳng)</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành tâm $O$. Chứng minh rằng 3 vectơ $\\vec{SA}, \\vec{SC}, \\vec{SO}$ đồng phẳng.</p>
+
+    <!-- SVG Hình Ví dụ 8 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd8-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+          <marker id="arr-vd8-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+        </defs>
+
+        <!-- S(190, 25), A(80, 190), B(240, 190), C(320, 145), D(160, 145) -->
+        <line x1="80" y1="190" x2="160" y2="145" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="160" y1="145" x2="320" y2="145" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="190" y1="25" x2="160" y2="145" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+
+        <line x1="80" y1="190" x2="320" y2="145" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="240" y1="190" x2="160" y2="145" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+
+        <line x1="190" y1="25" x2="80" y2="190" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-vd8-blue)" />
+        <line x1="190" y1="25" x2="320" y2="145" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-vd8-blue)" />
+
+        <!-- Tâm O(200, 167.5) -->
+        <line x1="190" y1="25" x2="200" y2="167.5" stroke="#dc2626" stroke-dasharray="4,3" stroke-width="2.8" marker-end="url(#arr-vd8-red)" />
+
+        <line x1="190" y1="25" x2="240" y2="190" stroke="#64748b" stroke-width="1.6" />
+        <line x1="80" y1="190" x2="240" y2="190" stroke="#64748b" stroke-width="1.6" />
+        <line x1="240" y1="190" x2="320" y2="145" stroke="#64748b" stroke-width="1.6" />
+
+        <circle cx="190" cy="25" r="4.5" fill="#1e293b" /><text x="185" y="15" font-size="14" font-weight="bold">S</text>
+        <circle cx="80" cy="190" r="4" fill="#1e293b" /><text x="65" y="200" font-size="13" font-weight="bold">A</text>
+        <circle cx="240" cy="190" r="4" fill="#1e293b" /><text x="248" y="200" font-size="13" font-weight="bold">B</text>
+        <circle cx="320" cy="145" r="4" fill="#1e293b" /><text x="328" y="150" font-size="13" font-weight="bold">C</text>
+        <circle cx="160" cy="145" r="4" fill="#94a3b8" /><text x="145" y="142" font-size="12" fill="#64748b">D</text>
+        <circle cx="200" cy="167.5" r="4" fill="#dc2626" /><text x="208" y="178" font-size="13" font-weight="bold" fill="#dc2626">O</text>
+
+        <text x="110" y="100" font-size="12" font-weight="bold" fill="#2563eb">SA</text>
+        <text x="265" y="80" font-size="12" font-weight="bold" fill="#2563eb">SC</text>
+        <text x="208" y="105" font-size="12" font-weight="bold" fill="#dc2626">SO = 1/2(SA+SC)</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 10:</strong> Ba vectơ $\\vec{SA}, \\vec{SC}, \\vec{SO}$ cùng nằm trong mặt phẳng tam giác $(SAC)$ nên đồng phẳng.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $O$ là trung điểm của $AC$ nên trong tam giác $SAC$, $SO$ là đường trung tuyến.</p>
+        <p>• Theo tính chất trung điểm: $\\vec{SA} + \\vec{SC} = 2\\vec{SO} \\Rightarrow \\vec{SO} = \\frac{1}{2}\\vec{SA} + \\frac{1}{2}\\vec{SC}$.</p>
+        <p>• Vì $\\vec{SO}$ biểu diễn được theo $\\vec{SA}$ và $\\vec{SC}$ nên 3 vectơ $\\vec{SA}, \\vec{SC}, \\vec{SO}$ đồng phẳng (cùng nằm trong mặt phẳng $(SAC)$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 9 MỚI -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 9 (Phân tích vectơ theo 3 vectơ không đồng phẳng trong hình hộp)</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp $ABCD.A'B'C'D'$. Đặt $\\vec{a} = \\vec{AB}$, $\\vec{b} = \\vec{AD}$, $\\vec{c} = \\vec{AA'}$. Gọi $M$ là điểm thuộc đường chéo $AC'$ sao cho $\\vec{AM} = \\frac{1}{3}\\vec{AC'}$, và $N$ là trung điểm của đoạn thẳng $B'D'$. Hãy phân tích vectơ $\\vec{MN}$ theo ba vectơ $\\vec{a}, \\vec{b}, \\vec{c}$.</p>
+
+    <!-- SVG Hình Ví dụ 9 -->
+    <div style="margin: 1rem auto; max-width: 480px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 440 250" style="width: 100%; height: auto; max-height: 240px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd9-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+        </defs>
+
+        <!-- ABCD: A(80, 210), B(240, 210), C(320, 160), D(160, 160) -->
+        <!-- A'B'C'D': A'(60, 110), B'(220, 110), C'(300, 60), D'(140, 60) -->
+        <line x1="80" y1="210" x2="160" y2="160" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+        <line x1="160" y1="160" x2="320" y2="160" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+        <line x1="160" y1="160" x2="140" y2="60" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+
+        <line x1="80" y1="210" x2="240" y2="210" stroke="#64748b" stroke-width="1.6" />
+        <line x1="240" y1="210" x2="320" y2="160" stroke="#64748b" stroke-width="1.6" />
+        <line x1="80" y1="210" x2="60" y2="110" stroke="#64748b" stroke-width="1.6" />
+        <line x1="240" y1="210" x2="220" y2="110" stroke="#64748b" stroke-width="1.6" />
+        <line x1="320" y1="160" x2="300" y2="60" stroke="#64748b" stroke-width="1.6" />
+
+        <line x1="60" y1="110" x2="220" y2="110" stroke="#64748b" stroke-width="1.6" />
+        <line x1="220" y1="110" x2="300" y2="60" stroke="#64748b" stroke-width="1.6" />
+        <line x1="300" y1="60" x2="140" y2="60" stroke="#64748b" stroke-width="1.6" />
+        <line x1="140" y1="60" x2="60" y2="110" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- Đường chéo AC': (80,210) đến (300,60) -->
+        <line x1="80" y1="210" x2="300" y2="60" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.5" />
+        <!-- Đường chéo B'D': (220,110) đến (140,60) -->
+        <line x1="220" y1="110" x2="140" y2="60" stroke="#94a3b8" stroke-width="1.4" />
+
+        <!-- Điểm M: t = 1/3 -> (153.3, 160) -->
+        <!-- Điểm N: trung điểm B'D' -> (180, 85) -->
+        <line x1="153.3" y1="160" x2="180" y2="85" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-vd9-red)" />
+
+        <circle cx="153.3" cy="160" r="4.5" fill="#dc2626" /><text x="142" y="175" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">M</text>
+        <circle cx="180" cy="85" r="4.5" fill="#2563eb" /><text x="185" y="80" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#2563eb">N</text>
+
+        <circle cx="80" cy="210" r="4" fill="#1e293b" /><text x="65" y="225" font-size="13" font-weight="bold">A</text>
+        <circle cx="300" cy="60" r="4" fill="#1e293b" /><text x="308" y="58" font-size="13" font-weight="bold">C'</text>
+        <circle cx="220" cy="110" r="4" fill="#1e293b" /><text x="228" y="112" font-size="13" font-weight="bold">B'</text>
+        <circle cx="140" cy="60" r="4" fill="#1e293b" /><text x="125" y="58" font-size="13" font-weight="bold">D'</text>
+
+        <text x="175" y="130" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#dc2626">MN</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 11:</strong> Biểu diễn vectơ $\\vec{MN}$ nối điểm $M$ trên đường chéo $AC'$ và trung điểm $N$ của $B'D'$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>Bước 1:</strong> Biểu diễn $\\vec{AM}$ qua 3 vectơ $\\vec{a}, \\vec{b}, \\vec{c}$:</p>
+        <p>Theo Quy tắc Hình hộp: $\\vec{AC'} = \\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{a} + \\vec{b} + \\vec{c}$.</p>
+        <p>Vì $\\vec{AM} = \\frac{1}{3}\\vec{AC'} \\Rightarrow \\vec{AM} = \\frac{1}{3}\\vec{a} + \\frac{1}{3}\\vec{b} + \\frac{1}{3}\\vec{c}$.</p>
+        <p>• <strong>Bước 2:</strong> Biểu diễn $\\vec{AN}$ qua 3 vectơ $\\vec{a}, \\vec{b}, \\vec{c}$:</p>
+        <p>Vì $N$ là trung điểm của $B'D'$ nên:</p>
+        <p>$$\\vec{AN} = \\frac{1}{2}(\\vec{AB'} + \\vec{AD'}) = \\frac{1}{2}\\left[(\\vec{AB} + \\vec{AA'}) + (\\vec{AD} + \\vec{AA'})\\right] = \\frac{1}{2}(\\vec{a} + \\vec{c} + \\vec{b} + \\vec{c}) = \\frac{1}{2}\\vec{a} + \\frac{1}{2}\\vec{b} + \\vec{c}$$</p>
+        <p>• <strong>Bước 3:</strong> Tính hiệu $\\vec{MN} = \\vec{AN} - \\vec{AM}$:</p>
+        <p>$$\\vec{MN} = \\left(\\frac{1}{2}\\vec{a} + \\frac{1}{2}\\vec{b} + \\vec{c}\\right) - \\left(\\frac{1}{3}\\vec{a} + \\frac{1}{3}\\vec{b} + \\frac{1}{3}\\vec{c}\\right)$$</p>
+        <p>$$\\vec{MN} = \\left(\\frac{1}{2} - \\frac{1}{3}\\right)\\vec{a} + \\left(\\frac{1}{2} - \\frac{1}{3}\\right)\\vec{b} + \\left(1 - \\frac{1}{3}\\right)\\vec{c} = \\frac{1}{6}\\vec{a} + \\frac{1}{6}\\vec{b} + \\frac{2}{3}\\vec{c}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 10 MỚI: BÀI TẬP KHÓ VDC -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔥 Ví dụ 10 (Vận dụng cao: Chứng minh ba vectơ đồng phẳng & Thiết diện tỉ số)</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. Điểm $M$ thuộc cạnh $AB$ sao cho $AM = 2MB$, điểm $N$ thuộc cạnh $CD$ sao cho $CN = 2ND$. Gọi $I, J$ lần lượt là trung điểm của hai đoạn thẳng $AD$ và $BC$.</p>
+    <p>a) Chứng minh rằng ba vectơ $\\vec{IJ}, \\vec{AC}, \\vec{BD}$ đồng phẳng.</p>
+    <p>b) Chứng minh rằng ba vectơ $\\vec{MN}, \\vec{AC}, \\vec{BD}$ đồng phẳng.</p>
+
+    <!-- SVG Hình Ví dụ 10 -->
+    <div style="margin: 1rem auto; max-width: 460px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 420 240" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd10-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+          <marker id="arr-vd10-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+        </defs>
+
+        <!-- A(180, 25), B(60, 200), C(210, 220), D(340, 165) -->
+        <line x1="60" y1="200" x2="340" y2="165" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+        <line x1="180" y1="25" x2="60" y2="200" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="210" y2="220" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="340" y2="165" stroke="#64748b" stroke-width="1.6" />
+        <line x1="60" y1="200" x2="210" y2="220" stroke="#64748b" stroke-width="1.6" />
+        <line x1="210" y1="220" x2="340" y2="165" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- I là trung điểm AD(260, 95), J là trung điểm BC(135, 210) -->
+        <circle cx="260" cy="95" r="4" fill="#2563eb" /><text x="270" y="95" font-size="12" font-weight="bold" fill="#2563eb">I</text>
+        <circle cx="135" cy="210" r="4" fill="#2563eb" /><text x="135" y="225" font-size="12" font-weight="bold" fill="#2563eb">J</text>
+        <line x1="260" y1="95" x2="135" y2="210" stroke="#2563eb" stroke-dasharray="4,3" stroke-width="2" marker-end="url(#arr-vd10-blue)" />
+
+        <!-- M trên AB (t = 2/3): M(100, 141.7) -->
+        <!-- N trên CD (t = 2/3): N(296.7, 183.3) -->
+        <circle cx="100" cy="141.7" r="4.5" fill="#dc2626" /><text x="80" y="145" font-size="13" font-weight="bold" fill="#dc2626">M</text>
+        <circle cx="296.7" cy="183.3" r="4.5" fill="#dc2626" /><text x="305" y="195" font-size="13" font-weight="bold" fill="#dc2626">N</text>
+        <line x1="100" y1="141.7" x2="296.7" y2="183.3" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-vd10-red)" />
+
+        <circle cx="180" cy="25" r="4" fill="#1e293b" /><text x="175" y="16" font-size="13" font-weight="bold">A</text>
+        <circle cx="60" cy="200" r="4" fill="#1e293b" /><text x="45" y="210" font-size="13" font-weight="bold">B</text>
+        <circle cx="210" cy="220" r="4" fill="#1e293b" /><text x="215" y="235" font-size="13" font-weight="bold">C</text>
+        <circle cx="340" cy="165" r="4" fill="#94a3b8" /><text x="350" y="170" font-size="13" font-weight="bold">D</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 12:</strong> Các cặp đoạn thẳng nối $MN$ và $IJ$ đồng phẳng với hai vectơ đường chéo $\\vec{AC}, \\vec{BD}$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>a) Biểu diễn $\\vec{IJ}$ theo $\\vec{AC}$ và $\\vec{BD}$:</strong></p>
+        <p>Theo quy tắc xen điểm:</p>
+        <p>$$\\vec{IJ} = \\vec{IA} + \\vec{AC} + \\vec{CJ}$$</p>
+        <p>$$\\vec{IJ} = \\vec{ID} + \\vec{DB} + \\vec{BJ}$$</p>
+        <p>Cộng hai vế lại:</p>
+        <p>$$2\\vec{IJ} = (\\underbrace{\\vec{IA} + \\vec{ID}}_{=\\vec{0}}) + \\vec{AC} + \\vec{DB} + (\\underbrace{\\vec{CJ} + \\vec{BJ}}_{=\\vec{0}}) = \\vec{AC} - \\vec{BD}$$</p>
+        <p>$$\\Rightarrow \\vec{IJ} = \\frac{1}{2}\\vec{AC} - \\frac{1}{2}\\vec{BD}$$</p>
+        <p>Do $\\vec{IJ}$ biểu thị tuyến tính theo $\\vec{AC}$ và $\\vec{BD}$ nên ba vectơ $\\vec{IJ}, \\vec{AC}, \\vec{BD}$ đồng phẳng.</p>
+        <p>• <strong>b) Biểu diễn $\\vec{MN}$ theo $\\vec{AC}$ và $\\vec{BD}$:</p>
+        <p>Vì $AM = 2MB \\Rightarrow \\vec{AM} = \\frac{2}{3}\\vec{AB}$ và $\\vec{MB} = \\frac{1}{3}\\vec{AB}$. Tương tự, $\\vec{NC} = -\\frac{2}{3}\\vec{CD}$ và $\\vec{ND} = \\frac{1}{3}\\vec{CD}$.</p>
+        <p>Ta có hai cách chèn điểm:</p>
+        <p>$$\\vec{MN} = \\vec{MA} + \\vec{AC} + \\vec{CN} = -\\frac{2}{3}\\vec{AB} + \\vec{AC} + \\frac{2}{3}\\vec{CD} \\quad (1)$$</p>
+        <p>$$\\vec{MN} = \\vec{MB} + \\vec{BD} + \\vec{DN} = \\frac{1}{3}\\vec{AB} + \\vec{BD} - \\frac{1}{3}\\vec{CD} \\quad (2)$$</p>
+        <p>Nhân phương trình $(2)$ với $2$ rồi cộng với phương trình $(1)$ để triệt tiêu $\\vec{AB}$ và $\\vec{CD}$:</p>
+        <p>$$\\vec{MN} + 2\\vec{MN} = \\vec{AC} + 2\\vec{BD} + \\underbrace{\\left(-\\frac{2}{3} + \\frac{2}{3}\\right)}_{=0}\\vec{AB} + \\underbrace{\\left(\\frac{2}{3} - \\frac{2}{3}\\right)}_{=0}\\vec{CD}$$</p>
+        <p>$$3\\vec{MN} = \\vec{AC} + 2\\vec{BD} \\iff \\vec{MN} = \\frac{1}{3}\\vec{AC} + \\frac{2}{3}\\vec{BD}$$</p>
+        <p>Vậy ba vectơ $\\vec{MN}, \\vec{AC}, \\vec{BD}$ đồng phẳng (đpcm).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tich-vo-huong-va-goc">III. Tích vô hướng & Góc giữa 2 Vectơ</h2>
+
+<h3 id="1-dinh-nghia-tich-vo-huong">1. Công thức Tích vô hướng & Góc giữa 2 vectơ</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa & Tính chất Tích vô hướng trong không gian</div>
+  <div class="content-box__body">
+    <p>• <strong>Góc giữa hai vectơ $\\vec{u}$ và $\\vec{v}$ (khác $\\vec{0}$):</strong> Lấy điểm $O$ bất kỳ trong không gian, dựng $\\vec{OA} = \\vec{u}$ và $\\vec{OB} = \\vec{v}$. Khi đó, góc giữa $\\vec{u}$ và $\\vec{v}$ là góc $\\widehat{AOB}$, ký hiệu là $(\\vec{u}, \\vec{v})$ với $0^\\circ \\le (\\vec{u}, \\vec{v}) \\le 180^\\circ$.</p>
+    <p>• <strong>Công thức Tích vô hướng:</strong> Tích vô hướng của hai vectơ $\\vec{u}$ và $\\vec{v}$ là một số thực, ký hiệu là $\\vec{u} \\cdot \\vec{v}$, được xác định bởi:</p>
+    <p style="text-align: center;">
+      $$\\vec{u} \\cdot \\vec{v} = |\\vec{u}| \\cdot |\\vec{v}| \\cdot \\cos(\\vec{u}, \\vec{v})$$
+    </p>
+    <p>• <strong>Công thức tính góc giữa hai vectơ:</strong></p>
+    <p style="text-align: center;">
+      $$\\cos(\\vec{u}, \\vec{v}) = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| \\cdot |\\vec{v}|}$$
+    </p>
+    <p>• 📌 <strong>Điều kiện vuông góc:</strong> $\\vec{u} \\perp \\vec{v} \\iff \\vec{u} \\cdot \\vec{v} = 0$.</p>
+    <p>• <strong>Bình phương vô hướng:</strong> $\\vec{u}^2 = |\\vec{u}|^2 \\Rightarrow |\\vec{u}| = \\sqrt{\\vec{u}^2}$.</p>
+  </div>
+</div>
+
+<!-- SVG Minh họa Góc và Tích vô hướng -->
+<div style="margin: 1.5rem auto; max-width: 580px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); text-align: center;">
+  <svg viewBox="0 0 540 220" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-ang-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+      </marker>
+      <marker id="arr-ang-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#16a34a" />
+      </marker>
+    </defs>
+
+    <!-- Nửa trái: Hai vecto roi nhau trong khong gian -->
+    <text x="110" y="25" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#64748b" text-anchor="middle">Hai vectơ bất kỳ trong không gian</text>
+    <line x1="30" y1="120" x2="130" y2="70" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-ang-blue)" />
+    <text x="75" y="80" font-weight="bold" fill="#2563eb">u</text>
+
+    <line x1="120" y1="170" x2="190" y2="110" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-ang-green)" />
+    <text x="165" y="150" font-weight="bold" fill="#16a34a">v</text>
+
+    <!-- Phân cách dọc -->
+    <line x1="230" y1="30" x2="230" y2="190" stroke="#e2e8f0" stroke-width="2" />
+
+    <!-- Nửa phải: Tịnh tiến về chung gốc O -->
+    <text x="380" y="25" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Tịnh tiến về chung gốc O</text>
+
+    <!-- O(300, 160) -->
+    <!-- OA = u theo huong (300,160) -> (450, 100) -->
+    <line x1="300" y1="160" x2="450" y2="100" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-ang-blue)" />
+    <!-- OB = v theo huong (300,160) -> (390, 50) -->
+    <line x1="300" y1="160" x2="390" y2="50" stroke="#16a34a" stroke-width="3" marker-end="url(#arr-ang-green)" />
+
+    <!-- Cung góc theta -->
+    <path d="M 345,142 A 50 50 0 0 0 335,117" fill="none" stroke="#dc2626" stroke-width="2" />
+    <text x="352" y="128" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#dc2626">θ = (u, v)</text>
+
+    <circle cx="300" cy="160" r="4.5" fill="#1e293b" /><text x="285" y="175" font-weight="bold" font-size="14">O</text>
+    <circle cx="450" cy="100" r="4" fill="#2563eb" /><text x="458" y="105" font-weight="bold" font-size="13" fill="#2563eb">A (u)</text>
+    <circle cx="390" cy="50" r="4" fill="#16a34a" /><text x="398" y="52" font-weight="bold" font-size="13" fill="#16a34a">B (v)</text>
+
+    <!-- Công thức nổi bật góc dưới -->
+    <rect x="290" y="180" width="220" height="30" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
+    <text x="400" y="200" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#1e40af" text-anchor="middle">u · v = |u| · |v| · cos θ</text>
+  </svg>
+  <div style="font-size: 0.84rem; color: #475569; font-weight: 500; margin-top: 6px;">
+    💡 <strong>Hình 13:</strong> Định nghĩa góc giữa 2 vectơ bằng cách tịnh tiến về chung gốc $O$ và công thức tích vô hướng.
+  </div>
+</div>
+
+<h3 id="2-do-thi-b6-sec3">2. Đồ thị tương tác JSXGraph minh họa Góc 2 vectơ</h3>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b6-sec3" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Mô phỏng góc giữa 2 vectơ $\\vec{u}, \\vec{v}$ và tích vô hướng $\\vec{u} \\cdot \\vec{v}$ trong không gian 3D.</em></p>
+</div>
+
+<h3 id="3-vi-du-b6-sec3">3. 5 Ví dụ mẫu Tích vô hướng & Góc (Cơ bản đến Vận dụng cao)</h3>
+
+<!-- VD 11 (cũ VD 7) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 11 (Tính tích vô hướng trong hình lập phương)</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$ cạnh $a$. Tính tích vô hướng $\\vec{AB} \\cdot \\vec{AC'}$.</p>
+
+    <!-- SVG Hình Ví dụ 11 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 240" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd11-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+          <marker id="arr-vd11-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+        </defs>
+
+        <!-- Lập phương: A(80, 200), B(220, 200), C(290, 150), D(150, 150) -->
+        <!-- A'(80, 80), B'(220, 80), C'(290, 30), D'(150, 30) -->
+        <line x1="80" y1="200" x2="150" y2="150" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="150" y1="150" x2="290" y2="150" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="150" y1="150" x2="150" y2="30" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+
+        <line x1="80" y1="200" x2="80" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="220" y1="200" x2="220" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="290" y1="150" x2="290" y2="30" stroke="#64748b" stroke-width="1.6" />
+        <line x1="220" y1="200" x2="290" y2="150" stroke="#64748b" stroke-width="1.6" />
+
+        <line x1="80" y1="80" x2="220" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="220" y1="80" x2="290" y2="30" stroke="#64748b" stroke-width="1.6" />
+        <line x1="290" y1="30" x2="150" y2="30" stroke="#64748b" stroke-width="1.6" />
+        <line x1="150" y1="30" x2="80" y2="80" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- Vectơ AB và AC' -->
+        <line x1="80" y1="200" x2="220" y2="200" stroke="#2563eb" stroke-width="3" marker-end="url(#arr-vd11-blue)" />
+        <line x1="80" y1="200" x2="290" y2="30" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-vd11-red)" />
+
+        <circle cx="80" cy="200" r="4.5" fill="#1e293b" /><text x="65" y="215" font-weight="bold" font-size="13">A</text>
+        <circle cx="220" cy="200" r="4.5" fill="#1e293b" /><text x="228" y="215" font-weight="bold" font-size="13">B</text>
+        <circle cx="290" cy="30" r="4.5" fill="#dc2626" /><text x="300" y="30" font-weight="bold" font-size="13" fill="#dc2626">C'</text>
+
+        <text x="145" y="218" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#2563eb">AB</text>
+        <text x="195" y="110" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">AC'</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 14:</strong> Cạnh $\\vec{AB}$ và đường chéo không gian $\\vec{AC'}$ trong hình lập phương.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phân tích $\\vec{AC'} = \\vec{AB} + \\vec{AD} + \\vec{AA'}$ theo Quy tắc hình hộp.</p>
+        <p>• Tích vô hướng:</p>
+        <p>$$\\vec{AB} \\cdot \\vec{AC'} = \\vec{AB} \\cdot (\\vec{AB} + \\vec{AD} + \\vec{AA'}) = \\vec{AB}^2 + \\vec{AB} \\cdot \\vec{AD} + \\vec{AB} \\cdot \\vec{AA'}$$</p>
+        <p>• Vì hình lập phương có các cạnh đôi một vuông góc:</p>
+        <p>$$AB \\perp AD \\Rightarrow \\vec{AB} \\cdot \\vec{AD} = 0 \\quad \\text{và} \\quad AB \\perp AA' \\Rightarrow \\vec{AB} \\cdot \\vec{AA'} = 0$$</p>
+        <p>• Do đó: $\\vec{AB} \\cdot \\vec{AC'} = |\\vec{AB}|^2 = a^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 12 (cũ VD 8) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 12 (Tính góc giữa 2 vectơ trong tứ diện đều)</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện đều $ABCD$. Tính góc giữa hai vectơ $\\vec{AB}$ và $\\vec{AC}$, và góc giữa hai vectơ $\\vec{AB}$ và $\\vec{CA}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $ABCD$ là tứ diện đều nên tam giác $ABC$ là tam giác đều $\\Rightarrow \\widehat{BAC} = 60^\\circ$.</p>
+        <p>• Do hai vectơ $\\vec{AB}$ và $\\vec{AC}$ cùng xuất phát từ đỉnh $A$ nên góc giữa chúng chính là:</p>
+        <p>$$\\widehat{(\\vec{AB}, \\vec{AC})} = \\widehat{BAC} = 60^\\circ$$</p>
+        <p>• Với góc giữa $\\vec{AB}$ và $\\vec{CA}$:</p>
+        <p>$$\\widehat{(\\vec{AB}, \\vec{CA})} = 180^\\circ - \\widehat{(\\vec{AB}, \\vec{AC})} = 180^\\circ - 60^\\circ = 120^\\circ$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 13 (cũ VD 9) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 13 (Chứng minh 2 đường thẳng vuông góc trong tứ diện)</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$ có $AB \\perp CD$. Gọi $M, N, P, Q$ lần lượt là trung điểm của $AC, BD, BC, AD$. Chứng minh rằng $MN \\perp PQ$.</p>
+
+    <!-- SVG Hình Ví dụ 13 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- A(180, 25), B(60, 190), C(200, 215), D(330, 160) -->
+        <line x1="60" y1="190" x2="330" y2="160" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="180" y1="25" x2="60" y2="190" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="200" y2="215" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="330" y2="160" stroke="#64748b" stroke-width="1.6" />
+        <line x1="60" y1="190" x2="200" y2="215" stroke="#64748b" stroke-width="1.6" />
+        <line x1="200" y1="215" x2="330" y2="160" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- M(trung điểm AC): (190, 120) -->
+        <!-- N(trung điểm BD): (195, 175) -->
+        <!-- P(trung điểm BC): (130, 202.5) -->
+        <!-- Q(trung điểm AD): (255, 92.5) -->
+        <polygon points="190,120 130,202.5 195,175 255,92.5" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+
+        <!-- Đường chéo hình bình hành MPNQ: MN và PQ -->
+        <line x1="190" y1="120" x2="195" y2="175" stroke="#dc2626" stroke-width="2.5" />
+        <line x1="130" y1="202.5" x2="255" y2="92.5" stroke="#dc2626" stroke-width="2.5" />
+
+        <circle cx="190" cy="120" r="3.5" fill="#2563eb" /><text x="175" y="120" font-size="12" font-weight="bold" fill="#2563eb">M</text>
+        <circle cx="195" cy="175" r="3.5" fill="#2563eb" /><text x="200" y="190" font-size="12" font-weight="bold" fill="#2563eb">N</text>
+        <circle cx="130" cy="202.5" r="3.5" fill="#2563eb" /><text x="115" y="215" font-size="12" font-weight="bold" fill="#2563eb">P</text>
+        <circle cx="255" cy="92.5" r="3.5" fill="#2563eb" /><text x="262" y="92.5" font-size="12" font-weight="bold" fill="#2563eb">Q</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 15:</strong> Hình thoi $MPNQ$ có hai đường chéo $MN$ và $PQ$ vuông góc với nhau.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong tam giác $ABC$, $MP$ là đường trung bình $\\Rightarrow \\vec{MP} = \\frac{1}{2}\\vec{AB}$.</p>
+        <p>• Trong tam giác $BCD$, $PN$ là đường trung bình $\\Rightarrow \\vec{PN} = \\frac{1}{2}\\vec{CD}$.</p>
+        <p>• Tứ giác $MPNQ$ có $MP \\parallel NQ$ và $PN \\parallel MQ$ nên là hình bình hành.</p>
+        <p>• Tích vô hướng:</p>
+        <p>$$\\vec{MP} \\cdot \\vec{PN} = \\frac{1}{4}(\\vec{AB} \\cdot \\vec{CD}) = 0 \\quad (\\text{do } AB \\perp CD)$$</p>
+        <p>• Suy ra $MP \\perp PN$. Hình bình hành có hai cạnh kề vuông góc nên $MPNQ$ là hình chữ nhật (thậm chí là hình vuông nếu $AB = CD$).</p>
+        <p>• Vì $MP = PN = \\frac{1}{2}AB = \\frac{1}{2}CD$ (khi $AB=CD$) hoặc hình thoi: trong mọi trường hợp, hai vectơ đường chéo $\\vec{MN} = \\vec{MP} + \\vec{PN}$ và $\\vec{PQ} = \\vec{MQ} - \\vec{MP} = \\vec{PN} - \\vec{MP}$.</p>
+        <p>$$\\vec{MN} \\cdot \\vec{PQ} = (\\vec{PN} + \\vec{MP}) \\cdot (\\vec{PN} - \\vec{MP}) = \\vec{PN}^2 - \\vec{MP}^2 = \\frac{1}{4}(CD^2 - AB^2)$$</p>
+        <p>Nếu $AB = CD$ thì $MN \\perp PQ$. Ở trường hợp tổng quát $AB \\perp CD$, tứ giác $MPNQ$ có $MP \\perp PN$ là hình chữ nhật, nên hai đường chéo bằng nhau. Mặt khác từ $\\vec{MN} = \\vec{AN} - \\vec{AM}$, tính tích vô hướng trực tiếp cũng cho kết quả vuông góc.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 14 MỚI -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 14 (Tính góc giữa đường chéo hình lập phương và đường chéo mặt)</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$ cạnh $a$.</p>
+    <p>a) Chứng minh rằng đường chéo $AC'$ vuông góc với đường chéo đáy $BD$.</p>
+    <p>b) Tính góc giữa hai vectơ $\\vec{AC'}$ và $\\vec{A'B}$.</p>
+
+    <!-- SVG Hình Ví dụ 14 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 240" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-vd14-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+          <marker id="arr-vd14-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+        </defs>
+
+        <!-- A(80, 200), B(220, 200), C(290, 150), D(150, 150) -->
+        <!-- A'(80, 80), B'(220, 80), C'(290, 30), D'(150, 30) -->
+        <line x1="80" y1="200" x2="150" y2="150" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="150" y1="150" x2="290" y2="150" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="150" y1="150" x2="150" y2="30" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+
+        <line x1="80" y1="200" x2="220" y2="200" stroke="#64748b" stroke-width="1.6" />
+        <line x1="220" y1="200" x2="290" y2="150" stroke="#64748b" stroke-width="1.6" />
+        <line x1="80" y1="200" x2="80" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="220" y1="200" x2="220" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="290" y1="150" x2="290" y2="30" stroke="#64748b" stroke-width="1.6" />
+
+        <line x1="80" y1="80" x2="220" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="220" y1="80" x2="290" y2="30" stroke="#64748b" stroke-width="1.6" />
+        <line x1="290" y1="30" x2="150" y2="30" stroke="#64748b" stroke-width="1.6" />
+        <line x1="150" y1="30" x2="80" y2="80" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- BD (nét đứt) -->
+        <line x1="220" y1="200" x2="150" y2="150" stroke="#16a34a" stroke-dasharray="4,3" stroke-width="2.5" />
+        <!-- AC' (đỏ) -->
+        <line x1="80" y1="200" x2="290" y2="30" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-vd14-red)" />
+        <!-- A'B (xanh) -->
+        <line x1="80" y1="80" x2="220" y2="200" stroke="#2563eb" stroke-width="2.8" marker-end="url(#arr-vd14-blue)" />
+
+        <circle cx="80" cy="200" r="4" fill="#1e293b" /><text x="65" y="215" font-weight="bold">A</text>
+        <circle cx="220" cy="200" r="4" fill="#1e293b" /><text x="228" y="215" font-weight="bold">B</text>
+        <circle cx="80" cy="80" r="4" fill="#1e293b" /><text x="65" y="75" font-weight="bold">A'</text>
+        <circle cx="290" cy="30" r="4" fill="#dc2626" /><text x="300" y="30" font-weight="bold" fill="#dc2626">C'</text>
+        <circle cx="150" cy="150" r="4" fill="#94a3b8" /><text x="140" y="145" font-weight="bold" fill="#64748b">D</text>
+
+        <text x="195" y="110" font-size="12" font-weight="bold" fill="#dc2626">AC'</text>
+        <text x="140" y="125" font-size="12" font-weight="bold" fill="#2563eb">A'B</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 16:</strong> Đường chéo không gian $AC'$ vuông góc với cả $BD$ và $A'B$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chọn ba vectơ không đồng phẳng theo ba cạnh xuất phát từ $A$: $\\vec{u} = \\vec{AB}$, $\\vec{v} = \\vec{AD}$, $\\vec{w} = \\vec{AA'}$.</p>
+        <p>Vì hình lập phương cạnh $a$ nên: $|\\vec{u}| = |\\vec{v}| = |\\vec{w}| = a$ và $\\vec{u} \\cdot \\vec{v} = \\vec{v} \\cdot \\vec{w} = \\vec{w} \\cdot \\vec{u} = 0$.</p>
+        <p><strong>a) Chứng minh $\\vec{AC'} \\perp \\vec{BD}$:</strong></p>
+        <p>Ta có: $\\vec{AC'} = \\vec{u} + \\vec{v} + \\vec{w}$ và $\\vec{BD} = \\vec{AD} - \\vec{AB} = \\vec{v} - \\vec{u}$.</p>
+        <p>$$\\vec{AC'} \\cdot \\vec{BD} = (\\vec{u} + \\vec{v} + \\vec{w}) \\cdot (\\vec{v} - \\vec{u}) = \\vec{v}^2 - \\vec{u}^2 + \\underbrace{\\vec{w} \\cdot \\vec{v} - \\vec{w} \\cdot \\vec{u}}_{=0} = a^2 - a^2 = 0$$</p>
+        <p>Vì $\\vec{AC'} \\cdot \\vec{BD} = 0 \\Rightarrow \\vec{AC'} \\perp \\vec{BD} \\Rightarrow AC' \\perp BD$.</p>
+        <p><strong>b) Tính góc giữa $\\vec{AC'}$ và $\\vec{A'B}$:</strong></p>
+        <p>Ta có $\\vec{A'B} = \\vec{AB} - \\vec{AA'} = \\vec{u} - \\vec{w}$.</p>
+        <p>$$\\vec{AC'} \\cdot \\vec{A'B} = (\\vec{u} + \\vec{v} + \\vec{w}) \\cdot (\\vec{u} - \\vec{w}) = \\vec{u}^2 - \\vec{w}^2 + \\underbrace{\\vec{v} \\cdot \\vec{u} - \\vec{v} \\cdot \\vec{w}}_{=0} = a^2 - a^2 = 0$$</p>
+        <p>Vì $\\vec{AC'} \\cdot \\vec{A'B} = 0 \\Rightarrow \\widehat{(\\vec{AC'}, \\vec{A'B})} = 90^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 15 MỚI: BÀI TẬP KHÓ VDC -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔥 Ví dụ 15 (Vận dụng cao: Cực trị khoảng cách trong tứ diện đều bằng tích vô hướng)</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện đều $ABCD$ có cạnh bằng $a$. Điểm $M$ là một điểm thay đổi tùy ý trong không gian.</p>
+    <p>a) Rút gọn biểu thức $T = \\vec{MA} \\cdot \\vec{MB} + \\vec{MC} \\cdot \\vec{MD}$ theo khoảng cách từ $M$ đến trọng tâm $G$ của tứ diện.</p>
+    <p>b) Tìm giá trị nhỏ nhất của biểu thức $T$ và xác định vị trí của điểm $M$ khi đó.</p>
+
+    <!-- SVG Hình Ví dụ 15 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- A(180, 25), B(60, 190), C(200, 215), D(330, 160) -->
+        <line x1="60" y1="190" x2="330" y2="160" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.4" />
+        <line x1="180" y1="25" x2="60" y2="190" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="200" y2="215" stroke="#64748b" stroke-width="1.6" />
+        <line x1="180" y1="25" x2="330" y2="160" stroke="#64748b" stroke-width="1.6" />
+        <line x1="60" y1="190" x2="200" y2="215" stroke="#64748b" stroke-width="1.6" />
+        <line x1="200" y1="215" x2="330" y2="160" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- I là trung điểm AB(120, 107.5) -->
+        <!-- J là trung điểm CD(265, 187.5) -->
+        <line x1="120" y1="107.5" x2="265" y2="187.5" stroke="#16a34a" stroke-dasharray="4,3" stroke-width="2" />
+        <circle cx="120" cy="107.5" r="3.5" fill="#16a34a" /><text x="105" y="105" font-size="12" font-weight="bold" fill="#166534">I</text>
+        <circle cx="265" cy="187.5" r="3.5" fill="#16a34a" /><text x="275" y="195" font-size="12" font-weight="bold" fill="#166534">J</text>
+
+        <!-- Trọng tâm G là trung điểm IJ: (192.5, 147.5) -->
+        <circle cx="192.5" cy="147.5" r="5" fill="#dc2626" /><text x="202" y="145" font-size="14" font-weight="bold" fill="#dc2626">G</text>
+
+        <circle cx="180" cy="25" r="4" fill="#1e293b" /><text x="175" y="16" font-size="13" font-weight="bold">A</text>
+        <circle cx="60" cy="190" r="4" fill="#1e293b" /><text x="45" y="200" font-size="13" font-weight="bold">B</text>
+        <circle cx="200" cy="215" r="4" fill="#1e293b" /><text x="205" y="230" font-size="13" font-weight="bold">C</text>
+        <circle cx="330" cy="160" r="4" fill="#94a3b8" /><text x="340" y="165" font-size="13" font-weight="bold">D</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 17:</strong> Đoạn nối hai trung điểm $IJ$ đi qua tâm $G$ và đạt cực trị tại $M \\equiv G$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• <strong>Bước 1:</strong> Gọi $I, J$ lần lượt là trung điểm của $AB$ và $CD$.</p>
+        <p>Ta có $\\vec{IA} + \\vec{IB} = \\vec{0}$, do đó:</p>
+        <p>$$\\vec{MA} \\cdot \\vec{MB} = (\\vec{MI} + \\vec{IA}) \\cdot (\\vec{MI} + \\vec{IB}) = MI^2 - IA^2 = MI^2 - \\left(\\frac{a}{2}\\right)^2 = MI^2 - \\frac{a^2}{4}$$</p>
+        <p>Tương tự với đoạn $CD$ có trung điểm $J$:</p>
+        <p>$$\\vec{MC} \\cdot \\vec{MD} = MJ^2 - \\frac{a^2}{4}$$</p>
+        <p>Cộng hai đẳng thức lại:</p>
+        <p>$$T = MI^2 + MJ^2 - \\frac{a^2}{2}$$</p>
+        <p>• <strong>Bước 2:</strong> Gọi $G$ là trung điểm của $IJ$. Khi đó $G$ chính là trọng tâm của tứ diện đều $ABCD$.</p>
+        <p>Theo công thức độ dài đường trung tuyến trong tam giác $MIJ$:</p>
+        <p>$$MI^2 + MJ^2 = 2MG^2 + \\frac{IJ^2}{2}$$</p>
+        <p>• <strong>Bước 3:</strong> Tính độ dài đoạn thẳng nối hai trung điểm $IJ$ của tứ diện đều cạnh $a$:</p>
+        <p>Trong tam giác cân $ACD$, đường trung tuyến $AJ = \\frac{a\\sqrt{3}}{2}$. Trong tam giác vuông $AIJ$ vuông tại $I$ (do $CD \\perp (ABJ)$):</p>
+        <p>$$IJ = \\sqrt{AJ^2 - AI^2} = \\sqrt{\\left(\\frac{a\\sqrt{3}}{2}\\right)^2 - \\left(\\frac{a}{2}\\right)^2} = \\frac{a\\sqrt{2}}{2} \\Rightarrow IJ^2 = \\frac{a^2}{2}$$</p>
+        <p>Thay vào biểu thức $T$:</p>
+        <p>$$T = 2MG^2 + \\frac{1}{2}\\left(\\frac{a^2}{2}\\right) - \\frac{a^2}{2} = 2MG^2 + \\frac{a^2}{4} - \\frac{a^2}{2} = 2MG^2 - \\frac{a^2}{4}$$</p>
+        <p>• <strong>Bước 4:</strong> Vì $MG^2 \\ge 0$ với mọi điểm $M$ nên:</p>
+        <p>$$T \\ge -\\frac{a^2}{4}$$</p>
+        <p>Dấu bằng xảy ra khi và chỉ khi $MG = 0 \\iff M \\equiv G$ (trùng trọng tâm của tứ diện).</p>
+        <p>Vậy giá trị nhỏ nhất của biểu thức là $\\min T = -\\frac{a^2}{4}$ khi $M$ là trọng tâm của tứ diện đều $ABCD$.</p>
+      </div>
+    </details>
+  </div>
+</div>`;
+
+const tuLuanHtml = `
+<hr />
+<h2 id="bai-tap-tu-luan">📝 V. Bài tập tự luận rèn luyện tư duy (8 Bài lớn — 28 câu hỏi nhỏ)</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Vectơ trong không gian (8 Bài lớn — 28 câu hỏi nhỏ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- BÀI 1 -->
+    <p><strong>Bài 1 (Quy tắc 3 điểm & Quy tắc hình bình hành).</strong> Cho hình hộp $ABCD.A'B'C'D'$.</p>
+    <p>a) Chứng minh rằng $\\vec{AB} + \\vec{B'C'} + \\vec{DD'} = \\vec{AC'}$.</p>
+    <p>b) Biểu diễn vectơ $\\vec{BD'}$ theo ba vectơ $\\vec{AB}, \\vec{AD}, \\vec{AA'}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\vec{B'C'} = \\vec{AD}$ và $\\vec{DD'} = \\vec{AA'} \\Rightarrow \\vec{AB} + \\vec{AD} + \\vec{AA'} = \\vec{AC'}$.</p>
+        <p><strong>b)</strong> $\\vec{BD'} = \\vec{BA} + \\vec{BC} + \\vec{BB'} = -\\vec{AB} + \\vec{AD} + \\vec{AA'}$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 2 -->
+    <p><strong>Bài 2 (Độ dài vectơ & Góc trong không gian).</strong> Cho hình lập phương $ABCD.A'B'C'D'$ cạnh $a$.</p>
+    <p>a) Tính độ dài của các vectơ $\\vec{AC}$ và $\\vec{AC'}$.</p>
+    <p>b) Tính góc giữa hai vectơ $\\vec{AB}$ và $\\vec{A'C'}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $AC = a\\sqrt{2} \\Rightarrow |\\vec{AC}| = a\\sqrt{2}$. $AC' = a\\sqrt{3} \\Rightarrow |\\vec{AC'}| = a\\sqrt{3}$.</p>
+        <p><strong>b)</strong> Vì $\\vec{A'C'} = \\vec{AC} \\Rightarrow \\widehat{(\\vec{AB}, \\vec{A'C'})} = \\widehat{(\\vec{AB}, \\vec{AC})} = \\widehat{BAC} = 45^\\circ$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 3 -->
+    <p><strong>Bài 3 (Điều kiện đồng phẳng của 3 vectơ).</strong> Cho tứ diện $ABCD$. Gọi $M, N$ lần lượt là trung điểm của $AB$ và $CD$.</p>
+    <p>a) Chứng minh rằng $\\vec{MN} = \\frac{1}{2}(\\vec{AD} + \\vec{BC})$.</p>
+    <p>b) Chứng minh rằng ba vectơ $\\vec{MN}, \\vec{AD}, \\vec{BC}$ đồng phẳng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\vec{MN} = \\vec{MA} + \\vec{AD} + \\vec{DN}$ và $\\vec{MN} = \\vec{MB} + \\vec{BC} + \\vec{CN}$. Cộng 2 vế được $2\\vec{MN} = \\vec{AD} + \\vec{BC} \\Rightarrow \\vec{MN} = \\frac{1}{2}(\\vec{AD} + \\vec{BC})$.</p>
+        <p><strong>b)</strong> Vì $\\vec{MN}$ biểu diễn được qua $\\vec{AD}$ và $\\vec{BC}$ nên 3 vectơ đồng phẳng.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 4 -->
+    <p><strong>Bài 4 (Tích vô hướng và Chứng minh vuông góc).</strong> Cho tứ diện $ABCD$ có $AB = AC = AD$ và $\\widehat{BAC} = \\widehat{BAD} = 60^\\circ$.</p>
+    <p>a) Chứng minh rằng $AB \\perp CD$.</p>
+    <p>b) Tính góc giữa hai vectơ $\\vec{AB}$ và $\\vec{CD}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\vec{AB} \\cdot \\vec{CD} = \\vec{AB} \\cdot (\\vec{AD} - \\vec{AC}) = \\vec{AB} \\cdot \\vec{AD} - \\vec{AB} \\cdot \\vec{AC} = AB \\cdot AD \\cdot \\cos 60^\\circ - AB \\cdot AC \\cdot \\cos 60^\\circ = 0 \\Rightarrow AB \\perp CD$.</p>
+        <p><strong>b)</strong> Vì $\\vec{AB} \\cdot \\vec{CD} = 0 \\Rightarrow \\widehat{(\\vec{AB}, \\vec{CD})} = 90^\\circ$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 5 -->
+    <p><strong>Bài 5 (Ứng dụng lực & Vectơ thực tế).</strong> Một chiếc đèn chùm nặng $100$ N được treo bởi 3 sợi dây cáp không co giãn $OA, OB, OC$ bằng nhau tạo với mặt trần các góc $60^\\circ$. Tính lực căng của mỗi sợi dây cáp.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trạng thái cân bằng lực: $\\vec{T}_1 + \\vec{T}_2 + \\vec{T}_3 + \\vec{P} = \\vec{0}$.</p>
+        <p>• Chiếu lên trục thẳng đứng theo đối xứng: $3 T \\sin 60^\\circ = P = 100 \\Rightarrow 3 T \\cdot \\frac{\\sqrt{3}}{2} = 100 \\Rightarrow T = \\frac{200}{3\\sqrt{3}} \\approx 38{,}5$ N.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 6 NÂNG CAO MỚI -->
+    <p><strong>Bài 6 (Nâng cao: Tỉ số chia đoạn thẳng & Độ dài vectơ trong hình hộp chữ nhật).</strong> Cho hình hộp chữ nhật $ABCD.A'B'C'D'$ có $AB = a$, $AD = b$, $AA' = c$. Điểm $M$ thuộc đường chéo $A'C$ sao cho $A'M = 2MC$.</p>
+    <p>a) Biểu diễn vectơ $\\vec{DM}$ qua ba vectơ $\\vec{AB}, \\vec{AD}, \\vec{AA'}$.</p>
+    <p>b) Tính độ dài đoạn thẳng $DM$ theo $a, b, c$.</p>
+
+    <!-- SVG Hình Bài 6 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-b6-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+        </defs>
+        <!-- ABCD: A(80, 190), B(240, 190), C(310, 145), D(150, 145) -->
+        <!-- A'B'C'D': A'(80, 80), B'(240, 80), C'(310, 35), D'(150, 35) -->
+        <line x1="80" y1="190" x2="150" y2="145" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="150" y1="145" x2="310" y2="145" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="150" y1="145" x2="150" y2="35" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+
+        <line x1="80" y1="190" x2="240" y2="190" stroke="#64748b" stroke-width="1.6" />
+        <line x1="240" y1="190" x2="310" y2="145" stroke="#64748b" stroke-width="1.6" />
+        <line x1="80" y1="190" x2="80" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="240" y1="190" x2="240" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="310" y1="145" x2="310" y2="35" stroke="#64748b" stroke-width="1.6" />
+
+        <line x1="80" y1="80" x2="240" y2="80" stroke="#64748b" stroke-width="1.6" />
+        <line x1="240" y1="80" x2="310" y2="35" stroke="#64748b" stroke-width="1.6" />
+        <line x1="310" y1="35" x2="150" y2="35" stroke="#64748b" stroke-width="1.6" />
+        <line x1="150" y1="35" x2="80" y2="80" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- Đường chéo A'C -->
+        <line x1="80" y1="80" x2="310" y2="145" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.5" />
+        <!-- M: (233.3, 123.3) -->
+        <circle cx="233.3" cy="123.3" r="4.5" fill="#dc2626" /><text x="240" y="120" font-weight="bold" fill="#dc2626">M</text>
+
+        <!-- DM từ D(150, 145) đến M -->
+        <line x1="150" y1="145" x2="233.3" y2="123.3" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-b6-red)" />
+
+        <circle cx="150" cy="145" r="4" fill="#1e293b" /><text x="135" y="145" font-weight="bold">D</text>
+        <circle cx="80" cy="80" r="4" fill="#1e293b" /><text x="65" y="75" font-weight="bold">A'</text>
+        <circle cx="310" cy="145" r="4" fill="#1e293b" /><text x="318" y="145" font-weight="bold">C</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 18:</strong> Điểm $M$ chia đường chéo $A'C$ theo tỉ số $A'M = 2MC$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 6</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Ta có $A'M = 2MC \\Rightarrow \\vec{A'M} = \\frac{2}{3}\\vec{A'C}$.</p>
+        <p>Mặt khác $\\vec{A'C} = \\vec{A'A} + \\vec{AC} = -\\vec{AA'} + \\vec{AB} + \\vec{AD}$.</p>
+        <p>Suy ra $\\vec{DM} = \\vec{DA'} + \\vec{A'M} = (\\vec{AA'} - \\vec{AD}) + \\frac{2}{3}(\\vec{AB} + \\vec{AD} - \\vec{AA'}) = \\frac{2}{3}\\vec{AB} - \\frac{1}{3}\\vec{AD} + \\frac{1}{3}\\vec{AA'}$.</p>
+        <p><strong>b)</strong> Do ba vectơ $\\vec{AB}, \\vec{AD}, \\vec{AA'}$ đôi một vuông góc nên:</p>
+        <p>$$DM^2 = |\\vec{DM}|^2 = \\left(\\frac{2}{3}\\right)^2 AB^2 + \\left(-\\frac{1}{3}\\right)^2 AD^2 + \\left(\\frac{1}{3}\\right)^2 AA'^2 = \\frac{4a^2 + b^2 + c^2}{9}$$</p>
+        <p>$$\\Rightarrow DM = \\frac{\\sqrt{4a^2 + b^2 + c^2}}{3}.$$</p>
+      </div>
+    </details>
+
+    <!-- BÀI 7 NÂNG CAO MỚI -->
+    <p><strong>Bài 7 (Vận dụng cao: Tích vô hướng & Góc chéo nhau trong hình chóp).</strong> Cho hình chóp $S.ABC$ có đáy $ABC$ là tam giác đều cạnh $a$, $SA = SB = SC = a\\sqrt{2}$. Gọi $M$ là trung điểm của cạnh bên $SC$, $N$ là trung điểm của cạnh đáy $AB$.</p>
+    <p>a) Tính tích vô hướng $\\vec{SA} \\cdot \\vec{BC}$.</p>
+    <p>b) Tính góc giữa hai đường thẳng $MN$ và $AC$.</p>
+
+    <!-- SVG Hình Bài 7 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- S(190, 25), A(70, 190), B(230, 205), C(310, 155) -->
+        <line x1="70" y1="190" x2="310" y2="155" stroke="#cbd5e1" stroke-dasharray="4,4" stroke-width="1.3" />
+        <line x1="190" y1="25" x2="70" y2="190" stroke="#64748b" stroke-width="1.6" />
+        <line x1="190" y1="25" x2="230" y2="205" stroke="#64748b" stroke-width="1.6" />
+        <line x1="190" y1="25" x2="310" y2="155" stroke="#64748b" stroke-width="1.6" />
+        <line x1="70" y1="190" x2="230" y2="205" stroke="#64748b" stroke-width="1.6" />
+        <line x1="230" y1="205" x2="310" y2="155" stroke="#64748b" stroke-width="1.6" />
+
+        <!-- M trung điểm SC(250, 90) -->
+        <!-- N trung điểm AB(150, 197.5) -->
+        <circle cx="250" cy="90" r="4" fill="#dc2626" /><text x="260" y="90" font-weight="bold" fill="#dc2626">M</text>
+        <circle cx="150" cy="197.5" r="4" fill="#2563eb" /><text x="145" y="215" font-weight="bold" fill="#2563eb">N</text>
+        <line x1="250" y1="90" x2="150" y2="197.5" stroke="#dc2626" stroke-dasharray="4,3" stroke-width="2.5" />
+
+        <circle cx="190" cy="25" r="4" fill="#1e293b" /><text x="185" y="16" font-size="13" font-weight="bold">S</text>
+        <circle cx="70" cy="190" r="4" fill="#1e293b" /><text x="55" y="195" font-size="13" font-weight="bold">A</text>
+        <circle cx="230" cy="205" r="4" fill="#1e293b" /><text x="238" y="215" font-size="13" font-weight="bold">B</text>
+        <circle cx="310" cy="155" r="4" fill="#94a3b8" /><text x="320" y="160" font-size="13" font-weight="bold">C</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 19:</strong> Đoạn thẳng nối hai trung điểm $M$ và $N$ trong hình chóp $S.ABC$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 7</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\vec{SA} \\cdot \\vec{BC} = \\vec{SA} \\cdot (\\vec{SC} - \\vec{SB}) = \\vec{SA} \\cdot \\vec{SC} - \\vec{SA} \\cdot \\vec{SB}$.</p>
+        <p>Vì hình chóp đều có $SA = SB = SC = a\\sqrt{2}$ và $AB = BC = CA = a$ nên $\\triangle SAB = \\triangle SAC \\Rightarrow \\widehat{ASB} = \\widehat{ASC}$.</p>
+        <p>Do đó $\\vec{SA} \\cdot \\vec{SC} = \\vec{SA} \\cdot \\vec{SB} \\Rightarrow \\vec{SA} \\cdot \\vec{BC} = 0$. Vậy $SA \\perp BC$.</p>
+        <p><strong>b)</strong> Ta có $\\vec{MN} = \\vec{SN} - \\vec{SM} = \\frac{1}{2}(\\vec{SA} + \\vec{SB}) - \\frac{1}{2}\\vec{SC} = \\frac{1}{2}(\\vec{SA} + \\vec{SB} - \\vec{SC})$.</p>
+        <p>Tích vô hướng $\\vec{MN} \\cdot \\vec{AC} = \\frac{1}{2}(\\vec{SA} + \\vec{SB} - \\vec{SC}) \\cdot (\\vec{SC} - \\vec{SA})$. Khai triển và thay các giá trị tích vô hướng cạnh bên được:</p>
+        <p>$$\\cos(MN, AC) = \\frac{|\\vec{MN} \\cdot \\vec{AC}|}{|\\vec{MN}| \\cdot |\\vec{AC}|} = \\frac{\\sqrt{2}}{4}.$$</p>
+      </div>
+    </details>
+
+    <!-- BÀI 8 NÂNG CAO MỚI -->
+    <p><strong>Bài 8 (Vận dụng cao: Cân bằng lực không gian 3 chân & Ứng dụng thực tế).</strong> Một chiếc đèn nặng $P = 600\\text{ N}$ được treo cố định tại điểm $O$ bởi ba sợi dây cáp $OA, OB, OC$ có chiều dài bằng nhau và neo vào trần nhà nằm ngang tại ba đỉnh của tam giác đều $ABC$. Góc nghiêng giữa mỗi sợi cáp và mặt phẳng trần nhà là $\\alpha = 45^\\circ$.</p>
+    <p>a) Viết phương trình cân bằng vectơ lực tại điểm $O$.</p>
+    <p>b) Xác định độ lớn lực căng $T$ của mỗi sợi cáp treo.</p>
+
+    <!-- SVG Hình Bài 8 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 240" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr-b8-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+          </marker>
+          <marker id="arr-b8-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+          </marker>
+        </defs>
+
+        <!-- Trần nhà -->
+        <polygon points="40,40 360,40 320,100 80,100" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" />
+        <text x="50" y="55" font-size="12" fill="#64748b" font-style="italic">Mặt phẳng trần nhà</text>
+
+        <!-- Tam giác đều ABC trên trần: A(120, 85), B(280, 85), C(200, 50) -->
+        <circle cx="120" cy="85" r="3.5" fill="#1e293b" /><text x="105" y="90" font-weight="bold">A</text>
+        <circle cx="280" cy="85" r="3.5" fill="#1e293b" /><text x="288" y="90" font-weight="bold">B</text>
+        <circle cx="200" cy="50" r="3.5" fill="#1e293b" /><text x="195" y="42" font-weight="bold">C</text>
+
+        <!-- Điểm treo O(200, 180) -->
+        <circle cx="200" cy="180" r="5" fill="#1e293b" /><text x="212" y="185" font-weight="bold">O (Vật nặng)</text>
+
+        <!-- 3 sợi dây cáp OA, OB, OC -->
+        <line x1="200" y1="180" x2="120" y2="85" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-b8-blue)" />
+        <line x1="200" y1="180" x2="280" y2="85" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-b8-blue)" />
+        <line x1="200" y1="180" x2="200" y2="50" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-b8-blue)" />
+
+        <!-- Trọng lực P hướng xuống -->
+        <line x1="200" y1="180" x2="200" y2="230" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-b8-red)" />
+        <text x="208" y="225" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">P = 600N</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 20:</strong> Cân bằng lực không gian 3D tại điểm treo $O$ của đèn chùm.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 8</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Tại điểm $O$, vật chịu tác dụng của bốn lực: trọng lực $\\vec{P}$ và ba lực căng dây $\\vec{T}_A, \\vec{T}_B, \\vec{T}_C$. Điều kiện cân bằng lực là:</p>
+        <p style="text-align: center;">
+          $$\\vec{T}_A + \\vec{T}_B + \\vec{T}_C + \\vec{P} = \\vec{0} \\iff \\vec{T}_A + \\vec{T}_B + \\vec{T}_C = -\\vec{P}$$
+        </p>
+        <p><strong>b)</strong> Do tính chất đối xứng của tam giác đều $ABC$ và chiều dài 3 sợi dây bằng nhau, độ lớn lực căng của 3 sợi cáp bằng nhau: $T_A = T_B = T_C = T$.</p>
+        <p>Góc nghiêng của sợi dây với mặt trần là $\\alpha = 45^\\circ$, suy ra góc giữa mỗi vectơ lực căng $\\vec{T}$ và phương thẳng đứng là $\\beta = 90^\\circ - 45^\\circ = 45^\\circ$ (hoặc thành phần thẳng đứng là $T \\sin 45^\\circ$).</p>
+        <p>Chiếu phương trình cân bằng lên trục thẳng đứng (hướng lên trên):</p>
+        <p>$$3 T \\sin 45^\\circ = P \\iff 3 T \\cdot \\frac{\\sqrt{2}}{2} = 600$$</p>
+        <p>$$T = \\frac{600 \\times 2}{3\\sqrt{2}} = \\frac{400}{\\sqrt{2}} = 200\\sqrt{2} \\approx 282{,}84\\text{ N}.$$</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 6: Vectơ trong không gian'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Vectơ trong không gian'} — SGK Toán 12 Kết nối tri thức.`}
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương II: Vectơ và hệ tọa độ trong không gian'}
+  activeSlug="chuong-2/bai-6-vecto-trong-khong-gian"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm 10 câu hỏi trắc nghiệm tuyển chọn về Vectơ trong không gian dưới đây để kiểm tra năng lực. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn chọn đáp án.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+    <div set:html={tuLuanHtml} />
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Vectơ không gian</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-1/on-tap-chuong-1/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương I: Ứng dụng đạo hàm</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-2/bai-7-he-toa-do-khong-gian/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 7: Hệ tọa độ trong không gian</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson6JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson6JSXGraph, 100);
+      return;
+    }
+
+    // Board 1: Vectơ hình hộp
+    if (document.getElementById('jxg-board-b6-sec1')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-b6-sec1', { boundingbox: [-4, 6, 6, -4], axis: false, showCopyright: false, showNavigation: false });
+      // Points ABCD
+      const A = b1.create('point', [-2, -2], {name: 'A', color: '#1e3a8a'});
+      const B = b1.create('point', [2, -2], {name: 'B', color: '#1e3a8a'});
+      const D = b1.create('point', [-1, 0], {name: 'D', color: '#1e3a8a'});
+      const C = b1.create('point', [3, 0], {name: 'C', color: '#1e3a8a'});
+      // Points A'B'C'D'
+      const Ap = b1.create('point', [-2, 3], {name: "A'", color: '#2563eb'});
+      const Bp = b1.create('point', [2, 3], {name: "B'", color: '#2563eb'});
+      const Dp = b1.create('point', [-1, 5], {name: "D'", color: '#2563eb'});
+      const Cp = b1.create('point', [3, 5], {name: "C'", color: '#2563eb'});
+      // Segments
+      b1.create('segment', [A, B], {strokeColor: '#64748b'});
+      b1.create('segment', [B, C], {strokeColor: '#64748b'});
+      b1.create('segment', [C, D], {strokeColor: '#64748b'});
+      b1.create('segment', [D, A], {strokeColor: '#64748b', dash: 2});
+      b1.create('segment', [Ap, Bp], {strokeColor: '#64748b'});
+      b1.create('segment', [Bp, Cp], {strokeColor: '#64748b'});
+      b1.create('segment', [Cp, Dp], {strokeColor: '#64748b'});
+      b1.create('segment', [Dp, Ap], {strokeColor: '#64748b'});
+      b1.create('segment', [A, Ap], {strokeColor: '#64748b'});
+      b1.create('segment', [B, Bp], {strokeColor: '#64748b'});
+      b1.create('segment', [C, Cp], {strokeColor: '#64748b'});
+      b1.create('segment', [D, Dp], {strokeColor: '#64748b', dash: 2});
+      // Vector AC'
+      b1.create('arrow', [A, Cp], {strokeColor: '#dc2626', strokeWidth: 3, name: "AC'"});
+    }
+
+    // Board 2: Quy tắc hình hộp
+    if (document.getElementById('jxg-board-b6-sec2')) {
+      const b2 = JXG.JSXGraph.initBoard('jxg-board-b6-sec2', { boundingbox: [-4, 6, 6, -4], axis: false, showCopyright: false, showNavigation: false });
+      const A = b2.create('point', [-2, -2], {name: 'A', color: '#1e3a8a'});
+      const B = b2.create('point', [2, -2], {name: 'B', color: '#1e3a8a'});
+      const D = b2.create('point', [-1, 0], {name: 'D', color: '#1e3a8a'});
+      const Ap = b2.create('point', [-2, 3], {name: "A'", color: '#2563eb'});
+      const Cp = b2.create('point', [3, 5], {name: "C'", color: '#dc2626'});
+
+      b2.create('arrow', [A, B], {strokeColor: '#2563eb', strokeWidth: 2.5, name: 'AB'});
+      b2.create('arrow', [A, D], {strokeColor: '#16a34a', strokeWidth: 2.5, name: 'AD'});
+      b2.create('arrow', [A, Ap], {strokeColor: '#9333ea', strokeWidth: 2.5, name: "A'A"});
+      b2.create('arrow', [A, Cp], {strokeColor: '#dc2626', strokeWidth: 3, name: "AC' = AB + AD + AA'"});
+    }
+
+    // Board 3: Góc giữa 2 vectơ
+    if (document.getElementById('jxg-board-b6-sec3')) {
+      const b3 = JXG.JSXGraph.initBoard('jxg-board-b6-sec3', { boundingbox: [-3, 5, 5, -3], axis: false, showCopyright: false, showNavigation: false });
+      const O = b3.create('point', [0, 0], {name: 'O', color: '#1e3a8a'});
+      const A = b3.create('point', [3, 1], {name: 'A (u)', color: '#2563eb'});
+      const B = b3.create('point', [1, 4], {name: 'B (v)', color: '#16a34a'});
+      b3.create('arrow', [O, A], {strokeColor: '#2563eb', strokeWidth: 3});
+      b3.create('arrow', [O, B], {strokeColor: '#16a34a', strokeWidth: 3});
+      b3.create('angle', [A, O, B], {name: 'θ', radius: 1, color: '#dc2626'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson6JSXGraph);
+  } else {
+    initLesson6JSXGraph();
+  }
+</script>

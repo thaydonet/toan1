@@ -1,0 +1,596 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-8-bai-30-cong-thuc-nhan-xac-suat.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-8/bai-30-cong-thuc-nhan-xac-suat'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-8/bai-30-cong-thuc-nhan-xac-suat');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-công-thức-nhân-xác-suất-cho-hai-biến-cố-độc-lập",
+    "title": "I. Công thức nhân xác suất cho hai biến cố độc lập",
+    "level": 2
+  },
+  {
+    "id": "ii-mở-rộng-cho-n-biến-cố-độc-lập",
+    "title": "II. Mở rộng cho n biến cố độc lập",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-xác-suất-bằng-công-thức-nhân-trực-tiếp",
+    "title": "🔷 Dạng 1: Công thức nhân xác suất trực tiếp",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-kết-hợp-công-thức-nhân-và-biến-cố-đối",
+    "title": "🔷 Dạng 2: Kết hợp công thức nhân & biến cố đối",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-kết-hợp-công-thức-cộng-và-công-thức-nhân",
+    "title": "🔷 Dạng 3: Kết hợp quy tắc cộng và quy tắc nhân",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-xác-suất-trong-trò-chơi-và-thực-tế",
+    "title": "🔷 Dạng 4: Bài toán trò chơi & Sản xuất thực tế",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-công-thức-nhân-xác-suất-cho-hai-biến-cố-độc-lập">I. Công thức nhân xác suất cho hai biến cố độc lập</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định lí Công thức nhân cho hai biến cố độc lập</div>
+  <div class="content-box__body">
+    <p>Nếu $A$ và $B$ là hai biến cố độc lập thì xác suất để cả $A$ và $B$ đồng thời xảy ra được tính bằng:</p>
+    $$P(A \\cap B) = P(A) \\cdot P(B)$$
+    <p><strong>Dấu hiệu:</strong> Nếu $P(AB) = P(A) \\cdot P(B)$ thì $A$ và $B$ là hai biến cố độc lập.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-mở-rộng-cho-n-biến-cố-độc-lập">II. Mở rộng cho n biến cố độc lập</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Mở rộng cho nhiều biến cố độc lập</div>
+  <div class="content-box__body">
+    <p>Nếu $A_1, A_2, \\dots, A_n$ là các biến cố độc lập thì:</p>
+    $$P(A_1 A_2 \\dots A_n) = P(A_1) \\cdot P(A_2) \\dots P(A_n)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-xác-suất-bằng-công-thức-nhân-trực-tiếp">🔷 Dạng 1: Công thức nhân xác suất trực tiếp</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Xác định các biến cố độc lập $A, B...$.</li>
+      <li>Áp dụng công thức $P(AB) = P(A) \\cdot P(B)$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Hai người A và B độc lập cùng tham gia bắn súng. Xác suất bắn trúng của A là $0.8$, của B là $0.7$. Tính xác suất để cả 2 người cùng bắn trúng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $A$: "A bắn trúng" $\\Rightarrow P(A) = 0.8$.</p>
+        <p>• Gọi $B$: "B bắn trúng" $\\Rightarrow P(B) = 0.7$.</p>
+        <p>• Do A và B bắn độc lập $\\Rightarrow P(AB) = P(A) \\cdot P(B) = 0.8 \\times 0.7 = 0.56$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Gieo một đồng xu cân đối 3 lần liên tiếp. Tính xác suất cả 3 lần xuất hiện mặt sấp.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Do 3 lần gieo độc lập $\\Rightarrow P = \\dfrac{1}{2} \\times \\dfrac{1}{2} \\times \\dfrac{1}{2} = \\dfrac{1}{8} = 0.125$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Xác suất giải đúng bài toán của Nam là $0.9$, của Việt là $0.8$. Hai người giải độc lập. Tính xác suất cả hai đều giải đúng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = 0.9 \\times 0.8 = 0.72$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Gieo 2 súc sắc 6 mặt. Tính xác suất cả 2 súc sắc cùng xuất hiện mặt 6 chấm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = 1/6 \\times 1/6 = 1/36$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-kết-hợp-công-thức-nhân-và-biến-cố-đối">🔷 Dạng 2: Kết hợp công thức nhân & biến cố đối</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Để tính xác suất "có ít nhất một...", ta dùng công thức $P(A) = 1 - P(\\bar{A})$ với $P(\\bar{A}) = P(\\bar{A}_1) \\cdot P(\\bar{A}_2) \\dots$</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Hai xạ thủ bắn độc lập vào một bia. Xác suất trúng của A là $0.8$, B là $0.7$. Tính xác suất có ít nhất 1 người bắn trúng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xác suất A trượt: $P(\\bar{A}) = 1 - 0.8 = 0.2$.</p>
+        <p>• Xác suất B trượt: $P(\\bar{B}) = 1 - 0.7 = 0.3$.</p>
+        <p>• Biến cố đối $\\bar{H}$: "Cả 2 đều trượt" $\\Rightarrow P(\\bar{H}) = P(\\bar{A}) \\cdot P(\\bar{B}) = 0.2 \\times 0.3 = 0.06$.</p>
+        <p>• Xác suất ít nhất 1 người trúng: $P(H) = 1 - 0.06 = 0.94$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1, tính xác suất để A bắn trúng và B bắn trượt.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P(A \\bar{B}) = P(A) \\cdot P(\\bar{B}) = 0.8 \\times (1 - 0.7) = 0.8 \\times 0.3 = 0.24$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Ba động cơ của tàu hoạt động độc lập với xác suất hỏng là $0.1, 0.2, 0.1$. Tính xác suất cả 3 động cơ đều chạy tốt.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = (1 - 0.1)(1 - 0.2)(1 - 0.1) = 0.9 \\times 0.8 \\times 0.9 = 0.648$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Ở Bài tập 2.1, tính xác suất có ít nhất 1 động cơ bị hỏng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = 1 - 0.648 = 0.352$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-kết-hợp-công-thức-cộng-và-công-thức-nhân">🔷 Dạng 3: Kết hợp quy tắc cộng và quy tắc nhân</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Chia trường hợp (quy tắc cộng cho các TH xung khắc), trong mỗi trường hợp dùng quy tắc nhân cho các hành động độc lập.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Hai người A và B bắn độc lập. Xác suất trúng của A là $0.8$, của B là $0.7$. Tính xác suất có đúng 1 người bắn trúng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có 2 trường hợp xung khắc:</p>
+        <p>• TH1: A trúng, B trượt $\\Rightarrow P_1 = 0.8 \\times (1 - 0.7) = 0.8 \\times 0.3 = 0.24$.</p>
+        <p>• TH2: A trượt, B trúng $\\Rightarrow P_2 = (1 - 0.8) \\times 0.7 = 0.2 \\times 0.7 = 0.14$.</p>
+        <p>Xác suất cần tìm $P = P_1 + P_2 = 0.24 + 0.14 = 0.38$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hai mạch điện mắc song song gồm 2 công tắc $K_1$ và $K_2$ hoạt động độc lập. Xác suất $K_1, K_2$ đóng lần lượt là $0.9$ và $0.8$. Tính xác suất mạch điện thông suốt.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Mạch ngắt khi cả 2 công tắc cùng mở $\\Rightarrow P(\\text{ngắt}) = (1-0.9)(1-0.8) = 0.1 \\times 0.2 = 0.02$.</p>
+        <p>Xác suất thông suốt $P = 1 - 0.02 = 0.98$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1, tính xác suất có ít nhất 1 người bắn trượt.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến cố đối: Cả 2 cùng trúng $\\Rightarrow P = 1 - (0.8 \\times 0.7) = 1 - 0.56 = 0.44$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Hai công tắc $K_1, K_2$ mắc nối tiếp. Xác suất đóng lần lượt là $0.9$ và $0.8$. Tính xác suất mạch thông suốt.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nối tiếp nên cả 2 phải cùng đóng $\\Rightarrow P = 0.9 \\times 0.8 = 0.72$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-xác-suất-trong-trò-chơi-và-thực-tế">🔷 Dạng 4: Bài toán trò chơi & Sản xuất thực tế</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Mô hình hóa bài toán thực tế thành dãy các biến cố độc lập và sử dụng công thức nhân xác suất.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tỉ lệ phế phẩm của một máy sản xuất là $5\\%$. Kiểm tra ngẫu nhiên 2 sản phẩm do máy đó sản xuất độc lập. Tính xác suất cả 2 đều là phế phẩm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = 0.05 \\times 0.05 = 0.0025 = 0.25\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1, tính xác suất có ít nhất 1 sản phẩm là thành phẩm (tốt).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến cố đối: Cả 2 đều phế phẩm ($P = 0.0025$). Xác suất cần tìm $P = 1 - 0.0025 = 0.9975 = 99.75\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Một câu hỏi trắc nghiệm có 4 phương án (chỉ 1 đúng). Một học sinh khoanh lụi 3 câu độc lập. Tính xác suất khoanh đúng cả 3 câu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = (1/4)^3 = 1/64$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Ở Bài tập 4.1, tính xác suất học sinh đó sai cả 3 câu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$P = (3/4)^3 = 27/64$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Công thức nhân xác suất (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Phát biểu công thức nhân xác suất cho 2 biến cố độc lập.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$P(AB) = P(A) \\cdot P(B)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho $P(A) = 0.6, P(B) = 0.7$ độc lập. Tính $P(AB)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$0.6 \\times 0.7 = 0.42$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $P(A) = 0.5, P(B) = 0.8$ độc lập. Tính $P(A \\bar{B})$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$0.5 \\times 0.2 = 0.10$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Gieo đồng xu cân đối 4 lần. Tính xác suất cả 4 lần đều ngửa.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$(1/2)^4 = 1/16$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Hai người bắn bia độc lập với xác suất trúng là $0.6$ và $0.9$. Tính xác suất cả hai đều trượt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$0.4 \\times 0.1 = 0.04$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Ở Bài 5, tính xác suất có ít nhất 1 người trúng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$1 - 0.04 = 0.96$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tỉ lệ phế phẩm $2\\%$. Kiểm tra 2 sản phẩm độc lập. Tính xác suất không có phế phẩm nào.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$0.98 \\times 0.98 = 0.9604$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Khoanh ngẫu nhiên 2 câu trắc nghiệm 4 đáp án. Tính xác suất đúng cả 2 câu.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$1/4 \\times 1/4 = 1/16$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Hai hệ thống báo cháy độc lập có xác suất hoạt động $0.95$ và $0.9$. Tính xác suất cả 2 cùng hoạt động.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$0.95 \\times 0.9 = 0.855$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu $A$ và $B$ là hai biến cố xung khắc có $P(A) > 0, P(B) > 0$ thì $A$ và $B$ có độc lập không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không độc lập, vì $P(AB) = 0 \\ne P(A) \\cdot P(B) > 0$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 30: Công thức nhân xác suất'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Công thức nhân xác suất'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VIII: Các quy tắc tính xác suất'}
+  activeSlug="chuong-8/bai-30-cong-thuc-nhan-xac-suat"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Công thức nhân xác suất. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Công thức nhân xác suất</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-8/bai-29-cong-thuc-cong-xac-suat/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 29: Công thức cộng xác suất</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-8/on-tap-chuong-8/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương VIII</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

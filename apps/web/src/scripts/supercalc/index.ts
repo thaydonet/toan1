@@ -11,21 +11,55 @@ import {
   translateMathWithAI,
 } from './ai-translate';
 import { getGeminiUserConfig, saveGeminiUserConfig } from '../../lib/exam/geminiService';
+import { apiRequest } from '../../lib/api-client';
+import { AUTH_UPDATED_EVENT, getStoredUser } from '../../lib/auth';
+import { createHistoryManager } from './history';
+import { buildShareUrl, classifyMathTopic } from './platform-links';
 
 let initialized = false;
+let libsReadyPromise: Promise<void> | null = null;
+let libsLoaded = false;
+
+function ensureLibsReady(): Promise<void> {
+  if (!libsReadyPromise) {
+    libsReadyPromise = Promise.all([loadCore(), loadKatex()])
+      .then(() => {
+        libsLoaded = true;
+      })
+      .catch((err) => {
+        libsReadyPromise = null;
+        throw err;
+      });
+  }
+  return libsReadyPromise;
+}
+
+function scheduleIdlePrefetch() {
+  const ric = (
+    window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void;
+    }
+  ).requestIdleCallback;
+  const run = () => {
+    void ensureLibsReady().catch((e) => {
+      console.error('Không tải trước được thư viện toán:', e);
+    });
+  };
+  if (typeof ric === 'function') {
+    ric(run, { timeout: 1200 });
+  } else {
+    setTimeout(run, 150);
+  }
+}
 
 function scheduleInit() {
   if (initialized) return;
   if (!document.getElementById('chatArea') || !document.getElementById('mathInput')) return;
 
   initialized = true;
-  // Thư viện được bundle cục bộ; nạp song song rồi mới khởi tạo giao diện.
-  Promise.all([loadCore(), loadKatex()])
-    .then(initCalc)
-    .catch((e) => {
-      initialized = false;
-      console.error('Không tải được thư viện toán:', e);
-    });
+  // Khởi tạo giao diện ngay lập tức (0ms) để tối ưu INP/TBT; nạp thư viện toán ở nền.
+  initCalc();
+  scheduleIdlePrefetch();
 }
 
 if (document.readyState === 'loading') {
@@ -51,7 +85,9 @@ const MAX_HISTORY = 50;
 
 function loadViewMode(): ViewMode {
   try {
-    return localStorage.getItem(VIEW_MODE_KEY) === 'steps-first' ? 'steps-first' : 'answer-first';
+    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    if (saved === 'steps-first' || saved === 'hints-only') return saved;
+    return 'answer-first';
   } catch {
     return 'answer-first';
   }
@@ -123,8 +159,144 @@ function initCalc() {
   const aiKeySaveBtn = document.getElementById('aiKeySaveBtn');
   const aiKeyClearBtn = document.getElementById('aiKeyClearBtn');
   const aiModalStatus = document.getElementById('aiModalStatus');
+  const sidebarTabCommands = document.getElementById('sidebarTabCommands');
+  const sidebarTabHistory = document.getElementById('sidebarTabHistory');
+  const sidebarSearchWrap = document.getElementById('sidebarSearchWrap');
+  const sidebarCommandsPane = document.getElementById('sidebarCommandsPane');
+  const sidebarHistoryPane = document.getElementById('sidebarHistoryPane');
+  const histFilterAll = document.getElementById('histFilterAll');
+  const histFilterFav = document.getElementById('histFilterFav');
+  const historySyncStatus = document.getElementById('historySyncStatus');
+  const historyList = document.getElementById('historyList');
+  const assignClassModal = document.getElementById('assignClassModal');
+  const assignClassInput = document.getElementById('assignClassInput') as HTMLInputElement | null;
+  const assignTitleInput = document.getElementById('assignTitleInput') as HTMLInputElement | null;
+  const assignDueInput = document.getElementById('assignDueInput') as HTMLInputElement | null;
+  const assignDescInput = document.getElementById('assignDescInput') as HTMLTextAreaElement | null;
+  const assignSubmitBtn = document.getElementById('assignSubmitBtn') as HTMLButtonElement | null;
+  const assignModalStatus = document.getElementById('assignModalStatus');
 
   if (!chatArea || !input || !sendBtn) return;
+
+  const historyManager = createHistoryManager();
+  let historyFavOnly = false;
+  let pendingAssignUrl = '';
+
+  function canCurrentUserAssign(): boolean {
+    const user = getStoredUser();
+    return Boolean(user && (user.role === 'teacher' || user.role === 'admin'));
+  }
+
+  function renderHistoryPanel() {
+    if (!historyList) return;
+    if (historySyncStatus) {
+      historySyncStatus.textContent = historyManager.isSyncedUser()
+        ? 'Đã đồng bộ với tài khoản TOAN1'
+        : 'Đang lưu cục bộ trên thiết bị (đăng nhập để đồng bộ)';
+    }
+    const items = historyManager.list(historyFavOnly);
+    historyList.innerHTML = '';
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'gm-history-empty';
+      empty.textContent = historyFavOnly
+        ? 'Chưa có bài toán yêu thích nào.'
+        : 'Chưa có lịch sử giải toán.';
+      historyList.appendChild(empty);
+      return;
+    }
+
+    items.forEach((it) => {
+      const row = document.createElement('div');
+      row.className = 'gm-history-item';
+
+      const mainBtn = document.createElement('button');
+      mainBtn.type = 'button';
+      mainBtn.className = 'gm-history-main';
+      const qEl = document.createElement('div');
+      qEl.className = 'gm-history-q';
+      qEl.textContent = it.query;
+      const aEl = document.createElement('div');
+      aEl.className = 'gm-history-a';
+      aEl.textContent = it.resultValue;
+      mainBtn.append(qEl, aEl);
+      mainBtn.addEventListener('click', () => {
+        if (!input) return;
+        input.value = it.query;
+        autoResize();
+        closeMobileDrawer();
+        handleSend();
+      });
+
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = `gm-history-icon${it.isFavorite ? ' is-fav' : ''}`;
+      favBtn.textContent = it.isFavorite ? '★' : '☆';
+      favBtn.title = it.isFavorite ? 'Bỏ yêu thích' : 'Đánh dấu yêu thích';
+      favBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        void historyManager.toggleFavorite(it.id).then((isFav) => {
+          chat.syncFavoriteButton(it.id, isFav);
+          renderHistoryPanel();
+        });
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'gm-history-icon';
+      delBtn.textContent = '🗑';
+      delBtn.title = 'Xóa khỏi lịch sử';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        void historyManager.remove(it.id).then(renderHistoryPanel);
+      });
+
+      row.append(mainBtn, favBtn, delBtn);
+      historyList.appendChild(row);
+    });
+  }
+
+  function recordAndAppendBot(raw: string, result: ReturnType<typeof compute>) {
+    let historyId: string | undefined;
+    if (!result.error) {
+      const meta = classifyMathTopic(raw, result);
+      const saved = historyManager.recordSolve({
+        query: raw,
+        interpretedAs: result.interpretedAs,
+        resultValue: result.value,
+        resultLatex: result.latex,
+        topic: meta.topic,
+      });
+      historyId = saved.id;
+      renderHistoryPanel();
+      chat.appendBotMsg(raw, result, historyId);
+      if (saved.isFavorite) {
+        chat.syncFavoriteButton(saved.id, true);
+      }
+    } else {
+      chat.appendBotMsg(raw, result);
+    }
+    chatArea!.scrollTop = chatArea!.scrollHeight;
+  }
+
+  function openAssignModal(query: string, result: ReturnType<typeof compute>) {
+    if (!assignClassModal) return;
+    pendingAssignUrl = buildShareUrl(query, {
+      origin: window.location.origin,
+      stepsFirst: chat.getViewMode() === 'steps-first',
+    });
+    if (assignTitleInput) assignTitleInput.value = `Luyện giải: ${query.trim()}`.slice(0, 120);
+    if (assignDescInput) {
+      assignDescInput.value = `Bài toán: ${query.trim()}\nMở lời giải tham khảo: ${pendingAssignUrl}${result.value ? `\n(Gợi ý đáp số: ${result.value})` : ''}`;
+    }
+    if (assignModalStatus) assignModalStatus.textContent = '';
+    assignClassModal.hidden = false;
+    assignClassInput?.focus();
+  }
+
+  function closeAssignModal() {
+    if (assignClassModal) assignClassModal.hidden = true;
+  }
 
   const initialViewMode = loadViewMode();
 
@@ -149,14 +321,13 @@ function initCalc() {
       if (tr.supported && tr.command) {
         const solved = compute(tr.command);
         if (!solved.error) {
-          chat.appendBotMsg(raw, {
+          recordAndAppendBot(raw, {
             ...solved,
             interpretedAs: tr.command,
             aiSource: 'llm',
             extractedText: tr.extractedText || undefined,
             aiNote: tr.note || undefined,
           });
-          chatArea!.scrollTop = chatArea!.scrollHeight;
           return;
         }
         chat.appendBotMsg(raw, {
@@ -193,11 +364,111 @@ function initCalc() {
 
   const chat = createChatUI(chatArea, {
     viewMode: initialViewMode,
+    canAssignClass: canCurrentUserAssign(),
     onFillInput: fillInput,
     onRetryWithAi: (rawText: string) => {
       const typingEl = chat.appendTyping('Đang phân tích đề bài bằng AI...');
       void runAiTranslation(rawText, typingEl);
     },
+    onToggleFavorite: (
+      rawText: string,
+      res: ReturnType<typeof compute>,
+      _btn: HTMLButtonElement,
+      historyId?: string,
+    ) => {
+      let id = historyId;
+      if (!id) {
+        const meta = classifyMathTopic(rawText, res);
+        id = historyManager.recordSolve({
+          query: rawText,
+          interpretedAs: res.interpretedAs,
+          resultValue: res.value,
+          resultLatex: res.latex,
+          topic: meta.topic,
+        }).id;
+      }
+      void historyManager.toggleFavorite(id).then((isFav) => {
+        chat.syncFavoriteButton(id!, isFav);
+        renderHistoryPanel();
+      });
+    },
+    onAssignClass: openAssignModal,
+  });
+
+  // Đồng bộ lịch sử khi mở trang hoặc khi trạng thái đăng nhập thay đổi
+  renderHistoryPanel();
+  if (historyManager.isSyncedUser()) {
+    void historyManager.syncWithServer().then(renderHistoryPanel);
+  }
+  window.addEventListener(AUTH_UPDATED_EVENT, () => {
+    chat.setCanAssignClass(canCurrentUserAssign());
+    renderHistoryPanel();
+    if (historyManager.isSyncedUser()) {
+      void historyManager.syncWithServer().then(renderHistoryPanel);
+    }
+  });
+
+  function switchSidebarTab(tab: 'commands' | 'history') {
+    const isHist = tab === 'history';
+    sidebarTabCommands?.classList.toggle('is-active', !isHist);
+    sidebarTabCommands?.setAttribute('aria-selected', !isHist ? 'true' : 'false');
+    sidebarTabHistory?.classList.toggle('is-active', isHist);
+    sidebarTabHistory?.setAttribute('aria-selected', isHist ? 'true' : 'false');
+    if (sidebarSearchWrap) sidebarSearchWrap.hidden = isHist;
+    if (sidebarCommandsPane) sidebarCommandsPane.hidden = isHist;
+    if (sidebarHistoryPane) sidebarHistoryPane.hidden = !isHist;
+    if (isHist) renderHistoryPanel();
+  }
+
+  sidebarTabCommands?.addEventListener('click', () => switchSidebarTab('commands'));
+  sidebarTabHistory?.addEventListener('click', () => switchSidebarTab('history'));
+  histFilterAll?.addEventListener('click', () => {
+    historyFavOnly = false;
+    histFilterAll.classList.add('is-active');
+    histFilterFav?.classList.remove('is-active');
+    renderHistoryPanel();
+  });
+  histFilterFav?.addEventListener('click', () => {
+    historyFavOnly = true;
+    histFilterFav.classList.add('is-active');
+    histFilterAll?.classList.remove('is-active');
+    renderHistoryPanel();
+  });
+
+  assignClassModal?.querySelectorAll('[data-assign-close]').forEach((el) => {
+    el.addEventListener('click', closeAssignModal);
+  });
+  assignSubmitBtn?.addEventListener('click', async () => {
+    const targetClass = assignClassInput?.value.trim() ?? '';
+    const title = assignTitleInput?.value.trim() ?? '';
+    const description = assignDescInput?.value.trim() ?? '';
+    const rawDue = assignDueInput?.value.trim() ?? '';
+    if (!targetClass || !title) {
+      if (assignModalStatus) assignModalStatus.textContent = 'Vui lòng nhập Tên lớp và Tiêu đề.';
+      return;
+    }
+    assignSubmitBtn.disabled = true;
+    if (assignModalStatus) assignModalStatus.textContent = 'Đang gửi bài tập...';
+    try {
+      await apiRequest('/api/v1/admin/assignments', {
+        method: 'POST',
+        body: {
+          assignmentType: 'homework',
+          title,
+          description,
+          targetClass,
+          lessonUrl: pendingAssignUrl,
+          dueAt: rawDue ? new Date(rawDue).toISOString() : undefined,
+        },
+      });
+      if (assignModalStatus) assignModalStatus.textContent = '✅ Đã giao bài cho lớp thành công!';
+      setTimeout(closeAssignModal, 700);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (assignModalStatus) assignModalStatus.textContent = `⚠️ ${msg}`;
+    } finally {
+      assignSubmitBtn.disabled = false;
+    }
   });
 
   function syncAiDot() {
@@ -257,7 +528,9 @@ function initCalc() {
   viewModeSwitch?.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-view-mode]');
     if (!btn) return;
-    const mode: ViewMode = btn.dataset.viewMode === 'steps-first' ? 'steps-first' : 'answer-first';
+    const rawMode = btn.dataset.viewMode;
+    const mode: ViewMode =
+      rawMode === 'steps-first' || rawMode === 'hints-only' ? rawMode : 'answer-first';
     saveViewMode(mode);
     syncViewModeButtons(mode);
     chat.setViewMode(mode);
@@ -298,6 +571,7 @@ function initCalc() {
       chat.appendUserImageMsg(compressed.previewUrl, 'Ảnh đề toán');
       const typingEl = chat.appendTyping('Đang đọc đề từ ảnh...');
       try {
+        await ensureLibsReady();
         const tr = await translateMathWithAI({
           image: { mimeType: compressed.mimeType, data: compressed.data },
         });
@@ -305,14 +579,13 @@ function initCalc() {
         if (tr.supported && tr.command) {
           const solved = compute(tr.command);
           if (!solved.error) {
-            chat.appendBotMsg(tr.extractedText || tr.command, {
+            recordAndAppendBot(tr.extractedText || tr.command, {
               ...solved,
               interpretedAs: tr.command,
               aiSource: 'ocr',
               extractedText: tr.extractedText || undefined,
               aiNote: tr.note || undefined,
             });
-            chatArea.scrollTop = chatArea.scrollHeight;
             return;
           }
           fillInput(tr.command);
@@ -420,25 +693,38 @@ function initCalc() {
     keyboard?.updatePreview();
     input.focus();
 
-    const typingEl = chat.appendTyping();
+    const typingEl = chat.appendTyping(libsLoaded ? '' : 'Đang nạp bộ giải toán...');
 
-    setTimeout(() => {
-      const result = compute(raw);
-      if (result.error && shouldTryAiFallback(raw, result)) {
-        const lbl = typingEl.querySelector('.sc-typing');
-        if (lbl) {
-          const span = document.createElement('span');
-          span.className = 'sc-typing-label';
-          span.textContent = 'Đang phân tích đề bài bằng AI...';
-          lbl.appendChild(span);
+    void (async () => {
+      try {
+        await ensureLibsReady();
+        const result = compute(raw);
+        if (result.error && shouldTryAiFallback(raw, result)) {
+          const lbl = typingEl.querySelector('.sc-typing');
+          if (lbl) {
+            let span = lbl.querySelector<HTMLElement>('.sc-typing-label');
+            if (!span) {
+              span = document.createElement('span');
+              span.className = 'sc-typing-label';
+              lbl.appendChild(span);
+            }
+            span.textContent = 'Đang phân tích đề bài bằng AI...';
+          }
+          void runAiTranslation(raw, typingEl, result);
+          return;
         }
-        void runAiTranslation(raw, typingEl, result);
-        return;
+        typingEl.remove();
+        recordAndAppendBot(raw, result);
+      } catch (err) {
+        typingEl.remove();
+        const msg = err instanceof Error ? err.message : String(err);
+        chat.appendBotMsg(raw, {
+          value: `⚠️ Không tải được bộ giải toán: ${msg}`,
+          error: true,
+        });
+        chatArea.scrollTop = chatArea.scrollHeight;
       }
-      typingEl.remove();
-      chat.appendBotMsg(raw, result);
-      chatArea.scrollTop = chatArea.scrollHeight;
-    }, 180);
+    })();
   }
 
   input.addEventListener('keydown', (e) => {
@@ -579,4 +865,27 @@ function initCalc() {
       insertIntoInput(snippet);
     });
   });
+
+  // Đọc link chia sẻ /giai-toan/?q=... (&mode=steps) khi mở trang
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    const sharedMode = sp.get('mode');
+    if (sharedMode === 'steps') {
+      saveViewMode('steps-first');
+      syncViewModeButtons('steps-first');
+      chat.setViewMode('steps-first');
+    } else if (sharedMode === 'hints') {
+      saveViewMode('hints-only');
+      syncViewModeButtons('hints-only');
+      chat.setViewMode('hints-only');
+    }
+    const sharedQ = sp.get('q')?.trim();
+    if (sharedQ && sharedQ.length <= 500) {
+      input.value = sharedQ;
+      autoResize();
+      handleSend();
+    }
+  } catch {
+    // Bỏ qua nếu URL không hợp lệ
+  }
 }

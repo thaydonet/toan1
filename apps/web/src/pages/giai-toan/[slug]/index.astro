@@ -1,0 +1,163 @@
+---
+import EmbeddedSolver from '../../../components/giai-toan/EmbeddedSolver.astro';
+import {
+  GIAI_TOAN_TOPICS,
+  getGiaiToanTopicBySlug,
+  type GiaiToanTopic,
+} from '../../../data/giai-toan/topics';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+  buildHowToJsonLd,
+  toAbsoluteUrl,
+} from '../../../lib/seo';
+import '../../../styles/giai-toan-gemini.css';
+import '../../../styles/giai-toan-topic.css';
+
+export function getStaticPaths() {
+  return GIAI_TOAN_TOPICS.map((topic) => ({
+    params: { slug: topic.slug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: GiaiToanTopic;
+}
+
+const { topic } = Astro.props;
+const canonicalPath = `/giai-toan/${topic.slug}/`;
+const relatedTopics = topic.relatedSlugs
+  .map((slug) => getGiaiToanTopicBySlug(slug))
+  .filter((item): item is GiaiToanTopic => Boolean(item));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildBreadcrumbJsonLd([
+      { name: 'Trang chủ', path: '/' },
+      { name: 'Giải toán', path: '/giai-toan/' },
+      { name: topic.shortTitle, path: canonicalPath },
+    ]),
+    {
+      '@type': 'WebApplication',
+      name: `${topic.title} — TOAN1.COM`,
+      description: topic.description,
+      url: toAbsoluteUrl(canonicalPath),
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'All',
+      isAccessibleForFree: true,
+      inLanguage: 'vi',
+    },
+    buildHowToJsonLd(topic.howToName, topic.description, topic.howToSteps),
+    buildFaqPageJsonLd(topic.faqs),
+  ],
+};
+---
+
+<BaseLayout
+  title={topic.metaTitle}
+  description={topic.description}
+  keywords={topic.keywords}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <article class="gt-page">
+    <nav class="gt-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Trang chủ</a>
+      <span aria-hidden="true">/</span>
+      <a href="/giai-toan/">Giải toán</a>
+      <span aria-hidden="true">/</span>
+      <span>{topic.shortTitle}</span>
+    </nav>
+
+    <header class="gt-hero">
+      <span class="gt-hero__meta">Máy tính Super · {topic.gradeLabel}</span>
+      <h1>{topic.title}</h1>
+      <p>{topic.description}</p>
+    </header>
+
+    <EmbeddedSolver
+      defaultExpr={topic.defaultExpr}
+      placeholder={topic.placeholder}
+      examples={topic.examples}
+      topicTitle={topic.title}
+    />
+
+    <section class="gt-section">
+      <h2>Lý thuyết &amp; Công thức trọng tâm</h2>
+      <p>{topic.theorySummary}</p>
+      <ul class="gt-formula-list">
+        {topic.formulas.map((formula) => <li>{formula}</li>)}
+      </ul>
+    </section>
+
+    <section class="gt-section">
+      <h2>{topic.howToName}</h2>
+      <ol class="gt-howto-list">
+        {
+          topic.howToSteps.map((step) => (
+            <li>
+              <strong>{step.name}:</strong> {step.text}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="gt-section">
+      <h2>Bài mẫu có lời giải nhanh</h2>
+      <div class="gt-example-grid">
+        {
+          topic.examples.map((ex) => (
+            <div class="gt-example-card">
+              <strong>{ex.label}</strong>
+              <code>{ex.command}</code>
+              {ex.note && <small>{ex.note}</small>}
+              <button type="button" class="gt-try-btn" data-try-example={ex.command}>
+                Thử giải ngay
+              </button>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="gt-section">
+      <h2>Câu hỏi thường gặp</h2>
+      <div class="gt-faq-list">
+        {
+          topic.faqs.map((faq) => (
+            <details class="gt-faq-item">
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="gt-section">
+      <h2>Chuyên đề liên quan</h2>
+      <div class="gt-related-grid">
+        {
+          relatedTopics.map((rel) => (
+            <a class="gt-related-link" href={`/giai-toan/${rel.slug}/`}>
+              <strong>{rel.shortTitle}</strong>
+              <span>{rel.gradeLabel}</span>
+            </a>
+          ))
+        }
+      </div>
+      <div class="gt-cta-row" style="margin-top: 1rem;">
+        <a class="gt-cta-btn gt-cta-btn--primary" href="/giai-toan/">
+          ✦ Mở Máy tính Super đầy đủ
+        </a>
+        <a class="gt-cta-btn" href={topic.practiceUrl}>
+          🎯 {topic.practiceLabel}
+        </a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

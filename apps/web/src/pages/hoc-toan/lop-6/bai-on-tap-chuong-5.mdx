@@ -1,0 +1,408 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Ôn tập chương 5 - Toán 6"
+description: "Ôn tập toàn bộ kiến thức chương 5 Toán 6 KNTT về tính đối xứng"
+grade: "Lớp 6"
+chapter: "Chương V: Tính đối xứng của hình phẳng trong tự nhiên"
+currentSlug: "lop6/bai-on-tap-chuong-5"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong5DoiXungInteractive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong5DoiXungInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Hình nào có trục đối xứng?",
+    option_a: "Hình tam giác đều",
+    option_b: "Hình bất kỳ",
+    option_c: "Hình không đều",
+    option_d: "Hình vô định",
+    correct_option: "A",
+    explanation: "Hình tam giác đều có 3 trục đối xứng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình vuông có bao nhiêu trục đối xứng?",
+    option_a: "$4$",
+    option_b: "$2$",
+    option_c: "$3$",
+    option_d: "$1$",
+    correct_option: "A",
+    explanation: "Hình vuông có 4 trục đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình chữ nhật có bao nhiêu trục đối xứng?",
+    option_a: "$2$",
+    option_b: "$4$",
+    option_c: "$1$",
+    option_d: "$3$",
+    correct_option: "A",
+    explanation: "Hình chữ nhật có 2 trục đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình tròn có bao nhiêu trục đối xứng?",
+    option_a: "Vô số",
+    option_b: "$1$",
+    option_c: "$2$",
+    option_d: "$4$",
+    correct_option: "A",
+    explanation: "Hình tròn có vô số trục đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình nào có tâm đối xứng?",
+    option_a: "Hình vuông",
+    option_b: "Hình tam giác",
+    option_c: "Hình thang",
+    option_d: "Hình bất kỳ",
+    correct_option: "A",
+    explanation: "Hình vuông có tâm đối xứng là giao điểm 2 đường chéo.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình tròn có tâm đối xứng không?",
+    option_a: "Có",
+    option_b: "Không",
+    option_c: "Không xác định",
+    option_d: "Tùy trường hợp",
+    correct_option: "A",
+    explanation: "Hình tròn có tâm đối xứng là tâm của hình tròn.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình tam giác đều có tâm đối xứng không?",
+    option_a: "Không",
+    option_b: "Có",
+    option_c: "Không xác định",
+    option_d: "Tùy trường hợp",
+    correct_option: "A",
+    explanation: "Hình tam giác đều không có tâm đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình lục giác đều có bao nhiêu trục đối xứng?",
+    option_a: "$6$",
+    option_b: "$3$",
+    option_c: "$4$",
+    option_d: "$2$",
+    correct_option: "A",
+    explanation: "Hình lục giác đều có 6 trục đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  // ─── Phần 2: MSQ (2 câu) ───────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những hình nào sau đây vừa có trục đối xứng vừa có tâm đối xứng?",
+    option_a: "Hình vuông",
+    option_b: "Hình chữ nhật",
+    option_c: "Hình thang cân",
+    option_d: "Hình thoi",
+    correct_option: "A,B,D",
+    explanation: "Hình vuông, chữ nhật, thoi vừa có trục vừa có tâm. Thang cân chỉ có trục, không có tâm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những chữ cái nào sau đây có cả trục đối xứng và tâm đối xứng?",
+    option_a: "O",
+    option_b: "H",
+    option_c: "X",
+    option_d: "N",
+    correct_option: "A,C",
+    explanation: "Chữ O có vô số trục + tâm. Chữ X có 2 trục + tâm. Chữ H có 2 trục nhưng không có tâm. Chữ N có tâm nhưng không có trục.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  // ─── Phần 3: SA (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Hình thoi có bao nhiêu trục đối xứng?",
+    correct_option: "2",
+    explanation: "Hình thoi có 2 trục đối xứng là hai đường chéo.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Hình vuông có tâm đối xứng không? Nếu có, đó là điểm nào?",
+    correct_option: "Có, là giao điểm hai đường chéo",
+    explanation: "Hình vuông có tâm đối xứng là giao điểm hai đường chéo.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Ôn tập chương 5 — Tính đối xứng</h3>
+
+Chương 5 giới thiệu khái niệm đối xứng - một tính chất quan trọng của các hình hình học và xuất hiện nhiều trong tự nhiên.
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🪞</div>
+    <strong>Trục đối xứng</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Đối xứng qua đường thẳng</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🎯</div>
+    <strong>Tâm đối xứng</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Đối xứng qua điểm</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🌿</div>
+    <strong>Tự nhiên</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Đối xứng trong tự nhiên</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="ly-thuyet">📖 I. LÝ THUYẾT</h3>
+
+<h4 id="truc-doi-xung">1. Hình có trục đối xứng</h4>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Một hình có trục đối xứng nếu tồn tại một đường thẳng sao cho khi gập hình theo đường thẳng đó, hai nửa hình trùng khít với nhau.
+
+**Trục đối xứng:** Đường thẳng đó gọi là trục đối xứng.
+
+</div>
+
+**Số trục đối xứng của các hình:**
+- Hình tam giác đều: 3 trục
+- Hình vuông: 4 trục
+- Hình chữ nhật: 2 trục
+- Hình thoi: 2 trục
+- Hình tròn: Vô số trục
+- Hình lục giác đều: 6 trục
+
+<h4 id="tam-doi-xung">2. Hình có tâm đối xứng</h4>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Một hình có tâm đối xứng nếu tồn tại một điểm sao cho khi quay hình 180° quanh điểm đó, hình trùng khít với chính nó.
+
+**Tâm đối xứng:** Điểm đó gọi là tâm đối xứng.
+
+</div>
+
+**Các hình có tâm đối xứng:**
+- Hình vuông (tâm là giao điểm 2 đường chéo)
+- Hình chữ nhật (tâm là giao điểm 2 đường chéo)
+- Hình thoi (tâm là giao điểm 2 đường chéo)
+- Hình tròn (tâm là tâm của hình tròn)
+- Hình lục giác đều (tâm là tâm của hình)
+
+**Các hình KHÔNG có tâm đối xứng:**
+- Hình tam giác (kể cả tam giác đều)
+- Hình thang
+
+<h4 id="doi-xung-tu-nhien">3. Đối xứng trong tự nhiên</h4>
+
+**Ví dụ:**
+- Cánh bướm: đối xứng qua trục
+- Hoa: thường có trục đối xứng
+- Lá cây: thường có trục đối xứng
+- Cơ thể con người: gần như đối xứng
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap">📝 II. LUYỆN TẬP - TRẮC NGHIỆM</h3>
+
+<OnTapChuong5DoiXungInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 III. VẬN DỤNG THỰC TẾ</h3>
+
+**📝 Bài toán 1:** Cho hình vuông ABCD.
+
+a) Hình vuông có bao nhiêu trục đối xứng?
+
+b) Hình vuông có tâm đối xứng không?
+
+c) Nếu vẽ 2 đường chéo, chúng có tính chất gì?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Hình vuông có $4$ trục đối xứng.
+
+b) Có tâm đối xứng (giao điểm 2 đường chéo).
+
+c) 2 đường chéo bằng nhau, vuông góc, cắt nhau tại trung điểm.
+
+</div>
+
+**📝 Bài toán 2:** Quan sát các hình sau trong tự nhiên:
+
+a) Cánh bướm có đối xứng không?
+
+b) Hoa hướng dương có đối xứng không?
+
+c) Lá cây có đối xứng không?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Có, cánh bướm có trục đối xứng.
+
+b) Có, hoa hướng dương có trục đối xứng.
+
+c) Có, lá cây thường có trục đối xứng.
+
+</div>
+
+**📝 Bài toán 3:** Cho hình chữ nhật có chiều dài $12$ cm, chiều rộng $8$ cm.
+
+a) Vẽ hình chữ nhật và tất cả các trục đối xứng.
+
+b) Xác định tâm đối xứng của hình chữ nhật.
+
+c) Hình chữ nhật có mấy trục đối xứng?
+
+<div style="background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Hình chữ nhật có 2 trục đối xứng: đường thẳng đi qua trung điểm 2 cặp cạnh đối.
+
+b) Tâm đối xứng O là giao điểm hai đường chéo.
+
+c) Hình chữ nhật có $2$ trục đối xứng.
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+<h3 id="ghi-nho">💡 Những điều cần ghi nhớ</h3>
+
+- **Trục đối xứng:** Đường thẳng mà khi gập hình theo đó, 2 nửa trùng khít
+- **Tâm đối xứng:** Điểm mà khi quay hình 180°, hình trùng khít với chính nó
+- **Hình vuông:** 4 trục đối xứng, có tâm đối xứng
+- **Hình chữ nhật:** 2 trục đối xứng, có tâm đối xứng
+- **Hình tam giác đều:** 3 trục đối xứng, KHÔNG có tâm đối xứng
+- **Hình tròn:** Vô số trục đối xứng, có tâm đối xứng
+- **Đối xứng trong tự nhiên:** Xuất hiện ở cánh bướm, hoa, lá cây, v.v.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ - Nhận biết):** Hình tam giác đều có bao nhiêu trục đối xứng?
+
+**Bài 2 (Dễ - Nhận biết):** Hình vuông có bao nhiêu trục đối xứng?
+
+**Bài 3 (Dễ - Nhận biết):** Hình tròn có bao nhiêu trục đối xứng?
+
+**Bài 4 (Dễ - Nhận biết):** Hình vuông có tâm đối xứng không?
+
+**Bài 5 (Thông hiểu):** Trong các chữ cái A, H, O, S, N, chữ nào có trục đối xứng? Chữ nào có tâm đối xứng?
+
+**Bài 6 (Thông hiểu):** Hình thang cân có trục đối xứng không? Có tâm đối xứng không?
+
+**Bài 7 (Thông hiểu):** Hình nào vừa có trục đối xứng vừa có tâm đối xứng? Cho 3 ví dụ.
+
+**Bài 8 (Vận dụng):** Tìm 3 hình ảnh trong thực tế có trục đối xứng và 3 hình ảnh có tâm đối xứng.
+
+**Bài 9 (Vận dụng):** Cho hình vuông ABCD cạnh $6$ cm. Vẽ tất cả các trục đối xứng và xác định tâm đối xứng.
+
+**Bài 10 (Vận dụng cao):** Chứng minh rằng hình bình hành có tâm đối xứng nhưng không có trục đối xứng.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:** Tam giác đều có $3$ trục đối xứng.
+
+---
+
+**Bài 2:** Hình vuông có $4$ trục đối xứng.
+
+---
+
+**Bài 3:** Hình tròn có vô số trục đối xứng.
+
+---
+
+**Bài 4:** Có, hình vuông có tâm đối xứng là giao điểm hai đường chéo.
+
+---
+
+**Bài 5:**
+- Có trục đối xứng: A, H, O
+- Có tâm đối xứng: O, S, N
+- O có cả hai.
+
+---
+
+**Bài 6:** Hình thang cân có $1$ trục đối xứng (đường qua trung điểm hai đáy) nhưng KHÔNG có tâm đối xứng.
+
+---
+
+**Bài 7:** Ví dụ: hình vuông (4 trục + tâm), hình chữ nhật (2 trục + tâm), hình thoi (2 trục + tâm), hình tròn (vô số trục + tâm).
+
+---
+
+**Bài 8:** Có trục: cánh bướm, chiếc lá, mặt người. Có tâm: hoa văn trang trí, biển báo, logo.
+
+---
+
+**Bài 9:**
+- 4 trục đối xứng: 2 đường chéo và 2 đường qua trung điểm các cặp cạnh đối.
+- Tâm đối xứng O là giao điểm hai đường chéo.
+
+---
+
+**Bài 10:** Hình bình hành ABCD có giao điểm O hai đường chéo là tâm đối xứng (quay 180° thì A↔C, B↔D). Tuy nhiên, đường chéo không phải trục đối xứng vì khi gập theo đường chéo, hai nửa hình không trùng khít (trừ trường hợp đặc biệt là hình thoi, hình vuông).
+
+</div>
+</details>

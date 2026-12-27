@@ -1,0 +1,637 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-9-on-tap-chuong-9.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-9/on-tap-chuong-9'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-9/on-tap-chuong-9');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-tóm-tắt-kiến-thức-trọng-tâm-chương-ix",
+    "title": "I. Tóm tắt kiến thức trọng tâm Chương IX",
+    "level": 2
+  },
+  {
+    "id": "ii-tổng-hợp-công-thức-đạo-hàm",
+    "title": "II. Tổng hợp công thức đạo hàm",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-đạo-hàm-của-các-hàm-số-sơ-cấp-và-hàm-hợp",
+    "title": "🔷 Dạng 1: Tính đạo hàm các hàm số",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-viết-phương-trình-tiếp-tuyến-của-đồ-thị-hàm-số",
+    "title": "🔷 Dạng 2: Viết phương trình tiếp tuyến",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-giải-phương-trình-bất-phương-trình-liên-quan-đến-đạo-hàm",
+    "title": "🔷 Dạng 3: Giải PT, BPT liên quan đến đạo hàm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-chuyển-động-vận-tốc-và-gia-tốc",
+    "title": "🔷 Dạng 4: Bài toán vận tốc & gia tốc tức thời",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Ôn tập tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-kiến-thức-trọng-tâm-chương-ix">I. Tóm tắt kiến thức trọng tâm Chương IX</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Các nội dung cốt lõi của Chương IX</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Định nghĩa:</strong> $f'(x_0) = \\lim_{x \\to x_0} \\dfrac{f(x) - f(x_0)}{x - x_0}$.</li>
+      <li><strong>Ý nghĩa hình học:</strong> $k = f'(x_0)$ là hệ số góc tiếp tuyến. PTTT: $y = f'(x_0)(x - x_0) + y_0$.</li>
+      <li><strong>Ý nghĩa vật lí:</strong> $v(t) = s'(t)$ (vận tốc tức thời), $a(t) = v'(t) = s''(t)$ (gia tốc tức thời).</li>
+      <li><strong>Các quy tắc:</strong> $(u \\pm v)' = u' \\pm v'$, $(uv)' = u'v + uv'$, $(u/v)' = \\dfrac{u'v - uv'}{v^2}$.</li>
+      <li><strong>Hàm hợp:</strong> $y'_x = y'_u \\cdot u'_x$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tổng-hợp-công-thức-đạo-hàm">II. Tổng hợp công thức đạo hàm</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Bảng tổng hợp đạo hàm các hàm số cơ bản & hàm hợp</div>
+  <div class="content-box__body">
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:center; font-size:0.9rem;">
+        <thead>
+          <tr style="background:rgba(37,99,235,0.1);">
+            <th style="padding:6px; border:1px solid #cbd5e1;">Hàm sơ cấp</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">Đạo hàm</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">Hàm hợp $u(x)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">Đạo hàm hàm hợp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$x^n$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$n x^{n-1}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$u^n$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$n u^{n-1} \\cdot u'$</td>
+          </tr>
+          <tr style="background:rgba(0,0,0,0.02);">
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\sqrt{x}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\dfrac{1}{2\\sqrt{x}}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\sqrt{u}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\dfrac{u'}{2\\sqrt{u}}$</td>
+          </tr>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\sin x$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\cos x$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\sin u$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$u' \\cos u$</td>
+          </tr>
+          <tr style="background:rgba(0,0,0,0.02);">
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\cos x$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$-\\sin x$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\cos u$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$-u' \\sin u$</td>
+          </tr>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\tan x$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\dfrac{1}{\\cos^2 x}$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\tan u$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\dfrac{u'}{\\cos^2 u}$</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-đạo-hàm-của-các-hàm-số-sơ-cấp-và-hàm-hợp">🔷 Dạng 1: Tính đạo hàm các hàm số</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng linh hoạt các quy tắc tổng, hiệu, tích, thương và quy tắc đạo hàm hàm hợp.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm của $y = (x^2 + 1)^3$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 3(x^2 + 1)^2 (2x) = 6x(x^2 + 1)^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm của $y = \\dfrac{x^2 - x + 1}{x + 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = \\dfrac{(2x-1)(x+1) - (x^2-x+1)(1)}{(x+1)^2} = \\dfrac{2x^2 + x - 1 - x^2 + x - 1}{(x+1)^2} = \\dfrac{x^2 + 2x - 2}{(x+1)^2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm của $y = \\sqrt{2x^2 + 3}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = \\dfrac{4x}{2\\sqrt{2x^2+3}} = \\dfrac{2x}{\\sqrt{2x^2+3}}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tính đạo hàm của $y = \\sin^2(3x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = 2 \\sin(3x) \\cdot 3\\cos(3x) = 3 \\sin(6x)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-viết-phương-trình-tiếp-tuyến-của-đồ-thị-hàm-số">🔷 Dạng 2: Viết phương trình tiếp tuyến</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Dùng $y = f'(x_0)(x - x_0) + y_0$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Viết PTTT của đồ thị $y = x^3 - 3x^2 + 2$ tại điểm có hoành độ $x_0 = 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y(1) = 0 \\Rightarrow M_0(1; 0)$.</p>
+        <p>• $y' = 3x^2 - 6x \\Rightarrow k = y'(1) = -3$.</p>
+        <p>• PTTT: $y = -3(x - 1) + 0 \\Leftrightarrow y = -3x + 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Viết PTTT của $y = x^2 - 4x + 1$ biết tiếp tuyến vuông góc với $y = -\\dfrac{1}{2}x + 3$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vuông góc $\\Rightarrow k = 2$.</p>
+        <p>• $2x_0 - 4 = 2 \\Leftrightarrow x_0 = 3 \\Rightarrow y_0 = -2$.</p>
+        <p>• PTTT: $y = 2(x - 3) - 2 \\Leftrightarrow y = 2x - 8$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Viết PTTT của $y = \\dfrac{x+2}{x-1}$ tại điểm có tung độ $y_0 = 4$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{x+2}{x-1} = 4 \\Leftrightarrow x+2 = 4x-4 \\Leftrightarrow x_0 = 2$. $y' = \\dfrac{-3}{(x-1)^2} \\Rightarrow k = -3 \\Rightarrow y = -3(x-2)+4 = -3x + 10$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tìm hệ số góc tiếp tuyến nhỏ nhất của đồ thị $y = x^3 - 3x^2 + 5x - 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$k = y' = 3x^2 - 6x + 5 = 3(x-1)^2 + 2 \\ge 2 \\Rightarrow k_{\\min} = 2$ tại $x_0 = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-giải-phương-trình-bất-phương-trình-liên-quan-đến-đạo-hàm">🔷 Dạng 3: Giải PT, BPT liên quan đến đạo hàm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Tính $y'$ hoặc $y''$ rồi giải phương trình hoặc bất phương trình đại số.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Giải bất phương trình $y' + y'' \\ge 0$ với $y = x^3 - 3x^2 + 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = 3x^2 - 6x$. $y'' = 6x - 6$.</p>
+        <p>• $y' + y'' = 3x^2 - 6 \\ge 0 \\Leftrightarrow x^2 \\ge 2 \\Leftrightarrow x \\le -\\sqrt{2}$ hoặc $x \\ge \\sqrt{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $y' = 0$ với $y = \\sin 2x - 2\\sin x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $y' = 2\\cos 2x - 2\\cos x = 0 \\Leftrightarrow \\cos 2x = \\cos x \\Leftrightarrow 2x = \\pm x + k2\\pi$.</p>
+        <p>• $x = k2\\pi$ hoặc $x = \\dfrac{k2\\pi}{3}$ ($k \\in \\mathbb{Z}$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Giải bất phương trình $y' > 0$ với $y = \\dfrac{1}{3}x^3 - x^2 - 3x + 2$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$y' = x^2 - 2x - 3 > 0 \\Leftrightarrow x < -1$ hoặc $x > 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để $f'(x) \\ge 0, \\forall x \\in \\mathbb{R}$ biết $f(x) = \\dfrac{1}{3}x^3 - mx^2 + 4x - 1$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$f'(x) = x^2 - 2mx + 4 \\ge 0 \\Leftrightarrow \\Delta' = m^2 - 4 \\le 0 \\Leftrightarrow -2 \\le m \\le 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-chuyển-động-vận-tốc-và-gia-tốc">🔷 Dạng 4: Bài toán vận tốc & gia tốc tức thời</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>$v(t) = s'(t)$ và $a(t) = s''(t)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một chuyển động có $s(t) = 2t^3 - 9t^2 + 12t$ (m). Tìm vận tốc lớn nhất trong khoảng thời gian $t \\in [0; 3]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $v(t) = 6t^2 - 18t + 12$.</p>
+        <p>• Trên $[0; 3]$: $v(0) = 12, v(1.5) = -1.5, v(3) = 12 \\Rightarrow v_{\\max} = 12$ m/s.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính gia tốc tại thời điểm vật đạt vận tốc lớn nhất ở Ví dụ 1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tại $t = 3$: $a(3) = v'(3) = 12(3) - 18 = 18 \\text{ m/s}^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Phương trình chuyển động $s(t) = -t^3 + 9t^2 + 1$. Vận tốc đạt cực đại tại thời điểm nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$v(t) = -3t^2 + 18t = -3(t-3)^2 + 27 \\le 27 \\Rightarrow v_{\\max} = 27$ m/s tại $t = 3$ s.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Gia tốc của vật ở Bài tập 4.1 tại thời điểm đạt vận tốc cực đại bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$a(3) = v'(3) = -6(3) + 18 = 0 \\text{ m/s}^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Ôn tập tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận ôn tập tổng hợp Chương IX (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Tính đạo hàm của $y = 3x^4 - 5x^2 + 2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$12x^3 - 10x$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tính đạo hàm của $y = \\dfrac{2x-1}{x+3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{7}{(x+3)^2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tính đạo hàm của $y = (x^3 + 2)^4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$12x^2(x^3+2)^3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính đạo hàm của $y = \\sin(4x)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$4\\cos(4x)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Viết PTTT của $y = x^2 - 2x$ tại $x_0 = 3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$y_0 = 3, y' = 2x-2 \\Rightarrow k = 4 \\Rightarrow y = 4x - 9$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính đạo hàm cấp hai của $y = x^4 - 3x^2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$12x^2 - 6$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho $s(t) = t^3 - 3t^2 + 5t$. Tính gia tốc tại $t = 2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$v(t) = 3t^2-6t+5 \\Rightarrow a(t) = 6t-6 \\Rightarrow a(2) = 6$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Nêu mối liên hệ giữa $v(t), a(t)$ và $s(t)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$v(t) = s'(t), a(t) = v'(t) = s''(t)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Giải phương trình $y' = 0$ với $y = x^3 - 12x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$3x^2 - 12 = 0 \\Leftrightarrow x = \\pm 2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu tiếp tuyến song song với $y = 3x - 1$ thì hệ số góc tiếp tuyến $k$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$k = 3$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập Chương IX: Đạo hàm'}
+  description={`Lý thuyết tổng hợp và bài tập có lời giải ${lesson?.title || 'Ôn tập Chương 9'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương IX: Đạo hàm'}
+  activeSlug="chuong-9/on-tap-chuong-9"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Chương IX. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương IX</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-9/bai-33-dao-ham-cap-hai/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 33: Đạo hàm cấp hai</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-1-phep-bien-hinh/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 1: Phép biến hình</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

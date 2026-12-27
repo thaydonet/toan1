@@ -1,0 +1,686 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuyen-de-chuyen-de-1-bai-2-phan-bo-nhi-thuc.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-2-phan-bo-nhi-thuc'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-2-phan-bo-nhi-thuc');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Phân bố nhị thức", "level": 2 },
+  { "id": "1-phep-thu-bernoulli", "title": "1. Phép thử Bernoulli & Định nghĩa", "level": 3 },
+  { "id": "2-cong-thuc-nhic-thuc", "title": "2. Công thức xác suất Phân bố Nhị thức B(n, p)", "level": 3 },
+  { "id": "3-cac-dai-luong-dac-trung", "title": "3. Kỳ vọng E(X) = np & Phương sai V(X) = np(1-p)", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Nhận biết phép thử Bernoulli & X ~ B(n, p)", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Tính xác suất P(X = k) bằng công thức Bernoulli", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tính xác suất tích lũy P(X >= k) hoặc P(X <= k)", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Tính kỳ vọng E(X), phương sai V(X) và độ lệch chuẩn", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Tìm số phép thử n tối thiểu để đạt xác suất cho trước", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán ứng dụng kiểm định sản phẩm & sinh học", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Phân bố nhị thức</h2>
+
+<h3 id="1-phep-thu-bernoulli">1. Phép thử Bernoulli & Định nghĩa</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phép thử Bernoulli</div>
+  <div class="content-box__body">
+    <p>Phép thử chỉ có hai kết quả có thể xảy ra: **Thành công (T)** với xác suất $p$ hoặc **Thất bại (F)** với xác suất $q = 1 - p$ ($0 < p < 1$).</p>
+    <p>Một chuỗi $n$ phép thử Bernoulli độc lập được gọi là dãy phép thử Bernoulli.</p>
+  </div>
+</div>
+
+<h3 id="2-cong-thuc-nhic-thuc">2. Công thức xác suất Phân bố Nhị thức B(n, p)</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phân bố Nhị thức $B(n, p)$</div>
+  <div class="content-box__body">
+    <p>Gọi $X$ là số lần thành công trong $n$ phép thử Bernoulli độc lập. Ta nói $X$ có **phân bố nhị thức** với hai tham số $n$ và $p$, ký hiệu $X \\sim B(n, p)$.</p>
+    <p>Xác suất để có đúng $k$ lần thành công được tính theo công thức Bernoulli:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #059669;">$$P(X = k) = C_n^k p^k (1-p)^{n-k} \\quad (k = 0, 1, 2, \\dots, n)$$</p>
+  </div>
+</div>
+
+<h3 id="3-cac-dai-luong-dac-trung">3. Kỳ vọng E(X) = np & Phương sai V(X) = np(1-p)</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các đại lượng đặc trưng của Phân bố Nhị thức</div>
+  <div class="content-box__body">
+    <ul>
+      <li>**Kỳ vọng (Trung bình):** $E(X) = n p$.</li>
+      <li>**Phương sai:** $V(X) = n p (1 - p) = n p q$.</li>
+      <li>**Độ lệch chuẩn:** $\\sigma(X) = \\sqrt{n p (1-p)}$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây mô phỏng hình dạng phân bố nhị thức $B(n, p)$ khi $n = 10, p = 0.5$ (hình chuông đối xứng).</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-binom" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Phân bố nhị thức B(10, 0.5) đạt đỉnh cực đại tại k = 5.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Nhận biết phép thử Bernoulli & X ~ B(n, p)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Kiểm tra 3 điều kiện: (1) Số lần thực hiện $n$ cố định; (2) Các lần thử độc lập; (3) Mỗi lần chỉ có 2 kết quả với xác suất $p$ không đổi.</p>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Nhận biết gieo súc sắc có phải phân bố nhị thức không)</div>
+  <div class="content-box__body">
+    <p>Gieo 1 con súc sắc 5 lần. Gọi $X$ là số lần xuất hiện mặt 6 chấm. Hỏi $X$ có phân bố nhị thức không? Xác định tham số $n, p$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phép thử gieo súc sắc 5 lần độc lập ($n = 5$).</p>
+        <p>• Mỗi lần gieo chỉ có 2 kết quả: "Mặt 6 chấm" (Thành công, $p = 1/6$) hoặc "Không ra mặt 6 chấm" ($q = 5/6$).</p>
+        <p>• Vậy $X$ tuân theo phân bố nhị thức $X \\sim B(5; 1/6)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Bắn đạn độc lập vào mục tiêu)</div>
+  <div class="content-box__body">
+    <p>Một xạ thủ bắn 8 phát đạn độc lập vào bia, xác suất trúng mỗi phát là 0,7. Gọi $Y$ là số phát trúng bia. Xác định phân bố của $Y$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Dãy 8 phép thử độc lập ($n = 8$), xác suất trúng $p = 0,7$ không đổi.</p>
+        <p>• Do đó $Y \\sim B(8; 0,7)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Phân biệt trường hợp rút không hoàn lại)</div>
+  <div class="content-box__body">
+    <p>Một hộp có 6 bi đỏ và 4 bi xanh. Rút 3 bi lần lượt không hoàn lại. Gọi $Z$ là số bi đỏ rút được. $Z$ có phân bố nhị thức không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì rút **không hoàn lại** nên số bi trong hộp thay đổi sau mỗi lần rút, dẫn tới các lần rút **không độc lập** và xác suất rút bi đỏ $p$ thay đổi.</p>
+        <p>• Kết luận: $Z$ **không phải** biến ngẫu nhiên nhị thức.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Tính xác suất P(X = k) bằng công thức Bernoulli</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Áp dụng công thức $P(X = k) = C_n^k p^k (1-p)^{n-k}$. Thay $n, p, k$ vào tính toán số học hoặc bấm máy tính.</p>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tính xác suất đúng k câu trong bài thi trắc nghiệm)</div>
+  <div class="content-box__body">
+    <p>Bài thi gồm 5 câu trắc nghiệm (mỗi câu 4 phương án, 1 đúng). Học sinh khoanh bừa. Tính xác suất học sinh đó trả lời đúng 3 câu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\sim B(5; 0,25)$.</p>
+        <p>• $P(X = 3) = C_5^3 (0,25)^3 (0,75)^{5-3} = 10 \\times 0,015625 \\times 0,5625 = 0,08789$ (tức khoảng 8,79%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Tính xác suất 2 lần ra mặt 6 chấm khi gieo 6 lần)</div>
+  <div class="content-box__body">
+    <p>Gieo 6 lần một con súc sắc cân đối. Tính xác suất để ra đúng 2 lần mặt 6 chấm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\sim B(6; 1/6)$.</p>
+        <p>• $P(X = 2) = C_6^2 \\left(\\frac{1}{6}\\right)^2 \\left(\\frac{5}{6}\\right)^4 = 15 \\times \\frac{1}{36} \\times \\frac{625}{1296} = \\frac{3125}{15552} \\approx 0,2009$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Bài toán sinh con trai/con gái trong gia đình)</div>
+  <div class="content-box__body">
+    <p>Xác suất sinh con trai là 0,51. Một gia đình có 4 đứa con. Tính xác suất gia đình đó có đúng 2 con trai.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\sim B(4; 0,51)$.</p>
+        <p>• $P(X = 2) = C_4^2 (0,51)^2 (0,49)^2 = 6 \\times 0,2601 \\times 0,2401 \\approx 0,3747$ (tức 37,47%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tính xác suất tích lũy P(X >= k) hoặc P(X <= k)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Ít nhất k lần $P(X \\ge k)$:</strong> Cộng tổng $\\sum_{i=k}^n P(X = i)$ hoặc dùng biến cố đối $1 - P(X < k)$.</li>
+      <li><strong>Nhiều nhất k lần $P(X \\le k)$:</strong> Cộng tổng $\\sum_{i=0}^k P(X = i)$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tính xác suất ít nhất 1 lần thành công)</div>
+  <div class="content-box__body">
+    <p>Một xạ thủ bắn 4 phát đạn độc lập, xác suất trúng mỗi phát là 0,8. Tính xác suất xạ thủ đó bắn trúng mục tiêu ít nhất 1 phát.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\sim B(4; 0,8)$. Biến cố đối là "trượt cả 4 phát" $X = 0$.</p>
+        <p>• $P(X = 0) = (1 - 0,8)^4 = (0,2)^4 = 0,0016$.</p>
+        <p>• $P(X \\ge 1) = 1 - P(X = 0) = 1 - 0,0016 = 0,9984$ (tức 99,84%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Tính xác suất đỗ bài kiểm tra có từ 3 câu đúng trở lên)</div>
+  <div class="content-box__body">
+    <p>Một bài thi gồm 4 câu trắc nghiệm (mỗi câu 4 phương án, 1 đúng). Học sinh làm bừa. Học sinh đỗ nếu đúng từ 3 câu trở lên. Tính xác suất đỗ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(X \\ge 3) = P(X = 3) + P(X = 4)$.</p>
+        <p>• $P(X = 3) = C_4^3 (0,25)^3 (0,75)^1 = 4 \\times 0,015625 \\times 0,75 = 0,046875$.</p>
+        <p>• $P(X = 4) = C_4^4 (0,25)^4 (0,75)^0 = (0,25)^4 = 0,00390625$.</p>
+        <p>• $P(X \\ge 3) = 0,046875 + 0,00390625 = 0,05078125$ (tức khoảng 5,08%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Xác suất có không quá 1 phế phẩm khi kiểm tra 5 sản phẩm)</div>
+  <div class="content-box__body">
+    <p>Tỷ lệ phế phẩm của dây chuyền là 4%. Kiểm tra 5 sản phẩm ngẫu nhiên. Tính xác suất lô hàng có không quá 1 phế phẩm ($X \\le 1$).</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(X \\le 1) = P(X = 0) + P(X = 1)$.</p>
+        <p>• $P(X = 0) = (0,96)^5 \\approx 0,81537$.</p>
+        <p>• $P(X = 1) = C_5^1 (0,04)^1 (0,96)^4 = 5 \\times 0,04 \\times 0,84934 = 0,16987$.</p>
+        <p>• $P(X \\le 1) = 0,81537 + 0,16987 = 0,98524$ (tức 98,52%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Tính kỳ vọng E(X), phương sai V(X) và độ lệch chuẩn</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Sử dụng trực tiếp $E(X) = np$, $V(X) = np(1-p)$ và $\\sigma(X) = \\sqrt{np(1-p)}$. Không cần lập bảng phân bố xác suất rườm rà!</p>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tính các đại lượng đặc trưng của X ~ B(100; 0.2))</div>
+  <div class="content-box__body">
+    <p>Cho $X \\sim B(100; 0,2)$. Tính $E(X), V(X)$ và $\\sigma(X)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Kỳ vọng: $E(X) = np = 100 \\times 0,2 = 20$.</p>
+        <p>• Phương sai: $V(X) = np(1-p) = 100 \\times 0,2 \\times 0,8 = 16$.</p>
+        <p>• Độ lệch chuẩn: $\\sigma(X) = \\sqrt{16} = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Xác định tham số n, p từ E(X) và V(X))</div>
+  <div class="content-box__body">
+    <p>Biết $X \\sim B(n, p)$ có $E(X) = 6$ và $V(X) = 2,4$. Tìm $n$ và $p$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ta có $\\frac{V(X)}{E(X)} = \\frac{np(1-p)}{np} = 1 - p = \\frac{2,4}{6} = 0,4 \\Rightarrow p = 0,6$.</p>
+        <p>• $np = 6 \\Rightarrow n(0,6) = 6 \\Rightarrow n = 10$.</p>
+        <p>• Kết luận: $X \\sim B(10; 0,6)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Kỳ vọng số sản phẩm hỏng của đơn hàng lớn)</div>
+  <div class="content-box__body">
+    <p>Một công ty nhập 500 bóng đèn, tỷ lệ lỗi nhà sản xuất là 1%. Tìm số bóng đèn hỏng trung bình và độ lệch chuẩn của số bóng hỏng.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X) = 500 \\times 0,01 = 5$ bóng hỏng.</p>
+        <p>• $V(X) = 500 \\times 0,01 \\times 0,99 = 4,95 \\Rightarrow \\sigma(X) = \\sqrt{4,95} \\approx 2,22$ bóng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Tìm số phép thử n tối thiểu để đạt xác suất cho trước</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Yêu cầu:</strong> $P(X \\ge 1) \\ge \\alpha \\Leftrightarrow 1 - (1-p)^n \\ge \\alpha \\Leftrightarrow (1-p)^n \\le 1 - \\alpha$.</li>
+      <li><strong>Giải bất phương trình mũ:</strong> $n \\ge \\log_{1-p}(1 - \\alpha) = \\frac{\\ln(1-\\alpha)}{\\ln(1-p)}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Số phát bắn tối thiểu để có ít nhất 1 phát trúng >= 99%)</div>
+  <div class="content-box__body">
+    <p>Một xạ thủ có xác suất trúng mỗi phát là 0,4. Hỏi xạ thủ đó cần bắn tối thiểu bao nhiêu phát để xác suất trúng mục tiêu ít nhất 1 phát đạt từ 99% trở lên?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $P(X \\ge 1) = 1 - (1 - 0,4)^n = 1 - (0,6)^n \\ge 0,99$.</p>
+        <p>• $(0,6)^n \\le 0,01 \\Leftrightarrow n \\ge \\log_{0,6}(0,01) = \\frac{\\ln(0,01)}{\\ln(0,6)} \\approx 9,015$.</p>
+        <p>• Vì $n \\in \\mathbb{N}^*$ nên xạ thủ cần bắn tối thiểu $n = 10$ phát đạn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Số hạt giống cần gieo để có ít nhất 1 hạt nảy mầm)</div>
+  <div class="content-box__body">
+    <p>Tỷ lệ nảy mầm của hạt giống là 80% ($p = 0,8$). Hỏi cần gieo tối thiểu bao nhiêu hạt để xác suất có ít nhất 1 hạt nảy mầm đạt từ 99,9% trở lên?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $1 - (0,2)^n \\ge 0,999 \\Leftrightarrow (0,2)^n \\le 0,001$.</p>
+        <p>• $n \\ge \\log_{0,2}(0,001) = \\frac{\\ln(0,001)}{\\ln(0,2)} = 4,29$.</p>
+        <p>• Cần gieo tối thiểu $n = 5$ hạt giống.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Số lượt thử chìa khóa mở cửa)</div>
+  <div class="content-box__body">
+    <p>Mỗi lần bấm chìa khóa từ xa có xác suất mở được cửa là 0,3. Cần bấm tối thiểu bao nhiêu lần để cửa mở thành công ít nhất 1 lần với xác suất không dưới 95%?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $1 - (0,7)^n \\ge 0,95 \\Leftrightarrow (0,7)^n \\le 0,05 \\Rightarrow n \\ge \\frac{\\ln(0,05)}{\\ln(0,7)} \\approx 8,39$.</p>
+        <p>• Cần bấm tối thiểu $n = 9$ lần.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán ứng dụng kiểm định sản phẩm & sinh học</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Áp dụng phân bố nhị thức vào quy trình lấy mẫu kiểm định lô hàng (AQL), ước tính tỷ lệ cá trong hồ, di truyền học Mendel.</p>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Kiểm định chất lượng nghiệm thu lô hàng AQL)</div>
+  <div class="content-box__body">
+    <p>Một lô hàng được nghiệm thu nếu kiểm tra ngẫu nhiên 10 sản phẩm mà có không quá 1 phế phẩm. Biết tỷ lệ phế phẩm thực tế của lô hàng là 5%. Tính xác suất lô hàng được nghiệm thu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\sim B(10; 0,05)$. Lô hàng được nghiệm thu khi $X \\le 1$.</p>
+        <p>• $P(X = 0) = (0,95)^{10} \\approx 0,5987$.</p>
+        <p>• $P(X = 1) = C_{10}^1 (0,05)^1 (0,95)^9 = 10 \\times 0,05 \\times 0,6302 = 0,3151$.</p>
+        <p>• $P(X \\le 1) = 0,5987 + 0,3151 = 0,9138$ (tức 91,38%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Ứng dụng di truyền học Mendel)</div>
+  <div class="content-box__body">
+    <p>Theo định luật Mendel, xác suất sinh con hoa đỏ ở thế hệ F2 khi lai hai cây hoa hồng dị hợp là $3/4$. Lai 6 cây hoa hồng F2, tính xác suất thu được 4 cây hoa đỏ.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\sim B(6; 0,75)$.</p>
+        <p>• $P(X = 4) = C_6^4 (0,75)^4 (0,25)^2 = 15 \\times 0,3164 \\times 0,0625 \\approx 0,2966$ (tức 29,66%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Ước tính số lượng cá đánh bắt trong hồ)</div>
+  <div class="content-box__body">
+    <p>Người ta đánh bắt 100 con cá, đánh dấu rồi thả lại vào hồ. Hôm sau đánh bắt 20 con cá độc lập. Biết tỷ lệ cá đánh dấu trong hồ là 10%. Tính xác suất bắt được 2 con cá có đánh dấu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $X \\sim B(20; 0,10)$.</p>
+        <p>• $P(X = 2) = C_{20}^2 (0,10)^2 (0,90)^{18} = 190 \\times 0,01 \\times 0,1501 \\approx 0,2852$ (tức 28,52%).</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Phân bố nhị thức (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Cho $X \\sim B(8; 0,3)$.</p>
+    <p>a) Tính $P(X = 3)$.</p>
+    <p>b) Tính $E(X), V(X)$ và $\\sigma(X)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(X = 3) = C_8^3 (0,3)^3 (0,7)^5 = 56 \\times 0,027 \\times 0,16807 \\approx 0,2541$.</p>
+        <p>b) $E(X) = 8 \\times 0,3 = 2,4$; $V(X) = 8 \\times 0,3 \\times 0,7 = 1,68 \\Rightarrow \\sigma(X) \\approx 1,296$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Bài thi trắc nghiệm).</strong> Một đề thi gồm 10 câu trắc nghiệm (mỗi câu 4 phương án, 1 đúng). Học sinh làm ngẫu nhiên.</p>
+    <p>a) Tính xác suất học sinh đúng 5 câu.</p>
+    <p>b) Tính xác suất học sinh đúng ít nhất 1 câu.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $P(X = 5) = C_{10}^5 (0,25)^5 (0,75)^5 = 252 \\times 0,00097656 \\times 0,2373 \\approx 0,0584$.</p>
+        <p>b) $P(X \\ge 1) = 1 - (0,75)^{10} \\approx 1 - 0,0563 = 0,9437$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Tìm n tối thiểu).</strong> Xác suất bắn trúng mục tiêu của một khẩu pháo là 0,3. Cần bắn ít nhất bao nhiêu quả đạn để mục tiêu bị trúng ít nhất 1 quả với xác suất lớn hơn 95%?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $1 - (0,7)^n > 0,95 \\Leftrightarrow (0,7)^n < 0,05 \\Rightarrow n > \\frac{\\ln(0,05)}{\\ln(0,7)} \\approx 8,39$.</p>
+        <p>• Cần bắn tối thiểu 9 quả đạn.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Tìm giá trị k có xác suất lớn nhất).</strong> Cho $X \\sim B(15; 0,4)$. Giá trị $k$ nào có xác suất $P(X = k)$ đạt giá trị lớn nhất?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số $k_0$ thỏa mãn: $(n+1)p - 1 \\le k_0 \\le (n+1)p$.</p>
+        <p>• $(15+1)0,4 - 1 \\le k_0 \\le (15+1)0,4 \\Leftrightarrow 5,4 \\le k_0 \\le 6,4 \\Rightarrow k_0 = 6$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Nông nghiệp).</strong> Gieo 100 hạt giống ngô với tỷ lệ nảy mầm 90%. Tìm kỳ vọng và phương sai của số hạt ngô nảy mầm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $E(X) = 100 \\times 0,9 = 90$ hạt.</p>
+        <p>• $V(X) = 100 \\times 0,9 \\times 0,1 = 9 \\Rightarrow \\sigma(X) = 3$ hạt.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Chuyên đề 1 - Bài 2: Phân bố nhị thức'}
+  description="Lý thuyết chi tiết chuẩn SGK Chuyên đề Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chuyên đề 1: Biến ngẫu nhiên rời rạc và các đại lượng đặc trưng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-2-phan-bo-nhi-thuc"
+  heroFrom="#047857"
+  heroTo="#059669"
+  heroAccent="#6ee7b7"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#6ee7b7; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Phân bố nhị thức</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-1-bai-1-bien-ngau-nhien-roi-rac/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 1: Biến ngẫu nhiên rời rạc</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuyen-de/chuyen-de-2-bai-3-quy-hoach-tuyen-tinh/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 3: Quy hoạch tuyến tính</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initChuyenDe1Bai2JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initChuyenDe1Bai2JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-binom')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-binom', {
+        boundingbox: [-1, 0.3, 11, -0.05],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      // Binomial B(10, 0.5) probabilities
+      const p = [0.001, 0.010, 0.044, 0.117, 0.205, 0.246, 0.205, 0.117, 0.044, 0.010, 0.001];
+      for (let k = 0; k <= 10; k++) {
+        b.create('polygon', [[k - 0.2, 0], [k + 0.2, 0], [k + 0.2, p[k]], [k - 0.2, p[k]]], {
+          fillColor: '#059669',
+          strokeColor: '#047857',
+          fillOpacity: 0.6
+        });
+      }
+
+      b.create('text', [3.5, 0.27, 'B(10, 0.5) - Đỉnh tại k = 5'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#059669'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initChuyenDe1Bai2JSXGraph);
+  } else {
+    initChuyenDe1Bai2JSXGraph();
+  }
+</script>

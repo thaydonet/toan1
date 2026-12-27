@@ -1,0 +1,273 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-8-bai-23-quy-tac-dem.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-8/bai-23-quy-tac-dem'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-8/bai-23-quy-tac-dem');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-quy-tắc-cộng", "title": "1. Quy tắc cộng", "level": 3 },
+  { "id": "2-quy-tắc-nhân", "title": "2. Quy tắc nhân", "level": 3 },
+  { "id": "3-sơ-đồ-cây", "title": "3. Sơ đồ cây", "level": 3 },
+  { "id": "-dạng-1-áp-dụng-quy-tắc-cộng", "title": "🔷 Dạng 1: Áp dụng Quy tắc cộng", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-áp-dụng-quy-tắc-nhân", "title": "🔷 Dạng 2: Áp dụng Quy tắc nhân", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-bài-toán-đếm-lập-số-tự-nhiên", "title": "🔷 Dạng 3: Bài toán lập số tự nhiên", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-quy-tắc-cộng">1. Quy tắc cộng</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Phát biểu Quy tắc cộng</div>
+  <div class="content-box__body">
+    <p>• Giả sử một công việc có thể được thực hiện theo một trong hai <strong>phương án độc lập</strong> (không giao nhau):</p>
+    <ul>
+      <li>Phương án thứ nhất có $m$ cách thực hiện.</li>
+      <li>Phương án thứ hai có $n$ cách thực hiện.</li>
+    </ul>
+    <p>• Khi đó, công việc có thể được thực hiện bởi:</p>
+    <p style="text-align: center;">$m + n \\quad \\text{cách}$.</p>
+  </div>
+</div>
+
+<h3 id="2-quy-tắc-nhân">2. Quy tắc nhân</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Phát biểu Quy tắc nhân</div>
+  <div class="content-box__body">
+    <p>• Giả sử một công việc bao gồm hai <strong>công đoạn liên tiếp</strong>:</p>
+    <ul>
+      <li>Công đoạn thứ nhất có $m$ cách thực hiện.</li>
+      <li>Ứng với mỗi cách thực hiện công đoạn thứ nhất, có $n$ cách thực hiện công đoạn thứ hai.</li>
+    </ul>
+    <p>• Khi đó, công việc có thể được thực hiện bởi:</p>
+    <p style="text-align: center;">$m \\times n \\quad \\text{cách}$.</p>
+  </div>
+</div>
+
+<h3 id="3-sơ-đồ-cây">3. Sơ đồ cây</h3>
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Ý nghĩa của Sơ đồ cây</div>
+  <div class="content-box__body">
+    <p>• Sơ đồ cây là sơ đồ minh họa hình ảnh đồ họa các phương án hoặc công đoạn của một quy trình chọn lựa.</p>
+    <p>• Giúp liệt kê và đếm đầy đủ các khả năng mà không bị bỏ sót hoặc lặp lại.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-áp-dụng-quy-tắc-cộng">🔷 Dạng 1: Áp dụng Quy tắc cộng</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Trên kệ sách có 5 cuốn sách Toán khác nhau và 4 cuốn sách Văn khác nhau. Bạn An muốn chọn 1 cuốn sách để đọc. Hỏi An có bao nhiêu cách chọn?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Việc chọn 1 cuốn sách có thể thực hiện theo 2 phương án độc lập:</p>
+        <p>• Phương án 1: Chọn 1 cuốn sách Toán (có 5 cách).</p>
+        <p>• Phương án 2: Chọn 1 cuốn sách Văn (có 4 cách).</p>
+        <p>Áp dụng quy tắc cộng, tổng số cách chọn là $5 + 4 = 9$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Một nhà hàng phục vụ thực đơn gồm 6 món hải sản và 8 món gia cầm. Một du khách muốn chọn đúng 1 món ăn. Có bao nhiêu lựa chọn?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Chọn 1 món hải sản: 6 cách.</p>
+        <p>• Chọn 1 món gia cầm: 8 cách.</p>
+        <p>Theo quy tắc cộng, số cách chọn là $6 + 8 = 14$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-áp-dụng-quy-tắc-nhân">🔷 Dạng 2: Áp dụng Quy tắc nhân</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Bạn Bình có 4 chiếc áo sơ mi khác màu và 3 chiếc quần tây khác màu. Hỏi Bình có bao nhiêu cách chọn 1 bộ quần áo (gồm 1 áo và 1 quần)?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Việc chọn bộ quần áo gồm 2 công đoạn liên tiếp:</p>
+        <p>• Công đoạn 1: Chọn 1 áo (có 4 cách).</p>
+        <p>• Công đoạn 2: Chọn 1 quần (có 3 cách).</p>
+        <p>Áp dụng quy tắc nhân, tổng số cách chọn là $4 \\times 3 = 12$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Từ thành phố A đến B có 3 con đường, từ B đến C có 4 con đường. Hỏi có bao nhiêu cách đi từ A đến C qua B?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Công đoạn 1: Đi từ A đến B (3 cách).</p>
+        <p>• Công đoạn 2: Đi từ B đến C (4 cách).</p>
+        <p>Số cách đi từ A đến C qua B là $3 \\times 4 = 12$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-bài-toán-đếm-lập-số-tự-nhiên">🔷 Dạng 3: Bài toán lập số tự nhiên</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Từ các chữ số $1, 2, 3, 4, 5$, có thể lập được bao nhiêu số tự nhiên có 3 chữ số khác nhau?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Gọi số cần lập là $\\overline{abc}$ ($a \\ne b \\ne c$):</p>
+        <p>• $a$ có 5 cách chọn (từ $\\{1, 2, 3, 4, 5\\}$).</p>
+        <p>• $b$ có 4 cách chọn (khác $a$).</p>
+        <p>• $c$ có 3 cách chọn (khác $a$ và $b$).</p>
+        <p>Số lượng các số thỏa mãn là $5 \\times 4 \\times 3 = 60$ số.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Từ các chữ số $0, 1, 2, 3, 4$, có thể lập được bao nhiêu số tự nhiên chẵn có 3 chữ số khác nhau?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Gọi số cần lập là $\\overline{abc}$ ($a \\ne 0$):</p>
+        <p>• TH1: $c = 0$ (1 cách). $a$ có 4 cách (chọn từ $\\{1,2,3,4\\}$), $b$ có 3 cách $\\implies 1 \\times 4 \\times 3 = 12$ số.</p>
+        <p>• TH2: $c \\in \\{2, 4\\}$ (2 cách). $a$ có 3 cách (khác $0$ và khác $c$), $b$ có 3 cách $\\implies 2 \\times 3 \\times 3 = 18$ số.</p>
+        <p>Tổng số cách lập là $12 + 18 = 30$ số chẵn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Quy tắc đếm</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Một lớp học có 20 học sinh nam và 15 học sinh nữ.</p>
+    <p>a) Hỏi có bao nhiêu cách chọn 1 học sinh đại diện cho lớp?</p>
+    <p>b) Hỏi có bao nhiêu cách chọn 1 đôi nam nữ để tham gia hội thi văn nghệ?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Áp dụng quy tắc cộng: Chọn 1 học sinh (nam hoặc nữ) có $20 + 15 = 35$ cách.</p>
+        <p>b) Áp dụng quy tắc nhân: Chọn 1 nam (20 cách) và 1 nữ (15 cách) có $20 \\times 15 = 300$ cách.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 23: Quy tắc đếm'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Quy tắc đếm'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VIII: Đại số tổ hợp'}
+  activeSlug="chuong-8/bai-23-quy-tac-dem"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Quy tắc đếm. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Quy tắc đếm</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-7/on-tap-chuong-7/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 7</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-8/bai-24-hoan-vi-chinh-hop-to-hop/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 24: Hoán vị, chỉnh hợp và tổ hợp</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,635 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-1-bai-6-phep-vi-tu.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-1-bai-6-phep-vi-tu'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-1-bai-6-phep-vi-tu');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-phép-vị-tự",
+    "title": "I. Định nghĩa phép vị tự",
+    "level": 2
+  },
+  {
+    "id": "ii-tính-chất-của-phép-vị-tự",
+    "title": "II. Tính chất của phép vị tự",
+    "level": 2
+  },
+  {
+    "id": "iii-tâm-vị-tự-của-hai-đường-tròn",
+    "title": "III. Tâm vị tự của hai đường tròn",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-xác-định-tọa-độ-ảnh-của-một-điểm-qua-phép-vị-tự",
+    "title": "🔷 Dạng 1: Tìm tọa độ ảnh của điểm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-phương-trình-ảnh-của-đường-thẳng-qua-phép-vị-tự",
+    "title": "🔷 Dạng 2: Tìm phương trình ảnh của đường thẳng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tìm-phương-trình-ảnh-của-đường-tròn-qua-phép-vị-tự",
+    "title": "🔷 Dạng 3: Tìm phương trình ảnh của đường tròn",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tìm-tâm-vị-tự-và-bài-toán-tập-hợp-điểm",
+    "title": "🔷 Dạng 4: Tìm tâm vị tự & Bài toán tập hợp điểm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-phép-vị-tự">I. Định nghĩa phép vị tự</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Phép vị tự</div>
+  <div class="content-box__body">
+    <p>Cho điểm $O$ cố định và số thực $k \\ne 0$. Phép biến hình biến mỗi điểm $M$ thành điểm $M'$ sao cho $\\vec{OM'} = k \\vec{OM}$ được gọi là <strong>phép vị tự</strong> tâm $O$ tỉ số $k$, kí hiệu $V_{(O, k)}$.</p>
+    $$V_{(O, k)}(M) = M' \\Leftrightarrow \\vec{OM'} = k \\vec{OM}$$
+    <ul>
+      <li>$O$ là <strong>tâm vị tự</strong>, $k$ là <strong>tỉ số vị tự</strong>.</li>
+      <li>$V_{(O, 1)}$ là phép đồng nhất; $V_{(O, -1)}$ là phép đối xứng tâm $O$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tính-chất-của-phép-vị-tự">II. Tính chất của phép vị tự</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các tính chất cơ bản</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Nếu $V_{(O, k)}(M) = M'$ và $V_{(O, k)}(N) = N'$ thì $\\vec{M'N'} = k \\vec{MN}$ và $M'N' = |k| MN$.</li>
+      <li>Biến 3 điểm thẳng hàng thành 3 điểm thẳng hàng và bảo toàn thứ tự giữa chúng.</li>
+      <li>Biến một đường thẳng thành đường thẳng song song hoặc trùng với nó.</li>
+      <li>Biến một góc thành góc bằng nó.</li>
+      <li>Biến tam giác thành tam giác đồng dạng với tỉ số đồng dạng là $|k|$.</li>
+      <li>Biến đường tròn bán kính $R$ thành đường tròn bán kính $R' = |k| R$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tâm-vị-tự-của-hai-đường-tròn">III. Tâm vị tự của hai đường tròn</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Biểu thức tọa độ phép vị tự</div>
+  <div class="content-box__body">
+    <p>Trong mặt phẳng $Oxy$, cho điểm $I(x_0; y_0)$ và điểm $M(x; y)$. Ảnh $M'(x'; y') = V_{(I, k)}(M)$ thỏa mãn:</p>
+    $$\\begin{cases} x' - x_0 = k(x - x_0) \\\\ y' - y_0 = k(y - y_0) \\end{cases} \\Leftrightarrow \\begin{cases} x' = kx + (1-k)x_0 \\\\ y' = ky + (1-k)y_0 \\end{cases}$$
+    <p>Đặc biệt với tâm $O(0; 0)$: $\\begin{cases} x' = kx \\\\ y' = ky \\end{cases}$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-tọa-độ-ảnh-của-một-điểm-qua-phép-vị-tự">🔷 Dạng 1: Tìm tọa độ ảnh của điểm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Dùng công thức $\\vec{IM'} = k \\vec{IM} \\Rightarrow x' - x_I = k(x - x_I)$ và $y' - y_I = k(y - y_I)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $A(2; -4)$. Tìm tọa độ $A' = V_{(O, -2)}(A)$ với $O(0; 0)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x' = -2(2) = -4$.</p>
+        <p>• $y' = -2(-4) = 8$.</p>
+        <p>• Vậy $A'(-4; 8)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $I(1; 2)$ và $B(3; 5)$. Tìm $B' = V_{(I, 3)}(B)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x' - 1 = 3(3 - 1) = 6 \\Rightarrow x' = 7$.</p>
+        <p>• $y' - 2 = 3(5 - 2) = 9 \\Rightarrow y' = 11$.</p>
+        <p>• Vậy $B'(7; 11)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho $M(-3; 6)$. Tìm $M' = V_{(O, 1/3)}(M)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$M'(-1; 2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tìm $N$ biết $V_{(I, -2)}(N) = N'(5; 1)$ với $I(1; 3)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$5 - 1 = -2(x_N - 1) \\Rightarrow x_N = -1$; $1 - 3 = -2(y_N - 3) \\Rightarrow y_N = 4 \\Rightarrow N(-1; 4)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-phương-trình-ảnh-của-đường-thẳng-qua-phép-vị-tự">🔷 Dạng 2: Tìm phương trình ảnh của đường thẳng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>• Đường thẳng $d'$ song song hoặc trùng với $d \\Rightarrow$ có dạng $Ax + By + C' = 0$.</p>
+    <p>• Lấy 1 điểm $A \\in d \\Rightarrow A' = V_{(I, k)}(A) \\in d'$ để tìm $C'$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình đường thẳng $d'$ là ảnh của $d: 2x - y + 3 = 0$ qua $V_{(O, 2)}$ với $O(0; 0)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x' = 2x \\Rightarrow x = x'/2; y' = 2y \\Rightarrow y = y'/2$.</p>
+        <p>• Thế vào $d$: $2(x'/2) - (y'/2) + 3 = 0 \\Leftrightarrow x' - y'/2 + 3 = 0 \\Leftrightarrow 2x' - y' + 6 = 0$.</p>
+        <p>• Vậy $d': 2x - y + 6 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm phương trình ảnh của $d: 3x + 4y - 1 = 0$ qua $V_{(I, -3)}$ với $I(1; -1)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $d' // d \\Rightarrow d': 3x + 4y + C' = 0$.</p>
+        <p>• Lấy $A(-1; 1) \\in d$. $A' = V_{(I, -3)}(A) \\Rightarrow x' - 1 = -3(-1 - 1) = 6 \\Rightarrow x' = 7$. $y' + 1 = -3(1 + 1) = -6 \\Rightarrow y' = -7 \\Rightarrow A'(7; -7)$.</p>
+        <p>• Thế $A'$ vào $d'$: $3(7) + 4(-7) + C' = 0 \\Leftrightarrow 21 - 28 + C' = 0 \\Rightarrow C' = 7$.</p>
+        <p>• Vậy $d': 3x + 4y + 7 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $d: x - 2y + 4 = 0$ qua $V_{(O, -1/2)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$x = -2x', y = -2y' \\Rightarrow -2x' + 4y' + 4 = 0 \\Leftrightarrow x' - 2y' - 2 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Khi nào ảnh của đường thẳng $d$ qua phép vị tự $V_{(O, k)}$ trùng với $d$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khi đường thẳng $d$ đi qua tâm vị tự $O$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tìm-phương-trình-ảnh-của-đường-tròn-qua-phép-vị-tự">🔷 Dạng 3: Tìm phương trình ảnh của đường tròn</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Đường tròn $(C)$ có tâm $J(a; b)$, bán kính $R$.</li>
+      <li>Tâm ảnh $J' = V_{(O, k)}(J)$. Bán kính ảnh $R' = |k| R$.</li>
+      <li>Viết phương trình $(C'): (x - x_{J'})^2 + (y - y_{J'})^2 = (R')^2$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho đường tròn $(C): (x - 2)^2 + (y + 1)^2 = 4$. Tìm ảnh $(C')$ qua $V_{(O, 3)}$ với $O(0; 0)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $J(2; -1)$, bán kính $R = 2$.</p>
+        <p>• $J' = V_{(O, 3)}(J) = (6; -3)$. Bán kính $R' = |3| \\times 2 = 6$.</p>
+        <p>• Phương trình $(C'): (x - 6)^2 + (y + 3)^2 = 36$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tìm $(C')$ là ảnh của $(C): x^2 + y^2 - 4x + 2y - 4 = 0$ qua $V_{(I, -2)}$ với $I(1; 1)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $J(2; -1), R = 3$.</p>
+        <p>• $x_{J'} - 1 = -2(2 - 1) = -2 \\Rightarrow x_{J'} = -1$. $y_{J'} - 1 = -2(-1 - 1) = 4 \\Rightarrow y_{J'} = 5 \\Rightarrow J'(-1; 5)$.</p>
+        <p>• $R' = |-2| \\times 3 = 6$.</p>
+        <p>• $(C'): (x + 1)^2 + (y - 5)^2 = 36$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tìm ảnh của $(x-1)^2 + (y-2)^2 = 9$ qua $V_{(O, -3)}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$J'( -3; -6), R' = 9 \\Rightarrow (x+3)^2 + (y+6)^2 = 81$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Diện tích đường tròn biến đổi thế nào qua $V_{(O, k)}$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Diện tích tăng lên $k^2$ lần ($S' = k^2 S$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tìm-tâm-vị-tự-và-bài-toán-tập-hợp-điểm">🔷 Dạng 4: Tìm tâm vị tự & Bài toán tập hợp điểm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Hai đường tròn bất kì luôn có 2 tâm vị tự (tâm vị tự trong và tâm vị tự ngoài) trừ trường hợp đồng tâm.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tìm tâm vị tự ngoài của hai đường tròn $(C_1): (x - 1)^2 + y^2 = 4$ và $(C_2): (x - 4)^2 + y^2 = 16$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $I_1(1; 0), R_1 = 2; I_2(4; 0), R_2 = 4$.</p>
+        <p>• Tỉ số vị tự ngoài $k = \\dfrac{R_2}{R_1} = 2$.</p>
+        <p>• Tâm vị tự $K$ thỏa mãn $\\vec{KI_2} = 2 \\vec{KI_1} \\Leftrightarrow (4 - x_K) = 2(1 - x_K) \\Leftrightarrow x_K = -2$.</p>
+        <p>• Vậy tâm vị tự ngoài là $K(-2; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Ở Ví dụ 1, tìm tâm vị tự trong của hai đường tròn.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tỉ số vị tự trong $k = -\\dfrac{R_2}{R_1} = -2$.</p>
+        <p>• $\\vec{K'I_2} = -2 \\vec{K'I_1} \\Leftrightarrow (4 - x) = -2(1 - x) \\Leftrightarrow 3x = 6 \\Leftrightarrow x = 2$.</p>
+        <p>• Tâm vị tự trong là $K'(2; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ cố định, $M$ là trung điểm $BC$, $G$ là trọng tâm $\\triangle ABC$. Phép vị tự nào biến $A$ thành $M$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phép vị tự tâm $G$ tỉ số $k = -1/2$ (vì $\\vec{GM} = -1/2 \\vec{GA}$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Nếu $V_{(O, k)}$ biến $(C)$ thành $(C')$ thì hai đường tròn này có bao nhiêu tiếp tuyến chung đi qua tâm vị tự $O$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Các tiếp tuyến chung của hai đường tròn đều đi qua các tâm vị tự của chúng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Phép vị tự (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Định nghĩa phép vị tự tâm $O$ tỉ số $k$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\vec{OM'} = k \\vec{OM}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Nêu mối liên hệ khoảng cách giữa $M'N'$ và $MN$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$M'N' = |k| MN$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tìm ảnh của $A(2; 6)$ qua $V_{(O, 1/2)}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$A'(1; 3)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tìm ảnh của $B(-1; 3)$ qua $V_{(I, 2)}$ với $I(2; 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x' - 2 = 2(-3) = -6 \\Rightarrow x' = -4$; $y' - 1 = 2(2) = 4 \\Rightarrow y' = 5 \\Rightarrow B'(-4; 5)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm ảnh của $d: 3x - y + 2 = 0$ qua $V_{(O, -2)}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$3(x/-2) - (y/-2) + 2 = 0 \\Leftrightarrow 3x - y - 4 = 0$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tìm ảnh của $(x-1)^2 + y^2 = 4$ qua $V_{(O, 3)}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$(x-3)^2 + y^2 = 36$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tỉ số diện tích của hình ảnh so với hình ban đầu qua $V_{(O, k)}$ là bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $k^2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Phép vị tự có biến đường thẳng thành đường thẳng vuông góc không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không, luôn biến đường thẳng thành đường thẳng song song hoặc trùng với nó.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Hai đường tròn không đồng tâm và không bằng nhau có mấy tâm vị tự?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có 2 tâm vị tự (tâm vị tự trong và tâm vị tự ngoài).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Phép vị tự có là phép dời hình khi nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Khi $|k| = 1$ ($k = 1$ hoặc $k = -1$).</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ1 - Bài 6: Phép vị tự'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phép vị tự'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 1: Phép biến hình trong mặt phẳng'}
+  activeSlug="chuyen-de/chuyen-de-1-bai-6-phep-vi-tu"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phép vị tự. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép vị tự</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-5-phep-doi-hinh/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 5: Phép dời hình</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-1-bai-7-phep-dong-dang/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ1 - Bài 7: Phép đồng dạng</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

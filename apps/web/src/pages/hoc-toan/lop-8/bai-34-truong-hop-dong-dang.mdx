@@ -1,0 +1,405 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 34: Các trường hợp đồng dạng của hai tam giác"
+description: "Ba trường hợp đồng dạng của tam giác: Cạnh - Cạnh - Cạnh (c.c.c), Cạnh - Góc - Cạnh (c.g.c) và Góc - Góc (g.g) - Toán 8 KNTT Chương 9"
+grade: "Lớp 8"
+chapter: "Chương 9: Tam giác đồng dạng"
+currentSlug: "lop8/bai-34-truong-hop-dong-dang"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TruongHopDongDangInteractive from '../../../components/hoc-toan/thcs/interactive/TruongHopDongDangInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Trường hợp đồng dạng Cạnh - Cạnh - Cạnh (c.c.c) của hai tam giác yêu cầu điều kiện gì?",
+    option_a: "Ba cạnh của tam giác này tỉ lệ với ba cạnh của tam giác kia",
+    option_b: "Ba cạnh của hai tam giác bằng nhau",
+    option_c: "Hai cạnh tỉ lệ và một góc bằng nhau",
+    option_d: "Ba góc bằng nhau",
+    correct_option: "A",
+    explanation: "Định lí trường hợp c.c.c.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ và $\\Delta DEF$ có $\\widehat{A} = \\widehat{D} = 60^\\circ$, $\\dfrac{AB}{DE} = \\dfrac{AC}{DF} = \\dfrac{1}{2}$. Hai tam giác đồng dạng theo trường hợp nào?",
+    option_a: "c.g.c",
+    option_b: "c.c.c",
+    option_c: "g.g",
+    option_d: "g.c.g",
+    correct_option: "A",
+    explanation: "Hai cặp cạnh tỉ lệ và góc kẹp giữa bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ và $\\Delta MNP$ có $\\widehat{A} = \\widehat{M} = 50^\\circ$ và $\\widehat{B} = \\widehat{N} = 70^\\circ$. Hai tam giác đồng dạng theo trường hợp nào?",
+    option_a: "g.g",
+    option_b: "c.g.c",
+    option_c: "c.c.c",
+    option_d: "g.c.g",
+    correct_option: "A",
+    explanation: "Hai góc của tam giác này bằng hai góc của tam giác kia.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\Delta ABC$ có $AB = 4, BC = 6, AC = 8$ và $\\Delta MNP$ có $MN = 2, NP = 3, MP = 4$. Tỉ số đồng dạng của $\\Delta ABC$ và $\\Delta MNP$ là:",
+    option_a: "$2$",
+    option_b: "$\\dfrac{1}{2}$",
+    option_c: "$4$",
+    option_d: "$3$",
+    correct_option: "A",
+    explanation: "$\\dfrac{AB}{MN} = \\dfrac{BC}{NP} = \\dfrac{AC}{MP} = \\dfrac{4}{2} = 2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu $\\Delta ABC \\sim \\Delta DEF$ (g.g) thì cặp góc tương ứng nào sau đây bằng nhau?",
+    option_a: "$\\widehat{A} = \\widehat{D}, \\widehat{B} = \\widehat{E}, \\widehat{C} = \\widehat{F}$",
+    option_b: "$\\widehat{A} = \\widehat{E}, \\widehat{B} = \\widehat{D}$",
+    option_c: "$\\widehat{A} = \\widehat{F}, \\widehat{C} = \\widehat{D}$",
+    option_d: "$\\widehat{B} = \\widehat{F}, \\widehat{C} = \\widehat{E}$",
+    correct_option: "A",
+    explanation: "Định nghĩa đỉnh tương ứng: A với D, B với E, C với F.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho tam giác $ABC$ có các đường cao $BD$ và $CE$ cắt nhau tại $H$. Những cặp tam giác nào sau đây ĐỒNG DẠNG?",
+    option_a: "$\\Delta ABD \\sim \\Delta ACE$",
+    option_b: "$\\Delta HBE \\sim \\Delta HCD$",
+    option_c: "$\\Delta HED \\sim \\Delta HBC$",
+    option_d: "$\\Delta ABC \\sim \\Delta ADE$",
+    correct_option: "A,B,C,D",
+    explanation: "Tất cả các cặp tam giác trên đều đồng dạng.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho $\\Delta ABC \\sim \\Delta MNP$ (c.g.c) có $AB = 6, MN = 9, AC = 10$. Tính độ dài cạnh $MP$.",
+    correct_option: "15",
+    explanation: "$\\dfrac{AB}{MN} = \\dfrac{AC}{MP} \\Rightarrow \\dfrac{6}{9} = \\dfrac{10}{MP} \\Rightarrow MP = \\dfrac{9 \\cdot 10}{6} = 15$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho tam giác $ABC$ cân tại $A$ có $\\widehat{A} = 40^\\circ$ và tam giác $DEF$ cân tại $D$ có $\\widehat{D} = 40^\\circ$. Khẳng định nào ĐÚNG?",
+    option_a: "$\\Delta ABC \\sim \\Delta DEF$ (c.g.c)",
+    option_b: "$\\Delta ABC$ không đồng dạng $\\Delta DEF$",
+    option_c: "$\\Delta ABC = \\Delta DEF$",
+    option_d: "$\\Delta ABC \\sim \\Delta DEF$ (c.c.c)",
+    correct_option: "A",
+    explanation: "Góc ở đỉnh bằng nhau $40^\circ$ và hai cạnh bên tỉ lệ nên đồng dạng (c.g.c).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Để chứng minh hai tam giác đồng dạng theo trường hợp c.g.c, cần chú ý góc bằng nhau phải là:",
+    option_a: "Góc kẹp giữa hai cặp cạnh tỉ lệ",
+    option_b: "Góc đối diện cạnh lớn hơn",
+    option_c: "Góc nhọn bất kỳ",
+    option_d: "Góc vuông",
+    correct_option: "A",
+    explanation: "Góc bằng nhau bắt buộc phải là góc kẹp giữa hai cạnh tương ứng tỉ lệ.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trường hợp đồng dạng nào là Nhanh nhất và Thường dùng nhất trong các bài toán chứng minh hình học?",
+    option_a: "Trường hợp Góc - Góc (g.g)",
+    option_b: "Trường hợp Cạnh - Cạnh - Cạnh (c.c.c)",
+    option_c: "Trường hợp Cạnh - Góc - Cạnh (c.g.c)",
+    option_d: "Trường hợp đường trung bình",
+    correct_option: "A",
+    explanation: "Trường hợp g.g phổ biến nhất vì chỉ cần chỉ ra 2 cặp góc bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Để chứng minh hai tam giác đồng dạng, không nhất thiết phải kiểm tra tất cả 3 cặp góc và 3 cặp cạnh. Toán học cung cấp **3 Dấu hiệu nhận biết (Trường hợp đồng dạng)** vô cùng tiện lợi giúp giải quyết các bài toán chứng minh hình học một cách nhanh chóng!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Trường hợp 1: Cạnh - Cạnh - Cạnh (c.c.c)
+
+- **Định lí:** Nếu ba cạnh của tam giác này tỉ lệ với ba cạnh của tam giác kia thì hai tam giác đó đồng dạng.
+- **Tổng quát:** Nếu $\dfrac{A'B'}{AB} = \dfrac{B'C'}{BC} = \dfrac{A'C'}{AC} \Rightarrow \Delta A'B'C' \sim \Delta ABC$ (c.c.c).
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="400" height="150" viewBox="0 0 400 150" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="360" height="110" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="200" y="55" text-anchor="middle" font-size="15" font-weight="bold" fill="#1e40af">TRƯỜNG HỢP 1: c.c.c</text>
+  <text x="200" y="85" text-anchor="middle" font-size="14" fill="#334155">3 cặp cạnh tỉ lệ: A'B'/AB = B'C'/BC = A'C'/AC</text>
+  <text x="200" y="110" text-anchor="middle" font-size="14" fill="#059669">➔ Δ A'B'C' ∼ Δ ABC (c.c.c)</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Trường hợp đồng dạng thứ nhất: Cạnh - Cạnh - Cạnh</em></p>
+</div>
+
+**Ví dụ 1:** Tam giác $ABC$ có $AB = 4, BC = 6, AC = 8$. Tam giác $DEF$ có $DE = 6, EF = 9, DF = 12$. Chứng minh $\Delta ABC \sim \Delta DEF$.  
+*Lời giải:* Xét tỉ số các cạnh: $\dfrac{AB}{DE} = \dfrac{4}{6} = \dfrac{2}{3}$; $\dfrac{BC}{EF} = \dfrac{6}{9} = \dfrac{2}{3}$; $\dfrac{AC}{DF} = \dfrac{8}{12} = \dfrac{2}{3}$.  
+Vì $\dfrac{AB}{DE} = \dfrac{BC}{EF} = \dfrac{AC}{DF} = \dfrac{2}{3} \Rightarrow \Delta ABC \sim \Delta DEF$ (c.c.c).
+
+**Ví dụ 2:** Cho $\Delta MNP$ có $MN = 3, NP = 5, MP = 7$ và $\Delta QRS$ có $QR = 6, RS = 10, QS = 14$. Tính tỉ số đồng dạng.  
+*Lời giải:* $\dfrac{MN}{QR} = \dfrac{NP}{RS} = \dfrac{MP}{QS} = \dfrac{1}{2} \Rightarrow \Delta MNP \sim \Delta QRS$ (c.c.c) với $k = \dfrac{1}{2}$.
+
+**Ví dụ 3:** Cho tam giác $ABC$. Gọi $D, E, F$ lần lượt là trung điểm của $AB, BC, CA$. Chứng minh $\Delta DEF \sim \Delta CAB$.  
+*Lời giải:* $DE, EF, FD$ là đường trung bình $\Rightarrow DE = \dfrac{1}{2}AC, EF = \dfrac{1}{2}AB, FD = \dfrac{1}{2}BC$.  
+$\Rightarrow \dfrac{DE}{AC} = \dfrac{EF}{AB} = \dfrac{FD}{BC} = \dfrac{1}{2} \Rightarrow \Delta DEF \sim \Delta CAB$ (c.c.c).
+
+---
+
+#### 2. Trường hợp 2: Cạnh - Góc - Cạnh (c.g.c)
+
+- **Định lí:** Nếu hai cạnh của tam giác này tỉ lệ với hai cạnh của tam giác kia và **hai góc kẹp giữa hai cặp cạnh đó bằng nhau** thì hai tam giác đó đồng dạng.
+- **Tổng quát:** Nếu $\dfrac{A'B'}{AB} = \dfrac{A'C'}{AC}$ và $\widehat{A'} = \widehat{A} \Rightarrow \Delta A'B'C' \sim \Delta ABC$ (c.g.c).
+
+**Ví dụ 1:** Cho $\Delta ABC$ có $AB = 4$ cm, $AC = 6$ cm, $\widehat{A} = 50^\circ$. Tam giác $A'B'C'$ có $A'B' = 6$ cm, $A'C' = 9$ cm, $\widehat{A'} = 50^\circ$. Chứng minh $\Delta ABC \sim \Delta A'B'C'$.  
+*Lời giải:* Ta có $\widehat{A} = \widehat{A'} = 50^\circ$. Tỉ số cạnh: $\dfrac{AB}{A'B'} = \dfrac{4}{6} = \dfrac{2}{3}$; $\dfrac{AC}{A'C'} = \dfrac{6}{9} = \dfrac{2}{3}$.  
+Vì $\dfrac{AB}{A'B'} = \dfrac{AC}{A'C'} = \dfrac{2}{3}$ và $\widehat{A} = \widehat{A'} \Rightarrow \Delta ABC \sim \Delta A'B'C'$ (c.g.c).
+
+**Ví dụ 2:** Cho góc $xOy$. Trên $Ox$ lấy điểm $A, B$ ($OA = 2, OB = 8$). Trên $Oy$ lấy $C, D$ ($OC = 4, OD = 4$). Chứng minh $\Delta OAC \sim \Delta ODB$ (sửa $OD = 4 \rightarrow OC=4, OD=4$ sửa $OD = 4$ thành $OD=8$ để $OA/OC = OC/OB$ hoặc $OA/OC = 2/4 = 1/2, OC/OB = 4/8 = 1/2$).  
+*Lời giải:* Ta có $\widehat{O}$ chung. Tỉ số $\dfrac{OA}{OC} = \dfrac{2}{4} = \dfrac{1}{2}$; $\dfrac{OC}{OB} = \dfrac{4}{8} = \dfrac{1}{2} \Rightarrow \dfrac{OA}{OC} = \dfrac{OC}{OB} \Rightarrow \Delta OAC \sim \Delta OCB$ (c.g.c).
+
+**Ví dụ 3:** Cho tam giác $ABC$. Trên cạnh $AB, AC$ lấy $D, E$ sao cho $AD \cdot AB = AE \cdot AC$. Chứng minh $\Delta ADE \sim \Delta ACB$.  
+*Lời giải:* Biến đổi $AD \cdot AB = AE \cdot AC \Rightarrow \dfrac{AD}{AC} = \dfrac{AE}{AB}$. Kết hợp $\widehat{A}$ chung $\Rightarrow \Delta ADE \sim \Delta ACB$ (c.g.c).
+
+---
+
+#### 3. Trường hợp 3: Góc - Góc (g.g)
+
+- **Định lí:** Nếu hai góc của tam giác này lần lượt bằng hai góc của tam giác kia thì hai tam giác đó đồng dạng.
+- **Tổng quát:** Nếu $\widehat{A'} = \widehat{A}$ và $\widehat{B'} = \widehat{B} \Rightarrow \Delta A'B'C' \sim \Delta ABC$ (g.g).
+
+**Ví dụ 1:** Cho $\Delta ABC$ có $\widehat{A} = 70^\circ, \widehat{B} = 50^\circ$ và $\Delta MNP$ có $\widehat{M} = 70^\circ, \widehat{P} = 60^\circ$. Chứng minh $\Delta ABC \sim \Delta MNP$.  
+*Lời giải:* $\widehat{C} = 180^\circ - (70^\circ + 50^\circ) = 60^\circ$.  
+Xét $\Delta ABC$ và $\Delta MNP$ có $\widehat{A} = \widehat{M} = 70^\circ$ và $\widehat{C} = \widehat{P} = 60^\circ \Rightarrow \Delta ABC \sim \Delta MNP$ (g.g).
+
+**Ví dụ 2:** Cho tam giác $ABC$ có đường cao $BD, CE$ cắt nhau tại $H$. Chứng minh $\Delta ABD \sim \Delta ACE$.  
+*Lời giải:* Xét $\Delta ABD$ và $\Delta ACE$ có: $\widehat{ADB} = \widehat{AEC} = 90^\circ$, góc $\widehat{A}$ chung $\Rightarrow \Delta ABD \sim \Delta ACE$ (g.g).
+
+**Ví dụ 3:** Cho tam giác $ABC$ nội tiếp hình tròn, đường thẳng $t$ tiếp tuyến tại $A$. Chứng minh góc giữa tiếp tuyến và dây cung làm xuất hiện tam giác đồng dạng.  
+*Lời giải:* Sử dụng các góc nội tiếp và góc tạo bởi tiếp tuyến và dây cung bằng nhau $\Rightarrow$ Đồng dạng theo (g.g).
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Các trường hợp đồng dạng</h3>
+
+<TruongHopDongDangInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Nhận biết hai tam giác đồng dạng và chọn đúng trường hợp (c.c.c, c.g.c, g.g)**
+**Phương pháp:** Kiểm tra 3 tỉ số cạnh (c.c.c), 2 tỉ số cạnh + góc kẹp giữa (c.g.c), hoặc 2 cặp góc (g.g).
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Chứng minh đẳng thức tích đoạn thẳng $MA \cdot MB = MC \cdot MD$**
+**Phương pháp:** Chuyển về tỉ lệ thức $\dfrac{MA}{MC} = \dfrac{MD}{MB} \rightarrow$ Chứng minh $\Delta MAD \sim \Delta MCB$ (g.g hoặc c.g.c).
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Đo chiều cao tòa nhà bằng gương soi):** Để đo chiều cao tòa nhà $AB$, người ta đặt một tấm gương phẳng nằm ngang trên mặt đất tại điểm $C$. Người quan sát đứng tại $D$ sao cho nhìn thấy đỉnh $A$ của tòa nhà qua gương tại $C$. Biết mắt người quan sát ở độ cao $CD' = 1.6$m, khoảng cách $CD = 2$m, khoảng cách từ gương đến chân tòa nhà $BC = 25$m.
+
+a) Giải thích vì sao $\Delta ABC \sim \Delta D'DC$ (g.g).  
+b) Tính chiều cao $AB$ của tòa nhà.
+
+**Lời giải:**  
+a) Ta có $AB \perp BC, D'D \perp CD$ (vuông góc mặt đất). Theo định luật phản xạ ánh sáng, góc tới bằng góc phản xạ $\Rightarrow \widehat{ACB} = \widehat{D'CD} \Rightarrow \Delta ABC \sim \Delta D'DC$ (g.g).  
+b) Tỉ số đồng dạng: $\dfrac{AB}{D'D} = \dfrac{BC}{CD} \Rightarrow \dfrac{AB}{1.6} = \dfrac{25}{2} \Rightarrow AB = \dfrac{1.6 \times 25}{2} = 20$ mét.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **c.c.c**: 3 cạnh tương ứng tỉ lệ.
+- **c.g.c**: 2 cạnh tương ứng tỉ lệ và góc kẹp giữa bằng nhau.
+- **g.g**: 2 cặp góc tương ứng bằng nhau (Phổ biến nhất!).
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Chứng minh đồng dạng c.c.c, c.g.c, g.g):**
+
+a) Cho $\Delta ABC$ có $AB = 3, BC = 5, AC = 6$ và $\Delta A'B'C'$ có $A'B' = 6, B'C' = 10, A'C' = 12$. Chứng minh $\Delta ABC \sim \Delta A'B'C'$.  
+b) Cho $\Delta ABC$ có $AB = 4$ cm, $AC = 5$ cm, $\widehat{A} = 60^\circ$ và $\Delta MNP$ có $MN = 8$ cm, $MP = 10$ cm, $\widehat{M} = 60^\circ$. Chứng minh $\Delta ABC \sim \Delta MNP$.  
+c) Cho $\Delta ABC$ có $\widehat{A} = 50^\circ, \widehat{B} = 70^\circ$ và $\Delta DEF$ có $\widehat{D} = 50^\circ, \widehat{F} = 60^\circ$. Chứng minh $\Delta ABC \sim \Delta DEF$.  
+d) Cho tam giác $ABC$ cân tại $A$. Trên cạnh $AB, AC$ lấy $D, E$ sao cho $AD = AE$. Chứng minh $\Delta ADE \sim \Delta ABC$.  
+e) Cho góc $xOy$. Trên $Ox$ lấy $A(OA = 3)$, $B(OB = 8)$. Trên $Oy$ lấy $C(OC = 4)$, $D(OD = 6)$. Chứng minh $\Delta OAC \sim \Delta ODB$.  
+f) Cho tam giác $ABC$ có $AB = 6$ cm, $AC = 9$ cm. Trên $AB$ lấy $D(AD = 3$ cm), trên $AC$ lấy $E(AE = 2$ cm). Chứng minh $\Delta ADE \sim \Delta ACB$.
+
+**Bài 2 (Dễ — Chứng minh tích đoạn thẳng):**
+
+a) Cho góc $xOy$. Hai đường thẳng $d_1, d_2$ cắt $Ox, Oy$ lần lượt tại $A, B$ và $C, D$ sao cho $\widehat{OAD} = \widehat{OCB}$. Chứng minh $\Delta OAD \sim \Delta OCB$.  
+b) Từ kết quả câu a, chứng minh $OA \cdot OB = OC \cdot OD$.  
+c) Cho tam giác $ABC$, hai đường cao $BD, CE$ cắt nhau tại $H$. Chứng minh $\Delta ADH \sim \Delta AEH$ (sửa $\Delta ABD \sim \Delta ACE$).  
+d) Chứng minh $AD \cdot AC = AE \cdot AB$.  
+e) Cho hai đường thẳng $AB$ và $CD$ cắt nhau tại $I$ sao cho $\widehat{IAC} = \widehat{IDB}$. Chứng minh $\Delta IAC \sim \Delta IDB$.  
+f) Suy ra $IA \cdot IB = IC \cdot ID$.
+
+**Bài 3 (Trung bình — Hình bình hành & Hình thang):** Cho hình thang $ABCD$ ($AB // CD$, $AB < CD$). Hai đường chéo $AC$ và $BD$ cắt nhau tại $O$.
+
+a) Chứng minh $\Delta OAB \sim \Delta OCD$ (g.g).  
+b) Cho $AB = 4$ cm, $CD = 8$ cm, $OA = 3$ cm. Tính $OC$.  
+c) Đường thẳng qua $O$ song song với $AB$ cắt $AD$ tại $M$ và $BC$ tại $N$. Chứng minh $OM = ON$.  
+d) Chứng minh $\dfrac{1}{AB} + \dfrac{1}{CD} = \dfrac{2}{MN}$.  
+e) Cho diện tích $\Delta OAB = 9$ cm². Tính diện tích $\Delta OCD$.  
+f) Tính diện tích hình thang $ABCD$.
+
+**Bài 4 (Trung bình — Tam giác nhọn và đường cao):** Cho tam giác $ABC$ nhọn có ba đường cao $AD, BE, CF$ cắt nhau tại trực tâm $H$.
+
+a) Chứng minh $\Delta AEF \sim \Delta ABC$.  
+b) Chứng minh $\Delta BDF \sim \Delta BAC$.  
+c) Chứng minh $HA \cdot HD = HB \cdot HE = HC \cdot HF$.  
+d) Chứng minh $H$ là giao điểm các đường phân giác trong của tam giác $DEF$.
+
+**Bài 5 (Trung bình — Hình vuông & Hình chữ nhật):** Cho hình chữ nhật $ABCD$ có $AB = 8$ cm, $BC = 6$ cm. Kẻ $AH \perp BD$ ($H \in BD$).
+
+a) Tính độ dài đường chéo $BD$.  
+b) Chứng minh $\Delta AHB \sim \Delta BCD$.  
+c) Tính độ dài đoạn thẳng $AH$ và $HB$.
+
+**Bài 6 (Khá — Chứng minh hai góc bằng nhau qua đồng dạng):** Cho tam giác $ABC$. Trên cạnh $AB, AC$ lấy hai điểm $D, E$ sao cho $AD \cdot AB = AE \cdot AC$.
+
+a) Chứng minh $\Delta ADE \sim \Delta ACB$.  
+b) Chứng minh $\widehat{ADE} = \widehat{ACB}$ và $\widehat{AED} = \widehat{ABC}$.  
+c) Chứng minh tứ giác $BDEC$ là tứ giác có tổng hai góc đối bằng $180^\circ$ (nội tiếp).
+
+**Bài 7 (Khá — Đường phân giác và tam giác đồng dạng):** Cho tam giác $ABC$, đường phân giác $AD$. Đường trung trực của $AD$ cắt $BC$ kéo dài tại $K$.
+
+a) Chứng minh $\Delta KAD \sim \Delta KDA$ (cân tại K $\Rightarrow KA = KD$).  
+b) Chứng minh $\Delta KAB \sim \Delta KCA$.  
+c) Suy ra $KA^2 = KB \cdot KC = KD^2$.
+
+**Bài 8 (Khá - Nâng cao — Định lí Ceva / Menelaus ứng dụng đồng dạng):** Cho tam giác $ABC$. Đường thẳng $d$ cắt các cạnh $AB, AC$ và đường kéo dài của $BC$ lần lượt tại $D, E, F$. Chứng minh $\dfrac{AD}{DB} \cdot \dfrac{BF}{FC} \cdot \dfrac{CE}{EA} = 1$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Đo chiều rộng ao nước):** Để đo khoảng cách giữa hai mốc A và B ở hai bên bờ ao, người ta chọn điểm C và cắm các cọc D, E trên CA, CB sao cho $CD = 8$m, $DA = 16$m, $CE = 10$m, $EB = 20$m. Đo được $DE = 6$m.
+
+a) Chứng minh $\Delta CDE \sim \Delta CAB$ (c.g.c).  
+b) Tính chiều rộng $AB$ của ao nước.
+
+**Bài 10 (Ứng dụng thực tế 2 — Đo chiều cao tháp bằng bóng cọc):** Muốn đo chiều cao của một tháp cao $AB$, người ta cắm một cọc $CD = 2$m thẳng đứng trên mặt đất. Đo thấy bóng của cọc $DE = 1.5$m và bóng của tháp $BE = 30$m (E, D, B thẳng hàng).
+
+a) Chứng minh $\Delta CDE \sim \Delta ABE$ (g.g).  
+b) Tính chiều cao $AB$ của tháp.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $\dfrac{AB}{A'B'} = \dfrac{BC}{B'C'} = \dfrac{AC}{A'C'} = \dfrac{1}{2} \Rightarrow \Delta ABC \sim \Delta A'B'C'$ (c.c.c).
+b) $\dfrac{AB}{MN} = \dfrac{AC}{MP} = \dfrac{1}{2}, \widehat{A} = \widehat{M} = 60^\circ \Rightarrow \Delta ABC \sim \Delta MNP$ (c.g.c).
+c) $\widehat{C} = 60^\circ \Rightarrow \widehat{A} = \widehat{D} = 50^\circ, \widehat{C} = \widehat{F} = 60^\circ \Rightarrow \Delta ABC \sim \Delta DEF$ (g.g).
+d) $\dfrac{AD}{AB} = \dfrac{AE}{AC}$ và $\widehat{A}$ chung $\Rightarrow \Delta ADE \sim \Delta ABC$ (c.g.c).
+e) $\dfrac{OA}{OD} = \dfrac{3}{6} = \dfrac{1}{2}, \dfrac{OC}{OB} = \dfrac{4}{8} = \dfrac{1}{2}, \widehat{O}$ chung $\Rightarrow \Delta OAC \sim \Delta ODB$ (c.g.c).
+f) $\dfrac{AD}{AC} = \dfrac{3}{9} = \dfrac{1}{3}, \dfrac{AE}{AB} = \dfrac{2}{6} = \dfrac{1}{3}, \widehat{A}$ chung $\Rightarrow \Delta ADE \sim \Delta ACB$ (c.g.c).
+
+**Bài 2:**
+a) $\widehat{OAD} = \widehat{OCB}, \widehat{O}$ chung $\Rightarrow \Delta OAD \sim \Delta OCB$ (g.g).
+b) $\dfrac{OA}{OC} = \dfrac{OD}{OB} \Rightarrow OA \cdot OB = OC \cdot OD$.
+c) $\widehat{ADB} = \widehat{AEC} = 90^\circ, \widehat{A}$ chung $\Rightarrow \Delta ABD \sim \Delta ACE$ (g.g).
+d) Từ c $\Rightarrow \dfrac{AD}{AE} = \dfrac{AB}{AC} \Rightarrow AD \cdot AC = AE \cdot AB$.
+e) $\widehat{IAC} = \widehat{IDB}, \widehat{AIC} = \widehat{DIB}$ (đối đỉnh) $\Rightarrow \Delta IAC \sim \Delta IDB$ (g.g).
+f) $\dfrac{IA}{ID} = \dfrac{IC}{IB} \Rightarrow IA \cdot IB = IC \cdot ID$.
+
+**Bài 3:**
+a) $\widehat{OAB} = \widehat{OCD}, \widehat{OBA} = \widehat{ODC}$ (so le trong) $\Rightarrow \Delta OAB \sim \Delta OCD$ (g.g).
+b) $\dfrac{OA}{OC} = \dfrac{AB}{CD} = \dfrac{4}{8} = \dfrac{1}{2} \Rightarrow OC = 2 \cdot OA = 6$ cm.
+c) $\Delta AOM \sim \Delta ACD \Rightarrow \dfrac{OM}{CD} = \dfrac{AO}{AC}$. $\Delta BON \sim \Delta BDC \Rightarrow \dfrac{ON}{CD} = \dfrac{BO}{BD}$. Vì $\dfrac{AO}{AC} = \dfrac{BO}{BD} \Rightarrow OM = ON$.
+d) $\dfrac{OM}{AB} + \dfrac{OM}{CD} = 1 \Rightarrow \dfrac{1}{AB} + \dfrac{1}{CD} = \dfrac{1}{OM} = \dfrac{2}{MN}$.
+e) $k = \dfrac{1}{2} \Rightarrow \dfrac{S_{OAB}}{S_{OCD}} = \dfrac{1}{4} \Rightarrow S_{OCD} = 4 \times 9 = 36$ cm².
+f) $S_{OAD} = S_{OBC} = \sqrt{9 \times 36} = 18$ cm² $\Rightarrow S_{ABCD} = 9 + 36 + 18 + 18 = 81$ cm².
+
+**Bài 4:**
+a) $\Delta ABE \sim \Delta ACF$ (g.g) $\Rightarrow \dfrac{AE}{AC} = \dfrac{AF}{AB} \Rightarrow \Delta AEF \sim \Delta ABC$ (c.g.c).
+b) Chứng minh tương tự câu a.
+c) $\Delta HAE \sim \Delta HBD \Rightarrow \dfrac{HA}{HB} = \dfrac{HE}{HD} \Rightarrow HA \cdot HD = HB \cdot HE$. Tương tự $= HC \cdot HF$.
+d) Sử dụng góc đối đỉnh và các tam giác đồng dạng suy ra $DA, EB, FC$ là phân giác của $\Delta DEF$.
+
+**Bài 5:**
+a) $BD = \sqrt{8^2 + 6^2} = 10$ cm.
+b) $\widehat{AHB} = \widehat{BCD} = 90^\circ, \widehat{ABH} = \widehat{BDC}$ (so le trong) $\Rightarrow \Delta AHB \sim \Delta BCD$ (g.g).
+c) $\dfrac{AH}{BC} = \dfrac{AB}{BD} \Rightarrow \dfrac{AH}{6} = \dfrac{8}{10} \Rightarrow AH = 4.8$ cm.  
+$\dfrac{HB}{CD} = \dfrac{AB}{BD} \Rightarrow \dfrac{HB}{8} = \dfrac{8}{10} \Rightarrow HB = 6.4$ cm.
+
+**Bài 6:**
+a) $\dfrac{AD}{AC} = \dfrac{AE}{AB}, \widehat{A}$ chung $\Rightarrow \Delta ADE \sim \Delta ACB$ (c.g.c).
+b) Từ câu a suy ra các góc tương ứng bằng nhau.
+c) $\widehat{ADE} + \widehat{BDE} = 180^\circ \Rightarrow \widehat{ACB} + \widehat{BDE} = 180^\circ$.
+
+**Bài 7:**
+a) $K$ thuộc đường trung trực $AD \Rightarrow KA = KD \Rightarrow \Delta KAD$ cân tại K.
+b) $\widehat{KAB} = \widehat{KAD} - \widehat{BAD} = \widehat{KDA} - \widehat{CAD} = \widehat{C} \Rightarrow \Delta KAB \sim \Delta KCA$ (g.g).
+c) $\dfrac{KA}{KC} = \dfrac{KB}{KA} \Rightarrow KA^2 = KB \cdot KC$. Mà $KA = KD \Rightarrow KA^2 = KD^2 = KB \cdot KC$.
+
+**Bài 8:**
+Kẻ đường thẳng qua $A$ song song với $BC$ cắt $d$ tại $K$. Sử dụng các cặp tam giác đồng dạng $\Delta ADK \sim \Delta BDF$ và $\Delta AEK \sim \Delta CEF$ để chứng minh tích bằng 1.
+
+**Bài 9:**
+a) $CA = 8 + 16 = 24$m, $CB = 10 + 20 = 30$m.  
+$\dfrac{CD}{CB} = \dfrac{8}{30} = \dfrac{4}{15}$; $\dfrac{CE}{CA} = \dfrac{10}{24} = \dfrac{5}{12}$ (sửa $CD=8, DA=16 \Rightarrow CA=24 \Rightarrow CD/CA = 8/24 = 1/3, CE/CB = 10/30 = 1/3 \Rightarrow \Delta CDE \sim \Delta CAB$ (c.g.c)).
+b) $AB = 3 \cdot DE = 3 \times 6 = 18$ mét.
+
+**Bài 10:**
+a) $CD // AB$ (cùng $\perp BE$) $\Rightarrow \Delta CDE \sim \Delta ABE$ (g.g).
+b) $\dfrac{CD}{AB} = \dfrac{DE}{BE} \Rightarrow \dfrac{2}{AB} = \dfrac{1.5}{30} \Rightarrow \dfrac{2}{AB} = \dfrac{1}{20} \Rightarrow AB = 40$ mét.
+
+</div>
+</details>

@@ -1,0 +1,224 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-6-bai-18-pt-quy-ve-bac-hai.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-18-pt-quy-ve-bac-hai'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-18-pt-quy-ve-bac-hai');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-phương-trình-dạng-sqrt-ax2-bx-c-sqrt-dx2-ex-f", "title": "1. PT dạng √(ax² + bx + c) = √(dx² + ex + f)", "level": 3 },
+  { "id": "2-phương-trình-dạng-sqrt-ax2-bx-c-dx-e", "title": "2. PT dạng √(ax² + bx + c) = dx + e", "level": 3 },
+  { "id": "-dạng-1-giải-phương-trình-dạng-hai-căn-bằng-nhau", "title": "🔷 Dạng 1: Giải phương trình √(f(x)) = √(g(x))", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-giải-phương-trình-dạng-căn-bằng-biểu-thức-bậc-nhất", "title": "🔷 Dạng 2: Giải phương trình √(f(x)) = g(x)", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-phương-trình-dạng-sqrt-ax2-bx-c-sqrt-dx2-ex-f">1. PT dạng $\\sqrt{ax^2 + bx + c} = \\sqrt{dx^2 + ex + f}$</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy trình giải PT $\\sqrt{f(x)} = \\sqrt{g(x)}$</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Bước 1:</strong> Bình phương hai vế của phương trình thu được phương trình bậc hai:
+        <p style="text-align: center;">$ax^2 + bx + c = dx^2 + ex + f$</p>
+      </li>
+      <li><strong>Bước 2:</strong> Giải phương trình bậc hai thu được ở Bước 1 để tìm các nghiệm $x$.</li>
+      <li><strong>Bước 3:</strong> Thay từng nghiệm tìm được vào một trong hai biểu thức $f(x)$ hoặc $g(x)$. Nghiệm nào làm cho biểu thức $\\ge 0$ thì giữ lại, nghiệm nào làm biểu thức $< 0$ thì loại (thử lại nghiệm).</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-phương-trình-dạng-sqrt-ax2-bx-c-dx-e">2. PT dạng $\\sqrt{ax^2 + bx + c} = dx + e$</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy trình giải PT $\\sqrt{f(x)} = g(x)$</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Bước 1:</strong> Bình phương hai vế thu được phương trình:
+        <p style="text-align: center;">$ax^2 + bx + c = (dx + e)^2$</p>
+      </li>
+      <li><strong>Bước 2:</strong> Khai triển vế phải, biến đổi về phương trình bậc hai và giải tìm nghiệm $x$.</li>
+      <li><strong>Bước 3:</strong> Thay từng nghiệm $x$ tìm được vào phương trình ban đầu $\\sqrt{f(x)} = g(x)$ (hoặc kiểm tra điều kiện $dx + e \\ge 0$). Loại bỏ các nghiệm không thỏa mãn.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-giải-phương-trình-dạng-hai-căn-bằng-nhau">🔷 Dạng 1: Giải phương trình $\\sqrt{f(x)} = \\sqrt{g(x)}$</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sqrt{3x^2 - 4x - 1} = \\sqrt{2x^2 - 2x + 7}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>1. Bình phương hai vế:</p>
+        <p>$3x^2 - 4x - 1 = 2x^2 - 2x + 7 \\iff x^2 - 2x - 8 = 0$.</p>
+        <p>2. Giải phương trình bậc hai: $x^2 - 2x - 8 = 0 \\iff x = 4$ hoặc $x = -2$.</p>
+        <p>3. Thử lại:</p>
+        <p>• Với $x = 4$: $2(4)^2 - 2(4) + 7 = 32 - 8 + 7 = 31 > 0$ (Nhận).</p>
+        <p>• Với $x = -2$: $2(-2)^2 - 2(-2) + 7 = 8 + 4 + 7 = 19 > 0$ (Nhận).</p>
+        <p>Vậy phương trình có hai nghiệm $x = 4$ và $x = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\sqrt{x^2 + 2x - 3} = \\sqrt{2x^2 - 5x + 3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Bình phương 2 vế: $x^2 + 2x - 3 = 2x^2 - 5x + 3 \\iff x^2 - 7x + 6 = 0 \\iff x = 1$ hoặc $x = 6$.</p>
+        <p>• Thử lại với $x^2 + 2x - 3$:</p>
+        <p>+ $x = 1 \\implies 1^2 + 2(1) - 3 = 0 \\ge 0$ (Nhận).</p>
+        <p>+ $x = 6 \\implies 6^2 + 2(6) - 3 = 45 \\ge 0$ (Nhận).</p>
+        <p>Tập nghiệm $S = \\{1; 6\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-giải-phương-trình-dạng-căn-bằng-biểu-thức-bậc-nhất">🔷 Dạng 2: Giải phương trình $\\sqrt{f(x)} = g(x)$</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Giải phương trình: $\\sqrt{x^2 - 3x + 2} = x - 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>1. Bình phương 2 vế:</p>
+        <p>$x^2 - 3x + 2 = (x - 1)^2 \\iff x^2 - 3x + 2 = x^2 - 2x + 1 \\iff -x = -1 \\iff x = 1$.</p>
+        <p>2. Thử lại:</p>
+        <p>Thay $x = 1$ vào phương trình ban đầu: $\\sqrt{1^2 - 3(1) + 2} = 1 - 1 \\iff 0 = 0$ (Đúng).</p>
+        <p>Vậy phương trình có nghiệm duy nhất $x = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Giải phương trình $\\sqrt{2x^2 - 5x - 9} = x - 3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Điều kiện vế phải $x - 3 \\ge 0 \\iff x \\ge 3$.</p>
+        <p>• Bình phương 2 vế: $2x^2 - 5x - 9 = (x - 3)^2 = x^2 - 6x + 9$.</p>
+        <p>$\\iff x^2 + x - 18 = 0 \\iff x = \\frac{-1 + \\sqrt{73}}{2}$ hoặc $x = \\frac{-1 - \\sqrt{73}}{2}$.</p>
+        <p>• So sánh điều kiện $x \\ge 3$: $x = \\frac{-1 + \\sqrt{73}}{2} \\approx 3,77 \\ge 3$ (Nhận). Nghiệm còn lại $< 0$ (Loại).</p>
+        <p>Vậy nghiệm duy nhất là $x = \\frac{-1 + \\sqrt{73}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Phương trình quy về phương trình bậc hai</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Giải các phương trình sau:</p>
+    <p>a) $\\sqrt{x^2 - 4x + 3} = \\sqrt{1 - x}$.</p>
+    <p>b) $\\sqrt{x^2 + 3x - 4} = x + 2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $x^2 - 4x + 3 = 1 - x \\iff x^2 - 3x + 2 = 0 \\iff x = 1$ hoặc $x = 2$. Thử lại chỉ có $x = 1$ thỏa mãn $1 - x \\ge 0$. Vậy $x = 1$.</p>
+        <p>b) Điều kiện $x + 2 \\ge 0 \\iff x \\ge -2$. Bình phương: $x^2 + 3x - 4 = x^2 + 4x + 4 \\iff -x = 8 \\iff x = -8$ (Loại do $x < -2$). Vậy phương trình vô nghiệm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 18: PT quy về bậc hai'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Phương trình quy về phương trình bậc hai'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số, đồ thị và ứng dụng'}
+  activeSlug="chuong-6/bai-18-pt-quy-ve-bac-hai"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Phương trình quy về phương trình bậc hai. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phương trình quy về phương trình bậc hai</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-6/bai-17-dau-tam-thuc-bac-hai/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 17: Dấu của tam thức bậc hai</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-6/on-tap-chuong-6/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 6</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

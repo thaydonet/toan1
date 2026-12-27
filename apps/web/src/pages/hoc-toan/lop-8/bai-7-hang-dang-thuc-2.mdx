@@ -1,0 +1,414 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 7: Lập phương của một tổng hay một hiệu"
+description: "Hằng đẳng thức đáng nhớ: Lập phương của một tổng, Lập phương của một hiệu - Toán 8 KNTT Chương 2"
+grade: "Lớp 8"
+chapter: "Chương 2: Hằng đẳng thức đáng nhớ và ứng dụng"
+currentSlug: "lop8/bai-7-hang-dang-thuc-2"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import HangDangThuc2Interactive from '../../../components/hoc-toan/thcs/interactive/HangDangThuc2Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Khai triển $(x + 2)^3$ được:",
+    option_a: "$x^3 + 6x^2 + 12x + 8$",
+    option_b: "$x^3 + 3x^2 + 6x + 8$",
+    option_c: "$x^3 + 6x^2 + 6x + 8$",
+    option_d: "$x^3 + 8$",
+    correct_option: "A",
+    explanation: "$(x + 2)^3 = x^3 + 3 \\cdot x^2 \\cdot 2 + 3 \\cdot x \\cdot 2^2 + 2^3 = x^3 + 6x^2 + 12x + 8$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khai triển $(x - 1)^3$ được:",
+    option_a: "$x^3 - 3x^2 + 3x - 1$",
+    option_b: "$x^3 - 3x^2 - 3x - 1$",
+    option_c: "$x^3 - 1$",
+    option_d: "$x^3 + 3x^2 - 3x + 1$",
+    correct_option: "A",
+    explanation: "$(x - 1)^3 = x^3 - 3 \\cdot x^2 \\cdot 1 + 3 \\cdot x \\cdot 1^2 - 1^3 = x^3 - 3x^2 + 3x - 1$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Viết biểu thức $x^3 + 9x^2 + 27x + 27$ thành dạng lập phương:",
+    option_a: "$(x + 3)^3$",
+    option_b: "$(x + 9)^3$",
+    option_c: "$(x + 27)^3$",
+    option_d: "$(3x + 1)^3$",
+    correct_option: "A",
+    explanation: "$x^3 + 3 \\cdot x^2 \\cdot 3 + 3 \\cdot x \\cdot 3^2 + 3^3 = (x + 3)^3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Rút gọn $(x + 1)^3 - (x - 1)^3$:",
+    option_a: "$6x^2 + 2$",
+    option_b: "$2x^3 + 6x$",
+    option_c: "$6x^2$",
+    option_d: "$2$",
+    correct_option: "A",
+    explanation: "$(x^3 + 3x^2 + 3x + 1) - (x^3 - 3x^2 + 3x - 1) = 6x^2 + 2$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tính giá trị của $P = x^3 - 6x^2 + 12x - 8$ tại $x = 12$:",
+    option_a: "$1000$",
+    option_b: "$1728$",
+    option_c: "$10000$",
+    option_d: "$512$",
+    correct_option: "A",
+    explanation: "$P = (x - 2)^3$. Tại $x = 12 \\Rightarrow P = (12 - 2)^3 = 10^3 = 1000$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những đẳng thức nào sau đây là đúng?",
+    option_a: "$(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$",
+    option_b: "$(a - b)^3 = a^3 - 3a^2b + 3ab^2 - b^3$",
+    option_c: "$(a - b)^3 = -(b - a)^3$",
+    option_d: "$(a + b)^3 = a^3 + b^3$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D sai vì thiếu $3a^2b + 3ab^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tính nhẩm $101^3 - 3 \\cdot 101^2 + 3 \\cdot 101 - 1$. Kết quả bằng bao nhiêu?",
+    correct_option: "1000000",
+    explanation: "Biểu thức có dạng $(101 - 1)^3 = 100^3 = 1000000$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khai triển $(2x - y)^3$ được:",
+    option_a: "$8x^3 - 12x^2y + 6xy^2 - y^3$",
+    option_b: "$8x^3 - 6x^2y + 6xy^2 - y^3$",
+    option_c: "$8x^3 - y^3$",
+    option_d: "$2x^3 - 6x^2y + 6xy^2 - y^3$",
+    correct_option: "A",
+    explanation: "$(2x)^3 - 3(2x)^2y + 3(2x)y^2 - y^3 = 8x^3 - 12x^2y + 6xy^2 - y^3$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $x + y = 3$ và $xy = 2$. Tính $x^3 + y^3$ bằng hằng đẳng thức:",
+    option_a: "$9$",
+    option_b: "$27$",
+    option_c: "$18$",
+    option_d: "$21$",
+    correct_option: "A",
+    explanation: "$x^3 + y^3 = (x + y)^3 - 3xy(x + y) = 3^3 - 3(2)(3) = 27 - 18 = 9$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hệ số của $x^2y$ trong khai triển $(3x - 2y)^3$ là:",
+    option_a: "$-54$",
+    option_b: "$54$",
+    option_c: "$-18$",
+    option_d: "$-36$",
+    correct_option: "A",
+    explanation: "Hạng tử chứa $x^2y$ là $-3 \\cdot (3x)^2 \\cdot (2y) = -3 \\cdot 9x^2 \\cdot 2y = -54x^2y$. Hệ số là $-54$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Khi nâng lên lũy thừa bậc ba của một tổng hoặc một hiệu, ta thu được hai hằng đẳng thức rất đẹp mắt: **Lập phương của một tổng** và **Lập phương của một hiệu**. Bài học này giúp bạn nắm vững công thức và khai triển nhanh các biểu thức đại số dạng lập phương!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Lập phương của một tổng
+
+Với hai biểu thức tùy ý $A$ và $B$, ta có:
+$$(A + B)^3 = A^3 + 3A^2B + 3AB^2 + B^3$$
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="320" height="240" viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+  <path d="M60 160 L180 160 L240 100 L120 100 Z" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+  <path d="M60 160 L60 60 L180 60 L180 160 Z" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>
+  <path d="M180 60 L240 0 L240 100 L180 160 Z" fill="#60a5fa" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="110" y="115" font-size="16" font-weight="bold" fill="#1e3a8a">(A + B)³</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Hình 1: Biểu diễn khối lập phương thể tích $(A+B)^3$</em></p>
+</div>
+
+**Ví dụ 1:** Khai triển $(x + 2)^3$.  
+*Lời giải:* $(x + 2)^3 = x^3 + 3 \cdot x^2 \cdot 2 + 3 \cdot x \cdot 2^2 + 2^3 = x^3 + 6x^2 + 12x + 8$.
+
+**Ví dụ 2:** Khai triển $(2x + y)^3$.  
+*Lời giải:* $(2x + y)^3 = (2x)^3 + 3 \cdot (2x)^2 \cdot y + 3 \cdot (2x) \cdot y^2 + y^3 = 8x^3 + 12x^2y + 6xy^2 + y^3$.
+
+**Ví dụ 3:** Tính nhẩm $11^3$.  
+*Lời giải:* $11^3 = (10 + 1)^3 = 10^3 + 3 \cdot 10^2 \cdot 1 + 3 \cdot 10 \cdot 1^2 + 1^3 = 1000 + 300 + 30 + 1 = 1331$.
+
+---
+
+#### 2. Lập phương của một hiệu
+
+Với hai biểu thức tùy ý $A$ và $B$, ta có:
+$$(A - B)^3 = A^3 - 3A^2B + 3AB^2 - B^3$$
+
+**Ví dụ 1:** Khai triển $(x - 1)^3$.  
+*Lời giải:* $(x - 1)^3 = x^3 - 3 \cdot x^2 \cdot 1 + 3 \cdot x \cdot 1^2 - 1^3 = x^3 - 3x^2 + 3x - 1$.
+
+**Ví dụ 2:** Khai triển $(3x - 2y)^3$.  
+*Lời giải:* $(3x - 2y)^3 = (3x)^3 - 3 \cdot (3x)^2 \cdot (2y) + 3 \cdot (3x) \cdot (2y)^2 - (2y)^3 = 27x^3 - 54x^2y + 36xy^2 - 8y^3$.
+
+**Ví dụ 3:** Tính nhẩm $99^3$ dưới dạng $A - B$.  
+*Lời giải:* $99^3 = (100 - 1)^3 = 100^3 - 3(100)^2(1) + 3(100)(1)^2 - 1^3 = 1000000 - 30000 + 300 - 1 = 970299$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Lập phương một tổng / một hiệu</h3>
+
+<HangDangThuc2Interactive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Khai triển hằng đẳng thức lập phương**
+**Phương pháp:** Xác định $A, B$ rồi áp dụng công thức $(A \pm B)^3 = A^3 \pm 3A^2B + 3AB^2 \pm B^3$.
+
+</div>
+
+**Ví dụ 1:** Khai triển $(x + 3)^3$.  
+*Lời giải:* $x^3 + 9x^2 + 27x + 27$.
+
+**Ví dụ 2:** Khai triển $(2x - 1)^3$.  
+*Lời giải:* $8x^3 - 12x^2 + 6x - 1$.
+
+**Ví dụ 3:** Khai triển $(x + 2y)^3$.  
+*Lời giải:* $x^3 + 6x^2y + 12xy^2 + 8y^3$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Biến đổi đa thức về dạng lập phương**
+**Phương pháp:** Nhận diện 4 hạng tử $A^3 \pm 3A^2B + 3AB^2 \pm B^3$ để thu gọn thành $(A \pm B)^3$.
+
+</div>
+
+**Ví dụ 1:** Thu gọn $x^3 + 6x^2y + 12xy^2 + 8y^3$.  
+*Lời giải:* $x^3 + 3 \cdot x^2 \cdot (2y) + 3 \cdot x \cdot (2y)^2 + (2y)^3 = (x + 2y)^3$.
+
+**Ví dụ 2:** Thu gọn $x^3 - 9x^2 + 27x - 27$.  
+*Lời giải:* $(x - 3)^3$.
+
+**Ví dụ 3:** Tính giá trị $P = x^3 - 6x^2 + 12x - 8$ tại $x = 102$.  
+*Lời giải:* $P = (x - 2)^3 = (102 - 2)^3 = 100^3 = 1000000$.
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Thể tích khối bê tông lập phương mở rộng):** Khối bê tông hình lập phương ban đầu có cạnh $x$ (m). Sau khi đúc rộng ra, mỗi cạnh tăng thêm $1$ (m).
+
+a) Viết biểu thức đa thức biểu thị thể tích khối bê tông mới.  
+b) Tính thể tích phần bê tông tăng thêm khi $x = 2$ m.
+
+**Lời giải:**  
+a) Cạnh mới là $x + 1$ (m). Thể tích mới $V = (x + 1)^3 = x^3 + 3x^2 + 3x + 1$ (m³).  
+b) Thể tích tăng thêm $\Delta V = V - x^3 = 3x^2 + 3x + 1$ (m³). Thay $x = 2 \Rightarrow \Delta V = 3(4) + 3(2) + 1 = 19$ (m³).
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **(A + B)³ = A³ + 3A²B + 3AB² + B³**
+- **(A - B)³ = A³ - 3A²B + 3AB² - B³**
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Khai triển hằng đẳng thức):** Khai triển các biểu thức sau:
+
+a) $(x + 1)^3$ &nbsp;&nbsp;&nbsp; b) $(x - 2)^3$ &nbsp;&nbsp;&nbsp; c) $(2x + 1)^3$
+
+d) $(x - 3y)^3$ &nbsp;&nbsp;&nbsp; e) $(3x + y)^3$ &nbsp;&nbsp;&nbsp; f) $\left(x - \dfrac{1}{3}\right)^3$
+
+**Bài 2 (Dễ — Viết về dạng lập phương một tổng/hiệu):**
+
+a) Viết $x^3 + 3x^2 + 3x + 1$ thành lập phương một tổng.
+
+b) Viết $x^3 - 6x^2 + 12x - 8$ thành lập phương một hiệu.
+
+c) Viết $8x^3 + 12x^2 + 6x + 1$ thành lập phương một tổng.
+
+d) Viết $27x^3 - 27x^2 + 9x - 1$ thành lập phương một hiệu.
+
+e) Viết $x^3 + 6x^2y + 12xy^2 + 8y^3$ thành lập phương một tổng.
+
+f) Viết $8x^3 - 36x^2y + 54xy^2 - 27y^3$ thành lập phương một hiệu.
+
+**Bài 3 (Trung bình — Tính nhanh & Tính giá trị biểu thức):**
+
+a) Tính nhanh $101^3$ bằng hằng đẳng thức.
+
+b) Tính nhanh $99^3$ bằng hằng đẳng thức.
+
+c) Tính giá trị $P = x^3 + 9x^2 + 27x + 27$ tại $x = 97$.
+
+d) Tính giá trị $Q = x^3 - 12x^2 + 48x - 64$ tại $x = 104$.
+
+e) Tính giá trị $M = 8x^3 - 12x^2y + 6xy^2 - y^3$ tại $x = 6, y = 2$.
+
+f) Tính giá trị $N = x^3 + 3x^2y + 3xy^2 + y^3$ tại $x = 35, y = 65$.
+
+**Bài 4 (Trung bình — Rút gọn biểu thức):**
+
+a) Rút gọn $A = (x + 1)^3 - (x - 1)^3$.
+
+b) Rút gọn $B = (x + 2)^3 - 6x(x + 2) - x^3$.
+
+c) Rút gọn $C = (2x - 1)^3 + 3(2x - 1)^2 + 3(2x - 1) + 1$.
+
+**Bài 5 (Trung bình — Tìm $x$):**
+
+a) Tìm $x$ biết $(x + 1)^3 - x^3 - 3x^2 = 7$.
+
+b) Tìm $x$ biết $x^3 - 6x^2 + 12x - 8 = 0$.
+
+c) Tìm $x$ biết $(x - 2)^3 + 6x(x - 2) = 0$.
+
+**Bài 6 (Khá — Chứng minh đẳng thức & Biểu thức không phụ thuộc biến):**
+
+a) Chứng minh $(a + b)^3 - 3ab(a + b) = a^3 + b^3$.
+
+b) Chứng minh $(a - b)^3 + 3ab(a - b) = a^3 - b^3$.
+
+**Bài 7 (Khá — Cho $x+y$ và $xy$, tính $x^3+y^3$):**
+
+a) Cho $x + y = 5$ và $xy = 6$. Tính $x^3 + y^3$.
+
+b) Cho $x - y = 4$ và $xy = 5$. Tính $x^3 - y^3$.
+
+**Bài 8 (Khá - Nâng cao — Tìm giá trị nhỏ nhất của đa thức bậc 3 ghép):**
+
+a) Chứng minh $P = (x + 1)^3 - x^3 - 3x \ge 1$ với mọi $x$.
+
+b) Tìm GTNN của $Q = x^3 + 3x^2 + 3x + 5$ khi $x \ge -1$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Thể tích bể chứa lập phương):** Bể nước lập phương có cạnh $x$ (m) được mở rộng mỗi cạnh thêm $2$ (m).
+
+a) Viết biểu thức đa thức tính thể tích bể mới.
+
+b) Viết đa thức tính thể tích nước tăng thêm và tính khi $x = 3$ m.
+
+**Bài 10 (Ứng dụng thực tế 2 — Khối hộp rỗng trong công nghiệp):** Một khối kim loại hình lập phương cạnh $x$ (cm) bị khoét một lỗ lập phương rỗng bên trong cạnh $(x - 2)$ (cm).
+
+a) Viết đa thức biểu thị thể tích phần kim loại còn lại.
+
+b) Tính thể tích kim loại còn lại khi $x = 10$ cm.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $x^3 + 3x^2 + 3x + 1$.
+b) $x^3 - 6x^2 + 12x - 8$.
+c) $8x^3 + 12x^2 + 6x + 1$.
+d) $x^3 - 9x^2y + 27xy^2 - 27y^3$.
+e) $27x^3 + 27x^2y + 9xy^2 + y^3$.
+f) $x^3 - x^2 + \dfrac{1}{3}x - \dfrac{1}{27}$.
+
+**Bài 2:**
+a) $(x + 1)^3$.
+b) $(x - 2)^3$.
+c) $(2x + 1)^3$.
+d) $(3x - 1)^3$.
+e) $(x + 2y)^3$.
+f) $(2x - 3y)^3$.
+
+**Bài 3:**
+a) $101^3 = (100 + 1)^3 = 1000000 + 30000 + 300 + 1 = 1030301$.
+b) $99^3 = (100 - 1)^3 = 1000000 - 30000 + 300 - 1 = 970299$.
+c) $P = (x + 3)^3 = (97 + 3)^3 = 100^3 = 1000000$.
+d) $Q = (x - 4)^3 = (104 - 4)^3 = 100^3 = 1000000$.
+e) $M = (2x - y)^3 = [2(6) - 2]^3 = 10^3 = 1000$.
+f) $N = (x + y)^3 = (35 + 65)^3 = 100^3 = 1000000$.
+
+**Bài 4:**
+a) $A = (x^3 + 3x^2 + 3x + 1) - (x^3 - 3x^2 + 3x - 1) = 6x^2 + 2$.
+b) $B = (x^3 + 6x^2 + 12x + 8) - 6x^2 - 12x - x^3 = 8$.
+c) Đặt $t = 2x - 1 \Rightarrow C = t^3 + 3t^2 + 3t + 1 = (t + 1)^3 = (2x - 1 + 1)^3 = (2x)^3 = 8x^3$.
+
+**Bài 5:**
+a) $x^3 + 3x^2 + 3x + 1 - x^3 - 3x^2 = 7 \Rightarrow 3x + 1 = 7 \Rightarrow 3x = 6 \Rightarrow x = 2$.
+b) $(x - 2)^3 = 0 \Rightarrow x - 2 = 0 \Rightarrow x = 2$.
+c) $(x - 2)^3 + 6x(x - 2) = (x - 2)[(x - 2)^2 + 6x] = (x - 2)(x^2 + 2x + 4) = x^3 - 8 = 0 \Rightarrow x = 2$.
+
+**Bài 6:**
+a) Biến đổi VT $= a^3 + 3a^2b + 3ab^2 + b^3 - 3a^2b - 3ab^2 = a^3 + b^3 =$ VP (đpcm).
+b) Biến đổi VT $= a^3 - 3a^2b + 3ab^2 - b^3 + 3a^2b - 3ab^2 = a^3 - b^3 =$ VP (đpcm).
+
+**Bài 7:**
+a) $x^3 + y^3 = (x + y)^3 - 3xy(x + y) = 5^3 - 3(6)(5) = 125 - 90 = 35$.
+b) $x^3 - y^3 = (x - y)^3 + 3xy(x - y) = 4^3 + 3(5)(4) = 64 + 60 = 124$.
+
+**Bài 8:**
+a) $P = x^3 + 3x^2 + 3x + 1 - x^3 - 3x = 3x^2 + 1 \ge 1$ với mọi $x \in \mathbb{R}$.
+b) $Q = (x + 1)^3 + 4$. Với $x \ge -1 \Rightarrow x + 1 \ge 0 \Rightarrow (x + 1)^3 \ge 0 \Rightarrow Q \ge 4$. GTNN bằng $4$ khi $x = -1$.
+
+**Bài 9:**
+a) Thể tích bể mới: $V = (x + 2)^3 = x^3 + 6x^2 + 12x + 8$ (m³).
+b) Thể tích tăng thêm: $\Delta V = 6x^2 + 12x + 8$ (m³). Thay $x = 3 \Rightarrow \Delta V = 6(9) + 12(3) + 8 = 54 + 36 + 8 = 98$ (m³).
+
+**Bài 10:**
+a) $V = x^3 - (x - 2)^3 = x^3 - (x^3 - 6x^2 + 12x - 8) = 6x^2 - 12x + 8$ (cm³).
+b) Thay $x = 10 \Rightarrow V = 6(100) - 12(10) + 8 = 600 - 120 + 8 = 488$ (cm³).
+
+</div>
+</details>

@@ -1,0 +1,542 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-2-bai-3-bpt-bac-nhat-hai-an.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-2/bai-3-bpt-bac-nhat-hai-an'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-2/bai-3-bpt-bac-nhat-hai-an');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Bất phương trình bậc nhất hai ẩn", "level": 2 },
+  { "id": "1-khai-niem-bpt-bac-nhat-2-an", "title": "1. Khái niệm & Nghiệm của BPT bậc nhất hai ẩn", "level": 3 },
+  { "id": "2-mien-nghiem-bpt", "title": "2. Biểu diễn miền nghiệm trên mặt phẳng tọa độ", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Nhận biết BPT bậc nhất hai ẩn & Kiểm tra nghiệm", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Biểu diễn miền nghiệm trên mặt phẳng tọa độ", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: BPT bậc nhất hai ẩn không chứa hằng số tự do", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Tìm điều kiện tham số m để điểm thuộc miền nghiệm", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Bài toán thực tế Lập kế hoạch nguyên liệu sản xuất", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán thực tế Ngân sách mua sắm & Dinh dưỡng", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Bất phương trình bậc nhất hai ẩn</h2>
+
+<h3 id="1-khai-niem-bpt-bac-nhat-2-an">1. Khái niệm & Nghiệm của BPT bậc nhất hai ẩn</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa BPT bậc nhất hai ẩn</div>
+  <div class="content-box__body">
+    <p>• <strong>Bất phương trình bậc nhất hai ẩn $x, y$</strong> dạng tổng quát:</p>
+    <p style="text-align: center; font-size: 1.25rem; font-weight: bold; color: #059669;">$$a x + b y + c \\le 0 \\quad (\\text{hoặc } <, >, \\ge)$$</p>
+    <p>trong đó $a, b, c$ là những số thực đã cho, $a$ và $b$ không đồng thời bằng 0.</p>
+    <p>• <strong>Nghịệm:</strong> Cặp số $(x_0; y_0)$ sao cho $a x_0 + b y_0 + c \\le 0$ là một khẳng định đúng.</p>
+  </div>
+</div>
+
+<h3 id="2-mien-nghiem-bpt">2. Biểu diễn miền nghiệm trên mặt phẳng tọa độ</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các bước biểu diễn miền nghiệm của $ax + by + c \\le 0$</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Vẽ đường thẳng bờ $d: a x + b y + c = 0$.</strong></li>
+      <li><strong>Lấy một điểm thử $M_0(x_0; y_0) \\notin d$</strong> (thường chọn gốc tọa độ $O(0; 0)$ nếu $c \\ne 0$).</li>
+      <li><strong>Tính $T = a x_0 + b y_0 + c$:</strong>
+        <ul>
+          <li>Nếu $T \\le 0$ thì miền nghiệm là nửa mặt phẳng bờ $d$ <strong>chứa</strong> $M_0$.</li>
+          <li>Nếu $T > 0$ thì miền nghiệm là nửa mặt phẳng bờ $d$ <strong>không chứa</strong> $M_0$.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đường thẳng $x + y - 2 = 0$ và miền nghiệm chứa gốc tọa độ $O(0, 0)$ của bất phương trình $x + y - 2 \le 0$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-ineq-2var" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Đường thẳng d: x + y = 2 và miền nghiệm phía dưới chứa O(0,0).</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Nhận biết BPT bậc nhất hai ẩn & Kiểm tra nghiệm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Thay tọa độ $(x_0, y_0)$ vào BPT, nếu ra bất đẳng thức đúng thì $(x_0, y_0)$ là nghiệm.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Kiểm tra cặp số là nghiệm)</div>
+  <div class="content-box__body">
+    <p>Cho BPT $2x - y + 3 > 0$. Kiểm tra xem cặp số $(1; 2)$ có là nghiệm của BPT hay không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $x = 1, y = 2$: $2(1) - 2 + 3 = 3 > 0$ (ĐÚNG).</p>
+        <p>• Cặp số $(1; 2)$ là một nghiệm của BPT.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Nhận biết dạng BPT bậc nhất hai ẩn)</div>
+  <div class="content-box__body">
+    <p>Trong các BPT sau, đâu là BPT bậc nhất hai ẩn?</p>
+    <p>a) $3x - 4y \\le 12$.<br>b) $x^2 + y > 1$.<br>c) $2x + yz - 3 > 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• a) Là BPT bậc nhất hai ẩn $x, y$.</p>
+        <p>• b) Không phải (bậc hai theo $x$).</p>
+        <p>• c) Không phải (chứa tích $y z$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Kiểm tra gốc tọa độ O)</div>
+  <div class="content-box__body">
+    <p>Điểm $O(0; 0)$ có thuộc miền nghiệm của BPT $x - 3y + 6 \\le 0$ không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $(0; 0)$: $0 - 0 + 6 = 6 \\le 0$ (SAI).</p>
+        <p>• $O(0; 0)$ không thuộc miền nghiệm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Biểu diễn miền nghiệm trên mặt phẳng tọa độ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Vẽ đường bờ $d$, chọn gốc $O(0, 0)$ làm điểm thử để xác định nửa mặt phẳng gạch bỏ.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Biểu diễn miền nghiệm x + y ≤ 3)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của BPT $x + y \\le 3$ trên mặt phẳng tọa độ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Vẽ đường thẳng $d: x + y = 3$ qua $(3; 0)$ và $(0; 3)$.</p>
+        <p>• Thay $O(0; 0)$: $0 + 0 = 0 \\le 3$ (đúng) $\\Rightarrow$ Miền nghiệm chứa $O(0; 0)$ kể cả bờ $d$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Biểu diễn miền nghiệm 2x - y > 4)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của BPT $2x - y > 4$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Vẽ $d: 2x - y = 4$ qua $(2; 0)$ và $(0; -4)$.</p>
+        <p>• Thay $O(0; 0)$: $0 - 0 = 0 > 4$ (sai) $\\Rightarrow$ Miền nghiệm là nửa mặt phẳng không chứa $O$, không kể bờ $d$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Biểu diễn miền nghiệm x - 2y + 2 ≥ 0)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của $x - 2y + 2 \\ge 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Vẽ $d: x - 2y = -2$ qua $(-2; 0)$ và $(0; 1)$.</p>
+        <p>• Thay $O(0; 0)$: $0 - 0 + 2 = 2 \\ge 0$ (đúng) $\\Rightarrow$ Miền nghiệm chứa $O$, kể cả bờ $d$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: BPT bậc nhất hai ẩn không chứa hằng số tự do</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Đường bờ đi qua $O(0, 0)$. Chọn điểm thử khác $O$, ví dụ $M(1; 0)$ hoặc $N(0; 1)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Biểu diễn y ≥ 2x)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của BPT $y \\ge 2x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Đường bờ $d: y = 2x$ qua $(0; 0)$ và $(1; 2)$.</p>
+        <p>• Chọn điểm $M(1; 0) \\notin d$: thay vào $0 \\ge 2(1)$ (sai) $\\Rightarrow$ Miền nghiệm không chứa điểm $M(1; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Biểu diễn x - y < 0)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của BPT $x - y < 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Đường bờ $d: y = x$. Chọn $N(0; 1)$: $0 - 1 = -1 < 0$ (đúng).</p>
+        <p>• Miền nghiệm là nửa mặt phẳng chứa $N(0; 1)$, không kể bờ $d$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Biểu diễn 3x + 2y ≤ 0)</div>
+  <div class="content-box__body">
+    <p>Biểu diễn miền nghiệm của BPT $3x + 2y \\le 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Đường bờ qua $(0; 0)$ và $(2; -3)$. Chọn $M(1; 0) \\Rightarrow 3(1) + 0 = 3 \\le 0$ (sai).</p>
+        <p>• Miền nghiệm là nửa mặt phẳng không chứa $M(1; 0)$, kể cả bờ.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Tìm điều kiện tham số m để điểm thuộc miền nghiệm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Thay tọa độ điểm cho trước vào BPT thu được BPT theo tham số $m$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tìm m để A(1; 2) thuộc miền nghiệm)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để điểm $A(1; 2)$ thuộc miền nghiệm của BPT $m x + (m - 1) y + 2 \\le 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $(1; 2)$ vào BPT: $m(1) + (m - 1)(2) + 2 \\le 0 \\Leftrightarrow m + 2m - 2 + 2 \\le 0 \\Leftrightarrow 3m \\le 0 \\Rightarrow m \\le 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Tìm m để O(0; 0) thuộc miền nghiệm)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để $O(0; 0)$ thuộc miền nghiệm của $2x - 3y + m^2 - 4 > 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $(0; 0)$: $m^2 - 4 > 0 \\Leftrightarrow m > 2$ hoặc $m < -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Tìm m để B(2; -1) không thuộc miền nghiệm)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để điểm $B(2; -1)$ **không thuộc** miền nghiệm của $x + m y - 3 < 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $B$ không thuộc miền nghiệm $\\Leftrightarrow 2 + m(-1) - 3 \\ge 0 \\Leftrightarrow -m - 1 \\ge 0 \\Rightarrow m \\le -1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Bài toán thực tế Lập kế hoạch nguyên liệu sản xuất</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Gọi $x, y$ là số lượng hai loại sản phẩm. Lập BPT biểu diễn giới hạn tổng nguyên liệu sử dụng $a x + b y \\le C$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Giới hạn máy móc sản xuất)</div>
+  <div class="content-box__body">
+    <p>Một xưởng đúc 2 loại sản phẩm A và B. Sản phẩm A cần 2 giờ máy, sản phẩm B cần 3 giờ máy. Tổng thời gian máy không quá 120 giờ. Viết BPT ràng buộc thời gian máy.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $x, y$ là số sản phẩm A và B ($x, y \\ge 0$).</p>
+        <p>• BPT ràng buộc: $2x + 3y \\le 120$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Ràng buộc nguyên liệu đồng và kẽm)</div>
+  <div class="content-box__body">
+    <p>Một cơ sở luyện kim cần sản xuất hợp kim I và II. Hợp kim I dùng 4kg đồng, hợp kim II dùng 2kg đồng. Lượng đồng có sẵn là 80kg. Viết BPT mô tả lượng đồng tiêu thụ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $4x + 2y \\le 80 \\Leftrightarrow 2x + y \\le 40$ ($x, y \\ge 0$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Kiểm tra tính khả thi của kế hoạch)</div>
+  <div class="content-box__body">
+    <p>Trong Ví dụ 5.2, kế hoạch sản xuất 15 kg hợp kim I và 12 kg hợp kim II có khả thi không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $(x, y) = (15, 12)$: $2(15) + 12 = 42 > 40$ (vượt quá lượng đồng có sẵn).</p>
+        <p>• Kế hoạch không khả thi.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán thực tế Ngân sách mua sắm & Dinh dưỡng</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Lập BPT tổng chi phí $a x + b y \\le \\text{Ngân sách}$ hoặc tổng dinh dưỡng $a x + b y \\ge \\text{Nhu cầu}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Ngân sách đi chợ)</div>
+  <div class="content-box__body">
+    <p>Giá $1\\text{ kg}$ thịt heo là 120 nghìn đồng, $1\\text{ kg}$ thịt gà là 80 nghìn đồng. Người mẹ có ngân sách tối đa 400 nghìn đồng. Viết BPT mua sắm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $x, y$ là số kg thịt heo và gà ($x, y \\ge 0$).</p>
+        <p>• BPT: $120x + 80y \\le 400 \\Leftrightarrow 3x + 2y \\le 10$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Nhu cầu Vitamin C tối thiểu)</div>
+  <div class="content-box__body">
+    <p>Mỗi quả cam chứa 30mg Vitamin C, mỗi quả táo chứa 10mg. Một người cần nạp ít nhất 90mg Vitamin C mỗi ngày. Viết BPT nhu cầu Vitamin C.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $30x + 10y \\ge 90 \\Leftrightarrow 3x + y \\ge 9$ ($x, y \\ge 0$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Chi phí quảng cáo mạng xã hội)</div>
+  <div class="content-box__body">
+    <p>Quảng cáo loại A tốn 50 USD/ngày, loại B tốn 80 USD/ngày. Doanh nghiệp chi không quá 2000 USD cho đợt quảng cáo. Viết BPT chi phí quảng cáo.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $50x + 80y \\le 2000 \\Leftrightarrow 5x + 8y \\le 200$ ($x, y \\ge 0$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Bất phương trình bậc nhất hai ẩn (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Kiểm tra xem các điểm $A(1; 1), B(-2; 3), C(0; 4)$ có thuộc miền nghiệm của BPT $2x + y - 4 \\le 0$ hay không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $A(1; 1): 2(1) + 1 - 4 = -1 \\le 0$ (Thuộc).</p>
+        <p>• Thay $B(-2; 3): 2(-2) + 3 - 4 = -5 \\le 0$ (Thuộc).</p>
+        <p>• Thay $C(0; 4): 2(0) + 4 - 4 = 0 \\le 0$ (Thuộc).</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu).</strong> Biểu diễn miền nghiệm của BPT $3x - 2y + 6 > 0$ trên mặt phẳng tọa độ $Oxy$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Vẽ $d: 3x - 2y = -6$ qua $(-2; 0)$ và $(0; 3)$.</p>
+        <p>• Thay $O(0; 0): 6 > 0$ (đúng) $\\Rightarrow$ Miền nghiệm là nửa mặt phẳng chứa $O(0; 0)$, không kể bờ $d$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng).</strong> Tìm $m$ để điểm $M(2; -1)$ thuộc miền nghiệm của BPT $(m + 1) x - 2y + m - 3 \\ge 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $(2; -1)$: $(m + 1)(2) - 2(-1) + m - 3 \\ge 0 \\Leftrightarrow 2m + 2 + 2 + m - 3 \\ge 0 \\Leftrightarrow 3m + 1 \\ge 0 \\Rightarrow m \\ge -1/3$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao).</strong> Tìm tất cả các giá trị của $m$ để miền nghiệm của BPT $x - y + m > 0$ chứa toàn bộ đoạn thẳng kết nối hai điểm $A(1; 2)$ và $B(3; 0)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Miền nghiệm là một nửa mặt phẳng lồi, chứa cả đoạn $AB$ khi và chỉ khi chứa cả 2 mút $A$ và $B$.</p>
+        <p>• Thay $A(1; 2): 1 - 2 + m > 0 \\Rightarrow m > 1$. Thay $B(3; 0): 3 - 0 + m > 0 \\Rightarrow m > -3$.</p>
+        <p>• Kết hợp: $m > 1$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế).</strong> Một trang trại chăn nuôi cần pha trộn hai loại thức ăn T1 và T2. Mỗi kg T1 chứa 20g đạm, mỗi kg T2 chứa 10g đạm. Trang trại cần tối thiểu 100g đạm mỗi ngày cho mỗi con vật. Viết BPT mô tả nhu cầu đạm và kiểm tra xem pha $3\\text{kg}$ T1 với $5\\text{kg}$ T2 có đủ đạm không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $20x + 10y \\ge 100 \\Leftrightarrow 2x + y \\ge 10$ ($x, y \\ge 0$).</p>
+        <p>• Với $x = 3, y = 5$: $2(3) + 5 = 11 \\ge 10$ (ĐÚNG) $\\Rightarrow$ Đủ nhu cầu đạm.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 3: Bất phương trình bậc nhất hai ẩn'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn'}
+  activeSlug="chuong-2/bai-3-bpt-bac-nhat-hai-an"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Bất phương trình bậc nhất hai ẩn</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-1/on-tap-chuong-1/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 1</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-2/bai-4-he-bpt-bac-nhat-hai-an/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 4: Hệ bất phương trình bậc nhất hai ẩn</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C2B3JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C2B3JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-ineq-2var')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-ineq-2var', {
+        boundingbox: [-2, 5, 5, -2],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      b.create('line', [[2, 0], [0, 2]], {strokeColor: '#059669', strokeWidth: 2, name: 'x + y = 2'});
+      b.create('polygon', [[-2, -2], [5, -2], [-2, 4]], {fillColor: '#34d399', fillOpacity: 0.3, strokeWidth: 0});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C2B3JSXGraph);
+  } else {
+    initToan10C2B3JSXGraph();
+  }
+</script>

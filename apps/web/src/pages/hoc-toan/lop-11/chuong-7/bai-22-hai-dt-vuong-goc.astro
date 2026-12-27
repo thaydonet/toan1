@@ -1,0 +1,620 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-7-bai-22-hai-dt-vuong-goc.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-22-hai-dt-vuong-goc'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-22-hai-dt-vuong-goc');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-vectơ-chỉ-phương-của-đường-thẳng",
+    "title": "I. Vectơ chỉ phương của đường thẳng",
+    "level": 2
+  },
+  {
+    "id": "ii-góc-giữa-hai-đường-thẳng-trong-không-gian",
+    "title": "II. Góc giữa hai đường thẳng trong không gian",
+    "level": 2
+  },
+  {
+    "id": "iii-hai-đường-thẳng-vuông-goc",
+    "title": "III. Hai đường thẳng vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-góc-giữa-hai-đường-thẳng",
+    "title": "🔷 Dạng 1: Tính góc giữa hai đường thẳng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-chứng-minh-hai-đường-thẳng-vuông-góc",
+    "title": "🔷 Dạng 2: Chứng minh hai đường thẳng vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-sử-dụng-tích-vô-hướng-của-hai-vectơ",
+    "title": "🔷 Dạng 3: Sử dụng tích vô hướng của hai vectơ",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-bài-toán-tính-góc-trong-tứ-diện-đều-và-hình-lập-phương",
+    "title": "🔷 Dạng 4: Góc trong tứ diện đều & hình lập phương",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-vectơ-chỉ-phương-của-đường-thẳng">I. Vectơ chỉ phương của đường thẳng</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Khái niệm Vectơ chỉ phương</div>
+  <div class="content-box__body">
+    <p>Vectơ $\\vec{u} \\ne \\vec{0}$ được gọi là <strong>vectơ chỉ phương</strong> của đường thẳng $d$ nếu giá của $\\vec{u}$ song song hoặc trùng với $d$.</p>
+    <p>Nếu $\\vec{u}$ là VTCP của $d$ thì $k\\vec{u}$ ($k \\ne 0$) cũng là VTCP của $d$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-góc-giữa-hai-đường-thẳng-trong-không-gian">II. Góc giữa hai đường thẳng trong không gian</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Góc giữa hai đường thẳng</div>
+  <div class="content-box__body">
+    <p>Góc giữa hai đường thẳng $a$ và $b$ trong không gian là góc giữa hai đường thẳng $a'$ và $b'$ cùng đi qua một điểm $O$ và lần lượt song song với $a$ và $b$. Kí hiệu $(a, b)$.</p>
+    <p>Giả sử $\\vec{u}, \\vec{v}$ lần lượt là VTCP của $a$ và $b$:</p>
+    $$\\cos(a, b) = |\\cos(\\vec{u}, \\vec{v})| = \\dfrac{|\\vec{u} \\cdot \\vec{v}|}{|\\vec{u}| \\cdot |\\vec{v}|}$$
+    <p>Chú ý: $0^\\circ \\le (a, b) \\le 90^\\circ$.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-hai-đường-thẳng-vuông-goc">III. Hai đường thẳng vuông góc</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa & Điều kiện vuông góc</div>
+  <div class="content-box__body">
+    <p>Hai đường thẳng $a$ và $b$ gọi là <strong>vuông góc với nhau</strong>, kí hiệu $a \\perp b$, nếu góc giữa chúng bằng $90^\\circ$.</p>
+    $$a \\perp b \\Leftrightarrow (a, b) = 90^\\circ \\Leftrightarrow \\vec{u} \\cdot \\vec{v} = 0$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-góc-giữa-hai-đường-thẳng">🔷 Dạng 1: Tính góc giữa hai đường thẳng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Từ một điểm thích hợp, vẽ các đường song song với 2 đường thẳng ban đầu để đưa về góc giữa hai đường thẳng cắt nhau trong 1 mặt phẳng.</li>
+      <li>Dùng định lí cosin trong tam giác để tính góc.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$. Tính góc giữa hai đường thẳng $AC$ và $A'D$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ta có $A'D // B'C \\Rightarrow (AC, A'D) = (AC, B'C)$.</p>
+        <p>• Xét tam giác $ACB'$ có 3 cạnh $AC, CB', AB'$ đều là đường chéo của các hình vuông bằng nhau cạnh $a$.</p>
+        <p>Do đó $AC = CB' = AB' = a\\sqrt{2} \\Rightarrow \\triangle ACB'$ là **tam giác đều**.</p>
+        <p>Suy ra $\\widehat{ACB'} = 60^\\circ \\Rightarrow (AC, A'D) = 60^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện đều $ABCD$. Tính góc giữa $AB$ và $CD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xét tích vô hướng $\\vec{AB} \\cdot \\vec{CD} = \\vec{AB} \\cdot (\\vec{AD} - \\vec{AC}) = \\vec{AB} \\cdot \\vec{AD} - \\vec{AB} \\cdot \\vec{AC}$.</p>
+        <p>• Do $ABCD$ là tứ diện đều cạnh $a$ nên $\\vec{AB} \\cdot \\vec{AD} = a^2 \\cos 60^\\circ = \\dfrac{a^2}{2}$ và $\\vec{AB} \\cdot \\vec{AC} = \\dfrac{a^2}{2}$.</p>
+        <p>Suy ra $\\vec{AB} \\cdot \\vec{CD} = 0 \\Rightarrow AB \\perp CD \\Rightarrow (AB, CD) = 90^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$. Tính góc giữa $AB$ và $B'C$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$AB // A'B' \\Rightarrow (AB, B'C) = (A'B', B'C) = 45^\\circ$ (đường chéo hình vuông $A'B'CB$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABC$ có $SA = SB = SC = AB = AC = a, BC = a\\sqrt{2}$. Tính góc giữa $SA$ và $BC$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\vec{SA} \\cdot \\vec{BC} = \\vec{SA} \\cdot (\\vec{AC} - \\vec{AB}) = \\vec{SA} \\cdot \\vec{AC} - \\vec{SA} \\cdot \\vec{AB} = 0 \\Rightarrow (SA, BC) = 90^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-chứng-minh-hai-đường-thẳng-vuông-góc">🔷 Dạng 2: Chứng minh hai đường thẳng vuông góc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Chứng minh góc giữa hai đường thẳng bằng $90^\\circ$.</li>
+      <li>Hoặc chứng minh tích vô hướng của hai VTCP bằng 0: $\\vec{u} \\cdot \\vec{v} = 0$.</li>
+      <li>Hoặc sử dụng định lí đường thẳng vuông góc với mặt phẳng.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ đáy $ABCD$ là hình vuông. Biết $SA \\perp AB$ và $SA \\perp AD$. Chứng minh $SA \\perp CD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $ABCD$ là hình vuông $\\Rightarrow CD // AB$.</p>
+        <p>• Ta có $SA \\perp AB$. Vì $CD // AB \\Rightarrow SA \\perp CD$ (ĐPCM).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$ có $AB \\perp CD$ và $AC \\perp BD$. Chứng minh $AD \\perp BC$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} \\cdot \\vec{CD} = 0 \\Leftrightarrow \\vec{AB} \\cdot (\\vec{AD} - \\vec{AC}) = 0 \\Leftrightarrow \\vec{AB} \\cdot \\vec{AD} = \\vec{AB} \\cdot \\vec{AC}$.</p>
+        <p>• tương tự $\\vec{AC} \\cdot \\vec{BD} = 0 \\Leftrightarrow \\vec{AC} \\cdot \\vec{AD} = \\vec{AC} \\cdot \\vec{AB}$.</p>
+        <p>Suy ra $\\vec{AD} \\cdot (\\vec{AC} - \\vec{AB}) = 0 \\Leftrightarrow \\vec{AD} \\cdot \\vec{BC} = 0 \\Rightarrow AD \\perp BC$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp chữ nhật $ABCD.A'B'C'D'$. Chứng minh $AB \\perp B'C'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B'C' // BC$. Mà $AB \\perp BC \\Rightarrow AB \\perp B'C'$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Trong tứ diện đều $ABCD$, chứng minh các cặp cạnh đối diện vuông góc với nhau.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đã chứng minh ở Ví dụ 2 Dạng 1: $AB \\perp CD, AC \\perp BD, AD \\perp BC$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-sử-dụng-tích-vô-hướng-của-hai-vectơ">🔷 Dạng 3: Sử dụng tích vô hướng của hai vectơ</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Phân tích hai vectơ chỉ phương theo ba vectơ không đồng phẳng để tính tích vô hướng $\\vec{u} \\cdot \\vec{v}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$ có $AB = AC = AD = a$ và $\\widehat{BAC} = \\widehat{BAD} = 60^\\circ$. Tính tích vô hướng $\\vec{AB} \\cdot \\vec{CD}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$$\\vec{AB} \\cdot \\vec{CD} = \\vec{AB} \\cdot (\\vec{AD} - \\vec{AC}) = \\vec{AB} \\cdot \\vec{AD} - \\vec{AB} \\cdot \\vec{AC}$$
+        $$= a \\cdot a \\cos 60^\\circ - a \\cdot a \\cos 60^\\circ = 0$$
+        <p>Vậy $AB \\perp CD$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $\\vec{u}, \\vec{v}$ có $|\\vec{u}| = 2, |\\vec{v}| = 3$ và góc $(\\vec{u}, \\vec{v}) = 120^\\circ$. Tính $\\vec{u} \\cdot \\vec{v}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\vec{u} \\cdot \\vec{v} = |\\vec{u}| \\cdot |\\vec{v}| \\cos 120^\\circ = 2 \\times 3 \\times \\left(-\\dfrac{1}{2}\\right) = -3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Nếu $\\vec{u} \\cdot \\vec{v} = -5$, góc giữa 2 đường thẳng chứa $\\vec{u}, \\vec{v}$ tính theo góc giữa 2 vectơ thế nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Góc giữa 2 ĐT $= 180^\\circ - (\\vec{u}, \\vec{v})$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Tính $\\vec{a} \\cdot \\vec{b}$ nếu $|\\vec{a}|=3, |\\vec{b}|=4, (\\vec{a}, \\vec{b})=60^\\circ$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$3 \\times 4 \\times \\cos 60^\\circ = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-bài-toán-tính-góc-trong-tứ-diện-đều-và-hình-lập-phương">🔷 Dạng 4: Góc trong tứ diện đều & hình lập phương</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng các đường chéo của mặt hình vuông hoặc hình chiếu trung điểm.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$. Tính góc giữa $AB'$ và $BC'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $AB' // DC' \\Rightarrow (AB', BC') = (DC', BC')$.</p>
+        <p>• $\\triangle A'B'C$ hay $\\triangle BDC'$ là tam giác đều $\\Rightarrow$ góc bằng $60^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện đều $ABCD$. Gọi $M, N$ là trung điểm $AB, CD$. Tính góc giữa $MN$ và $AB$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Do $MN$ là đường vuông góc chung nên $MN \\perp AB \\Rightarrow (MN, AB) = 90^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$. Tính góc giữa $AC$ và $B'C'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B'C' // BC \\Rightarrow (AC, BC) = 45^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Góc giữa 2 đường chéo của 2 mặt kề nhau cùng xuất phát từ 1 đỉnh trong hình lập phương bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $60^\\circ$ (tam giác tạo bởi 3 đường chéo là tam giác đều).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Hai đường thẳng vuông góc (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Nêu công thức tính góc giữa hai đường thẳng qua góc giữa 2 VTCP.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\cos(a, b) = \\dfrac{|\\vec{u} \\cdot \\vec{v}|}{|\\vec{u}| \\cdot |\\vec{v}|}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho hình lập phương $ABCD.A'B'C'D'$. Tìm góc giữa $AA'$ và $BC$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$90^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho hình lập phương $ABCD.A'B'C'D'$. Tìm góc giữa $BD$ và $A'C'$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$90^\\circ$ (vì $A'C' // AC$ và $BD \\perp AC$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Cho tứ diện đều $ABCD$. Gọi $M, N$ lần lượt là trung điểm $AB, CD$. Chứng minh $MN \\perp CD$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\triangle ACD$ và $\\triangle BCD$ cân $\\Rightarrow AN \\perp CD$ và $BN \\perp CD \\Rightarrow CD \\perp (ABN) \\Rightarrow CD \\perp MN$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Hai đường thẳng phân biệt cùng vuông góc với đường thẳng thứ ba thì có song song không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Chưa chắc (trong không gian chúng có thể cắt nhau hoặc chéo nhau).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Cho hình chóp $S.ABCD$ đáy hình chữ nhật. $SA \\perp AB, SA \\perp AD$. Chứng minh $SA \\perp BC$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Do $BC // AD$ và $SA \\perp AD \\Rightarrow SA \\perp BC$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho $\\vec{u}, \\vec{v}$ có $|\\vec{u}|=1, |\\vec{v}|=2$ và $\\vec{u} \\cdot \\vec{v} = -1$. Tính góc giữa $a$ và $b$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\cos(\\vec{u}, \\vec{v}) = -1/2 \\Rightarrow (\\vec{u}, \\vec{v}) = 120^\\circ \\Rightarrow (a, b) = 60^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Cho tam giác $ABC$ vuông tại $A$. Gọi $S$ nằm ngoài $(ABC)$ sao cho $SA \\perp AB$ và $SA \\perp AC$. Tính góc $(SA, BC)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$SA \\perp (ABC) \\Rightarrow SA \\perp BC \\Rightarrow (SA, BC) = 90^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Trong hình lập phương $ABCD.A'B'C'D'$, góc giữa $AB'$ và $C'D$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Do $C'D // B'A$ nên $(AB', C'D) = (AB', B'A) = 90^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu $a // b$ và $b \\perp c$ thì mối quan hệ giữa $a$ và $c$ là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$a \\perp c$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 22: Hai đường thẳng vuông góc'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Hai đường thẳng vuông góc'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VII: Quan hệ vuông góc trong không gian'}
+  activeSlug="chuong-7/bai-22-hai-dt-vuong-goc"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Hai đường thẳng vuông góc. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Hai đường thẳng vuông góc</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-6/on-tap-chuong-6/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương VI</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-7/bai-23-dt-vuong-goc-voi-mp/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 23: ĐT vuông góc với MP</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

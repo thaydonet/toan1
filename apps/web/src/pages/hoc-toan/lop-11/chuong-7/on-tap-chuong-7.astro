@@ -1,0 +1,621 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-7-on-tap-chuong-7.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/on-tap-chuong-7'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/on-tap-chuong-7');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-tóm-tắt-kiến-thức-trọng-tâm-chương-vii",
+    "title": "I. Tóm tắt kiến thức trọng tâm Chương VII",
+    "level": 2
+  },
+  {
+    "id": "ii-tổng-hợp-các-định-lí-và-công-thức-quan-trọng",
+    "title": "II. Tổng hợp các định lí & công thức quan trọng",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-chứng-minh-quan-hệ-vuông-góc",
+    "title": "🔷 Dạng 1: Chứng minh quan hệ vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tính-góc-trong-không-gian",
+    "title": "🔷 Dạng 2: Tính góc trong không gian",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tính-khoảng-cách",
+    "title": "🔷 Dạng 3: Tính khoảng cách",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tính-thể-tích-khối-đa-diện",
+    "title": "🔷 Dạng 4: Tính thể tích khối đa diện",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Ôn tập tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-tóm-tắt-kiến-thức-trọng-tâm-chương-vii">I. Tóm tắt kiến thức trọng tâm Chương VII</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Các nội dung cốt lõi của Chương VII</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Hai đường thẳng vuông góc:</strong> $(a, b) = 90^\\circ \\Leftrightarrow \\vec{u} \\cdot \\vec{v} = 0$.</li>
+      <li><strong>Đường thẳng vuông góc mặt phẳng:</strong> $d \\perp a, d \\perp b$ ($a \\cap b = \\{O\\}$) $\\Rightarrow d \\perp (P)$.</li>
+      <li><strong>Hai mặt phẳng vuông góc:</strong> $(P)$ chứa $d \\perp (Q) \\Rightarrow (P) \\perp (Q)$. Định lí ba đường vuông góc.</li>
+      <li><strong>Góc:</strong> Góc giữa ĐT & MP $\\in [0^\\circ; 90^\\circ]$, góc giữa 2 MP $\\in [0^\\circ; 90^\\circ]$.</li>
+      <li><strong>Khoảng cách & Thể tích:</strong> $d(M, (P))$, $d(a, b)$, $V_{\\text{chóp}} = \\dfrac{1}{3} Bh$, $V_{\\text{lăng trụ}} = Bh$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tổng-hợp-các-định-lí-và-công-thức-quan-trọng">II. Tổng hợp các định lí & công thức quan trọng</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Bảng tổng hợp công thức khoảng cách & thể tích</div>
+  <div class="content-box__body">
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:center; font-size:0.9rem;">
+        <thead>
+          <tr style="background:rgba(37,99,235,0.1);">
+            <th style="padding:6px; border:1px solid #cbd5e1;">Đối tượng</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">Công thức / Phương pháp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">$d(A, (SBC))$ từ chân ĐC</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\dfrac{1}{AH^2} = \\dfrac{1}{SA^2} + \\dfrac{1}{AI^2}$ (2 nét vẽ)</td>
+          </tr>
+          <tr style="background:rgba(0,0,0,0.02);">
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Tỉ số khoảng cách</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$\\dfrac{d(M, (P))}{d(N, (P))} = \\dfrac{MI}{NI}$ (với $MN \\cap (P) = I$)</td>
+          </tr>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Thể tích chóp</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$V = \\dfrac{1}{3} B \\cdot h$</td>
+          </tr>
+          <tr style="background:rgba(0,0,0,0.02);">
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Thể tích lăng trụ</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$V = B \\cdot h$</td>
+          </tr>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Tứ diện đều cạnh $a$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">$V = \\dfrac{a^3 \\sqrt{2}}{12}$</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-chứng-minh-quan-hệ-vuông-góc">🔷 Dạng 1: Chứng minh quan hệ vuông góc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Áp dụng các định lí $d \\perp (P) \\Rightarrow d \\perp a$ và $d \\subset (Q) \\Rightarrow (Q) \\perp (P)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông, $SA \\perp (ABCD)$. Chứng minh $BD \\perp (SAC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$BD \\perp AC$ và $BD \\perp SA \\Rightarrow BD \\perp (SAC)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Từ ví dụ 1 suy ra $(SBD) \\perp (SAC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $BD \\subset (SBD)$ mà $BD \\perp (SAC) \\Rightarrow (SBD) \\perp (SAC)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $B$. Chứng minh $BC \\perp (SAB)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$BC \\perp AB$ và $BC \\perp SA \\Rightarrow BC \\perp (SAB)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $OABC$ có $OA, OB, OC$ đôi một vuông góc. Chứng minh $OA \\perp (OBC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$OA \\perp OB, OA \\perp OC \\Rightarrow OA \\perp (OBC)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-góc-trong-không-gian">🔷 Dạng 2: Tính góc trong không gian</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Góc giữa Cạnh bên và Đáy: $\\widehat{SAH}$ với $SH \\perp \\text{đáy}$.</li>
+      <li>Góc giữa Mặt bên và Đáy: Góc phẳng nhị diện tại giao tuyến.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $SA = a\\sqrt{3}$, $\\triangle ABC$ vuông tại $B, AB = a$. Tính góc giữa $SB$ và $(ABC)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Góc $\\widehat{SBA} = 60^\\circ$ (do $\\tan \\widehat{SBA} = \\sqrt{3}$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính góc giữa $(SBC)$ và $(ABC)$ ở Ví dụ 1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chính là góc $\\widehat{SBA} = 60^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a, SA \\perp (ABCD), SA = a$. Tính góc giữa $SC$ và $(ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\tan \\alpha = \\dfrac{a}{a\\sqrt{2}} = \\dfrac{\\sqrt{2}}{2} \\Rightarrow \\alpha \\approx 35.26^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$. Tính góc giữa $A'C$ và $(ABCD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\arctan(\\sqrt{2}/2) \\approx 35.26^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-khoảng-cách">🔷 Dạng 3: Tính khoảng cách</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Dùng công thức 2 nét vẽ $AH = \\dfrac{SA \\cdot AI}{\\sqrt{SA^2 + AI^2}}$ tính $d(A, (SBC))$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC), SA = a, AB = a, \\triangle ABC$ vuông tại $B$. Tính $d(A, (SBC))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$AH = \\dfrac{a \\cdot a}{\\sqrt{a^2 + a^2}} = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a, SA \\perp (ABCD), SA = a$. Tính $d(SA, BD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đoạn vuông góc chung $AO = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a, SA \\perp (ABCD), SA = a\\sqrt{3}$. Tính $d(A, (SCD))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$AH = \\dfrac{a\\sqrt{3} \\cdot a}{\\sqrt{3a^2 + a^2}} = \\dfrac{a\\sqrt{3}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương cạnh $a$. Khoảng cách từ $A$ đến $(A'BD)$ bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $\\dfrac{a\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tính-thể-tích-khối-đa-diện">🔷 Dạng 4: Tính thể tích khối đa diện</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Chóp: $V = \\dfrac{1}{3} Bh$. Lăng trụ: $V = Bh$. Tứ diện đều: $V = \\dfrac{a^3\\sqrt{2}}{12}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC), SA = a\\sqrt{3}$, $\\triangle ABC$ vuông tại $B, AB = a, BC = a\\sqrt{2}$. Tính $V$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B = a^2\\sqrt{2}/2, h = a\\sqrt{3} \\Rightarrow V = \\dfrac{a^3\\sqrt{6}}{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính thể tích khối tứ diện đều cạnh $2a$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{(2a)^3\\sqrt{2}}{12} = \\dfrac{2a^3\\sqrt{2}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho lăng trụ đứng $ABC.A'B'C'$ đáy $\\triangle ABC$ đều cạnh $a, AA' = a\\sqrt{3}$. Tính $V$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$B = a^2\\sqrt{3}/4, h = a\\sqrt{3} \\Rightarrow V = \\dfrac{3a^3}{4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a, SA = a\\sqrt{2}, SA \\perp (ABCD)$. Tính $V$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{a^3\\sqrt{2}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Ôn tập tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận ôn tập tổng hợp Chương VII (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Nêu điều kiện để đường thẳng vuông góc với mặt phẳng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Vuông góc với 2 đường thẳng cắt nhau nằm trong mặt phẳng đó.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho $S.ABC$ có $SA \\perp (ABC)$, $\\triangle ABC$ vuông tại $B$. Chứng minh $BC \\perp SB$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$BC \\perp AB$ và $BC \\perp SA \\Rightarrow BC \\perp (SAB) \\Rightarrow BC \\perp SB$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $S.ABCD$ đáy hình vuông, $SA \\perp (ABCD)$. Chứng minh $(SAC) \\perp (SBD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$BD \\perp AC$ và $BD \\perp SA \\Rightarrow BD \\perp (SAC) \\Rightarrow (SBD) \\perp (SAC)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính góc giữa đường chéo hình lập phương và mặt phẳng đáy.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\tan \\alpha = \\dfrac{a}{a\\sqrt{2}} = \\dfrac{\\sqrt{2}}{2} \\Rightarrow \\alpha \\approx 35.26^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Cho $S.ABCD$ đáy hình vuông cạnh $a, SA \\perp (ABCD), SA = a$. Tính $d(A, (SCD))$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AH = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính thể tích khối tứ diện đều cạnh $a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{a^3\\sqrt{2}}{12}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tính thể tích khối lăng trụ đứng tam giác đều có tất cả các cạnh bằng $a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{a^3\\sqrt{3}}{4}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Nêu công thức tính thể tích chóp cụt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$V = \\dfrac{1}{3} h (B + B' + \\sqrt{BB'})$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Khoảng cách giữa 2 đường thẳng $AA'$ và $CC'$ trong hình lập phương cạnh $a$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$a\\sqrt{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu $(P) \\perp (Q)$ theo giao tuyến $c$, $a \\subset (P)$ và $a \\perp c$ thì $a$ có vị trí thế nào với $(Q)$?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$a \\perp (Q)$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Ôn tập Chương VII: Quan hệ vuông góc trong không gian'}
+  description={`Lý thuyết tổng hợp và bài tập có lời giải ${lesson?.title || 'Ôn tập Chương 7'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VII: Quan hệ vuông góc trong không gian'}
+  activeSlug="chuong-7/on-tap-chuong-7"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Chương VII. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương VII</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-7/bai-27-the-tich/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 27: Thể tích</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-8/bai-28-bien-co-hop-giao-doc-lap/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 28: Biến cố hợp, giao, độc lập</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,531 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 28: Đường tròn ngoại tiếp và đường tròn nội tiếp của tam giác"
+description: "Khái niệm đường tròn ngoại tiếp, đường tròn nội tiếp tam giác, công thức tính bán kính R, r cho tam giác vuông, tam giác đều và tam giác bất kỳ - Toán 9 KNTT Chương 9"
+grade: "Lớp 9"
+chapter: "Chương IX: Đường tròn ngoại tiếp và đường tròn nội tiếp"
+currentSlug: "lop9/bai-28-dt-noi-ngoai-tiep-tam-giac"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import CanBacHaiInteractive from '../../../components/hoc-toan/thcs/interactive/CanBacHaiInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tâm của đường tròn ngoại tiếp tam giác là giao điểm của ba đường nào?",
+    option_a: "Ba đường trung trực",
+    option_b: "Ba đường phân giác",
+    option_c: "Ba đường cao",
+    option_d: "Ba đường trung tuyến",
+    correct_option: "A",
+    explanation: "Tâm đường tròn ngoại tiếp tam giác là giao điểm của ba đường trung trực của ba cạnh.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tâm của đường tròn nội tiếp tam giác là giao điểm của ba đường nào?",
+    option_a: "Ba đường phân giác trong",
+    option_b: "Ba đường trung trực",
+    option_c: "Ba đường cao",
+    option_d: "Ba đường trung tuyến",
+    correct_option: "A",
+    explanation: "Tâm đường tròn nội tiếp tam giác là giao điểm của ba đường phân giác trong của tam giác.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Bán kính đường tròn ngoại tiếp $R$ của tam giác vuông có cạnh huyền bằng $c$ là:",
+    option_a: "$R = c$",
+    option_b: "$R = \\frac{c}{2}$",
+    option_c: "$R = \\frac{c}{3}$",
+    option_d: "$R = c \\sqrt{2}$",
+    correct_option: "B",
+    explanation: "Đối với tam giác vuông, tâm đường tròn ngoại tiếp là trung điểm của cạnh huyền $\\Rightarrow R = \\frac{c}{2}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Bán kính đường tròn ngoại tiếp $R$ và nội tiếp $r$ của tam giác đều cạnh $a$ lần lượt là:",
+    option_a: "$R = \\frac{a\\sqrt{3}}{3}, r = \\frac{a\\sqrt{3}}{6}$",
+    option_b: "$R = \\frac{a\\sqrt{3}}{6}, r = \\frac{a\\sqrt{3}}{3}$",
+    option_c: "$R = \\frac{a}{2}, r = \\frac{a}{4}$",
+    option_d: "$R = a, r = \\frac{a}{2}$",
+    correct_option: "A",
+    explanation: "Trong tam giác đều: $R = \\frac{a\\sqrt{3}}{3}$ và $r = \\frac{a\\sqrt{3}}{6}$ (nhận thấy $R = 2r$).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho tam giác vuông có hai cạnh góc vuông $b = 6\\text{ cm}, c = 8\\text{ cm}$. Bán kính đường tròn nội tiếp $r$ bằng:",
+    option_a: "2 cm",
+    option_b: "3 cm",
+    option_c: "5 cm",
+    option_d: "1 cm",
+    correct_option: "A",
+    explanation: "Cạnh huyền $a = 10\\text{ cm}$. Công thức bán kính nội tiếp tam giác vuông $r = \\frac{b+c-a}{2} = \\frac{6+8-10}{2} = 2\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tâm đường tròn ngoại tiếp của tam giác tù nằm ở đâu?",
+    option_a: "Nằm bên ngoài tam giác",
+    option_b: "Nằm bên trong tam giác",
+    option_c: "Nằm trên cạnh dài nhất",
+    option_d: "Trùng với một đỉnh của tam giác",
+    correct_option: "A",
+    explanation: "Đối với tam giác nhọn tâm nằm bên trong, tam giác vuông tâm nằm trên cạnh huyền, tam giác tù tâm nằm bên ngoài tam giác.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những khẳng định nào sau đây ĐÚNG về đường tròn ngoại tiếp và nội tiếp tam giác?",
+    option_a: "Mọi tam giác luôn có duy nhất một đường tròn ngoại tiếp và một đường tròn nội tiếp",
+    option_b: "Đối với tam giác đều, tâm đường tròn ngoại tiếp và nội tiếp trùng nhau",
+    option_c: "Đối với tam giác đều, bán kính ngoại tiếp gấp đôi bán kính nội tiếp ($R = 2r$)",
+    option_d: "Bán kính đường tròn nội tiếp tính theo diện tích $S$ và nửa chu vi $p$ là $r = \\frac{S}{p}$",
+    correct_option: "A,B,C,D",
+    explanation: "Cả 4 khẳng định đều hoàn toàn chính xác theo lý thuyết toán học SGK.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho tam giác ABC có 3 cạnh $a = 13, b = 14, c = 15$. Khẳng định nào ĐÚNG?",
+    option_a: "Nửa chu vi $p = 21$",
+    option_b: "Diện tích $S_{ABC} = 84$",
+    option_c: "Bán kính đường tròn nội tiếp $r = 4$",
+    option_d: "Bán kính đường tròn ngoại tiếp $R = 8,125 = \\frac{65}{8}$",
+    correct_option: "A,B,C,D",
+    explanation: "$p = 21$. $S = \\sqrt{21(8)(7)(6)} = 84$. $r = 84/21 = 4$. $R = \\frac{13 \\times 14 \\times 15}{4 \\times 84} = \\frac{2730}{336} = 8,125$. Cả 4 khẳng định đều đúng.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho tam giác đều ABC cạnh a = 6 cm. Bán kính đường tròn ngoại tiếp R của tam giác ABC bằng bao nhiêu cm? (Dưới dạng a√b, nhập hệ số a khi √3)",
+    correct_option: "2",
+    explanation: "$R = \\frac{a\\sqrt{3}}{3} = \\frac{6\\sqrt{3}}{3} = 2\\sqrt{3}\\text{ cm}$. Hệ số trước $\\sqrt{3}$ là 2.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho tam giác ABC vuông tại A có cạnh huyền BC = 12 cm. Bán kính R của đường tròn ngoại tiếp tam giác ABC bằng bao nhiêu cm?",
+    correct_option: "6",
+    explanation: "$R = \\frac{BC}{2} = \\frac{12}{2} = 6\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">🏛️ Quy Hoạch Đô Thị & Vị Trí Trạm Biến Áp Cách Đều 3 Làng</h3>
+
+Trong quy hoạch hạ tầng nông thôn mới, một kỹ sư điện lực cần đặt một trạm biến áp tổng để cấp điện cho 3 ngôi làng $A, B, C$. Để tối ưu hóa độ dài dây dẫn và chi phí, trạm biến áp $O$ cần phải **cách đều 3 ngôi làng**: $OA = OB = OC$.
+
+Về mặt hình học:
+- Trạm biến áp $O$ chính là **tâm của đường tròn ngoại tiếp** tam giác $ABC$ hình thành bởi 3 ngôi làng.
+- Khoảng cách từ trạm $O$ tới mỗi làng chính là **bán kính $R$** của đường tròn ngoại tiếp!
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="420" height="200" viewBox="0 0 420 200" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Circumcircle */}
+  <circle cx="210" cy="105" r="75" fill="#f8fafc" stroke="#2563eb" stroke-width="2.5"/>
+  <circle cx="210" cy="105" r="5" fill="#ef4444"/>
+  <text x="210" y="90" font-size="11" font-weight="bold" fill="#ef4444" text-anchor="middle">O (Tâm Ngoại Tiếp)</text>
+
+  {/* Triangle Vertices A, B, C */}
+  <line x1="210" y1="30" x2="140" y2="145" stroke="#475569" stroke-width="2"/>
+  <line x1="140" y1="145" x2="280" y2="145" stroke="#475569" stroke-width="2"/>
+  <line x1="280" y1="145" x2="210" y2="30" stroke="#475569" stroke-width="2"/>
+
+  {/* Radii OA, OB, OC */}
+  <line x1="210" y1="105" x2="210" y2="30" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3"/>
+  <line x1="210" y1="105" x2="140" y2="145" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3"/>
+  <line x1="210" y1="105" x2="280" y2="145" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3"/>
+
+  {/* Points */}
+  <circle cx="210" cy="30" r="5" fill="#16a34a"/>
+  <text x="210" y="20" font-size="12" font-weight="bold" fill="#15803d" text-anchor="middle">Làng A</text>
+
+  <circle cx="140" cy="145" r="5" fill="#16a34a"/>
+  <text x="125" y="160" font-size="12" font-weight="bold" fill="#15803d">Làng B</text>
+
+  <circle cx="280" cy="145" r="5" fill="#16a34a"/>
+  <text x="290" y="160" font-size="12" font-weight="bold" fill="#15803d">Làng C</text>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="duong-tron-ngoai-tiep-tam-giac">📖 1. Đường tròn Ngoại tiếp Tam giác</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Định nghĩa:**
+- **Đường tròn ngoại tiếp tam giác** là đường tròn đi qua cả 3 đỉnh của tam giác đó.
+- Tam giác gọi là **nội tiếp** đường tròn.
+
+**2. Tâm và Bán kính ngoại tiếp ($R$):**
+- **Tâm $O$:** Là giao điểm của 3 đường **trung trực** của tam giác ($OA = OB = OC = R$).
+- **Tam giác vuông:** Tâm $O$ trùng với **trung điểm của cạnh huyền**, bán kính $R = \frac{c}{2}$.
+- **Tam giác đều cạnh $a$:** Bán kính $R = \frac{a\sqrt{3}}{3}$.
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Đường tròn Ngoại tiếp:**
+
+- **Ví dụ 1:** Tính bán kính đường tròn ngoại tiếp $R$ của tam giác vuông $ABC$ ($A = 90^^\circ$) có $AB = 6\text{ cm}, AC = 8\text{ cm}$.
+  - *Giải:* Cạnh huyền $BC = \sqrt{6^2 + 8^2} = 10\text{ cm}$.  
+    Tâm $O$ là trung điểm $BC \Rightarrow R = \frac{BC}{2} = \frac{10}{2} = 5\text{ cm}$.
+
+- **Ví dụ 2:** Tính bán kính đường tròn ngoại tiếp $R$ của tam giác $ABC$ đều cạnh $a = 9\text{ cm}$.
+  - *Giải:* Theo công thức bán kính ngoại tiếp tam giác đều:  
+    $R = \frac{a\sqrt{3}}{3} = \frac{9\sqrt{3}}{3} = 3\sqrt{3}\text{ cm} \approx 5,2\text{ cm}$.
+
+- **Ví dụ 3:** Cho tam giác $ABC$ vuông cân tại $A$ có $AB = AC = 4\text{ cm}$. Tính bán kính $R$.
+  - *Giải:* Cạnh huyền $BC = 4\sqrt{2}\text{ cm} \Rightarrow R = \frac{BC}{2} = 2\sqrt{2}\text{ cm}$.
+
+</div>
+
+<h3 id="duong-tron-noi-tiep-tam-giac" style="margin-top:2rem;">📖 2. Đường tròn Nội tiếp Tam giác</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Định nghĩa:**
+- **Đường tròn nội tiếp tam giác** là đường tròn tiếp xúc với cả 3 cạnh của tam giác đó.
+- Tam giác gọi là **ngoại tiếp** đường tròn.
+
+**2. Tâm và Bán kính nội tiếp ($r$):**
+- **Tâm $I$:** Là giao điểm của 3 đường **phân giác trong** của tam giác.
+- **Tam giác vuông:** $r = \frac{b + c - a}{2}$ (với $b, c$ là cạnh góc vuông, $a$ là cạnh huyền).
+- **Tam giác đều cạnh $a$:** $r = \frac{a\sqrt{3}}{6}$.
+- **Tam giác bất kỳ:** $S = r \cdot p \Rightarrow r = \frac{S}{p}$ (với $p = \frac{a+b+c}{2}$ là nửa chu vi).
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Đường tròn Nội tiếp:**
+
+- **Ví dụ 1:** Tính bán kính đường tròn nội tiếp $r$ của tam giác $ABC$ vuông tại $A$ có $AB = 5\text{ cm}, AC = 12\text{ cm}$.
+  - *Giải:* Cạnh huyền $BC = \sqrt{5^2 + 12^2} = 13\text{ cm}$.  
+    Bán kính nội tiếp $r = \frac{AB + AC - BC}{2} = \frac{5 + 12 - 13}{2} = \frac{4}{2} = 2\text{ cm}$.
+
+- **Ví dụ 2:** Tính bán kính đường tròn nội tiếp $r$ của tam giác $ABC$ đều cạnh $a = 12\text{ cm}$.
+  - *Giải:* $r = \frac{a\sqrt{3}}{6} = \frac{12\sqrt{3}}{6} = 2\sqrt{3}\text{ cm}$.
+
+- **Ví dụ 3:** Cho tam giác $ABC$ có diện tích $S = 54\text{ cm}^2$ và chu vi $P = 36\text{ cm}$. Tính bán kính nội tiếp $r$.
+  - *Giải:* Nửa chu vi $p = P / 2 = 36 / 2 = 18\text{ cm}$.  
+    Bán kính nội tiếp $r = \frac{S}{p} = \frac{54}{18} = 3\text{ cm}$.
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Tính bán kính $R, r$ của Tam giác Vuông**
+- **Phương pháp:** Sử dụng $R = \frac{a}{2}$ và $r = \frac{b + c - a}{2}$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho tam giác $ABC$ vuông tại $A$ có $AB = 9, AC = 12$. Tính $R$ và $r$.
+  - *Lời giải:* Cạnh huyền $BC = \sqrt{9^2 + 12^2} = 15$.  
+    $R = \frac{BC}{2} = \frac{15}{2} = 7,5$.  
+    $r = \frac{9 + 12 - 15}{2} = \frac{6}{2} = 3$.
+
+- **Ví dụ 2:** Cho tam giác $ABC$ vuông cân tại $A$ có cạnh huyền $BC = 10\sqrt{2}\text{ cm}$. Tính $R, r$.
+  - *Lời giải:* $R = \frac{10\sqrt{2}}{2} = 5\sqrt{2}\text{ cm}$.  
+    Hai cạnh góc vuông $AB = AC = 10\text{ cm}$.  
+    $r = \frac{10 + 10 - 10\sqrt{2}}{2} = 10 - 5\sqrt{2}\text{ cm}$.
+
+- **Ví dụ 3:** Khoảng cách giữa tâm $O$ (ngoại tiếp) và tâm $I$ (nội tiếp) của tam giác vuông tính theo công thức Euler: $OI = \sqrt{R(R - 2r)}$. Áp dụng cho Ví dụ 1.
+  - *Lời giải:* Thay $R = 7,5$ và $r = 3$:  
+    $OI = \sqrt{7,5(7,5 - 2 \times 3)} = \sqrt{7,5 \times 1,5} = \sqrt{11,25} \approx 3,35\text{ cm}$.
+
+</div>
+
+#### **Dạng 2: Bài toán Tam giác Đều ($R = 2r$)**
+- **Phương pháp:** $R = \frac{a\sqrt{3}}{3}$, $r = \frac{a\sqrt{3}}{6}$, $h = \frac{a\sqrt{3}}{2} = R + r$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho tam giác $ABC$ đều có bán kính nội tiếp $r = 4\text{ cm}$. Tính độ dài cạnh $a$ và bán kính ngoại tiếp $R$.
+  - *Lời giải:* $R = 2r = 2 \times 4 = 8\text{ cm}$.  
+    $r = \frac{a\sqrt{3}}{6} = 4 \Rightarrow a\sqrt{3} = 24 \Rightarrow a = \frac{24}{\sqrt{3}} = 8\sqrt{3}\text{ cm}$.
+
+- **Ví dụ 2:** Tính diện tích hình vành khăn nằm giữa đường tròn ngoại tiếp và đường tròn nội tiếp tam giác đều cạnh $a = 6\text{ cm}$.
+  - *Lời giải:* $R = \frac{6\sqrt{3}}{3} = 2\sqrt{3}\text{ cm} \Rightarrow S_{\text{ngoại}} = \pi R^2 = 12\pi$.  
+    $r = \frac{6\sqrt{3}}{6} = \sqrt{3}\text{ cm} \Rightarrow S_{\text{nội}} = \pi r^2 = 3\pi$.  
+    Diện tích hình vành khăn $S_{\text{vk}} = 12\pi - 3\pi = 9\pi\text{ cm}^2$.
+
+- **Ví dụ 3:** Tỉ số diện tích $S_{\text{ngoại}} / S_{\text{nội}}$ của tam giác đều bằng bao nhiêu?
+  - *Lời giải:* $\frac{S_{\text{ngoại}}}{S_{\text{nội}}} = \frac{\pi R^2}{\pi r^2} = \left(\frac{R}{r}\right)^2 = 2^2 = 4$. Tỉ số luôn luôn bằng 4.
+
+</div>
+
+#### **Dạng 3: Bài toán Tam giác Cân**
+- **Phương pháp:** Đường cao ứng với đáy vừa là đường trung trực vừa là phân giác $\Rightarrow$ chứa cả tâm $O$ và $I$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho tam giác $ABC$ cân tại $A$ có $AB = AC = 10\text{ cm}, BC = 12\text{ cm}$. Tính $R$.
+  - *Lời giải:* Kẻ đường cao $AH \perp BC \Rightarrow H$ là trung điểm $BC \Rightarrow BH = 6\text{ cm}$.  
+    $AH = \sqrt{10^2 - 6^2} = 8\text{ cm}$.  
+    Gọi $O$ là tâm ngoại tiếp $\in AH$. $OB = R, OH = 8 - R$.  
+    In $\Delta OBH$ vuông tại $H$: $OB^2 = BH^2 + OH^2 \Leftrightarrow R^2 = 6^2 + (8 - R)^2 \Leftrightarrow R^2 = 36 + 64 - 16R + R^2 \Leftrightarrow 16R = 100 \Rightarrow R = 6,25\text{ cm}$.
+
+- **Ví dụ 2:** Tính bán kính nội tiếp $r$ của tam giác $ABC$ ở Ví dụ 1.
+  - *Lời giải:* $S_{ABC} = \frac{1}{2} BC \cdot AH = \frac{1}{2} \cdot 12 \cdot 8 = 48\text{ cm}^2$.  
+    Nửa chu vi $p = \frac{10 + 10 + 12}{2} = 16\text{ cm}$.  
+    Bán kính nội tiếp $r = \frac{S}{p} = \frac{48}{16} = 3\text{ cm}$.
+
+- **Ví dụ 3:** Tính khoảng cách $AH$ và tỉ số $r / AH$ trong Ví dụ 2.
+  - *Lời giải:* $r / AH = 3 / 8 = 0,375$.
+
+</div>
+
+#### **Dạng 4: Bài toán Tam giác Bất kỳ (Công thức Heron)**
+- **Phương pháp:** Tính $S = \sqrt{p(p-a)(p-b)(p-c)}$, sau đó $R = \frac{abc}{4S}$ và $r = \frac{S}{p}$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho tam giác $ABC$ có 3 cạnh $a = 7, b = 8, c = 9$. Tính diện tích $S$, $R$ và $r$.
+  - *Lời giải:* $p = \frac{7+8+9}{2} = 12$.  
+    $S = \sqrt{12(12-7)(12-8)(12-9)} = \sqrt{12 \times 5 \times 4 \times 3} = \sqrt{720} = 12\sqrt{5} \approx 26,83$.  
+    $R = \frac{7 \times 8 \times 9}{4 \times 12\sqrt{5}} = \frac{504}{48\sqrt{5}} = \frac{10,5}{\sqrt{5}} = \frac{21\sqrt{5}}{10} \approx 4,69$.  
+    $r = \frac{S}{p} = \frac{12\sqrt{5}}{12} = \sqrt{5} \approx 2,24$.
+
+- **Ví dụ 2:** Cho tam giác $ABC$ có $a = 4, b = 13, c = 15$. Tính $R, r$.
+  - *Lời giải:* $p = \frac{4+13+15}{2} = 16$.  
+    $S = \sqrt{16(12)(3)(1)} = \sqrt{576} = 24$.  
+    $R = \frac{4 \times 13 \times 15}{4 \times 24} = \frac{780}{96} = 8,125$.  
+    $r = \frac{24}{16} = 1,5$.
+
+- **Ví dụ 3:** Cho tam giác $ABC$ có $a = 5, b = 5, c = 6$. Tính $R, r$.
+  - *Lời giải:* $p = 8$. $S = \sqrt{8(3)(3)(2)} = 12$.  
+    $R = \frac{5 \times 5 \times 6}{4 \times 12} = \frac{150}{48} = 3,125$.  
+    $r = \frac{12}{8} = 1,5$.
+
+</div>
+
+#### **Dạng 5: Bài toán Thực tế về Đường tròn Ngoại tiếp và Nội tiếp**
+- **Phương pháp:** Mô hình hóa các điểm cần cách đều thành tâm ngoại tiếp $O$ hoặc tâm nội tiếp $I$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Một mảnh vườn hình tam giác vuông có hai cạnh góc vuông $6\text{ m}$ và $8\text{ m}$. Người ta muốn trồng một bồn hoa hình tròn nội tiếp mảnh vườn. Tính diện tích lớn nhất của bồn hoa.
+  - *Lời giải:* Bán kính bồn hoa tròn nội tiếp $r = \frac{6+8-10}{2} = 2\text{ m}$.  
+    Diện tích bồn hoa $S = \pi r^2 = \pi (2)^2 = 4\pi \approx 12,57\text{ m}^2$.
+
+- **Ví dụ 2:** Một tấm sắt hình tam giác đều cạnh $a = 60\text{ cm}$. Người ta cắt ra một phôi tròn ngoại tiếp tam giác đó. Tính bán kính tấm phôi tròn.
+  - *Lời giải:* Bán kính phôi tròn ngoại tiếp $R = \frac{a\sqrt{3}}{3} = \frac{60\sqrt{3}}{3} = 20\sqrt{3} \approx 34,64\text{ cm}$.
+
+- **Ví dụ 3:** Một công viên hình tam giác có 3 cạnh $30\text{ m}, 40\text{ m}, 50\text{ m}$. Đặt một vòi phun nước tròn nội tiếp công viên. Tính bán kính vòi phun phủ sóng tối đa.
+  - *Lời giải:* $30^2 + 40^2 = 50^2 \Rightarrow$ công viên tam giác vuông.  
+    Bán kính vòi phun $r = \frac{30+40-50}{2} = 10\text{ m}$.
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Quy Hoạch Vị Trí Trạm Phát Wi-Fi):**  
+Trong một văn phòng hình tam giác vuông có hai bức tường vuông góc dài $12\text{ m}$ và $16\text{ m}$. Kỹ sư IT muốn đặt trạm phát sóng Wi-Fi tại tâm đường tròn ngoại tiếp văn phòng để sóng phủ đều đến 3 góc phòng.  
+a) Xác định vị trí đặt trạm Wi-Fi trên bản mặt bằng.  
+b) Tính bán kính phủ sóng tối thiểu $R$ của trạm Wi-Fi.
+
+**Bài toán 2 (Thiết Kế Bồn Hoa Công Viên Tam Giác Đều):**  
+Một công viên tiểu cảnh hình tam giác đều có cạnh $a = 18\text{ m}$. KTS thiết kế một thảm hoa hình tròn nội tiếp công viên.  
+a) Tính bán kính $r$ của thảm hoa tròn nội tiếp.  
+b) Tính diện tích phần đất công viên còn lại ngoài thảm hoa để lát gạch.
+
+**Bài toán 3 (Công Nghiệp Cắt Gọt Phôi Kim Loại):**  
+Từ một đĩa kim loại hình tròn bán kính $R = 10\text{ cm}$, công nhân dập định hình cắt ra một chi tiết máy hình tam giác đều nội tiếp đĩa tròn đó. Tính độ dài cạnh của chi tiết máy hình tam giác đều.
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ dưới đây giúp bạn tính toán bán kính đường tròn ngoại tiếp $R$, nội tiếp $r$ và quan sát hình minh họa trực quan!
+</div>
+
+<CanBacHaiInteractive client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 28:**
+
+1. **Ngoại tiếp (Tâm $O$ là giao 3 đường trung trực):**  
+   - Tam giác vuông: $R = \frac{c}{2}$. Tam giác đều: $R = \frac{a\sqrt{3}}{3}$.  
+2. **Nội tiếp (Tâm $I$ là giao 3 đường phân giác):**  
+   - Tam giác vuông: $r = \frac{b+c-a}{2}$. Tam giác đều: $r = \frac{a\sqrt{3}}{6}$.  
+3. **Tam giác bất kỳ:** $S = r \cdot p \Rightarrow r = \frac{S}{p}$ và $R = \frac{abc}{4S}$.
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Tính bán kính $R$ (ngoại tiếp) và $r$ (nội tiếp) của các tam giác vuông sau:  
+a) Cạnh góc vuông $3\text{ cm}, 4\text{ cm}$  
+b) Cạnh góc vuông $5\text{ cm}, 12\text{ cm}$  
+c) Cạnh góc vuông $8\text{ cm}, 15\text{ cm}$  
+d) Cạnh góc vuông $7\text{ cm}, 24\text{ cm}$  
+e) Cạnh huyền $10\text{ cm}$, một cạnh góc vuông $6\text{ cm}$  
+f) Tam giác vuông cân cạnh góc vuông $a = 6\text{ cm}$
+
+**Bài 2:** Cho tam giác đều cạnh $a$. Tính $R$ và $r$ khi:  
+a) $a = 6\text{ cm}$  
+b) $a = 12\text{ cm}$  
+c) $a = 3\sqrt{3}\text{ cm}$  
+d) $R = 10\text{ cm}$ (tính $a$ và $r$)  
+e) $r = 4\text{ cm}$ (tính $a$ và $R$)  
+f) Đường cao $h = 9\text{ cm}$ (tính $R$ và $r$)
+
+**Bài 3:** Cho tam giác $ABC$ cân tại $A$ có $AB = AC = 15\text{ cm}, BC = 18\text{ cm}$.  
+a) Tính chiều cao $AH$.  
+b) Tính diện tích tam giác $ABC$.  
+c) Tính bán kính nội tiếp $r$.  
+d) Tính bán kính ngoại tiếp $R$.  
+e) Tính khoảng cách giữa hai tâm $OI$.  
+f) Tính diện tích hình tròn nội tiếp $(r)$.
+
+**Bài 4:** Cho tam giác $ABC$ vuông tại $A$ có $AB = 6\text{ cm}, AC = 8\text{ cm}$.  
+a) Tính $R$ và $r$.  
+b) Tính khoảng cách $OI$ giữa tâm ngoại tiếp và nội tiếp.
+
+**Bài 5:** Cho tam giác $ABC$ đều cạnh $a = 12\text{ cm}$. Tính diện tích hình vành khăn nằm giữa hai đường tròn ngoại tiếp và nội tiếp tam giác $ABC$.
+
+**Bài 6:** Cho tam giác $ABC$ có 3 cạnh $a = 13, b = 14, c = 15$.  
+a) Tính nửa chu vi $p$.  
+b) Tính diện tích $S$ theo công thức Heron.  
+c) Tính bán kính ngoại tiếp $R$ và bán kính nội tiếp $r$.
+
+**Bài 7:** Chứng minh rằng tâm đường tròn ngoại tiếp tam giác vuông trùng với trung điểm của cạnh huyền.
+
+**Bài 8:** Chứng minh rằng đối với tam giác đều, tâm đường tròn ngoại tiếp và nội tiếp trùng nhau.
+
+**Bài 9 (Thực tế):** Ba hộ gia đình $A, B, C$ nằm ở 3 đỉnh của một tam giác vuông có hai cạnh góc vuông cách nhau $300\text{ m}$ và $400\text{ m}$. Họ muốn đào chung một giếng nước cách đều cả 3 nhà.  
+a) Xác định vị trí đào giếng trên bản đồ.  
+b) Tính khoảng cách từ giếng đến mỗi nhà.
+
+**Bài 10 (Thực tế):** Thiết kế bồn hoa tròn nội tiếp một khu đất tam giác cân có cạnh bên $10\text{ m}$ và cạnh đáy $12\text{ m}$. Tính bán kính và diện tích bồn hoa.
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $c = 5 \Rightarrow R = 2,5\text{ cm}, r = \frac{3+4-5}{2} = 1\text{ cm}$.  
+b) $c = 13 \Rightarrow R = 6,5\text{ cm}, r = \frac{5+12-13}{2} = 2\text{ cm}$.  
+c) $c = 17 \Rightarrow R = 8,5\text{ cm}, r = \frac{8+15-17}{2} = 3\text{ cm}$.  
+d) $c = 25 \Rightarrow R = 12,5\text{ cm}, r = \frac{7+24-25}{2} = 3\text{ cm}$.  
+e) $c = 10 \Rightarrow R = 5\text{ cm}, b = 8 \Rightarrow r = \frac{6+8-10}{2} = 2\text{ cm}$.  
+f) $c = 6\sqrt{2} \Rightarrow R = 3\sqrt{2}\text{ cm}, r = \frac{6+6-6\sqrt{2}}{2} = 6 - 3\sqrt{2}\text{ cm}$.
+
+---
+
+**Bài 2:**  
+a) $R = \frac{6\sqrt{3}}{3} = 2\sqrt{3}\text{ cm}, r = \frac{6\sqrt{3}}{6} = \sqrt{3}\text{ cm}$.  
+b) $R = 4\sqrt{3}\text{ cm}, r = 2\sqrt{3}\text{ cm}$.  
+c) $R = \frac{3\sqrt{3} \cdot \sqrt{3}}{3} = 3\text{ cm}, r = 1,5\text{ cm}$.  
+d) $R = 10 \Rightarrow r = 5\text{ cm}, a = R\sqrt{3} = 10\sqrt{3}\text{ cm}$.  
+e) $r = 4 \Rightarrow R = 8\text{ cm}, a = 2r\sqrt{3} = 8\sqrt{3}\text{ cm}$.  
+f) $h = 9 \Rightarrow R = \frac{2}{3}h = 6\text{ cm}, r = \frac{1}{3}h = 3\text{ cm}$.
+
+---
+
+**Bài 3:**  
+a) $AH = \sqrt{15^2 - 9^2} = 12\text{ cm}$.  
+b) $S = \frac{1}{2} \cdot 18 \cdot 12 = 108\text{ cm}^2$.  
+c) $p = \frac{15+15+18}{2} = 24\text{ cm} \Rightarrow r = \frac{108}{24} = 4,5\text{ cm}$.  
+d) $R = \frac{a b c}{4S} = \frac{15 \times 15 \times 18}{4 \times 108} = \frac{4050}{432} = 9,375\text{ cm}$.  
+e) $OH = 12 - R = 12 - 9,375 = 2,625\text{ cm}$. $IH = r = 4,5\text{ cm} \Rightarrow OI = 4,5 - 2,625 = 1,875\text{ cm}$.  
+f) $S_{\text{tròn}} = \pi r^2 = \pi (4,5)^2 = 20,25\pi\text{ cm}^2$.
+
+---
+
+**Bài 4:**  
+a) $c = 10 \Rightarrow R = 5\text{ cm}, r = \frac{6+8-10}{2} = 2\text{ cm}$.  
+b) Công thức Euler: $OI = \sqrt{R(R - 2r)} = \sqrt{5(5 - 4)} = \sqrt{5} \approx 2,24\text{ cm}$.
+
+---
+
+**Bài 5:**  
+$R = \frac{12\sqrt{3}}{3} = 4\sqrt{3}\text{ cm} \Rightarrow S_{\text{ngoại}} = \pi R^2 = 48\pi$.  
+$r = \frac{12\sqrt{3}}{6} = 2\sqrt{3}\text{ cm} \Rightarrow S_{\text{nội}} = \pi r^2 = 12\pi$.  
+Diện tích vành khăn $S = 48\pi - 12\pi = 36\pi \approx 113,1\text{ cm}^2$.
+
+---
+
+**Bài 6:**  
+a) $p = \frac{13+14+15}{2} = 21$.  
+b) $S = \sqrt{21(8)(7)(6)} = 84$.  
+c) $r = \frac{84}{21} = 4$. $R = \frac{13 \times 14 \times 15}{4 \times 84} = \frac{2730}{336} = 8,125$.
+
+---
+
+**Bài 7:**  
+Gọi $O$ là trung điểm cạnh huyền $BC$ của tam giác vuông $ABC$.  
+Trong tam giác vuông $ABC$, đường trung tuyến $AO = \frac{1}{2} BC = OB = OC$.  
+Suy ra $OA = OB = OC = \frac{BC}{2} \Rightarrow O$ là tâm đường tròn ngoại tiếp $\Delta ABC$ (ĐPCM).
+
+---
+
+**Bài 8:**  
+Trong tam giác đều $ABC$, 3 đường trung trực cũng đồng thời là 3 đường phân giác.  
+Do đó giao điểm 3 đường trung trực (tâm ngoại tiếp $O$) trùng với giao điểm 3 đường phân giác (tâm nội tiếp $I$) (ĐPCM).
+
+---
+
+**Bài 9:**  
+a) Vị trí giếng nước $O$ là trung điểm cạnh huyền của tam giác vuông formed by 3 nhà.  
+b) Cạnh huyền $c = \sqrt{300^2 + 400^2} = 500\text{ m}$.  
+Khoảng cách từ giếng đến mỗi nhà $R = 500 / 2 = 250\text{ m}$.
+
+---
+
+**Bài 10:**  
+Chiều cao $AH = \sqrt{10^2 - 6^2} = 8\text{ m}$.  
+$S = \frac{1}{2} \times 12 \times 8 = 48\text{ m}^2$.  
+Nửa chu vi $p = \frac{10+10+12}{2} = 16\text{ m}$.  
+Bán kính bồn hoa $r = 48 / 16 = 3\text{ m}$.  
+Diện tích bồn hoa $S = \pi (3)^2 = 9\pi \approx 28,27\text{ m}^2$.
+
+</div>
+</details>

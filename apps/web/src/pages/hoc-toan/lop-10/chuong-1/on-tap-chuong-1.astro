@@ -1,0 +1,514 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-1-on-tap-chuong-1.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/on-tap-chuong-1'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/on-tap-chuong-1');
+
+const chips = ['📖 Hệ thống hóa lý thuyết', '✍️ 6 Dạng bài tổng hợp', '🎯 10 Câu trắc nghiệm động', '📝 5 Bài tự luận ôn tập'];
+const toc = [
+  { "id": "i-he-thong-ly-thuyet", "title": "I. Hệ thống lý thuyết trọng tâm Chương I", "level": 2 },
+  { "id": "ii-minh-hoa-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-on-tap", "title": "III. Các dạng toán ôn tập tổng hợp (Mỗi dạng kèm 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Mệnh đề & Mệnh đề phủ định (chứa ∀, ∃)", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Mệnh đề kéo theo, mệnh đề đảo & Điều kiện cần - đủ", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Liệt kê & Tính chất đặc trưng của tập hợp", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Các phép toán Giao, Hợp, Hiệu, Phần bù", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Phép toán trên các tập hợp số (Khoảng, Đoạn)", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán ứng dụng Sơ đồ Venn & Thực tế", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp Chương I", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-ly-thuyet">I. Hệ thống lý thuyết trọng tâm Chương I</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Hệ thống kiến thức Mệnh đề & Tập hợp</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Mệnh đề toán học:</strong> Khẳng định đúng hoặc sai. Mệnh đề $P \\Rightarrow Q$ chỉ sai khi $P$ đúng và $Q$ sai.</li>
+      <li><strong>Điều kiện cần - đủ:</strong> $P \\Rightarrow Q$ ($P$: đủ, $Q$: cần). $P \\Leftrightarrow Q$ ($P$: cần và đủ để có $Q$).</li>
+      <li><strong>Ký hiệu $\\forall, \\exists$:</strong> $\\overline{\\forall x, P(x)} \\equiv \\exists x, \\bar{P}(x)$; $\\overline{\\exists x, P(x)} \\equiv \\forall x, \\bar{P}(x)$.</li>
+      <li><strong>Các phép toán tập hợp:</strong> Giao $A \\cap B$, Hợp $A \\cup B$, Hiệu $A \\setminus B$, Phần bù $C_U A$.</li>
+      <li><strong>Các tập hợp số:</strong> Khoảng $(a;b)$, Đoạn $[a;b]$, Nửa khoảng $[a;b)$, $(a;b]$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Sơ đồ Venn tổng quan quan hệ giữa các tập hợp số tự nhiên, số nguyên, số hữu tỉ và số thực $\mathbb{N} \subset \mathbb{Z} \subset \mathbb{Q} \subset \mathbb{R}$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-summary-c1" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Các vòng tròn đồng tâm biểu diễn quan hệ bao hàm giữa N, Z, Q, R.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-on-tap">III. Các dạng toán ôn tập tổng hợp (Mỗi dạng kèm 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Mệnh đề & Mệnh đề phủ định (chứa ∀, ∃)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Phủ định ký hiệu $\\forall \\to \\exists$, $\\exists \\to \\forall$, đổi dấu quan hệ $= \\to \\ne, > \\to \\le, < \\to \\ge$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Phủ định mệnh đề với mọi)</div>
+  <div class="content-box__body">
+    <p>Lập mệnh đề phủ định của $P: "\\forall x \\in \\mathbb{R}, x^2 + 2x + 3 > 0"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{P}: "\\exists x \\in \\mathbb{R}, x^2 + 2x + 3 \\le 0"$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Phủ định mệnh đề tồn tại)</div>
+  <div class="content-box__body">
+    <p>Lập mệnh đề phủ định của $Q: "\\exists n \\in \\mathbb{N}, n^2 = n"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{Q}: "\\forall n \\in \\mathbb{N}, n^2 \\ne n"$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Xét tính đúng sai)</div>
+  <div class="content-box__body">
+    <p>Xét tính đúng sai của $R: "\\exists x \\in \\mathbb{R}, x^2 + 1 = 0"$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Với mọi $x \\in \\mathbb{R}$ thì $x^2 + 1 \\ge 1 > 0$, không tồn tại $x$ để $x^2 + 1 = 0 \\Rightarrow$ Mệnh đề $R$ SAI.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Mệnh đề kéo theo, mệnh đề đảo & Điều kiện cần - đủ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>$P \\Rightarrow Q$: $P$ là điều kiện đủ để có $Q$; $Q$ là điều kiện cần để có $P$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Phát biểu điều kiện đủ)</div>
+  <div class="content-box__body">
+    <p>Phát biểu mệnh đề "Nếu $a \\cdot b = 0$ thì $a = 0$ hoặc $b = 0$" dưới dạng điều kiện đủ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• "$a \\cdot b = 0$ là điều kiện đủ để $a = 0$ hoặc $b = 0$".</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Phát biểu điều kiện cần)</div>
+  <div class="content-box__body">
+    <p>Phát biểu định lý: "Số chia hết cho 9 thì chia hết cho 3" dưới dạng điều kiện cần.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• "Chia hết cho 3 là điều kiện cần để một số chia hết cho 9".</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Mệnh đề đảo)</div>
+  <div class="content-box__body">
+    <p>Nêu mệnh đề đảo của "Nếu $x > 2$ thì $x^2 > 4$". Cho biết tính đúng sai của mệnh đề đảo đó.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Mệnh đề đảo: "Nếu $x^2 > 4$ thì $x > 2$".</p>
+        <p>• Mệnh đề đảo này SAI (vì có thể $x = -3 < 2$ nhưng $(-3)^2 = 9 > 4$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Liệt kê & Tính chất đặc trưng của tập hợp</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Giải PT/BPT hoặc tìm quy luật chung của phần tử tập hợp.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Liệt kê tập hợp nghiệm)</div>
+  <div class="content-box__body">
+    <p>Viết tập hợp $A = \\{x \\in \\mathbb{Z} \\mid (2x + 1)(x^2 - 4) = 0\\}$ dưới dạng liệt kê.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Nghiệm: $x = -1/2$ (loại do $\\notin \\mathbb{Z}$), $x = 2, x = -2$.</p>
+        <p>• $A = \\{-2, 2\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Liệt kê tập hợp số tự nhiên)</div>
+  <div class="content-box__body">
+    <p>Viết tập $B = \\{n \\in \\mathbb{N} \\mid n^2 < 15\\}$ dưới dạng liệt kê.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Các số tự nhiên có bình phương $< 15$ là $0, 1, 2, 3$.</p>
+        <p>• $B = \\{0, 1, 2, 3\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Nêu tính chất đặc trưng)</div>
+  <div class="content-box__body">
+    <p>Nêu tính chất đặc trưng cho $C = \\{1, 4, 9, 16, 25\\}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $C = \\{n^2 \\mid n \\in \\mathbb{N}^*, n \\le 5\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Các phép toán Giao, Hợp, Hiệu, Phần bù</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Áp dụng định nghĩa các phép toán tập hợp trên tập hợp hữu hạn phần tử.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Giao và Hợp tập hợp hữu hạn)</div>
+  <div class="content-box__body">
+    <p>Cho $A = \\{a, b, c, d\\}$ và $B = \\{c, d, e, f\\}$. Tìm $A \\cap B$ và $A \\cup B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap B = \\{c, d\\}$. $A \\cup B = \\{a, b, c, d, e, f\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Hiệu hai tập hợp)</div>
+  <div class="content-box__body">
+    <p>Cho $A = \\{1, 2, 3, 4\\}$ và $B = \\{2, 4, 6\\}$. Tìm $A \\setminus B$ và $B \\setminus A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\setminus B = \\{1, 3\\}$. $B \\setminus A = \\{6\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Phần bù của tập hợp)</div>
+  <div class="content-box__body">
+    <p>Cho $U = \\{0, 1, 2, 3, 4, 5\\}$ và $A = \\{1, 3, 5\\}$. Tìm $C_U A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $C_U A = U \\setminus A = \\{0, 2, 4\\}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Phép toán trên các tập hợp số (Khoảng, Đoạn)</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Sử dụng biểu diễn trục số để thực hiện các phép toán Giao, Hợp, Hiệu trên các khoảng số.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Giao và Hợp khoảng số)</div>
+  <div class="content-box__body">
+    <p>Cho $A = (-4; 3]$ và $B = (1; 6)$. Tìm $A \\cap B$ và $A \\cup B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap B = (1; 3]$. $A \\cup B = (-4; 6)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Hiệu hai khoảng số)</div>
+  <div class="content-box__body">
+    <p>Cho $A = [-2; 4]$ và $B = (0; +\\infty)$. Tìm $A \\setminus B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\setminus B = [-2; 0]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Phần bù của nửa khoảng)</div>
+  <div class="content-box__body">
+    <p>Tìm phần bù của nửa khoảng $A = (-\\infty; 3]$ trong $\\mathbb{R}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $C_{\\mathbb{R}} A = \\mathbb{R} \\setminus (-\\infty; 3] = (3; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán ứng dụng Sơ đồ Venn & Thực tế</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Đếm học sinh chơi thể thao)</div>
+  <div class="content-box__body">
+    <p>Lớp 10A1 có 45 học sinh, 28 em thích bóng đá, 22 em thích bóng rổ, 10 em thích cả hai. Có bao nhiêu em không thích môn nào?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $n(A \\cup B) = 28 + 22 - 10 = 40$ em thích ít nhất 1 môn.</p>
+        <p>• Số em không thích môn nào: $45 - 40 = 5$ em.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Thống kê kết quả thi)</div>
+  <div class="content-box__body">
+    <p>Trong một đợt thi học sinh giỏi, 30 em đạt giải Toán, 25 em đạt giải Lý, 15 em đạt cả hai giải. Tính tổng số học sinh đạt giải.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $N = 30 + 25 - 15 = 40$ học sinh đạt giải.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Khảo sát thị trường sản phẩm)</div>
+  <div class="content-box__body">
+    <p>Khảo sát 80 khách hàng mua sắm: 50 người mua rau xanh, 45 người mua trái cây, 25 người mua cả hai. Có bao nhiêu người không mua cả rau xanh lẫn trái cây?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Mua ít nhất 1 loại: $50 + 45 - 25 = 70$ người.</p>
+        <p>• Không mua loại nào: $80 - 70 = 10$ người.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp Chương I</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Ôn tập Chương I (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1.</strong> Phủ định mệnh đề: $P: "\\forall x \\in \\mathbb{R}, x^2 + 4x + 5 > 0"$ và xét tính đúng sai của $P$ và $\\bar{P}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\bar{P}: "\\exists x \\in \\mathbb{R}, x^2 + 4x + 5 \\le 0"$.</p>
+        <p>• $x^2 + 4x + 5 = (x + 2)^2 + 1 \\ge 1 > 0$ với mọi $x \\in \\mathbb{R} \\Rightarrow P$ ĐÚNG, $\\bar{P}$ SAI.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2.</strong> Viết tập hợp $A = \\{x \\in \\mathbb{R} \\mid (x^2 - 4)(2x^2 - 5x + 3) = 0\\}$ dưới dạng liệt kê các phần tử.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $x^2 - 4 = 0 \\Leftrightarrow x = \\pm 2$. $2x^2 - 5x + 3 = 0 \\Leftrightarrow x = 1$ hoặc $x = 3/2$.</p>
+        <p>• $A = \\{-2, 1, 3/2, 2\\}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3.</strong> Cho hai tập hợp số $A = (-3; 2]$ và $B = [0; 4)$. Tìm $A \\cap B, A \\cup B, A \\setminus B, B \\setminus A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\cap B = [0; 2]$. $A \\cup B = (-3; 4)$.</p>
+        <p>• $A \\setminus B = (-3; 0)$. $B \\setminus A = (2; 4)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4.</strong> Cho $A = (m-1; m+3]$ và $B = [-2; 5]$. Tìm tất cả các giá trị của m để $A \\subset B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $A \\subset B \\Leftrightarrow \\begin{cases} m - 1 \\ge -2 \\\\ m + 3 \\le 5 \\end{cases} \\Leftrightarrow \\begin{cases} m \\ge -1 \\\\ m \\le 2 \\end{cases} \\Leftrightarrow -1 \\le m \\le 2$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5.</strong> Khảo sát 100 doanh nghiệp vừa và nhỏ: 65 doanh nghiệp áp dụng chuyển đổi số, 50 doanh nghiệp áp dụng công nghệ xanh, 30 doanh nghiệp áp dụng cả hai. Hỏi có bao nhiêu doanh nghiệp chưa áp dụng cả hai giải pháp trên?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Áp dụng ít nhất 1 giải pháp: $65 + 50 - 30 = 85$ doanh nghiệp.</p>
+        <p>• Chưa áp dụng giải pháp nào: $100 - 85 = 15$ doanh nghiệp.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương I: Mệnh đề và tập hợp'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương I: Mệnh đề và tập hợp'}
+  activeSlug="chuong-1/on-tap-chuong-1"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương I</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-1/bai-2-tap-hop/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 2: Tập hợp và các phép toán trên tập hợp</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-2/bai-3-bpt-bac-nhat-hai-an/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Chương II - Bài 3: Bất phương trình bậc nhất hai ẩn</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C1OnTapJSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C1OnTapJSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-summary-c1')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-summary-c1', {
+        boundingbox: [-1, 5, 5, -1],
+        axis: false,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      b.create('circle', [[2, 2], 2.0], {strokeColor: '#059669', fillColor: '#34d399', fillOpacity: 0.1, name: 'R'});
+      b.create('circle', [[2, 2], 1.5], {strokeColor: '#2563eb', fillColor: '#60a5fa', fillOpacity: 0.2, name: 'Q'});
+      b.create('circle', [[2, 2], 1.0], {strokeColor: '#d97706', fillColor: '#fcd34d', fillOpacity: 0.3, name: 'Z'});
+      b.create('circle', [[2, 2], 0.5], {strokeColor: '#dc2626', fillColor: '#fca5a5', fillOpacity: 0.5, name: 'N'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C1OnTapJSXGraph);
+  } else {
+    initToan10C1OnTapJSXGraph();
+  }
+</script>

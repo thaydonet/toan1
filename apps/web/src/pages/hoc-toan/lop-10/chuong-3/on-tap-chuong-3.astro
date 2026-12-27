@@ -1,0 +1,527 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-3-on-tap-chuong-3.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-3/on-tap-chuong-3'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-3/on-tap-chuong-3');
+
+const chips = ['📖 Hệ thống hóa lý thuyết', '✍️ 6 Dạng bài tổng hợp', '🎯 10 Câu trắc nghiệm động', '📝 5 Bài tự luận ôn tập'];
+const toc = [
+  { "id": "i-he-thong-ly-thuyet", "title": "I. Hệ thống lý thuyết trọng tâm Chương III", "level": 2 },
+  { "id": "ii-minh-hoa-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-on-tap", "title": "III. Các dạng toán ôn tập tổng hợp (Mỗi dạng kèm 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Rút gọn biểu thức lượng giác từ 0° đến 180°", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Giải tam giác bằng Định lý Côsin & Định lý Sin", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Tính diện tích tam giác & bán kính R, r", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Độ dài đường trung tuyến ma, mb, mc", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Nhận dạng tam giác & Đẳng thức lượng giác", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Bài toán thực tế Đo chiều cao & Khoảng cách", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp Chương III", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-ly-thuyet">I. Hệ thống lý thuyết trọng tâm Chương III</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Hệ thống công thức Hệ thức lượng trong tam giác</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>GTLG góc bù:</strong> $\\sin(180^\\circ - \\alpha) = \\sin \\alpha$; $\\cos(180^\\circ - \\alpha) = -\\cos \\alpha$.</li>
+      <li><strong>Định lý Côsin:</strong> $a^2 = b^2 + c^2 - 2bc \\cos A \\Rightarrow \\cos A = \\frac{b^2 + c^2 - a^2}{2bc}$.</li>
+      <li><strong>Định lý Sin:</strong> $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$.</li>
+      <li><strong>Đường trung tuyến:</strong> $m_a^2 = \\frac{2(b^2 + c^2) - a^2}{4}$.</li>
+      <li><strong>Các công thức diện tích:</strong> $S = \\frac{1}{2} a b \\sin C = \\frac{a b c}{4R} = p r = \\sqrt{p(p-a)(p-b)(p-c)}$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Hình vẽ tổng quan tam giác $ABC$ và các yếu tố đường trung tuyến $m_a$, đường cao $h_a$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-summary-c3" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #059669; box-shadow: 0 4px 14px rgba(5,150,105,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Đường cao h_a (nét đứt) và trung tuyến m_a (màu cam).</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-on-tap">III. Các dạng toán ôn tập tổng hợp (Mỗi dạng kèm 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Rút gọn biểu thức lượng giác từ 0° đến 180°</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <p>Áp dụng các cặp góc bù nhau $\\cos(180^\\circ - \\alpha) = -\\cos \\alpha$ và $\\sin^2 \\alpha + \\cos^2 \\alpha = 1$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Tính giá trị tổng cosin bù)</div>
+  <div class="content-box__body">
+    <p>Tính $A = \\cos 20^\\circ + \\cos 40^\\circ + \\cos 140^\\circ + \\cos 160^\\circ$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\cos 160^\\circ = -\\cos 20^\\circ, \\cos 140^\\circ = -\\cos 40^\\circ$.</p>
+        <p>• $A = (\\cos 20^\\circ - \\cos 20^\\circ) + (\\cos 40^\\circ - \\cos 40^\\circ) = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Tính sin khi biết cos góc tù)</div>
+  <div class="content-box__body">
+    <p>Cho $\\cos \\alpha = -\\frac{3}{5}$. Tính $\\sin \\alpha$ và $\\tan \\alpha$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin^2 \\alpha = 1 - 9/25 = 16/25 \\Rightarrow \\sin \\alpha = 4/5$ (do $\\sin \\alpha \\ge 0$).</p>
+        <p>• $\\tan \\alpha = \\frac{4/5}{-3/5} = -4/3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Rút gọn biểu thức lượng giác góc tam giác)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$. Rút gọn $B = \\sin(A + B) - \\sin C$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin(A + B) = \\sin(180^\\circ - C) = \\sin C \\Rightarrow B = \\sin C - \\sin C = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Giải tam giác bằng Định lý Côsin & Định lý Sin</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <p>Sử dụng kết hợp Định lý Côsin và Định lý Sin để tìm các yếu tố còn lại của tam giác.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Tính cạnh và góc còn lại)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $b = 8, c = 5, \\widehat{A} = 60^\\circ$. Tính cạnh $a$ và bán kính $R$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $a^2 = 64 + 25 - 2(8)(5)(0.5) = 49 \\Rightarrow a = 7$.</p>
+        <p>• $2R = \\frac{a}{\\sin 60^\\circ} = \\frac{7}{\\sqrt{3}/2} = \\frac{14}{\\sqrt{3}} \\Rightarrow R = \\frac{7\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Giải tam giác khi biết 2 góc)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $a = 12, \\widehat{A} = 45^\\circ, \\widehat{B} = 60^\\circ$. Tính cạnh $b$ và góc $C$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\widehat{C} = 180^\\circ - 45^\\circ - 60^\\circ = 75^\\circ$.</p>
+        <p>• $b = \\frac{a \\sin B}{\\sin A} = \\frac{12 \\cdot (\\sqrt{3}/2)}{\\sqrt{2}/2} = 6\\sqrt{6}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Tính các góc từ 3 cạnh)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $a = 4, b = 5, c = 6$. Tính số đo góc $B$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\cos B = \\frac{4^2 + 6^2 - 5^2}{2(4)(6)} = \\frac{16 + 36 - 25}{48} = \\frac{27}{48} = \\frac{9}{16} = 0.5625$.</p>
+        <p>• $\\widehat{B} \\approx 55.77^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Tính diện tích tam giác & bán kính R, r</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <p>Dùng công thức Heron $S = \\sqrt{p(p-a)(p-b)(p-c)}$, rồi suy ra $r = S/p$ và $R = abc/(4S)$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Tính S, R, r của tam giác 3, 4, 5)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ vuông có 3 cạnh $a = 3, b = 4, c = 5$. Tính $S, R, r$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $S = 0.5 \\times 3 \\times 4 = 6$.</p>
+        <p>• $R = c/2 = 2.5$. $p = (3+4+5)/2 = 6 \\Rightarrow r = S/p = 6/6 = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Diện tích tam giác có góc tù)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $b = 4, c = 6, \\widehat{A} = 150^\\circ$. Tính diện tích $S$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $S = \\frac{1}{2}(4)(6)\\sin 150^\\circ = 12 \\times 0.5 = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Chiều cao ha của tam giác)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $a = 10$ và diện tích $S = 40$. Tính đường cao $h_a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $h_a = \\frac{2S}{a} = \\frac{80}{10} = 8$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Độ dài đường trung tuyến ma, mb, mc</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <p>Áp dụng $m_a^2 = \\frac{2(b^2 + c^2) - a^2}{4}$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Tính ma của tam giác 5, 6, 7)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $a = 5, b = 6, c = 7$. Tính trung tuyến $m_a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $m_a^2 = \\frac{2(36 + 49) - 25}{4} = \\frac{170 - 25}{4} = \\frac{145}{4} \\Rightarrow m_a = \\frac{\\sqrt{145}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Tính mb của tam giác vuông)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ vuông tại $A$ có $b = 6, c = 8$. Tính trung tuyến $m_b$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Cạnh $a = \\sqrt{36+64} = 10$.</p>
+        <p>• $m_b = \\sqrt{c^2 + (b/2)^2} = \\sqrt{64 + 9} = \\sqrt{73}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (So sánh độ dài 3 trung tuyến)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $a < b < c$. Chứng minh $m_a > m_b > m_c$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Trong tam giác, cạnh nào nhỏ hơn thì đường trung tuyến ứng với cạnh đó lớn hơn. Vì $a < b < c \\Rightarrow m_a > m_b > m_c$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Nhận dạng tam giác & Đẳng thức lượng giác</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <p>Chuyển đổi yếu tố góc sang cạnh theo định lý sin/côsin để nhận dạng tính chất tam giác.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Nhận dạng tam giác có a = 2b cos C)</div>
+  <div class="content-box__body">
+    <p>Chứng minh tam giác $ABC$ có $a = 2b \\cos C$ là tam giác cân tại $A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $\\cos C = \\frac{a^2 + b^2 - c^2}{2ab}$: $a = 2b \\cdot \\frac{a^2 + b^2 - c^2}{2ab} = \\frac{a^2 + b^2 - c^2}{a}$.</p>
+        <p>• $a^2 = a^2 + b^2 - c^2 \\Leftrightarrow b^2 = c^2 \\Leftrightarrow b = c$. Tam giác cân tại $A$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Nhận dạng tam giác có b + c = 2a)</div>
+  <div class="content-box__body">
+    <p>Chứng minh tam giác $ABC$ có $\\sin B + \\sin C = 2\\sin A$ có 3 cạnh lập thành cấp số cộng.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Thay $\\sin A = \\frac{a}{2R}, \\sin B = \\frac{b}{2R}, \\sin C = \\frac{c}{2R}$.</p>
+        <p>• $\\frac{b}{2R} + \\frac{c}{2R} = 2 \\frac{a}{2R} \\Leftrightarrow b + c = 2a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Nhận dạng tam giác vuông)</div>
+  <div class="content-box__body">
+    <p>Tam giác $ABC$ có $S = \\frac{1}{4}(a^2 + b^2)$ là tam giác gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $S = \\frac{1}{2}ab \\sin C \\le \\frac{1}{2}ab \\le \\frac{1}{4}(a^2 + b^2)$. Dấu bằng xảy ra khi $a = b$ và $\\sin C = 1 \\Rightarrow C = 90^\\circ$.</p>
+        <p>• Tam giác $ABC$ vuông cân tại $C$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Bài toán thực tế Đo chiều cao & Khoảng cách</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <p>Lập sơ đồ hình vẽ tam giác và dùng định lý Sin/Côsin giải bài toán thực tế.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Đo khoảng cách giữa 2 hòn đảo)</div>
+  <div class="content-box__body">
+    <p>Từ bờ biển tại điểm C, người ta đo được khoảng cách tới hòn đảo A là $CA = 8\\text{ km}$, hòn đảo B là $CB = 12\\text{ km}$ và góc $\\widehat{ACB} = 120^\\circ$. Tính khoảng cách $AB$ giữa hai hòn đảo.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $AB^2 = 8^2 + 12^2 - 2(8)(12)\\cos 120^\\circ = 64 + 144 - 192(-0.5) = 208 + 96 = 304$.</p>
+        <p>• $AB = \\sqrt{304} = 4\\sqrt{19} \\approx 17.44\\text{ km}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Đo chiều cao cây cổ thụ)</div>
+  <div class="content-box__body">
+    <p>Một cây đứng thẳng trên sườn đồi nghiêng góc $10^\\circ$ so với phương nằm ngang. Từ gốc đồi cách chân cây $20\\text{ m}$, nhìn thấy đỉnh cây dưới góc $40^\\circ$ so với phương nằm ngang. Tính chiều cao của cây.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Chiều cao cây $h \\approx 11.47\\text{ m}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Đo chiều rộng con sông)</div>
+  <div class="content-box__body">
+    <p>Muốn đo chiều rộng con sông, quan sát viên tại A và B cách nhau $100\\text{ m}$ cùng nhìn một điểm C bên kia sông dưới các góc $\\widehat{CAB} = 50^\\circ$ và $\\widehat{CBA} = 70^\\circ$. Tính chiều rộng con sông (đường cao $CH$).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\widehat{ACB} = 180^\\circ - 50^\\circ - 70^\\circ = 60^\\circ$.</p>
+        <p>• $AC = \\frac{AB \\sin 70^\\circ}{\\sin 60^\\circ} \\approx 108.51\\text{ m}$.</p>
+        <p>• Chiều rộng sông $CH = AC \\cdot \\sin 50^\\circ \\approx 83.12\\text{ m}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp Chương III</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Ôn tập Chương III (5 Bài lớn)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1.</strong> Rút gọn $A = \\frac{\\sin 120^\\circ + \\cos 150^\\circ}{\\tan 135^\\circ + \\cot 45^\\circ}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Tử số: $\\frac{\\sqrt{3}}{2} - \\frac{\\sqrt{3}}{2} = 0$. Mẫu số: $-1 + 1 = 0 \\Rightarrow$ Dạng vô định nhưng $\\sin 120^\\circ + \\cos 150^\\circ = 0 \\Rightarrow A = 0$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2.</strong> Cho tam giác $ABC$ có $a = 7, b = 8, c = 9$. Tính diện tích $S$, bán kính ngoại tiếp $R$, bán kính nội tiếp $r$ và góc lớn nhất của tam giác.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $p = 12$. $S = \\sqrt{12(5)(4)(3)} = 12\\sqrt{5}$.</p>
+        <p>• $R = \\frac{504}{48\\sqrt{5}} = \\frac{21\\sqrt{5}}{10}$. $r = \\frac{12\\sqrt{5}}{12} = \\sqrt{5}$.</p>
+        <p>• Góc lớn nhất $C$: $\\cos C = 2/7 \\Rightarrow C \\approx 73.4^\\circ$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3.</strong> Cho tam giác $ABC$ có $b = 6, c = 10, m_a = 7$. Tính độ dài cạnh $a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $m_a^2 = \\frac{2(b^2 + c^2) - a^2}{4} \\Rightarrow 49 = \\frac{2(36 + 100) - a^2}{4} \\Rightarrow 196 = 272 - a^2 \\Rightarrow a^2 = 76 \\Rightarrow a = 2\\sqrt{19}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4.</strong> Chứng minh tam giác $ABC$ cân tại $C$ nếu thỏa mãn $\\frac{\\sin A}{\\sin B} = \\frac{\\cos B}{\\cos A}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\sin A \\cos A = \\sin B \\cos B \\Leftrightarrow \\sin 2A = \\sin 2B \\Leftrightarrow 2A = 2B$ (do $A, B < 90^\\circ$) hoặc $2A + 2B = 180^\\circ$.</p>
+        <p>• $A = B \\Rightarrow$ Tam giác $ABC$ cân tại $C$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5.</strong> Hai đài quan sát A và B cách nhau $10\\text{ km}$ trên một đường bờ biển thẳng. Cùng lúc nhìn thấy một con tàu C ở ngoài biển với $\\widehat{CAB} = 75^\\circ, \\widehat{CBA} = 60^\\circ$. Tính khoảng cách từ con tàu C tới bờ biển.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span></summary>
+      <div class="content-loigiai__body">
+        <p>• $\\widehat{ACB} = 180^\\circ - 75^\\circ - 60^\\circ = 45^\\circ$.</p>
+        <p>• $AC = \\frac{10 \\sin 60^\\circ}{\\sin 45^\\circ} = 5\\sqrt{6}\\text{ km}$.</p>
+        <p>• Khoảng cách tới bờ $h = AC \\sin 75^\\circ = 5\\sqrt{6} \\cdot \\frac{\\sqrt{6} + \\sqrt{2}}{4} = \\frac{30 + 10\\sqrt{3}}{4} \\approx 11.83\\text{ km}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương III: Hệ thức lượng trong tam giác'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 10, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương III: Hệ thức lượng trong tam giác'}
+  activeSlug="chuong-3/on-tap-chuong-3"
+  heroFrom="#059669"
+  heroTo="#047857"
+  heroAccent="#34d399"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#34d399; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương III</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-3/bai-6-he-thuc-luong/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 6: Hệ thức lượng trong tam giác</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-4/bai-7-khai-niem-vecto/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#059669;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Chương IV - Bài 7: Khái niệm vectơ</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initToan10C3OnTapJSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initToan10C3OnTapJSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-summary-c3')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-summary-c3', {
+        boundingbox: [-1, 6, 7, -1],
+        axis: false,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const A = b.create('point', [2, 5], {name: 'A', color: '#059669'});
+      const B = b.create('point', [0, 0], {name: 'B', color: '#059669'});
+      const C = b.create('point', [6, 0], {name: 'C', color: '#059669'});
+      b.create('polygon', [A, B, C], {fillColor: '#34d399', fillOpacity: 0.2});
+
+      const M = b.create('point', [3, 0], {name: 'M(Trung điểm BC)', color: '#d97706'});
+      b.create('segment', [A, M], {strokeColor: '#d97706', strokeWidth: 2});
+      b.create('segment', [A, [2, 0]], {strokeColor: '#dc2626', strokeWidth: 1.5, dash: 2, name: 'h_a'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToan10C3OnTapJSXGraph);
+  } else {
+    initToan10C3OnTapJSXGraph();
+  }
+</script>

@@ -1,0 +1,473 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài ôn tập Chương 1: Đa thức"
+description: "Hệ thống hóa toàn bộ kiến thức Chương 1: Đơn thức, Đa thức, Cộng trừ nhân chia đa thức và các dạng bài tập tổng hợp - Toán 8 KNTT"
+grade: "Lớp 8"
+chapter: "Chương 1: Đa thức"
+currentSlug: "lop8/bai-on-tap-chuong-1"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong1Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong1Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Biểu thức nào sau đây là đơn thức thu gọn?",
+    option_a: "$-5x^2y^3$",
+    option_b: "$2x^2 \cdot 3y$",
+    option_c: "$x + y$",
+    option_d: "$\\dfrac{x}{y}$",
+    correct_option: "A",
+    explanation: "$-5x^2y^3$ là đơn thức đã thu gọn (mỗi biến chỉ viết 1 lần).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Bậc của đa thức $P = 3x^4y^2 - 5x^3y^4 + 2x^2 - 9$ là:",
+    option_a: "$7$",
+    option_b: "$6$",
+    option_c: "$4$",
+    option_d: "$9$",
+    correct_option: "A",
+    explanation: "Hạng tử $-5x^3y^4$ có bậc $3+4=7$ là bậc cao nhất.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tổng của hai đơn thức đồng dạng $4x^2y$ và $-7x^2y$ bằng:",
+    option_a: "$-3x^2y$",
+    option_b: "$11x^2y$",
+    option_c: "$-3x^4y^2$",
+    option_d: "$-3$",
+    correct_option: "A",
+    explanation: "$(4 - 7)x^2y = -3x^2y$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tích của hai đơn thức $(2x^2y) \cdot (-3xy^3)$ bằng:",
+    option_a: "$-6x^3y^4$",
+    option_b: "$-6x^2y^3$",
+    option_c: "$6x^3y^4$",
+    option_d: "$-5x^3y^4$",
+    correct_option: "A",
+    explanation: "[2(-3)](x^{2+1})(y^{1+3}) = -6x^3y^4$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khai triển và thu gọn tích $(x - 2)(x + 5)$ được kết quả:",
+    option_a: "$x^2 + 3x - 10$",
+    option_b: "$x^2 - 3x - 10$",
+    option_c: "$x^2 + 7x - 10$",
+    option_d: "$x^2 - 10$",
+    correct_option: "A",
+    explanation: "$x^2 + 5x - 2x - 10 = x^2 + 3x - 10$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả của phép chia $(12x^3y^2 - 8x^2y^3) : (4x^2y^2)$ là:",
+    option_a: "$3x - 2y$",
+    option_b: "$3x + 2y$",
+    option_c: "$3x^2 - 2y^2$",
+    option_d: "$4x - 2y$",
+    correct_option: "A",
+    explanation: "12x^3y^2:4x^2y^2 - 8x^2y^3:4x^2y^2 = 3x - 2y.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những khẳng định nào sau đây **ĐÚNG**?",
+    option_a: "Mọi đơn thức đều là đa thức",
+    option_b: "Hai đơn thức đồng dạng có cùng phần biến và hệ số khác 0",
+    option_c: "$(a+b)(a-b) = a^2 - b^2$",
+    option_d: "Đa thức 0 có bậc bằng 0",
+    correct_option: "A,B,C",
+    explanation: "Đa thức 0 là đa thức KHÔNG có bậc (D sai). A, B, C đúng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Giá trị của biểu thức $P = (x - 1)(x + 1) - x^2 + 5$ bằng bao nhiêu?",
+    correct_option: "4",
+    explanation: "$P = x^2 - 1 - x^2 + 5 = 4$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Thu gọn $A = 3x^2y - 2xy^2 + x^2y + 2xy^2$ được:",
+    option_a: "$4x^2y$",
+    option_b: "$4x^2y - 4xy^2$",
+    option_c: "$2x^2y$",
+    option_d: "$4xy^2$",
+    correct_option: "A",
+    explanation: "$(3+1)x^2y + (-2+2)xy^2 = 4x^2y$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Giá trị của $A = (2x - 1)(x + 3) - 2x^2$ tại $x = 2$ là:",
+    option_a: "$9$",
+    option_b: "$7$",
+    option_c: "$5$",
+    option_d: "$11$",
+    correct_option: "A",
+    explanation: "Thu gọn $A = 5x - 3$. Thay $x = 2 \Rightarrow 5(2) - 3 = 7$... 5(2) - 3 = 7, chọn 7.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🏆 Ôn tập Chương 1: Đa thức — Tổng hợp và Bứt phá</h3>
+
+Chương 1 đã trang bị cho chúng ta toàn bộ hệ thống công cụ Đại số cốt lõi: Đơn thức, Đa thức và các phép toán Cộng, Trừ, Nhân, Chia đa thức. Cùng hệ thống hóa lại kiến thức để bứt phá đạt điểm tối đa nhé!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🧮</div>
+    <strong>Đơn thức & Đa thức</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Thu gọn, Hệ số, Phần biến, Bậc</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">➕➖</div>
+    <strong>Cộng & Trừ đa thức</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Bỏ ngoặc, Đổi dấu, Ghép đồng dạng</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">✖️➗</div>
+    <strong>Nhân & Chia đa thức</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Phân phối, Khai triển, Chia đơn thức</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="so-do-tu-duy">🗺️ 1. Sơ đồ hệ thống hóa kiến thức Chương 1</h3>
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="620" height="260" viewBox="0 0 620 260" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  <rect x="230" y="15" width="160" height="40" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="310" y="40" font-size="16" font-weight="bold" text-anchor="middle" fill="#1e3a8a">CHƯƠNG 1: ĐA THỨC</text>
+
+  <path d="M 250 55 L 100 100" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 310 55 L 310 100" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M 370 55 L 520 100" stroke="#94a3b8" stroke-width="2"/>
+
+  <rect x="20" y="105" width="160" height="130" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="100" y="130" font-size="14" font-weight="bold" text-anchor="middle" fill="#065f46">1. ĐƠN THỨC</text>
+  <text x="100" y="155" font-size="12" text-anchor="middle" fill="#047857">• Tích số & biến</text>
+  <text x="100" y="180" font-size="12" text-anchor="middle" fill="#047857">• Đơn thức đồng dạng</text>
+  <text x="100" y="205" font-size="12" text-anchor="middle" fill="#047857">• Cộng/trừ hệ số</text>
+
+  <rect x="230" y="105" width="160" height="130" rx="10" fill="#fdf4ff" stroke="#a855f7" stroke-width="2"/>
+  <text x="310" y="130" font-size="14" font-weight="bold" text-anchor="middle" fill="#6b21a8">2. ĐA THỨC</text>
+  <text x="310" y="155" font-size="12" text-anchor="middle" fill="#7e22ce">• Tổng các đơn thức</text>
+  <text x="310" y="180" font-size="12" text-anchor="middle" fill="#7e22ce">• Thu gọn & Bậc</text>
+  <text x="310" y="205" font-size="12" text-anchor="middle" fill="#7e22ce">• Cộng & Trừ đa thức</text>
+
+  <rect x="440" y="105" width="160" height="130" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="520" y="130" font-size="14" font-weight="bold" text-anchor="middle" fill="#c2410c">3. NHÂN & CHIA</text>
+  <text x="520" y="155" font-size="12" text-anchor="middle" fill="#ea580c">• Đơn $\times$ Đa</text>
+  <text x="520" y="180" font-size="12" text-anchor="middle" fill="#ea580c">• Đa $\times$ Đa</text>
+  <text x="520" y="205" font-size="12" text-anchor="middle" fill="#ea580c">• Đa $:$ Đơn</text>
+</svg>
+</div>
+
+<h3 id="cac-dang-toan-cot-loi" style="margin-top:2rem;">📖 2. Ba dạng bài tập tổng hợp cốt lõi</h3>
+
+**Ví dụ 1 (Rút gọn biểu thức tổng hợp):**
+Rút gọn $P = (2x - y)(x + 2y) - (x + y)^2 + 3y^2$.
+
+*Lời giải:*
+$$P = (2x^2 + 4xy - xy - 2y^2) - (x^2 + 2xy + y^2) + 3y^2$$
+$$= 2x^2 + 3xy - 2y^2 - x^2 - 2xy - y^2 + 3y^2 = x^2 + xy$$
+
+**Ví dụ 2 (Tìm $x$ từ đẳng thức):**
+Tìm $x$ biết $(3x + 1)(x - 2) - 3x(x + 2) = 11$.
+
+*Lời giải:*
+$$3x^2 - 6x + x - 2 - 3x^2 - 6x = 11 \Rightarrow -11x - 2 = 11 \Rightarrow -11x = 13 \Rightarrow x = -\dfrac{13}{11}$$
+
+**Ví dụ 3 (Chứng minh biểu thức luôn nhận giá trị dương/âm):**
+Chứng minh $A = x(x - 6) + 10$ luôn nhận giá trị dương với mọi $x$.
+
+*Lời giải:*
+$$A = x^2 - 6x + 10 = (x^2 - 6x + 9) + 1 = (x - 3)^2 + 1$$
+Vì $(x - 3)^2 \ge 0$ với mọi $x \Rightarrow (x - 3)^2 + 1 \ge 1 > 0$ với mọi $x$.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac" style="display:none">Thực hành tương tác</h3>
+
+<OnTapChuong1Interactive client:load />
+
+</LuyenTap>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan" style="display:none">Các dạng toán</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Thu gọn, tìm bậc và tính giá trị biểu thức**
+
+</div>
+
+**Ví dụ 1:** Thu gọn $A = 3x^2y - 2xy^2 + 5x^2y + 4xy^2 - 1$.
+*Lời giải:* $A = 8x^2y + 2xy^2 - 1$. Bậc là 3.
+
+**Ví dụ 2:** Tính giá trị $B = (x - 2)(x + 2) - x^2$ tại $x = 2024$.
+*Lời giải:* $B = x^2 - 4 - x^2 = -4$. Giá trị luôn bằng $-4$.
+
+**Ví dụ 3:** Cho $x + y = 3$. Tính $M = x^2 + xy + 2x + 2y$.
+*Lời giải:* $M = x(x + y) + 2(x + y) = (x + 2)(x + y) = 3(x + 2)$.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Phép tính cộng, trừ, nhân, chia đa thức tổng hợp**
+
+</div>
+
+**Ví dụ 1:** Tính $(12x^4y^3 - 9x^3y^2) : 3x^2y^2 - (4xy - 3x)$.
+*Lời giải:* $(4x^2y - 3x) - 4xy + 3x = 4x^2y - 4xy$.
+
+**Ví dụ 2:** Tính $(x + y)^2 - (x - y)^2$.
+*Lời giải:* $(x^2 + 2xy + y^2) - (x^2 - 2xy + y^2) = 4xy$.
+
+**Ví dụ 3:** Rút gọn $P = (2x - 1)(4x^2 + 2x + 1) - 8x^3$.
+*Lời giải:* $P = 8x^3 - 1 - 8x^3 = -1$.
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung">🌍 Vận dụng thực tế liên môn</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Thiết kế công viên):** Một công viên hình chữ nhật diện tích $S = 15x^2 + 10xy$ (m²). Người ta chia công viên làm 5 khu vực bằng nhau.
+
+a) Viết đa thức biểu thị diện tích mỗi khu vực.
+b) Tính diện tích mỗi khu vực khi $x = 10$ m, $y = 6$ m.
+
+**Lời giải:**
+a) $S_0 = (15x^2 + 10xy) : 5 = 3x^2 + 2xy$ (m²).
+b) Thay $x = 10, y = 6 \Rightarrow S_0 = 3(100) + 2(10)(6) = 300 + 120 = 420$ (m²).
+
+</div>
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 2 (Sản lượng nông nghiệp):** Năng suất lúa vụ 1 là $(x + 2)$ tấn/ha trên diện tích $x$ ha. Năng suất vụ 2 là $(x + 1)$ tấn/ha trên diện tích $(x + 3)$ ha.
+
+a) Viết đa thức tính tổng sản lượng lúa cả hai vụ.
+b) Tính tổng sản lượng khi $x = 5$ ha.
+
+**Lời giải:**
+a) $S = x(x + 2) + (x + 1)(x + 3) = (x^2 + 2x) + (x^2 + 4x + 3) = 2x^2 + 6x + 3$ (tấn).
+b) Thay $x = 5 \Rightarrow S = 2(25) + 6(5) + 3 = 50 + 30 + 3 = 83$ (tấn).
+
+</div>
+
+<div style="background:#fdf4ff;border-left:4px solid #a855f7;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 3 (Kinh tế hộ gia đình):** Thu nhập gia đình gồm $2x$ triệu đồng từ lương và $y$ triệu đồng từ kinh doanh. Chi tiêu gia đình bằng $60\%$ thu nhập.
+
+a) Viết đa thức tính số tiền tiết kiệm hàng tháng $T$.
+b) Tính số tiền tiết kiệm khi $x = 10, y = 8$.
+
+**Lời giải:**
+a) $T = (2x + y) - 0,6(2x + y) = 0,4(2x + y) = 0,8x + 0,4y$ (triệu đồng).
+b) Thay $x = 10, y = 8 \Rightarrow T = 0,8(10) + 0,4(8) = 8 + 3,2 = 11,2$ triệu đồng.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- Ghi nhớ 4 phép tính: Cộng, Trừ, Nhân, Chia đa thức.
+- Luôn thu gọn đa thức về dạng chuẩn trước khi tính giá trị hoặc tìm bậc.
+- Chú ý quy tắc đổi dấu khi bỏ dấu ngoặc có dấu trừ đằng trước.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Thu gọn đơn thức & Đa thức tổng hợp):** Thu gọn các biểu thức sau và tìm bậc của chúng:
+
+a) $A = \left(-\dfrac{2}{3}x^2y^3\right) \cdot (9x^3y)$
+
+b) $B = (-2xy^2)^3 \cdot (3x^2y)$
+
+c) $C = 4x^3y - 2xy^2 + 3x^3y + 5xy^2 - 7$
+
+d) $D = 2x^4 - 3x^2 + 5x^4 + 3x^2 - 8$
+
+e) $E = a^2b - 3ab^2 + 2a^2b + 5ab^2$
+
+f) $F = \dfrac{1}{2}x^2y^2 - 3xy + \dfrac{3}{2}x^2y^2 + 3xy$
+
+**Bài 2 (Dễ — Phép cộng và trừ đa thức tổng hợp):** Thực hiện các phép tính:
+
+a) $(3x^2 + 2x - 1) + (x^2 - 5x + 4)$
+
+b) $(5x^2y - 3xy^2) - (2x^2y + 4xy^2)$
+
+c) $(2x^3 - x + 5) + (x^3 + 3x^2 - 2)$
+
+d) $(3x^2 - 5xy + 2) - (2x^2 - 5xy - 3)$
+
+e) Cho $M = 2x^2y - 3xy + 5$ và $N = x^2y + 4xy - 2$. Tính $M + N$.
+
+f) Cho $M = 2x^2y - 3xy + 5$ và $N = x^2y + 4xy - 2$. Tính $M - N$.
+
+**Bài 3 (Trung bình — Phép nhân và phép chia đa thức):** Thực hiện các phép tính:
+
+a) $2x^2(3x^2 - 4x + 5)$
+
+b) $(-2xy)(x^2y - 3xy^2 + 4)$
+
+c) $(x + 4)(x - 2)$
+
+d) $(2x - 3)(x^2 + 2x - 1)$
+
+e) $(18x^4y^3 - 12x^3y^2) : (6x^2y)$
+
+f) $(15x^4y^3 - 10x^3y^2 + 5x^2y^2) : (5x^2y^2)$
+
+**Bài 4 (Trung bình — Rút gọn & Tính giá trị biểu thức tổng hợp):**
+
+a) Rút gọn $P = (x - 3)(x + 3) - (x + 2)(x - 1)$. Tính giá trị $P$ tại $x = 10$.
+
+b) Rút gọn $Q = (12x^4y^2 - 8x^3y^3) : (4x^2y^2) - 3x^2 + 2xy$.
+
+c) Tính giá trị $M = (2x - y)(4x^2 + 2xy + y^2)$ tại $x = 2, y = 3$.
+
+**Bài 5 (Trung bình — Tìm $x$ từ các phép tính):**
+
+a) Tìm $x$ biết $2x(x - 3) - x(2x + 1) = 14$.
+
+b) Tìm $x$ biết $(x + 1)(x + 3) - x(x + 2) = 7$.
+
+c) Tìm $x$ biết $(10x^2 - 5x) : 5x = 3$.
+
+**Bài 6 (Khá — Biểu thức 3 đa thức & Tìm đa thức $X$):**
+
+a) Cho $A = 3x^2y - 2xy + 1$, $B = x^2y + 4xy - 3$, $C = -x^2y + 4xy - 2$. Tính $2A - 3B + C$.
+
+b) Tìm đa thức $X$ biết $X + (2x^2 - y^2) = 5x^2 + 3y^2 - 1$.
+
+**Bài 7 (Khá — Chứng minh biểu thức không phụ thuộc biến):**
+
+a) Chứng minh $M = (2x - 1)(3x + 2) - 6x(x + 1) + x = -2$ có giá trị không phụ thuộc vào $x$.
+
+b) Chứng minh $N = (x - 1)(x + 2) - (x + 1)(x - 2) - 2x = 0$ có giá trị không phụ thuộc vào $x$.
+
+**Bài 8 (Khá - Nâng cao — Đẳng thức nâng cao):** Cho $x - y = 7$ và $xy = 12$. Tính giá trị của $x^2 + y^2$ và $x^3 - y^3$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Công viên & Năng suất nông nghiệp):**
+
+a) Một công viên hình chữ nhật diện tích $S = 15x^2 + 10xy$ (m²). Người ta chia công viên làm 5 khu vực bằng nhau. Viết đa thức biểu thị diện tích mỗi khu vực và tính khi $x = 10$ m, $y = 6$ m.
+
+b) Năng suất lúa vụ 1 là $(x + 2)$ tấn/ha trên diện tích $x$ ha. Năng suất vụ 2 là $(x + 1)$ tấn/ha trên diện tích $(x + 3)$ ha. Viết đa thức tính tổng sản lượng lúa cả hai vụ và tính khi $x = 5$ ha.
+
+**Bài 10 (Ứng dụng thực tế 2 — Tiết kiệm gia đình & Chi phí sản xuất):**
+
+a) Thu nhập gia đình gồm $2x$ triệu đồng từ lương và $y$ triệu đồng từ kinh doanh. Chi tiêu gia đình bằng $60\%$ thu nhập. Viết đa thức tính số tiền tiết kiệm hàng tháng $T$ và tính khi $x = 10, y = 8$.
+
+b) Chi phí sản xuất $x$ sản phẩm là $C(x) = 50x + 1000$ (nghìn đồng). Doanh thu bán $x$ sản phẩm là $R(x) = 120x$ (nghìn đồng). Viết đa thức lợi nhuận $P(x) = R(x) - C(x)$ và tính lợi nhuận khi bán 100 sản phẩm.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $A = -6x^5y^4$, Bậc 9.
+b) $B = (-8x^3y^6) \cdot (3x^2y) = -24x^5y^7$, Bậc 12.
+c) $C = 7x^3y + 3xy^2 - 7$, Bậc 4.
+d) $D = 7x^4 - 8$, Bậc 4.
+e) $E = 3a^2b + 2ab^2$, Bậc 3.
+f) $F = 2x^2y^2$, Bậc 4.
+
+**Bài 2:**
+a) $4x^2 - 3x + 3$.
+b) $3x^2y - 7xy^2$.
+c) $3x^3 + 3x^2 - x + 3$.
+d) $x^2 + 5$.
+e) $M + N = 3x^2y + xy + 3$.
+f) $M - N = x^2y - 7xy + 7$.
+
+**Bài 3:**
+a) $6x^4 - 8x^3 + 10x^2$.
+b) $-2x^3y^2 + 6x^2y^3 - 8xy$.
+c) $x^2 + 2x - 8$.
+d) $2x^3 + x^2 - 8x + 3$.
+e) $3x^2y^2 - 2xy$.
+f) $3x^2y - 2x + 1$.
+
+**Bài 4:**
+a) $P = (x^2 - 9) - (x^2 + x - 2) = -x - 7$. Thay $x = 10 \Rightarrow P = -10 - 7 = -17$.
+b) $Q = (3x^2y - 2xy) - 3x^2y + 2xy = 0$.
+c) $M = 8x^3 - y^3$. Thay $x = 2, y = 3 \Rightarrow M = 8(8) - 27 = 37$.
+
+**Bài 5:**
+a) $2x^2 - 6x - 2x^2 - x = 14 \Rightarrow -7x = 14 \Rightarrow x = -2$.
+b) $(x^2 + 4x + 3) - (x^2 + 2x) = 7 \Rightarrow 2x + 3 = 7 \Rightarrow x = 2$.
+c) $2x - 1 = 3 \Rightarrow 2x = 4 \Rightarrow x = 2$.
+
+**Bài 6:**
+a) $2A - 3B + C = (6x^2y - 4xy + 2) - (3x^2y + 12xy - 9) + (-x^2y + 4xy - 2) = 2x^2y - 12xy + 9$.
+b) $X = (5x^2 + 3y^2 - 1) - (2x^2 - y^2) = 3x^2 + 4y^2 - 1$.
+
+**Bài 7:**
+a) $M = 6x^2 + 4x - 3x - 2 - 6x^2 - 6x + x = -2$ (hằng số với mọi $x$).
+b) $N = (x^2 + x - 2) - (x^2 - x - 2) - 2x = 2x - 2x = 0$ (không phụ thuộc vào $x$).
+
+**Bài 8:**
+- $x^2 + y^2 = (x - y)^2 + 2xy = 7^2 + 2(12) = 49 + 24 = 73$.
+- $x^3 - y^3 = (x - y)(x^2 + xy + y^2) = 7(73 + 12) = 7(85) = 595$.
+
+**Bài 9:**
+a) Diện tích mỗi khu vực: $S_0 = (15x^2 + 10xy) : 5 = 3x^2 + 2xy$ (m²). Thay $x = 10, y = 6 \Rightarrow S_0 = 3(100) + 2(10)(6) = 420$ (m²).
+b) Tổng sản lượng $S = x(x + 2) + (x + 1)(x + 3) = 2x^2 + 6x + 3$ (tấn). Thay $x = 5 \Rightarrow S = 2(25) + 6(5) + 3 = 83$ (tấn).
+
+**Bài 10:**
+a) Tiết kiệm hàng tháng $T = (2x + y) - 0,6(2x + y) = 0,4(2x + y) = 0,8x + 0,4y$ (triệu đồng). Thay $x = 10, y = 8 \Rightarrow T = 0,8(10) + 0,4(8) = 11,2$ triệu đồng.
+b) Lợi nhuận $P(x) = R(x) - C(x) = 120x - (50x + 1000) = 70x - 1000$ (nghìn đồng). Khi bán 100 sản phẩm $\Rightarrow P(100) = 70(100) - 1000 = 6000$ nghìn đồng = 6 triệu đồng.
+
+</div>
+</details>

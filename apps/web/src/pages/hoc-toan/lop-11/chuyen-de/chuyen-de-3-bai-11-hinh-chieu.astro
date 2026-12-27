@@ -1,0 +1,596 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuyen-de-3-bai-11-hinh-chieu.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuyen-de/chuyen-de-3-bai-11-hinh-chieu'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuyen-de/chuyen-de-3-bai-11-hinh-chieu');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-phương-pháp-hình-chiếu-vuông-góc",
+    "title": "I. Phương pháp hình chiếu vuông góc",
+    "level": 2
+  },
+  {
+    "id": "ii-hình-chiếu-trục-đo",
+    "title": "II. Hình chiếu trục đo",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-xác-định-hướng-chiếu-và-vị-trí-các-hình-chiếu-vuông-góc",
+    "title": "🔷 Dạng 1: Hướng chiếu & Vị trí các hình chiếu vuông góc",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-vẽ-hình-chiếu-vuông-góc-của-các-vật-thể-đơn-giản",
+    "title": "🔷 Dạng 2: Vẽ hình chiếu vuông góc của vật thể",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-xác-định-thông-số-hình-chiếu-trục-đo-đẳng-diện-và-xiên-bằng",
+    "title": "🔷 Dạng 3: Thông số Hình chiếu trục đo",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-đọc-hình-chiếu-vuông-góc-và-tái-tạo-hình-dạng-vật-thể",
+    "title": "🔷 Dạng 4: Đọc hình chiếu & Đọc vật thể 3D",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-phương-pháp-hình-chiếu-vuông-góc">I. Phương pháp hình chiếu vuông góc</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Các hình chiếu cơ bản</div>
+  <div class="content-box__body">
+    <p>Để biểu diễn chính xác hình dạng 3D của vật thể lên mặt phẳng 2D, người ta dùng <strong>phương pháp chiếu vuông góc</strong>:</p>
+    <ul>
+      <li><strong>Hình chiếu đứng:</strong> Nhìn từ <em>trước</em> tới $\\to$ Mặt phẳng chiếu đứng. Biểu diễn chiều cao và chiều rộng.</li>
+      <li><strong>Hình chiếu bằng:</strong> Nhìn từ <em>trên</em> xuống $\\to$ Mặt phẳng chiếu bằng. Biểu diễn chiều rộng và chiều dài (sâu).</li>
+      <li><strong>Hình chiếu cạnh:</strong> Nhìn từ <em>trái</em> sang $\\to$ Mặt phẳng chiếu cạnh. Biểu diễn chiều cao và chiều dài (sâu).</li>
+    </ul>
+    <p>• <strong>Bố trí trên bản vẽ:</strong> Hình chiếu bằng đặt <em>bên dưới</em> hình chiếu đứng; Hình chiếu cạnh đặt <em>bên phải</em> hình chiếu đứng.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-hình-chiếu-trục-đo">II. Hình chiếu trục đo</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Hình chiếu trục đo</div>
+  <div class="content-box__body">
+    <p>Hình chiếu trục đo là hình biểu diễn nổi 3D của vật thể được dựng trên hệ trục tọa độ $O'X'Y'Z'$ với các hệ số biến dạng $p, q, r$ theo 3 trục.</p>
+    <ol>
+      <li><strong>Vuông góc đẳng diện:</strong> Góc giữa các trục $\\widehat{X'O'Y'} = \\widehat{Y'O'Z'} = \\widehat{Z'O'X'} = 120^\\circ$. Hệ số biến dạng $p = q = r = 1$.</li>
+      <li><strong>Xiên góc cân:</strong> Góc $\\widehat{X'O'Z'} = 90^\\circ$, $\\widehat{X'O'Y'} = \\widehat{Y'O'Z'} = 135^\\circ$. Hệ số biến dạng $p = r = 1, q = 0.5$.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-hướng-chiếu-và-vị-trí-các-hình-chiếu-vuông-góc">🔷 Dạng 1: Hướng chiếu & Vị trí các hình chiếu vuông góc</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Nhớ quy tắc chiếu vuông góc: Từ trước $\\to$ Đứng, Từ trên $\\to$ Bằng (nằm dưới Đứng), Từ trái $\\to$ Cạnh (nằm phải Đứng).</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Hình chiếu đứng biểu diễn những kích thước nào của vật thể?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hình chiếu đứng biểu diễn **chiều rộng** và **chiều cao** của vật thể.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Trên bản vẽ kĩ thuật, hình chiếu cạnh nằm ở vị trí nào so với hình chiếu đứng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hình chiếu cạnh nằm ở **bên phải** hình chiếu đứng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Hình chiếu bằng biểu diễn hai kích thước nào của vật thể?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Chiều rộng và chiều dài (chiều sâu).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Hình chiếu từ hướng nào dùng để vẽ hình chiếu bằng?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Từ trên xuống.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-vẽ-hình-chiếu-vuông-góc-của-các-vật-thể-đơn-giản">🔷 Dạng 2: Vẽ hình chiếu vuông góc của vật thể</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Phân tích vật thể thành các khối hình học đơn giản (khối hộp, khối trụ, khối chóp...). Vẽ nét liền đậm cho các đường thấy và nét đứt nét cho các đường bị khuất.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Hình chiếu bằng của một khối trụ tròn xoay đặt đứng có hình dạng gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhìn từ trên xuống, hình chiếu bằng là một **hình tròn**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình chiếu đứng và hình chiếu cạnh của khối cầu có hình dạng gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Cả 3 hình chiếu của khối cầu đều là các **hình tròn** có đường kính bằng đường kính khối cầu.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Hình chiếu đứng của hình nón xoay đỉnh ở trên có hình dạng gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Là một tam giác cân.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Nét đứt mảnh trên bản vẽ kĩ thuật dùng để thể hiện đường gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Thể hiện cạnh khuất, đường khuất.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-xác-định-thông-số-hình-chiếu-trục-đo-đẳng-diện-và-xiên-bằng">🔷 Dạng 3: Thông số Hình chiếu trục đo</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Ghi nhớ thông số góc và hệ số biến dạng của 2 loại hình chiếu trục đo chính:</p>
+    <ul>
+      <li>Vuông góc đẳng diện: Các góc $120^\\circ$, $p = q = r = 1$.</li>
+      <li>Xiên góc cân: Góc $X'OZ' = 90^\\circ$, $p = r = 1, q = 0.5$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Trong hình chiếu trục đo xiên góc cân, một đoạn thẳng song song với trục $O'Y'$ có độ dài thực $a = 10$ cm thì trên hình chiếu sẽ có độ dài bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hệ số biến dạng theo $O'Y'$ là $q = 0.5$.</p>
+        <p>• Độ dài trên hình chiếu $= q \\times a = 0.5 \\times 10 = 5$ cm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Hình tròn nằm trên mặt phẳng song song với $(X'O'Z')$ qua hình chiếu trục đo vuông góc đẳng diện sẽ biến thành hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Biến thành một **hình elip**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tổng các góc xung quanh gốc $O'$ trên mặt phẳng chiếu trục đo vuông góc đẳng diện bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$120^\\circ + 120^\\circ + 120^\\circ = 360^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Hệ số biến dạng $p, q, r$ lần lượt là tỉ số giữa độ dài trên hình chiếu và độ dài thực theo các trục nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Theo các trục $O'X', O'Y', O'Z'$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-đọc-hình-chiếu-vuông-góc-và-tái-tạo-hình-dạng-vật-thể">🔷 Dạng 4: Đọc hình chiếu & Đọc vật thể 3D</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Kết hợp 3 hình chiếu vuông góc (Đứng, Bằng, Cạnh) để tưởng tượng khối hình 3D tương ứng.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Một vật thể có hình chiếu đứng là hình tam giác, hình chiếu bằng là hình tròn với tâm có điểm nón. Đó là vật thể gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đó là **Hình nón tròn xoay**.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Một vật thể có hình chiếu đứng là hình vuông, hình chiếu bằng là hình vuông, hình chiếu cạnh là hình vuông. Đó là vật thể gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đó là **Hình lập phương** (hoặc khối hộp chữ nhật có 3 kích thước bằng nhau).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Hình chiếu đứng là hình chữ nhật, hình chiếu bằng là hình chữ nhật có đường chéo. Đó là khối gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Khối lăng trụ đứng tam giác hoặc khối hộp bị vạt chéo.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Tại sao cần phải có đủ 3 hình chiếu mới biểu diễn hoàn chỉnh một vật thể phức tạp?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì không một hình chiếu riêng lẻ nào thể hiện đầy đủ cả 3 chiều không gian (dài, rộng, cao) của vật thể.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Hình chiếu vuông góc & Trục đo (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Kể tên 3 hình chiếu vuông góc cơ bản.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Hình chiếu đứng, hình chiếu bằng, hình chiếu cạnh.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Hướng chiếu của hình chiếu đứng là từ đâu tới?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Từ trước tới.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Nêu vị trí tương đối giữa hình chiếu bằng và hình chiếu đứng trên bản vẽ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Hình chiếu bằng đặt ở dưới hình chiếu đứng.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Nêu góc giữa các trục tọa độ trong hình chiếu trục đo vuông góc đẳng diện.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$120^\\circ$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Nêu hệ số biến dạng $p, q, r$ trong hình chiếu trục đo vuông góc đẳng diện.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$p = q = r = 1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Nét liền đậm trên bản vẽ kĩ thuật dùng để thể hiện đường gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đường thấy, cạnh thấy.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Nét đứt mảnh dùng để thể hiện đường gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đường khuất, cạnh khuất.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Hình chiếu của đường tròn qua phép chiếu trục đo đẳng diện là hình gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Hình elip.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Vật thể nào có 3 hình chiếu vuông góc đều là hình tròn?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Khối cầu (hình cầu).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Mục đích chính của việc sử dụng hình chiếu trục đo trong bản vẽ là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Giúp người đọc dễ hình dung dáng vẻ nổi 3D của vật thể.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'CĐ3 - Bài 11: Hình chiếu vuông góc và trục đo'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Hình chiếu vuông góc và trục đo'} — SGK Chuyên đề Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || '📚 Chuyên đề 3: Một số yếu tố vẽ kĩ thuật'}
+  activeSlug="chuyen-de/chuyen-de-3-bai-11-hinh-chieu"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Hình chiếu vuông góc và trục đo. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Hình chiếu vuông góc & Trục đo</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-2-bai-10-duong-di-toi-uu/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">CĐ2 - Bài 10: Tìm đường đi tối ưu</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuyen-de/chuyen-de-3-bai-12-ban-ve-ki-thuat/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">CĐ3 - Bài 12: Bản vẽ kĩ thuật</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

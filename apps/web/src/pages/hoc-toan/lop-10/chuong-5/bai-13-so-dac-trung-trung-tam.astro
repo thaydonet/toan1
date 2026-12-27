@@ -1,0 +1,233 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-5-bai-13-so-dac-trung-trung-tam.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/bai-13-so-dac-trung-trung-tam'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/bai-13-so-dac-trung-trung-tam');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-số-trung-bình", "title": "1. Số trung bình cộng", "level": 3 },
+  { "id": "2-trung-vị", "title": "2. Trung vị (Me)", "level": 3 },
+  { "id": "3-tứ-phân-vị", "title": "3. Tứ phân vị (Q1, Q2, Q3)", "level": 3 },
+  { "id": "4-mốt", "title": "4. Mốt (Mo)", "level": 3 },
+  { "id": "-dạng-1-tính-số-trung-bình-và-tìm-mốt", "title": "🔷 Dạng 1: Tính số trung bình & Tìm mốt", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tìm-trung-vị-và-tứ-phân-vị", "title": "🔷 Dạng 2: Tìm Trung vị Me & Tứ phân vị Q1, Q2, Q3", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-số-trung-bình">1. Số trung bình cộng</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Số trung bình</div>
+  <div class="content-box__body">
+    <p>• Số trung bình cộng của mẫu số liệu $x_1, x_2, ..., x_n$ kí hiệu là $\\bar{x}$, được tính theo công thức:</p>
+    <p style="text-align: center;">$\\bar{x} = \\frac{x_1 + x_2 + ... + x_n}{n}$</p>
+    <p>• Ý nghĩa: Đại diện cho giá trị trung bình của toàn bộ mẫu số liệu.</p>
+  </div>
+</div>
+
+<h3 id="2-trung-vị">2. Trung vị ($M_e$)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Cách tìm Trung vị $M_e$</div>
+  <div class="content-box__body">
+    <p>Sắp xếp mẫu số liệu $n$ phần tử theo thứ tự không giảm: $x_1 \\le x_2 \\le ... \\le x_n$.</p>
+    <ul>
+      <li>Nếu $n$ là <strong>số lẻ</strong>: Trung vị $M_e = x_{\\frac{n+1}{2}}$ (số chính giữa).</li>
+      <li>Nếu $n$ là <strong>số chẵn</strong>: Trung vị $M_e = \\frac{x_{n/2} + x_{n/2 + 1}}{2}$ (trung bình cộng 2 số chính giữa).</li>
+    </ul>
+    <p>• Ý nghĩa: Trung vị chia mẫu số liệu thành 2 phần bằng nhau (50% lớn hơn hoặc bằng $M_e$, 50% nhỏ hơn hoặc bằng $M_e$). Trung vị không bị ảnh hưởng bởi các giá trị bất thường (dị biệt).</p>
+  </div>
+</div>
+
+<h3 id="3-tứ-phân-vị">3. Tứ phân vị ($Q_1, Q_2, Q_3$)</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Cách tìm Các Tứ phân vị</div>
+  <div class="content-box__body">
+    <p>Sắp xếp mẫu số liệu theo thứ tự không giảm:</p>
+    <ul>
+      <li>$Q_2 = M_e$ (Trung vị của toàn bộ mẫu số liệu).</li>
+      <li>$Q_1$ (tứ phân vị thứ nhất): Là trung vị của nửa số liệu bên trái $Q_2$ (không bao gồm $Q_2$ nếu $n$ lẻ).</li>
+      <li>$Q_3$ (tứ phân vị thứ ba): Là trung vị của nửa số liệu bên phải $Q_2$ (không bao gồm $Q_2$ nếu $n$ lẻ).</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="4-mốt">4. Mốt ($M_o$)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Mốt $M_o$</div>
+  <div class="content-box__body">
+    <p>• <strong>Mốt</strong> của mẫu số liệu là giá trị có tần số xuất hiện (số lần xuất hiện) nhiều nhất trong mẫu số liệu.</p>
+    <p>• Một mẫu số liệu có thể có một mốt, nhiều mốt hoặc không có mốt.</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-số-trung-bình-và-tìm-mốt">🔷 Dạng 1: Tính số trung bình & Tìm mốt</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Điểm kiểm tra Toán của 8 học sinh lần lượt là: $7, 8, 9, 8, 10, 6, 8, 7$. Tính điểm trung bình và tìm mốt của mẫu số liệu.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Số học sinh $n = 8$.</p>
+        <p>• Điểm trung bình: $\\bar{x} = \\frac{7 + 8 + 9 + 8 + 10 + 6 + 8 + 7}{8} = \\frac{63}{8} = 7,875$.</p>
+        <p>• Giá trị $8$ xuất hiện nhiều nhất (3 lần) nên mốt $M_o = 8$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Số áo thun bán được của một cửa hàng theo kích cỡ (S, M, L, XL) lần lượt là: S: 12 chiếc, M: 35 chiếc, L: 28 chiếc, XL: 10 chiếc. Cửa hàng nên nhập thêm áo cỡ nào nhiều nhất?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mốt của mẫu số liệu là cỡ M (bán được nhiều nhất 35 chiếc).</p>
+        <p>• Do đó cửa hàng nên ưu tiên nhập thêm áo cỡ M.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-trung-vị-và-tứ-phân-vị">🔷 Dạng 2: Tìm Trung vị Me & Tứ phân vị Q1, Q2, Q3</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Tìm các tứ phân vị của mẫu số liệu sau: $3, 7, 8, 5, 12, 14, 21$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>1. Sắp xếp thứ tự tăng dần: $3, 5, 7, 8, 12, 14, 21$ ($n = 7$ lẻ).</p>
+        <p>2. Trung vị $Q_2 = M_e = x_4 = 8$.</p>
+        <p>3. Nửa bên trái $Q_2$: $3, 5, 7 \\Rightarrow Q_1 = 5$.</p>
+        <p>4. Nửa bên phải $Q_2$: $12, 14, 21 \\Rightarrow Q_3 = 14$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Thời gian tự học mỗi ngày (phút) của 6 học sinh là: $45, 60, 50, 90, 120, 60$. Tìm trung vị $M_e$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Sắp xếp: $45, 50, 60, 60, 90, 120$ ($n = 6$ chẵn).</p>
+        <p>• Trung vị $M_e = \\frac{x_3 + x_4}{2} = \\frac{60 + 60}{2} = 60$ phút.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Các số đặc trưng đo xu thế trung tâm</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Sản lượng lúa (tấn/ha) của 10 thửa ruộng là: $5,2; 5,5; 5,4; 5,8; 5,5; 6,0; 5,5; 5,3; 5,6; 5,7$.</p>
+    <p>Tính số trung bình, trung vị và mốt của mẫu số liệu trên.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Sắp xếp: $5,2; 5,3; 5,4; 5,5; 5,5; 5,5; 5,6; 5,7; 5,8; 6,0$.</p>
+        <p>• Số trung bình $\\bar{x} = \\frac{55,5}{10} = 5,55$ tấn/ha.</p>
+        <p>• Trung vị $M_e = \\frac{5,5 + 5,5}{2} = 5,5$ tấn/ha.</p>
+        <p>• Mốt $M_o = 5,5$ tấn/ha (xuất hiện 3 lần).</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 13: Các số đặc trưng đo xu thế trung tâm'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Các số đặc trưng đo xu thế trung tâm'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương V: Thống kê không ghép nhóm'}
+  activeSlug="chuong-5/bai-13-so-dac-trung-trung-tam"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Các số đặc trưng đo xu thế trung tâm. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Các số đặc trưng đo xu thế trung tâm</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-5/bai-12-so-gan-dung-sai-so/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 12: Số gần đúng và sai số</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-5/bai-14-so-dac-trung-phan-tan/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 14: Các số đặc trưng đo độ phân tán</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

@@ -1,0 +1,620 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-7-bai-26-khoang-cach.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-26-khoang-cach'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-26-khoang-cach');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khoảng-cách-từ-một-điểm-đến-mặt-phẳng-đường-thẳng",
+    "title": "I. Khoảng cách từ một điểm đến đường thẳng & mặt phẳng",
+    "level": 2
+  },
+  {
+    "id": "ii-khoảng-cách-giữa-các-đối-tượng-song-song",
+    "title": "II. Khoảng cách giữa các đối tượng song song",
+    "level": 2
+  },
+  {
+    "id": "iii-khoảng-cách-giữa-hai-đường-thẳng-chéo-nhau",
+    "title": "III. Khoảng cách giữa hai đường thẳng chéo nhau",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-khoảng-cách-từ-chân-đường-cao-đến-mặt-bên",
+    "title": "🔷 Dạng 1: Khoảng cách từ chân đường cao đến mặt bên",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tính-khoảng-cách-từ-một-điểm-bất-kì-đến-mặt-phẳng-đổi-điểm",
+    "title": "🔷 Dạng 2: Khoảng cách từ điểm bất kì (Đổi điểm)",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tính-khoảng-cách-giữa-đường-thẳng-và-mặt-phẳng-song-song",
+    "title": "🔷 Dạng 3: Khoảng cách giữa ĐT và MP song song",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tính-khoảng-cách-giữa-hai-đường-thẳng-chéo-nhau",
+    "title": "🔷 Dạng 4: Khoảng cách giữa 2 đường thẳng chéo nhau",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khoảng-cách-từ-một-điểm-đến-mặt-phẳng-đường-thẳng">I. Khoảng cách từ một điểm đến đường thẳng & mặt phẳng</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Khoảng cách từ điểm đến MP</div>
+  <div class="content-box__body">
+    <p>Cho mặt phẳng $(P)$ và điểm $M$. Gọi $H$ là hình chiếu vuông góc của $M$ trên $(P)$. Độ dài đoạn thẳng $MH$ được gọi là <strong>khoảng cách từ điểm $M$ đến mặt phẳng $(P)$</strong>, kí hiệu $d(M, (P))$.</p>
+    $$d(M, (P)) = MH$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-khoảng-cách-giữa-các-đối-tượng-song-song">II. Khoảng cách giữa các đối tượng song song</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Khoảng cách ĐT song song MP & 2 MP song song</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Cho $a // (P)$: $d(a, (P)) = d(M, (P))$ với $M$ là một điểm bất kì thuộc $a$.</li>
+      <li>Cho $(P) // (Q)$: $d((P), (Q)) = d(M, (Q))$ với $M$ là một điểm bất kì thuộc $(P)$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-khoảng-cách-giữa-hai-đường-thẳng-chéo-nhau">III. Khoảng cách giữa hai đường thẳng chéo nhau</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa & Phương pháp tính</div>
+  <div class="content-box__body">
+    <p>Khoảng cách giữa hai đường thẳng chéo nhau $a$ và $b$ là độ dài đoạn vuông góc chung $HK$ của $a$ và $b$ ($H \\in a, K \\in b$). Kí hiệu $d(a, b) = HK$.</p>
+    <p><strong>Phương pháp dựng MP song song:</strong> Dựng mặt phẳng $(P)$ chứa $b$ và song song với $a$. Khi đó:</p>
+    $$d(a, b) = d(a, (P)) = d(A, (P)) \\quad (A \\in a)$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-khoảng-cách-từ-chân-đường-cao-đến-mặt-bên">🔷 Dạng 1: Khoảng cách từ chân đường cao đến mặt bên</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp 2 nét vẽ huyền thoại</div>
+  <div class="content-box__body">
+    <p>Giả sử $A$ là chân đường cao ($SA \\perp (ABCD)$). Để tính $d(A, (SBC))$ với $BC$ là cạnh đáy:</p>
+    <ol>
+      <li><strong>Nét 1:</strong> Từ $A$ kẻ $AI \\perp BC$ tại $I$.</li>
+      <li><strong>Nét 2:</strong> Từ $A$ kẻ $AH \\perp SI$ tại $H$. Khi đó $AH \\perp (SBC) \\Rightarrow d(A, (SBC)) = AH$.</li>
+    </ol>
+    $$\\dfrac{1}{AH^2} = \\dfrac{1}{SA^2} + \\dfrac{1}{AI^2}$$
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $SA = a$, tam giác $ABC$ vuông cân tại $B$ với $AB = a$. Tính $d(A, (SBC))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $\\triangle ABC$ vuông tại $B \\Rightarrow AB \\perp BC$ (Nét 1 có sẵn điểm $I \\equiv B$).</p>
+        <p>• Kẻ $AH \\perp SB$ tại $H$ (Nét 2). Vì $BC \\perp (SAB) \\Rightarrow BC \\perp AH \\Rightarrow AH \\perp (SBC)$.</p>
+        <p>• Trong tam giác vuông $SAB$ ($SA = a, AB = a$):</p>
+        $$\\dfrac{1}{AH^2} = \\dfrac{1}{SA^2} + \\dfrac{1}{AB^2} = \\dfrac{1}{a^2} + \\dfrac{1}{a^2} = \\dfrac{2}{a^2} \\Rightarrow AH = \\dfrac{a\\sqrt{2}}{2}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD), SA = a\\sqrt{3}$. Tính $d(A, (SCD))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nét 1: $AD \\perp CD$ tại $D$. Nét 2: Kẻ $AH \\perp SD$ tại $H \\Rightarrow d(A, (SCD)) = AH$.</p>
+        <p>• $\\dfrac{1}{AH^2} = \\dfrac{1}{SA^2} + \\dfrac{1}{AD^2} = \\dfrac{1}{3a^2} + \\dfrac{1}{a^2} = \\dfrac{4}{3a^2} \\Rightarrow AH = \\dfrac{a\\sqrt{3}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$, $SA = a$, $\\triangle ABC$ đều cạnh $a$. Tính $d(A, (SBC))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đường cao $AI = a\\sqrt{3}/2$. $1/AH^2 = 1/a^2 + 4/(3a^2) = 7/(3a^2) \\Rightarrow AH = a\\sqrt{21}/7$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình chữ nhật $AB=a, AD=2a, SA=a\\sqrt{2}, SA \\perp (ABCD)$. Tính $d(A, (SBC))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$1/AH^2 = 1/(2a^2) + 1/a^2 = 3/(2a^2) \\Rightarrow AH = a\\sqrt{6}/3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tính-khoảng-cách-từ-một-điểm-bất-kì-đến-mặt-phẳng-đổi-điểm">🔷 Dạng 2: Khoảng cách từ điểm bất kì (Đổi điểm)</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy tắc tỉ số khoảng cách</div>
+  <div class="content-box__body">
+    <p>Cho đường thẳng $MN$ cắt $(P)$ tại $I$:</p>
+    $$\\dfrac{d(M, (P))}{d(N, (P))} = \\dfrac{MI}{NI}$$
+    <p>Nếu $MN // (P)$ thì $d(M, (P)) = d(N, (P))$.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD)$, $SA = a$. Gọi $M$ là trung điểm $AB$. Tính $d(M, (SCD))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Do $AB // CD \\Rightarrow AB // (SCD) \\Rightarrow d(M, (SCD)) = d(A, (SCD))$.</p>
+        <p>• Tính $d(A, (SCD)) = \\dfrac{a\\sqrt{2}}{2} \\Rightarrow d(M, (SCD)) = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABC$ có $SA \\perp (ABC)$. Gọi $C'$ là trung điểm $SC$. Tìm tỉ số $\\dfrac{d(C', (SAB))}{d(C, (SAB))}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đường thẳng $CC'$ cắt $(SAB)$ tại $S$. Ta có $\\dfrac{d(C', (SAB))}{d(C, (SAB))} = \\dfrac{SC'}{SC} = \\dfrac{1}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ có $O = AC \\cap BD$. Đáy hình vuông cạnh $a$, $SA \\perp (ABCD), SA = a$. Tính $d(O, (SCD))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$AO$ cắt $(SCD)$ tại $C$, $CO/CA = 1/2 \\Rightarrow d(O, (SCD)) = \\dfrac{1}{2} d(A, (SCD)) = \\dfrac{a\\sqrt{2}}{4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Nếu $M$ là trọng tâm $\\triangle ABC$, $SA \\perp (ABC)$ thì $\\dfrac{d(M, (SBC))}{d(A, (SBC))}$ bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $\\dfrac{1}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-khoảng-cách-giữa-đường-thẳng-và-mặt-phẳng-song-song">🔷 Dạng 3: Khoảng cách giữa ĐT và MP song song</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Chuyển về khoảng cách từ một điểm thuộc đường thẳng đến mặt phẳng.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD), SA = a$. Tính $d(AB, (SCD))$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Do $AB // CD \\Rightarrow AB // (SCD) \\Rightarrow d(AB, (SCD)) = d(A, (SCD)) = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính khoảng cách giữa 2 đáy $(ABC)$ và $(A'B'C')$ của lăng trụ đứng chiều cao $h = 5$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$d((ABC), (A'B'C')) = AA' = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ có $SA \\perp (ABCD)$, đáy là hình bình hành. $d(AB, (SCD))$ bằng khoảng cách nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $d(A, (SCD))$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương cạnh $a$. Khoảng cách giữa 2 mặt phẳng đáy là bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tính-khoảng-cách-giữa-hai-đường-thẳng-chéo-nhau">🔷 Dạng 4: Khoảng cách giữa 2 đường thẳng chéo nhau</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Nếu $a \\perp b$: Dựng đoạn vuông góc chung trực tiếp.</li>
+      <li>Nếu $a$ không vuông góc $b$: Dựng $(P)$ chứa $b$ và $(P) // a \\Rightarrow d(a, b) = d(a, (P)) = d(A, (P))$ với $A \\in a$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD), SA = a$. Tính $d(SA, BD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $O = AC \\cap BD$. Ta có $AO \\perp BD$ và $AO \\perp SA$ (do $SA \\perp (ABCD)$).</p>
+        <p>• Vậy $AO$ là đoạn vuông góc chung của $SA$ và $BD \\Rightarrow d(SA, BD) = AO = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD), SA = a$. Tính $d(SB, CD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vì $CD // AB \\Rightarrow CD // (SAB)$.</p>
+        <p>• Do đó $d(SB, CD) = d(CD, (SAB)) = d(D, (SAB)) = AD = a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương $ABCD.A'B'C'D'$ cạnh $a$. Tính $d(AA', BD)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Đoạn vuông góc chung $AO = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Cho hình lập phương cạnh $a$. Khoảng cách giữa $AA'$ và $CC'$ bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $AC = a\\sqrt{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Khoảng cách (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Nêu định nghĩa đường vuông góc chung của 2 đường thẳng chéo nhau.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Đường thẳng cắt cả 2 đường và vuông góc với cả 2 đường đó.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho $S.ABC$ có $SA \\perp (ABC), SA = a, AB = a$. Tính $d(S, (ABC))$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$SA = a$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho $S.ABC$ có $SA \\perp (ABC), SA = a$, $\\triangle ABC$ vuông tại $B, AB = a$. Tính $d(A, (SBC))$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AH = \\dfrac{a\\sqrt{2}}{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Cho $S.ABCD$ đáy hình vuông cạnh $a$, $SA \\perp (ABCD), SA = a$. Tính $d(A, (SBD))$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$1/AH^2 = 1/SA^2 + 1/AO^2 = 1/a^2 + 2/a^2 = 3/a^2 \\Rightarrow AH = a\\sqrt{3}/3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Cho hình lập phương cạnh $a$. Tính $d(A, (A'BD))$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AH = \\dfrac{a\\sqrt{3}}{3}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Trong hình lập phương $ABCD.A'B'C'D'$ cạnh $a$, khoảng cách từ $A'$ đến $(ABCD)$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Bằng $A'A = a$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho $S.ABCD$ đáy hình chữ nhật $AB = a, AD = 2a$. Tính $d(AB, CD)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AD = 2a$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Nếu $M$ là trung điểm $SA$ ($SA \\perp (ABC)$) thì $d(M, (ABC))$ bằng bao nhiêu?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{1}{2} SA$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Tính khoảng cách giữa hai đường thẳng $AB$ và $C'D'$ trong hình lập phương cạnh $a$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$BC' = a\\sqrt{2}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Công thức đường cao $AH$ trong tam giác vuông $SAI$ là gì?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$AH = \\dfrac{SA \\cdot AI}{\\sqrt{SA^2 + AI^2}}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 26: Khoảng cách'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Khoảng cách'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương VII: Quan hệ vuông góc trong không gian'}
+  activeSlug="chuong-7/bai-26-khoang-cach"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Khoảng cách trong không gian. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Khoảng cách</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-7/bai-25-hai-mp-vuong-goc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 25: Hai MP vuông góc</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-7/bai-27-the-tich/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 27: Thể tích</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

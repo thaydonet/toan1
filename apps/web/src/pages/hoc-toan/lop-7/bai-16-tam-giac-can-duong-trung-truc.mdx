@@ -1,0 +1,739 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 16: Tam giác cân. Đường trung trực của đoạn thẳng"
+description: "Tam giác cân và đường trung trực - Toán 7 KNTT Chương 4"
+grade: "Lớp 7"
+chapter: "Chương IV: Tam giác bằng nhau"
+currentSlug: "lop7/bai-16-tam-giac-can-duong-trung-truc"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TamGiacCanInteractive from '../../../components/hoc-toan/thcs/interactive/TamGiacCanInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tam giác cân là tam giác có:",
+    option_a: "Hai cạnh bằng nhau",
+    option_b: "Ba cạnh bằng nhau",
+    option_c: "Hai góc vuông",
+    option_d: "Ba góc nhọn",
+    correct_option: "A",
+    explanation: "Tam giác cân là tam giác có hai cạnh bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong tam giác cân, hai góc ở đáy:",
+    option_a: "Bằng nhau",
+    option_b: "Vuông",
+    option_c: "Tù",
+    option_d: "Không bằng nhau",
+    correct_option: "A",
+    explanation: "Trong tam giác cân, hai góc ở đáy bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường trung trực của đoạn thẳng là:",
+    option_a: "Đường thẳng vuông góc với đoạn thẳng tại trung điểm",
+    option_b: "Đường thẳng đi qua trung điểm",
+    option_c: "Đường thẳng vuông góc với đoạn thẳng",
+    option_d: "Đường thẳng song song với đoạn thẳng",
+    correct_option: "A",
+    explanation: "Đường trung trực của đoạn thẳng là đường thẳng vuông góc với đoạn thẳng tại trung điểm của nó.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Điểm nằm trên đường trung trực của đoạn thẳng AB thì:",
+    option_a: "Cách đều hai đầu mút A và B",
+    option_b: "Gần A hơn B",
+    option_c: "Gần B hơn A",
+    option_d: "Trùng với trung điểm",
+    correct_option: "A",
+    explanation: "Điểm nằm trên đường trung trực của đoạn thẳng thì cách đều hai đầu mút của đoạn thẳng đó.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Tính chất của tam giác cân:",
+    option_a: "Hai cạnh bên bằng nhau",
+    option_b: "Hai góc ở đáy bằng nhau",
+    option_c: "Đường cao từ đỉnh là đường trung tuyến",
+    option_d: "Đường cao từ đỉnh là đường phân giác",
+    correct_option: "A,B,C,D",
+    explanation: "Tất cả đều là tính chất của tam giác cân.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác ABC cân tại A có góc A = 40°. Góc B bằng bao nhiêu độ?",
+    option_a: "70°",
+    option_b: "40°",
+    option_c: "100°",
+    option_d: "80°",
+    correct_option: "A",
+    explanation: "Góc B = góc C = (180° - 40°) : 2 = 70°.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác ABC cân tại A có góc A = !a(30,40,50,60,70)!°. Góc B bằng:",
+    option_a: "${tinh: (180 - !a!) / 2}°",
+    option_b: "${tinh: (180 - !a!) / 2 + 10}°",
+    option_c: "${tinh: (180 - !a!) / 2 - 10}°",
+    option_d: "${tinh: (180 - !a!) / 2 + 25}°",
+    correct_option: "A",
+    explanation: "Tam giác cân tại A có góc B = góc C = (180° − góc A) : 2 = (180° − !a!°) : 2 = ${tinh: (180 - !a!) / 2}°.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Tam giác ABC cân tại A có góc B = !a(50,55,60,65,70)!°. Góc A bằng:",
+    option_a: "${tinh: 180 - 2 * !a!}°",
+    option_b: "${tinh: 180 - 2 * !a! + 20}°",
+    option_c: "${tinh: 180 - 2 * !a! - 20}°",
+    option_d: "${tinh: 180 - 2 * !a! + 40}°",
+    correct_option: "A",
+    explanation: "Góc B = góc C = !a!° nên góc A = 180° − 2 × !a!° = ${tinh: 180 - 2 * !a!}°.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Cho tam giác ABC cân tại A, AB = AC = 5 cm, BC = 6 cm. Đường cao AH = ?",
+    option_a: "4 cm",
+    option_b: "3 cm",
+    option_c: "5 cm",
+    option_d: "6 cm",
+    correct_option: "A",
+    explanation: "Ta có BH = HC = 3 cm. Áp dụng định lí Pytago trong tam giác vuông ABH: AH = √(AB² − BH²) = √(25 − 9) = √16 = 4 cm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho đoạn thẳng AB. Điểm M thỏa MA = MB. Điểm N nằm trên đường trung trực của AB. Chọn các khẳng định đúng:",
+    option_a: "M nằm trên đường trung trực của AB",
+    option_b: "N cách đều A và B",
+    option_c: "MA = MB",
+    option_d: "NA ≠ NB",
+    correct_option: "A,B,C",
+    explanation: "M cách đều A và B nên M nằm trên đường trung trực (định lí đảo). N nằm trên đường trung trực nên N cách đều A và B (định lí trực). Do đó A, B, C đúng, D sai.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Tam giác cân và đường trung trực</h3>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">△</div>
+    <strong>Tam giác cân</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Hai cạnh bằng nhau</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">⊥</div>
+    <strong>Đường trung trực</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Vuông góc tại trung điểm</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="tam-giac-can">📖 1. Tam giác cân</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Tam giác cân là tam giác có hai cạnh bằng nhau.
+
+Hai cạnh bằng nhau gọi là **hai cạnh bên**, cạnh còn lại gọi là **cạnh đáy**.
+
+Góc tạo bởi hai cạnh bên gọi là **góc ở đỉnh**, hai góc còn lại gọi là **hai góc ở đáy**.
+
+</div>
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="300" height="280" viewBox="0 0 300 280" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Tam giác cân ABC */}
+  <polygon points="150,50 80,220 220,220" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  
+  {/* Đỉnh */}
+  <circle cx="150" cy="50" r="3" fill="#ef4444"/>
+  <text x="150" y="35" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">A</text>
+  
+  {/* Đáy trái */}  
+  <circle cx="80" cy="220" r="3" fill="#3b82f6"/>
+  <text x="70" y="245" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">B</text>
+  
+  {/* Đáy phải */}
+  <circle cx="220" cy="220" r="3" fill="#3b82f6"/>
+  <text x="230" y="245" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">C</text>
+  
+  {/* Cạnh bên trái */}
+  <text x="105" y="125" font-size="14" fill="#ef4444" transform="rotate(-60 105 125)">AB</text>
+  
+  {/* Cạnh bên phải */}
+  <text x="195" y="125" font-size="14" fill="#ef4444" transform="rotate(60 195 125)">AC</text>
+  
+  {/* Cạnh đáy */}
+  <text x="150" y="240" font-size="14" fill="#059669" text-anchor="middle">BC (đáy)</text>
+  
+  {/* Chú thích */}
+  <text x="150" y="270" font-size="13" text-anchor="middle" fill="#6b7280">AB = AC (cạnh bên)</text>
+</svg>
+</div>
+
+<h3 id="tinh-chat-tam-giac-can" style="margin-top:2rem;">⭐ 2. Tính chất của tam giác cân</h3>
+
+<div class="box-dinh-ly">
+
+**Định lí:** Trong tam giác cân, hai góc ở đáy bằng nhau.
+
+**Định lí đảo:** Nếu một tam giác có hai góc bằng nhau thì tam giác đó là tam giác cân.
+
+</div>
+
+**Ví dụ 1:** Tam giác $ABC$ cân tại $A$ có $\\widehat{A} = 40°$. Tính $\\widehat{B}$ và $\\widehat{C}$.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Vì $\\triangle ABC$ cân tại $A$ nên $\\widehat{B} = \\widehat{C}$
+
+Ta có: $\\widehat{A} + \\widehat{B} + \\widehat{C} = 180°$
+
+$40° + \\widehat{B} + \\widehat{B} = 180°$
+
+$2\\widehat{B} = 140°$
+
+$\\widehat{B} = 70°$
+
+Vậy $\\widehat{B} = \\widehat{C} = 70°$
+
+</div>
+
+<h3 id="duong-cao-tam-giac-can" style="margin-top:2rem;">📐 3. Đường cao trong tam giác cân</h3>
+
+<div class="box-dinh-ly">
+
+**Định lí:** Trong tam giác cân, đường cao xuất phát từ đỉnh đồng thời là:
+- Đường trung tuyến
+- Đường phân giác
+- Đường trung trực của cạnh đáy
+
+</div>
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="300" height="280" viewBox="0 0 300 280" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Tam giác cân */}
+  <polygon points="150,50 80,220 220,220" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+  
+  {/* Đường cao AH */}
+  <line x1="150" y1="50" x2="150" y2="220" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5"/>
+  
+  {/* Góc vuông tại H */}
+  <rect x="145" y="215" width="10" height="10" fill="none" stroke="#ef4444" stroke-width="1"/>
+  
+  {/* Các điểm */}
+  <circle cx="150" cy="50" r="3" fill="#3b82f6"/>
+  <text x="150" y="35" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">A</text>
+  
+  <circle cx="80" cy="220" r="3" fill="#3b82f6"/>
+  <text x="70" y="245" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">B</text>
+  
+  <circle cx="220" cy="220" r="3" fill="#3b82f6"/>
+  <text x="230" y="245" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">C</text>
+  
+  <circle cx="150" cy="220" r="3" fill="#ef4444"/>
+  <text x="150" y="245" font-size="16" font-weight="bold" text-anchor="middle" fill="#ef4444">H</text>
+  
+  {/* Chú thích */}
+  <text x="165" y="135" font-size="13" fill="#ef4444">AH ⊥ BC</text>
+  <text x="150" y="270" font-size="12" text-anchor="middle" fill="#6b7280">BH = HC (trung điểm)</text>
+</svg>
+</div>
+
+<h3 id="duong-trung-truc" style="margin-top:2rem;">📏 4. Đường trung trực của đoạn thẳng</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Đường trung trực của một đoạn thẳng là đường thẳng vuông góc với đoạn thẳng đó tại trung điểm của nó.
+
+</div>
+
+<div style="display:flex;justify-content:center;margin:2rem 0;">
+<svg width="300" height="250" viewBox="0 0 300 250" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Đoạn thẳng AB */}
+  <line x1="80" y1="150" x2="220" y2="150" stroke="#3b82f6" stroke-width="3"/>
+  
+  {/* Đường trung trực */}
+  <line x1="150" y1="50" x2="150" y2="230" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5"/>
+  
+  {/* Góc vuông tại I */}
+  <rect x="145" y="145" width="10" height="10" fill="none" stroke="#ef4444" stroke-width="1"/>
+  
+  {/* Điểm A */}
+  <circle cx="80" cy="150" r="4" fill="#3b82f6"/>
+  <text x="70" y="140" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">A</text>
+  
+  {/* Điểm B */}
+  <circle cx="220" cy="150" r="4" fill="#3b82f6"/>
+  <text x="230" y="140" font-size="16" font-weight="bold" text-anchor="middle" fill="#1f2937">B</text>
+  
+  {/* Trung điểm I */}
+  <circle cx="150" cy="150" r="4" fill="#ef4444"/>
+  <text x="165" y="145" font-size="16" font-weight="bold" fill="#ef4444">I</text>
+  
+  {/* Điểm M trên đường trung trực */}
+  <circle cx="150" cy="80" r="3" fill="#059669"/>
+  <text x="165" y="80" font-size="16" font-weight="bold" fill="#059669">M</text>
+  
+  {/* Đoạn MA và MB */}
+  <line x1="150" y1="80" x2="80" y2="150" stroke="#059669" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="150" y1="80" x2="220" y2="150" stroke="#059669" stroke-width="1" stroke-dasharray="3,3"/>
+  
+  {/* Chú thích */}
+  <text x="150" y="30" font-size="13" text-anchor="middle" fill="#ef4444">d (đường trung trực)</text>
+  <text x="150" y="220" font-size="12" text-anchor="middle" fill="#6b7280">IA = IB, d ⊥ AB</text>
+</svg>
+</div>
+
+<h3 id="tinh-chat-duong-trung-truc" style="margin-top:2rem;">⭐ 5. Tính chất đường trung trực</h3>
+
+<div class="box-dinh-ly">
+
+**Định lí 1:** Điểm nằm trên đường trung trực của một đoạn thẳng thì cách đều hai đầu mút của đoạn thẳng đó.
+
+**Định lí 2 (Đảo):** Điểm cách đều hai đầu mút của một đoạn thẳng thì nằm trên đường trung trực của đoạn thẳng đó.
+
+</div>
+
+**Ví dụ 2:** Cho đoạn thẳng $AB$, $I$ là trung điểm. Đường thẳng $d$ vuông góc với $AB$ tại $I$. Điểm $M$ nằm trên $d$. Chứng minh $MA = MB$.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Vì $d$ là đường trung trực của $AB$ (vuông góc với $AB$ tại trung điểm $I$)
+
+Điểm $M$ nằm trên $d$ nên $M$ cách đều hai đầu mút $A$ và $B$
+
+Vậy $MA = MB$
+
+</div>
+
+</KhamPha>
+
+<VanDung>
+
+<h3 id="cac-dang-toan">📚 II. Các dạng toán và Phương pháp giải</h3>
+
+**Dạng 1: Tính góc trong tam giác cân**
+
+**Cách giải:**
+- Bước 1: Xác định tam giác cân, xác định đỉnh và đáy
+- Bước 2: Áp dụng tính chất hai góc ở đáy bằng nhau
+- Bước 3: Sử dụng tổng ba góc trong tam giác bằng 180° để tính góc còn lại
+
+**Ví dụ 1.1:** Cho tam giác $ABC$ cân tại $A$ có $\\widehat{A} = 50°$. Tính $\\widehat{B}$ và $\\widehat{C}$.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $\\triangle ABC$ cân tại $A$ nên $\\widehat{B} = \\widehat{C}$
+
+Ta có: $\\widehat{A} + \\widehat{B} + \\widehat{C} = 180°$
+
+$50° + 2\\widehat{B} = 180°$
+
+$2\\widehat{B} = 130°$
+
+$\\widehat{B} = 65°$
+
+Vậy $\\widehat{B} = \\widehat{C} = 65°$
+
+</details>
+
+**Ví dụ 1.2:** Cho tam giác $MNP$ cân tại $N$, có $\\widehat{M} = \\widehat{P} = 55°$. Tính $\\widehat{N}$.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $\\triangle MNP$ cân tại $N$ nên $\\widehat{M} = \\widehat{P} = 55°$
+
+Ta có: $\\widehat{N} + \\widehat{M} + \\widehat{P} = 180°$
+
+$\\widehat{N} + 55° + 55° = 180°$
+
+$\\widehat{N} = 180° − 110° = 70°$
+
+Vậy $\\widehat{N} = 70°$
+
+</details>
+
+**Ví dụ 1.3:** Cho tam giác $DEF$ cân tại $D$, có $\\widehat{D} = 3 \\times \\widehat{E}$. Tính ba góc của tam giác.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $\\triangle DEF$ cân tại $D$ nên $\\widehat{E} = \\widehat{F}$
+
+Gọi $\\widehat{E} = x$ thì $\\widehat{D} = 3x$
+
+Ta có: $\\widehat{D} + \\widehat{E} + \\widehat{F} = 180°$
+
+$3x + x + x = 180°$
+
+$5x = 180°$
+
+$x = 36°$
+
+Vậy $\\widehat{E} = \\widehat{F} = 36°$, $\\widehat{D} = 108°$
+
+</details>
+
+---
+
+**Dạng 2: Nhận biết tam giác cân từ cạnh và góc**
+
+**Cách giải:**
+- Nếu biết hai cạnh bằng nhau → tam giác cân tại đỉnh chung của hai cạnh đó
+- Nếu biết hai góc bằng nhau → tam giác cân tại đỉnh không thuộc hai góc đó
+- Kết hợp nhiều dữ kiện để chứng minh tam giác cân
+
+**Ví dụ 2.1:** Cho tam giác $ABC$ có $AB = AC = 5$ cm, $BC = 6$ cm. Xác định tam giác cân tại đỉnh nào?
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $AB = AC$ nên hai cạnh bên bằng nhau
+
+Đỉnh chung của $AB$ và $AC$ là $A$
+
+Vậy tam giác $ABC$ cân tại $A$
+
+</details>
+
+**Ví dụ 2.2:** Cho tam giác $XYZ$ có $\\widehat{X} = \\widehat{Y} = 70°$. Chứng minh tam giác $XYZ$ cân.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $\\widehat{X} = \\widehat{Y} = 70°$ nên tam giác có hai góc bằng nhau
+
+Theo định lí đảo của tam giác cân: tam giác có hai góc bằng nhau thì là tam giác cân
+
+Đỉnh không thuộc hai góc $X$ và $Y$ là $Z$
+
+Vậy tam giác $XYZ$ cân tại $Z$
+
+</details>
+
+**Ví dụ 2.3:** Cho tam giác $ABC$ có $AB = 7$ cm, $AC = 7$ cm, $BC = 9$ cm. Tính diện tích tam giác $ABC$ biết đường cao $AH = \\sqrt{7^2 − 4{,}5^2}$.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $AB = AC$ nên tam giác $ABC$ cân tại $A$
+
+Đường cao $AH$ cũng là đường trung tuyến nên $BH = HC = \\dfrac{BC}{2} = 4{,}5$ cm
+
+$AH = \\sqrt{AB^2 − BH^2} = \\sqrt{49 − 20{,}25} = \\sqrt{28{,}75} ≈ 5{,}36$ cm
+
+Diện tích $S = \\dfrac{BC \\times AH}{2} = \\dfrac{9 \\times 5{,}36}{2} ≈ 24{,}1$ cm²
+
+</details>
+
+---
+
+**Dạng 3: Vận dụng tính chất đường trung trực**
+
+**Cách giải:**
+- Điểm nằm trên đường trung trực → cách đều hai đầu mút
+- Điểm cách đều hai đầu mút → nằm trên đường trung trực
+- Kết hợp tam giác cân và đường trung trực để giải bài toán
+
+**Ví dụ 3.1:** Cho đoạn thẳng $AB$ dài 8 cm. Điểm $M$ nằm trên đường trung trực của $AB$. Chứng minh $MA = MB$.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $M$ nằm trên đường trung trực của $AB$
+
+Theo tính chất đường trung trực: điểm nằm trên đường trung trực thì cách đều hai đầu mút
+
+Vậy $MA = MB$
+
+</details>
+
+**Ví dụ 3.2:** Cho tam giác $ABC$ cân tại $A$. Kẻ $AH \\perp BC$ tại $H$. Chứng minh $H$ nằm trên đường trung trực của $BC$.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $\\triangle ABC$ cân tại $A$ nên $AB = AC$
+
+$AH$ là đường cao từ $A$ xuống $BC$ nên $AH \\perp BC$
+
+Trong tam giác cân, đường cao từ đỉnh đồng thời là đường trung tuyến
+
+Vậy $H$ là trung điểm của $BC$
+
+Mà đường trung trực của $BC$ đi qua trung điểm $H$ và vuông góc với $BC$
+
+Do đó $H$ nằm trên đường trung trực của $BC$
+
+</details>
+
+**Ví dụ 3.3:** Cho hai điểm $M$ và $N$ cùng nằm trên đường trung trực của đoạn thẳng $AB$. Chứng minh tam giác $MAB$ và tam giác $NAB$ cân.
+
+<details style="margin:0.75rem 0;padding:0.75rem 1rem;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;">
+<summary style="cursor:pointer;font-weight:600;color:#1d4ed8;">Giải chi tiết</summary>
+
+Vì $M$ nằm trên đường trung trực của $AB$ nên $MA = MB$
+
+Vậy tam giác $MAB$ cân tại $M$
+
+Tương tự, $N$ nằm trên đường trung trực của $AB$ nên $NA = NB$
+
+Vậy tam giác $NAB$ cân tại $N$
+
+</details>
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="thuc-hanh-tuong-tac" style="display:none">Thực hành tương tác</h3>
+
+<TamGiacCanInteractive client:load />
+
+</LuyenTap>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng</h3>
+
+**Bài toán:** Cho tam giác $ABC$ cân tại $A$. Kẻ $AH \\perp BC$ tại $H$.
+
+a) Chứng minh $H$ là trung điểm của $BC$
+
+b) Chứng minh $AH$ là tia phân giác của góc $A$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Xét $\\triangle ABH$ và $\\triangle ACH$ (vuông tại $H$) có:
+- $AB = AC$ (gt: tam giác cân)
+- $AH$ chung
+
+Vậy $\\triangle ABH = \\triangle ACH$ (cạnh huyền - cạnh góc vuông)
+
+Suy ra $BH = CH$, do đó $H$ là trung điểm của $BC$
+
+b) Từ $\\triangle ABH = \\triangle ACH$ suy ra $\\widehat{BAH} = \\widehat{CAH}$
+
+Vậy $AH$ là tia phân giác của góc $A$
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Tam giác cân**: có hai cạnh bằng nhau
+- **Tính chất**: hai góc ở đáy bằng nhau
+- **Định lí đảo**: hai góc bằng nhau → tam giác cân
+- **Đường cao từ đỉnh**: là trung tuyến, phân giác, trung trực
+- **Đường trung trực**: vuông góc với đoạn thẳng tại trung điểm
+- **Tính chất**: điểm trên đường trung trực cách đều hai đầu mút
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Câu 1:** Cho tam giác $ABC$ cân tại $A$ có $\\widehat{A} = 50°$.
+
+a) Tính $\\widehat{B}$ và $\\widehat{C}$.
+
+b) Cho $H$ nằm trên $BC$ sao cho $AH \\perp BC$. Tính $\\widehat{BAH}$.
+
+c) Chứng minh $AH$ là đường phân giác của góc $A$.
+
+---
+
+**Câu 2:** Cho tam giác $DEF$ cân tại $D$ có $DE = DF = 5$ cm, $EF = 6$ cm.
+
+a) Tính chiều cao $DH$ (với $H$ thuộc $EF$, $DH \\perp EF$).
+
+b) Tính diện tích tam giác $DEF$.
+
+c) Tính chu vi tam giác $DEF$.
+
+---
+
+**Câu 3:** Cho đoạn thẳng $AB$ dài 10 cm, $I$ là trung điểm của $AB$.
+
+a) Vẽ đường trung trực $d$ của $AB$.
+
+b) Lấy điểm $M$ trên $d$ sao cho $MA = 13$ cm. Tính $MB$.
+
+c) Chứng minh tam giác $MAB$ cân tại $M$.
+
+---
+
+**Câu 4:** Cho tam giác $MNP$ cân tại $N$ có $\\widehat{N} = 80°$.
+
+a) Tính $\\widehat{M}$ và $\\widehat{P}$.
+
+b) Cho $K$ là trung điểm của $MP$. Tính $\\widehat{MNK}$.
+
+c) Chứng minh $NK \\perp MP$.
+
+---
+
+**Câu 5:** Cho tam giác $ABC$ cân tại $A$ có $AB = AC = 8$ cm, $BC = 12$ cm.
+
+a) Tính đường cao $AH$ (với $H$ thuộc $BC$).
+
+b) Tính diện tích tam giác $ABC$.
+
+c) Điểm $M$ nằm trên đường trung trực của $BC$ sao cho $MB = 5$ cm. Tính $MC$.
+
+---
+
+**Câu 6:** Cho tam giác $XYZ$ cân tại $Y$ có $\\widehat{X} = \\widehat{Z} = 50°$.
+
+a) Tính $\\widehat{Y}$.
+
+b) Cho $W$ là trung điểm của $XZ$. Tính $\\widehat{XYW}$.
+
+c) Chứng minh $YW$ là đường trung tuyến, đường phân giác và đường cao của tam giác $XYZ$.
+
+---
+
+**Câu 7:** Cho đoạn thẳng $PQ$ dài 14 cm. Điểm $M$ nằm trên đường trung trực của $PQ$ sao cho $MP = 10$ cm.
+
+a) Tính $MQ$.
+
+b) Gọi $I$ là trung điểm của $PQ$. Tính $MI$.
+
+c) Tính diện tích tam giác $MPQ$.
+
+---
+
+**Câu 8:** Cho tam giác $ABC$ cân tại $A$ có $AB = AC = 10$ cm, $\\widehat{A} = 60°$.
+
+a) Chứng minh tam giác $ABC$ là tam giác đều.
+
+b) Tính $BC$.
+
+c) Tính diện tích tam giác $ABC$.
+
+---
+
+**Câu 9: Ứng dụng thực tế.** Một mảnh vườn hình tam giác $ABC$ cân tại $A$ có $AB = AC = 15$ m, $BC = 18$ m. Chủ vườn muốn kẻ một hàng rào $AH$ vuông góc với $BC$ để chia vườn thành hai phần bằng nhau.
+
+a) Chứng minh $AH$ chia vườn thành hai phần có diện tích bằng nhau.
+
+b) Tính chiều dài hàng rào $AH$.
+
+c) Tính diện tích mỗi phần vườn sau khi chia.
+
+---
+
+**Câu 10: Ứng dụng thực tế.** Một chiếc mái nhà hình tam giác cân $PQR$ cân tại $P$ có $PQ = PR = 5$ m, $QR = 6$ m. Thợ xây cần lắp một thanh chống $PS$ vuông góc với $QR$ (với $S$ thuộc $QR$).
+
+a) Tính độ dài thanh chống $PS$.
+
+b) Chứng minh $S$ là trung điểm của $QR$.
+
+c) Nếu mỗi mét vuông mái nhà cần 20 viên ngói, tính tổng số viên ngói cần thiết để lợp toàn bộ mái nhà.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Câu 1:**
+a) $\\widehat{B} = \\widehat{C} = \\dfrac{180° − 50°}{2} = 65°$
+b) $\\widehat{BAH} = \\dfrac{50°}{2} = 25°$ (vì $AH$ là phân giác)
+c) Vì $\\triangle ABH = \\triangle ACH$ (c.huyền - c.g.vuông) nên $\\widehat{BAH} = \\widehat{CAH}$, do đó $AH$ là phân giác
+
+**Câu 2:**
+a) $H$ là trung điểm $EF$ nên $EH = HF = 3$ cm. $DH = \\sqrt{DE^2 − EH^2} = \\sqrt{25 − 9} = 4$ cm
+b) $S = \\dfrac{6 \\times 4}{2} = 12$ cm²
+c) Chu vi = $5 + 5 + 6 = 16$ cm
+
+**Câu 3:**
+b) $MB = MA = 13$ cm (vì $M$ trên đường trung trực)
+c) $MA = MB$ nên $\\triangle MAB$ cân tại $M$
+
+**Câu 4:**
+a) $\\widehat{M} = \\widehat{P} = \\dfrac{180° − 80°}{2} = 50°$
+b) $\\widehat{MNK} = \\dfrac{80°}{2} = 40°$ (vì $NK$ là phân giác)
+c) $NK$ là đường cao nên $NK \\perp MP$
+
+**Câu 5:**
+a) $BH = HC = 6$ cm. $AH = \\sqrt{AB^2 − BH^2} = \\sqrt{64 − 36} = \\sqrt{28} = 2\\sqrt{7}$ cm
+b) $S = \\dfrac{12 \\times 2\\sqrt{7}}{2} = 12\\sqrt{7}$ cm²
+c) $MC = MB = 5$ cm (vì $M$ trên đường trung trực)
+
+**Câu 6:**
+a) $\\widehat{Y} = 180° − 50° − 50° = 80°$
+b) $\\widehat{XYW} = \\dfrac{80°}{2} = 40°$
+c) Vì tam giác cân nên đường trung tuyến từ đỉnh đồng thời là phân giác và cao
+
+**Câu 7:**
+a) $MQ = MP = 10$ cm
+b) $I$ là trung điểm $PQ$ nên $PI = IQ = 7$ cm. $MI = \\sqrt{MP^2 − PI^2} = \\sqrt{100 − 49} = \\sqrt{51}$ cm
+c) $S_{MPQ} = \\dfrac{14 \\times \\sqrt{51}}{2} = 7\\sqrt{51}$ cm²
+
+**Câu 8:**
+a) $\\widehat{B} = \\widehat{C} = \\dfrac{180° − 60°}{2} = 60°$. Tam giác đều vì ba góc bằng nhau
+b) $BC = AB = AC = 10$ cm
+c) $S = \\dfrac{\\sqrt{3}}{4} \\times 10^2 = 25\\sqrt{3}$ cm²
+
+**Câu 9:**
+a) Vì $AH \\perp BC$ và tam giác cân nên $H$ là trung điểm $BC$, suy ra $S_{ABH} = S_{ACH}$
+b) $BH = HC = 9$ m. $AH = \\sqrt{AB^2 − BH^2} = \\sqrt{225 − 81} = \\sqrt{144} = 12$ m
+c) Diện tích mỗi phần = $\\dfrac{18 \\times 12}{2 : 2} = 54$ m²
+
+**Câu 10:**
+a) $S$ là trung điểm $QR$ nên $QS = SR = 3$ m. $PS = \\sqrt{PQ^2 − QS^2} = \\sqrt{25 − 9} = 4$ m
+b) Vì tam giác cân, đường cao từ đỉnh cũng là đường trung tuyến nên $S$ là trung điểm
+c) Diện tích mái = $\\dfrac{6 \\times 4}{2} = 12$ m². Số viên ngói = $12 \\times 20 = 240$ viên
+
+</div>
+</details>

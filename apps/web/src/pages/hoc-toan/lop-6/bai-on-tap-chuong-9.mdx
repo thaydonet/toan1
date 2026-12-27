@@ -1,0 +1,462 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Ôn tập chương 9 - Toán 6"
+description: "Ôn tập toàn bộ kiến thức chương 9 Toán 6 KNTT về dữ liệu và xác suất"
+grade: "Lớp 6"
+chapter: "Chương IX: Dữ liệu và xác suất"
+currentSlug: "lop6/bai-on-tap-chuong-9"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong9Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong9Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Dữ liệu là gì?",
+    option_a: "Thông tin được thu thập",
+    option_b: "Một số",
+    option_c: "Một biểu đồ",
+    option_d: "Một phương trình",
+    correct_option: "A",
+    explanation: "Dữ liệu là thông tin được thu thập từ các cuộc điều tra, thí nghiệm",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ tranh dùng để làm gì?",
+    option_a: "Biểu diễn dữ liệu bằng hình vẽ",
+    option_b: "Tính toán",
+    option_c: "Vẽ hình",
+    option_d: "Viết văn",
+    correct_option: "A",
+    explanation: "Biểu đồ tranh dùng để biểu diễn dữ liệu bằng các hình vẽ",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ cột dùng để làm gì?",
+    option_a: "Biểu diễn dữ liệu bằng các cột",
+    option_b: "Tính toán",
+    option_c: "Vẽ hình",
+    option_d: "Viết văn",
+    correct_option: "A",
+    explanation: "Biểu đồ cột dùng để biểu diễn dữ liệu bằng các cột có chiều cao khác nhau",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Xác suất của một sự kiện chắc chắn xảy ra là",
+    option_a: "$1$ hoặc $100\%$",
+    option_b: "$0$",
+    option_c: "$0,5$",
+    option_d: "$-1$",
+    correct_option: "A",
+    explanation: "Xác suất của sự kiện chắc chắn xảy ra là 1 hoặc 100%",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Xác suất của một sự kiện không thể xảy ra là",
+    option_a: "$0$",
+    option_b: "$1$",
+    option_c: "$0,5$",
+    option_d: "$100\%$",
+    correct_option: "A",
+    explanation: "Xác suất của sự kiện không thể xảy ra là 0",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi tung một đồng xu, xác suất mặt sấp xuất hiện là",
+    option_a: "$\frac{1}{2}$ hoặc $50\%$",
+    option_b: "$\frac{1}{3}$",
+    option_c: "$1$",
+    option_d: "$0$",
+    correct_option: "A",
+    explanation: "Đồng xu có 2 mặt, nên xác suất mặt sấp là $\frac{1}{2}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Khi tung một con xúc xắc, xác suất mặt 6 xuất hiện là",
+    option_a: "$\frac{1}{6}$",
+    option_b: "$\frac{1}{2}$",
+    option_c: "$\frac{1}{3}$",
+    option_d: "$1$",
+    correct_option: "A",
+    explanation: "Xúc xắc có 6 mặt, nên xác suất mặt 6 là $\\frac{1}{6}$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trung bình cộng của các số $2, 4, 6$ là",
+    option_a: "$4$",
+    option_b: "$3$",
+    option_c: "$5$",
+    option_d: "$6$",
+    correct_option: "A",
+    explanation: "Trung bình cộng = $\\frac{2+4+6}{3} = \\frac{12}{3} = 4$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những phát biểu nào đúng về dữ liệu và biểu đồ?",
+    option_a: "Biểu đồ tranh dùng hình vẽ để biểu diễn dữ liệu",
+    option_b: "Biểu đồ cột dùng chiều cao của cột để so sánh dữ liệu",
+    option_c: "Dữ liệu chỉ có thể là số",
+    option_d: "Biểu đồ cột kép dùng để so sánh hai bộ dữ liệu",
+    correct_option: "A,B,D",
+    explanation: "A, B, D đúng. C sai vì dữ liệu có thể là chữ, hình ảnh, không chỉ là số.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những sự kiện nào là sự kiện ngẫu nhiên?",
+    option_a: "Gieo một con xúc xắc ra mặt 6",
+    option_b: "Mặt trời mọc ở hướng Đông",
+    option_c: "Tung đồng xu ra mặt ngửa",
+    option_d: "Rút một lá bài từ bộ bài 52 lá",
+    correct_option: "A,C,D",
+    explanation: "A, C, D là sự kiện ngẫu nhiên vì kết quả không chắc chắn. B là sự kiện chắc chắn xảy ra.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Một hộp có 3 quả bóng đỏ và 5 quả bóng xanh. Lấy ngẫu nhiên một quả. Tính xác suất lấy được bóng đỏ.",
+    correct_option: "3/8",
+    explanation: "P(bóng đỏ) = số bóng đỏ : tổng số bóng = $\\frac{3}{3+5} = \\frac{3}{8}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Gieo một con xúc xắc 50 lần, mặt 4 xuất hiện 9 lần. Tính xác suất thực nghiệm của sự kiện gieo được mặt 4.",
+    correct_option: "9/50",
+    explanation: "Xác suất thực nghiệm = số lần xuất hiện : tổng số lần gieo = $\\frac{9}{50}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Ôn tập chương 9 — Dữ liệu và xác suất</h3>
+
+Chương 9 giới thiệu cách thu thập, tổ chức dữ liệu và khái niệm xác suất - những công cụ quan trọng để phân tích thông tin.
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Dữ liệu</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Thu thập, tổ chức</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📈</div>
+    <strong>Biểu đồ</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tranh, cột, đoạn thẳng</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🎲</div>
+    <strong>Xác suất</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Sự kiện, khả năng</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="ly-thuyet">📖 I. LÝ THUYẾT</h3>
+
+<h4 id="du-lieu">1. Dữ liệu</h4>
+
+<div class="box-dinh-nghia">
+
+**Dữ liệu:** Là thông tin được thu thập từ các cuộc điều tra, thí nghiệm hoặc quan sát.
+
+**Thu thập dữ liệu:** Quá trình lấy thông tin từ các nguồn khác nhau.
+
+**Tổ chức dữ liệu:** Sắp xếp dữ liệu theo một trật tự nhất định (thường là bảng thống kê).
+
+</div>
+
+**Ví dụ:** Điều tra chiều cao của 30 học sinh, kết quả được ghi lại trong bảng.
+
+<h4 id="bieu-do">2. Biểu đồ</h4>
+
+<div class="box-dinh-nghia">
+
+**Biểu đồ:** Là cách biểu diễn dữ liệu bằng hình ảnh để dễ nhìn và so sánh.
+
+**Các loại biểu đồ:**
+- **Biểu đồ tranh:** Dùng hình vẽ để biểu diễn dữ liệu
+- **Biểu đồ cột:** Dùng các cột có chiều cao khác nhau
+- **Biểu đồ đoạn thẳng:** Dùng các điểm nối với nhau bằng đoạn thẳng
+
+</div>
+
+**Ưu điểm:** Dễ nhìn, dễ so sánh, dễ hiểu.
+
+<h4 id="trung-binh-cong">3. Trung bình cộng</h4>
+
+<div class="box-dinh-nghia">
+
+**Trung bình cộng:** Là tổng của các số chia cho số lượng các số đó.
+
+$$\text{Trung bình cộng} = \frac{\text{Tổng các số}}{\text{Số lượng các số}}$$
+
+</div>
+
+**Ví dụ:** Trung bình cộng của $2, 4, 6$ là $\frac{2+4+6}{3} = \frac{12}{3} = 4$
+
+<h4 id="su-kien">4. Sự kiện</h4>
+
+<div class="box-dinh-nghia">
+
+**Sự kiện chắc chắn:** Sự kiện luôn xảy ra (ví dụ: mặt trời mọc hàng ngày)
+
+**Sự kiện không thể:** Sự kiện không bao giờ xảy ra (ví dụ: nước đá ở $50°C$)
+
+**Sự kiện ngẫu nhiên:** Sự kiện có thể xảy ra hoặc không xảy ra (ví dụ: tung đồng xu)
+
+</div>
+
+<h4 id="xac-suat">5. Xác suất</h4>
+
+<div class="box-dinh-nghia">
+
+**Xác suất:** Là khả năng xảy ra của một sự kiện, được biểu diễn bằng một số từ $0$ đến $1$ (hoặc từ $0\%$ đến $100\%$).
+
+$$\text{Xác suất} = \frac{\text{Số kết quả thuận lợi}}{\text{Tổng số kết quả có thể}}$$
+
+**Tính chất:**
+- Xác suất của sự kiện chắc chắn = $1$ (hoặc $100\%$)
+- Xác suất của sự kiện không thể = $0$
+- Xác suất của sự kiện ngẫu nhiên: $0 < P < 1$
+
+</div>
+
+**Ví dụ:**
+- Tung đồng xu: Xác suất mặt sấp = $\frac{1}{2}$
+- Tung xúc xắc: Xác suất mặt 6 = $\frac{1}{6}$
+
+<h4 id="xac-suat-thuc-nghiem">6. Xác suất thực nghiệm</h4>
+
+<div class="box-dinh-nghia">
+
+**Xác suất thực nghiệm:** Là tỉ số giữa số lần sự kiện xảy ra và tổng số lần thực hiện thí nghiệm.
+
+$$\text{Xác suất thực nghiệm} = \frac{\text{Số lần sự kiện xảy ra}}{\text{Tổng số lần thực hiện}}$$
+
+</div>
+
+**Ví dụ:** Tung đồng xu 100 lần, mặt sấp xuất hiện 48 lần. Xác suất thực nghiệm = $\frac{48}{100} = 0,48$
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap">📝 II. LUYỆN TẬP - TRẮC NGHIỆM</h3>
+
+<OnTapChuong9Interactive client:load />
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 III. BÀI TẬP VẬN DỤNG</h3>
+
+<h4 id="bai-7">Bài 1: Bài toán kết hợp — Doanh thu cửa hàng</h4>
+
+Một cửa hàng bán quần áo trong 5 ngày với doanh thu (triệu đồng):
+- Thứ 2: 5
+- Thứ 3: 7
+- Thứ 4: 6
+- Thứ 5: 8
+- Thứ 6: 9
+
+a) Tính doanh thu trung bình mỗi ngày
+
+b) Ngày nào có doanh thu cao nhất?
+
+c) Ngày nào có doanh thu thấp nhất?
+
+d) Tính tỉ lệ phần trăm doanh thu của thứ 6 so với tổng doanh thu
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) Doanh thu trung bình = $\frac{5+7+6+8+9}{5} = \frac{35}{5} = 7$ triệu đồng
+
+b) Thứ 6 có doanh thu cao nhất (9 triệu đồng)
+
+c) Thứ 2 có doanh thu thấp nhất (5 triệu đồng)
+
+d) Tỉ lệ phần trăm = $\frac{9}{35} \times 100\% \approx 25,7\%$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-8">Bài 2: Tính xác suất phức tạp</h4>
+
+Trong một hộp có 5 viên bi đỏ, 3 viên bi xanh, 2 viên bi vàng. Rút ngẫu nhiên một viên bi.
+
+a) Tính xác suất rút được viên bi đỏ
+
+b) Tính xác suất rút được viên bi xanh
+
+c) Tính xác suất rút được viên bi vàng
+
+d) Tính xác suất rút được viên bi không phải đỏ
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+Tổng số viên bi = $5 + 3 + 2 = 10$
+
+a) Xác suất rút được bi đỏ = $\frac{5}{10} = \frac{1}{2}$
+
+b) Xác suất rút được bi xanh = $\frac{3}{10}$
+
+c) Xác suất rút được bi vàng = $\frac{2}{10} = \frac{1}{5}$
+
+d) Xác suất rút được bi không phải đỏ = $\frac{3+2}{10} = \frac{5}{10} = \frac{1}{2}$
+
+</div>
+</details>
+
+---
+
+<h4 id="bai-10">Bài 3: Bài toán nâng cao</h4>
+
+Một trường học có 3 lớp 6 với số học sinh như sau:
+- Lớp 6A: 40 học sinh
+- Lớp 6B: 42 học sinh
+- Lớp 6C: 38 học sinh
+
+Kết quả kiểm tra toán:
+- Lớp 6A: 30 học sinh đạt loại giỏi
+- Lớp 6B: 35 học sinh đạt loại giỏi
+- Lớp 6C: 28 học sinh đạt loại giỏi
+
+a) Tính tổng số học sinh của 3 lớp
+
+b) Tính tổng số học sinh đạt loại giỏi
+
+c) Tính tỉ lệ phần trăm học sinh đạt loại giỏi của mỗi lớp
+
+d) Tính tỉ lệ phần trăm học sinh đạt loại giỏi của toàn khối
+
+<details style="margin:1rem 0;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Xem lời giải</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Lời giải:**
+
+a) Tổng số học sinh = $40 + 42 + 38 = 120$ học sinh
+
+b) Tổng số học sinh đạt loại giỏi = $30 + 35 + 28 = 93$ học sinh
+
+c) 
+- Lớp 6A: $\frac{30}{40} \times 100\% = 75\%$
+- Lớp 6B: $\frac{35}{42} \times 100\% \approx 83,3\%$
+- Lớp 6C: $\frac{28}{38} \times 100\% \approx 73,7\%$
+
+d) Tỉ lệ phần trăm toàn khối = $\frac{93}{120} \times 100\% = 77,5\%$
+
+</div>
+</details>
+
+</VanDung>
+
+### Bài tập tự luận (Ôn tập Chương 9)
+
+**Bài 1:** Tính trung bình cộng: a) 2, 4, 6 b) 10, 20, 30, 40 c) 5, 10, 15, 20, 25
+
+**Bài 2:** Điểm kiểm tra Toán 4 lần: 8, 9, 7, 10. Tính điểm trung bình.
+
+**Bài 3:** Tính xác suất: a) Tung đồng xu, mặt ngửa b) Tung xúc xắc, mặt lẻ c) Rút lá bài từ 52 lá, được lá cơ
+
+**Bài 4:** Phân loại: a) Mặt trời mọc hàng ngày b) Tung đồng xu được sấp c) Nước đá ở 50°C d) Rút được lá Át
+
+**Bài 5:** Tung đồng xu 200 lần, mặt sấp 95 lần. Tính P(Sấp).
+
+**Bài 6:** 40 HS yêu thích: Toán 12, Anh 10, Lịch Sử 8, Khoa Học 10. Tính tỉ lệ % mỗi môn.
+
+**Bài 7:** Chiều cao 10 HS: 150, 152, 155, 148, 160, 158, 152, 155, 160, 162. a) Chiều cao TB b) Cao nhất, thấp nhất c) Số HS ≥ 155cm
+
+**Bài 8:** Hộp 4 bi: 1 đỏ, 2 xanh, 1 vàng. Rút 1 viên. a) Không gian mẫu b) P(đỏ) c) P(không phải vàng)
+
+**Bài 9:** Tung xúc xắc 60 lần, kết quả: 1(8), 2(10), 3(12), 4(9), 5(11), 6(10). a) P(được 3) b) P(số chẵn) c) Dự đoán trong 120 lần, số lần được 6
+
+**Bài 10:** Lớp 40 HS: Giỏi 15, Khá 15, TB 8, Yếu 2. a) Bảng thống kê b) Vẽ biểu đồ cột c) Tỉ lệ % mỗi loại d) Loại nào nhiều nhất?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** a) $\frac{2+4+6}{3} = 4$ b) $\frac{10+20+30+40}{4} = 25$ c) $\frac{5+10+15+20+25}{5} = 15$
+
+**Bài 2:** $\frac{8+9+7+10}{4} = \frac{34}{4} = 8,5$
+
+**Bài 3:** a) $\frac{1}{2}$ b) $\frac{3}{6} = \frac{1}{2}$ c) $\frac{13}{52} = \frac{1}{4}$
+
+**Bài 4:** a) Chắc chắn b) Ngẫu nhiên c) Không thể d) Ngẫu nhiên
+
+**Bài 5:** $P = \frac{95}{200} = \frac{19}{40} = 0,475$
+
+**Bài 6:** Toán: 30%, Anh: 25%, Lịch Sử: 20%, Khoa Học: 25%. Tổng = 100%.
+
+**Bài 7:** a) $\frac{1552}{10} = 155,2$ cm b) Cao nhất: 162cm, Thấp nhất: 148cm c) 5 HS (155, 158, 160, 160, 162)
+
+**Bài 8:** a) Ω = &#123;Đỏ, Xanh₁, Xanh₂, Vàng&#125; b) $P = \frac{1}{4}$ c) $P = \frac{3}{4}$
+
+**Bài 9:** a) $P = \frac{12}{60} = \frac{1}{5}$ b) $P = \frac{29}{60}$ c) Dự đoán: $120 \times \frac{10}{60} = 20$ lần
+
+**Bài 10:** a) Giỏi 15, Khá 15, TB 8, Yếu 2, Tổng 40 b) Vẽ 4 cột: 15, 15, 8, 2 c) Giỏi 37,5%, Khá 37,5%, TB 20%, Yếu 5% d) Giỏi và Khá đều nhiều nhất (mỗi loại 37,5%)
+
+</div>
+</details>
+
+<GhiNho>
+
+<h3 id="ghi-nho">💡 Những điều cần ghi nhớ</h3>
+
+- **Dữ liệu:** Thông tin được thu thập từ các cuộc điều tra
+- **Biểu đồ:** Cách biểu diễn dữ liệu bằng hình ảnh
+- **Trung bình cộng:** $\frac{\text{Tổng}}{\text{Số lượng}}$
+- **Sự kiện chắc chắn:** Xác suất = 1 (100%)
+- **Sự kiện không thể:** Xác suất = 0
+- **Sự kiện ngẫu nhiên:** $0 < P < 1$
+- **Xác suất:** $\frac{\text{Số kết quả thuận lợi}}{\text{Tổng số kết quả}}$
+- **Xác suất thực nghiệm:** $\frac{\text{Số lần xảy ra}}{\text{Tổng số lần thực hiện}}$
+- **Đồng xu:** Xác suất mỗi mặt = $\frac{1}{2}$
+- **Xúc xắc:** Xác suất mỗi mặt = $\frac{1}{6}$
+
+</GhiNho>

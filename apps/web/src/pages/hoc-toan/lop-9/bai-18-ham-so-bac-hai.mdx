@@ -1,0 +1,574 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 18: Hàm số y = ax² (a ≠ 0)"
+description: "Tập xác định, tính chất biến thiên và đồ thị Parabol của hàm số y = ax² - Toán 9 KNTT Chương 6"
+grade: "Lớp 9"
+chapter: "Chương VI: Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn"
+currentSlug: "lop9/bai-18-ham-so-bac-hai"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import QuadraticEquationSolver from '../../../components/hoc-toan/thcs/interactive/QuadraticEquationSolver';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Tập xác định của hàm số $y = ax^2$ ($a \\neq 0$) là:",
+    option_a: "$\\mathbb{R}$",
+    option_b: "$[0; +\\infty)$",
+    option_c: "$(0; +\\infty)$",
+    option_d: "$\\mathbb{R} \\setminus \\{0\\}$",
+    correct_option: "A",
+    explanation: "Hàm số $y = ax^2$ ($a \\neq 0$) xác định với mọi giá trị của $x \\in \\mathbb{R}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Với $a > 0$, hàm số $y = ax^2$ đồng biến khi nào?",
+    option_a: "Khi $x > 0$",
+    option_b: "Khi $x < 0$",
+    option_c: "Khi $x \\in \\mathbb{R}$",
+    option_d: "Khi $x = 0$",
+    correct_option: "A",
+    explanation: "Với $a > 0$, hàm số nghịch biến khi $x < 0$ và đồng biến khi $x > 0$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đồ thị của hàm số $y = ax^2$ ($a \\neq 0$) là một đường cong gọi là gì?",
+    option_a: "Đường thẳng",
+    option_b: "Parabol",
+    option_c: "Hypebol",
+    option_d: "Đường tròn",
+    correct_option: "B",
+    explanation: "Đồ thị của hàm số $y = ax^2$ ($a \\neq 0$) là một Parabol có đỉnh tại gốc tọa độ $O(0; 0)$ và nhận trục $Oy$ làm trục đối xứng.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Với $a < 0$, đồ thị hàm số $y = ax^2$ nằm ở đâu so với trục hoành $Ox$?",
+    option_a: "Nằm phía trên trục hoành",
+    option_b: "Nằm phía dưới trục hoành",
+    option_c: "Cắt trục hoành tại 2 điểm phân biệt",
+    option_d: "Nằm bên trái trục tung",
+    correct_option: "B",
+    explanation: "Khi $a < 0$, $y = ax^2 \\le 0$ với mọi $x$. Đồ thị nằm phía dưới trục hoành và có điểm cao nhất là gốc $O(0; 0)$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Điểm nào sau đây thuộc đồ thị hàm số $y = 2x^2$?",
+    option_a: "$A(1; 2)$",
+    option_b: "$B(2; 4)$",
+    option_c: "$C(-1; -2)$",
+    option_d: "$D(0; 2)$",
+    correct_option: "A",
+    explanation: "Thay $x = 1$ vào $y = 2x^2 \\Rightarrow y = 2(1)^2 = 2$. Do đó điểm $A(1; 2)$ thuộc đồ thị.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hàm số $y = -3x^2$. Khẳng định nào sau đây ĐÚNG?",
+    option_a: "Hàm số đồng biến khi $x > 0$",
+    option_b: "Hàm số đồng biến khi $x < 0$",
+    option_c: "Đồ thị có điểm thấp nhất là $O(0; 0)$",
+    option_d: "Giá trị của $y$ luôn dương với mọi $x \\neq 0$",
+    correct_option: "B",
+    explanation: "Với $a = -3 < 0$, hàm số đồng biến khi $x < 0$ và nghịch biến khi $x > 0$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những tính chất nào ĐÚNG đối với đồ thị hàm số $y = ax^2$ ($a \\neq 0$)?",
+    option_a: "Đi qua gốc tọa độ $O(0; 0)$",
+    option_b: "Nhận trục tung $Oy$ làm trục đối xứng",
+    option_c: "Nếu $a > 0$, Parabol bề lõm quay lên trên",
+    option_d: "Nếu $a < 0$, Parabol bề lõm quay xuống dưới",
+    correct_option: "A,B,C,D",
+    explanation: "Cả 4 tính chất trên đều mô tả đúng các đặc điểm hình học của Parabol $y = ax^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho hai điểm $A(2; 4)$ và $B(-2; 4)$. Những đồ thị hàm số nào đi qua cả hai điểm A và B?",
+    option_a: "$y = x^2$",
+    option_b: "$y = -x^2$",
+    option_c: "$y = \\frac{1}{2} x^2$",
+    option_d: "$y = 2x^2 - 4$",
+    correct_option: "A",
+    explanation: "Thay $x = 2 \Rightarrow y = 2^2 = 4$; thay $x = -2 \Rightarrow y = (-2)^2 = 4$. Chỉ có $y = x^2$ thỏa mãn.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hàm số $y = a x^2$. Biết đồ thị hàm số đi qua điểm $A(2; 8)$. Giá trị của hệ số $a$ bằng bao nhiêu?",
+    correct_option: "2",
+    explanation: "Thay $x = 2, y = 8$ vào hàm số: $8 = a(2)^2 \Leftrightarrow 4a = 8 \Rightarrow a = 2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Một vật rơi tự do từ độ cao $h$ mét có quãng đường rơi $s$ (mét) sau $t$ (giây) được tính theo công thức $s = 5t^2$. Sau 3 giây, vật rơi được quãng đường bao nhiêu mét?",
+    correct_option: "45",
+    explanation: "Thay $t = 3$ vào công thức: $s = 5(3)^2 = 5 \times 9 = 45\text{ m}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">⚽ Quỹ Đạo Đường Bay Của Quả Bóng Đá & Hàm Số $y = ax^2$</h3>
+
+Khi một cầu thủ thực hiện cú sút phạt cầu môn, quả bóng bay vút lên không trung rồi hạ xuống tạo thành một đường cong tuyệt đẹp. Trong vật lý và toán học, đường cong chuyển động của quả bóng dưới tác dụng của trọng lực chính là một đường **Parabol** — đồ thị của hàm số bậc hai $y = ax^2$ ($a \neq 0$).
+
+Hàm số $y = ax^2$ đóng vai trò nền tảng trong nghiên cứu chuyển động rơi tự do, thiết kế chảo vệ tinh ra-đa, xây dựng cầu vòm parabol và các bài toán tối ưu hóa trong đời sống thực tế!
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="420" height="200" viewBox="0 0 420 200" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Axes */}
+  <line x1="40" y1="170" x2="380" y2="170" stroke="#64748b" stroke-width="2"/>
+  <line x1="210" y1="190" x2="210" y2="20" stroke="#64748b" stroke-width="2"/>
+  <text x="375" y="165" font-size="12" font-weight="bold" fill="#475569">x</text>
+  <text x="215" y="30" font-size="12" font-weight="bold" fill="#475569">y</text>
+  <text x="195" y="185" font-size="12" font-weight="bold" fill="#475569">O</text>
+
+  {/* Parabola y = -a x^2 */}
+  <path d="M 70 170 Q 210 30 350 170" fill="none" stroke="#2563eb" stroke-width="3"/>
+
+  {/* Soccer Ball */}
+  <circle cx="210" cy="30" r="8" fill="#1e293b"/>
+  <circle cx="210" cy="30" r="4" fill="#ffffff"/>
+  <text x="210" y="18" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">Đỉnh Parabol (Đỉnh cao nhất)</text>
+
+  {/* Points */}
+  <text x="70" y="185" font-size="11" font-weight="bold" fill="#16a34a">Điểm sút bóng</text>
+  <text x="350" y="185" font-size="11" font-weight="bold" fill="#dc2626">Điểm bóng chạm đất</text>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="tinh-chat-ham-so-y-ax2">📖 1. Tính chất biến thiên của Hàm số $y = ax^2$ ($a \neq 0$)</h3>
+
+<div class="box-dinh-nghia">
+
+**Tập xác định:** Hàm số $y = ax^2$ ($a \neq 0$) xác định với mọi giá trị $x \in \mathbb{R}$.
+
+**Tính chất biến thiên:**
+1. **Khi $a > 0$:**
+   - Hàm số **nghịch biến** khi $x < 0$ (khi $x$ tăng thì $y$ giảm).
+   - Hàm số **đồng biến** khi $x > 0$ (khi $x$ tăng thì $y$ tăng).
+   - Giá trị nhỏ nhất là $y = 0$ tại $x = 0$ ($y \ge 0$ với mọi $x$).
+
+2. **Khi $a < 0$:**
+   - Hàm số **đồng biến** khi $x < 0$ (khi $x$ tăng thì $y$ tăng).
+   - Hàm số **nghịch biến** khi $x > 0$ (khi $x$ tăng thì $y$ giảm).
+   - Giá trị lớn nhất là $y = 0$ tại $x = 0$ ($y \le 0$ với mọi $x$).
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Tính chất biến thiên:**
+
+- **Ví dụ 1:** Cho hàm số $y = 2x^2$. Xét sự biến thiên của hàm số khi $x$ tăng từ $-3$ đến $-1$ và khi $x$ tăng từ $1$ đến $4$.
+  - *Giải:* Vì $a = 2 > 0$:
+    - Trên khoảng $(-\infty; 0)$, hàm số nghịch biến. Khi $x$ tăng từ $-3$ đến $-1$, giá trị $y$ giảm từ $y(-3) = 18$ xuống $y(-1) = 2$.
+    - Trên khoảng $(0; +\infty)$, hàm số đồng biến. Khi $x$ tăng từ $1$ đến $4$, giá trị $y$ tăng từ $y(1) = 2$ lên $y(4) = 32$.
+
+- **Ví dụ 2:** Cho hàm số $y = -0,5x^2$. So sánh $y(-4)$ và $y(-2)$; so sánh $y(3)$ và $y(5)$.
+  - *Giải:* Vì $a = -0,5 < 0$:
+    - Với $x < 0$, hàm số đồng biến. Vì $-4 < -2 \Rightarrow y(-4) < y(-2)$ (cụ thể: $-8 < -2$).
+    - Với $x > 0$, hàm số nghịch biến. Vì $3 < 5 \Rightarrow y(3) > y(5)$ (cụ thể: $-4,5 > -12,5$).
+
+- **Ví dụ 3:** Tìm giá trị nhỏ nhất của hàm số $y = 3x^2$ và giá trị lớn nhất của hàm số $y = -4x^2$.
+  - *Giải:* 
+    - Với $y = 3x^2$ ($a = 3 > 0$), vì $x^2 \ge 0 \Rightarrow y \ge 0$. Vậy $\min y = 0$ tại $x = 0$.
+    - Với $y = -4x^2$ ($a = -4 < 0$), vì $x^2 \ge 0 \Rightarrow -4x^2 \le 0 \Rightarrow y \le 0$. Vậy $\max y = 0$ tại $x = 0$.
+
+</div>
+
+<h3 id="do-thi-ham-so-y-ax2" style="margin-top:2rem;">📖 2. Đồ thị của Hàm số $y = ax^2$ (Đường Parabol)</h3>
+
+<div class="box-dinh-nghia">
+
+Đồ thị của hàm số $y = ax^2$ ($a \neq 0$) là một đường cong đi qua gốc tọa độ, nhận trục $Oy$ làm trục đối xứng. Đường cong đó được gọi là một **Parabol** có đỉnh $O$.
+
+**Đặc điểm hình học của Parabol:**
+1. **Khi $a > 0$:** Đồ thị nằm phía **trên** trục hoành ($y \ge 0$). Gốc $O(0; 0)$ là điểm **thấp nhất** của đồ thị. Bề lõm quay lên trên.
+2. **Khi $a < 0$:** Đồ thị nằm phía **dưới** trục hoành ($y \le 0$). Gốc $O(0; 0)$ là điểm **cao nhất** của đồ thị. Bề lõm quay xuống dưới.
+3. **Tính đối xứng:** Nếu điểm $M(x_0; y_0)$ thuộc đồ thị thì điểm $M'(-x_0; y_0)$ cũng thuộc đồ thị.
+
+**Các bước vẽ đồ thị (Parabol):**
+- **Bước 1:** Lập bảng giá trị tương ứng của $x$ và $y$ (thường lấy 5 điểm: $x = 0, \pm x_1, \pm x_2$).
+- **Bước 2:** Biểu diễn 5 điểm đó trên mặt phẳng tọa độ $Oxy$.
+- **Bước 3:** Vẽ đường cong Parabol đi qua các điểm, chú ý tính đối xứng qua $Oy$.
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Đồ thị Parabol:**
+
+- **Ví dụ 1:** Vẽ đồ thị của hàm số $y = x^2$.
+  - *Giải:* Lập bảng 5 giá trị:
+
+| $x$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| $y = x^2$ | $4$ | $1$ | $0$ | $1$ | $4$ |
+
+    Biểu diễn các điểm $(-2; 4), (-1; 1), (0; 0), (1; 1), (2; 4)$ và nối bằng đường cong Parabol quay bề lõm lên trên.
+
+- **Ví dụ 2:** Cho hàm số $y = -\frac{1}{2} x^2$. Tìm tọa độ các điểm thuộc đồ thị có hoành độ lần lượt là $x = -4, -2, 0, 2, 4$.
+  - *Giải:* Thay các giá trị $x$:  
+    $y(-4) = -\frac{1}{2}(-4)^2 = -8 \Rightarrow A(-4; -8)$.  
+    $y(-2) = -\frac{1}{2}(-2)^2 = -2 \Rightarrow B(-2; -2)$.  
+    $y(0) = 0 \Rightarrow O(0; 0)$.  
+    $y(2) = -2 \Rightarrow B'(2; -2)$.  
+    $y(4) = -8 \Rightarrow A'(4; -8)$.
+
+- **Ví dụ 3:** Cho điểm $M(2; 6)$ thuộc đồ thị hàm số $y = ax^2$. Tìm $a$ và xác định xem điểm $N(-3; 13,5)$ có thuộc đồ thị hàm số đó không.
+  - *Giải:* 
+    - Thay $M(2; 6)$ vào $y = ax^2 \Rightarrow 6 = a(2)^2 \Rightarrow 4a = 6 \Rightarrow a = 1,5$.  
+      Vậy hàm số là $y = 1,5x^2$.
+    - Thay $x = -3$ vào $y = 1,5x^2 \Rightarrow y = 1,5(-3)^2 = 1,5 \times 9 = 13,5$.  
+      Vì $y(-3) = 13,5$ đúng bằng tung độ của $N$ nên điểm $N(-3; 13,5)$ **thuộc** đồ thị hàm số.
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Tính giá trị của hàm số và kiểm tra điểm thuộc đồ thị**
+- **Phương pháp:** Để tính $y_0$, thay $x = x_0$ vào $y = ax^2$. Điểm $M(x_0; y_0)$ thuộc đồ thị $\Leftrightarrow y_0 = a x_0^2$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho hàm số $y = 3x^2$. Tính giá trị của $y$ khi $x = -2; 0; \sqrt{3}$.
+  - *Lời giải:* 
+    - Với $x = -2 \Rightarrow y = 3(-2)^2 = 12$.
+    - Với $x = 0 \Rightarrow y = 3(0)^2 = 0$.
+    - Với $x = \sqrt{3} \Rightarrow y = 3(\sqrt{3})^2 = 3 \times 3 = 9$.
+
+- **Ví dụ 2:** Cho hàm số $y = -2x^2$. Trong các điểm $A(1; -2), B(-2; 8), C(\frac{1}{2}; -\frac{1}{2})$, điểm nào thuộc đồ thị hàm số?
+  - *Lời giải:* 
+    - Thay $A(1; -2): -2 = -2(1)^2$ (đúng) $\Rightarrow A$ thuộc đồ thị.
+    - Thay $B(-2; 8): 8 \neq -2(-2)^2 = -8$ (sai) $\Rightarrow B$ không thuộc đồ thị.
+    - Thay $C(1/2; -1/2): -2(1/2)^2 = -2(1/4) = -1/2$ (đúng) $\Rightarrow C$ thuộc đồ thị.
+
+- **Ví dụ 3:** Cho hàm số $y = a x^2$. Biết đồ thị hàm số đi qua điểm $P(-3; 18)$. Tìm hệ số $a$.
+  - *Lời giải:* Thay $x = -3, y = 18$ vào $y = ax^2$:  
+    $18 = a(-3)^2 \Leftrightarrow 9a = 18 \Leftrightarrow a = 2$. Vậy hàm số là $y = 2x^2$.
+
+</div>
+
+#### **Dạng 2: Tìm tham số $a, m$ thỏa mãn điều kiện bài toán**
+- **Phương pháp:** Thay tọa độ điểm hoặc sử dụng điều kiện đồng biến/nghịch biến để lập phương trình tìm tham số.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Tìm $m$ để hàm số $y = (m - 2)x^2$ đồng biến khi $x > 0$.
+  - *Lời giải:* Hàm số $y = ax^2$ đồng biến khi $x > 0 \Leftrightarrow a > 0$.  
+    Do đó $m - 2 > 0 \Leftrightarrow m > 2$.
+
+- **Ví dụ 2:** Tìm $m$ để hàm số $y = (3 - m)x^2$ nghịch biến khi $x > 0$.
+  - *Lời giải:* Hàm số nghịch biến khi $x > 0 \Leftrightarrow a < 0$.  
+    Do đó $3 - m < 0 \Leftrightarrow m > 3$.
+
+- **Ví dụ 3:** Cho hàm số $y = (m^2 - 1)x^2$. Tìm $m$ để đồ thị hàm số đi qua điểm $A(1; 3)$.
+  - *Lời giải:* ĐKXĐ của hàm bậc hai: $m^2 - 1 \neq 0 \Leftrightarrow m \neq \pm 1$.  
+    Thay $x = 1, y = 3$: $3 = (m^2 - 1)(1)^2 \Leftrightarrow m^2 - 1 = 3 \Leftrightarrow m^2 = 4 \Rightarrow m = 2$ hoặc $m = -2$ (TMĐK).
+
+</div>
+
+#### **Dạng 3: Tương giao giữa Đường thẳng $y = mx + n$ và Parabol $y = ax^2$**
+- **Phương pháp:** Lập **phương trình hoành độ giao điểm**: $ax^2 = mx + n \Leftrightarrow ax^2 - mx - n = 0$.
+  - Số nghiệm của phương trình là số giao điểm của hai đồ thị ($\Delta > 0$: 2 giao điểm, $\Delta = 0$: tiếp xúc, $\Delta < 0$: không giao nhau).
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Tìm tọa độ giao điểm của Parabol $(P): y = x^2$ và đường thẳng $(d): y = 2x + 3$.
+  - *Lời giải:* Phương trình hoành độ giao điểm:  
+    $x^2 = 2x + 3 \Leftrightarrow x^2 - 2x - 3 = 0 \Leftrightarrow (x + 1)(x - 3) = 0 \Rightarrow x = -1$ hoặc $x = 3$.  
+    - Với $x = -1 \Rightarrow y = (-1)^2 = 1 \Rightarrow A(-1; 1)$.  
+    - Với $x = 3 \Rightarrow y = 3^2 = 9 \Rightarrow B(3; 9)$.  
+    Tọa độ giao điểm là $A(-1; 1)$ và $B(3; 9)$.
+
+- **Ví dụ 2:** Tìm $m$ để đường thẳng $(d): y = 4x + m$ tiếp xúc với Parabol $(P): y = x^2$.
+  - *Lời giải:* Phương trình hoành độ giao điểm: $x^2 - 4x - m = 0$.  
+    $(d)$ tiếp xúc $(P) \Leftrightarrow$ phương trình có nghiệm kép $\Leftrightarrow \Delta' = (-2)^2 - 1(-m) = 0 \Leftrightarrow 4 + m = 0 \Leftrightarrow m = -4$.
+
+- **Ví dụ 3:** Tìm $m$ để đường thẳng $(d): y = 2x - m + 1$ và Parabol $(P): y = 2x^2$ không có điểm chung.
+  - *Lời giải:* PTHĐGĐ: $2x^2 - 2x + m - 1 = 0$.  
+    $(d)$ và $(P)$ không giao nhau $\Leftrightarrow \Delta' < 0 \Leftrightarrow (-1)^2 - 2(m - 1) < 0 \Leftrightarrow 1 - 2m + 2 < 0 \Leftrightarrow 3 - 2m < 0 \Leftrightarrow m > 1,5$.
+
+</div>
+
+#### **Dạng 4: Tìm Giá trị lớn nhất (GTLN) và Giá trị nhỏ nhất (GTNN)**
+- **Phương pháp:** Dựa vào $a > 0 \Rightarrow y \ge 0$ (GTNN bằng 0 tại $x = 0$) và $a < 0 \Rightarrow y \le 0$ (GTLN bằng 0 tại $x = 0$). Nếu xét trên đoạn $[x_1; x_2]$, tính giá trị tại 2 đầu mút và $x = 0$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Tìm GTLN và GTNN của hàm số $y = 2x^2$ trên đoạn $[-2; 3]$.
+  - *Lời giải:* Vì $a = 2 > 0 \Rightarrow y \ge 0$.  
+    Tại $x = 0 \in [-2; 3] \Rightarrow y(0) = 0$.  
+    Tính $y(-2) = 2(-2)^2 = 8$; $y(3) = 2(3)^2 = 18$.  
+    Vậy GTNN $\min y = 0$ tại $x = 0$; GTLN $\max y = 18$ tại $x = 3$.
+
+- **Ví dụ 2:** Tìm GTLN và GTNN của hàm số $y = -x^2$ trên đoạn $[1; 4]$.
+  - *Lời giải:* Vì $a = -1 < 0$ và trên $[1; 4]$ hàm số nghịch biến ($x > 0$).  
+    $y(1) = -(1)^2 = -1$; $y(4) = -(4)^2 = -16$.  
+    Vậy GTLN $\max y = -1$ tại $x = 1$; GTNN $\min y = -16$ tại $x = 4$.
+
+- **Ví dụ 3:** Cho hàm số $y = -3x^2$. Tìm tập giá trị của $y$ khi $x \in [-1; 2]$.
+  - *Lời giải:* Vì $a = -3 < 0$, giá trị lớn nhất đạt tại $x = 0 \Rightarrow y(0) = 0$.  
+    Tính $y(-1) = -3$; $y(2) = -3(2)^2 = -12$.  
+    Tập giá trị của $y$ trên $[-1; 2]$ là $[-12; 0]$.
+
+</div>
+
+#### **Dạng 5: Bài toán Ứng dụng Thực tế Đồ thị Parabol**
+- **Phương pháp:** Thiết lập trục tọa độ $Oxy$ sao cho gốc $O$ là đỉnh Parabol, lập công thức $y = ax^2$ rồi tính các kích thước theo yêu cầu.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Một cổng chào hình Parabol có chiều cao $H = 8\text{ m}$ và khoảng cách giữa hai chân cổng là $L = 8\text{ m}$. Chọn hệ trục $Oxy$ có gốc $O$ tại đỉnh cổng Parabol (như hình vẽ), tìm phương trình của cổng Parabol.
+  - *Lời giải:* Chọn gốc $O(0; 0)$ tại đỉnh cổng $\Rightarrow (P): y = ax^2$.  
+    Do hai chân cổng cách nhau $8\text{ m}$ nên hoành độ chân cổng là $x = 4$ và $x = -4$.  
+    Chiều cao cổng $8\text{ m} \Rightarrow$ tung độ chân cổng là $y = -8$.  
+    Thay điểm $(4; -8)$ vào $y = ax^2 \Rightarrow -8 = a(4)^2 \Rightarrow 16a = -8 \Rightarrow a = -0,5$.  
+    Phương trình cổng Parabol là $y = -0,5x^2$.
+
+- **Ví dụ 2:** Tính chiều cao của cổng Parabol ở Ví dụ 1 tại vị trí cách chân cổng $2\text{ m}$ (tức cách trục tung $2\text{ m}$).
+  - *Lời giải:* Tại vị trí cách trục tung $x = 2\text{ m}$:  
+    $y = -0,5(2)^2 = -2\text{ m}$.  
+    Chiều cao cổng tại vị trí đó so với mặt đất là $h = 8 - |-2| = 8 - 2 = 6\text{ m}$.
+
+- **Ví dụ 3:** Một chảo ăng-ten vệ tinh parabol có mặt cắt là đường Parabol $y = 0,05 x^2$. Tìm độ sâu của chảo tại điểm cách tâm $x = 40\text{ cm}$.
+  - *Lời giải:* Thay $x = 40\text{ cm}$ vào phương trình $y = 0,05(40)^2 = 0,05 \times 1600 = 80\text{ cm}$.  
+    Độ sâu của chảo tại vị trí đó là $80\text{ cm}$.
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Vật lý Rơi tự do & Khoảng cách Phanh xe):**  
+Trong giao thông đường bộ, khoảng cách phanh xe an toàn $d$ (mét) của một xe ô tô chạy với vận tốc $v$ (km/h) trên mặt đường khô ráo được tính theo công thức gần đúng $d = 0,005 v^2$.  
+a) Tính khoảng cách phanh an toàn khi xe chạy với vận tốc $v = 60\text{ km/h}$ và $v = 100\text{ km/h}$.  
+b) Nếu khoảng cách từ xe đến chướng ngại vật là $20\text{ m}$, vận tốc tối đa của xe để phanh kịp không xảy ra va chạm là bao nhiêu km/h?
+
+**Bài toán 2 (Kiến trúc Cầu Vòm Parabol):**  
+Cầu vòm Parabol qua sông có khoảng cách giữa hai chân cầu trên bờ sông là $AB = 120\text{ m}$. Chiều cao từ đỉnh vòm cầu xuống mặt nước sông là $H = 18\text{ m}$.  
+Chọn hệ trục tọa độ $Oxy$ với gốc $O$ tại đỉnh vòm cầu.  
+a) Viết phương trình đồ thị Parabol $y = ax^2$ biểu diễn vòm cầu.  
+b) Tính khoảng cách từ mặt nước sông lên vòm cầu tại điểm $M$ cách bờ sông $30\text{ m}$.
+
+**Bài toán 3 (Thiết kế Chảo Vệ tinh Ra-đa):**  
+Một chảo thu sóng vệ tinh hình Parabol có đường kính miệng chảo là $D = 120\text{ cm}$ và độ sâu ở chính giữa lòng chảo là $h = 30\text{ cm}$.  
+a) Tìm hệ số $a$ của phương trình Parabol $y = ax^2$ biểu diễn mặt cắt lòng chảo.  
+b) Tính độ sâu của lòng chảo tại điểm cách mép chảo $15\text{ cm}$.
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ dưới đây giúp bạn luyện tập giải phương trình bậc hai và khảo sát đồ thị Parabol $y = ax^2$ một cách trực quan!
+</div>
+
+<QuadraticEquationSolver client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 18:**
+
+1. **Hàm số $y = ax^2$ ($a \neq 0$):** Tập xác định $\mathbb{R}$.  
+   - $a > 0$: Nghịch biến khi $x < 0$, đồng biến khi $x > 0$. $\min y = 0$ tại $x = 0$.  
+   - $a < 0$: Đồng biến khi $x < 0$, nghịch biến khi $x > 0$. $\max y = 0$ tại $x = 0$.  
+2. **Đồ thị Parabol:** Đỉnh $O(0; 0)$, nhận trục $Oy$ làm trục đối xứng.  
+3. **Tương giao $(P)$ và $(d)$:** Dựa vào số nghiệm của PTHĐGĐ $ax^2 - mx - n = 0$.
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Cho hàm số $y = 2x^2$.  
+a) Tính các giá trị $y$ tương ứng với $x = -3; -1; 0; 1; 3$  
+b) Hàm số đồng biến trên khoảng nào, nghịch biến trên khoảng nào?  
+c) Tìm các điểm thuộc đồ thị có tung độ $y = 8$  
+d) Tìm các điểm thuộc đồ thị có tung độ $y = 18$  
+e) Tìm $m$ để điểm $A(m; 32)$ thuộc đồ thị  
+f) Điểm $B(-2; 10)$ có thuộc đồ thị hàm số không?
+
+**Bài 2:** Vẽ đồ thị các hàm số sau trên cùng một mặt phẳng tọa độ $Oxy$:  
+a) $(P_1): y = x^2$  
+b) $(P_2): y = -x^2$  
+c) $(P_3): y = \frac{1}{2} x^2$  
+d) $(P_4): y = -2x^2$  
+e) Tìm tọa độ giao điểm của $(P_1)$ và $(P_3)$  
+f) Tìm $m$ để $(P_1)$ và $(P_4)$ cắt nhau tại điểm thứ hai khác $O(0;0)$
+
+**Bài 3:** Cho Parabol $(P): y = a x^2$.  
+a) Tìm $a$ biết $(P)$ đi qua điểm $A(2; 4)$  
+b) Tìm $a$ biết $(P)$ đi qua điểm $B(-3; 9)$  
+c) Tìm $a$ biết $(P)$ đi qua điểm $C(4; -8)$  
+d) Tìm $a$ biết $(P)$ tiếp xúc với đường thẳng $y = 4x - 4$  
+e) Với $a = 1$, tìm $m$ để đường thẳng $(d): y = 2x + m$ cắt $(P)$ tại 2 điểm phân biệt  
+f) Với $a = 1$, tìm $m$ để $(d): y = 2x + m$ và $(P)$ tiếp xúc nhau
+
+**Bài 4:** Cho Parabol $(P): y = x^2$ và đường thẳng $(d): y = 2x + 3$.  
+a) Tìm tọa độ giao điểm $A, B$ của $(P)$ và $(d)$.  
+b) Tính diện tích tam giác $OAB$ (với $O$ là gốc tọa độ).  
+c) Gọi $A', B'$ lần lượt là hình chiếu của $A, B$ trên trục $Ox$. Tính diện tích hình thang $AA'B'B$.
+
+**Bài 5:** Cho Parabol $(P): y = -\frac{1}{2} x^2$ và đường thẳng $(d): y = mx - 2$.  
+a) Chứng minh với mọi $m$, đường thẳng $(d)$ luôn cắt $(P)$ tại hai điểm phân biệt $A, B$.  
+b) Tìm $m$ để hoành độ hai giao điểm $x_1, x_2$ thỏa mãn $x_1^2 + x_2^2 = 12$.
+
+**Bài 6:** Tìm GTLN và GTNN của hàm số $y = -2x^2$ trên các đoạn:  
+a) $[-1; 3]$  
+b) $[2; 5]$  
+c) $[-4; -1]$
+
+**Bài 7:** Cho hàm số $y = (m - 1)x^2$ với $m \neq 1$.  
+a) Tìm $m$ để hàm số đồng biến khi $x < 0$.  
+b) Tìm $m$ để đồ thị hàm số đi qua điểm $M(\sqrt{2}; 4)$.
+
+**Bài 8:** Cho Parabol $(P): y = x^2$ và đường thẳng $(d): y = (2m + 1)x - m^2 - m$.  
+a) Chứng minh $(d)$ luôn cắt $(P)$ tại hai điểm phân biệt có hoành độ $x_1, x_2$ với mọi $m$.  
+b) Tìm $m$ để $x_1, x_2$ là độ dài hai cạnh góc vuông của một tam giác vuông có cạnh huyền bằng $\sqrt{5}$.
+
+**Bài 9 (Thực tế):** Cổng chào Parabol có phương trình $y = -0,4 x^2$ ($x, y$ tính bằng mét). Chiều cao cổng chào là $10\text{ m}$.  
+a) Tính khoảng cách giữa hai chân cổng trên mặt đất.  
+b) Một xe tải thùng vuông rộng $3\text{ m}$, cao $6\text{ m}$ đi đúng chính giữa cổng chào có chui qua được cổng không?
+
+**Bài 10 (Thực tế):** Quãng đường rơi tự do của một vật $s$ (mét) theo thời gian $t$ (giây) được tính bởi $s = 4,9 t^2$.  
+a) Tính quãng đường vật rơi sau 2 giây và sau 4 giây.  
+b) Một hòn đá thả rơi từ đỉnh tháp cao $78,4\text{ m}$. Hỏi sau bao lâu hòn đá chạm đất?
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $y(-3) = 18; y(-1) = 2; y(0) = 0; y(1) = 2; y(3) = 18$.  
+b) Vì $a = 2 > 0 \Rightarrow$ nghịch biến khi $x < 0$, đồng biến khi $x > 0$.  
+c) $2x^2 = 8 \Leftrightarrow x^2 = 4 \Rightarrow x = \pm 2$. Các điểm là $(2; 8)$ và $(-2; 8)$.  
+d) $2x^2 = 18 \Leftrightarrow x^2 = 9 \Rightarrow x = \pm 3$. Các điểm là $(3; 18)$ và $(-3; 18)$.  
+e) $2m^2 = 32 \Leftrightarrow m^2 = 16 \Rightarrow m = \pm 4$.  
+f) $2(-2)^2 = 8 \neq 10 \Rightarrow B(-2; 10)$ không thuộc đồ thị.
+
+---
+
+**Bài 2:**  
+a, b, c, d) Lập bảng giá trị 5 điểm cho từng hàm số và vẽ các đường Parabol tương ứng trên mặt phẳng $Oxy$.  
+e) $x^2 = \frac{1}{2} x^2 \Leftrightarrow \frac{1}{2} x^2 = 0 \Rightarrow x = 0, y = 0 \Rightarrow$ Giao điểm duy nhất là $O(0; 0)$.  
+f) $x^2 = -2x^2 \Leftrightarrow 3x^2 = 0 \Rightarrow x = 0 \Rightarrow$ Chỉ cắt nhau tại gốc $O(0; 0)$, không có điểm thứ hai nào khác.
+
+---
+
+**Bài 3:**  
+a) $4 = a(2)^2 \Rightarrow 4a = 4 \Rightarrow a = 1$.  
+b) $9 = a(-3)^2 \Rightarrow 9a = 9 \Rightarrow a = 1$.  
+c) $-8 = a(4)^2 \Rightarrow 16a = -8 \Rightarrow a = -0,5$.  
+d) PTHĐGĐ: $ax^2 - 4x + 4 = 0$. Tiếp xúc $\Leftrightarrow \Delta' = 4 - 4a = 0 \Rightarrow a = 1$.  
+e) $x^2 - 2x - m = 0$. Cắt tại 2 điểm phân biệt $\Leftrightarrow \Delta' = 1 + m > 0 \Leftrightarrow m > -1$.  
+f) Tiếp xúc $\Leftrightarrow \Delta' = 1 + m = 0 \Leftrightarrow m = -1$.
+
+---
+
+**Bài 4:**  
+a) PTHĐGĐ: $x^2 - 2x - 3 = 0 \Leftrightarrow (x+1)(x-3) = 0 \Rightarrow A(-1; 1)$ và $B(3; 9)$.  
+b) $(d)$ cắt $Oy$ tại $C(0; 3) \Rightarrow OC = 3$.  
+$S_{OAB} = S_{OAC} + S_{OBC} = \frac{1}{2} \cdot 3 \cdot 1 + \frac{1}{2} \cdot 3 \cdot 3 = 1,5 + 4,5 = 6$ (đvdt).  
+c) Hình thang $AA'B'B$ có hai đáy $AA' = 1, BB' = 9$, chiều cao $A'B' = 3 - (-1) = 4$.  
+$S = \frac{(1 + 9) \cdot 4}{2} = 20$ (đvdt).
+
+---
+
+**Bài 5:**  
+a) PTHĐGĐ: $-\frac{1}{2} x^2 = mx - 2 \Leftrightarrow x^2 + 2mx - 4 = 0$.  
+$\Delta' = m^2 - 1(-4) = m^2 + 4 > 0$ với mọi $m$.  
+Do đó $(d)$ luôn cắt $(P)$ tại hai điểm phân biệt với mọi $m$.  
+b) Theo định lý Vi-ét: $x_1 + x_2 = -2m$ và $x_1 x_2 = -4$.  
+$x_1^2 + x_2^2 = (x_1 + x_2)^2 - 2 x_1 x_2 = 4m^2 + 8 = 12 \Leftrightarrow 4m^2 = 4 \Leftrightarrow m^2 = 1 \Rightarrow m = \pm 1$.
+
+---
+
+**Bài 6:**  
+a) Trên $[-1; 3]$: $y(0) = 0$ là GTLN; $y(3) = -18$ là GTNN. Vậy $\max y = 0, \min y = -18$.  
+b) Trên $[2; 5]$: Hàm số nghịch biến khi $x > 0$. $y(2) = -8, y(5) = -50$. Vậy $\max y = -8, \min y = -50$.  
+c) Trên $[-4; -1]$: Hàm số đồng biến khi $x < 0$. $y(-4) = -32, y(-1) = -2$. Vậy $\max y = -2, \min y = -32$.
+
+---
+
+**Bài 7:**  
+a) Hàm đồng biến khi $x < 0 \Leftrightarrow a < 0 \Leftrightarrow m - 1 < 0 \Leftrightarrow m < 1$.  
+b) Thay $M(\sqrt{2}; 4): 4 = (m - 1)(\sqrt{2})^2 = 2(m - 1) \Leftrightarrow m - 1 = 2 \Rightarrow m = 3$.
+
+---
+
+**Bài 8:**  
+a) PTHĐGĐ: $x^2 - (2m+1)x + m^2 + m = 0$.  
+$\Delta = (2m+1)^2 - 4(m^2+m) = 4m^2 + 4m + 1 - 4m^2 - 4m = 1 > 0$ với mọi $m$.  
+Do đó phương trình luôn có 2 nghiệm phân biệt với mọi $m$.  
+b) Nghiệm $x_1 = m, x_2 = m + 1$.  
+Để $x_1, x_2$ là độ dài hai cạnh góc vuông $\Rightarrow x_1 > 0, x_2 > 0 \Leftrightarrow m > 0$.  
+Theo định lý Pythagore: $x_1^2 + x_2^2 = 5 \Leftrightarrow m^2 + (m+1)^2 = 5 \Leftrightarrow 2m^2 + 2m - 4 = 0 \Leftrightarrow m^2 + m - 2 = 0 \Rightarrow m = 1$ (TM) hoặc $m = -2$ (loại). Vậy $m = 1$.
+
+---
+
+**Bài 9:**  
+a) Chiều cao $H = 10\text{ m} \Rightarrow$ tung độ chân cổng $y = -10$.  
+$-0,4 x^2 = -10 \Leftrightarrow x^2 = 25 \Rightarrow x = \pm 5$.  
+Khoảng cách hai chân cổng $L = 5 - (-5) = 10\text{ m}$.  
+b) Xe tải rộng $3\text{ m}$ đi chính giữa $\Rightarrow x = 1,5\text{ m}$.  
+Tung độ cổng tại $x = 1,5$: $y = -0,4(1,5)^2 = -0,9\text{ m}$.  
+Chiều cao cổng tại vị trí đó $h = 10 - 0,9 = 9,1\text{ m}$.  
+Vì chiều cao xe $6\text{ m} < 9,1\text{ m}$ nên xe tải chui qua được cổng an toàn.
+
+---
+
+**Bài 10:**  
+a) Sau 2 giây: $s(2) = 4,9(2)^2 = 19,6\text{ m}$.  
+Sau 4 giây: $s(4) = 4,9(4)^2 = 78,4\text{ m}$.  
+b) $s = 78,4\text{ m} \Leftrightarrow 4,9 t^2 = 78,4 \Leftrightarrow t^2 = 16 \Rightarrow t = 4$ giây.  
+Hòn đá chạm đất sau 4 giây.
+
+</div>
+</details>

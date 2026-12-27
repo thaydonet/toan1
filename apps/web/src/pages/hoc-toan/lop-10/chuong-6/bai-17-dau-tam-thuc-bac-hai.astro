@@ -1,0 +1,276 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-6-bai-17-dau-tam-thuc-bac-hai.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-6/bai-17-dau-tam-thuc-bac-hai'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-6/bai-17-dau-tam-thuc-bac-hai');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-khái-niệm-tam-thức-bậc-hai", "title": "1. Khái niệm tam thức bậc hai", "level": 3 },
+  { "id": "2-định-lý-về-dấu-của-tam-thức-bậc-hai", "title": "2. Định lý về dấu của tam thức bậc hai", "level": 3 },
+  { "id": "3-bất-phương-trình-bậc-hai-một-ẩn", "title": "3. Bất phương trình bậc hai một ẩn", "level": 3 },
+  { "id": "-dạng-1-xét-dấu-tam-thức-và-giải-bpt-bậc-hai", "title": "🔷 Dạng 1: Xét dấu & Giải BPT bậc hai một ẩn", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-tìm-m-để-tam-thức-luôn-mang-một-dấu-trên-r", "title": "🔷 Dạng 2: Tìm m để f(x) luôn mang 1 dấu trên ℝ", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-ứng-dụng-bpt-bậc-hai-vào-bài-toán-thực-tế", "title": "🔷 Dạng 3: Ứng dụng BPT bậc hai thực tế", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-khái-niệm-tam-thức-bậc-hai">1. Khái niệm tam thức bậc hai</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Tam thức bậc hai</div>
+  <div class="content-box__body">
+    <p>• <strong>Tam thức bậc hai</strong> đối với $x$ là biểu thức có dạng $f(x) = ax^2 + bx + c$, trong đó $a, b, c$ là những số cho trước với $a \\ne 0$.</p>
+    <p>• Nghiệm của phương trình $ax^2 + bx + c = 0$ cũng gọi là nghiệm của tam thức $f(x)$.</p>
+    <p>• Biệt thức $\\Delta = b^2 - 4ac$ (hoặc $\\Delta' = b'^2 - ac$).</p>
+  </div>
+</div>
+
+<h3 id="2-định-lý-về-dấu-của-tam-thức-bậc-hai">2. Định lý về dấu của tam thức bậc hai</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lý Dấu của Tam thức bậc hai</div>
+  <div class="content-box__body">
+    <p>Cho tam thức bậc hai $f(x) = ax^2 + bx + c \\quad (a \\ne 0)$:</p>
+    <ul>
+      <li><strong>Trường hợp 1 ($\\Delta < 0$):</strong> $f(x)$ <strong>cùng dấu với hệ số $a$</strong> với mọi $x \\in \\mathbb{R}$.</li>
+      <li><strong>Trường hợp 2 ($\\Delta = 0$):</strong> $f(x)$ <strong>cùng dấu với hệ số $a$</strong> với mọi $x \\ne -\\frac{b}{2a}$, và $f\\left(-\\frac{b}{2a}\\right) = 0$.</li>
+      <li><strong>Trường hợp 3 ($\\Delta > 0$):</strong> $f(x)$ có hai nghiệm phân biệt $x_1 < x_2$. Quy tắc: <strong>"Trong trái, ngoài cùng"</strong>
+        <ul>
+          <li>$f(x)$ <strong>trái dấu với $a$</strong> với mọi $x \\in (x_1; x_2)$.</li>
+          <li>$f(x)$ <strong>cùng dấu với $a$</strong> với mọi $x \\in (-\\infty; x_1) \\cup (x_2; +\\infty)$.</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="3-bất-phương-trình-bậc-hai-một-ẩn">3. Bất phương trình bậc hai một ẩn</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các bước giải BPT bậc hai $ax^2 + bx + c > 0$ (hoặc $< 0, \\le 0, \\ge 0$)</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Bước 1:</strong> Tính $\\Delta$ (hoặc $\\Delta'$) và tìm nghiệm của phương trình $ax^2 + bx + c = 0$ (nếu có).</li>
+      <li><strong>Bước 2:</strong> Lập bảng xét dấu của tam thức bậc hai $f(x) = ax^2 + bx + c$.</li>
+      <li><strong>Bước 3:</strong> Căn cứ vào chiều bất phương trình để chọn các khoảng thích hợp và kết luận tập nghiệm.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xét-dấu-tam-thức-và-giải-bpt-bậc-hai">🔷 Dạng 1: Xét dấu & Giải BPT bậc hai một ẩn</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Giải các bất phương trình sau:</p>
+    <p>a) $x^2 - 5x + 6 > 0$ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; b) $-x^2 + 4x - 4 \\le 0$</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Tam thức $x^2 - 5x + 6$ có $a = 1 > 0$ và 2 nghiệm $x = 2, x = 3$.</p>
+        <p>Áp dụng "Trong trái, ngoài cùng": $x^2 - 5x + 6 > 0 \\iff x < 2$ hoặc $x > 3$. Tập nghiệm $S = (-\\infty; 2) \\cup (3; +\\infty)$.</p>
+        <p>b) Tam thức $-x^2 + 4x - 4 = -(x-2)^2$ có $a = -1 < 0$ và nghiệm kép $x = 2$.</p>
+        <p>Vì $-(x-2)^2 \\le 0$ đúng với mọi $x \\in \\mathbb{R}$ nên tập nghiệm $S = \\mathbb{R}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Giải bất phương trình: $-2x^2 + 3x + 5 \\ge 0$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tam thức $-2x^2 + 3x + 5 = 0 \\iff x = -1$ hoặc $x = \\frac{5}{2}$.</p>
+        <p>• Hệ số $a = -2 < 0$. BPT lấy dấu $\\ge 0$ (nghĩa là trái dấu với $a$ hoặc bằng 0).</p>
+        <p>• Áp dụng quy tắc "Trong trái": $-1 \\le x \\le \\frac{5}{2}$. Tập nghiệm $S = \\left[-1; \\frac{5}{2}\\right]$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-m-để-tam-thức-luôn-mang-một-dấu-trên-r">🔷 Dạng 2: Tìm m để f(x) luôn mang 1 dấu trên ℝ</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các giá trị của $m$ để tam thức $f(x) = x^2 - 2mx + 4 > 0$ đúng với mọi $x \\in \\mathbb{R}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Yêu cầu bài toán $f(x) > 0, \\forall x \\in \\mathbb{R} \\iff \\begin{cases} a > 0 \\\\ \\Delta' < 0 \\end{cases}$</p>
+        <p>• $a = 1 > 0$ (Đúng với mọi $m$).</p>
+        <p>• $\\Delta' = (-m)^2 - 1(4) = m^2 - 4 < 0 \\iff -2 < m < 2$.</p>
+        <p>• Vậy với $m \\in (-2; 2)$ thì tam thức luôn dương trên $\\mathbb{R}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để phương trình $x^2 - 2(m+1)x + m^2 + 3 = 0$ có hai nghiệm phân biệt.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Phương trình có 2 nghiệm phân biệt $\\iff \\Delta' > 0$.</p>
+        <p>• $\\Delta' = (m+1)^2 - (m^2 + 3) = m^2 + 2m + 1 - m^2 - 3 = 2m - 2 > 0 \\iff m > 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-ứng-dụng-bpt-bậc-hai-vào-bài-toán-thực-tế">🔷 Dạng 3: Ứng dụng BPT bậc hai thực tế</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Quỹ đạo chuyển động của một vật là parabol $y = -x^2 + 10x$ ($x$ và $y$ tính bằng mét). Tìm các khoảng khoảng cách $x$ để độ cao $y$ của vật lớn hơn $16$ mét.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Yêu cầu $y > 16 \\iff -x^2 + 10x > 16 \\iff -x^2 + 10x - 16 > 0$.</p>
+        <p>• Tam thức $-x^2 + 10x - 16 = 0$ có 2 nghiệm $x = 2$ và $x = 8$. Hệ số $a = -1 < 0$.</p>
+        <p>• Do đó $-x^2 + 10x - 16 > 0 \\iff 2 < x < 8$.</p>
+        <p>• Vậy khi khoảng cách $x$ nằm trong khoảng từ $2$m đến $8$m thì vật đạt độ cao trên $16$m.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Một công ty nhận sản xuất linh kiện điện tử. Chi phí sản xuất $x$ linh kiện là $C(x) = x^2 + 10x + 500$ (nghìn đồng), doanh thu thu được khi bán $x$ linh kiện là $R(x) = 70x$ (nghìn đồng). Công ty phải sản xuất ít nhất bao nhiêu linh kiện để bắt đầu có lãi?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Có lãi $\\iff R(x) > C(x) \\iff 70x > x^2 + 10x + 500 \\iff -x^2 + 60x - 500 > 0$.</p>
+        <p>• Nghiệm của phương trình $-x^2 + 60x - 500 = 0$ là $x = 10$ và $x = 50$.</p>
+        <p>• Giải BPT: $10 < x < 50$.</p>
+        <p>• Vậy công ty cần sản xuất từ $11$ đến $49$ linh kiện để có lãi (ít nhất 11 linh kiện).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Dấu của tam thức bậc hai</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Tìm $m$ để bất phương trình $mx^2 - 2(m-1)x + 4m \\le 0$ nghiệm đúng với mọi $x \\in \\mathbb{R}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• TH1: $m = 0 \\implies 2x \\le 0 \\iff x \\le 0$ (Không thỏa mãn $\\forall x \\in \\mathbb{R}$).</p>
+        <p>• TH2: $m \\ne 0$. Để BPT đúng với mọi $x \\in \\mathbb{R}$ thì $\\begin{cases} m < 0 \\\\ \\Delta' \\le 0 \\end{cases}$.</p>
+        <p>$\\Delta' = (m-1)^2 - m(4m) = m^2 - 2m + 1 - 4m^2 = -3m^2 - 2m + 1 \\le 0$.</p>
+        <p>Nghiệm của $-3m^2 - 2m + 1 = 0$ là $m = -1$ và $m = \\frac{1}{3} \\implies m \\le -1$ hoặc $m \\ge \\frac{1}{3}$.</p>
+        <p>Kết hợp điều kiện $m < 0 \\implies m \\le -1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 17: Dấu của tam thức bậc hai'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Dấu của tam thức bậc hai'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VI: Hàm số, đồ thị và ứng dụng'}
+  activeSlug="chuong-6/bai-17-dau-tam-thuc-bac-hai"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Dấu của tam thức bậc hai. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Dấu của tam thức bậc hai</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-6/bai-16-ham-so-bac-hai/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 16: Hàm số bậc hai</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-6/bai-18-pt-quy-ve-bac-hai/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 18: PT quy về bậc hai</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

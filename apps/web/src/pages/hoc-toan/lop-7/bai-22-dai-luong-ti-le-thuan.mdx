@@ -1,0 +1,630 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 22: Đại lượng tỉ lệ thuận"
+description: "Đại lượng tỉ lệ thuận - Toán 7 KNTT Chương 6"
+grade: "Lớp 7"
+chapter: "Chương VI: Tỉ lệ thức và đại lượng tỉ lệ"
+currentSlug: "lop7/bai-22-dai-luong-ti-le-thuan"
+
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Hai đại lượng tỉ lệ thuận khi:",
+    option_a: "Tỉ số của hai giá trị tương ứng luôn không đổi",
+    option_b: "Tích của hai giá trị tương ứng luôn không đổi",
+    option_c: "Tổng của hai giá trị tương ứng luôn không đổi",
+    option_d: "Hiệu của hai giá trị tương ứng luôn không đổi",
+    correct_option: "A",
+    explanation: "Hai đại lượng tỉ lệ thuận khi tỉ số của hai giá trị tương ứng luôn không đổi.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu $y$ tỉ lệ thuận với $x$ theo hệ số tỉ lệ $k$ ($k \neq 0$) thì:",
+    option_a: "$y = kx$",
+    option_b: "$y = \\dfrac{k}{x}$",
+    option_c: "$y = x + k$",
+    option_d: "$y = x - k$",
+    correct_option: "A",
+    explanation: "Công thức đại lượng tỉ lệ thuận: $y = kx$ với $k$ là hệ số tỉ lệ.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $y$ tỉ lệ thuận với $x$. Khi $x = 2$ thì $y = 6$. Hệ số tỉ lệ $k$ của $y$ đối với $x$ là:",
+    option_a: "3",
+    option_b: "2",
+    option_c: "4",
+    option_d: "12",
+    correct_option: "A",
+    explanation: "Từ $y = kx$, ta có $6 = k \\times 2 \\Rightarrow k = 3$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Nếu $y$ tỉ lệ thuận với $x$ và $x$ tăng 2 lần thì $y$:",
+    option_a: "Tăng 2 lần",
+    option_b: "Giảm 2 lần",
+    option_c: "Không đổi",
+    option_d: "Tăng 4 lần",
+    correct_option: "A",
+    explanation: "Khi $x$ tăng (hoặc giảm) bao nhiêu lần thì $y$ cũng tăng (hoặc giảm) bấy nhiêu lần.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Ví dụ nào sau đây là hai đại lượng tỉ lệ thuận?",
+    option_a: "Quãng đường và thời gian (khi vận tốc không đổi)",
+    option_b: "Khối lượng và thể tích (khi khối lượng riêng không đổi)",
+    option_c: "Chu vi hình tròn và bán kính",
+    option_d: "Vận tốc và thời gian (khi quãng đường không đổi)",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đều là tỉ lệ thuận. D là tỉ lệ nghịch.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $y$ tỉ lệ thuận với $x$ theo hệ số $k = 5$. Khi $x = 4$ thì $y$ bằng:",
+    option_a: "20",
+    option_b: "9",
+    option_c: "1",
+    option_d: "1.25",
+    correct_option: "A",
+    explanation: "$y = kx = 5 \\times 4 = 20$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $y$ tỉ lệ thuận với $x$ theo hệ số $k = !a(2,3,4,5)!$. Khi $x = !b(5,6,7,8)!$ thì $y$ bằng:",
+    option_a: "${tinh: !a! * !b!}",
+    option_b: "${tinh: !a! * !b! + 2}",
+    option_c: "${tinh: !a! * !b! - 2}",
+    option_d: "${tinh: !a! * !b! + 5}",
+    correct_option: "A",
+    explanation: "$y = kx = !a! \\times !b! = ${tinh: !a! * !b!}.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+  {
+    type: "mcq",
+    question: "Nếu $y$ tỉ lệ thuận với $x$ theo hệ số tỉ lệ 3 thì $x$ tỉ lệ thuận với $y$ theo hệ số tỉ lệ nào?",
+    option_a: "$\\dfrac{1}{3}$",
+    option_b: "3",
+    option_c: "-3",
+    option_d: "$-\\dfrac{1}{3}$",
+    correct_option: "A",
+    explanation: "Nếu $y = 3x$ thì $x = \\dfrac{1}{3}y$. Hệ số tỉ lệ của $x$ đối với $y$ là $\\dfrac{1}{3}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Mua 5 mét vải hết 150 000 đồng. Hỏi mua 8 mét vải cùng loại hết bao nhiêu tiền?",
+    option_a: "240 000 đồng",
+    option_b: "200 000 đồng",
+    option_c: "180 000 đồng",
+    option_d: "300 000 đồng",
+    correct_option: "A",
+    explanation: "Số tiền mua 1m vải là $150000 : 5 = 30000$ đồng. Mua 8m vải hết $30000 \\times 8 = 240000$ đồng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biết 3 thanh sắt cùng loại nặng 12 kg. Hỏi 7 thanh sắt như thế nặng bao nhiêu kg?",
+    option_a: "28 kg",
+    option_b: "21 kg",
+    option_c: "24 kg",
+    option_d: "35 kg",
+    correct_option: "A",
+    explanation: "Mỗi thanh sắt nặng $12 : 3 = 4$ kg. 7 thanh sắt nặng $4 \\times 7 = 28$ kg.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Đại lượng tỉ lệ thuận</h3>
+
+Khi một đại lượng tăng thì đại lượng kia cũng tăng theo tỉ lệ!
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">↗️</div>
+    <strong>Cùng tăng</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tăng cùng lúc</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">↘️</div>
+    <strong>Cùng giảm</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Giảm cùng lúc</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">k</div>
+    <strong>Hệ số k</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tỉ lệ không đổi</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="dinh-nghia">📖 1. Định nghĩa đại lượng tỉ lệ thuận</h3>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Đại lượng $y$ được gọi là **tỉ lệ thuận** với đại lượng $x$ nếu:
+
+$$y = kx$$
+
+trong đó $k$ là một số khác 0, gọi là **hệ số tỉ lệ**.
+
+**Tương đương:** $\frac{y}{x} = k$ (không đổi)
+
+</div>
+
+**Ví dụ 1:** Quãng đường $s$ (km) và thời gian $t$ (giờ) với vận tốc $v = 60$ km/h:
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$s = 60t$
+
+Đây là công thức tỉ lệ thuận với hệ số $k = 60$.
+
+| Thời gian (h) | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Quãng đường (km) | 60 | 120 | 180 | 240 |
+
+Tỉ số: $\frac{60}{1} = \frac{120}{2} = \frac{180}{3} = \frac{240}{4} = 60$ (không đổi)
+
+</div>
+
+**Ví dụ 2:** Chu vi hình tròn $C$ và bán kính $r$:
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+$C = 2\pi r$
+
+Đây là công thức tỉ lệ thuận với hệ số $k = 2\pi \approx 6.28$.
+
+</div>
+
+<h3 id="tinh-chat" style="margin-top:2rem;">📖 2. Tính chất của đại lượng tỉ lệ thuận</h3>
+
+<div class="box-dinh-ly">
+
+**Tính chất 1:** Nếu $y$ tỉ lệ thuận với $x$ theo hệ số $k$ thì:
+
+- Khi $x$ tăng (hoặc giảm) bao nhiêu lần thì $y$ cũng tăng (hoặc giảm) bấy nhiêu lần.
+
+**Tính chất 2:** Nếu hai đại lượng $y$ và $x$ tỉ lệ thuận với nhau thì:
+
+$$\frac{y_1}{x_1} = \frac{y_2}{x_2} = \frac{y_3}{x_3} = ... = k$$
+
+</div>
+
+**Ví dụ 3:** Cho $y$ tỉ lệ thuận với $x$. Khi $x = 3$ thì $y = 12$.
+
+a) Tìm hệ số tỉ lệ $k$
+
+b) Tính $y$ khi $x = 5$
+
+c) Nếu $x$ tăng 3 lần thì $y$ thay đổi như thế nào?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Từ $y = kx$, ta có: $12 = k \times 3$, suy ra $k = 4$
+
+b) Khi $x = 5$: $y = 4 \times 5 = 20$
+
+c) Nếu $x$ tăng 3 lần thì $y$ cũng tăng 3 lần (từ 12 lên 36)
+
+</div>
+
+<h3 id="bai-toan" style="margin-top:2rem;">📖 3. Các dạng bài toán</h3>
+
+**Dạng 1: Tìm hệ số tỉ lệ**
+
+**Ví dụ 4:** Biết $y$ tỉ lệ thuận với $x$. Khi $x = 4$ thì $y = 20$. Tìm công thức liên hệ giữa $y$ và $x$.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Vì $y$ tỉ lệ thuận với $x$ nên $y = kx$
+
+Thay $x = 4, y = 20$:
+
+$20 = k \times 4$
+
+$k = 5$
+
+Vậy công thức: $y = 5x$
+
+</div>
+
+**Dạng 2: Tìm giá trị chưa biết**
+
+**Ví dụ 5:** Cho hai đại lượng $x$ và $y$ tỉ lệ thuận với nhau. Khi $x = 2$ thì $y = 8$, khi $x = 5$ thì $y = ?$
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+**Cách 1:** Tìm hệ số $k$
+
+$k = \frac{y}{x} = \frac{8}{2} = 4$
+
+Khi $x = 5$: $y = 4 \times 5 = 20$
+
+**Cách 2:** Dùng tính chất tỉ lệ thức
+
+$\frac{y_1}{x_1} = \frac{y_2}{x_2}$
+
+$\frac{8}{2} = \frac{y_2}{5}$
+
+$y_2 = \frac{8 \times 5}{2} = 20$
+
+</div>
+
+**Dạng 3: Chia theo tỉ lệ thuận**
+
+**Ví dụ 6:** Chia số 120 thành ba phần $x, y, z$ tỉ lệ thuận với 2, 3, 4.
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+Vì $x, y, z$ tỉ lệ thuận với 2, 3, 4 nên:
+
+$\frac{x}{2} = \frac{y}{3} = \frac{z}{4}$
+
+Áp dụng tính chất dãy tỉ số bằng nhau:
+
+$\frac{x}{2} = \frac{y}{3} = \frac{z}{4} = \frac{x + y + z}{2 + 3 + 4} = \frac{120}{9} = \frac{40}{3}$
+
+Suy ra:
+- $x = 2 \times \frac{40}{3} = \frac{80}{3}$
+- $y = 3 \times \frac{40}{3} = 40$
+- $z = 4 \times \frac{40}{3} = \frac{160}{3}$
+
+</div>
+
+<h3 id="ung-dung" style="margin-top:2rem;">📖 4. Ứng dụng thực tế</h3>
+
+**Các ví dụ về đại lượng tỉ lệ thuận:**
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+1. **Quãng đường và thời gian** (với vận tốc không đổi): $s = vt$
+
+2. **Khối lượng và thể tích** (với khối lượng riêng không đổi): $m = DV$
+
+3. **Chu vi hình tròn và bán kính**: $C = 2\pi r$
+
+4. **Diện tích hình vuông và bình phương cạnh**: $S = a^2$
+
+5. **Tiền lương và số ngày làm việc** (với lương ngày không đổi)
+
+6. **Giá tiền và số lượng hàng** (với đơn giá không đổi): $T = p \times n$
+
+</div>
+
+</KhamPha>
+
+<VanDung title="II. Các dạng toán và Phương pháp giải">
+
+<h3 id="cac-dang-toan">🧩 II. Các dạng toán và Phương pháp giải</h3>
+
+<h4 id="dang-1">Dạng 1: Nhận biết hai đại lượng tỉ lệ thuận và tìm hệ số tỉ lệ</h4>
+
+**Phương pháp:** 
+- Hai đại lượng $y$ và $x$ tỉ lệ thuận nếu có công thức $y = kx$ (với $k \neq 0$). 
+- Khi đó $k$ là hệ số tỉ lệ của $y$ đối với $x$. Hệ số tỉ lệ $k = \dfrac{y}{x}$.
+- Để lập công thức, ta chỉ cần tìm $k$ và thế vào $y = kx$.
+
+**Ví dụ 1.1:** Cho biết $y$ tỉ lệ thuận với $x$. Khi $x = 4$ thì $y = 12$. Tìm hệ số tỉ lệ của $y$ đối với $x$ và viết công thức tính $y$ theo $x$.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Vì $y$ tỉ lệ thuận với $x$ nên ta có công thức: $y = kx$.
+Thay $x = 4$ và $y = 12$ vào, ta được: $12 = k \cdot 4 \Rightarrow k = 3$.
+Vậy hệ số tỉ lệ của $y$ đối với $x$ là $k = 3$.
+Công thức biểu diễn $y$ theo $x$ là: $y = 3x$.
+</details>
+
+**Ví dụ 1.2:** Đại lượng $y$ tỉ lệ thuận với đại lượng $x$ theo hệ số tỉ lệ $k = -2$. Hỏi $x$ tỉ lệ thuận với $y$ theo hệ số tỉ lệ nào? Viết công thức.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Vì $y$ tỉ lệ thuận với $x$ theo hệ số tỉ lệ $k = -2$ nên: $y = -2x$.
+Từ đó suy ra $x = \dfrac{1}{-2} y = -0.5y$.
+Vậy $x$ tỉ lệ thuận với $y$ theo hệ số tỉ lệ là $-0.5$. Công thức: $x = -0.5y$.
+</details>
+
+**Ví dụ 1.3:** Các giá trị tương ứng của hai đại lượng $x$ và $y$ được cho trong bảng sau:
+
+| x | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| y | 5 | 10| 15| 20|
+
+Hỏi $x$ và $y$ có phải là hai đại lượng tỉ lệ thuận không? Vì sao?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta xét các tỉ số $\dfrac{y}{x}$:
+$\dfrac{5}{1} = 5; \dfrac{10}{2} = 5; \dfrac{15}{3} = 5; \dfrac{20}{4} = 5$.
+Vì tất cả các tỉ số đều bằng nhau và bằng 5 nên $y$ và $x$ là hai đại lượng tỉ lệ thuận, với hệ số tỉ lệ là 5.
+</details>
+
+**Bài toán thực tế 1.1:** Biết rằng khối lượng của một thanh nhôm đồng chất tỉ lệ thuận với thể tích của nó. Một thanh nhôm có thể tích $5 \text{ dm}^3$ thì nặng $13.5 \text{ kg}$. Tìm hệ số tỉ lệ của khối lượng đối với thể tích.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi khối lượng là $m$ (kg), thể tích là $V$ ($\text{dm}^3$). Ta có $m = kV$.
+Thay $V = 5$ và $m = 13.5$ vào: $13.5 = k \cdot 5 \Rightarrow k = 13.5 : 5 = 2.7$.
+Vậy hệ số tỉ lệ là $2.7$ (đây chính là khối lượng riêng của nhôm tính theo $\text{kg/dm}^3$).
+</details>
+
+**Bài toán thực tế 1.2:** Số tiền mua gạo tỉ lệ thuận với số kilôgam gạo mua. Một người mua 3 kg gạo hết 60 nghìn đồng. Gọi số tiền là $y$ và số kg gạo là $x$. Lập công thức tính $y$ theo $x$.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta có $y = kx$. Thay $x = 3, y = 60$ ta được $60 = k \cdot 3 \Rightarrow k = 20$.
+Vậy công thức tính số tiền $y$ theo số kg gạo $x$ là: $y = 20x$. (20 nghìn đồng/kg).
+</details>
+
+**Bài toán thực tế 1.3:** Trên bản đồ tỉ lệ 1:100000, khoảng cách trên bản đồ (gọi là $d$) và khoảng cách thực tế (gọi là $D$) là hai đại lượng tỉ lệ thuận. Hãy viết công thức tính $D$ (theo cm) qua $d$ (theo cm) và xác định hệ số tỉ lệ.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Tỉ lệ bản đồ 1:100000 nghĩa là $D = 100000 \cdot d$.
+Do đó $D$ tỉ lệ thuận với $d$ theo hệ số tỉ lệ $k = 100000$.
+</details>
+
+---
+
+<h4 id="dang-2">Dạng 2: Tìm giá trị của đại lượng khi biết giá trị tương ứng của đại lượng kia</h4>
+
+**Phương pháp:** 
+- Tính hệ số tỉ lệ $k = \dfrac{y_1}{x_1}$.
+- Từ đó tính giá trị tương ứng: $y_2 = k \cdot x_2$ hoặc $x_2 = \dfrac{y_2}{k}$.
+- Hoặc dùng tính chất: $\dfrac{y_1}{x_1} = \dfrac{y_2}{x_2}$ rồi tìm đại lượng chưa biết.
+
+**Ví dụ 2.1:** Biết $y$ tỉ lệ thuận với $x$. Khi $x = 3$ thì $y = -6$. Hỏi khi $x = -2$ thì $y$ bằng bao nhiêu?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Hệ số tỉ lệ $k = \dfrac{y}{x} = \dfrac{-6}{3} = -2$. Suy ra $y = -2x$.
+Khi $x = -2$, ta có $y = -2 \cdot (-2) = 4$.
+</details>
+
+**Ví dụ 2.2:** Cho $x$ và $y$ là hai đại lượng tỉ lệ thuận. Biết $x_1 = 5, y_1 = 15$ và $y_2 = 30$. Tìm $x_2$.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Áp dụng tính chất tỉ lệ thuận: $\dfrac{y_1}{x_1} = \dfrac{y_2}{x_2} \Rightarrow \dfrac{15}{5} = \dfrac{30}{x_2} \Rightarrow 3 = \dfrac{30}{x_2} \Rightarrow x_2 = 10$.
+</details>
+
+**Ví dụ 2.3:** Cho biết $y$ tỉ lệ thuận với $x$ theo hệ số tỉ lệ $\dfrac{1}{4}$. Khi $y = 12$ thì $x$ bằng bao nhiêu?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta có công thức: $y = \dfrac{1}{4}x$.
+Khi $y = 12 \Rightarrow 12 = \dfrac{1}{4}x \Rightarrow x = 12 \cdot 4 = 48$.
+</details>
+
+**Bài toán thực tế 2.1:** Một chiếc xe ô tô tiêu thụ 8 lít xăng để đi quãng đường 100 km. Hỏi xe đó cần bao nhiêu lít xăng để đi quãng đường 250 km?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Số lít xăng và quãng đường là hai đại lượng tỉ lệ thuận.
+Gọi số xăng cần tìm là $y$ (lít). Ta có:
+$\dfrac{8}{100} = \dfrac{y}{250} \Rightarrow y = \dfrac{8 \cdot 250}{100} = 20$.
+Vậy xe cần 20 lít xăng.
+</details>
+
+**Bài toán thực tế 2.2:** Để làm 2 cái bánh kem cần 300g đường. Nếu người làm bánh muốn làm 5 cái bánh kem cùng loại thì cần bao nhiêu gam đường?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi số gam đường cần dùng là $x$. Vì lượng đường và số bánh tỉ lệ thuận:
+$\dfrac{300}{2} = \dfrac{x}{5} \Rightarrow 150 = \dfrac{x}{5} \Rightarrow x = 150 \cdot 5 = 750$.
+Vậy cần 750g đường.
+</details>
+
+**Bài toán thực tế 2.3:** Lượng nước chảy từ một vòi vào bể tỉ lệ thuận với thời gian chảy. Biết rằng trong 10 phút vòi chảy được 150 lít nước. Hỏi sau bao lâu thì vòi chảy được 450 lít nước?
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi thời gian cần thiết là $t$ (phút).
+Ta có: $\dfrac{150}{10} = \dfrac{450}{t} \Rightarrow 15 = \dfrac{450}{t} \Rightarrow t = 450 : 15 = 30$.
+Vậy cần 30 phút.
+</details>
+
+---
+
+<h4 id="dang-3">Dạng 3: Bài toán chia một số thành các phần tỉ lệ thuận</h4>
+
+**Phương pháp:** 
+- Đưa bài toán về dạng dãy tỉ số bằng nhau. Nếu chia số $S$ thành 3 phần $x, y, z$ tỉ lệ thuận với $a, b, c$, ta viết:
+  $\dfrac{x}{a} = \dfrac{y}{b} = \dfrac{z}{c}$ và $x + y + z = S$.
+- Dùng tính chất của dãy tỉ số bằng nhau để giải.
+
+**Ví dụ 3.1:** Chia số 90 thành ba phần tỉ lệ thuận với 2, 3 và 4. Tìm ba phần đó.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi ba phần là $x, y, z$. Ta có $\dfrac{x}{2} = \dfrac{y}{3} = \dfrac{z}{4}$ và $x + y + z = 90$.
+Áp dụng tính chất: $\dfrac{x}{2} = \dfrac{y}{3} = \dfrac{z}{4} = \dfrac{x+y+z}{2+3+4} = \dfrac{90}{9} = 10$.
+$x = 20, y = 30, z = 40$.
+</details>
+
+**Ví dụ 3.2:** Tìm các góc của một tam giác, biết số đo ba góc tỉ lệ thuận với 3, 5, 10.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi số đo 3 góc là $A, B, C$. Ta có $\dfrac{A}{3} = \dfrac{B}{5} = \dfrac{C}{10}$ và $A + B + C = 180^{\circ}$.
+$\dfrac{A}{3} = \dfrac{B}{5} = \dfrac{C}{10} = \dfrac{180}{18} = 10$.
+$A = 30^{\circ}, B = 50^{\circ}, C = 100^{\circ}$.
+</details>
+
+**Ví dụ 3.3:** Biết $a, b, c$ tỉ lệ thuận với $\dfrac{1}{2}, \dfrac{1}{3}, \dfrac{1}{4}$ và $a + b + c = 130$. Tìm $a, b, c$.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Ta có $a : b : c = \dfrac{1}{2} : \dfrac{1}{3} : \dfrac{1}{4} = 6 : 4 : 3$ (nhân các số với 12).
+Suy ra $\dfrac{a}{6} = \dfrac{b}{4} = \dfrac{c}{3}$.
+$\dfrac{a}{6} = \dfrac{b}{4} = \dfrac{c}{3} = \dfrac{a+b+c}{6+4+3} = \dfrac{130}{13} = 10$.
+$a = 60, b = 40, c = 30$.
+</details>
+
+**Bài toán thực tế 3.1:** Số cây trồng được của 3 lớp 7A, 7B, 7C tỉ lệ thuận với 3, 4, 5. Biết lớp 7C trồng nhiều hơn lớp 7A là 20 cây. Tính số cây mỗi lớp.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi số cây 7A, 7B, 7C trồng là $x, y, z$. Ta có $\dfrac{x}{3} = \dfrac{y}{4} = \dfrac{z}{5}$ và $z - x = 20$.
+$\dfrac{x}{3} = \dfrac{y}{4} = \dfrac{z}{5} = \dfrac{z - x}{5 - 3} = \dfrac{20}{2} = 10$.
+$x = 30, y = 40, z = 50$.
+</details>
+
+**Bài toán thực tế 3.2:** Lợi nhuận của một công ty trong 3 năm qua lần lượt tỉ lệ thuận với 2, 5, 7. Biết tổng lợi nhuận của năm thứ hai và năm thứ ba là 120 tỉ đồng. Tính lợi nhuận năm thứ nhất.
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi lợi nhuận các năm là $x, y, z$. Ta có $\dfrac{x}{2} = \dfrac{y}{5} = \dfrac{z}{7}$ và $y + z = 120$.
+$\dfrac{x}{2} = \dfrac{y}{5} = \dfrac{z}{7} = \dfrac{y + z}{5 + 7} = \dfrac{120}{12} = 10$.
+Lợi nhuận năm thứ nhất là $x = 2 \cdot 10 = 20$ (tỉ đồng).
+</details>
+
+**Bài toán thực tế 3.3:** Một gia đình làm nước mơ ngâm đường theo công thức khối lượng quả mơ và khối lượng đường tỉ lệ thuận với 3 và 2. Nếu nhà đó có 6 kg quả mơ thì cần mua thêm bao nhiêu kg đường để ngâm hết số quả mơ đó? 
+
+<details style="margin:0.5rem 0 1rem;padding:0.75rem 1rem;background:#f0f4ff;border-radius:8px;border:1px solid #a5b4fc;">
+<summary style="cursor:pointer;font-weight:600;color:#4338ca;">Lời giải</summary>
+Gọi $x$ (kg) là lượng mơ, $y$ (kg) là lượng đường. $\dfrac{x}{3} = \dfrac{y}{2}$.
+Thay $x = 6$ vào: $\dfrac{6}{3} = \dfrac{y}{2} \Rightarrow 2 = \dfrac{y}{2} \Rightarrow y = 4$.
+Vậy cần 4 kg đường.
+</details>
+
+</VanDung>
+
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**Bài toán:** Một ô tô chạy với vận tốc 60 km/h. Sau 2 giờ, ô tô đi được 120 km.
+
+a) Quãng đường có tỉ lệ thuận với thời gian không? Tìm hệ số tỉ lệ.
+
+b) Nếu ô tô chạy 5 giờ thì đi được bao nhiêu km?
+
+c) Để đi được 300 km thì cần bao nhiêu thời gian?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Có, quãng đường $s$ tỉ lệ thuận với thời gian $t$ theo công thức $s = vt$
+
+Hệ số tỉ lệ: $k = v = 60$ km/h
+
+b) Khi $t = 5$ giờ: $s = 60 \times 5 = 300$ km
+
+c) Khi $s = 300$ km: $t = \frac{s}{v} = \frac{300}{60} = 5$ giờ
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+- **Định nghĩa**: $y = kx$ (k là hệ số tỉ lệ, $k \neq 0$)
+- **Tỉ số không đổi**: $\frac{y}{x} = k$
+- **Tính chất**: x tăng/giảm n lần → y tăng/giảm n lần
+- **Dãy tỉ số**: $\frac{y_1}{x_1} = \frac{y_2}{x_2} = \frac{y_3}{x_3} = k$
+- **Ứng dụng**: quãng đường-thời gian, khối lượng-thể tích, giá-số lượng
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Cho biết $y$ tỉ lệ thuận với $x$ theo hệ số tỉ lệ $k = 4$.
+a) Viết công thức biểu diễn $y$ theo $x$.
+b) Hỏi $x$ tỉ lệ thuận với $y$ theo hệ số tỉ lệ nào?
+
+**Bài 2:** Biết các đại lượng $x, y$ tỉ lệ thuận với nhau, khi $x = -5$ thì $y = 15$.
+a) Tìm hệ số tỉ lệ của $y$ đối với $x$.
+b) Tính giá trị của $y$ khi $x = 2; x = -3$.
+
+**Bài 3:** Cho $x$ và $y$ là hai đại lượng tỉ lệ thuận. Biết $x_1 = 4; x_2 = 6$ và $y_1 + y_2 = 30$. Tìm công thức biểu diễn $y$ theo $x$.
+
+**Bài 4:** Cứ xay 100 kg thóc thì được 70 kg gạo. Hỏi muốn có 350 kg gạo thì phải xay bao nhiêu kilôgam thóc?
+
+**Bài 5:** Hai thanh sắt và chì có cùng thể tích. Khối lượng của thanh sắt và chì tỉ lệ thuận với khối lượng riêng của chúng (sắt: $7.8 \text{ g/cm}^3$, chì: $11.3 \text{ g/cm}^3$). Biết thanh chì nặng hơn thanh sắt 70g. Tính khối lượng của mỗi thanh.
+
+**Bài 6:** Chia số 180 thành 3 phần tỉ lệ thuận với 2; 3; 4. Tìm các phần đó.
+
+**Bài 7:** Chu vi của một mảnh đất hình chữ nhật là 60m. Biết tỉ số giữa hai cạnh của hình chữ nhật là $\dfrac{2}{3}$. Tính diện tích mảnh đất.
+
+**Bài 8:** Ba người A, B, C cùng góp vốn mở một cửa hàng theo tỉ lệ 2 : 3 : 5. Cuối năm cửa hàng lãi 300 triệu đồng. Hỏi mỗi người nhận được bao nhiêu tiền lãi (biết tiền lãi chia tỉ lệ thuận với tiền vốn)?
+
+**Bài 9:** Một ô tô chạy từ A đến B với vận tốc 60 km/h hết 2 giờ. Nếu ô tô đó chạy với vận tốc 40 km/h thì quãng đường đi được trong 3 giờ là bao nhiêu? (Gợi ý: Quãng đường tỉ lệ thuận với thời gian).
+
+**Bài 10:** Số tiền thanh toán tiền điện của 3 gia đình A, B, C tỉ lệ thuận với 4, 5, 7. Biết nhà C trả nhiều hơn nhà A là 150 nghìn đồng. Hỏi tổng số tiền điện của cả 3 gia đình là bao nhiêu?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:** a) $y = 4x$; b) $x = \dfrac{1}{4} y$ (hệ số là $\dfrac{1}{4}$)
+
+**Bài 2:** a) $k = -3$; b) Với $x=2 \Rightarrow y=-6$; với $x=-3 \Rightarrow y=9$
+
+**Bài 3:** $\dfrac{y_1}{4} = \dfrac{y_2}{6} = \dfrac{y_1+y_2}{10} = 3 \Rightarrow y_1=12$. Do đó $k = \dfrac{12}{4} = 3$. Công thức: $y = 3x$.
+
+**Bài 4:** $100 : 70 = x : 350 \Rightarrow x = 500$ kg thóc.
+
+**Bài 5:** $\dfrac{m_s}{7.8} = \dfrac{m_c}{11.3} = \dfrac{m_c - m_s}{3.5} = \dfrac{70}{3.5} = 20$. Sắt: 156g, Chì: 226g.
+
+**Bài 6:** $\dfrac{x}{2} = \dfrac{y}{3} = \dfrac{z}{4} = \dfrac{180}{9} = 20$. Các phần là: 40; 60; 80.
+
+**Bài 7:** Nửa chu vi là 30m. Cạnh dài là 18m, cạnh ngắn là 12m. Diện tích là $216 \text{ m}^2$.
+
+**Bài 8:** Tiền lãi chia theo $2:3:5$, tổng bằng 300 triệu. A nhận 60 tr, B nhận 90 tr, C nhận 150 tr.
+
+**Bài 9:** Vận tốc $v=40, t=3 \Rightarrow S = v \cdot t = 120$ km. (Hoặc quãng đường tỉ lệ thuận với thời gian khi $v$ không đổi, nhưng ở đây $v$ đổi. Bài toán cần thận trọng, quãng đường = 120 km).
+
+**Bài 10:** $\dfrac{A}{4} = \dfrac{B}{5} = \dfrac{C}{7} = \dfrac{C - A}{3} = \dfrac{150}{3} = 50$. Tổng = $(4+5+7) \cdot 50 = 800$ nghìn đồng.
+
+</div>
+</details>

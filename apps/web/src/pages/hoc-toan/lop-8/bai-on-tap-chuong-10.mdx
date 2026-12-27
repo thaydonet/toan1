@@ -1,0 +1,368 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài Ôn tập Chương 10: Một số hình khối trong thực tiễn"
+description: "Tổng hợp toàn bộ kiến thức Hình chóp tam giác đều, Hình chóp tứ giác đều, diện tích xung quanh, diện tích toàn phần và thể tích các khối chóp - Toán 8 KNTT Chương 10"
+grade: "Lớp 8"
+chapter: "Chương 10: Một số hình khối trong thực tiễn"
+currentSlug: "lop8/bai-on-tap-chuong-10"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong10Interactive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong10Interactive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Diện tích xung quanh $S_{xq}$ của hình chóp đều (tam giác đều hoặc tứ giác đều) được tính theo công thức nào?",
+    option_a: "$S_{xq} = p \\cdot d$",
+    option_b: "$S_{xq} = 2p \\cdot d$",
+    option_c: "$S_{xq} = \\dfrac{1}{2} p \\cdot d$",
+    option_d: "$S_{xq} = p^2 \\cdot d$",
+    correct_option: "A",
+    explanation: "$S_{xq} = p \\cdot d$ (tích của nửa chu vi đáy $p$ và trung đoạn $d$).",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Công thức tính thể tích $V$ của hình chóp đều có diện tích đáy $S_{đáy}$ và chiều cao $h$ là:",
+    option_a: "$V = \\dfrac{1}{3} S_{đáy} \\cdot h$",
+    option_b: "$V = S_{đáy} \\cdot h$",
+    option_c: "$V = \\dfrac{1}{2} S_{đáy} \\cdot h$",
+    option_d: "$V = 3 S_{đáy} \\cdot h$",
+    correct_option: "A",
+    explanation: "Thể tích khối chóp bằng 1/3 diện tích đáy nhân chiều cao.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Mặt đáy của hình chóp tam giác đều và hình chóp tứ giác đều lần lượt là những hình gì?",
+    option_a: "Tam giác đều và Hình vuông",
+    option_b: "Tam giác vuông và Hình chữ nhật",
+    option_c: "Tam giác cân và Hình thoi",
+    option_d: "Tam giác đều và Hình chữ nhật",
+    correct_option: "A",
+    explanation: "Chóp tam giác đều có đáy tam giác đều, chóp tứ giác đều có đáy hình vuông.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Các mặt bên của hình chóp đều (tam giác đều hoặc tứ giác đều) là những hình gì?",
+    option_a: "Các tam giác cân bằng nhau",
+    option_b: "Các tam giác vuông",
+    option_c: "Các hình chữ nhật",
+    option_d: "Các hình vuông",
+    correct_option: "A",
+    explanation: "Tất cả các mặt bên là các tam giác cân bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình chóp tam giác đều có $S_{đáy} = 15\\text{ cm}^2$ và $h = 6\\text{ cm}$. Thể tích hình chóp bằng:",
+    option_a: "$30\\text{ cm}^3$",
+    option_b: "$90\\text{ cm}^3$",
+    option_c: "$45\\text{ cm}^3$",
+    option_d: "$15\\text{ cm}^3$",
+    correct_option: "A",
+    explanation: "$V = \\dfrac{1}{3} \\cdot 15 \\cdot 6 = 30\\text{ cm}^3$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những phát biểu nào sau đây ĐÚNG về các khối hình không gian?",
+    option_a: "Thể tích khối chóp bằng $\\dfrac{1}{3}$ thể tích khối lăng trụ có cùng diện tích đáy và chiều cao",
+    option_b: "Trung đoạn $d$ là đường cao của mặt bên xuất phát từ đỉnh chóp",
+    option_c: "Hình chóp tứ giác đều có 5 mặt, 5 đỉnh, 8 cạnh",
+    option_d: "Mặt bên hình chóp đều là tam giác đều",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng. D sai vì mặt bên chỉ là tam giác cân (chỉ đều khi bài cho đặc biệt).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hình chóp tứ giác đều có cạnh đáy $a = 6\\text{ cm}$ và chiều cao $h = 10\\text{ cm}$. Tính thể tích $V$ (cm³).",
+    correct_option: "120",
+    explanation: "$V = \\dfrac{1}{3} \\cdot 6^2 \\cdot 10 = \\dfrac{1}{3} \\cdot 36 \\cdot 10 = 120\\text{ cm}^3$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho hình chóp tứ giác đều có cạnh đáy $a = 8$ cm, trung đoạn $d = 5$ cm. Diện tích xung quanh $S_{xq}$ bằng:",
+    option_a: "$80\\text{ cm}^2$",
+    option_b: "$160\\text{ cm}^2$",
+    option_c: "$40\\text{ cm}^2$",
+    option_d: "$100\\text{ cm}^2$",
+    correct_option: "A",
+    explanation: "$p = 2 \\times 8 = 16 \\Rightarrow S_{xq} = 16 \\times 5 = 80\\text{ cm}^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Mô hình Kim tự tháp Ai Cập là ứng dụng thực tế nổi tiếng của khối hình nào?",
+    option_a: "Hình chóp tứ giác đều",
+    option_b: "Hình chóp tam giác đều",
+    option_c: "Hình lập phương",
+    option_d: "Hình lăng trụ đứng",
+    correct_option: "A",
+    explanation: "Kim tự tháp Ai Cập là hình chóp tứ giác đều.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình chóp tam giác đều có tất cả bao nhiêu cạnh?",
+    option_a: "6 cạnh",
+    option_b: "8 cạnh",
+    option_c: "4 cạnh",
+    option_d: "5 cạnh",
+    correct_option: "A",
+    explanation: "Chóp tam giác đều có 3 cạnh đáy + 3 cạnh bên = 6 cạnh.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Ôn tập hệ thống kiến thức Chương 10
+
+Chương 10 trang bị kiến thức nền tảng về **Hình học Không gian Trực quan**: Từ cấu trúc các yếu tố Đỉnh - Cạnh - Mặt của **Hình chóp tam giác đều** và **Hình chóp tứ giác đều**, đến các công thức tính toán diện tích xung quanh $S_{xq} = p \cdot d$ và thể tích $V = \dfrac{1}{3} S_{đáy} \cdot h$. Cùng ôn tập lại toàn bộ nhé!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Sơ đồ tư duy & Bảng tổng hợp công thức
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="600" height="320" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+  <rect x="180" y="10" width="240" height="40" rx="8" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="300" y="35" text-anchor="middle" font-size="15" font-weight="bold" fill="white">CHƯƠNG 10: CÁC KHỐI HÌNH CHÓP ĐỀU</text>
+
+  <line x1="300" y1="50" x2="150" y2="100" stroke="#475569" stroke-width="2"/>
+  <line x1="300" y1="50" x2="450" y2="100" stroke="#475569" stroke-width="2"/>
+
+  <rect x="30" y="100" width="240" height="180" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="150" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">1. CHÓP TAM GIÁC ĐỀU</text>
+  <text x="45" y="155" font-size="12" fill="#1e3a8a">• Đáy: Tam giác đều</text>
+  <text x="45" y="180" font-size="12" fill="#1e3a8a">• 3 mặt bên: Tam giác cân bằng nhau</text>
+  <text x="45" y="205" font-size="12" fill="#1e3a8a">• 4 mặt, 4 đỉnh, 6 cạnh</text>
+  <text x="45" y="230" font-size="12" fill="#1e3a8a">• S_xq = p · d (p = 3a/2)</text>
+
+  <rect x="330" y="100" width="240" height="180" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="450" y="125" text-anchor="middle" font-size="14" font-weight="bold" fill="#166534">2. CHÓP TỨ GIÁC ĐỀU</text>
+  <text x="345" y="155" font-size="12" fill="#14532d">• Đáy: Hình vuông</text>
+  <text x="345" y="180" font-size="12" fill="#14532d">• 4 mặt bên: Tam giác cân bằng nhau</text>
+  <text x="345" y="205" font-size="12" fill="#14532d">• 5 mặt, 5 đỉnh, 8 cạnh</text>
+  <text x="345" y="230" font-size="12" fill="#14532d">• S_xq = p · d = 2ad | V = a²h / 3</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ tư duy Kiến thức Chương 10: Khối hình chóp đều</em></p>
+</div>
+
+---
+
+#### 1. Bảng so sánh Hình chóp tam giác đều và Hình chóp tứ giác đều
+
+| Tiêu chí | Hình chóp tam giác đều | Hình chóp tứ giác đều |
+| :--- | :--- | :--- |
+| **Mặt đáy** | Tam giác đều | Hình vuông |
+| **Mặt bên** | 3 tam giác cân bằng nhau | 4 tam giác cân bằng nhau |
+| **Số Đỉnh - Mặt - Cạnh** | 4 đỉnh, 4 mặt, 6 cạnh | 5 đỉnh, 5 mặt, 8 cạnh |
+| **Nửa chu vi đáy $p$** | $p = \dfrac{3a}{2}$ | $p = 2a$ |
+| **Diện tích xung quanh $S_{xq}$** | $S_{xq} = p \cdot d = \dfrac{3a \cdot d}{2}$ | $S_{xq} = p \cdot d = 2a \cdot d$ |
+| **Thể tích $V$** | $V = \dfrac{1}{3} S_{\Delta \text{đều}} \cdot h = \dfrac{a^2\sqrt{3} \cdot h}{12}$ | $V = \dfrac{1}{3} S_{\text{vuông}} \cdot h = \dfrac{1}{3} a^2 \cdot h$ |
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Thử thách tổng hợp Ôn tập Chương 10</h3>
+
+<OnTapChuong10Interactive client:load />
+
+</LuyenTap>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Thiết kế chóp đèn trang trí khuôn viên biệt thự):** Người ta xây một cụm gồm 2 chóp đèn chiếu sáng: 1 chóp tam giác đều (cạnh đáy $1$m, trung đoạn $1.5$m) và 1 chóp tứ giác đều (cạnh đáy $1$m, trung đoạn $1.5$m).
+
+a) Tính tổng diện tích kính bao quanh 2 chóp đèn.  
+b) Tính thể tích không khí bên trong cả 2 chóp đèn biết chiều cao chóp tam giác là $1.2$m (diện tích đáy $0.43$ m²) và chiều cao chóp tứ giác là $1.2$m.
+
+**Lời giải:**  
+a) $S_{xq1} = \dfrac{3 \times 1}{2} \times 1.5 = 2.25$ m².  
+$S_{xq2} = (2 \times 1) \times 1.5 = 3$ m².  
+Tổng diện tích kính $= 2.25 + 3 = 5.25$ m².  
+b) $V_1 = \dfrac{1}{3} \times 0.43 \times 1.2 = 0.172$ m³.  
+$V_2 = \dfrac{1}{3} \times 1^2 \times 1.2 = 0.4$ m³.  
+Tổng thể tích $= 0.172 + 0.4 = 0.572$ m³.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Chóp tam giác đều**: Đáy tam giác đều, 4 mặt, 6 cạnh, $S_{xq} = p \cdot d$.
+- **Chóp tứ giác đều**: Đáy hình vuông, 5 mặt, 8 cạnh, $S_{xq} = 2ad$.
+- **Thể tích chung**: $V = \dfrac{1}{3} S_{đáy} \cdot h$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Ôn tập Hình chóp tam giác đều):**
+
+a) Nêu định nghĩa và cấu trúc các mặt của hình chóp tam giác đều.  
+b) Tính diện tích xung quanh của hình chóp tam giác đều có cạnh đáy $8$ cm, trung đoạn $10$ cm.  
+c) Tính thể tích của hình chóp tam giác đều có diện tích đáy $21$ cm², chiều cao $h = 8$ cm.  
+d) Cho hình chóp tam giác đều có $S_{xq} = 105$ cm², trung đoạn $d = 7$ cm. Tính cạnh đáy.  
+e) Cho hình chóp tam giác đều có thể tích $V = 60$ cm³, chiều cao $h = 9$ cm. Tính diện tích đáy.  
+f) Tính diện tích toàn phần của hình chóp tam giác đều có $S_{xq} = 75$ cm² và diện tích đáy $S = 20$ cm².
+
+**Bài 2 (Dễ — Ôn tập Hình chóp tứ giác đều):**
+
+a) Nêu định nghĩa và cấu trúc các mặt của hình chóp tứ giác đều.  
+b) Tính diện tích xung quanh của hình chóp tứ giác đều có cạnh đáy $6$ cm, trung đoạn $9$ cm.  
+c) Tính thể tích của hình chóp tứ giác đều có cạnh đáy $5$ cm, chiều cao $h = 12$ cm.  
+d) Cho hình chóp tứ giác đều có $S_{xq} = 160$ cm², cạnh đáy $a = 8$ cm. Tính trung đoạn $d$.  
+e) Cho hình chóp tứ giác đều có thể tích $V = 200$ cm³, chiều cao $h = 6$ cm. Tính cạnh đáy.  
+f) Tính diện tích toàn phần của hình chóp tứ giác đều có cạnh đáy $10$ cm, trung đoạn $12$ cm.
+
+**Bài 3 (Trung bình — Tam giác vuông Pythagore trong hình chóp):**
+
+a) Cho hình chóp tam giác đều $S.ABC$ có cạnh đáy $a = 6$ cm, cạnh bên $b = 5$ cm. Tính trung đoạn $d = SM$.  
+b) Cho hình chóp tứ giác đều $S.ABCD$ có cạnh đáy $a = 10$ cm, trung đoạn $d = 13$ cm. Tính chiều cao $h = SH$.  
+c) Cho hình chóp tứ giác đều $S.ABCD$ có cạnh bên $b = 10$ cm, chiều cao $h = 8$ cm. Tính bán kính $HA$ và cạnh đáy $a$.  
+d) Cho hình chóp tứ giác đều $S.ABCD$ có cạnh đáy $a = 12$ cm, chiều cao $h = 8$ cm. Tính trung đoạn $d$ và diện tích xung quanh.  
+e) Tính thể tích hình chóp tứ giác đều ở câu d.  
+f) Tính diện tích toàn phần hình chóp tứ giác đều ở câu d.
+
+**Bài 4 (Trung bình — So sánh hai khối hình):** Cho một hình lập phương và một hình chóp tứ giác đều cùng có cạnh đáy bằng $a = 6$ cm và chiều cao $h = 6$ cm.
+
+a) Tính thể tích hình lập phương.  
+b) Tính thể tích hình chóp tứ giác đều.  
+c) Tính tỉ số thể tích của hình chóp tứ giác đều và hình lập phương.
+
+**Bài 5 (Trung bình — Bánh ú / Hộp quà chóp đều):** Người ta làm một hộp quà dạng hình chóp tứ giác đều cạnh đáy $10$ cm, trung đoạn $12$ cm.
+
+a) Tính diện tích giấy bìa cứng cần dùng làm xung quanh 4 mặt bên của hộp quà.  
+b) Nếu diện tích đáy là $100$ cm² thì diện tích bìa toàn phần bằng bao nhiêu?  
+c) Người ta làm 100 hộp quà như vậy. Tính tổng diện tích bìa toàn phần cần dùng (m²).
+
+**Bài 6 (Khá — Mái chóp nhà rông / nhà sàn):** Mái nhà rông Tây Nguyên có dạng hình chóp tứ giác đều cạnh đáy $6$m, chiều cao $4$m.
+
+a) Tính trung đoạn $d$ của mái nhà rông.  
+b) Tính diện tích mái lợp lá xung quanh.  
+c) Tính thể tích không khí chứa trong phần mái nhà rông.
+
+**Bài 7 (Khá — Mối liên hệ các thông số hình chóp đều):** Cho hình chóp tứ giác đều $S.ABCD$ có diện tích xung quanh $S_{xq} = 240$ cm², trung đoạn $d = 12$ cm.
+
+a) Tính cạnh đáy $a$ của hình chóp.  
+b) Tính chiều cao $h$ của hình chóp.  
+c) Tính thể tích $V$ của hình chóp.
+
+**Bài 8 (Khá - Nâng cao — Đèn chóp trang trí pha lê):** Một chao đèn pha lê dạng hình chóp tam giác đều có cạnh đáy $20$ cm, trung đoạn $25$ cm.
+
+a) Tính diện tích pha lê xung quanh.  
+b) Biết 1 cm² pha lê có giá $2.500$ đồng. Tính tiền mua pha lê cho chao đèn.
+
+**Bài 9 (Ứng dụng thực tế 1 — Mô hình Kim tự tháp kính Louvre):** Bảo tàng Louvre (Pháp) dựng mô hình Kim tự tháp bằng kính hình chóp tứ giác đều có cạnh đáy $34$m, chiều cao $21.6$m.
+
+a) Tính thể tích không khí bên trong Kim tự tháp Louvre.  
+b) Tính trung đoạn $d$ và diện tích kính lợp xung quanh.
+
+**Bài 10 (Ứng dụng thực tế 2 — Đúc bệ bê tông chân cầu chóp tứ giác):** Đúc một bệ bê tông hình chóp tứ giác đều có cạnh đáy $3$m, chiều cao $2$m.
+
+a) Tính thể tích bê tông cần dùng để đúc bệ móng.  
+b) Giá 1 m³ bê tông tươi là $1.200.000$ đồng. Tính tổng chi phí bê tông cho 4 bệ móng như vậy.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) 4 mặt (đáy tam giác đều, 3 mặt bên tam giác cân), 4 đỉnh, 6 cạnh.
+b) $p = 12 \Rightarrow S_{xq} = 12 \times 10 = 120$ cm².
+c) $V = \dfrac{1}{3} \times 21 \times 8 = 56$ cm³.
+d) $p = \dfrac{105}{7} = 15 \Rightarrow$ Cạnh đáy $a = \dfrac{2 \times 15}{3} = 10$ cm.
+e) $S_{đáy} = \dfrac{3V}{h} = \dfrac{180}{9} = 20$ cm².
+f) $S_{tp} = 75 + 20 = 95$ cm².
+
+**Bài 2:**
+a) 5 mặt (đáy hình vuông, 4 mặt bên tam giác cân), 5 đỉnh, 8 cạnh.
+b) $p = 2 \times 6 = 12 \Rightarrow S_{xq} = 12 \times 9 = 108$ cm².
+c) $V = \dfrac{1}{3} \times 25 \times 12 = 100$ cm³.
+d) $2(8) \times d = 160 \Rightarrow 16d = 160 \Rightarrow d = 10$ cm.
+e) $a^2 = \dfrac{3V}{h} = \dfrac{600}{6} = 100 \Rightarrow a = 10$ cm.
+f) $S_{xq} = 2(10)(12) = 240$ cm² $\Rightarrow S_{tp} = 240 + 100 = 340$ cm².
+
+**Bài 3:**
+a) $AM = 3 \Rightarrow d = \sqrt{5^2 - 3^2} = 4$ cm.
+b) $HM = 5 \Rightarrow h = \sqrt{13^2 - 5^2} = 12$ cm.
+c) $HA = \sqrt{10^2 - 8^2} = 6 \Rightarrow$ Đường chéo $AC = 12 \Rightarrow a = \dfrac{12}{\sqrt{2}} = 6\sqrt{2}$ cm.
+d) $HM = 6 \Rightarrow d = \sqrt{8^2 + 6^2} = 10$ cm. $S_{xq} = 2(12)(10) = 240$ cm².
+e) $V = \dfrac{1}{3} \times 144 \times 8 = 384$ cm³.
+f) $S_{tp} = 240 + 144 = 384$ cm².
+
+**Bài 4:**
+a) $V_{\text{hộp}} = 6^3 = 216$ cm³.
+b) $V_{\text{chóp}} = \dfrac{1}{3} \times 36 \times 6 = 72$ cm³.
+c) Tỉ số thể tích $= \dfrac{72}{216} = \dfrac{1}{3}$.
+
+**Bài 5:**
+a) $S_{xq} = 2(10)(12) = 240$ cm².
+b) $S_{tp} = 240 + 100 = 340$ cm².
+c) Tổng diện tích cho 100 hộp $= 100 \times 340 = 34.000$ cm² $= 3.4$ m².
+
+**Bài 6:**
+a) $HM = 3 \Rightarrow d = \sqrt{4^2 + 3^2} = 5$m.
+b) $S_{xq} = 2(6)(5) = 60$ m².
+c) $V = \dfrac{1}{3} \times 36 \times 4 = 48$ m³.
+
+**Bài 7:**
+a) $2ad = 240 \Rightarrow 24a = 240 \Rightarrow a = 10$ cm.
+b) $HM = 5 \Rightarrow h = \sqrt{12^2 - 5^2} = \sqrt{119} \approx 10.91$ cm.
+c) $V = \dfrac{1}{3} \times 100 \times \sqrt{119} \approx 363.63$ cm³.
+
+**Bài 8:**
+a) $p = \dfrac{3 \times 20}{2} = 30 \Rightarrow S_{xq} = 30 \times 25 = 750$ cm².
+b) Chi phí $= 750 \times 2.500 = 1.875.000$ đồng.
+
+**Bài 9:**
+a) $V = \dfrac{1}{3} \times 34^2 \times 21.6 = \dfrac{1}{3} \times 1.156 \times 21.6 = 8.323.2$ m³.
+b) $HM = 17 \Rightarrow d = \sqrt{21.6^2 + 17^2} = \sqrt{466.56 + 289} = \sqrt{755.56} \approx 27.49$m.  
+$S_{xq} = 2 \times 34 \times 27.49 = 1.869.32$ m².
+
+**Bài 10:**
+a) $V = \dfrac{1}{3} \times 3^2 \times 2 = 6$ m³.
+b) Tổng chi phí cho 4 bệ $= 4 \times (6 \times 1.200.000) = 4 \times 7.200.000 = 28.800.000$ đồng.
+
+</div>
+</details>

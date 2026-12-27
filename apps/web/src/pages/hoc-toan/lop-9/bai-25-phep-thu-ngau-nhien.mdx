@@ -1,0 +1,520 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 25: Phép thử ngẫu nhiên và không gian mẫu"
+description: "Khái niệm phép thử ngẫu nhiên, không gian mẫu, biến cố và cách liệt kê các kết quả có thể xảy ra - Toán 9 KNTT Chương 8"
+grade: "Lớp 9"
+chapter: "Chương VIII: Xác suất của biến cố trong một số mô hình xác suất đơn giản"
+currentSlug: "lop9/bai-25-phep-thu-ngau-nhien"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import ProbabilitySimulator from '../../../components/hoc-toan/thcs/interactive/ProbabilitySimulator';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Phép thử ngẫu nhiên là một thí nghiệm hay hành động mà:",
+    option_a: "Biết trước chính xác kết quả nào sẽ xảy ra",
+    option_b: "Không biết trước kết quả nào sẽ xảy ra, nhưng biết tập hợp tất cả các kết quả có thể xảy ra",
+    option_c: "Không thể xảy ra bất kỳ kết quả nào",
+    option_d: "Kết quả luôn luôn cố định một đáp án",
+    correct_option: "B",
+    explanation: "Phép thử ngẫu nhiên là một hành động mà ta không đoán trước được kết quả, nhưng biết đầy đủ tất cả các kết quả có thể có.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tập hợp tất cả các kết quả có thể xảy ra của một phép thử ngẫu nhiên được gọi là gì?",
+    option_a: "Không gian mẫu (ký hiệu $\\Omega$)",
+    option_b: "Biến cố chắc chắn",
+    option_c: "Biến cố không thể",
+    option_d: "Tần số tương đối",
+    correct_option: "A",
+    explanation: "Không gian mẫu (ký hiệu $\\Omega$ - đọc là Ô-mê-ga) là tập hợp tất cả các kết quả có thể xảy ra của phép thử.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Gieo một con xúc xắc cân đối và đồng chất 6 mặt. Số phần tử của không gian mẫu $n(\\Omega)$ là:",
+    option_a: "2",
+    option_b: "6",
+    option_c: "12",
+    option_d: "36",
+    correct_option: "B",
+    explanation: "Không gian mẫu $\\Omega = \\{1; 2; 3; 4; 5; 6\\}$. Số phần tử $n(\\Omega) = 6$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tung hai đồng xu cân đối đồng thời. Số phần tử của không gian mẫu $n(\\Omega)$ là:",
+    option_a: "2",
+    option_b: "4",
+    option_c: "6",
+    option_d: "8",
+    correct_option: "B",
+    explanation: "Các kết quả có thể là (S,S), (S,N), (N,S), (N,N). Số phần tử $n(\\Omega) = 4$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biến cố chắc chắn là biến cố có tập hợp các kết quả thuận lợi bằng:",
+    option_a: "Tập rỗng $\\emptyset$",
+    option_b: "Không gian mẫu $\\Omega$",
+    option_c: "Nửa không gian mẫu",
+    option_d: "Một phần tử duy nhất",
+    correct_option: "B",
+    explanation: "Biến cố chắc chắn luôn luôn xảy ra trong mỗi lần thực hiện phép thử và trùng với không gian mẫu $\\Omega$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Gieo một con xúc xắc. Biến cố $A$: 'Số chấm xuất hiện là số lẻ'. Các kết quả thuận lợi cho $A$ là:",
+    option_a: "$\\{1; 3; 5\\}$",
+    option_b: "$\\{2; 4; 6\\}$",
+    option_c: "$\\{1; 2; 3\\}$",
+    option_d: "$\\{4; 5; 6\\}$",
+    correct_option: "A",
+    explanation: "Các số lẻ từ 1 đến 6 là $1, 3, 5$. Tập kết quả thuận lợi cho $A$ là $\\{1; 3; 5\\}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những ví dụ nào sau đây là Phép thử ngẫu nhiên?",
+    option_a: "Rút ngẫu nhiên một lá bài từ bộ bài 52 lá",
+    option_b: "Tung một đồng xu 1000 đồng",
+    option_c: "Chọn ngẫu nhiên 1 học sinh trong danh sách 40 học sinh",
+    option_d: "Đo nhiệt độ sôi của nước tinh khiết ở 1 atm (kết quả chắc chắn 100°C)",
+    correct_option: "A,B,C",
+    explanation: "A, B, C là các phép thử ngẫu nhiên. D không phải vì kết quả đã biết trước cố định là 100°C.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Gieo hai con xúc xắc cân đối cùng lúc. Những khẳng định nào ĐÚNG?",
+    option_a: "Không gian mẫu có $n(\\Omega) = 36$ phần tử",
+    option_b: "Biến cố 'Tổng số chấm bằng 13' là biến cố không thể (tập rỗng $\\emptyset$)",
+    option_c: "Biến cố 'Tổng số chấm lớn hơn 1' là biến cố chắc chắn",
+    option_d: "Có 6 kết quả thuận lợi cho biến cố 'Hai con xúc xắc xuất hiện số chấm bằng nhau'",
+    correct_option: "A,B,C,D",
+    explanation: "Cả 4 khẳng định đều đúng chính xác theo lý thuyết xác suất.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Rút ngẫu nhiên 1 quả cầu từ một hộp chứa 5 quả cầu xanh và 3 quả cầu đỏ. Số phần tử n(Ω) của không gian mẫu bằng bao nhiêu?",
+    correct_option: "8",
+    explanation: "Tổng số quả cầu trong hộp là $5 + 3 = 8$. Số phần tử không gian mẫu $n(\\Omega) = 8$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Gieo một con xúc xắc. Số kết quả thuận lợi cho biến cố B: 'Số chấm chia hết cho 3' bằng bao nhiêu?",
+    correct_option: "2",
+    explanation: "Các số chấm chia hết cho 3 từ 1 đến 6 là 3 và 6. Số kết quả thuận lợi là 2.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">🎲 Trò Chơi Tung Đồng Xu & Khái Niệm Phép Thử Ngẫu Nhiên</h3>
+
+Khi trọng tài bóng đá tung một đồng xu để quyết định đội nào chọn sân, ai cũng biết mặt sấp (S) hoặc mặt ngửa (N) có thể xuất hiện, nhưng không ai dự đoán trước được 100% mặt nào sẽ xuất hiện ở lần tung đó!
+
+Hành động tung đồng xu, gieo xúc xắc, rút thăm trúng thưởng hay chọn ngẫu nhiên một mẫu sản phẩm trong dây chuyền sản xuất được gọi là **Phép thử ngẫu nhiên**.
+
+Tập hợp tất cả các kịch bản kết quả có thể xảy ra được gọi là **Không gian mẫu**!
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="420" height="170" viewBox="0 0 420 170" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Coin 1: Sấp */}
+  <g transform="translate(100, 85)">
+    <circle cx="0" cy="0" r="45" fill="#fef08a" stroke="#ca8a04" stroke-width="3"/>
+    <text x="0" y="8" font-size="24" font-weight="bold" fill="#a16207" text-anchor="middle">S</text>
+    <text x="0" y="62" font-size="12" font-weight="bold" fill="#854d0e" text-anchor="middle">Mặt Sấp (S)</text>
+  </g>
+
+  {/* OR Label */}
+  <text x="210" y="90" font-size="16" font-weight="bold" fill="#64748b" text-anchor="middle">hoặc</text>
+
+  {/* Coin 2: Ngửa */}
+  <g transform="translate(320, 85)">
+    <circle cx="0" cy="0" r="45" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+    <text x="0" y="8" font-size="24" font-weight="bold" fill="#0369a1" text-anchor="middle">N</text>
+    <text x="0" y="62" font-size="12" font-weight="bold" fill="#075985" text-anchor="middle">Mặt Ngửa (N)</text>
+  </g>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="dinh-nghia-phep-thu-khong-gian-mau">📖 1. Phép thử ngẫu nhiên và Không gian mẫu</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Phép thử ngẫu nhiên:**
+- Phép thử ngẫu nhiên (nói gọn là phép thử) là một thí nghiệm, một hành động hay một quá trình mà:
+  - Không đoán trước được kết quả nào sẽ xảy ra.
+  - Tuy nhiên, ta biết được **tập hợp tất cả các kết quả có thể xảy ra** của phép thử đó.
+
+**2. Không gian mẫu ($\Omega$):**
+- Tập hợp tất cả các kết quả có thể xảy ra của phép thử ngẫu nhiên gọi là **không gian mẫu**, ký hiệu là $\Omega$ (đọc là Ô-mê-ga).
+- Số phần tử của không gian mẫu được ký hiệu là $n(\Omega)$ hoặc $|\Omega|$.
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Phép thử & Không gian mẫu:**
+
+- **Ví dụ 1:** Xác định không gian mẫu của phép thử gieo một con xúc xắc cân đối 6 mặt.
+  - *Giải:* Các kết quả có thể xảy ra là xuất hiện mặt 1, 2, 3, 4, 5 hoặc 6 chấm.  
+    Không gian mẫu $\Omega = \{1; 2; 3; 4; 5; 6\}$. Số phần tử $n(\Omega) = 6$.
+
+- **Ví dụ 2:** Xác định không gian mẫu của phép thử tung hai đồng xu phân biệt đồng thời (đồng 1000đ và đồng 2000đ).
+  - *Giải:* Ký hiệu S là mặt sấp, N là mặt ngửa.  
+    Không gian mẫu $\Omega = \{(S, S); (S, N); (N, S); (N, N)\}$. Số phần tử $n(\Omega) = 4$.
+
+- **Ví dụ 3:** Rút ngẫu nhiên một tấm thẻ từ một hộp chứa 4 tấm thẻ được đánh số $10, 20, 30, 40$.
+  - *Giải:* Không gian mẫu $\Omega = \{10; 20; 30; 40\}$. Số phần tử $n(\Omega) = 4$.
+
+</div>
+
+<h3 id="bien-co-va-ket-qua-thuan-loi" style="margin-top:2rem;">📖 2. Biến cố và Kết quả Thuận lợi</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Biến cố:**
+- Một **biến cố** $A$ liên quan đến phép thử là một tập con của không gian mẫu $\Omega$ ($A \subset \Omega$).
+- Mỗi phần tử thuộc tập $A$ được gọi là một **kết quả thuận lợi** cho biến cố $A$.
+
+**2. Phân loại biến cố:**
+- **Biến cố ngẫu nhiên:** Có thể xảy ra hoặc không xảy ra tùy thuộc vào kết quả của phép thử.
+- **Biến cố chắc chắn:** Biến cố **luôn luôn xảy ra**, trùng với không gian mẫu $A = \Omega$.
+- **Biến cố không thể:** Biến cố **không bao giờ xảy ra**, là tập rỗng $A = \emptyset$.
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Biến cố & Kết quả thuận lợi:**
+
+- **Ví dụ 1:** Gieo một con xúc xắc 6 mặt. Xét các biến cố:  
+  - $A$: "Số chấm xuất hiện là số chẵn" $\Rightarrow A = \{2; 4; 6\}$, số kết quả thuận lợi là $n(A) = 3$.  
+  - $B$: "Số chấm xuất hiện nhỏ hơn 7" $\Rightarrow B = \{1; 2; 3; 4; 5; 6\} = \Omega \Rightarrow B$ là **biến cố chắc chắn**.  
+  - $C$: "Số chấm xuất hiện lớn hơn 6" $\Rightarrow C = \emptyset \Rightarrow C$ là **biến cố không thể**.
+
+- **Ví dụ 2:** Tung hai đồng xu cân đối. Xét biến cố $D$: "Có ít nhất một đồng xu xuất hiện mặt sấp".
+  - *Giải:* Các kết quả thuận lợi cho $D$ là: $(S, S), (S, N), (N, S)$.  
+    Tập hợp $D = \{(S, S); (S, N); (N, S)\}$, số kết quả thuận lợi $n(D) = 3$.
+
+- **Ví dụ 3:** Chọn ngẫu nhiên một số từ tập các số tự nhiên có 1 chữ số. Xét biến cố $E$: "Số được chọn là số nguyên tố".
+  - *Giải:* Không gian mẫu $\Omega = \{0; 1; 2; 3; 4; 5; 6; 7; 8; 9\} \Rightarrow n(\Omega) = 10$.  
+    Các số nguyên tố nhỏ hơn 10 là $2, 3, 5, 7 \Rightarrow E = \{2; 3; 5; 7\}$, số kết quả thuận lợi $n(E) = 4$.
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Xác định và Liệt kê các phần tử của Không gian mẫu**
+- **Phương pháp:** Sử dụng phương pháp đếm trực tiếp, sơ đồ cây (Tree diagram) hoặc bảng tọa độ hai chiều để không bỏ sót hay lặp lại kết quả.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Tung 3 đồng xu cân đối đồng thời. Liệt kê các phần tử của không gian mẫu $\Omega$.
+  - *Lời giải:* $\Omega = \{(S,S,S); (S,S,N); (S,N,S); (S,N,N); (N,S,S); (N,S,N); (N,N,S); (N,N,N)\}$.  
+    Số phần tử $n(\Omega) = 2^3 = 8$.
+
+- **Ví dụ 2:** Gieo hai con xúc xắc 6 mặt đồng thời. Có bao nhiêu phần tử trong không gian mẫu $\Omega$?
+  - *Lời giải:* Mỗi con xúc xắc có 6 kết quả. Số phần tử không gian mẫu $n(\Omega) = 6 \times 6 = 36$.
+
+- **Ví dụ 3:** Chọn ngẫu nhiên 2 học sinh từ nhóm 3 học sinh $A, B, C$. Liệt kê không gian mẫu.
+  - *Lời giải:* $\Omega = \{(A, B); (A, C); (B, C)\}$. Số phần tử $n(\Omega) = 3$.
+
+</div>
+
+#### **Dạng 2: Xác định các Kết quả Thuận lợi cho một Biến cố**
+- **Phương pháp:** Tìm các phần tử của $\Omega$ thỏa mãn tính chất đặc trưng của biến cố $A$, từ đó đếm số phần tử $n(A)$.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Gieo hai con xúc xắc. Liệt kê kết quả thuận lợi cho biến cố $K$: "Tổng số chấm xuất hiện trên hai con xúc xắc bằng 8".
+  - *Lời giải:* $K = \{(2, 6); (3, 5); (4, 4); (5, 3); (6, 2)\}$. Số kết quả thuận lợi $n(K) = 5$.
+
+- **Ví dụ 2:** Rút ngẫu nhiên một con bài từ bộ bài tây 52 lá. Tìm số kết quả thuận lợi cho biến cố $H$: "Rút được lá bài màu đỏ".
+  - *Lời giải:* Bộ bài có 13 lá Cơ và 13 lá Rô màu đỏ. Số kết quả thuận lợi $n(H) = 13 + 13 = 26$.
+
+- **Ví dụ 3:** Chọn ngẫu nhiên một số tự nhiên có 2 chữ số. Tìm số kết quả thuận lợi cho biến cố $M$: "Số được chọn chia hết cho 10".
+  - *Lời giải:* Các số tự nhiên có 2 chữ số chia hết cho 10 là: $10, 20, 30, 40, 50, 60, 70, 80, 90$.  
+    Số kết quả thuận lợi $n(M) = 9$.
+
+</div>
+
+#### **Dạng 3: Phân loại Biến cố Chắc chắn, Khống thể và Ngẫu nhiên**
+- **Phương pháp:** 
+  - $n(A) = n(\Omega) \Rightarrow$ Chắc chắn.
+  - $n(A) = 0 \Rightarrow$ Không thể.
+  - $0 < n(A) < n(\Omega) \Rightarrow$ Ngẫu nhiên.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Trong một hộp có 5 quả bóng màu đỏ. Rút ngẫu nhiên 1 quả bóng. Phân loại biến cố "Rút được quả bóng màu đỏ".
+  - *Lời giải:* Vì tất cả quả bóng trong hộp đều là màu đỏ nên biến cố này luôn luôn xảy ra $\Rightarrow$ đây là **Biến cố chắc chắn**.
+
+- **Ví dụ 2:** Phân loại biến cố "Rút được quả bóng màu xanh" từ hộp bóng ở Ví dụ 1.
+  - *Lời giải:* Hộp không có bóng xanh $\Rightarrow$ đây là **Biến cố không thể**.
+
+- **Ví dụ 3:** Gieo một con xúc xắc. Phân loại biến cố $X$: "Số chấm xuất hiện là số lẻ".
+  - *Lời giải:* Số chấm có thể là $1, 3, 5$ (xảy ra) hoặc $2, 4, 6$ (không xảy ra) $\Rightarrow X$ là **Biến cố ngẫu nhiên**.
+
+</div>
+
+#### **Dạng 4: Sử dụng Sơ đồ cây (Tree Diagram) đếm kết quả**
+- **Phương pháp:** Dựng các nhánh sơ đồ từ giai đoạn 1 đến giai đoạn 2 để liệt kê có hệ thống.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Một thực đơn gồm 2 món chính (Gà, Cá) và 3 món tráng miệng (Táo, Cam, Chuối). Dùng sơ đồ cây để tính số cách chọn một bữa ăn gồm 1 món chính và 1 món tráng miệng.
+  - *Lời giải:* 
+    - Nhánh 1 (Gà): Gà-Táo, Gà-Cam, Gà-Chuối (3 cách).
+    - Nhánh 2 (Cá): Cá-Táo, Cá-Cam, Cá-Chuối (3 cách).  
+    Tổng số cách chọn $n(\Omega) = 2 \times 3 = 6$ cách.
+
+- **Ví dụ 2:** Bạn An có 3 áo màu (Xanh, Đỏ, Vàng) và 2 quần (Đen, Trắng). Có bao nhiêu trang phục gồm 1 áo và 1 quần?
+  - *Lời giải:* Số kết quả $n(\Omega) = 3 \times 2 = 6$ trang phục.
+
+- **Ví dụ 3:** Tung một đồng xu và gieo một con xúc xắc. Tính số phần tử không gian mẫu.
+  - *Lời giải:* Đồng xu có 2 kết quả (S, N). Xúc xắc có 6 kết quả (1 đến 6).  
+    Số phần tử $n(\Omega) = 2 \times 6 = 12$.
+
+</div>
+
+#### **Dạng 5: Bài toán Phép thử Thực tế trong Đời sống & Trò chơi**
+- **Phương pháp:** Chuyển tình huống trò chơi/thực tế thành mô hình phép thử và không gian mẫu.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1 (Xổ số kiến thiết):** Chọn ngẫu nhiên một vé số có 2 chữ số hàng đơn vị và hàng chục. Có bao nhiêu vé số khác nhau?
+  - *Lời giải:* Mỗi chữ số có 10 khả năng từ 0 đến 9.  
+    Số phần tử không gian mẫu $n(\Omega) = 10 \times 10 = 100$ vé số (từ 00 đến 99).
+
+- **Ví dụ 2 (Kiểm tra sản phẩm):** Kiểm tra ngẫu nhiên 2 sản phẩm từ một lô hàng. Gọi T là sản phẩm tốt, L là sản phẩm lỗi. Liệt kê các kết quả không gian mẫu.
+  - *Lời giải:* $\Omega = \{(T, T); (T, L); (L, T); (L, L)\}$. $n(\Omega) = 4$.
+
+- **Ví dụ 3 (Trò chơi Bốc thăm):** Hộp A chứa 2 thẻ xanh (X1, X2). Hộp B chứa 2 thẻ đỏ (Đ1, Đ2). Rút ngẫu nhiên từ mỗi hộp 1 thẻ. Liệt kê các kết quả.
+  - *Lời giải:* $\Omega = \{(X1, Đ1); (X1, Đ2); (X2, Đ1); (X2, Đ2)\}$. $n(\Omega) = 4$.
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Quy Trình Bốc Thăm Thi Đấu Thể Thao):**  
+Trong một giải bóng đá học sinh THCS có 4 đội $A, B, C, D$. Ban tổ chức tiến hành bốc thăm chia 4 đội thành 2 cặp thi đấu bán kết.  
+a) Xác định số phần tử không gian mẫu của các cặp đấu bán kết có thể có.  
+b) Liệt kê các kết quả thuận lợi cho biến cố $M$: "Đội A thi đấu bán kết với đội B".
+
+**Bài toán 2 (Kiểm Tra Đảm Bảo Chất Lượng Nhà Máy - QA/QC):**  
+Một kỹ sư kiểm định lấy ngẫu nhiên 3 linh kiện điện tử trong dây chuyền sản xuất để kiểm tra.  
+a) Viết tập hợp không gian mẫu $\Omega$ (dùng ký hiệu $Đ$ là đạt chuẩn, $K$ là không đạt chuẩn).  
+b) Liệt kê các kết quả thuận lợi cho biến cố $N$: "Có đúng 1 linh kiện không đạt chuẩn".
+
+**Bài toán 3 (Trò Chơi Xổ Số Trúng Thưởng):**  
+Trong trò chơi bốc thăm trúng thưởng tại một hội chợ, người chơi quay một đĩa số gồm 8 phần bằng nhau đánh số từ 1 đến 8.  
+a) Tìm số phần tử của không gian mẫu $\Omega$.  
+b) Liệt kê các kết quả thuận lợi cho biến cố $P$: "Mũi tên chỉ vào số chia hết cho 3".
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ mô phỏng dưới đây hỗ trợ tự động thực hiện các phép thử tung đồng xu, gieo xúc xắc và đếm không gian mẫu một cách sinh động!
+</div>
+
+<ProbabilitySimulator client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 25:**
+
+1. **Phép thử ngẫu nhiên:** Không đoán trước kết quả, nhưng biết trước toàn bộ các kết quả có thể xảy ra.  
+2. **Không gian mẫu $\Omega$:** Tập hợp tất cả các kết quả có thể xảy ra.  
+3. **Biến cố $A \subset \Omega$:** Tập các kết quả thuận lợi cho $A$.  
+   - Chắc chắn: $A = \Omega$.  
+   - Không thể: $A = \emptyset$.
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Viết tập hợp không gian mẫu $\Omega$ và tính số phần tử $n(\Omega)$ cho các phép thử sau:  
+a) Gieo một con xúc xắc 6 mặt 1 lần.  
+b) Tung hai đồng xu cân đối đồng thời.  
+c) Chọn ngẫu nhiên 1 chữ cái từ từ "TOANHOC".  
+d) Rút ngẫu nhiên 1 quả bóng từ hộp chứa 3 bóng Đỏ, 2 bóng Xanh.  
+e) Chọn ngẫu nhiên 1 số tự nhiên có 1 chữ số.  
+f) Gieo một đồng xu 3 lần liên tiếp.
+
+**Bài 2:** Gieo một con xúc xắc cân đối 6 mặt. Liệt kê các kết quả thuận lợi cho các biến cố sau:  
+a) $A$: "Số chấm xuất hiện là số chẵn"  
+b) $B$: "Số chấm xuất hiện lớn hơn 4"  
+c) $C$: "Số chấm xuất hiện là số nguyên tố"  
+d) $D$: "Số chấm xuất hiện chia hết cho 5"  
+e) $E$: "Số chấm xuất hiện nhỏ hơn 10"  
+f) $F$: "Số chấm xuất hiện bằng 0"
+
+**Bài 3:** Tung hai con xúc xắc cân đối đồng thời. Liệt kê kết quả thuận lợi cho các biến cố:  
+a) $A$: "Tổng số chấm xuất hiện bằng 7"  
+b) $B$: "Tổng số chấm xuất hiện bằng 12"  
+c) $C$: "Hai con xúc xắc xuất hiện cùng số chấm (mặt ngửa giống nhau)"  
+d) $D$: "Tổng số chấm là số lẻ"  
+e) $E$: "Tích số chấm xuất hiện bằng 6"  
+f) $F$: "Số chấm trên hai con xúc xắc hơn kém nhau 3"
+
+**Bài 4:** Một hộp chứa 4 tấm thẻ được đánh số $1, 2, 3, 4$. Rút ngẫu nhiên 2 tấm thẻ cùng lúc.  
+a) Viết tập hợp không gian mẫu $\Omega$.  
+b) Liệt kê các kết quả thuận lợi cho biến cố $M$: "Tổng hai số ghi trên thẻ là số lẻ".
+
+**Bài 5:** Phân loại các biến cố sau thành Biến cố chắc chắn, Biến cố không thể hoặc Biến cố ngẫu nhiên:  
+a) Trong năm có 12 tháng.  
+b) Ngày mai mặt trời mọc ở hướng Tây.  
+c) Gieo con xúc xắc được mặt 7 chấm.  
+d) Rút ngẫu nhiên 1 lá bài tây được lá bài màu đen hoặc màu đỏ.  
+e) Tung đồng xu được mặt Sấp.
+
+**Bài 6:** Một tổ có 3 học sinh nam (An, Bình, Cường) và 2 học sinh nữ (Hoa, Mai). Chọn ngẫu nhiên 2 học sinh đi làm trực nhật.  
+a) Tính số phần tử của không gian mẫu $n(\Omega)$.  
+b) Liệt kê các kết quả thuận lợi cho biến cố: "Chọn được 1 nam và 1 nữ".
+
+**Bài 7:** Tung một đồng xu và gieo một con xúc xắc 6 mặt đồng thời.  
+a) Liệt kê tất cả các phần tử của không gian mẫu $\Omega$.  
+b) Đếm số kết quả thuận lợi cho biến cố "Đồng xu xuất hiện mặt Sấp và xúc xắc xuất hiện số chấm chẵn".
+
+**Bài 8:** Chọn ngẫu nhiên một số tự nhiên từ $10$ đến $99$.  
+a) Tính số phần tử của không gian mẫu $n(\Omega)$.  
+b) Tính số kết quả thuận lợi cho biến cố "Số được chọn có hai chữ số giống nhau".
+
+**Bài 9 (Thực tế):** Trong một hộp bánh có 5 bánh nhân đậu xanh và 3 bánh nhân thập cẩm. Bạn Nam lấy ngẫu nhiên 2 chiếc bánh để ăn.  
+a) Tính số phần tử của không gian mẫu $n(\Omega)$.  
+b) Liệt kê các kết quả để Nam lấy được đúng 2 chiếc bánh cùng loại nhân.
+
+**Bài 10 (Thực tế):** Một nhà mạng viễn thông phát hành mã cào trúng thưởng gồm 3 chữ số ngẫu nhiên từ $000$ đến $999$.  
+a) Tính số phần tử của không gian mẫu $\Omega$.  
+b) Tìm số kết quả thuận lợi cho biến cố "Mã số cào kết thúc bằng chữ số 9".
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $\Omega = \{1; 2; 3; 4; 5; 6\} \Rightarrow n(\Omega) = 6$.  
+b) $\Omega = \{(S,S); (S,N); (N,S); (N,N)\} \Rightarrow n(\Omega) = 4$.  
+c) Các chữ cái: T, O, A, N, H, C $\Rightarrow \Omega = \{T, O, A, N, H, C\} \Rightarrow n(\Omega) = 6$ (hoặc 7 nếu tính cả 2 chữ O).  
+d) Đ1, Đ2, Đ3, X1, X2 $\Rightarrow n(\Omega) = 5$.  
+e) $\Omega = \{0; 1; 2; 3; 4; 5; 6; 7; 8; 9\} \Rightarrow n(\Omega) = 10$.  
+f) $\Omega$ gồm $2^3 = 8$ phần tử từ (S,S,S) đến (N,N,N).
+
+---
+
+**Bài 2:**  
+a) $A = \{2; 4; 6\} \Rightarrow n(A) = 3$.  
+b) $B = \{5; 6\} \Rightarrow n(B) = 2$.  
+c) $C = \{2; 3; 5\} \Rightarrow n(C) = 3$.  
+d) $D = \{5\} \Rightarrow n(D) = 1$.  
+e) $E = \{1; 2; 3; 4; 5; 6\} = \Omega \Rightarrow n(E) = 6$.  
+f) $F = \emptyset \Rightarrow n(F) = 0$.
+
+---
+
+**Bài 3:**  
+a) $A = \{(1,6); (2,5); (3,4); (4,3); (5,2); (6,1)\} \Rightarrow n(A) = 6$.  
+b) $B = \{(6,6)\} \Rightarrow n(B) = 1$.  
+c) $C = \{(1,1); (2,2); (3,3); (4,4); (5,5); (6,6)\} \Rightarrow n(C) = 6$.  
+d) Tổng chẵn có 18 kết quả, tổng lẻ có 18 kết quả $\Rightarrow n(D) = 18$.  
+e) $E = \{(1,6); (2,3); (3,2); (6,1)\} \Rightarrow n(E) = 4$.  
+f) $F = \{(1,4); (2,5); (3,6); (4,1); (5,2); (6,3)\} \Rightarrow n(F) = 6$.
+
+---
+
+**Bài 4:**  
+a) $\Omega = \{(1,2); (1,3); (1,4); (2,3); (2,4); (3,4)\} \Rightarrow n(\Omega) = 6$.  
+b) Các cặp có tổng lẻ: $1+2=3, 1+4=5, 2+3=5, 3+4=7 \Rightarrow M = \{(1,2); (1,4); (2,3); (3,4)\} \Rightarrow n(M) = 4$.
+
+---
+
+**Bài 5:**  
+a) Biến cố chắc chắn.  
+b) Biến cố không thể.  
+c) Biến cố không thể (xúc xắc chỉ từ 1 đến 6).  
+d) Biến cố chắc chắn.  
+e) Biến cố ngẫu nhiên.
+
+---
+
+**Bài 6:**  
+a) Chọn 2 trong 5 HS $\Rightarrow n(\Omega) = \frac{5 \times 4}{2} = 10$ cặp.  
+b) Cặp 1 nam - 1 nữ: mỗi nam ghép với 2 nữ $\Rightarrow 3 \times 2 = 6$ kết quả.
+
+---
+
+**Bài 7:**  
+a) $\Omega = \{(S,1); (S,2); (S,3); (S,4); (S,5); (S,6); (N,1); (N,2); (N,3); (N,4); (N,5); (N,6)\} \Rightarrow n(\Omega) = 12$.  
+b) Kết quả thuận lợi: $(S,2); (S,4); (S,6) \Rightarrow 3$ kết quả.
+
+---
+
+**Bài 8:**  
+a) Các số từ 10 đến 99 có $99 - 10 + 1 = 90$ số $\Rightarrow n(\Omega) = 90$.  
+b) Các số có 2 chữ số giống nhau: $11, 22, 33, 44, 55, 66, 77, 88, 99 \Rightarrow 9$ kết quả.
+
+---
+
+**Bài 9:**  
+a) Chọn 2 trong 8 chiếc bánh $\Rightarrow n(\Omega) = \frac{8 \times 7}{2} = 28$ cách.  
+b) Chọn 2 bánh đậu xanh: $\frac{5 \times 4}{2} = 10$ cách. Chọn 2 bánh thập cẩm: $\frac{3 \times 2}{2} = 3$ cách.  
+Tổng số kết quả thuận lợi cùng loại nhân $= 10 + 3 = 13$ cách.
+
+---
+
+**Bài 10:**  
+a) Mã số từ 000 đến 999 có 1000 mã $\Rightarrow n(\Omega) = 1000$.  
+b) Mã kết thúc bằng chữ số 9 có dạng $ab9$ (với $a, b \in \{0;...;9\}$) $\Rightarrow 10 \times 10 = 100$ mã.
+
+</div>
+</details>

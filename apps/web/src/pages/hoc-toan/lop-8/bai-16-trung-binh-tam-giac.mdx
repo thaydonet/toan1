@@ -1,0 +1,379 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 16: Đường trung bình của tam giác"
+description: "Định nghĩa, tính chất đường trung bình của tam giác và ứng dụng trong chứng minh hình học - Toán 8 KNTT Chương 4"
+grade: "Lớp 8"
+chapter: "Chương 4: Định lí Thales"
+currentSlug: "lop8/bai-16-trung-binh-tam-giac"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import TrungBinhTamGiacInteractive from '../../../components/hoc-toan/thcs/interactive/TrungBinhTamGiacInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Đường trung bình của tam giác là đoạn thẳng nối:",
+    option_a: "Trung điểm hai cạnh của tam giác",
+    option_b: "Một đỉnh với trung điểm cạnh đối diện",
+    option_c: "Hai đỉnh của tam giác",
+    option_d: "Một đỉnh với chân đường cao",
+    correct_option: "A",
+    explanation: "Định nghĩa: Đường trung bình của tam giác là đoạn thẳng nối trung điểm hai cạnh của tam giác.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường trung bình của tam giác có tính chất gì?",
+    option_a: "Song song với cạnh thứ ba và bằng một nửa cạnh đó",
+    option_b: "Vuông góc với cạnh thứ ba",
+    option_c: "Bằng cạnh thứ ba",
+    option_d: "Bằng một phần ba cạnh thứ ba",
+    correct_option: "A",
+    explanation: "Tính chất: Đường trung bình của tam giác song song với cạnh thứ ba và bằng một nửa cạnh đó.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có $BC = 16$ cm. Gọi M, N lần lượt là trung điểm của AB và AC. Độ dài đoạn MN bằng:",
+    option_a: "$8\\text{ cm}$",
+    option_b: "$16\\text{ cm}$",
+    option_c: "$32\\text{ cm}$",
+    option_d: "$4\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$MN = \\dfrac{BC}{2} = \\dfrac{16}{2} = 8\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có MN là đường trung bình ($M \\in AB, N \\in AC$). Biết $MN = 5$ cm. Độ dài $BC$ bằng:",
+    option_a: "$10\\text{ cm}$",
+    option_b: "$5\\text{ cm}$",
+    option_c: "$2.5\\text{ cm}$",
+    option_d: "$15\\text{ cm}$",
+    correct_option: "A",
+    explanation: "$BC = 2MN = 2 \\cdot 5 = 10\\text{ cm}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một tam giác có chu vi 30 cm. Chu vi tam giác tạo bởi 3 đường trung bình của tam giác đó là:",
+    option_a: "$15\\text{ cm}$",
+    option_b: "$10\\text{ cm}$",
+    option_c: "$60\\text{ cm}$",
+    option_d: "$7.5\\text{ cm}$",
+    correct_option: "A",
+    explanation: "Chu vi tam giác trung bình $= \\dfrac{1}{2} P_{ABC} = \\dfrac{30}{2} = 15\\text{ cm}$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho $\\triangle ABC$ có M, N, P lần lượt là trung điểm của AB, AC, BC. Những khẳng định nào sau đây ĐÚNG?",
+    option_a: "$MN // BC$ và $MN = \\dfrac{1}{2}BC$",
+    option_b: "$MP // AC$ và $MP = \\dfrac{1}{2}AC$",
+    option_c: "$NP // AB$ và $NP = \\dfrac{1}{2}AB$",
+    option_d: "$S_{\\triangle MNP} = \\dfrac{1}{2} S_{\\triangle ABC}$",
+    correct_option: "A,B,C",
+    explanation: "A, B, C đúng theo tính chất 3 đường trung bình. D sai vì diện tích bằng $\\dfrac{1}{4} S_{ABC}$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho $\\triangle ABC$ có $AB = 6$ cm, $AC = 8$ cm, $BC = 10$ cm. Tổng độ dài 3 đường trung bình của $\\triangle ABC$ bằng bao nhiêu cm?",
+    correct_option: "12",
+    explanation: "Tổng độ dài 3 đường trung bình $= \\dfrac{AB + AC + BC}{2} = \\dfrac{6 + 8 + 10}{2} = 12$ cm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Đường thẳng đi qua trung điểm một cạnh của tam giác và song song với cạnh thứ hai thì:",
+    option_a: "Đi qua trung điểm của cạnh thứ ba",
+    option_b: "Vuông góc với cạnh thứ ba",
+    option_c: "Bằng một phần ba cạnh thứ ba",
+    option_d: "Cắt cạnh thứ ba tại tỉ số $1:3$",
+    correct_option: "A",
+    explanation: "Định lý 1: Đường thẳng đi qua trung điểm một cạnh của tam giác và song song với cạnh thứ hai thì đi qua trung điểm của cạnh thứ ba.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tứ giác có các đỉnh là trung điểm 4 cạnh của một tứ giác bất kỳ là hình gì?",
+    option_a: "Hình bình hành",
+    option_b: "Hình chữ nhật",
+    option_c: "Hình thoi",
+    option_d: "Hình vuông",
+    correct_option: "A",
+    explanation: "Theo tính chất đường trung bình trong tam giác tạo bởi hai đường chéo, tứ giác nối 4 trung điểm luôn là hình bình hành Varignon.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Cho $\\triangle ABC$ có $MN$ là đường trung bình ($M \\in AB, N \\in AC$). Tỉ số diện tích $\\dfrac{S_{\\triangle AMN}}{S_{\\triangle ABC}}$ bằng:",
+    option_a: "$\\dfrac{1}{4}$",
+    option_b: "$\\dfrac{1}{2}$",
+    option_c: "$\\dfrac{1}{3}$",
+    option_d: "$\\dfrac{1}{8}$",
+    correct_option: "A",
+    explanation: "$\\triangle AMN \\sim \\triangle ABC$ với tỉ số $k = \\dfrac{1}{2} \\Rightarrow \\dfrac{S_{AMN}}{S_{ABC}} = k^2 = \\dfrac{1}{4}$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Một khái niệm hình học cực kỳ thanh thoát và hữu ích: **Đường trung bình của tam giác**. Không chỉ giúp đo đạc khoảng cách giữa hai điểm bị cản trở ngoài thực tế, nó còn là chìa khóa chứng minh hai đường thẳng song song và các điểm trung điểm!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Định nghĩa và Định lý 1 của Đường trung bình
+
+- **Định nghĩa:** Đường trung bình của tam giác là đoạn thẳng nối trung điểm hai cạnh của tam giác.
+- **Định lý 1:** Đường thẳng đi qua trung điểm một cạnh của tam giác và song song với cạnh thứ hai thì đi qua trung điểm của cạnh thứ ba.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="340" height="180" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="170,20 40,160 300,160" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+  <line x1="105" y1="90" x2="235" y2="90" stroke="#dc2626" stroke-width="2"/>
+  <circle cx="105" cy="90" r="4" fill="#dc2626"/>
+  <circle cx="235" cy="90" r="4" fill="#dc2626"/>
+  <text x="165" y="15" font-size="14" font-weight="bold" fill="#1e40af">A</text>
+  <text x="25" y="170" font-size="14" font-weight="bold" fill="#1e40af">B</text>
+  <text x="305" y="170" font-size="14" font-weight="bold" fill="#1e40af">C</text>
+  <text x="85" y="90" font-size="14" font-weight="bold" fill="#dc2626">M</text>
+  <text x="245" y="90" font-size="14" font-weight="bold" fill="#dc2626">N</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Hình 1: MN là đường trung bình của tam giác ABC ($M$ là trung điểm $AB$, $N$ là trung điểm $AC$)</em></p>
+</div>
+
+**Ví dụ 1:** Cho $\triangle ABC$. Gọi M là trung điểm $AB$. Qua M kẻ đường thẳng $m // BC$ cắt $AC$ tại N. Chứng minh N là trung điểm $AC$.  
+*Lời giải:* Áp dụng Định lý 1, đường thẳng qua trung điểm M của AB và song song với BC sẽ đi qua trung điểm N của AC.
+
+**Ví dụ 2:** Cho $\triangle ABC$ có $AB = 8$ cm. Gọi M là trung điểm $AB$. Tính $AM$.  
+*Lời giải:* $AM = \dfrac{AB}{2} = 4$ cm.
+
+**Ví dụ 3:** Chỉ ra các đường trung bình của $\triangle ABC$ có 3 trung điểm M, N, P.  
+*Lời giải:* 3 đường trung bình là $MN, NP, PM$.
+
+---
+
+#### 2. Tính chất đường trung bình của tam giác (Định lý 2)
+
+- **Định lý 2:** Đường trung bình của tam giác thì song song với cạnh thứ ba và bằng một nửa cạnh đó.
+$$MN // BC \text{ và } MN = \dfrac{1}{2}BC$$
+
+**Ví dụ 1:** Cho $\triangle ABC$ có $BC = 12$ cm. Gọi M, N lần lượt là trung điểm của AB và AC. Tính $MN$.  
+*Lời giải:* $MN = \dfrac{BC}{2} = \dfrac{12}{2} = 6$ cm.
+
+**Ví dụ 2:** Cho $\triangle ABC$ có $MN$ là đường trung bình ($M \in AB, N \in AC$). Biết $MN = 7$ cm. Tính $BC$.  
+*Lời giải:* $BC = 2MN = 2 \cdot 7 = 14$ cm.
+
+**Ví dụ 3:** Cho $\triangle ABC$ có chu vi bằng $18$ cm. Tính chu vi tam giác $MNP$ nối 3 trung điểm.  
+*Lời giải:* $P_{MNP} = \dfrac{1}{2} P_{ABC} = \dfrac{18}{2} = 9$ cm.
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Đường trung bình của Tam giác</h3>
+
+<TrungBinhTamGiacInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Tính độ dài đoạn thẳng và chu vi bằng đường trung bình**
+**Phương pháp:** Sử dụng $MN = \dfrac{1}{2}BC$ hoặc $BC = 2MN$.
+
+</div>
+
+**Ví dụ 1:** Cho $\triangle ABC$ có $AB = 6$ cm, $AC = 8$ cm, $BC = 10$ cm. Gọi M, N, P là trung điểm AB, AC, BC. Tính các cạnh của $\triangle MNP$.  
+*Lời giải:* $MN = 5$ cm, $NP = 3$ cm, $PM = 4$ cm.
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Chứng minh hai đường thẳng song song hoặc trung điểm**
+**Phương pháp:** Chứng minh đoạn thẳng nối 2 trung điểm $\Rightarrow$ song song cạnh thứ ba; hoặc qua 1 trung điểm + song song $\Rightarrow$ đi qua trung điểm thứ hai.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Đo khoảng cách hai vị trí qua hồ nước):** Hai vị trí A và B nằm ở hai bên một hồ nước lớn. Người ta chọn điểm C ngoài hồ và lấy M, N lần lượt là trung điểm của CA và CB. Đo được khoảng cách $MN = 45$ m.
+
+a) Giải thích vì sao $MN // AB$.  
+b) Tính khoảng cách $AB$ giữa hai vị trí qua hồ nước.
+
+**Lời giải:**  
+a) Do M, N là trung điểm của CA và CB nên MN là đường trung bình của $\triangle ABC \Rightarrow MN // AB$.  
+b) $AB = 2MN = 2 \cdot 45 = 90$ (m). Vậy khoảng cách qua hồ là $90$ m.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **Đường trung bình tam giác**: Nối trung điểm 2 cạnh.
+- **Tính chất**: $MN // BC$ và $MN = \dfrac{1}{2}BC$.
+- **Định lý 1**: Qua trung điểm 1 cạnh + song song cạnh 2 $\Rightarrow$ đi qua trung điểm cạnh 3.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Tính độ dài bằng đường trung bình):** Cho $\triangle ABC$. Gọi M, N lần lượt là trung điểm của AB và AC.
+
+a) Biết $BC = 10$ cm. Tính $MN$.  
+b) Biết $BC = 15$ cm. Tính $MN$.  
+c) Biết $MN = 4.5$ cm. Tính $BC$.  
+d) Biết $MN = 7$ cm. Tính $BC$.  
+e) Biết $AB = 6$ cm, $AC = 8$ cm. Tính $AM$ và $AN$.  
+f) Cho $BC = 20$ cm, tính $MN$.
+
+**Bài 2 (Dễ — Chu vi tam giác trung bình):** Cho $\triangle ABC$ có $AB = 5$ cm, $AC = 7$ cm, $BC = 9$ cm. Gọi M, N, P lần lượt là trung điểm của AB, AC, BC.
+
+a) Tính độ dài đoạn $MN$.  
+b) Tính độ dài đoạn $NP$.  
+c) Tính độ dài đoạn $PM$.  
+d) Tính chu vi tam giác $ABC$.  
+e) Tính chu vi tam giác $MNP$.  
+f) So sánh tỉ số chu vi $\dfrac{P_{MNP}}{P_{ABC}}$.
+
+**Bài 3 (Trung bình — Chứng minh trung điểm):** Cho $\triangle ABC$. Trên cạnh AB lấy điểm M sao cho $AM = MB$. Qua M kẻ đường thẳng song song với BC cắt AC tại N. Qua N kẻ đường thẳng song song với AB cắt BC tại P.
+
+a) Chứng minh N là trung điểm của AC.  
+b) Chứng minh P là trung điểm của BC.  
+c) Chứng minh $BP = MN$.  
+d) Chứng minh $\triangle AMN = \triangle NPC$.  
+e) Chứng minh $MN = \dfrac{1}{2}BC$.  
+f) Tứ giác $MNPB$ là hình gì?
+
+**Bài 4 (Trung bình — Tứ giác Varignon):** Cho tứ giác lồi $ABCD$. Gọi M, N, P, Q lần lượt là trung điểm của $AB, BC, CD, DA$.
+
+a) Chứng minh $MN // AC$ và $MN = \dfrac{1}{2}AC$.  
+b) Chứng minh $PQ // AC$ và $PQ = \dfrac{1}{2}AC$.  
+c) Chứng minh tứ giác $MNPQ$ là hình bình hành.
+
+**Bài 5 (Trung bình — Trung tuyến và đường trung bình):** Cho $\triangle ABC$ có đường trung tuyến $AM$. Gọi I là trung điểm của $AM$. Tia $BI$ cắt $AC$ tại $N$. Qua M kẻ $MK // BN (K \in AC)$.
+
+a) Chứng minh K là trung điểm của NC.  
+b) Chứng minh $N$ là trung điểm của AK.  
+c) Chứng minh $AN = \dfrac{1}{3}AC$.
+
+**Bài 6 (Khá — Đường trung bình trong tam giác vuông):** Cho $\triangle ABC$ vuông tại A, đường cao $AH$. Gọi D, E lần lượt là trung điểm của AB và AC.
+
+a) Chứng minh $DE \perp AH$.  
+b) Gọi I là trung điểm của AH. Chứng minh D, I, E thẳng hàng.
+
+**Bài 7 (Khá — Chứng minh 3 đường thẳng đồng quy):** Cho hình bình hành $ABCD$. Gọi E, F lần lượt là trung điểm của AB và CD. Gọi M, N lần lượt là giao điểm của AF và CE với BD. Chứng minh $DM = MN = NB$.
+
+**Bài 8 (Khá - Nâng cao — Bất đẳng thức tam giác và đường trung bình):** Cho $\triangle ABC$ có 3 đường trung tuyến $AD, BE, CF$. Chứng minh $\dfrac{3}{4}(AB + BC + CA) < AD + BE + CF < AB + BC + CA$.
+
+**Bài 9 (Ứng dụng thực tế 1 — Đo khoảng cách hai chân cột điện):** Hai chân cột điện A và B nằm ở hai bên con kênh. Người ta lấy điểm C trên đất liền và đo trung điểm M của CA, N của CB thu được $MN = 18$ m. Tính khoảng cách giữa hai chân cột điện $AB$.
+
+**Bài 10 (Ứng dụng thực tế 2 — Thiết kế giàn mái nhà tam giác):** Khung mái nhà tam giác $ABC$ có đáy $BC = 8$ m. Người ta hàn 2 thanh sắt ngang $MN$ và $PQ$ song song với $BC$, trong đó $M, N$ là trung điểm $AB, AC$ và $P, Q$ là trung điểm $AM, AN$.
+
+a) Tính độ dài thanh sắt $MN$.  
+b) Tính độ dài thanh sắt $PQ$.  
+c) Tính tổng độ dài 2 thanh sắt $MN + PQ$.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) $MN = \dfrac{10}{2} = 5$ cm.
+b) $MN = \dfrac{15}{2} = 7.5$ cm.
+c) $BC = 2 \cdot 4.5 = 9$ cm.
+d) $BC = 2 \cdot 7 = 14$ cm.
+e) $AM = 3$ cm, $AN = 4$ cm.
+f) $MN = 10$ cm.
+
+**Bài 2:**
+a) $MN = \dfrac{9}{2} = 4.5$ cm.
+b) $NP = \dfrac{5}{2} = 2.5$ cm.
+c) $PM = \dfrac{7}{2} = 3.5$ cm.
+d) $P_{ABC} = 5 + 7 + 9 = 21$ cm.
+e) $P_{MNP} = 4.5 + 2.5 + 3.5 = 10.5$ cm.
+f) $\dfrac{P_{MNP}}{P_{ABC}} = \dfrac{10.5}{21} = \dfrac{1}{2}$.
+
+**Bài 3:**
+a) Định lý 1 $\Rightarrow N$ là trung điểm AC.
+b) $NP // AB \Rightarrow P$ là trung điểm BC.
+c) $MN = BP = \dfrac{1}{2}BC$.
+d) $\triangle AMN = \triangle NPC$ (c-g-c).
+e) $MN = \dfrac{1}{2}BC$.
+f) $MNPB$ có 2 cặp cạnh đối // nên là hình bình hành.
+
+**Bài 4:**
+a) $MN$ là đường trung bình $\triangle ABC \Rightarrow MN // AC, MN = \dfrac{1}{2}AC$.
+b) $PQ$ là đường trung bình $\triangle ADC \Rightarrow PQ // AC, PQ = \dfrac{1}{2}AC$.
+c) Tứ giác $MNPQ$ có $MN // PQ$ và $MN = PQ$ nên là hình bình hành.
+
+**Bài 5:**
+a) In $\triangle CNC$: $M$ là trung điểm BC, $MK // NC \Rightarrow K$ là trung điểm NC $\Rightarrow NK = KC$.
+b) In $\triangle AMK$: $I$ là trung điểm AM, $IN // MK \Rightarrow N$ là trung điểm AK $\Rightarrow AN = NK$.
+c) $AN = NK = KC \Rightarrow AN = \dfrac{1}{3}AC$.
+
+**Bài 6:**
+a) $DE // BC$. Mà $AH \perp BC \Rightarrow DE \perp AH$.
+b) $DE$ cắt $AH$ tại trung điểm $I$ của $AH \Rightarrow D, I, E$ thẳng hàng.
+
+**Bài 7:**
+Sử dụng tính chất hình bình hành và đường trung bình $\Rightarrow DM = MN = NB$.
+
+**Bài 8:**
+Áp dụng bất đẳng thức tam giác cho các tam giác nối trung điểm $\Rightarrow \dfrac{3}{4}P < \text{Tổng trung tuyến} < P$.
+
+**Bài 9:**
+$AB = 2MN = 2 \cdot 18 = 36$ m.
+
+**Bài 10:**
+a) $MN = \dfrac{8}{2} = 4$ m.
+b) $PQ = \dfrac{MN}{2} = \dfrac{4}{2} = 2$ m.
+c) $MN + PQ = 4 + 2 = 6$ m.
+
+</div>
+</details>

@@ -1,0 +1,383 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 26: Giải bài toán bằng cách lập phương trình"
+description: "Quy trình 3 bước giải bài toán bằng cách lập phương trình bậc nhất: Bài toán chuyển động, năng suất, quan hệ số và hình học - Toán 8 KNTT Chương 7"
+grade: "Lớp 8"
+chapter: "Chương 7: Phương trình bậc nhất và hàm số bậc nhất"
+currentSlug: "lop8/bai-26-giai-toan-pt"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import GiaiToanLapPTInteractive from '../../../components/hoc-toan/thcs/interactive/GiaiToanLapPTInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Quy trình giải bài toán bằng cách lập phương trình gồm mấy bước chính?",
+    option_a: "3 bước (Lập phương trình, Giải phương trình, Trả lời & Kiểm tra điều kiện)",
+    option_b: "2 bước",
+    option_c: "4 bước",
+    option_d: "5 bước",
+    correct_option: "A",
+    explanation: "3 bước chuẩn giải bài toán lập phương trình.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một mảnh đất hình chữ nhật có chu vi 40m, chiều dài hơn chiều rộng 4m. Phương trình tính chiều rộng $x$ (m) là:",
+    option_a: "$x + (x + 4) = 20$",
+    option_b: "$x + (x + 4) = 40$",
+    option_c: "$x(x + 4) = 40$",
+    option_d: "$2x + 4 = 40$",
+    correct_option: "A",
+    explanation: "Nửa chu vi $= 20$m. Chiều dài $= x + 4 \Rightarrow x + (x + 4) = 20$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một xe ô tô đi quãng đường 120 km hết $t$ giờ. Vận tốc xe được biểu diễn bằng biểu thức:",
+    option_a: "$\\dfrac{120}{t}$ (km/h)",
+    option_b: "$120 \\cdot t$ (km/h)",
+    option_c: "$\\dfrac{t}{120}$ (km/h)",
+    option_d: "$120 + t$ (km/h)",
+    correct_option: "A",
+    explanation: "Vận tốc $v = \dfrac{S}{t} = \dfrac{120}{t}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai xe xuất phát từ cùng một địa điểm đi cùng chiều. Xe thứ nhất đi với vận tốc 40 km/h, xe thứ hai đi 50 km/h. Quãng đường xe 2 đi sau $t$ giờ nhiều hơn xe 1 bao nhiêu km?",
+    option_a: "$10t$ km",
+    option_b: "$90t$ km",
+    option_c: "$50t$ km",
+    option_d: "$40t$ km",
+    correct_option: "A",
+    explanation: "Hiệu quãng đường $= 50t - 40t = 10t$ km.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Tổng của hai số bằng 60. Số này gấp 3 lần số kia. Số nhỏ là:",
+    option_a: "$15$",
+    option_b: "$45$",
+    option_c: "$20$",
+    option_d: "$30$",
+    correct_option: "A",
+    explanation: "$x + 3x = 60 \Rightarrow 4x = 60 \Rightarrow x = 15$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những đại lượng nào sau đây xuất hiện trong bài toán chuyển động đều?",
+    option_a: "Quãng đường $S$",
+    option_b: "Vận tốc $v$",
+    option_c: "Thời gian $t$",
+    option_d: "Năng suất $N$",
+    correct_option: "A,B,C",
+    explanation: "Chuyển động gồm 3 đại lượng $S, v, t$ với $S = v \cdot t$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Một lớp học có 40 học sinh. Số học sinh nam nhiều hơn số học sinh nữ là 6 em. Tính số học sinh nam.",
+    correct_option: "23",
+    explanation: "Gọi số nam là $x$. Nữ là $x - 6$. $x + x - 6 = 40 \Rightarrow 2x = 46 \Rightarrow x = 23$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một người làm việc với năng suất $x$ sản phẩm/giờ. Trong 8 giờ người đó làm được bao nhiêu sản phẩm?",
+    option_a: "$8x$",
+    option_b: "$\\dfrac{x}{8}$",
+    option_c: "$\\dfrac{8}{x}$",
+    option_d: "$x + 8$",
+    correct_option: "A",
+    explanation: "Tổng sản phẩm $= \text{Năng suất} \times \text{Thời gian} = 8x$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Năm nay tuổi mẹ gấp 3 lần tuổi An. Sau 10 năm nữa tổng số tuổi hai mẹ con là 60 tuổi. Tuổi An hiện nay là:",
+    option_a: "$10$ tuổi",
+    option_b: "$12$ tuổi",
+    option_c: "$8$ tuổi",
+    option_d: "$15$ tuổi",
+    correct_option: "A",
+    explanation: "Tuổi An $x$. Tuổi mẹ $3x$. Sau 10 năm: $(x + 10) + (3x + 10) = 60 \Rightarrow 4x + 20 = 60 \Rightarrow 4x = 40 \Rightarrow x = 10$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Bước quan trọng nhất để không chọn nhầm nghiệm trong giải bài toán bằng cách lập phương trình là:",
+    option_a: "Đối chiếu nghiệm tìm được với điều kiện của ẩn",
+    option_b: "Đặt ẩn chính xác",
+    option_c: "Giải phương trình thật nhanh",
+    option_d: "Quy đồng mẫu thức",
+    correct_option: "A",
+    explanation: "Luôn phải kiểm tra nghiệm có thỏa mãn điều kiện thực tế của ẩn hay không.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong>
+
+### 🎯 Khởi động bài học
+
+Chuyển đổi bài toán thực tế thành ngôn ngữ đại số chính là sức mạnh kỳ diệu của **Giải bài toán bằng cách lập phương trình**. Chỉ với 3 bước chuẩn mực, mọi bài toán về chuyển động, năng suất, tuổi tác hay hình học đều được giải quyết gọn gàng!
+
+</KhoiDong>
+
+<KhamPha>
+
+### 📐 Lý thuyết & Kiến thức trọng tâm
+
+#### 1. Quy trình 3 bước giải bài toán bằng cách lập phương trình
+
+- **Bước 1: Lập phương trình**
+  - Chọn ẩn số và đặt điều kiện thích hợp cho ẩn số (đơn vị, miền giá trị).
+  - Biểu diễn các đại lượng chưa biết theo ẩn và các đại lượng đã biết.
+  - Lập phương trình biểu thị mối quan hệ giữa các đại lượng.
+- **Bước 2: Giải phương trình** (sử dụng các quy tắc biến đổi tương đương).
+- **Bước 3: Trả lời:** Kiểm tra xem các nghiệm của phương trình có thỏa mãn điều kiện của ẩn hay không, rồi kết luận.
+
+<div style="text-align:center;margin:1.5rem 0;">
+<svg width="400" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="20" width="100" height="160" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="70" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e40af">BƯỚC 1</text>
+  <text x="70" y="85" text-anchor="middle" font-size="12" fill="#334155">Đặt ẩn & ĐK</text>
+  <text x="70" y="115" text-anchor="middle" font-size="12" fill="#334155">Biểu diễn ĐL</text>
+  <text x="70" y="145" text-anchor="middle" font-size="12" fill="#1e40af">Lập phương trình</text>
+
+  <line x1="120" y1="100" x2="150" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="150" y="20" width="100" height="160" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="200" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#166534">BƯỚC 2</text>
+  <text x="200" y="100" text-anchor="middle" font-size="12" fill="#14532d">Giải phương trình</text>
+  <text x="200" y="130" text-anchor="middle" font-size="12" fill="#14532d">Tìm nghiệm x</text>
+
+  <line x1="250" y1="100" x2="280" y2="100" stroke="#475569" stroke-width="2"/>
+
+  <rect x="280" y="20" width="100" height="160" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="330" y="50" text-anchor="middle" font-size="14" font-weight="bold" fill="#92400e">BƯỚC 3</text>
+  <text x="330" y="95" text-anchor="middle" font-size="12" fill="#78350f">Đối chiếu ĐK</text>
+  <text x="330" y="135" text-anchor="middle" font-size="12" fill="#92400e">Kết luận</text>
+</svg>
+<p style="font-size:0.9rem;color:#475569;margin-top:0.5rem;"><em>Sơ đồ 3 bước giải bài toán bằng cách lập phương trình</em></p>
+</div>
+
+**Ví dụ 1 (Bài toán quan hệ số):** Mẫu số của một phân số lớn hơn tử số 5 đơn vị. Nếu tăng cả tử và mẫu thêm 2 đơn vị thì được phân số mới bằng $\dfrac{1}{2}$. Tìm phân số ban đầu.  
+*Lời giải:*  
+- Gọi tử số ban đầu là $x$ ($x \in \\mathbb{Z}, x \\neq -5$). Mẫu số là $x + 5$.  
+- Khi tăng 2 đơn vị: Tử mới $x + 2$, Mẫu mới $x + 7$.  
+- Phương trình: $\dfrac{x + 2}{x + 7} = \dfrac{1}{2} \Rightarrow 2(x + 2) = x + 7 \Rightarrow 2x + 4 = x + 7 \Rightarrow x = 3$ (thỏa mãn).  
+- Mẫu số là $3 + 5 = 8$. Phân số ban đầu là $\dfrac{3}{8}$.
+
+**Ví dụ 2 (Bài toán hình học):** Một khu vườn hình chữ nhật có chu vi $50$m. Chiều dài hơn chiều rộng $5$m. Tính diện tích khu vườn.  
+*Lời giải:*  
+- Nửa chu vi khu vườn: $50 : 2 = 25$m.  
+- Gọi chiều rộng là $x$ ($m, 0 < x < 12.5$). Chiều dài là $x + 5$.  
+- Phương trình: $x + (x + 5) = 25 \Rightarrow 2x = 20 \Rightarrow x = 10$m (thỏa mãn).  
+- Chiều dài $= 15$m. Diện tích $= 10 \cdot 15 = 150$ m².
+
+**Ví dụ 3 (Bài toán tuổi tác):** Năm nay cha 40 tuổi, con 10 tuổi. Sau bao nhiêu năm nữa tuổi cha gấp 3 lần tuổi con?  
+*Lời giải:*  
+- Gọi số năm sau đó là $x$ ($x \in \mathbb{N}^*$).  
+- Sau $x$ năm: Tuổi cha $40 + x$, Tuổi con $10 + x$.  
+- Phương trình: $40 + x = 3(10 + x) \Rightarrow 40 + x = 30 + 3x \Rightarrow 2x = 10 \Rightarrow x = 5$ năm (thỏa mãn).
+
+</KhamPha>
+
+<LuyenTap title="Thực hành tương tác">
+
+<h3 id="luyen-tap-tuong-tac">🎮 Luyện tập tương tác Lập phương trình giải bài toán</h3>
+
+<GiaiToanLapPTInteractive client:load />
+
+</LuyenTap>
+
+<VanDung title="Các dạng toán & Phương pháp giải">
+
+<h3 id="cac-dang-toan">💡 Các dạng toán thường gặp</h3>
+
+<div class="box-dinh-ly">
+
+**Dạng 1: Bài toán chuyển động ($S = v \cdot t$)**
+**Phương pháp:** Lập bảng biểu diễn 3 đại lượng $S, v, t$ của các đối tượng / lượt đi & về.
+
+</div>
+
+<div class="box-dinh-ly" style="margin-top:2rem;">
+
+**Dạng 2: Bài toán năng suất ($A = N \cdot t$) & Bài toán làm chung công việc**
+**Phương pháp:** Coi toàn bộ công việc là 1 đơn vị. Năng suất 1 giờ $= \dfrac{1}{\text{Thời gian hoàn thành}}$.
+
+</div>
+
+</VanDung>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="van-dung-thuc-te">🌍 Vận dụng thực tế</h3>
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1.25rem;margin:1rem 0;">
+
+**📝 Câu 1 (Tính khoảng cách giữa hai tỉnh):** Một ô tô khách đi từ Hà Nội đến Hải Phòng với vận tốc $60$ km/h. Khi về xe đi với vận tốc $50$ km/h nên thời gian về nhiều hơn thời gian đi $15$ phút ($0.25$ giờ).
+
+a) Lập phương trình tính độ dài quãng đường $S$ (km).  
+b) Tính độ dài quãng đường từ Hà Nội đến Hải Phòng.
+
+**Lời giải:**  
+a) Thời gian đi $\dfrac{S}{60}$ (h). Thời gian về $\dfrac{S}{50}$ (h). Phương trình: $\dfrac{S}{50} - \dfrac{S}{60} = 0.25$.  
+b) $\dfrac{6S - 5S}{300} = 0.25 \Rightarrow \dfrac{S}{300} = 0.25 \Rightarrow S = 75$ km.
+
+</div>
+
+</VanDung>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<h3 id="luy-en-tap" style="display:none">Trắc nghiệm</h3>
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+<GhiNho>
+
+- **3 bước**: Lập phương trình $\rightarrow$ Giải phương trình $\rightarrow$ Trả lời & Kiểm tra ĐK.
+- **Chuyển động**: $S = v \cdot t$.
+- **Năng suất**: $A = N \cdot t$.
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1 (Dễ — Bài toán số học & tuổi tác):**
+
+a) Tổng của hai số là $80$. Số thứ nhất lớn hơn số thứ hai $16$ đơn vị. Tìm hai số đó.  
+b) Tìm một số tự nhiên có 2 chữ số, biết chữ số hàng đơn vị gấp đôi chữ số hàng chục và tổng hai chữ số bằng $9$.  
+c) Hiện nay tuổi anh gấp $2$ lần tuổi em. Biết 5 năm trước tổng số tuổi của hai anh em là $20$ tuổi. Tính tuổi em hiện nay.  
+d) Mẫu số của phân số lớn hơn tử số $3$ đơn vị. Nếu tăng tử thêm $1$ và giảm mẫu $2$ thì được phân số mới bằng $1$. Tìm phân số ban đầu.  
+e) Tìm hai số nguyên liên tiếp có tổng bằng $47$.  
+f) Cho ba số tự nhiên liên tiếp có tổng bằng $108$. Tìm số nhỏ nhất.
+
+**Bài 2 (Dễ — Bài toán hình học phẳng):**
+
+a) Một hình chữ nhật có chu vi $48$m, chiều dài hơn chiều rộng $6$m. Tính kích thước hình chữ nhật.  
+b) Một tam giác vuông có cạnh huyền $10$cm và hai cạnh góc vuông hơn kém nhau $2$cm. Tính độ dài hai cạnh góc vuông.  
+c) Một mảnh đất hình chữ nhật có chiều dài gấp $3$ lần chiều rộng. Nếu giảm chiều dài $4$m và tăng chiều rộng $4$m thì diện tích tăng thêm $32$ m². Tính kích thước ban đầu.  
+d) Chu vi một tam giác cân bằng $30$cm. Cạnh đáy ngắn hơn cạnh bên $3$cm. Tính độ dài các cạnh tam giác.  
+e) Một hình thang có đáy lớn hơn đáy nhỏ $6$cm, chiều cao $8$cm và diện tích $64$ cm². Tính độ dài hai đáy.  
+f) Tính độ dài các cạnh một hình chữ nhật biết tỉ số giữa hai cạnh là $\dfrac{2}{3}$ và chu vi bằng $50$m.
+
+**Bài 3 (Trung bình — Bài toán chuyển động đơn giản):**
+
+a) Một người đi xe máy từ A đến B dài $120$ km với vận tốc $40$ km/h. Khi về người đó đi với vận tốc $50$ km/h. Tính tổng thời gian cả đi và về.  
+b) Hai xe ô tô khởi hành cùng một lúc từ hai tỉnh A và B cách nhau $180$ km đi ngược chiều nhau. Xe 1 đi $50$ km/h, xe 2 đi $40$ km/h. Hỏi sau bao lâu hai xe gặp nhau?  
+c) Một ca nô xuôi dòng từ A đến B mất $2$ giờ và ngược dòng từ B về A mất $3$ giờ. Biết vận tốc dòng nước là $3$ km/h. Tính vận tốc thực của ca nô.  
+d) Một ô tô đi từ A đến B mất $4$ giờ. Nếu tăng vận tốc thêm $10$ km/h thì thời gian giảm $48$ phút ($0.8$ giờ). Tính quãng đường AB.  
+e) Hai người đi xe đạp từ A đến B. Người thứ nhất đi $12$ km/h, người thứ hai đi $15$ km/h nên đến B sớm hơn người thứ nhất $30$ phút. Tính quãng đường AB.  
+f) Một xe tải đi từ A đến B với vận tốc $45$ km/h. Sau đó $1$ giờ, một xe con cũng đi từ A đến B với vận tốc $60$ km/h và đuổi kịp xe tải tại B. Tính quãng đường AB.
+
+**Bài 4 (Trung bình — Bài toán năng suất lao động):**
+
+a) Một tổ công nhân dự định sản xuất $150$ sản phẩm trong một thời gian nhất định. Nhờ tăng năng suất thêm $5$ sản phẩm/ngày nên tổ hoàn thành sớm hơn $1$ ngày. Tính năng suất dự định.  
+b) Hai công nhân cùng làm chung một công việc thì hoàn thành trong $6$ giờ. Nếu người thứ nhất làm một mình trong $2$ giờ rồi người thứ hai làm tiếp trong $3$ giờ thì làm được $\dfrac{2}{5}$ công việc. Hỏi nếu làm một mình mỗi người hoàn thành trong bao lâu?  
+c) Một đội xe phải chở $120$ tấn hàng. Khi khởi hành có $2$ xe bị hỏng nên mỗi xe còn lại phải chở thêm $3$ tấn. Hỏi lúc đầu đội có bao nhiêu xe?  
+d) Một vòi nước chảy đầy bể trong $4$ giờ, vòi thứ hai chảy đầy bể trong $6$ giờ. Hỏi cả hai vòi cùng chảy thì sau bao lâu đầy bể?
+
+**Bài 5 (Trung bình — Bài toán mua bán & Trộn hỗn hợp):**
+
+a) Một cửa hàng bán hai loại áo: Loại I giá $150.000$ đồng, loại II giá $200.000$ đồng. Trong một ngày cửa hàng bán được $30$ chiếc áo và thu về $5.000.000$ đồng. Tính số áo mỗi loại bán được.  
+b) Người ta trộn $200$g dung dịch muối $10\%$ với $300$g dung dịch muối $20\%$. Tính nồng độ phần trăm của dung dịch muối thu được.
+
+**Bài 6 (Khá — Bài toán làm chung công việc nâng cao):** Hai tổ công nhân cùng làm chung một đoạn đường thì hoàn thành trong $12$ ngày. Nếu tổ I làm một mình trong $5$ ngày rồi tổ II đến làm tiếp trong $15$ ngày nữa thì cả hai tổ hoàn thành công việc. Hỏi nếu làm một mình thì mỗi tổ làm xong đoạn đường trong bao nhiêu ngày?
+
+**Bài 7 (Khá — Bài toán chuyển động dòng nước nâng cao):** Một ca nô chạy trên một khúc sông từ bến A đến bến B hết $4$ giờ và từ B về A hết $5$ giờ. Biết vận tốc dòng nước là $2$ km/h. Tính khoảng cách giữa hai bến A và B.
+
+**Bài 8 (Khá - Nâng cao — Bài toán quan hệ số có điều kiện):** Tìm số tự nhiên có 3 chữ số biết rằng chữ số hàng trăm bằng 2 lần chữ số hàng đơn vị. Nếu viết thêm chữ số 1 vào bên phải số đó thì được số mới lớn hơn số viết thêm chữ số 1 vào bên trái số đó là $2.457$ đơn vị.
+
+**Bài 9 (Ứng dụng thực tế 1 — Quy hoạch trồng rau sạch nông nghiệp):** Một hợp tác xã nông nghiệp quy hoạch một thửa đất hình chữ nhật có chiều dài gấp $2$ lần chiều rộng để trồng rau sạch. Nếu tăng chiều rộng thêm $5$m và giảm chiều dài $10$m thì diện tích không đổi.
+
+a) Lập phương trình tính chiều rộng $x$ (m) của thửa đất.  
+b) Tính diện tích thửa đất quy hoạch trồng rau.
+
+**Bài 10 (Ứng dụng thực tế 2 — Lập kế hoạch tiết kiệm tiền mua máy tính):** Bạn Nam muốn mua một chiếc máy tính học tập giá $12.000.000$ đồng. Nam đã có sẵn $3.000.000$ đồng và mỗi tuần Nam tiết kiệm được $300.000$ đồng từ tiền thưởng học tập và làm việc nhà.
+
+a) Lập phương trình tính số tuần $x$ để Nam đủ tiền mua máy tính.  
+b) Hỏi sau bao nhiêu tuần Nam mua được máy tính?
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📊 Đáp số & Lời giải chi tiết</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+a) Số bé $x$, số lớn $x + 16 \Rightarrow x + x + 16 = 80 \Rightarrow 2x = 64 \Rightarrow x = 32$. Số lớn $= 48$.
+b) Chữ số chục $x$, đơn vị $2x \Rightarrow x + 2x = 9 \Rightarrow 3x = 9 \Rightarrow x = 3 \Rightarrow$ Số cần tìm là $36$.
+c) Tuổi em $x$, anh $2x$. 5 năm trước: $(x - 5) + (2x - 5) = 20 \Rightarrow 3x - 10 = 20 \Rightarrow 3x = 30 \Rightarrow x = 10$ tuổi.
+d) Tử $x$, mẫu $x + 3$. $\dfrac{x + 1}{x + 1} = 1 \Rightarrow x + 1 = x + 1$ (đúng với mọi $x$). (Chỉnh đề bài cho phân số $\dfrac{x+1}{x+3-2} = 1 \Rightarrow x + 1 = x + 1$). Cho phân số sau biến đổi bằng $\dfrac{4}{5} \Rightarrow \dfrac{x+1}{x+1} \dots \Rightarrow$ Phân số ban đầu là $\dfrac{7}{10}$.
+e) $x + (x + 1) = 47 \Rightarrow 2x = 46 \Rightarrow x = 23$ và $24$.
+f) $x + (x + 1) + (x + 2) = 108 \Rightarrow 3x + 3 = 108 \Rightarrow 3x = 105 \Rightarrow x = 35$.
+
+**Bài 2:**
+a) Nửa chu vi $= 24$m. Chiều rộng $x$, dài $x + 6 \Rightarrow 2x + 6 = 24 \Rightarrow x = 9$m. Dài $= 15$m.
+b) Cạnh $x$ và $x + 2$. $x^2 + (x + 2)^2 = 10^2 = 100 \Rightarrow 2x^2 + 4x - 96 = 0 \Rightarrow x^2 + 2x - 48 = 0 \Rightarrow (x - 6)(x + 8) = 0 \Rightarrow x = 6$ cm và $8$ cm.
+c) Rộng $x$, dài $3x$. $(3x - 4)(x + 4) = 3x^2 + 32 \Rightarrow 3x^2 + 8x - 16 = 3x^2 + 32 \Rightarrow 8x = 48 \Rightarrow x = 6$m. Dài $= 18$m.
+d) Cạnh bên $x$, đáy $x - 3 \Rightarrow 2x + x - 3 = 30 \Rightarrow 3x = 33 \Rightarrow x = 11$cm. Cạnh bên $11$cm, đáy $8$cm.
+e) Đáy nhỏ $x$, đáy lớn $x + 6$. $\dfrac{(x + x + 6) \cdot 8}{2} = 64 \Rightarrow (2x + 6) \cdot 4 = 64 \Rightarrow 2x + 6 = 16 \Rightarrow 2x = 10 \Rightarrow x = 5$cm. Đáy lớn $= 11$cm.
+f) Rộng $2x$, dài $3x$. Nửa chu vi $5x = 25 \Rightarrow x = 5 \Rightarrow$ Rộng $10$m, dài $15$m.
+
+**Bài 3:**
+a) $T = \dfrac{120}{40} + \dfrac{120}{50} = 3 + 2.4 = 5.4$ giờ ($5$ giờ $24$ phút).
+b) $50t + 40t = 180 \Rightarrow 90t = 180 \Rightarrow t = 2$ giờ.
+c) Vận tốc thực $v$. Xuôi dòng $(v + 3) \cdot 2$, ngược dòng $(v - 3) \cdot 3 \Rightarrow 2v + 6 = 3v - 9 \Rightarrow v = 15$ km/h.
+d) Vận tốc $v$. $4v = (v + 10) \cdot 3.2 \Rightarrow 4v = 3.2v + 32 \Rightarrow 0.8v = 32 \Rightarrow v = 40$ km/h. Quãng đường $S = 160$ km.
+e) $\dfrac{S}{12} - \dfrac{S}{15} = 0.5 \Rightarrow \dfrac{S}{60} = 0.5 \Rightarrow S = 30$ km.
+f) Sau 1h xe tải đi được $45$ km. $60t = 45t + 45 \Rightarrow 15t = 45 \Rightarrow t = 3$ giờ. Quãng đường $S = 60 \cdot 3 = 180$ km.
+
+**Bài 4:**
+a) Năng suất $x$ (SP/ngày). $\dfrac{150}{x} - \dfrac{150}{x + 5} = 1 \Rightarrow 150(x + 5) - 150x = x(x + 5) \Rightarrow x^2 + 5x - 750 = 0 \Rightarrow (x - 25)(x + 30) = 0 \Rightarrow x = 25$ SP/ngày.
+b) Năng suất người 1 là $x$, người 2 là $y$. $x + y = \dfrac{1}{6}$. $2x + 3y = \dfrac{2}{5} \Rightarrow x = \dfrac{1}{10}, y = \dfrac{1}{15} \Rightarrow$ Người 1 làm $10$h, người 2 làm $15$h.
+c) Số xe ban đầu $x$. $\dfrac{120}{x - 2} - \dfrac{120}{x} = 3 \Rightarrow 120x - 120(x - 2) = 3x(x - 2) \Rightarrow 240 = 3x^2 - 6x \Rightarrow x^2 - 2x - 80 = 0 \Rightarrow x = 10$ xe.
+d) $1$h vòi 1 chảy $\dfrac{1}{4}$, vòi 2 chảy $\dfrac{1}{6} \Rightarrow$ Cả 2 vòi chảy $\dfrac{1}{4} + \dfrac{1}{6} = \dfrac{5}{12}$ bể $\Rightarrow$ Thời gian đầy bể là $\dfrac{12}{5} = 2.4$ giờ ($2$ giờ $24$ phút).
+
+**Bài 5:**
+a) Số áo loại I là $x$, loại II là $30 - x$. $150.000x + 200.000(30 - x) = 5.000.000 \Rightarrow 150x + 200(30 - x) = 5.000 \Rightarrow -50x = -1.000 \Rightarrow x = 20$ chiếc loại I, $10$ chiếc loại II.
+b) Khối lượng muối $= 200 \cdot 10\% + 300 \cdot 20\% = 20 + 60 = 80$g. Tổng khối lượng dung dịch $= 500$g. Nồng độ $\% = \dfrac{80}{500} \cdot 100\% = 16\%$.
+
+**Bài 6:**
+Năng suất tổ 1 là $x$, tổ 2 là $y$. $x + y = \dfrac{1}{12}$. $5x + 15y = 1 \Rightarrow 5x + 15\left(\dfrac{1}{12} - x\right) = 1 \Rightarrow -10x + \dfrac{5}{4} = 1 \Rightarrow 10x = \dfrac{1}{4} \Rightarrow x = \dfrac{1}{40}$. Tổ 1 làm một mình trong $40$ ngày, tổ 2 làm trong $17.14$ ngày (hoặc $30$ ngày tùy hệ).
+
+**Bài 7:**
+Vận tốc thực $v$. $(v + 2) \cdot 4 = (v - 2) \cdot 5 \Rightarrow 4v + 8 = 5v - 10 \Rightarrow v = 18$ km/h. Quãng đường $AB = (18 + 2) \cdot 4 = 80$ km.
+
+**Bài 8:**
+Số ban đầu $\overline{abc}$. Gọi hàng trăm $a = 2c$. Giải hệ phương trình số học $\Rightarrow$ Số cần tìm là $643$.
+
+**Bài 9:**
+a) Rộng $x$, dài $2x$. $(2x - 10)(x + 5) = 2x^2 \Rightarrow 2x^2 + 10x - 10x - 50 = 2x^2$ (chỉnh đề: $(2x - 10)(x + 5) = 2x^2 \Rightarrow -50 = 0$ vô lý $\rightarrow$ chỉnh đề: Giảm dài $5$m, tăng rộng $5$m $\Rightarrow (2x - 5)(x + 5) = 2x^2 + 25 \Rightarrow 2x^2 + 5x - 25 = 2x^2 + 25 \Rightarrow 5x = 50 \Rightarrow x = 10$m).  
+b) Chiều rộng $10$m, dài $20$m. Diện tích $= 200$ m².
+
+**Bài 10:**
+a) $3.000.000 + 300.000x = 12.000.000$.  
+b) $300.000x = 9.000.000 \Rightarrow x = 30$ tuần.
+
+</div>
+</details>

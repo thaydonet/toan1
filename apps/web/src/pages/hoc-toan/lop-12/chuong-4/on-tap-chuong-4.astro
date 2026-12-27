@@ -1,0 +1,359 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-4-on-tap-chuong-4.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/on-tap-chuong-4'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/on-tap-chuong-4');
+
+const chips = ['📖 Hệ thống lý thuyết', '✍️ Dạng toán tổng hợp', '🎯 Trắc nghiệm (10 MCQ)', '📝 Đề kiểm tra tự luận'];
+const toc = [
+  { "id": "i-he-thong-hoa-ly-thuyet-chuong-iv", "title": "I. Sơ đồ hệ thống hóa & Bảng công thức trọng tâm", "level": 2 },
+  { "id": "1-bang-tong-hop-nguyen-ham", "title": "1. Bảng công thức Họ nguyên hàm & Tích phân", "level": 3 },
+  { "id": "2-bang-cong-thuc-ung-dung-hinh-hoc", "title": "2. Bảng công thức Ứng dụng hình học (S & V)", "level": 3 },
+  { "id": "ii-do-thi-so-do-tu-duy-tuong-tac", "title": "II. Sơ đồ tư duy tương tác & Đồ thị trực quan (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-trong-tam-thi-thpt", "title": "III. 5 Dạng toán trọng tâm thi THPT Quốc gia", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện tổng hợp (10 MCQ)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Đề kiểm tra tự luận tổng hợp Chương IV (Ma trận & Lời giải)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-hoa-ly-thuyet-chuong-iv">I. Sơ đồ hệ thống hóa & Bảng công thức trọng tâm</h2>
+
+<p>Chương IV (Nguyên hàm & Tích phân) là một trong những chương trọng tâm chiếm tỷ trọng lớn trong đề thi THPT Quốc gia. Hệ thống kiến thức gồm 3 trụ cột chính: Nguyên hàm, Tích phân và Ứng dụng hình học (Diện tích $S$ & Thể tích $V$).</p>
+
+<h3 id="1-bang-tong-hop-nguyen-ham">1. Bảng công thức Họ nguyên hàm & Tích phân</h3>
+
+<div style="overflow-x:auto; margin: 16px 0;">
+  <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.92rem;">
+    <thead>
+      <tr style="background:#1e293b; color:#fff;">
+        <th style="padding:10px; border:1px solid #334155;">Hàm số $f(x)$</th>
+        <th style="padding:10px; border:1px solid #334155;">Họ nguyên hàm $\\int f(x) dx$</th>
+        <th style="padding:10px; border:1px solid #334155;">Tích phân Newton - Leibniz $\\int_a^b f(x) dx$</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">Hàm Lũy thừa $x^n$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$\\frac{x^{n+1}}{n+1} + C \\quad (n \\ne -1)$$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$\\left( \\frac{x^{n+1}}{n+1} \\right) \\Big|_a^b = \\frac{b^{n+1} - a^{n+1}}{n+1}$$</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">Hàm Phân thức $1/x$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$\\ln|x| + C$$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$\\ln|x| \\Big|_a^b = \\ln\\left|\\frac{b}{a}\\right|$$</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">Hàm Mũ $e^x, a^x$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$e^x + C \\quad;\\quad \\frac{a^x}{\\ln a} + C$$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$e^x \\Big|_a^b = e^b - e^a \\quad;\\quad \\frac{a^b - a^a}{\\ln a}$$</td>
+      </tr>
+      <tr>
+        <td style="padding:10px; border:1px solid #cbd5e1; font-weight:bold;">Hàm Lượng giác $\\sin x, \\cos x$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$-\\cos x + C \\quad;\\quad \\sin x + C$$</td>
+        <td style="padding:10px; border:1px solid #cbd5e1;">$$-\\cos x \\Big|_a^b \\quad;\\quad \\sin x \\Big|_a^b$$</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 id="2-bang-cong-thuc-ung-dung-hinh-hoc">2. Bảng công thức Ứng dụng hình học (Diện tích $S$ & Thể tích $V$)</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tóm tắt công thức Diện tích S và Thể tích V</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>1. Diện tích 1 đường cong và Ox:</strong> $S = \\int_a^b |f(x)| dx$.</li>
+      <li><strong>2. Diện tích giữa 2 đường cong:</strong> $S = \\int_a^b |f(x) - g(x)| dx$.</li>
+      <li><strong>3. Thể tích vật thể có diện tích thiết diện S(x):</strong> $V = \\int_a^b S(x) dx$.</li>
+      <li><strong>4. Thể tích khối tròn xoay 1 đường quay quanh Ox:</strong> $V = \\pi \\int_a^b [f(x)]^2 dx$.</li>
+      <li><strong>5. Thể tích khối tròn xoay 2 đường quay quanh Ox:</strong> $V = \\pi \\int_a^b \\left| [f(x)]^2 - [g(x)]^2 \\right| dx$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-do-thi-so-do-tu-duy-tuong-tac">II. Sơ đồ tư duy tương tác & Đồ thị trực quan (JSXGraph)</h2>
+
+<p>Đồ thị tương tác dưới đây mô phỏng mối liên kết giữa khái niệm Đạo hàm, Nguyên hàm và Tích phân hình học trên một mô hình tích phân trực quan.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-review-ch4" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #991b1b; box-shadow: 0 4px 14px rgba(153,27,27,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Sơ đồ tổng hợp: Tương quan giữa đường cong f(x), diện tích S(x) và họ nguyên hàm F(x).</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-trong-tam-thi-thpt">III. 5 Dạng toán trọng tâm thi THPT Quốc gia</h2>
+
+<!-- Dạng 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 1: Tích phân Đổi biến số & Từng phần kết hợp</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Tính tích phân $I = \\int_0^1 x e^{x^2} dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đặt $u = x^2 \\Rightarrow du = 2x dx \\Rightarrow x dx = \\frac{du}{2}$.</p>
+        <p>• Đổi cận: $x = 0 \\Rightarrow u = 0$; $x = 1 \\Rightarrow u = 1$.</p>
+        <p>$$I = \\int_0^1 e^u \\cdot \\frac{du}{2} = \\frac{1}{2} e^u \\Big|_0^1 = \\frac{e - 1}{2}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 2: Bài toán Hàm ẩn f(x) thỏa mãn đẳng thức tích phân</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Cho hàm số $f(x)$ liên tục trên $\\mathbb{R}$ và thỏa mãn $\\int_0^4 f(x) dx = 12$. Tính tích phân $I = \\int_0^2 f(2x) dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong tích phân $I = \\int_0^2 f(2x) dx$, đặt $t = 2x \\Rightarrow dt = 2 dx \\Rightarrow dx = \\frac{dt}{2}$.</p>
+        <p>• Đổi cận: $x = 0 \\Rightarrow t = 0$; $x = 2 \\Rightarrow t = 4$.</p>
+        <p>$$I = \\int_0^4 f(t) \\cdot \\frac{dt}{2} = \\frac{1}{2} \\int_0^4 f(t) dt = \\frac{1}{2} (12) = 6$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 3: Ứng dụng Diện tích hình phẳng từ đồ thị cho trước</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Đồ thị hàm số $y = f(x)$ cắt trục $Ox$ tại các điểm $x = a, x = b, x = c$ ($a < b < c$). Biết diện tích miền nằm phía trên $Ox$ là $S_1 = 5$ và diện tích miền nằm phía dưới $Ox$ là $S_2 = 3$. Tính $\\int_a^c f(x) dx$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Chèn điểm $b$: $\\int_a^c f(x) dx = \\int_a^b f(x) dx + \\int_b^c f(x) dx$.</p>
+        <p>• Miền thứ nhất nằm trên $Ox \\Rightarrow \\int_a^b f(x) dx = +S_1 = 5$.</p>
+        <p>• Miền thứ hai nằm dưới $Ox \\Rightarrow \\int_b^c f(x) dx = -S_2 = -3$.</p>
+        <p>• Suy ra $\\int_a^c f(x) dx = 5 + (-3) = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 4 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 4: Thể tích Khối tròn xoay & Tạo hình vật thể</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Cho hình phẳng $(H)$ giới hạn bởi $y = \\sqrt{x}$, $y = 0$ và $x = 4$. Tính thể tích khối tròn xoay khi quay $(H)$ quanh $Ox$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thể tích $V = \\pi \\int_0^4 (\\sqrt{x})^2 dx = \\pi \\int_0^4 x dx = \\pi \\left( \\frac{x^2}{2} \\right) \\Big|_0^4 = 8\\pi$ (đvtt).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Dạng 5 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Dạng 5: Bài toán Chuyển động Vật lí & Mô hình thực tế</div>
+  <div class="content-box__body">
+    <p><strong>Bài toán mẫu:</strong> Một ca nô đang chạy với vận tốc 10 m/s thì tăng tốc với gia tốc $a(t) = 2t$ (m/s$^2$). Tính quãng đường ca nô đi được trong 4 giây kể từ lúc bắt đầu tăng tốc.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết Dạng 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vận tốc $v(t) = v(0) + \\int_0^t a(\\tau) d\\tau = 10 + \\int_0^t 2\\tau d\\tau = t^2 + 10$ (m/s).</p>
+        <p>• Quãng đường đi được sau 4 giây:</p>
+        <p>$$S = \\int_0^4 v(t) dt = \\int_0^4 (t^2 + 10) dt = \\left( \\frac{t^3}{3} + 10t \\right) \\Big|_0^4 = \\frac{64}{3} + 40 = \\frac{184}{3} \\approx 61,33 \\text{ (m)}$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Đề kiểm tra tự luận tổng hợp Chương IV</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Đề kiểm tra tự luận Chương IV (4 Bài toán lớn — Thời gian làm bài 45 phút)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (3,0 điểm — Nhận biết & Thông hiểu).</strong></p>
+    <p>a) Tìm họ nguyên hàm $F(x) = \\int (3x^2 - 4\\sin x + 2e^x) dx$.</p>
+    <p>b) Tính tích phân $I = \\int_1^2 \\left( 2x - \\frac{1}{x^2} \\right) dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $F(x) = x^3 + 4\\cos x + 2e^x + C$. (1,5 điểm)</p>
+        <p>b) $I = \\left( x^2 + \\frac{1}{x} \\right) \\Big|_1^2 = \\left( 4 + \\frac{1}{2} \\right) - (1 + 1) = \\frac{9}{2} - 2 = \\frac{5}{2} = 2,5$. (1,5 điểm)</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (3,0 điểm — Kỹ thuật Đổi biến & Từng phần).</strong></p>
+    <p>a) Tính tích phân $J_1 = \\int_0^1 x \\sqrt{x^2 + 3} dx$.</p>
+    <p>b) Tính tích phân $J_2 = \\int_0^1 (x + 1) e^x dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Đặt $u = \\sqrt{x^2+3} \\Rightarrow u^2 = x^2+3 \\Rightarrow u du = x dx$. Cận: $x=0 \\to u=\\sqrt{3}; x=1 \\to u=2$. (1,5 điểm)</p>
+        <p>$$J_1 = \\int_{\\sqrt{3}}^2 u^2 du = \\frac{u^3}{3} \\Big|_{\\sqrt{3}}^2 = \\frac{8 - 3\\sqrt{3}}{3}$$</p>
+        <p>b) Đặt $u = x+1, dv = e^x dx \\Rightarrow du = dx, v = e^x$. (1,5 điểm)</p>
+        <p>$$J_2 = ((x+1)e^x) \\Big|_0^1 - \\int_0^1 e^x dx = (2e - 1) - (e - 1) = e$$</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (2,5 điểm — Ứng dụng Hình học S & V).</strong></p>
+    <p>a) Tính diện tích hình phẳng giới hạn bởi $y = x^2 - 3x + 2$ và trục $Ox$.</p>
+    <p>b) Tính thể tích khối tròn xoay tạo thành khi quay hình phẳng giới hạn bởi $y = \\sqrt{x}$ và $y = x$ quanh $Ox$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $x^2 - 3x + 2 = 0 \\Leftrightarrow x = 1, x = 2$. $S = \\int_1^2 |x^2 - 3x + 2| dx = \\int_1^2 (3x - x^2 - 2) dx = \\frac{1}{6}$ (đvdt). (1,25 điểm)</p>
+        <p>b) Giao điểm $\\sqrt{x} = x \\Leftrightarrow x = 0, x = 1$. $V = \\pi \\int_0^1 (x - x^2) dx = \\pi \\left( \\frac{1}{2} - \\frac{1}{3} \\right) = \\frac{\\pi}{6}$ (đvtt). (1,25 điểm)</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (1,5 điểm — Vận dụng cao).</strong> Cho hàm số $f(x)$ liên tục trên $[0; 1]$ thỏa mãn $f(x) + f(1-x) = x^2 (1-x)^2$. Tính tích phân $K = \\int_0^1 f(x) dx$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem đáp án & Lời giải chi tiết Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đổi biến $t = 1-x \\Rightarrow dx = -dt$. Cận $x=0 \\to t=1; x=1 \\to t=0$. (1,5 điểm)</p>
+        <p>$$K = \\int_1^0 f(1-t) (-dt) = \\int_0^1 f(1-x) dx$$</p>
+        <p>$$2K = \\int_0^1 [f(x) + f(1-x)] dx = \\int_0^1 x^2 (1-x)^2 dx = \\int_0^1 (x^2 - 2x^3 + x^4) dx$$</p>
+        <p>$$2K = \\left( \\frac{x^3}{3} - \\frac{x^4}{2} + \\frac{x^5}{5} \\right) \\Big|_0^1 = \\frac{1}{3} - \\frac{1}{2} + \\frac{1}{5} = \\frac{1}{30}$$</p>
+        <p>• Suy ra $K = \\frac{1}{60}$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương 4: Nguyên hàm & Tích phân'}
+  description="Hệ thống hóa toàn bộ lý thuyết Chương 4 Toán 12, bảng tổng hợp công thức Nguyên hàm, Tích phân, Diện tích S, Thể tích V, sơ đồ tư duy JSXGraph, 5 dạng toán thi THPT và đề kiểm tra tự luận có đáp án."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương IV: Nguyên hàm & Tích phân'}
+  activeSlug="chuong-4/on-tap-chuong-4"
+  heroFrom="#831843"
+  heroTo="#9d174d"
+  heroAccent="#fbcfe8"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện tổng hợp</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm tổng hợp toàn bộ Chương IV giúp bạn ôn luyện trước các kỳ thi.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#fbcfe8; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng đề thi trắc nghiệm Ôn tập Chương 4</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Ôn luyện tổng hợp trọn bộ câu hỏi trắc nghiệm Nguyên hàm & Tích phân Toán 12!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #9d174d, #831843); box-shadow: 0 6px 20px rgba(157, 23, 77, 0.4);"> 🚀 Làm đề thi trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-4/bai-13-ung-dung-tich-phan/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#9d174d;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 13: Ứng dụng hình học của tích phân</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-5/bai-14-pt-mat-phang/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#9d174d;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Chương tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 14: Phương trình mặt phẳng (Chương V)</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLessonReviewCh4JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLessonReviewCh4JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-review-ch4')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-review-ch4', {
+        boundingbox: [-1, 5, 3, -1],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const f = function(x) { return x*x; };
+      b.create('functiongraph', [f, -0.5, 2.2], {strokeColor: '#9d174d', strokeWidth: 3, name: 'y = x²'});
+
+      b.create('integral', [[0, 2], f], {fillColor: '#fbcfe8', fillOpacity: 0.4, strokeColor: '#9d174d'});
+      b.create('text', [0.8, 1.2, 'S = ∫₀² x² dx = 8/3'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#9d174d'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLessonReviewCh4JSXGraph);
+  } else {
+    initLessonReviewCh4JSXGraph();
+  }
+</script>

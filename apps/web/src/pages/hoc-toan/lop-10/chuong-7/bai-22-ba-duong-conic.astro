@@ -1,0 +1,271 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-10-chuong-7-bai-22-ba-duong-conic.json';
+
+const gradeData = navigation.find(g => g.grade === 10);
+const chapter = gradeData.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-7/bai-22-ba-duong-conic'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-7/bai-22-ba-duong-conic');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  { "id": "i-lý-thuyết", "title": "I. Lý thuyết trọng tâm", "level": 2 },
+  { "id": "1-đường-elip", "title": "1. Đường Elip (E)", "level": 3 },
+  { "id": "2-đường-hypebol", "title": "2. Đường Hypebol (H)", "level": 3 },
+  { "id": "3-đường-parabol", "title": "3. Đường Parabol (P)", "level": 3 },
+  { "id": "-dạng-1-xác-định-các-yếu-tố-của-elip-hypebol-parabol", "title": "🔷 Dạng 1: Xác định yếu tố của Elip, Hypebol, Parabol", "level": 2 },
+  { "id": "-thực-hành-dạng-1", "title": "📝 Thực hành — Dạng 1", "level": 3 },
+  { "id": "-dạng-2-lập-phương-trình-chính-chuẩn-của-ba-đường-conic", "title": "🔷 Dạng 2: Lập PT chính chuẩn của ba đường conic", "level": 2 },
+  { "id": "-thực-hành-dạng-2", "title": "📝 Thực hành — Dạng 2", "level": 3 },
+  { "id": "-dạng-3-bài-toán-ứng-dụng-thực-tế", "title": "🔷 Dạng 3: Bài toán ứng dụng thực tế", "level": 2 },
+  { "id": "-thực-hành-dạng-3", "title": "📝 Thực hành — Dạng 3", "level": 3 },
+  { "id": "bai-tap-tu-luan", "title": "📝 Bài tập tự luận — Tổng hợp", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 Bài tập trắc nghiệm tự luyện", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-lý-thuyết">I. Lý thuyết trọng tâm</h2>
+
+<h3 id="1-đường-elip">1. Đường Elip (E)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Phương trình chính chuẩn của Elip</div>
+  <div class="content-box__body">
+    <p>• <strong>Định nghĩa:</strong> Tập hợp các điểm $M$ sao cho $MF_1 + MF_2 = 2a$ (với $a > c > 0$).</p>
+    <p>• <strong>Phương trình chính chuẩn:</strong> $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1 \\quad (a > b > 0)$ với $b^2 = a^2 - c^2$.</p>
+    <ul>
+      <li>Tiêu điểm: $F_1(-c; 0), F_2(c; 0)$. Tiêu cự: $F_1F_2 = 2c$.</li>
+      <li>Trục lớn: $A_1A_2 = 2a$. Trục nhỏ: $B_1B_2 = 2b$. Các đỉnh: $A_1(-a;0), A_2(a;0), B_1(0;-b), B_2(0;b)$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-đường-hypebol">2. Đường Hypebol (H)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Phương trình chính chuẩn của Hypebol</div>
+  <div class="content-box__body">
+    <p>• <strong>Định nghĩa:</strong> Tập hợp các điểm $M$ sao cho $|MF_1 - MF_2| = 2a$ (với $c > a > 0$).</p>
+    <p>• <strong>Phương trình chính chuẩn:</strong> $\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1 \\quad (a, b > 0)$ với $c^2 = a^2 + b^2$.</p>
+    <ul>
+      <li>Tiêu điểm: $F_1(-c; 0), F_2(c; 0)$. Tiêu cự: $F_1F_2 = 2c$.</li>
+      <li>Trục thực: $A_1A_2 = 2a$ (với 2 đỉnh $A_1(-a;0), A_2(a;0)$). Trục ảo: $2b$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="3-đường-parabol">3. Đường Parabol (P)</h3>
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa & Phương trình chính chuẩn của Parabol</div>
+  <div class="content-box__body">
+    <p>• <strong>Định nghĩa:</strong> Tập hợp các điểm $M$ cách đều một tiêu điểm $F$ và một đường chuẩn $\\Delta$.</p>
+    <p>• <strong>Phương trình chính chuẩn:</strong> $y^2 = 2px \\quad (p > 0)$.</p>
+    <ul>
+      <li>Tham số tiêu: $p > 0$.</li>
+      <li>Tiêu điểm: $F\\left(\\frac{p}{2}; 0\\right)$. Đường chuẩn $\\Delta: x = -\\frac{p}{2}$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-xác-định-các-yếu-tố-của-elip-hypebol-parabol">🔷 Dạng 1: Xác định yếu tố của Elip, Hypebol, Parabol</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 1)</div>
+  <div class="content-box__body">
+    <p>Xác định độ dài các trục, tiêu cự và tọa độ tiêu điểm của Elip $(E): \\frac{x^2}{25} + \\frac{y^2}{9} = 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a^2 = 25 \\implies a = 5 \\implies$ Độ dài trục lớn $2a = 10$.</p>
+        <p>• $b^2 = 9 \\implies b = 3 \\implies$ Độ dài trục nhỏ $2b = 6$.</p>
+        <p>• $c^2 = a^2 - b^2 = 25 - 9 = 16 \\implies c = 4 \\implies$ Tiêu cự $2c = 8$.</p>
+        <p>• Tọa độ hai tiêu điểm: $F_1(-4; 0)$ và $F_2(4; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-1">📝 Thực hành — Dạng 1</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tìm tiêu điểm và phương trình đường chuẩn của parabol $(P): y^2 = 12x$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $2p = 12 \\implies p = 6 \\implies \\frac{p}{2} = 3$.</p>
+        <p>• Tiêu điểm $F(3; 0)$. Phương trình đường chuẩn $\\Delta: x = -3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-lập-phương-trình-chính-chuẩn-của-ba-đường-conic">🔷 Dạng 2: Lập PT chính chuẩn của ba đường conic</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 2)</div>
+  <div class="content-box__body">
+    <p>Lập phương trình chính chuẩn của Hypebol $(H)$ có độ dài trục thực bằng $8$ và tiêu cự bằng $10$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trục thực $2a = 8 \\implies a = 4 \\implies a^2 = 16$.</p>
+        <p>• Tiêu cự $2c = 10 \\implies c = 5$.</p>
+        <p>• Hypebol có $c^2 = a^2 + b^2 \\implies 25 = 16 + b^2 \\implies b^2 = 9$.</p>
+        <p>• Vậy phương trình chính chuẩn là $\\frac{x^2}{16} - \\frac{y^2}{9} = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-2">📝 Thực hành — Dạng 2</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Lập phương trình chính chuẩn của Elip đi qua điểm $M(0; 2)$ và có một tiêu điểm $F_1(-\\sqrt{5}; 0)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $M(0; 2) \\in (E) \\implies b = 2 \\implies b^2 = 4$.</p>
+        <p>• Tiêu điểm $F_1(-\\sqrt{5}; 0) \\implies c = \\sqrt{5} \\implies c^2 = 5$.</p>
+        <p>• $a^2 = b^2 + c^2 = 4 + 5 = 9 \\implies a = 3$.</p>
+        <p>• Vậy phương trình chính chuẩn của Elip là $\\frac{x^2}{9} + \\frac{y^2}{4} = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-bài-toán-ứng-dụng-thực-tế">🔷 Dạng 3: Bài toán ứng dụng thực tế</h2>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ minh họa (Dạng 3)</div>
+  <div class="content-box__body">
+    <p>Mặt cắt của một chảo thu sóng vệ tinh là một phần của parabol $(P): y^2 = 2px$. Biết khoảng cách từ tâm chảo đến tiêu điểm thu tín hiệu là $0,5$m. Tìm tham số tiêu $p$ và viết phương trình chính chuẩn của parabol.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tiêu điểm thu tín hiệu nằm tại $F\\left(\\frac{p}{2}; 0\\right)$.</p>
+        <p>• Khoảng cách từ đỉnh $O(0;0)$ đến $F$ là $\\frac{p}{2} = 0,5 \\implies p = 1$.</p>
+        <p>• Vậy phương trình chính chuẩn của parabol là $y^2 = 2x$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành-dạng-3">📝 Thực hành — Dạng 3</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Một tháp chăn nuôi có dạng hình elip có chiều dài trục lớn $2a = 20$m và trục nhỏ $2b = 12$m. Tính khoảng cách giữa hai tiêu điểm $F_1, F_2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a = 10, b = 6 \\implies c^2 = a^2 - b^2 = 100 - 36 = 64 \\implies c = 8$.</p>
+        <p>• Khoảng cách giữa hai tiêu điểm là tiêu cự $2c = 16$m.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Ba đường conic</span>
+  </div>
+  <div class="content-tuluan__body">
+    <p><strong>Bài 1.</strong> Viết phương trình chính chuẩn của Elip $(E)$ có tiêu cự bằng $6$ và đi qua điểm $M\\left(\\sqrt{5}; 2\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tiêu cự $2c = 6 \\implies c = 3 \\implies c^2 = 9$. Do đó $a^2 = b^2 + 9$.</p>
+        <p>• Phương trình Elip: $\\frac{x^2}{b^2 + 9} + \\frac{y^2}{b^2} = 1$.</p>
+        <p>• Thay $M(\\sqrt{5}; 2)$: $\\frac{5}{b^2 + 9} + \\frac{4}{b^2} = 1 \\iff 5b^2 + 4(b^2 + 9) = b^2(b^2 + 9) \\iff 9b^2 + 36 = b^4 + 9b^2 \\iff b^4 = 36 \\iff b^2 = 6 \\implies a^2 = 15$.</p>
+        <p>• Vậy $(E): \\frac{x^2}{15} + \\frac{y^2}{6} = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 22: Ba đường conic'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Ba đường conic'} — SGK Toán 10 Kết nối tri thức.`}
+  grade={10}
+  chapterLabel={chapter?.title || 'Chương VII: Phương pháp tọa độ trong mặt phẳng'}
+  activeSlug="chuong-7/bai-22-ba-duong-conic"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Ba đường conic. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ba đường conic</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-10/chuong-7/bai-21-duong-tron-toa-do/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 21: Đường tròn trong MP tọa độ</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-10/chuong-7/on-tap-chuong-7/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập chương 7</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

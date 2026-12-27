@@ -1,0 +1,441 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Ôn tập chương 4 - Toán 6"
+description: "Ôn tập toàn bộ kiến thức chương 4 Toán 6 KNTT về hình phẳng"
+grade: "Lớp 6"
+chapter: "Chương IV: Một số hình phẳng trong thực tiễn"
+currentSlug: "lop6/bai-on-tap-chuong-4"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong4HinhPhangInteractive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong4HinhPhangInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Chu vi hình vuông cạnh $5$ cm là:",
+    option_a: "$20$ cm",
+    option_b: "$25$ cm",
+    option_c: "$10$ cm",
+    option_d: "$15$ cm",
+    correct_option: "A",
+    explanation: "Chu vi = $4 \times 5 = 20$ cm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Diện tích hình chữ nhật dài $8$ cm, rộng $5$ cm là:",
+    option_a: "$40$ cm²",
+    option_b: "$26$ cm²",
+    option_c: "$13$ cm²",
+    option_d: "$80$ cm²",
+    correct_option: "A",
+    explanation: "Diện tích = $8 \times 5 = 40$ cm².",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình tam giác đều có bao nhiêu cạnh bằng nhau?",
+    option_a: "$3$",
+    option_b: "$2$",
+    option_c: "$4$",
+    option_d: "$1$",
+    correct_option: "A",
+    explanation: "Hình tam giác đều có $3$ cạnh bằng nhau.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình vuông có bao nhiêu góc vuông?",
+    option_a: "$4$",
+    option_b: "$2$",
+    option_c: "$3$",
+    option_d: "$1$",
+    correct_option: "A",
+    explanation: "Hình vuông có $4$ góc vuông.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Diện tích hình thoi có hai đường chéo $6$ cm và $8$ cm là:",
+    option_a: "$24$ cm²",
+    option_b: "$48$ cm²",
+    option_c: "$14$ cm²",
+    option_d: "$28$ cm²",
+    correct_option: "A",
+    explanation: "Diện tích = $(6 \times 8) : 2 = 24$ cm².",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hình lục giác đều có bao nhiêu cạnh?",
+    option_a: "$6$",
+    option_b: "$5$",
+    option_c: "$4$",
+    option_d: "$8$",
+    correct_option: "A",
+    explanation: "Hình lục giác đều có $6$ cạnh.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Chu vi hình chữ nhật dài $10$ cm, rộng $6$ cm là:",
+    option_a: "$32$ cm",
+    option_b: "$60$ cm",
+    option_c: "$16$ cm",
+    option_d: "$30$ cm",
+    correct_option: "A",
+    explanation: "Chu vi = $2 \times (10 + 6) = 32$ cm.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Công thức diện tích hình bình hành là:",
+    option_a: "$S = a \\times h$",
+    option_b: "$S = a^2$",
+    option_c: "$S = 2(a + b)$",
+    option_d: "$S = 4a$",
+    correct_option: "A",
+    explanation: "Diện tích hình bình hành = đáy $\times$ chiều cao.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  // ─── Phần 2: MSQ (2 câu) ───────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những công thức nào đúng cho hình thoi?",
+    option_a: "Chu vi $= 4a$",
+    option_b: "Diện tích $= (d_1 \times d_2)/2$",
+    option_c: "Diện tích $= a^2$",
+    option_d: "Có 2 trục đối xứng",
+    correct_option: "A,B,D",
+    explanation: "Hình thoi: P = 4a, S = (d₁×d₂)/2, có 2 trục đối xứng.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những hình nào sau đây có chu vi bằng $2(a+b)$?",
+    option_a: "Hình chữ nhật",
+    option_b: "Hình bình hành",
+    option_c: "Hình vuông",
+    option_d: "Hình thoi",
+    correct_option: "A,B",
+    explanation: "Hình chữ nhật và hình bình hành đều có P = 2(a+b).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  // ─── Phần 3: SA (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Diện tích hình thoi có hai đường chéo $10$ cm và $8$ cm là bao nhiêu cm²?",
+    correct_option: "40",
+    explanation: "Diện tích = $(10 \times 8) : 2 = 40$ cm².",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Cho hình thang cân có đáy lớn $14$ cm, đáy nhỏ $10$ cm, cạnh bên $5$ cm. Chu vi là bao nhiêu cm?",
+    correct_option: "34",
+    explanation: "Chu vi = $14 + 10 + 2 \times 5 = 34$ cm.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Ôn tập chương 4 — Hình phẳng</h3>
+
+Chương 4 giới thiệu các hình phẳng cơ bản và cách tính chu vi, diện tích của chúng. Đây là kiến thức quan trọng trong hình học.
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">⬜</div>
+    <strong>Hình cơ bản</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Vuông, chữ nhật, tam giác</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📏</div>
+    <strong>Chu vi</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tính chu vi hình</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📐</div>
+    <strong>Diện tích</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Tính diện tích hình</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="ly-thuyet">📖 I. LÝ THUYẾT</h3>
+
+<h4 id="hinh-vuong">1. Hình vuông</h4>
+
+<div class="box-dinh-nghia">
+
+**Tính chất:** 4 cạnh bằng nhau, 4 góc vuông
+
+**Chu vi:** $P = 4a$ (với $a$ là cạnh)
+
+**Diện tích:** $S = a^2$
+
+</div>
+
+<h4 id="hinh-chu-nhat">2. Hình chữ nhật</h4>
+
+<div class="box-dinh-nghia">
+
+**Tính chất:** Chiều dài và chiều rộng, 4 góc vuông
+
+**Chu vi:** $P = 2(a + b)$ (với $a$ là dài, $b$ là rộng)
+
+**Diện tích:** $S = a \times b$
+
+</div>
+
+<h4 id="hinh-tam-giac">3. Hình tam giác</h4>
+
+<div class="box-dinh-nghia">
+
+**Chu vi:** $P = a + b + c$ (tổng 3 cạnh)
+
+**Diện tích:** $S = \frac{1}{2} \times \text{đáy} \times \text{chiều cao}$
+
+**Tam giác đều:** 3 cạnh bằng nhau, 3 góc bằng nhau (60°)
+
+</div>
+
+<h4 id="hinh-tron">4. Hình tròn</h4>
+
+<div class="box-dinh-ly">
+
+**Chu vi:** $C = 2\pi r = \pi d$ (với $r$ là bán kính, $d$ là đường kính)
+
+**Diện tích:** $S = \pi r^2$
+
+**Lưu ý:** $\pi \approx 3,14$
+
+</div>
+
+<h4 id="hinh-thoi">5. Hình thoi</h4>
+
+<div class="box-dinh-nghia">
+
+**Tính chất:** 4 cạnh bằng nhau, 2 đường chéo vuông góc
+
+**Chu vi:** $P = 4a$
+
+**Diện tích:** $S = \frac{1}{2} \times d_1 \times d_2$ (với $d_1, d_2$ là 2 đường chéo)
+
+</div>
+
+<h4 id="hinh-binh-hanh">6. Hình bình hành</h4>
+
+<div class="box-dinh-nghia">
+
+**Tính chất:** Cạnh đối bằng nhau, góc đối bằng nhau
+
+**Chu vi:** $P = 2(a + b)$
+
+**Diện tích:** $S = \text{đáy} \times \text{chiều cao}$
+
+</div>
+
+<h4 id="hinh-luc-giac">7. Hình lục giác đều</h4>
+
+<div class="box-dinh-nghia">
+
+**Tính chất:** 6 cạnh bằng nhau, 6 góc bằng nhau (120°)
+
+**Chu vi:** $P = 6a$
+
+</div>
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap">📝 II. LUYỆN TẬP - TRẮC NGHIỆM</h3>
+
+<OnTapChuong4HinhPhangInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 III. VẬN DỤNG THỰC TẾ</h3>
+
+**📝 Bài toán 1:** Một mảnh đất hình chữ nhật có chiều dài $20$ m, chiều rộng $15$ m. Người ta muốn rào xung quanh mảnh đất.
+
+a) Cần bao nhiêu mét hàng rào?
+
+b) Diện tích mảnh đất là bao nhiêu?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Cần hàng rào = $2 \times (20 + 15) = 70$ m
+
+b) Diện tích = $20 \times 15 = 300$ m²
+
+</div>
+
+**📝 Bài toán 2:** Một hình tròn có đường kính $10$ cm. Tính (lấy $\pi \approx 3,14$):
+
+a) Bán kính hình tròn
+
+b) Chu vi hình tròn
+
+c) Diện tích hình tròn
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Bán kính = $10 : 2 = 5$ cm
+
+b) Chu vi = $3,14 \times 10 = 31,4$ cm
+
+c) Diện tích = $3,14 \times 5^2 = 78,5$ cm²
+
+</div>
+
+**📝 Bài toán 3:** Một hình chữ nhật có chiều dài gấp đôi chiều rộng. Biết chiều rộng là $5$ cm.
+
+a) Chiều dài là bao nhiêu?
+
+b) Chu vi hình chữ nhật?
+
+c) Diện tích hình chữ nhật?
+
+<div style="background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Chiều dài = $2 \times 5 = 10$ cm
+
+b) Chu vi = $2 \times (10 + 5) = 30$ cm
+
+c) Diện tích = $10 \times 5 = 50$ cm²
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+<h3 id="ghi-nho">💡 Những điều cần ghi nhớ</h3>
+
+- **Hình vuông:** $P = 4a$, $S = a^2$
+- **Hình chữ nhật:** $P = 2(a+b)$, $S = a \times b$
+- **Hình tam giác:** $S = \frac{1}{2} \times \text{đáy} \times \text{cao}$
+- **Hình tròn:** $C = 2\pi r$, $S = \pi r^2$
+- **Hình thoi:** $S = \frac{1}{2} \times d_1 \times d_2$
+- **Hình bình hành:** $S = \text{đáy} \times \text{cao}$
+- **Lục giác đều:** $P = 6a$
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ - Nhận biết):** Viết công thức chu vi và diện tích hình vuông.
+
+**Bài 2 (Dễ - Nhận biết):** Viết công thức chu vi và diện tích hình chữ nhật.
+
+**Bài 3 (Dễ - Tính toán):** Tính chu vi hình vuông cạnh $7$ cm.
+
+**Bài 4 (Dễ - Tính toán):** Tính diện tích hình chữ nhật dài $12$ cm, rộng $8$ cm.
+
+**Bài 5 (Thông hiểu):** Tính diện tích hình thoi có hai đường chéo $10$ cm và $8$ cm.
+
+**Bài 6 (Thông hiểu):** Tính diện tích hình bình hành đáy $15$ cm, chiều cao $10$ cm.
+
+**Bài 7 (Thông hiểu):** Tính diện tích hình thang đáy lớn $18$ cm, đáy nhỏ $12$ cm, chiều cao $8$ cm.
+
+**Bài 8 (Vận dụng):** Một mảnh đất hình chữ nhật dài $60$ m, rộng $40$ m. Tính chu vi và diện tích.
+
+**Bài 9 (Vận dụng):** So sánh diện tích hình vuông cạnh $10$ cm và diện tích hình chữ nhật $12$ cm $\times$ $8$ cm.
+
+**Bài 10 (Vận dụng cao):** Cho hình thoi có chu vi $40$ cm và một đường chéo $12$ cm. Tính diện tích hình thoi.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:** Chu vi: $P = 4a$. Diện tích: $S = a^2$.
+
+---
+
+**Bài 2:** Chu vi: $P = 2(a+b)$. Diện tích: $S = a \times b$.
+
+---
+
+**Bài 3:** Chu vi $= 4 \times 7 = 28$ cm.
+
+---
+
+**Bài 4:** Diện tích $= 12 \times 8 = 96$ cm².
+
+---
+
+**Bài 5:** Diện tích $= (10 \times 8) : 2 = 40$ cm².
+
+---
+
+**Bài 6:** Diện tích $= 15 \times 10 = 150$ cm².
+
+---
+
+**Bài 7:** Diện tích $= (18 + 12) \times 8 : 2 = 120$ cm².
+
+---
+
+**Bài 8:** Chu vi $= 2 \times (60 + 40) = 200$ m. Diện tích $= 60 \times 40 = 2400$ m².
+
+---
+
+**Bài 9:**
+- Diện tích hình vuông $= 10^2 = 100$ cm²
+- Diện tích hình chữ nhật $= 12 \times 8 = 96$ cm²
+- Vậy $100 > 96$: diện tích hình vuông lớn hơn.
+
+---
+
+**Bài 10:**
+- Cạnh hình thoi $= 40 : 4 = 10$ cm
+- Gọi đường chéo còn lại là $d_2$. Ta có: $10^2 = (\frac{12}{2})^2 + (\frac{d_2}{2})^2$
+- $100 = 36 + \frac{d_2^2}{4} \Rightarrow d_2 = 16$ cm
+- Diện tích $= (12 \times 16) : 2 = 96$ cm²
+
+</div>
+</details>

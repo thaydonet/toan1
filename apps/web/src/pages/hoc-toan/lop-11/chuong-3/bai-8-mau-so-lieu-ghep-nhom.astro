@@ -1,0 +1,737 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-3-bai-8-mau-so-lieu-ghep-nhom.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-3/bai-8-mau-so-lieu-ghep-nhom'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-3/bai-8-mau-so-lieu-ghep-nhom');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-khái-niệm-mẫu-số-liệu-ghép-nhóm",
+    "title": "I. Khái niệm mẫu số liệu ghép nhóm",
+    "level": 2
+  },
+  {
+    "id": "ii-phương-pháp-ghép-nhóm-mẫu-số-liệu",
+    "title": "II. Phương pháp ghép nhóm mẫu số liệu",
+    "level": 2
+  },
+  {
+    "id": "iii-giá-trị-đại-diện-của-nhóm",
+    "title": "III. Giá trị đại diện của nhóm",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-chuyển-mẫu-số-liệu-thô-sang-mẫu-số-liệu-ghép-nhóm",
+    "title": "🔷 Dạng 1: Chuyển mẫu số liệu thô sang ghép nhóm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-xác-định-giá-trị-đại-diện-và-độ-dài-nhóm",
+    "title": "🔷 Dạng 2: Xác định giá trị đại diện và độ dài nhóm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-lập-bảng-tần-số-ghép-nhóm-và-tần-số-tích-lũy",
+    "title": "🔷 Dạng 3: Lập bảng tần số ghép nhóm & tích lũy",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-phân-tích-và-đọc-dữ-liệu-từ-bảng-ghép-nhóm",
+    "title": "🔷 Dạng 4: Đọc và Phân tích bảng ghép nhóm",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-khái-niệm-mẫu-số-liệu-ghép-nhóm">I. Khái niệm mẫu số liệu ghép nhóm</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Khái niệm Mẫu số liệu ghép nhóm</div>
+  <div class="content-box__body">
+    <p>Mẫu số liệu ghép nhóm là mẫu số liệu được cho dưới dạng bảng tần số của các nhóm số liệu. Mỗi nhóm là một nửa khoảng $[a_i; a_{i+1})$ với $a_i < a_{i+1}$.</p>
+    <ul>
+      <li>$a_i$ là <strong>đầu mút trái</strong>, $a_{i+1}$ là <strong>đầu mút phải</strong> của nhóm $[a_i; a_{i+1})$.</li>
+      <li>Độ dài của nhóm $[a_i; a_{i+1})$ là $L = a_{i+1} - a_i$.</li>
+      <li>Nhóm cuối cùng có thể là đoạn $[a_k; a_{k+1}]$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-phương-pháp-ghép-nhóm-mẫu-số-liệu">II. Phương pháp ghép nhóm mẫu số liệu</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Các bước ghép nhóm mẫu số liệu thô</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Tìm giá trị nhỏ nhất $x_{\\min}$ và giá trị lớn nhất $x_{\\max}$ trong mẫu số liệu. Tính khoảng biến thiên $R = x_{\\max} - x_{\\min}$.</li>
+      <li><strong>Bước 2:</strong> Chọn số nhóm $k$ (thường từ 5 đến 12 nhóm tùy cỡ mẫu) và xác định độ dài nhóm $L > \\dfrac{R}{k}$.</li>
+      <li><strong>Bước 3:</strong> Xác định các nhóm $[a_1; a_2), [a_2; a_3), \\dots, [a_k; a_{k+1}]$ sao cho $a_1 \\le x_{\\min}$ và $a_{k+1} \\ge x_{\\max}$.</li>
+      <li><strong>Bước 4:</strong> Đếm số giá trị thuộc từng nhóm (tần số $m_i$) và lập bảng tần số ghép nhóm.</li>
+    </ol>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-giá-trị-đại-diện-của-nhóm">III. Giá trị đại diện của nhóm</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Giá trị đại diện $x_i$</div>
+  <div class="content-box__body">
+    <p>Giá trị đại diện của nhóm $[a_i; a_{i+1})$ là trung bình cộng của 2 đầu mút nhóm:</p>
+    $$x_i = \\dfrac{a_i + a_{i+1}}{2}$$
+    <p>Giá trị đại diện được dùng để đại diện cho tất cả các số liệu nằm trong nhóm đó khi tính các số đặc trưng (như số trung bình).</p>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-chuyển-mẫu-số-liệu-thô-sang-mẫu-số-liệu-ghép-nhóm">🔷 Dạng 1: Chuyển mẫu số liệu thô sang ghép nhóm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Xác định miền giá trị $[x_{\\min}; x_{\\max}]$. Chia miền giá trị thành các nhóm bằng nhau theo yêu cầu đề bài.</li>
+      <li>Đếm tần số số liệu rơi vào từng khoảng $[a_i; a_{i+1})$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Ghép nhóm mẫu số liệu)</div>
+  <div class="content-box__body">
+    <p>Khảo sát thời gian tự học (giờ/tuần) của 20 học sinh thu được dãy số liệu:</p>
+    <p style="text-align:center;">8, 12, 15, 9, 11, 14, 18, 7, 10, 13, 16, 11, 12, 8, 15, 17, 10, 14, 12, 9</p>
+    <p>Hãy ghép nhóm mẫu số liệu trên thành 4 nhóm có độ dài bằng 3, nhóm đầu tiên là $[7; 10)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Các nhóm là: $[7; 10), [10; 13), [13; 16), [16; 19]$.</p>
+        <p>• Đếm số lượng:</p>
+        <ul>
+          <li>Nhóm $[7; 10)$: 8, 9, 7, 8, 9 $\\Rightarrow 5$ học sinh.</li>
+          <li>Nhóm $[10; 13)$: 12, 11, 10, 11, 12, 10, 12 $\\Rightarrow 7$ học sinh.</li>
+          <li>Nhóm $[13; 16)$: 15, 14, 13, 15, 14 $\\Rightarrow 5$ học sinh.</li>
+          <li>Nhóm $[16; 19]$: 18, 16, 17 $\\Rightarrow 3$ học sinh.</li>
+        </ul>
+        <p>• Bảng tần số ghép nhóm:</p>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; text-align:center;">
+            <thead>
+              <tr style="background:rgba(37,99,235,0.1);">
+                <th style="padding:6px; border:1px solid #cbd5e1;">Thời gian (giờ)</th>
+                <th style="padding:6px; border:1px solid #cbd5e1;">$[7; 10)$</th>
+                <th style="padding:6px; border:1px solid #cbd5e1;">$[10; 13)$</th>
+                <th style="padding:6px; border:1px solid #cbd5e1;">$[13; 16)$</th>
+                <th style="padding:6px; border:1px solid #cbd5e1;">$[16; 19]$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Số học sinh</td>
+                <td style="padding:6px; border:1px solid #cbd5e1;">5</td>
+                <td style="padding:6px; border:1px solid #cbd5e1;">7</td>
+                <td style="padding:6px; border:1px solid #cbd5e1;">5</td>
+                <td style="padding:6px; border:1px solid #cbd5e1;">3</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Xác định cỡ mẫu n)</div>
+  <div class="content-box__body">
+    <p>Cho bảng tần số ghép nhóm điểm thi môn Toán:</p>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:center;">
+        <thead>
+          <tr style="background:rgba(37,99,235,0.1);">
+            <th style="padding:6px; border:1px solid #cbd5e1;">Điểm</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[4; 6)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[6; 8)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[8; 10]$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Số học sinh</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">8</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">22</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">10</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Hỏi mẫu số liệu trên khảo sát bao nhiêu học sinh? Có bao nhiêu học sinh đạt điểm từ 6 trở lên?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Cỡ mẫu $n = 8 + 22 + 10 = 40$ học sinh.</p>
+        <p>• Số học sinh đạt điểm từ 6 trở lên thuộc nhóm $[6; 8)$ và $[8; 10]$: $22 + 10 = 32$ học sinh.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Đo chiều cao của 10 cây giống (cm): 15, 18, 22, 19, 25, 21, 16, 24, 20, 23. Chia số liệu thành 2 nhóm $[15; 20)$ và $[20; 25]$. Đếm số cây ở mỗi nhóm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nhóm $[15; 20)$: 15, 18, 19, 16 $\\Rightarrow 4$ cây.</p>
+        <p>• Nhóm $[20; 25]$: 22, 25, 21, 24, 20, 23 $\\Rightarrow 6$ cây.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho các nhóm số liệu: $[10; 15), [15; 20), [20; 25), [25; 30]$. Độ dài mỗi nhóm bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Độ dài mỗi nhóm $L = 15 - 10 = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-xác-định-giá-trị-đại-diện-và-độ-dài-nhóm">🔷 Dạng 2: Xác định giá trị đại diện và độ dài nhóm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Giá trị đại diện nhóm $[a; b)$ là $x = \\dfrac{a+b}{2}$.</li>
+      <li>Độ dài nhóm là $L = b - a$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính giá trị đại diện của các nhóm số liệu sau: $[0; 10), [10; 20), [20; 30), [30; 40]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $x_1 = \\dfrac{0 + 10}{2} = 5$.</p>
+        <p>• $x_2 = \\dfrac{10 + 20}{2} = 15$.</p>
+        <p>• $x_3 = \\dfrac{20 + 30}{2} = 25$.</p>
+        <p>• $x_4 = \\dfrac{30 + 40}{2} = 35$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Biết giá trị đại diện của nhóm $[a; b)$ là $25$ và độ dài nhóm là $10$. Tìm $a$ và $b$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Ta có hệ phương trình: $\\begin{cases} \\dfrac{a+b}{2} = 25 \\\\ b - a = 10 \\end{cases} \\Leftrightarrow \\begin{cases} a + b = 50 \\\\ b - a = 10 \\end{cases} \\Leftrightarrow \\begin{cases} a = 20 \\\\ b = 30 \\end{cases}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị đại diện của nhóm $[150; 160)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$x = \\dfrac{150 + 160}{2} = 155$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Nhóm $[35; 45)$ có độ dài $L$ bằng bao nhiêu?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = 45 - 35 = 10$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-lập-bảng-tần-số-ghép-nhóm-và-tần-số-tích-lũy">🔷 Dạng 3: Lập bảng tần số ghép nhóm & tích lũy</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Tần số tích lũy $cf_i$ của nhóm thứ $i$ là tổng tần số của nhóm đó và tất cả các nhóm đứng trước nó:
+        $$cf_i = m_1 + m_2 + \\dots + m_i$$
+      </li>
+      <li>Tần số tương đối $f_i = \\dfrac{m_i}{n} \\cdot 100\\%$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho bảng tần số ghép nhóm khối lượng (kg) của 30 quả dưa hấu:</p>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:center;">
+        <thead>
+          <tr style="background:rgba(37,99,235,0.1);">
+            <th style="padding:6px; border:1px solid #cbd5e1;">Khối lượng (kg)</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[2; 3)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[3; 4)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[4; 5)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[5; 6]$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Tần số $m_i$</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">4</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">12</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">10</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">4</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Hãy tính tần số tích lũy cho từng nhóm.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nhóm 1 $[2; 3)$: $cf_1 = 4$.</p>
+        <p>• Nhóm 2 $[3; 4)$: $cf_2 = 4 + 12 = 16$.</p>
+        <p>• Nhóm 3 $[4; 5)$: $cf_3 = 16 + 10 = 26$.</p>
+        <p>• Nhóm 4 $[5; 6]$: $cf_4 = 26 + 4 = 30 = n$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính tỉ lệ phần trăm quả dưa hấu có khối lượng từ 3 kg đến dưới 5 kg trong Ví dụ 1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Số quả dưa từ 3 kg đến dưới 5 kg thuộc nhóm 2 $[3; 4)$ và nhóm 3 $[4; 5)$: $12 + 10 = 22$ quả.</p>
+        <p>Tỉ lệ phần trăm: $\\dfrac{22}{30} \\cdot 100\\% \\approx 73.33\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Một mẫu số liệu có 50 giá trị được chia làm 3 nhóm có tần số $m_1 = 15, m_2 = 25, m_3 = 10$. Tính tần số tương đối (\%) của nhóm 2.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$f_2 = \\dfrac{25}{50} \\cdot 100\\% = 50\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho các tần số nhóm: $m_1 = 6, m_2 = 14, m_3 = 20$. Tính $cf_2$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$cf_2 = m_1 + m_2 = 6 + 14 = 20$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-phân-tích-và-đọc-dữ-liệu-từ-bảng-ghép-nhóm">🔷 Dạng 4: Đọc và Phân tích bảng ghép nhóm</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nhận biết nhóm có tần số lớn nhất (nhóm chứa mốt).</li>
+      <li>Xác định số phần tử nằm trong khoảng yêu cầu của đề bài.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho bảng thống kê tuổi thọ (năm) của 50 bóng đèn điện tử:</p>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; text-align:center;">
+        <thead>
+          <tr style="background:rgba(37,99,235,0.1);">
+            <th style="padding:6px; border:1px solid #cbd5e1;">Tuổi thọ (năm)</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[1; 3)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[3; 5)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[5; 7)$</th>
+            <th style="padding:6px; border:1px solid #cbd5e1;">$[7; 9]$</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-weight:bold;">Số bóng đèn</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">5</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">18</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">20</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">7</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>a) Nhóm nào có số bóng đèn lớn nhất?<br>
+    b) Tính số bóng đèn có tuổi thọ từ 5 năm trở lên.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) Nhóm có số bóng đèn lớn nhất là nhóm $[5; 7)$ với $20$ bóng đèn.</p>
+        <p>b) Tuổi thọ từ 5 năm trở lên gồm nhóm $[5; 7)$ và $[7; 9]$: $20 + 7 = 27$ bóng đèn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Biết tuổi thọ trung bình thiết kế là 4 năm. Có bao nhiêu bóng đèn bị hỏng trước mốc 3 năm?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Số bóng đèn bị hỏng trước mốc 3 năm thuộc nhóm $[1; 3)$: có $5$ bóng đèn.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Khảo sát thời gian làm bài của 40 học sinh: 10 em làm dưới 15 phút, 20 em làm từ 15 đến dưới 30 phút, 10 em làm từ 30 đến 45 phút. Nhóm nào có tần số lớn nhất?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhóm $[15; 30)$ có tần số lớn nhất bằng $20$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Tỉ lệ học sinh làm bài dưới 15 phút là bao nhiêu %?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{10}{40} \\cdot 100\\% = 25\\%$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Mẫu số liệu ghép nhóm (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Cho dãy số liệu về chiều cao (cm) của 12 học sinh: 152, 155, 160, 158, 162, 165, 153, 156, 161, 168, 157, 164. Ghép dãy số liệu thành 3 nhóm có độ dài bằng 6, bắt đầu từ 150.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Nhóm $[150; 156)$: 152, 155, 153 $\\Rightarrow 3$ học sinh.</p>
+        <p>• Nhóm $[156; 162)$: 160, 158, 156, 161, 157 $\\Rightarrow 5$ học sinh.</p>
+        <p>• Nhóm $[162; 168]$: 162, 165, 168, 164 $\\Rightarrow 4$ học sinh.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tính giá trị đại diện của nhóm $[10; 20)$ và $[20; 30)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$x_1 = \\dfrac{10+20}{2} = 15$; $x_2 = \\dfrac{20+30}{2} = 25$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Một mẫu số liệu được chia thành các nhóm $[5; 10), [10; 15), [15; 20)$. Tính độ dài mỗi nhóm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Độ dài mỗi nhóm $L = 10 - 5 = 5$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Cho các tần số $m_1 = 5, m_2 = 15, m_3 = 20, m_4 = 10$. Tính cỡ mẫu $n$ và tần số tích lũy $cf_3$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$n = 5 + 15 + 20 + 10 = 50$. $cf_3 = 5 + 15 + 20 = 40$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tìm $x$ biết nhóm $[x; x+10)$ có giá trị đại diện bằng 45.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{x + (x+10)}{2} = 45 \\Leftrightarrow 2x + 10 = 90 \\Leftrightarrow 2x = 80 \\Leftrightarrow x = 40$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Một cuộc điều tra mức thu nhập (triệu đồng/tháng) thu được bảng tần số: nhóm $[5; 10)$ có 12 người, nhóm $[10; 15)$ có 28 người, nhóm $[15; 20]$ có 10 người. Tính tỉ lệ phần trăm người có thu nhập từ 10 triệu đồng trở lên.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tổng số người $n = 12 + 28 + 10 = 50$. Số người thu nhập $\\ge 10$ triệu: $28 + 10 = 38$ người.</p>
+        <p>Tỉ lệ $\% = \\dfrac{38}{50} \\cdot 100\\% = 76\\%$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho khoảng biến thiên $R = 32$. Nếu chia mẫu số liệu thành các nhóm có độ dài bằng 5 thì cần ít nhất bao nhiêu nhóm?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Số nhóm $k \\ge \\dfrac{R}{L} = \\dfrac{32}{5} = 6.4 \\Rightarrow$ Cần ít nhất $7$ nhóm.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Nêu điểm khác nhau giữa nhóm $[a; b)$ và đoạn $[a; b]$ trong mẫu số liệu ghép nhóm.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>• Nhóm $[a; b)$ lấy các giá trị $x$ thỏa mãn $a \\le x < b$ (không chứa điểm $b$).</p>
+        <p>• Đoạn $[a; b]$ lấy các giá trị $x$ thỏa mãn $a \\le x \\le b$ (chứa cả điểm $b$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Thống kê thời gian xem tivi của 40 học sinh thu được 4 nhóm có tần số tương ứng là $m_1 = 8, m_2 = 16, m_3 = 12, m_4 = 4$. Nhóm nào chứa số học sinh đông nhất?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Nhóm thứ hai (với $m_2 = 16$).</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Cho mẫu số liệu ghép nhóm gồm 5 nhóm có tần số $m_1=10, m_2=15, m_3=20, m_4=12, m_5=3$. Xác định tần số tích lũy $cf_5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$cf_5 = 10 + 15 + 20 + 12 + 3 = 60 = n$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 8: Mẫu số liệu ghép nhóm'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Mẫu số liệu ghép nhóm'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương III: Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm'}
+  activeSlug="chuong-3/bai-8-mau-so-lieu-ghep-nhom"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Mẫu số liệu ghép nhóm. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Mẫu số liệu ghép nhóm</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-2/on-tap-chuong-2/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương II</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-3/bai-9-so-dac-trung-trung-tam/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 9: Các số đặc trưng đo xu thế trung tâm</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

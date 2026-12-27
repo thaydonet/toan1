@@ -1,0 +1,657 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-5-bai-16-gioi-han-ham-so.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/bai-16-gioi-han-ham-so'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/bai-16-gioi-han-ham-so');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-giới-hạn-hữu-hạn-của-hàm-số-tại-một-điểm",
+    "title": "I. Giới hạn hữu hạn của hàm số tại một điểm",
+    "level": 2
+  },
+  {
+    "id": "ii-giới-hạn-một-bên",
+    "title": "II. Giới hạn một bên",
+    "level": 2
+  },
+  {
+    "id": "iii-giới-hạn-hữu-hạn-tại-vô-cực",
+    "title": "III. Giới hạn hữu hạn tại vô cực",
+    "level": 2
+  },
+  {
+    "id": "iv-giới-hạn-vô-cực-của-hàm-số",
+    "title": "IV. Giới hạn vô cực của hàm số",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-tính-giới-hạn-xác-định-bằng-cách-thay-số",
+    "title": "🔷 Dạng 1: Giới hạn xác định (thay số trực tiếp)",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-khử-dạng-vô-định-0/0",
+    "title": "🔷 Dạng 2: Khử dạng vô định 0/0",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-tính-giới-hạn-một-bên-x---x0+-và-x---x0-",
+    "title": "🔷 Dạng 3: Giới hạn một bên x → x0+ và x → x0-",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tính-giới-hạn-tại-vô-cực-x----infinity-và-dạng-infinity---infinity",
+    "title": "🔷 Dạng 4: Giới hạn tại vô cực & Dạng ∞ - ∞",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-giới-hạn-hữu-hạn-của-hàm-số-tại-một-điểm">I. Giới hạn hữu hạn của hàm số tại một điểm</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Giới hạn tại một điểm</div>
+  <div class="content-box__body">
+    <p>Cho khoảng $K$ chứa điểm $x_0$ và hàm số $y = f(x)$ xác định trên $K$ (có thể trừ điểm $x_0$).</p>
+    <p>Hàm số $y = f(x)$ có <strong>giới hạn là số $L$</strong> khi $x$ dần tới $x_0$ nếu với mọi dãy số $(x_n)$ trong $K \\setminus \\{x_0\\}$ mà $x_n \\to x_0$ thì $f(x_n) \\to L$. Kí hiệu:</p>
+    $$\\lim_{x \\to x_0} f(x) = L$$
+  </div>
+</div>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí về giới hạn hữu hạn</div>
+  <div class="content-box__body">
+    <p>Giả sử $\\lim_{x \\to x_0} f(x) = L$ và $\\lim_{x \\to x_0} g(x) = M$. Khi đó:</p>
+    <ul>
+      <li>$\\lim_{x \\to x_0} [f(x) \\pm g(x)] = L \\pm M$</li>
+      <li>$\\lim_{x \\to x_0} [f(x) \\cdot g(x)] = L \\cdot M$</li>
+      <li>$\\lim_{x \\to x_0} \\dfrac{f(x)}{g(x)} = \\dfrac{L}{M}$ (với $M \\ne 0$)</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-giới-hạn-một-bên">II. Giới hạn một bên</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Giới hạn bên bên phải $x_0^+$ và bên trái $x_0^-$</div>
+  <div class="content-box__body">
+    <ul>
+      <li><strong>Giới hạn bên phải:</strong> $\\lim_{x \\to x_0^+} f(x) = L$ (chỉ xét $x > x_0$).</li>
+      <li><strong>Giới hạn bên trái:</strong> $\\lim_{x \\to x_0^-} f(x) = L$ (chỉ xét $x < x_0$).</li>
+    </ul>
+    <p><strong>Điều kiện tồn tại giới hạn:</strong></p>
+    $$\\lim_{x \\to x_0} f(x) = L \\Leftrightarrow \\lim_{x \\to x_0^+} f(x) = \\lim_{x \\to x_0^-} f(x) = L$$
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-giới-hạn-hữu-hạn-tại-vô-cực">III. Giới hạn hữu hạn tại vô cực</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Giới hạn khi $x \\to +\\infty$ và $x \\to -\\infty$</div>
+  <div class="content-box__body">
+    <ul>
+      <li>$\\lim_{x \\to +\\infty} \\dfrac{c}{x^k} = 0$ với $k > 0$.</li>
+      <li>$\\lim_{x \\to -\\infty} \\dfrac{c}{x^k} = 0$ với $k > 0$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-giới-hạn-vô-cực-của-hàm-số">IV. Giới hạn vô cực của hàm số</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Quy tắc tìm giới hạn của tích và thương</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Nếu $\\lim_{x \\to x_0} f(x) = L > 0$ và $\\lim_{x \\to x_0} g(x) = 0$ (với $g(x) > 0$) thì $\\lim_{x \\to x_0} \\dfrac{f(x)}{g(x)} = +\\infty$.</li>
+      <li>Nếu $\\lim_{x \\to x_0} f(x) = L > 0$ và $\\lim_{x \\to x_0} g(x) = 0$ (với $g(x) < 0$) thì $\\lim_{x \\to x_0} \\dfrac{f(x)}{g(x)} = -\\infty$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-tính-giới-hạn-xác-định-bằng-cách-thay-số">🔷 Dạng 1: Giới hạn xác định (thay số trực tiếp)</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <p>Nếu hàm số $f(x)$ xác định tại $x = x_0$ thì $\\lim_{x \\to x_0} f(x) = f(x_0)$. Thay $x = x_0$ trực tiếp vào biểu thức.</p>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 1} (2x^2 - 3x + 4)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Thay $x = 1$: $L = 2(1)^2 - 3(1) + 4 = 2 - 3 + 4 = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 2} \\dfrac{x + 3}{x + 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Thay $x = 2$: $L = \\dfrac{2 + 3}{2 + 1} = \\dfrac{5}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 0} (x^3 + 5x - 2)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = 0^3 + 5(0) - 2 = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 3} \\sqrt{x^2 + 7}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\sqrt{3^2 + 7} = \\sqrt{16} = 4$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-khử-dạng-vô-định-0/0">🔷 Dạng 2: Khử dạng vô định 0/0</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Nếu $f(x_0) = 0$ và $g(x_0) = 0$, phân tích tử và mẫu thành nhân tử chứa $(x - x_0)$ rồi rút gọn.</li>
+      <li>Nếu chứa căn thức: Nhân liên hợp để làm xuất hiện nhân tử $(x - x_0)$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Phân tích đa thức)</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 2} \\dfrac{x^2 - 4}{x - 2}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Phân tích $x^2 - 4 = (x-2)(x+2)$:</p>
+        $$L = \\lim_{x \\to 2} \\dfrac{(x-2)(x+2)}{x-2} = \\lim_{x \\to 2} (x+2) = 2 + 2 = 4$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Nhân liên hợp)</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 1} \\dfrac{\\sqrt{x+3} - 2}{x - 1}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhân liên hợp với $\\sqrt{x+3} + 2$:</p>
+        $$L = \\lim_{x \\to 1} \\dfrac{(x+3) - 4}{(x-1)(\\sqrt{x+3} + 2)} = \\lim_{x \\to 1} \\dfrac{x-1}{(x-1)(\\sqrt{x+3} + 2)}$$
+        $$= \\lim_{x \\to 1} \\dfrac{1}{\\sqrt{x+3} + 2} = \\dfrac{1}{2 + 2} = \\dfrac{1}{4}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 3} \\dfrac{x^2 - 9}{x^2 - 5x + 6}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\lim_{x \\to 3} \\dfrac{(x-3)(x+3)}{(x-3)(x-2)} = \\lim_{x \\to 3} \\dfrac{x+3}{x-2} = \\dfrac{6}{1} = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 0} \\dfrac{\\sqrt{1 + 2x} - 1}{x}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\lim_{x \\to 0} \\dfrac{2x}{x(\\sqrt{1+2x} + 1)} = \\lim_{x \\to 0} \\dfrac{2}{\\sqrt{1+2x} + 1} = \\dfrac{2}{2} = 1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-tính-giới-hạn-một-bên-x---x0+-và-x---x0-">🔷 Dạng 3: Giới hạn một bên $x \\to x_0^+$ và $x \\to x_0^-$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Xét dấu của tử và mẫu khi $x > x_0$ hoặc $x < x_0$.</li>
+      <li>So sánh giới hạn bên trái và bên phải để kiểm tra sự tồn tại của giới hạn $\\lim_{x \\to x_0} f(x)$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $f(x) = \\begin{cases} x^2 + 1 & \\text{khi } x \\ge 1 \\\\ 2x & \\text{khi } x < 1 \\end{cases}$. Tính $\\lim_{x \\to 1^+} f(x)$ và $\\lim_{x \\to 1^-} f(x)$. Từ đó kết luận về $\\lim_{x \\to 1} f(x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\lim_{x \\to 1^+} f(x) = \\lim_{x \\to 1^+} (x^2 + 1) = 1^2 + 1 = 2$.</p>
+        <p>• $\\lim_{x \\to 1^-} f(x) = \\lim_{x \\to 1^-} (2x) = 2(1) = 2$.</p>
+        <p>Vì $\\lim_{x \\to 1^+} f(x) = \\lim_{x \\to 1^-} f(x) = 2 \\Rightarrow \\lim_{x \\to 1} f(x) = 2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 3^+} \\dfrac{2x - 1}{x - 3}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tử số $\\lim_{x \\to 3^+} (2x - 1) = 5 > 0$.</p>
+        <p>• Mẫu số $x - 3 > 0$ khi $x \\to 3^+$.</p>
+        <p>Do đó $L = +\\infty$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to 2^-} \\dfrac{x + 1}{x - 2}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tử số $\\to 3 > 0$, mẫu $x - 2 < 0$ khi $x \\to 2^- \\Rightarrow L = -\\infty$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Cho $f(x) = \\dfrac{|x - 2|}{x - 2}$. Tính $\\lim_{x \\to 2^+} f(x)$ và $\\lim_{x \\to 2^-} f(x)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\lim_{x \\to 2^+} f(x) = 1$.</p>
+        <p>• $\\lim_{x \\to 2^-} f(x) = -1$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tính-giới-hạn-tại-vô-cực-x----infinity-và-dạng-infinity---infinity">🔷 Dạng 4: Giới hạn tại vô cực & Dạng $\\infty - \\infty$</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Khi $x \\to \\pm\\infty$, rút lũy thừa cao nhất của $x$ ra ngoài làm nhân tử chung.</li>
+      <li>Lưu ý: $\\sqrt{x^2} = |x| = -x$ khi $x \\to -\\infty$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Lưu ý x → -∞)</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to -\\infty} \\dfrac{\\sqrt{x^2 + 1}}{2x - 3}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Vì $x \\to -\\infty$ nên $\\sqrt{x^2} = -x$:</p>
+        $$L = \\lim_{x \\to -\\infty} \\dfrac{-x \\sqrt{1 + \\dfrac{1}{x^2}}}{x\\left(2 - \\dfrac{3}{x}\\right)} = \\lim_{x \\to -\\infty} \\dfrac{-\\sqrt{1 + \\dfrac{1}{x^2}}}{2 - \\dfrac{3}{x}} = -\\dfrac{1}{2}$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to +\\infty} \\left(\\sqrt{x^2 + 4x} - x\\right)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Nhân liên hợp:</p>
+        $$L = \\lim_{x \\to +\\infty} \\dfrac{4x}{\\sqrt{x^2 + 4x} + x} = \\lim_{x \\to +\\infty} \\dfrac{4}{\\sqrt{1 + \\dfrac{4}{x}} + 1} = \\dfrac{4}{2} = 2$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to +\\infty} \\dfrac{3x^2 - x + 2}{x^2 + 5}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Tính $L = \\lim_{x \\to -\\infty} (2x^3 - x + 1)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$L = \\lim_{x \\to -\\infty} x^3\\left(2 - \\dfrac{1}{x^2} + \\dfrac{1}{x^3}\\right) = -\\infty$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Giới hạn của hàm số (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Tính $\\lim_{x \\to 2} \\dfrac{x^2 - 5x + 6}{x - 2}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 2} (x - 3) = -1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Tính $\\lim_{x \\to 1} \\dfrac{x^3 - 1}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 1} (x^2 + x + 1) = 3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Tính $\\lim_{x \\to 0} \\dfrac{\\sqrt{x+4} - 2}{x}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 0} \\dfrac{1}{\\sqrt{x+4} + 2} = \\dfrac{1}{4}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Tính $\\lim_{x \\to 1^+} \\dfrac{2x + 1}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tử $\\to 3$, mẫu $x-1 > 0 \\Rightarrow +\\infty$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Tính $\\lim_{x \\to 1^-} \\dfrac{2x + 1}{x - 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Tử $\\to 3$, mẫu $x-1 < 0 \\Rightarrow -\\infty$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Tính $\\lim_{x \\to +\\infty} \\dfrac{3x - 2}{x + 1}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to +\\infty} \\dfrac{3 - 2/x}{1 + 1/x} = 3$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Tính $\\lim_{x \\to -\\infty} \\dfrac{2x^2 + 1}{x^2 - 3}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Tính $\\lim_{x \\to +\\infty} \\left(\\sqrt{x^2 + 2x} - x\\right)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to +\\infty} \\dfrac{2x}{\\sqrt{x^2+2x} + x} = 1$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Cho $f(x) = \\begin{cases} m x + 1 & \\text{khi } x \\le 2 \\\\ 3x - 1 & \\text{khi } x > 2 \\end{cases}$. Tìm $m$ để $\\lim_{x \\to 2} f(x)$ tồn tại.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\lim_{x \\to 2^+} f(x) = 5$, $\\lim_{x \\to 2^-} f(x) = 2m + 1$. Do đó $2m + 1 = 5 \\Rightarrow m = 2$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Tính $\\lim_{x \\to 0} \\dfrac{\\sqrt{1+x} - \\sqrt{1-x}}{x}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Nhân liên hợp: $\\lim_{x \\to 0} \\dfrac{2x}{x(\\sqrt{1+x} + \\sqrt{1-x})} = \\dfrac{2}{2} = 1$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 16: Giới hạn của hàm số'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Giới hạn của hàm số'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương V: Giới hạn. Hàm số liên tục'}
+  activeSlug="chuong-5/bai-16-gioi-han-ham-so"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Giới hạn của hàm số. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Giới hạn hàm số</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-5/bai-15-gioi-han-day-so/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 15: Giới hạn của dãy số</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-5/bai-17-ham-so-lien-tuc/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 17: Hàm số liên tục</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

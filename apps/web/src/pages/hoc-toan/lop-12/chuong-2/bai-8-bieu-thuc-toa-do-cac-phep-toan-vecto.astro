@@ -1,0 +1,866 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-2-bai-8-bieu-thuc-toa-do-cac-phep-toan-vecto.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-2/bai-8-bieu-thuc-toa-do-cac-phep-toan-vecto'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-2/bai-8-bieu-thuc-toa-do-cac-phep-toan-vecto');
+
+const chips = ['📖 Lý thuyết & Quy tắc', '✍️ 15 Ví dụ (Cơ bản - VDC)', '🎯 Trắc nghiệm (10 MCQ)', '📝 8 Bài tự luận chuyên sâu'];
+const toc = [
+  { "id": "i-bieu-thuc-toa-do-cac-phep-toan-vecto", "title": "I. Biểu thức tọa độ của các phép toán Vectơ (Lý thuyết, SVG & 5 Ví dụ)", "level": 2 },
+  { "id": "1-cong-thuc-cong-tru-nhan", "title": "1. Biểu thức Cộng, Trừ, Nhân số & Hai vectơ cùng phương", "level": 3 },
+  { "id": "2-do-thi-b8-sec1", "title": "2. Đồ thị tương tác JSXGraph minh họa Phép toán vectơ", "level": 3 },
+  { "id": "3-vi-du-b8-sec1", "title": "3. 5 Ví dụ mẫu Phép toán vectơ (Cơ bản đến Vận dụng cao)", "level": 3 },
+  { "id": "ii-tich-vo-huong-va-ung-dung-hinh-hoc", "title": "II. Biểu thức Tích vô hướng & Ứng dụng Hình học (Lý thuyết, SVG & 5 Ví dụ)", "level": 2 },
+  { "id": "1-cong-thuc-tich-vo-huong-do-dai", "title": "1. Công thức Tích vô hướng, Độ dài, Khoảng cách & Góc", "level": 3 },
+  { "id": "2-do-thi-b8-sec2", "title": "2. Đồ thị tương tác JSXGraph minh họa Khoảng cách & Góc", "level": 3 },
+  { "id": "3-vi-du-b8-sec2", "title": "3. 5 Ví dụ mẫu Tích vô hướng & Góc (Cơ bản đến Vận dụng cao)", "level": 3 },
+  { "id": "iii-bai-toan-cuc-tri-va-thuc-te", "title": "III. Bài toán Cực trị Tọa độ & Thực tế (Lý thuyết, SVG & 5 Ví dụ)", "level": 2 },
+  { "id": "1-phuong-phap-cuc-tri-toa-do", "title": "1. Tìm điểm thỏa mãn khoảng cách / diện tích tối ưu", "level": 3 },
+  { "id": "2-do-thi-b8-sec3", "title": "2. Đồ thị tương tác JSXGraph mô phỏng Khoảng cách ngắn nhất", "level": 3 },
+  { "id": "3-vi-du-b8-sec3", "title": "3. 5 Ví dụ mẫu Cực trị & Thực tế (Cơ bản đến Vận dụng cao)", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 MCQ động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận rèn luyện tư duy (8 Bài lớn — 28 câu hỏi nhỏ)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-bieu-thuc-toa-do-cac-phep-toan-vecto">I. Biểu thức tọa độ của các phép toán Vectơ</h2>
+
+<h3 id="1-cong-thuc-cong-tru-nhan">1. Biểu thức Cộng, Trừ, Nhân số & Hai vectơ cùng phương</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các công thức biểu thức tọa độ cơ bản</div>
+  <div class="content-box__body">
+    <p>Cho hai vectơ $\\vec{u} = (x_1; y_1; z_1)$ và $\\vec{v} = (x_2; y_2; z_2)$ và số thực $k \\in \\mathbb{R}$:</p>
+    <p>• <strong>Phép cộng vectơ:</strong></p>
+    <p style="text-align: center;">
+      $$\\vec{u} + \\vec{v} = (x_1 + x_2; y_1 + y_2; z_1 + z_2)$$
+    </p>
+    <p>• <strong>Phép trừ vectơ:</strong></p>
+    <p style="text-align: center;">
+      $$\\vec{u} - \\vec{v} = (x_1 - x_2; y_1 - y_2; z_1 - z_2)$$
+    </p>
+    <p>• <strong>Phép nhân với một số thực $k$:</strong></p>
+    <p style="text-align: center;">
+      $$k\\vec{u} = (kx_1; ky_1; kz_1)$$
+    </p>
+    <p>• 📌 <strong>Điều kiện hai vectơ cùng phương:</strong> $\\vec{u}$ cùng phương với $\\vec{v}$ (với $\\vec{v} \\ne \\vec{0}$) $\\iff \\exists k \\in \\mathbb{R}: \\vec{u} = k\\vec{v}$</p>
+    <p style="text-align: center;">
+      $$\\iff \\begin{cases} x_1 = kx_2 \\\\ y_1 = ky_2 \\\\ z_1 = kz_2 \\end{cases} \\quad \\left(\\text{hoặc } \\frac{x_1}{x_2} = \\frac{y_1}{y_2} = \\frac{z_1}{z_2} \\text{ khi các tọa độ mẫu khác } 0\\right)$$
+    </p>
+  </div>
+</div>
+
+<!-- SVG Minh họa Phép toán vectơ tọa độ -->
+<div style="margin: 1.5rem auto; max-width: 580px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); text-align: center;">
+  <svg viewBox="0 0 540 220" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-b8-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#2563eb" />
+      </marker>
+      <marker id="arr-b8-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#16a34a" />
+      </marker>
+      <marker id="arr-b8-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+      </marker>
+    </defs>
+
+    <!-- Nửa trái: Cộng u + v -->
+    <text x="130" y="25" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Tổng u + v theo tọa độ</text>
+    <!-- O(40, 160) -->
+    <line x1="40" y1="160" x2="160" y2="160" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-b8-blue)" />
+    <line x1="40" y1="160" x2="90" y2="70" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arr-b8-green)" />
+    <line x1="40" y1="160" x2="210" y2="70" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-b8-red)" />
+
+    <line x1="160" y1="160" x2="210" y2="70" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.3" />
+    <line x1="90" y1="70" x2="210" y2="70" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1.3" />
+
+    <circle cx="40" cy="160" r="4" fill="#1e293b" /><text x="25" y="175" font-weight="bold">O</text>
+    <text x="100" y="180" font-size="12" font-weight="bold" fill="#2563eb">u(x1, y1, z1)</text>
+    <text x="45" y="105" font-size="12" font-weight="bold" fill="#16a34a">v(x2, y2, z2)</text>
+    <text x="155" y="55" font-size="13" font-weight="bold" fill="#dc2626">u + v = (x1+x2, y1+y2, z1+z2)</text>
+
+    <!-- Phân cách dọc -->
+    <line x1="270" y1="20" x2="270" y2="190" stroke="#e2e8f0" stroke-width="2" />
+
+    <!-- Nửa phải: Nhân k.u và Hai vecto cùng phương -->
+    <text x="410" y="25" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Hai vectơ cùng phương</text>
+    <line x1="310" y1="130" x2="420" y2="130" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr-b8-blue)" />
+    <text x="360" y="120" font-size="12" font-weight="bold" fill="#2563eb">v</text>
+
+    <line x1="310" y1="70" x2="520" y2="70" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-b8-red)" />
+    <text x="400" y="60" font-size="12" font-weight="bold" fill="#dc2626">u = k · v (k &gt; 0)</text>
+
+    <rect x="310" y="160" width="200" height="32" rx="8" fill="#eff6ff" stroke="#bfdbfe" />
+    <text x="410" y="182" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#1e40af" text-anchor="middle">x1/x2 = y1/y2 = z1/z2 = k</text>
+  </svg>
+  <div style="font-size: 0.84rem; color: #475569; font-weight: 500; margin-top: 6px;">
+    💡 <strong>Hình 1:</strong> Biểu diễn phép cộng vectơ tọa độ và điều kiện hai vectơ cùng phương trong không gian.
+  </div>
+</div>
+
+<h3 id="2-do-thi-b8-sec1">2. Đồ thị tương tác JSXGraph minh họa Phép toán vectơ</h3>
+
+<!-- JSXGraph Assets & Board 1 -->
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b8-sec1" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Mô phỏng 3D JSXGraph: Phép cộng $\\vec{u} + \\vec{v}$ và phép nhân $k\\vec{u}$ theo tọa độ Đề-các.</em></p>
+</div>
+
+<h3 id="3-vi-du-b8-sec1">3. 5 Ví dụ mẫu Phép toán vectơ (Cơ bản đến Vận dụng cao)</h3>
+
+<!-- VD 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Tính tọa độ vectơ tổng và hiệu)</div>
+  <div class="content-box__body">
+    <p>Trong không gian $Oxyz$, cho $\\vec{u} = (1; -2; 3)$ và $\\vec{v} = (2; 1; -4)$. Tính tọa độ của các vectơ $\\vec{a} = 2\\vec{u} + 3\\vec{v}$ và $\\vec{b} = \\vec{u} - 2\\vec{v}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $2\\vec{u} = (2; -4; 6)$ và $3\\vec{v} = (6; 3; -12)$.</p>
+        <p>• $\\Rightarrow \\vec{a} = 2\\vec{u} + 3\\vec{v} = (2+6; -4+3; 6-12) = (8; -1; -6)$.</p>
+        <p>• $2\\vec{v} = (4; 2; -8) \\Rightarrow \\vec{b} = \\vec{u} - 2\\vec{v} = (1-4; -2-2; 3-(-8)) = (-3; -4; 11)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Tìm m để hai vectơ cùng phương)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ và $n$ để vectơ $\\vec{u} = (2; m - 1; 4)$ cùng phương với vectơ $\\vec{v} = (1; 3; n + 2)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{u}$ cùng phương với $\\vec{v} \\iff \\frac{2}{1} = \\frac{m - 1}{3} = \\frac{4}{n + 2} = 2$.</p>
+        <p>• Giải hệ: $\\begin{cases} m - 1 = 6 \\Rightarrow m = 7 \\\\ n + 2 = 2 \\Rightarrow n = 0 \\end{cases}$.</p>
+        <p>• <strong>Kết luận:</strong> $m = 7, n = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Tìm điểm D từ tổ hợp tuyến tính các vectơ)</div>
+  <div class="content-box__body">
+    <p>Cho 3 điểm $A(1; 0; -2), B(2; 1; -1), C(1; -2; 2)$. Tìm tọa độ điểm $D$ sao cho $\\vec{AD} = 3\\vec{AB} - 2\\vec{AC}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (1; 1; 1) \\Rightarrow 3\\vec{AB} = (3; 3; 3)$.</p>
+        <p>• $\\vec{AC} = (0; -2; 4) \\Rightarrow 2\\vec{AC} = (0; -4; 8)$.</p>
+        <p>• $\\Rightarrow \\vec{AD} = 3\\vec{AB} - 2\\vec{AC} = (3-0; 3-(-4); 3-8) = (3; 7; -5)$.</p>
+        <p>• Do $\\vec{AD} = (x_D - 1; y_D - 0; z_D + 2) = (3; 7; -5) \\Rightarrow D(4; 7; -7)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4 MỚI -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Phân tích một vectơ theo ba vectơ không đồng phẳng)</div>
+  <div class="content-box__body">
+    <p>Trong không gian $Oxyz$, cho ba vectơ không đồng phẳng $\\vec{a} = (1; 1; 1)$, $\\vec{b} = (1; 2; 0)$, $\\vec{c} = (0; 1; 2)$ và vectơ $\\vec{d} = (2; 4; 3)$. Hãy phân tích vectơ $\\vec{d}$ theo ba vectơ $\\vec{a}, \\vec{b}, \\vec{c}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Giả sử $\\vec{d} = x\\vec{a} + y\\vec{b} + z\\vec{c}$ với $x, y, z \\in \\mathbb{R}$.</p>
+        <p>• Theo biểu thức tọa độ:</p>
+        <p>$$\\begin{cases} x(1) + y(1) + z(0) = 2 \\\\ x(1) + y(2) + z(1) = 4 \\\\ x(1) + y(0) + z(2) = 3 \\end{cases} \\iff \\begin{cases} x + y = 2 \\\\ x + 2y + z = 4 \\\\ x + 2z = 3 \\end{cases}$$</p>
+        <p>• Giải hệ phương trình 3 ẩn ta được: $x = 1, y = 1, z = 1$.</p>
+        <p>• Vậy $\\vec{d} = \\vec{a} + \\vec{b} + \\vec{c}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5 MỚI: BÀI TẬP KHÓ VDC -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔥 Ví dụ 5 (Vận dụng cao: Điều kiện bốn điểm đồng phẳng & Tìm tham số m)</div>
+  <div class="content-box__body">
+    <p>Trong không gian $Oxyz$, cho bốn điểm $A(1; 2; 1)$, $B(2; 1; 3)$, $C(3; 2; 2)$ và $D(m; 3; 0)$. Tìm giá trị của tham số $m$ để bốn điểm $A, B, C, D$ cùng nằm trên một mặt phẳng.</p>
+
+    <!-- SVG Hình Ví dụ 5 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 200" style="width: 100%; height: auto; max-height: 190px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="60,40 380,40 320,170 20,170" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6" />
+        <text x="35" y="160" font-family="system-ui, sans-serif" font-size="13" font-style="italic" font-weight="bold" fill="#2563eb">(P)</text>
+
+        <circle cx="80" cy="110" r="4.5" fill="#1e293b" /><text x="90" y="115" font-weight="bold">A</text>
+        <circle cx="200" cy="130" r="4.5" fill="#1e293b" /><text x="210" y="135" font-weight="bold">B</text>
+        <circle cx="280" cy="80" r="4.5" fill="#1e293b" /><text x="290" y="85" font-weight="bold">C</text>
+        <circle cx="150" cy="65" r="5" fill="#dc2626" /><text x="160" y="65" font-weight="bold" fill="#dc2626">D(m; 3; 0)</text>
+
+        <line x1="80" y1="110" x2="200" y2="130" stroke="#2563eb" stroke-width="1.8" />
+        <line x1="80" y1="110" x2="280" y2="80" stroke="#2563eb" stroke-width="1.8" />
+        <line x1="80" y1="110" x2="150" y2="65" stroke="#dc2626" stroke-width="2" />
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 2:</strong> Bốn điểm $A, B, C, D$ đồng phẳng khi vectơ $\\vec{AD}$ biểu diễn được qua $\\vec{AB}$ và $\\vec{AC}$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tính tọa độ các vectơ có chung gốc $A$:</p>
+        <p>$$\\vec{AB} = (1; -1; 2), \\quad \\vec{AC} = (2; 0; 1), \\quad \\vec{AD} = (m - 1; 1; -1)$$</p>
+        <p>• Bốn điểm $A, B, C, D$ đồng phẳng $\\iff$ ba vectơ $\\vec{AB}, \\vec{AC}, \\vec{AD}$ đồng phẳng.</p>
+        <p>Tức là tồn tại hai số thực $p, q$ sao cho:</p>
+        <p>$$\\vec{AD} = p\\vec{AB} + q\\vec{AC} \\iff \\begin{cases} m - 1 = p + 2q \\quad (1) \\\\ 1 = -p \\quad (2) \\\\ -1 = 2p + q \\quad (3) \\end{cases}$$</p>
+        <p>• Từ phương trình $(2) \\Rightarrow p = -1$.</p>
+        <p>• Thay vào $(3): -1 = 2(-1) + q \\Rightarrow q = 1$.</p>
+        <p>• Thay $p = -1, q = 1$ vào phương trình $(1)$:</p>
+        <p>$$m - 1 = (-1) + 2(1) = 1 \\iff m = 2.$$</p>
+        <p>Vậy $m = 2$ thì bốn điểm $A, B, C, D$ cùng thuộc một mặt phẳng.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-tich-vo-huong-va-ung-dung-hinh-hoc">II. Biểu thức Tích vô hướng & Ứng dụng Hình học</h2>
+
+<h3 id="1-cong-thuc-tich-vo-huong-do-dai">1. Công thức Tích vô hướng, Độ dài, Khoảng cách & Góc</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Các công thức Tích vô hướng tọa độ</div>
+  <div class="content-box__body">
+    <p>Cho hai vectơ $\\vec{u} = (x_1; y_1; z_1)$ và $\\vec{v} = (x_2; y_2; z_2)$:</p>
+    <p>• <strong>Tích vô hướng:</strong></p>
+    <p style="text-align: center;">
+      $$\\vec{u} \\cdot \\vec{v} = x_1 x_2 + y_1 y_2 + z_1 z_2$$
+    </p>
+    <p>• <strong>Độ dài của một vectơ:</strong></p>
+    <p style="text-align: center;">
+      $$|\\vec{u}| = \\sqrt{x_1^2 + y_1^2 + z_1^2}$$
+    </p>
+    <p>• <strong>Khoảng cách giữa hai điểm $A(x_A; y_A; z_A)$ và $B(x_B; y_B; z_B)$:</strong></p>
+    <p style="text-align: center;">
+      $$AB = |\\vec{AB}| = \\sqrt{(x_B - x_A)^2 + (y_B - y_A)^2 + (z_B - z_A)^2}$$
+    </p>
+    <p>• <strong>Côsin góc giữa hai vectơ $\\vec{u}$ và $\\vec{v}$ (khác $\\vec{0}$):</strong></p>
+    <p style="text-align: center;">
+      $$\\cos(\\vec{u}, \\vec{v}) = \\frac{\\vec{u} \\cdot \\vec{v}}{|\\vec{u}| |\\vec{v}|} = \\frac{x_1 x_2 + y_1 y_2 + z_1 z_2}{\\sqrt{x_1^2 + y_1^2 + z_1^2} \\cdot \\sqrt{x_2^2 + y_2^2 + z_2^2}}$$
+    </p>
+    <p>• 📌 <strong>Điều kiện vuông góc:</strong></p>
+    <p style="text-align: center;">
+      $$\\vec{u} \\perp \\vec{v} \\iff x_1 x_2 + y_1 y_2 + z_1 z_2 = 0$$
+    </p>
+  </div>
+</div>
+
+<!-- SVG Minh họa Độ dài và Khoảng cách Pytago 3D -->
+<div style="margin: 1.5rem auto; max-width: 580px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); text-align: center;">
+  <svg viewBox="0 0 540 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr-b8-d" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626" />
+      </marker>
+    </defs>
+
+    <!-- Hộp hình chữ nhật minh họa khoảng cách Pytago 3D -->
+    <!-- Đỉnh A(80, 180), B(360, 60) -->
+    <polygon points="80,180 280,180 340,140 140,140" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1.2" />
+    <polygon points="80,100 280,100 340,60 140,60" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+
+    <line x1="80" y1="180" x2="80" y2="100" stroke="#64748b" stroke-width="1.4" />
+    <line x1="280" y1="180" x2="280" y2="100" stroke="#64748b" stroke-width="1.4" />
+    <line x1="340" y1="140" x2="340" y2="60" stroke="#64748b" stroke-width="1.4" />
+
+    <!-- Đường chéo không gian AB -->
+    <line x1="80" y1="180" x2="340" y2="60" stroke="#dc2626" stroke-width="3" marker-end="url(#arr-b8-d)" />
+
+    <circle cx="80" cy="180" r="5" fill="#1e293b" /><text x="60" y="195" font-weight="bold">A(xA, yA, zA)</text>
+    <circle cx="340" cy="60" r="5" fill="#dc2626" /><text x="350" y="60" font-weight="bold" fill="#dc2626">B(xB, yB, zB)</text>
+
+    <!-- Các cạnh vi sai -->
+    <text x="180" y="195" font-size="12" fill="#2563eb">Δx = xB - xA</text>
+    <text x="320" y="165" font-size="12" fill="#16a34a">Δy = yB - yA</text>
+    <text x="350" y="110" font-size="12" fill="#9333ea">Δz = zB - zA</text>
+  </svg>
+  <div style="font-size: 0.84rem; color: #475569; font-weight: 500; margin-top: 6px;">
+    💡 <strong>Hình 3:</strong> Định lý Pytago 3D trong không gian $Oxyz$: $AB = \\sqrt{\\Delta x^2 + \\Delta y^2 + \\Delta z^2}$.
+  </div>
+</div>
+
+<h3 id="2-do-thi-b8-sec2">2. Đồ thị tương tác JSXGraph minh họa Khoảng cách & Góc</h3>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b8-sec2" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Mô phỏng khoảng cách $AB$ và góc giữa 2 vectơ trong không gian $Oxyz$.</em></p>
+</div>
+
+<h3 id="3-vi-du-b8-sec2">3. 5 Ví dụ mẫu Tích vô hướng & Góc (Cơ bản đến Vận dụng cao)</h3>
+
+<!-- VD 6 (cũ VD 4) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Tính góc giữa 2 vectơ bằng tọa độ)</div>
+  <div class="content-box__body">
+    <p>Trong không gian $Oxyz$, tính góc giữa hai vectơ $\\vec{u} = (1; 0; 1)$ và $\\vec{v} = (0; 1; 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{u} \\cdot \\vec{v} = 1(0) + 0(1) + 1(1) = 1$.</p>
+        <p>• $|\\vec{u}| = \\sqrt{1^2 + 0^2 + 1^2} = \\sqrt{2}$, $|\\vec{v}| = \\sqrt{0^2 + 1^2 + 1^2} = \\sqrt{2}$.</p>
+        <p>• $\\cos(\\vec{u}, \\vec{v}) = \\frac{1}{\\sqrt{2} \\cdot \\sqrt{2}} = \\frac{1}{2} \\Rightarrow \\widehat{(\\vec{u}, \\vec{v})} = 60^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 7 (cũ VD 5) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Tính khoảng cách giữa 2 điểm)</div>
+  <div class="content-box__body">
+    <p>Cho 2 điểm $A(1; 2; -1)$ và $B(3; 4; 0)$. Tính độ dài đoạn thẳng $AB$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $AB = \\sqrt{(3-1)^2 + (4-2)^2 + (0-(-1))^2} = \\sqrt{2^2 + 2^2 + 1^2} = \\sqrt{4 + 4 + 1} = \\sqrt{9} = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8 (cũ VD 6) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Chứng minh tam giác vuông)</div>
+  <div class="content-box__body">
+    <p>Cho tam giác $ABC$ có $A(1; 0; 0)$, $B(0; 0; 1)$, $C(2; 1; 1)$. Chứng minh rằng tam giác $ABC$ vuông tại $A$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{AB} = (-1; 0; 1)$ và $\\vec{AC} = (1; 1; 1)$.</p>
+        <p>• Tích vô hướng $\\vec{AB} \\cdot \\vec{AC} = (-1)(1) + 0(1) + 1(1) = -1 + 0 + 1 = 0$.</p>
+        <p>• Do $\\vec{AB} \\cdot \\vec{AC} = 0 \\Rightarrow AB \\perp AC \\Rightarrow$ Tam giác $ABC$ vuông tại $A$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 9 MỚI -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 9 (Tính diện tích tam giác và chiều cao bằng tích vô hướng)</div>
+  <div class="content-box__body">
+    <p>Cho ba điểm $A(1; 0; 0)$, $B(0; 2; 0)$, $C(0; 0; 3)$.</p>
+    <p>a) Tính độ dài ba cạnh $AB, BC, CA$.</p>
+    <p>b) Tính diện tích tam giác $ABC$ và độ dài đường cao hạ từ đỉnh $A$.</p>
+
+    <!-- SVG Hình Ví dụ 9 -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 400 220" style="width: 100%; height: auto; max-height: 210px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="120,180 320,180 200,50" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+
+        <!-- Đường cao AH -->
+        <line x1="200" y1="50" x2="200" y2="180" stroke="#dc2626" stroke-width="2" />
+        <polyline points="200,168 212,168 212,180" fill="none" stroke="#dc2626" stroke-width="1.2" />
+
+        <circle cx="200" cy="50" r="4.5" fill="#1e293b" /><text x="195" y="38" font-weight="bold">A</text>
+        <circle cx="120" cy="180" r="4.5" fill="#1e293b" /><text x="105" y="195" font-weight="bold">B</text>
+        <circle cx="320" cy="180" r="4.5" fill="#1e293b" /><text x="328" y="195" font-weight="bold">C</text>
+        <circle cx="200" cy="180" r="4" fill="#dc2626" /><text x="205" y="195" font-weight="bold" fill="#dc2626">H</text>
+
+        <text x="208" y="115" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#dc2626">AH</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500;">
+        💡 <strong>Hình 4:</strong> Diện tích $\\triangle ABC = \\frac{1}{2}AB \\cdot AC \\cdot \\sin A$ và đường cao $AH = \\frac{2S}{BC}$.
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Độ dài ba cạnh:</p>
+        <p>• $AB = \\sqrt{(0-1)^2 + (2-0)^2 + 0} = \\sqrt{1 + 4} = \\sqrt{5}$.</p>
+        <p>• $AC = \\sqrt{(0-1)^2 + 0 + (3-0)^2} = \\sqrt{1 + 9} = \\sqrt{10}$.</p>
+        <p>• $BC = \\sqrt{0 + (0-2)^2 + (3-0)^2} = \\sqrt{4 + 9} = \\sqrt{13}$.</p>
+        <p><strong>b)</strong> Tính $\\cos A$ qua tích vô hướng:</p>
+        <p>$$\\vec{AB} = (-1; 2; 0), \\quad \\vec{AC} = (-1; 0; 3) \\Rightarrow \\vec{AB} \\cdot \\vec{AC} = (-1)(-1) + 2(0) + 0(3) = 1$$</p>
+        <p>$$\\cos A = \\frac{\\vec{AB} \\cdot \\vec{AC}}{AB \\cdot AC} = \\frac{1}{\\sqrt{5} \\cdot \\sqrt{10}} = \\frac{1}{\\sqrt{50}} = \\frac{1}{5\\sqrt{2}}$$</p>
+        <p>$$\\sin A = \\sqrt{1 - \\cos^2 A} = \\sqrt{1 - \\frac{1}{50}} = \\frac{7}{5\\sqrt{2}}$$</p>
+        <p>Diện tích $\\triangle ABC$ là:</p>
+        <p>$$S = \\frac{1}{2} AB \\cdot AC \\cdot \\sin A = \\frac{1}{2} \\cdot \\sqrt{50} \\cdot \\frac{7}{5\\sqrt{2}} = \\frac{7}{2} = 3{,}5$$</p>
+        <p>Đường cao kẻ từ $A$:</p>
+        <p>$$h_a = \\frac{2S}{BC} = \\frac{2 \\times 3{,}5}{\\sqrt{13}} = \\frac{7}{\\sqrt{13}} = \\frac{7\\sqrt{13}}{13}.$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 10 MỚI: BÀI TẬP KHÓ VDC -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔥 Ví dụ 10 (Vận dụng cao: Tọa độ tâm đường tròn ngoại tiếp tam giác trong Oxyz)</div>
+  <div class="content-box__body">
+    <p>Trong không gian $Oxyz$, cho tam giác $ABC$ có $A(1; 2; 1)$, $B(2; 3; 2)$, $C(3; 2; 3)$.</p>
+    <p>a) Chứng minh rằng $\\triangle ABC$ là tam giác cân tại $B$.</p>
+    <p>b) Tìm tọa độ tâm đường tròn ngoại tiếp $I$ của tam giác $ABC$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Ta có $\\vec{BA} = (-1; -1; -1) \\Rightarrow BA = \\sqrt{(-1)^2 + (-1)^2 + (-1)^2} = \\sqrt{3}$.</p>
+        <p>$\\vec{BC} = (1; -1; 1) \\Rightarrow BC = \\sqrt{1^2 + (-1)^2 + 1^2} = \\sqrt{3}$.</p>
+        <p>$\\vec{AC} = (2; 0; 2) \\Rightarrow AC = \\sqrt{2^2 + 0 + 2^2} = \\sqrt{8} = 2\\sqrt{2}$.</p>
+        <p>Vì $BA = BC = \\sqrt{3} \\Rightarrow \\triangle ABC$ cân tại $B$.</p>
+        <p><strong>b)</strong> Gọi $I(x; y; z)$ là tâm đường tròn ngoại tiếp. Điểm $I$ đồng phẳng với $A, B, C$ và $IA = IB = IC$.</p>
+        <p>Vì $\\triangle ABC$ cân tại $B$, đường trung trực của đoạn $AC$ đi qua đỉnh $B$ và trung điểm $M$ của $AC$.</p>
+        <p>Tọa độ trung điểm $M$ của $AC$ là $M(2; 2; 2)$.</p>
+        <p>Vì $\\triangle ABC$ có $BA^2 + BC^2 = 3 + 3 = 6 < AC^2 = 8$, góc $B$ tù $\\Rightarrow$ tâm $I$ nằm ngoài tam giác trên đường thẳng $BM$.</p>
+        <p>Bán kính ngoại tiếp: $R = \\frac{AC}{2\\sin B}$. Ta có $\\cos B = \\frac{\\vec{BA} \\cdot \\vec{BC}}{BA \\cdot BC} = \\frac{-1 + 1 - 1}{3} = -\\frac{1}{3} \\Rightarrow \\sin B = \\frac{2\\sqrt{2}}{3}$.</p>
+        <p>$$\\Rightarrow R = \\frac{2\\sqrt{2}}{2 \\cdot \\frac{2\\sqrt{2}}{3}} = \\frac{3}{2} = 1{,}5$$</p>
+        <p>Khoảng cách $BM = \\sqrt{(2-2)^2 + (2-3)^2 + (2-2)^2} = 1$.</p>
+        <p>Điểm $I$ nằm trên tia đối của tia $MB$ sao cho $IB = R = 1{,}5 \\Rightarrow IM = R - BM = 0{,}5$.</p>
+        <p>Do đó $\\vec{MI} = \\frac{1}{2}\\vec{BM} \\Rightarrow I = M + \\frac{1}{2}\\vec{BM} = (2; 2; 2) + \\frac{1}{2}(0; -1; 0) = \\left(2; \\frac{3}{2}; 2\\right)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-bai-toan-cuc-tri-va-thuc-te">III. Bài toán Cực trị Tọa độ & Thực tế</h2>
+
+<h3 id="1-phuong-phap-cuc-tri-toa-do">1. Tìm điểm thỏa mãn khoảng cách / diện tích tối ưu</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các dạng bài toán tối ưu hóa tọa độ</div>
+  <div class="content-box__body">
+    <p>• <strong>Tìm điểm $M \\in (Oxy)$ sao cho $MA^2 + MB^2$ nhỏ nhất:</strong> Gọi $I$ là trung điểm $AB \\Rightarrow MA^2 + MB^2 = 2MI^2 + \\frac{AB^2}{2}$. Nhỏ nhất khi $M$ là hình chiếu của $I$ lên $(Oxy)$.</p>
+    <p>• <strong>Tìm khoảng cách giữa 2 tàu/máy bay theo thời gian $t$:</strong> Biểu diễn tọa độ theo $t$, thiết lập hàm $d(t) = \\sqrt{f(t)}$ rồi tìm GTNN của tam thức bậc hai.</p>
+  </div>
+</div>
+
+<!-- SVG Minh họa Cực trị khoảng cách -->
+<div style="margin: 1.5rem auto; max-width: 580px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 16px 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); text-align: center;">
+  <svg viewBox="0 0 540 220" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="50,150 490,150 430,210 10,210" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3,3" stroke-width="1.3" />
+    <text x="30" y="200" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">(Oxy)</text>
+
+    <!-- Điểm I trung điểm AB: I(270, 60) -->
+    <!-- A(180, 50), B(360, 70) -->
+    <line x1="180" y1="50" x2="360" y2="70" stroke="#64748b" stroke-width="1.6" />
+    <circle cx="180" cy="50" r="4.5" fill="#1e293b" /><text x="165" y="45" font-weight="bold">A</text>
+    <circle cx="360" cy="70" r="4.5" fill="#1e293b" /><text x="368" y="70" font-weight="bold">B</text>
+
+    <circle cx="270" cy="60" r="5" fill="#2563eb" /><text x="278" y="55" font-weight="bold" fill="#2563eb">I (Trung điểm AB)</text>
+
+    <!-- Hình chiếu vuông góc M lên (Oxy): M(270, 160) -->
+    <line x1="270" y1="60" x2="270" y2="160" stroke="#dc2626" stroke-width="2.5" />
+    <polyline points="270,148 282,148 282,160" fill="none" stroke="#64748b" stroke-width="1.2" />
+
+    <line x1="180" y1="50" x2="270" y2="160" stroke="#2563eb" stroke-dasharray="3,3" stroke-width="1.4" />
+    <line x1="360" y1="70" x2="270" y2="160" stroke="#2563eb" stroke-dasharray="3,3" stroke-width="1.4" />
+
+    <circle cx="270" cy="160" r="5" fill="#dc2626" />
+    <text x="280" y="175" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">M (Min MA² + MB²)</text>
+  </svg>
+  <div style="font-size: 0.84rem; color: #475569; font-weight: 500; margin-top: 6px;">
+    💡 <strong>Hình 5:</strong> Điểm $M \\in (Oxy)$ làm $MA^2 + MB^2$ đạt GTNN chính là hình chiếu vuông góc của trung điểm $I$ lên $(Oxy)$.
+  </div>
+</div>
+
+<h3 id="2-do-thi-b8-sec3">2. Đồ thị tương tác JSXGraph mô phỏng Khoảng cách ngắn nhất</h3>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b8-sec3" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Mô phỏng tìm điểm $M$ trên mặt phẳng $(Oxy)$ có tổng khoảng cách $MA + MB$ ngắn nhất.</em></p>
+</div>
+
+<h3 id="3-vi-du-b8-sec3">3. 5 Ví dụ mẫu Cực trị & Thực tế (Cơ bản đến Vận dụng cao)</h3>
+
+<!-- VD 11 (cũ VD 7) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 11 (Tìm điểm M trên (Oxy) để MA² + MB² nhỏ nhất)</div>
+  <div class="content-box__body">
+    <p>Cho $A(1; 2; 3)$ và $B(3; 4; 5)$. Tìm tọa độ điểm $M$ thuộc mặt phẳng $(Oxy)$ sao cho $MA^2 + MB^2$ đạt giá trị nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $I$ là trung điểm $AB \\Rightarrow I(2; 3; 4)$.</p>
+        <p>• $MA^2 + MB^2 = 2MI^2 + \\frac{AB^2}{2}$. Giá trị này nhỏ nhất $\\iff MI$ nhỏ nhất $\\iff M$ là hình chiếu vuông góc của $I$ lên $(Oxy)$.</p>
+        <p>• Cho $z = 0 \\Rightarrow M(2; 3; 0)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 12 (cũ VD 8) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 12 (Tính góc giữa 2 tuyến cáp treo)</div>
+  <div class="content-box__body">
+    <p>Hai tuyến cáp treo được mô hình hóa bởi hai vectơ $\\vec{u} = (2; 2; 1)$ và $\\vec{v} = (-1; 2; 2)$. Tính góc giữa hai tuyến cáp treo này.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $\\vec{u} \\cdot \\vec{v} = 2(-1) + 2(2) + 1(2) = -2 + 4 + 2 = 4$.</p>
+        <p>• $|\\vec{u}| = \\sqrt{2^2+2^2+1^2} = 3$, $|\\vec{v}| = \\sqrt{(-1)^2+2^2+2^2} = 3$.</p>
+        <p>• $\\cos(\\vec{u}, \\vec{v}) = \\frac{4}{3 \\cdot 3} = \\frac{4}{9} \\Rightarrow \\alpha = \\arccos\\left(\\frac{4}{9}\\right) \\approx 63{,}6^\\circ$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 13 (cũ VD 9) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 13 (Tính khoảng cách ngắn nhất giữa 2 tàu biển)</div>
+  <div class="content-box__body">
+    <p>Hai tàu biển xuất phát từ vị trí $A(0; 0; 0)$ km. Tàu 1 di chuyển theo hướng vectơ $\\vec{v}_1 = (30; 40; 0)$ km/h, tàu 2 di chuyển theo hướng $\\vec{v}_2 = (40; -30; 0)$ km/h. Tính khoảng cách giữa hai tàu sau $2$ giờ.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Sau 2 giờ, vị trí tàu 1: $M_1(60; 80; 0)$, vị trí tàu 2: $M_2(80; -60; 0)$.</p>
+        <p>• Vectơ $\\vec{M_1 M_2} = (80-60; -60-80; 0) = (20; -140; 0)$.</p>
+        <p>• Khoảng cách $M_1 M_2 = \\sqrt{20^2 + (-140)^2} = \\sqrt{400 + 19600} = \\sqrt{20000} = 100\\sqrt{2} \\approx 141{,}4$ km.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 14 MỚI -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 14 (Ứng dụng Vật lí: Tính công sinh ra bởi lực F)</div>
+  <div class="content-box__body">
+    <p>Một vật chuyển động thẳng từ vị trí $A(1; 2; 0)$ đến vị trí $B(4; 6; 5)$ (đơn vị đo tính bằng mét) dưới tác dụng của một lực không đổi $\\vec{F} = (20; -10; 50)$ (đơn vị đo tính bằng Newton). Tính công $W$ sinh ra bởi lực $\\vec{F}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Vectơ độ dịch chuyển của vật là $\\vec{d} = \\vec{AB} = (4 - 1; 6 - 2; 5 - 0) = (3; 4; 5)$ (m).</p>
+        <p>• Theo định nghĩa công cơ học trong Vật lí:</p>
+        <p>$$W = \\vec{F} \\cdot \\vec{d} = F_x d_x + F_y d_y + F_z d_z$$</p>
+        <p>$$W = 20(3) + (-10)(4) + 50(5) = 60 - 40 + 250 = 270\\text{ Joule (J)}.$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 15 MỚI: BÀI TẬP KHÓ VDC -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔥 Ví dụ 15 (Vận dụng cao: Bất đẳng thức Cauchy-Schwarz vectơ tìm cực trị)</div>
+  <div class="content-box__body">
+    <p>Cho ba số thực $x, y, z$ thỏa mãn $x^2 + y^2 + z^2 = 9$. Tìm giá trị lớn nhất và giá trị nhỏ nhất của biểu thức:</p>
+    <p style="text-align: center;">
+      $$P = 2x + 2y - z$$
+    </p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xét hai vectơ trong không gian $Oxyz$:</p>
+        <p>$$\\vec{u} = (x; y; z) \\quad \\text{và} \\quad \\vec{v} = (2; 2; -1)$$</p>
+        <p>• Ta có $|\\vec{u}| = \\sqrt{x^2 + y^2 + z^2} = \\sqrt{9} = 3$.</p>
+        <p>• $|\\vec{v}| = \\sqrt{2^2 + 2^2 + (-1)^2} = \\sqrt{4 + 4 + 1} = \\sqrt{9} = 3$.</p>
+        <p>• Tích vô hướng: $\\vec{u} \\cdot \\vec{v} = 2x + 2y - z = P$.</p>
+        <p>• Theo bất đẳng thức tích vô hướng (Cauchy-Schwarz):</p>
+        <p>$$|\\vec{u} \\cdot \\vec{v}| \\le |\\vec{u}| \\cdot |\\vec{v}| \\iff |P| \\le 3 \\times 3 = 9 \\iff -9 \\le P \\le 9$$</p>
+        <p>• Giá trị lớn nhất $P_{\\max} = 9$ khi $\\vec{u}$ cùng hướng $\\vec{v} \\Rightarrow \\frac{x}{2} = \\frac{y}{2} = \\frac{z}{-1} = k > 0$.</p>
+        <p>Vì $|\\vec{u}| = 3 \\Rightarrow k \\sqrt{2^2+2^2+(-1)^2} = 3k = 3 \\Rightarrow k = 1 \\Rightarrow (x; y; z) = (2; 2; -1)$.</p>
+        <p>• Giá trị nhỏ nhất $P_{\\min} = -9$ khi $(x; y; z) = (-2; -2; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>`;
+
+const tuLuanHtml = `
+<hr />
+<h2 id="bai-tap-tu-luan">📝 V. Bài tập tự luận rèn luyện tư duy (8 Bài lớn — 28 câu hỏi nhỏ)</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Biểu thức tọa độ phép toán vectơ (8 Bài lớn — 28 câu hỏi nhỏ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- BÀI 1 -->
+    <p><strong>Bài 1 (Tính tọa độ phép toán vectơ).</strong> Cho $\\vec{u} = (2; -1; 3)$ và $\\vec{v} = (1; 4; -2)$.</p>
+    <p>a) Tính tọa độ các vectơ $\\vec{a} = 3\\vec{u} - 2\\vec{v}$ và $\\vec{b} = \\vec{u} + 4\\vec{v}$.</p>
+    <p>b) Tính tích vô hướng $\\vec{u} \\cdot \\vec{v}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\vec{a} = (3(2)-2(1); 3(-1)-2(4); 3(3)-2(-2)) = (4; -11; 13)$. $\\vec{b} = (6; 15; -5)$.</p>
+        <p><strong>b)</strong> $\\vec{u} \\cdot \\vec{v} = 2(1) + (-1)(4) + 3(-2) = 2 - 4 - 6 = -8$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 2 -->
+    <p><strong>Bài 2 (Độ dài & Khoảng cách 2 điểm).</strong> Cho $A(2; 1; -1), B(4; 3; 1), C(1; 5; 3)$.</p>
+    <p>a) Tính độ dài các cạnh $AB, BC, CA$ của tam giác $ABC$.</p>
+    <p>b) Chứng minh tam giác $ABC$ cân tại $B$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $AB = \\sqrt{2^2+2^2+2^2} = 2\\sqrt{3}$. $BC = \\sqrt{(-3)^2+2^2+2^2} = \\sqrt{17}$. $CA = \\sqrt{1^2+(-4)^2+(-4)^2} = \\sqrt{33}$.</p>
+        <p><strong>b)</strong> $AB \\ne BC$, tam giác không cân.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 3 -->
+    <p><strong>Bài 3 (Tính góc giữa 2 vectơ & Vuông góc).</strong> Cho $\\vec{u} = (1; 2; 2)$ và $\\vec{v} = (0; 3; -3)$.</p>
+    <p>a) Tính côsin góc giữa hai vectơ $\\vec{u}$ và $\\vec{v}$.</p>
+    <p>b) Tìm $m$ để $\\vec{w} = (m; 1; 2)$ vuông góc với $\\vec{u}$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\vec{u} \\cdot \\vec{v} = 0 + 6 - 6 = 0 \\Rightarrow \\cos = 0 \\Rightarrow \\alpha = 90^\\circ$.</p>
+        <p><strong>b)</strong> $\\vec{w} \\cdot \\vec{u} = m(1) + 1(2) + 2(2) = m + 6 = 0 \\iff m = -6$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 4 -->
+    <p><strong>Bài 4 (Tìm điểm cực trị khoảng cách).</strong> Cho $A(1; 2; 3)$ và $B(5; 6; 7)$.</p>
+    <p>a) Tìm điểm $M \\in Ox$ sao cho $MA = MB$.</p>
+    <p>b) Tìm điểm $N \\in (Oyz)$ sao cho $NA^2 + NB^2$ nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $M(x; 0; 0)$. $(x-1)^2 + 4 + 9 = (x-5)^2 + 36 + 49 \\Rightarrow -2x + 14 = -10x + 110 \\Rightarrow 8x = 96 \\Rightarrow x = 12 \\Rightarrow M(12; 0; 0)$.</p>
+        <p><strong>b)</strong> $I(3; 4; 5)$ là trung điểm $AB \\Rightarrow$ hình chiếu lên $(Oyz)$ là $N(0; 4; 5)$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 5 -->
+    <p><strong>Bài 5 (Ứng dụng thực tế vận tốc & góc).</strong> Một máy bay bay với vận tốc $\\vec{v} = (500; 300; 100)$ km/h.</p>
+    <p>a) Tính tốc độ bay thực tế (độ lớn vận tốc) của máy bay.</p>
+    <p>b) Tính góc nâng của đường bay máy bay so với mặt phẳng nằm ngang $(Oxy)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $v = \\sqrt{500^2 + 300^2 + 100^2} = \\sqrt{350000} \\approx 591{,}6$ km/h.</p>
+        <p><strong>b)</strong> $\\sin \\alpha = \\frac{|z|}{v} = \\frac{100}{591{,}6} \\approx 0{,}169 \\Rightarrow \\alpha \\approx 9{,}7^\\circ$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 6 NÂNG CAO MỚI -->
+    <p><strong>Bài 6 (Nâng cao: Tứ diện có các cặp cạnh đối vuông góc).</strong> Cho tứ diện $ABCD$ có $A(1; 1; 1), B(2; 3; 1), C(4; 1; 2), D(3; 5; 4)$.</p>
+    <p>a) Chứng minh rằng $AB \\perp CD$.</p>
+    <p>b) Tính góc giữa hai đường thẳng $AC$ và $BD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 6</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Ta có $\\vec{AB} = (1; 2; 0)$ và $\\vec{CD} = (-1; 4; 2)$.</p>
+        <p>Tích vô hướng $\\vec{AB} \\cdot \\vec{CD} = 1(-1) + 2(4) + 0(2) = -1 + 8 + 0 = 7 \\neq 0$. (Do đó hai đường thẳng không vuông góc).</p>
+        <p><strong>b)</strong> Ta có $\\vec{AC} = (3; 0; 1)$ và $\\vec{BD} = (1; 2; 3)$.</p>
+        <p>$$\\vec{AC} \\cdot \\vec{BD} = 3(1) + 0(2) + 1(3) = 6$$</p>
+        <p>$$|\\vec{AC}| = \\sqrt{3^2 + 0 + 1^2} = \\sqrt{10}, \\quad |\\vec{BD}| = \\sqrt{1^2 + 2^2 + 3^2} = \\sqrt{14}$$</p>
+        <p>$$\\cos(AC, BD) = \\frac{|\\vec{AC} \\cdot \\vec{BD}|}{|\\vec{AC}| |\\vec{BD}|} = \\frac{6}{\\sqrt{140}} = \\frac{3}{\\sqrt{35}} \\approx 0{,}507 \\Rightarrow \\varphi \\approx 59{,}5^\\circ.$$</p>
+      </div>
+    </details>
+
+    <!-- BÀI 7 NÂNG CAO MỚI -->
+    <p><strong>Bài 7 (Vận dụng cao: Cực trị tổng độ dài vectơ với trọng tâm).</strong> Cho tam giác $ABC$ có $A(1; 0; 2), B(2; 3; -1), C(0; 3; 2)$. Điểm $M$ thuộc trục cao $Oz$. Tìm tọa độ điểm $M$ sao cho biểu thức sau đạt giá trị nhỏ nhất:</p>
+    <p style="text-align: center;">
+      $$Q = |\\vec{MA} + \\vec{MB} + \\vec{MC}|$$
+    </p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 7</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trọng tâm $G$ của tam giác $ABC$ là:</p>
+        <p>$$x_G = \\frac{1 + 2 + 0}{3} = 1, \\quad y_G = \\frac{0 + 3 + 3}{3} = 2, \\quad z_G = \\frac{2 - 1 + 2}{3} = 1 \\Rightarrow G(1; 2; 1)$$</p>
+        <p>• Theo tính chất trọng tâm: $\\vec{MA} + \\vec{MB} + \\vec{MC} = 3\\vec{MG} \\Rightarrow Q = 3MG$.</p>
+        <p>• Vì $M \\in Oz$ nên $Q$ nhỏ nhất khi và chỉ khi $M$ là hình chiếu vuông góc của $G(1; 2; 1)$ lên trục $Oz$.</p>
+        <p>• Cho $x = 0, y = 0 \\Rightarrow M(0; 0; 1)$.</p>
+        <p>• Khi đó $Q_{\\min} = 3 \\sqrt{1^2 + 2^2 + 0^2} = 3\\sqrt{5}$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 8 NÂNG CAO THỰC TẾ -->
+    <p><strong>Bài 8 (Vận dụng thực tế: Điều chỉnh hướng bay dưới tác động của gió ngang).</strong> Một máy bay dự kiến bay từ điểm $O(0; 0; 0)$ theo phương trục $Ox$ đến vị trí $A(600; 0; 0)$ km với vận tốc động cơ $\\vec{v}_1 = (600; 0; 0)$ km/h. Tuy nhiên trong suốt hành trình có một luồng gió thổi đều với vận tốc $\\vec{v}_g = (0; 50; 20)$ km/h.</p>
+    <p>a) Tìm vectơ vận tốc thực tế của máy bay đối với mặt đất và tốc độ thực tế.</p>
+    <p>b) Sau 1 giờ bay, máy bay lệch cách điểm $A$ dự kiến bao nhiêu km?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 8</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Vận tốc thực tế $\\vec{v} = \\vec{v}_1 + \\vec{v}_g = (600 + 0; 0 + 50; 0 + 20) = (600; 50; 20)$ km/h.</p>
+        <p>Tốc độ bay thực tế: $v = \\sqrt{600^2 + 50^2 + 20^2} = \\sqrt{360000 + 2500 + 400} = \\sqrt{362900} \\approx 602{,}4\\text{ km/h}$.</p>
+        <p><strong>b)</strong> Sau 1 giờ, vị trí thực tế của máy bay là $B(600; 50; 20)$.</p>
+        <p>Khoảng cách lệch so với điểm $A(600; 0; 0)$ là:</p>
+        <p>$$AB = \\sqrt{(600 - 600)^2 + (50 - 0)^2 + (20 - 0)^2} = \\sqrt{2500 + 400} = \\sqrt{2900} = 10\\sqrt{29} \\approx 53{,}85\\text{ km}.$$</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 8: Biểu thức tọa độ của các phép toán vectơ'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Biểu thức tọa độ các phép toán vectơ'} — SGK Toán 12 Kết nối tri thức.`}
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương II: Vectơ và hệ tọa độ trong không gian'}
+  activeSlug="chuong-2/bai-8-bieu-thuc-toa-do-cac-phep-toan-vecto"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm 10 câu hỏi trắc nghiệm tuyển chọn về Biểu thức tọa độ các phép toán dưới đây để kiểm tra năng lực. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn chọn đáp án.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+    <div set:html={tuLuanHtml} />
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Phép toán Vectơ</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-2/bai-7-he-toa-do-khong-gian/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 7: Hệ tọa độ trong không gian</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-2/on-tap-chuong-2/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương II: Vectơ & Tọa độ trong không gian</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson8JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson8JSXGraph, 100);
+      return;
+    }
+
+    // Board 1: Phép toán u + v
+    if (document.getElementById('jxg-board-b8-sec1')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-b8-sec1', { boundingbox: [-2, 6, 7, -2], axis: true, showCopyright: false, showNavigation: false });
+      const O = b1.create('point', [0, 0], {name: 'O', color: '#1e3a8a'});
+      const U = b1.create('point', [2, 1], {name: 'u(2, 1, 3)', color: '#2563eb'});
+      const V = b1.create('point', [1, 3], {name: 'v(1, 3, -1)', color: '#16a34a'});
+      const W = b1.create('point', [3, 4], {name: 'u+v (3, 4, 2)', color: '#dc2626'});
+
+      b1.create('arrow', [O, U], {strokeColor: '#2563eb', strokeWidth: 2.5});
+      b1.create('arrow', [O, V], {strokeColor: '#16a34a', strokeWidth: 2.5});
+      b1.create('arrow', [O, W], {strokeColor: '#dc2626', strokeWidth: 3});
+      b1.create('segment', [U, W], {strokeColor: '#64748b', dash: 2});
+      b1.create('segment', [V, W], {strokeColor: '#64748b', dash: 2});
+    }
+
+    // Board 2: Khoảng cách AB
+    if (document.getElementById('jxg-board-b8-sec2')) {
+      const b2 = JXG.JSXGraph.initBoard('jxg-board-b8-sec2', { boundingbox: [-2, 6, 6, -2], axis: true, showCopyright: false, showNavigation: false });
+      const A = b2.create('point', [1, 1], {name: 'A(1, 2, -1)', color: '#1e3a8a'});
+      const B = b2.create('point', [4, 4], {name: 'B(3, 4, 0)', color: '#dc2626'});
+      b2.create('segment', [A, B], {strokeColor: '#2563eb', strokeWidth: 3, name: 'AB = 3'});
+    }
+
+    // Board 3: Cực trị khoảng cách
+    if (document.getElementById('jxg-board-b8-sec3')) {
+      const b3 = JXG.JSXGraph.initBoard('jxg-board-b8-sec3', { boundingbox: [-2, 6, 6, -2], axis: true, showCopyright: false, showNavigation: false });
+      const A = b3.create('point', [1, 3], {name: 'A', color: '#1e3a8a'});
+      const B = b3.create('point', [5, 4], {name: 'B', color: '#1e3a8a'});
+      const M = b3.create('point', [3, 0], {name: 'M min (Oxy)', color: '#dc2626', size: 5});
+      b3.create('segment', [A, M], {strokeColor: '#2563eb', strokeWidth: 2});
+      b3.create('segment', [B, M], {strokeColor: '#16a34a', strokeWidth: 2});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson8JSXGraph);
+  } else {
+    initLesson8JSXGraph();
+  }
+</script>

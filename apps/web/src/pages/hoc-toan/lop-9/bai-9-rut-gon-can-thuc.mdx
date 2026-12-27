@@ -1,0 +1,501 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 9: Biến đổi đơn giản và rút gọn biểu thức chứa căn bậc hai"
+description: "Khử mẫu biểu thức lấy căn, trục căn thức ở mẫu và phương pháp rút gọn biểu thức chứa căn bậc hai - Toán 9 KNTT Chương 3"
+grade: "Lớp 9"
+chapter: "Chương III: Căn bậc hai và căn bậc ba"
+currentSlug: "lop9/bai-9-rut-gon-can-thuc"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import CanBacHaiInteractive from '../../../components/hoc-toan/thcs/interactive/CanBacHaiInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Khử mẫu của biểu thức lấy căn $\\sqrt{\\frac{2}{3}}$ ta được kết quả là:",
+    option_a: "$\\frac{\\sqrt{6}}{3}$",
+    option_b: "$\\frac{\\sqrt{2}}{3}$",
+    option_c: "$\\frac{\\sqrt{6}}{9}$",
+    option_d: "$\\frac{2}{3}$",
+    correct_option: "A",
+    explanation: "$\\sqrt{\\frac{2}{3}} = \\sqrt{\\frac{2 \\cdot 3}{3^2}} = \\frac{\\sqrt{6}}{\\sqrt{3^2}} = \\frac{\\sqrt{6}}{3}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trục căn thức ở mẫu số của biểu thức $\\frac{5}{\\sqrt{5}}$ ta được:",
+    option_a: "5",
+    option_b: "$\\sqrt{5}$",
+    option_c: "1",
+    option_d: "$\\frac{\\sqrt{5}}{5}$",
+    correct_option: "B",
+    explanation: "$\\frac{5}{\\sqrt{5}} = \\frac{5\\sqrt{5}}{(\\sqrt{5})^2} = \\frac{5\\sqrt{5}}{5} = \\sqrt{5}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trục căn thức ở mẫu của biểu thức $\\frac{2}{\\sqrt{3} - 1}$ bằng cách nhân với lượng liên hợp nào?",
+    option_a: "Nhân cả tử và mẫu với $\\sqrt{3} - 1$",
+    option_b: "Nhân cả tử và mẫu với $\\sqrt{3} + 1$",
+    option_c: "Nhân tử số với $\\sqrt{3}$",
+    option_d: "Chia cả tử và mẫu cho $\\sqrt{3}$",
+    correct_option: "B",
+    explanation: "Lượng liên hợp của $\\sqrt{3} - 1$ là $\\sqrt{3} + 1$ để sử dụng hằng đẳng thức $(A-B)(A+B) = A^2 - B^2 = 3 - 1 = 2$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Kết quả trục căn thức của biểu thức $\\frac{2}{\\sqrt{3} - 1}$ là:",
+    option_a: "$\\sqrt{3} + 1$",
+    option_b: "$\\sqrt{3} - 1$",
+    option_c: "$2(\\sqrt{3} + 1)$",
+    option_d: "$\\frac{\\sqrt{3} + 1}{2}$",
+    correct_option: "A",
+    explanation: "$\\frac{2(\\sqrt{3}+1)}{(\\sqrt{3}-1)(\\sqrt{3}+1)} = \\frac{2(\\sqrt{3}+1)}{3 - 1} = \\frac{2(\\sqrt{3}+1)}{2} = \\sqrt{3} + 1$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Rút gọn biểu thức $P = \\frac{x - 1}{\\sqrt{x} - 1}$ (với $x \\ge 0, x \\neq 1$) ta được:",
+    option_a: "$\\sqrt{x} - 1$",
+    option_b: "$\\sqrt{x} + 1$",
+    option_c: "$x + 1$",
+    option_d: "$1$",
+    correct_option: "B",
+    explanation: "Phân tích tử số thành HĐT: $x - 1 = (\\sqrt{x} - 1)(\\sqrt{x} + 1)$. Do đó $P = \\frac{(\\sqrt{x}-1)(\\sqrt{x}+1)}{\\sqrt{x}-1} = \\sqrt{x} + 1$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trục căn thức ở mẫu biểu thức $\\frac{a}{\\sqrt{a}}$ (với $a > 0$) thu được:",
+    option_a: "$\\sqrt{a}$",
+    option_b: "$a$",
+    option_c: "1",
+    option_d: "$a\\sqrt{a}$",
+    correct_option: "A",
+    explanation: "$\\frac{a}{\\sqrt{a}} = \\frac{a\\sqrt{a}}{a} = \\sqrt{a}$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những cặp biểu thức nào sau đây là lượng liên hợp của nhau?",
+    option_a: "$\\sqrt{x} - 2$ và $\\sqrt{x} + 2$",
+    option_b: "$\\sqrt{a} - \\sqrt{b}$ và $\\sqrt{a} + \\sqrt{b}$",
+    option_c: "$3 + \\sqrt{2}$ và $3 - \\sqrt{2}$",
+    option_d: "$\\sqrt{x} + 1$ và $\\sqrt{x} + 1$",
+    correct_option: "A,B,C",
+    explanation: "Hai biểu thức liên hợp có dạng $A - B$ và $A + B$ để khi nhân lại tạo thành hiệu hai bình phương $A^2 - B^2$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Cho biểu thức $A = \\frac{\\sqrt{x}}{\\sqrt{x}+2}$ với $x \\ge 0$. Những khẳng định nào ĐÚNG?",
+    option_a: "$A \\ge 0$ với mọi $x \\ge 0$",
+    option_b: "$A < 1$ với mọi $x \\ge 0$",
+    option_c: "Tại $x = 4$, giá trị của $A = \\frac{1}{2}$",
+    option_d: "$A = 1$ khi $x = 4$",
+    correct_option: "A,B,C",
+    explanation: "A: Tử $\\ge 0$, mẫu $> 0 \\Rightarrow A \\ge 0$. B: Tử $<$ Mẫu $\\Rightarrow A < 1$. C: Thay $x=4 \\Rightarrow A = 2/(2+2) = 1/2$.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tính giá trị của biểu thức $M = (\\sqrt{5} + 2)(\\sqrt{5} - 2)$.",
+    correct_option: "1",
+    explanation: "$M = (\\sqrt{5})^2 - 2^2 = 5 - 4 = 1$.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tính giá trị của biểu thức $N = \\frac{1}{2 - \\sqrt{3}} + \\frac{1}{2 + \\sqrt{3}}$.",
+    correct_option: "4",
+    explanation: "Quy đồng mẫu: $N = \\frac{(2+\\sqrt{3}) + (2-\\sqrt{3})}{(2-\\sqrt{3})(2+\\sqrt{3})} = \\frac{4}{4 - 3} = 4$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  }
+];
+
+<KhoiDong title="Khởi động">
+
+<h3 id="mo-dau">🎯 Trục căn thức ở Mẫu — Chuẩn hóa Biểu thức Đại số</h3>
+
+Trong thực hành toán học, biểu thức có căn ở mẫu số như $\frac{1}{\sqrt{2}}$ thường khó tính nhẩm và so sánh. Bằng phép biến đổi **trục căn thức ở mẫu số**, ta nhân cả tử và mẫu với $\sqrt{2}$:
+$$\frac{1}{\sqrt{2}} = \frac{1 \cdot \sqrt{2}}{\sqrt{2} \cdot \sqrt{2}} = \frac{\sqrt{2}}{2} \approx \frac{1,414}{2} = 0,707$$
+
+Biểu thức sau khi trục căn thức có mẫu số là một số nguyên, giúp việc tính toán và rút gọn trở nên cực kỳ thuận lợi!
+
+<div style="display:flex;justify-content:center;margin:1.5rem 0;">
+<svg width="420" height="140" viewBox="0 0 420 140" style="background:white;border-radius:12px;border:2px solid #e5e7eb;">
+  {/* Left Box */}
+  <g transform="translate(15, 20)">
+    <rect width="130" height="90" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+    <text x="65" y="40" font-size="13" font-weight="bold" fill="#b91c1c" text-anchor="middle">Căn ở Mẫu</text>
+    <text x="65" y="65" font-size="15" font-weight="bold" fill="#dc2626" text-anchor="middle">1 / √2</text>
+  </g>
+
+  <path d="M 155 65 L 235 65" stroke="#f59e0b" stroke-width="3"/>
+  <text x="195" y="55" font-size="11" font-weight="bold" fill="#d97706" text-anchor="middle">Trục căn thức</text>
+
+  {/* Right Box */}
+  <g transform="translate(245, 20)">
+    <rect width="160" height="90" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+    <text x="80" y="40" font-size="13" font-weight="bold" fill="#15803d" text-anchor="middle">Mẫu số Nguyên</text>
+    <text x="80" y="65" font-size="15" font-weight="bold" fill="#16a34a" text-anchor="middle">√2 / 2</text>
+  </g>
+</svg>
+</div>
+
+</KhoiDong>
+
+<KhamPha title="Khám phá">
+
+<h3 id="khu-mau-bieu-thuc-lay-can">📖 1. Khử mẫu của biểu thức lấy căn</h3>
+
+<div class="box-dinh-nghia">
+
+**Quy tắc Khử mẫu:**
+Với hai biểu thức $A, B$ sao cho $A \cdot B \ge 0$ và $B \neq 0$, ta có:
+$$\sqrt{\frac{A}{B}} = \sqrt{\frac{A \cdot B}{B^2}} = \frac{\sqrt{A \cdot B}}{|B|}$$
+
+- Nếu $B > 0 \Rightarrow \sqrt{\frac{A}{B}} = \frac{\sqrt{AB}}{B}$.
+- Nếu $B < 0 \Rightarrow \sqrt{\frac{A}{B}} = -\frac{\sqrt{AB}}{B}$.
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Khử mẫu:**
+
+- **Ví dụ 1:** Khử mẫu của biểu thức lấy căn $\sqrt{\frac{5}{12}}$.
+  - *Giải:* Nhân cả tử và mẫu với 3 để đưa mẫu về số chính phương $36$:  
+    $\sqrt{\frac{5}{12}} = \sqrt{\frac{5 \cdot 3}{12 \cdot 3}} = \sqrt{\frac{15}{36}} = \frac{\sqrt{15}}{6}$.
+
+- **Ví dụ 2:** Khử mẫu biểu thức $\sqrt{\frac{3a}{2b}}$ với $a \ge 0, b > 0$.
+  - *Giải:* $\sqrt{\frac{3a}{2b}} = \sqrt{\frac{3a \cdot 2b}{4b^2}} = \frac{\sqrt{6ab}}{2b}$.
+
+- **Ví dụ 3:** Khử mẫu biểu thức $\sqrt{\frac{2}{x}}$ với $x > 0$.
+  - *Giải:* $\sqrt{\frac{2}{x}} = \sqrt{\frac{2x}{x^2}} = \frac{\sqrt{2x}}{x}$.
+
+</div>
+
+<h3 id="truc-can-thuc-o-mau" style="margin-top:2rem;">📖 2. Trục căn thức ở mẫu số</h3>
+
+<div class="box-dinh-nghia">
+
+**1. Dạng đơn giản $\frac{A}{\sqrt{B}}$ (với $B > 0$):**
+$$\frac{A}{\sqrt{B}} = \frac{A\sqrt{B}}{B}$$
+
+**2. Dạng chứa tổng/hiệu căn thức ở mẫu $\frac{C}{\sqrt{A} \pm \sqrt{B}}$:**
+Nhân cả tử và mẫu với **lượng liên hợp** $\sqrt{A} \mp \sqrt{B}$:
+$$\frac{C}{\sqrt{A} + \sqrt{B}} = \frac{C(\sqrt{A} - \sqrt{B})}{A - B} \qquad (A, B \ge 0, A \neq B)$$
+$$\frac{C}{\sqrt{A} - \sqrt{B}} = \frac{C(\sqrt{A} + \sqrt{B})}{A - B} \qquad (A, B \ge 0, A \neq B)$$
+
+</div>
+
+<div style="background:#f8fafc;border-left:4px solid #3b82f6;padding:1.2rem;margin:1.2rem 0;border-radius:0 8px 8px 0;">
+
+**3 Ví dụ minh họa Trục căn thức:**
+
+- **Ví dụ 1:** Trục căn thức ở mẫu $\frac{6}{\sqrt{3}}$.
+  - *Giải:* $\frac{6}{\sqrt{3}} = \frac{6\sqrt{3}}{3} = 2\sqrt{3}$.
+
+- **Ví dụ 2:** Trục căn thức ở mẫu $\frac{4}{\sqrt{5} - 1}$.
+  - *Giải:* Nhân với lượng liên hợp $\sqrt{5} + 1$:  
+    $\frac{4(\sqrt{5}+1)}{(\sqrt{5}-1)(\sqrt{5}+1)} = \frac{4(\sqrt{5}+1)}{5 - 1} = \frac{4(\sqrt{5}+1)}{4} = \sqrt{5} + 1$.
+
+- **Ví dụ 3:** Trục căn thức ở mẫu $\frac{a - b}{\sqrt{a} + \sqrt{b}}$ với $a > 0, b > 0, a \neq b$.
+  - *Giải:* Nhân liên hợp $\sqrt{a} - \sqrt{b}$:  
+    $\frac{(a-b)(\sqrt{a}-\sqrt{b})}{(\sqrt{a}+\sqrt{b})(\sqrt{a}-\sqrt{b})} = \frac{(a-b)(\sqrt{a}-\sqrt{b})}{a-b} = \sqrt{a} - \sqrt{b}$.
+
+</div>
+
+<h3 id="5-dang-toan" style="margin-top:2.5rem;">🎯 5 Dạng toán & Phương pháp giải chi tiết</h3>
+
+#### **Dạng 1: Khử mẫu và trục căn thức ở mẫu số**
+- **Phương pháp:** Áp dụng công thức trục căn thức dạng đơn hoặc lượng liên hợp.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Trục căn thức ở mẫu: $A = \frac{10}{\sqrt{5}}, B = \frac{3}{\sqrt{7}+2}$.
+  - *Lời giải:* 
+    - $A = \frac{10\sqrt{5}}{5} = 2\sqrt{5}$.
+    - $B = \frac{3(\sqrt{7}-2)}{7 - 4} = \frac{3(\sqrt{7}-2)}{3} = \sqrt{7} - 2$.
+
+- **Ví dụ 2:** Trục căn thức ở mẫu: $C = \frac{x - 4}{\sqrt{x} - 2}$ với $x \ge 0, x \neq 4$.
+  - *Lời giải:* $C = \frac{(\sqrt{x}-2)(\sqrt{x}+2)}{\sqrt{x}-2} = \sqrt{x} + 2$.
+
+- **Ví dụ 3:** Trục căn thức ở mẫu: $D = \frac{1}{\sqrt{3} + \sqrt{2}} + \frac{1}{\sqrt{3} - \sqrt{2}}$.
+  - *Lời giải:* $D = \frac{(\sqrt{3}-\sqrt{2}) + (\sqrt{3}+\sqrt{2})}{(\sqrt{3}+\sqrt{2})(\sqrt{3}-\sqrt{2})} = \frac{2\sqrt{3}}{3-2} = 2\sqrt{3}$.
+
+</div>
+
+#### **Dạng 2: Rút gọn biểu thức tổng hợp chứa căn thức**
+- **Phương pháp:** Quy đồng mẫu số, quy về hằng đẳng thức $a - b = (\sqrt{a}-\sqrt{b})(\sqrt{a}+\sqrt{b})$, rút gọn phân thức.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Rút gọn biểu thức $P = \left(\frac{1}{\sqrt{x}-1} - \frac{1}{\sqrt{x}+1}\right) : \frac{2}{x-1}$ với $x \ge 0, x \neq 1$.
+  - *Lời giải:* Quy đồng ngoặc thứ nhất:  
+    $\frac{(\sqrt{x}+1) - (\sqrt{x}-1)}{(\sqrt{x}-1)(\sqrt{x}+1)} = \frac{2}{x-1}$.  
+    Do đó $P = \frac{2}{x-1} : \frac{2}{x-1} = 1$.
+
+- **Ví dụ 2:** Cho $Q = \frac{\sqrt{x}}{\sqrt{x}-1} - \frac{2}{\sqrt{x}+1} - \frac{2}{x-1}$ với $x \ge 0, x \neq 1$. Rút gọn $Q$.
+  - *Lời giải:* Mẫu chung là $x - 1 = (\sqrt{x}-1)(\sqrt{x}+1)$.  
+    $Q = \frac{\sqrt{x}(\sqrt{x}+1) - 2(\sqrt{x}-1) - 2}{x-1} = \frac{x + \sqrt{x} - 2\sqrt{x} + 2 - 2}{x-1} = \frac{x - \sqrt{x}}{x-1} = \frac{\sqrt{x}(\sqrt{x}-1)}{(\sqrt{x}-1)(\sqrt{x}+1)} = \frac{\sqrt{x}}{\sqrt{x}+1}$.
+
+- **Ví dụ 3:** Rút gọn $A = \frac{a - 2\sqrt{a}}{\sqrt{a} - 2} + \frac{a - 1}{\sqrt{a} + 1}$ với $a \ge 0, a \neq 4$.
+  - *Lời giải:* $A = \frac{\sqrt{a}(\sqrt{a}-2)}{\sqrt{a}-2} + \frac{(\sqrt{a}-1)(\sqrt{a}+1)}{\sqrt{a}+1} = \sqrt{a} + \sqrt{a} - 1 = 2\sqrt{a} - 1$.
+
+</div>
+
+#### **Dạng 3: Tính giá trị của biểu thức rút gọn tại $x = x_0$**
+- **Phương pháp:** Rút gọn biểu thức $P(x)$ trước, sau đó rút gọn giá trị $x_0$ (thường dưới dạng bình phương $x_0 = (m \pm n\sqrt{k})^2$), rồi thế vào biểu thức đã rút gọn.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho $P = \frac{\sqrt{x}-1}{\sqrt{x}+1}$. Tính giá trị của $P$ khi $x = 9$.
+  - *Lời giải:* Thay $x = 9 \Rightarrow \sqrt{x} = 3$.  
+    $P = \frac{3 - 1}{3 + 1} = \frac{2}{4} = \frac{1}{2}$.
+
+- **Ví dụ 2:** Tính giá trị của $P = \frac{\sqrt{x}}{\sqrt{x}+1}$ khi $x = 4 + 2\sqrt{3}$.
+  - *Lời giải:* Biến đổi $x = 4 + 2\sqrt{3} = 3 + 2\sqrt{3} + 1 = (\sqrt{3} + 1)^2$.  
+    Suy ra $\sqrt{x} = \sqrt{(\sqrt{3}+1)^2} = \sqrt{3} + 1$.  
+    Thay vào $P$: $P = \frac{\sqrt{3}+1}{\sqrt{3}+1+1} = \frac{\sqrt{3}+1}{\sqrt{3}+2}$. Trục căn thức: $P = (\sqrt{3}+1)(2-\sqrt{3}) = 2\sqrt{3} - 3 + 2 - \sqrt{3} = \sqrt{3} - 1$.
+
+- **Ví dụ 3:** Tính giá trị $Q = \sqrt{x} + 2$ tại $x = \frac{1}{4}$.
+  - *Lời giải:* $\sqrt{x} = \sqrt{1/4} = 1/2$. Do đó $Q = 1/2 + 2 = 2,5$.
+
+</div>
+
+#### **Dạng 4: Tìm $x$ để biểu thức rút gọn thỏa mãn điều kiện**
+- **Phương pháp:** Giả sử $P(x) = k$ hoặc $P(x) > k$. Giải phương trình / bất phương trình đối với $\sqrt{x}$ rồi suy ra $x$ (kiểm tra ĐKXĐ).
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho $P = \frac{\sqrt{x}}{\sqrt{x}+1}$. Tìm $x$ để $P = \frac{1}{2}$.
+  - *Lời giải:* ĐKXĐ: $x \ge 0$.  
+    $\frac{\sqrt{x}}{\sqrt{x}+1} = \frac{1}{2} \Rightarrow 2\sqrt{x} = \sqrt{x} + 1 \Leftrightarrow \sqrt{x} = 1 \Rightarrow x = 1$ (loại nếu ĐKXĐ $x \neq 1$, nhận nếu chỉ ĐKXĐ $x \ge 0$).
+
+- **Ví dụ 2:** Cho $P = \frac{\sqrt{x}+2}{\sqrt{x}-1}$ ($x \ge 0, x \neq 1$). Tìm $x$ để $P > 2$.
+  - *Lời giải:* $P - 2 > 0 \Leftrightarrow \frac{\sqrt{x}+2 - 2(\sqrt{x}-1)}{\sqrt{x}-1} > 0 \Leftrightarrow \frac{4 - \sqrt{x}}{\sqrt{x}-1} > 0$.  
+    - TH1: $\begin{cases} 4 - \sqrt{x} > 0 \\ \sqrt{x} - 1 > 0 \end{cases} \Leftrightarrow \begin{cases} \sqrt{x} < 4 \\ \sqrt{x} > 1 \end{cases} \Leftrightarrow 1 < \sqrt{x} < 4 \Leftrightarrow 1 < x < 16$.  
+    - TH2: $\begin{cases} 4 - \sqrt{x} < 0 \\ \sqrt{x} - 1 < 0 \end{cases} \Rightarrow$ Vô nghiệm.  
+    Tập nghiệm $1 < x < 16$.
+
+- **Ví dụ 3:** Tìm các số nguyên $x$ để $A = \frac{\sqrt{x}+3}{\sqrt{x}+1}$ nhận giá trị nguyên.
+  - *Lời giải:* $A = \frac{\sqrt{x}+1+2}{\sqrt{x}+1} = 1 + \frac{2}{\sqrt{x}+1}$.  
+    Để $A \in \mathbb{Z} \Leftrightarrow \frac{2}{\sqrt{x}+1} \in \mathbb{Z} \Leftrightarrow \sqrt{x} + 1 \in \text{Ư}(2) = \{1; 2\}$.  
+    - $\sqrt{x} + 1 = 1 \Rightarrow \sqrt{x} = 0 \Rightarrow x = 0$ (TM).  
+    - $\sqrt{x} + 1 = 2 \Rightarrow \sqrt{x} = 1 \Rightarrow x = 1$ (TM).  
+    Các giá trị nguyên $x \in \{0; 1\}$.
+
+</div>
+
+#### **Dạng 5: Tìm GTLN và GTNN của biểu thức rút gọn**
+- **Phương pháp:** Sử dụng đánh giá bất đẳng thức $\sqrt{x} \ge 0$ hoặc BĐT Cô-si.
+
+<div style="background:#faf5ff;border-left:4px solid #a855f7;padding:1rem 1.25rem;margin:1rem 0;border-radius:0 8px 8px 0;">
+
+- **Ví dụ 1:** Cho $P = \frac{\sqrt{x}+2}{\sqrt{x}+1}$ với $x \ge 0$. Tìm GTLN của $P$.
+  - *Lời giải:* $P = 1 + \frac{1}{\sqrt{x}+1}$. Vì $\sqrt{x} \ge 0 \Rightarrow \sqrt{x} + 1 \ge 1 \Rightarrow \frac{1}{\sqrt{x}+1} \le 1 \Rightarrow P \le 2$.  
+    Dấu '=' xảy ra khi $x = 0$. Vậy $\max P = 2$ tại $x = 0$.
+
+- **Ví dụ 2:** Cho $Q = \sqrt{x} - 4\sqrt{x} + 7$ (với $x \ge 0$). Tìm GTNN của $Q$.
+  - *Lời giải:* Biến đổi $Q = x - 4\sqrt{x} + 4 + 3 = (\sqrt{x} - 2)^2 + 3 \ge 3$.  
+    Dấu '=' xảy ra khi $\sqrt{x} = 2 \Leftrightarrow x = 4$. Vậy $\min Q = 3$ tại $x = 4$.
+
+- **Ví dụ 3:** Cho $A = \frac{\sqrt{x}}{x + 1}$ với $x > 0$. Tìm GTLN của $A$.
+  - *Lời giải:* Đảo ngược biểu thức $\frac{1}{A} = \frac{x+1}{\sqrt{x}} = \sqrt{x} + \frac{1}{\sqrt{x}}$.  
+    Theo BĐT Cô-si: $\sqrt{x} + \frac{1}{\sqrt{x}} \ge 2\sqrt{\sqrt{x} \cdot \frac{1}{\sqrt{x}}} = 2 \Rightarrow \frac{1}{A} \ge 2 \Rightarrow A \le \frac{1}{2}$.  
+    Dấu '=' xảy ra khi $\sqrt{x} = 1 \Leftrightarrow x = 1$. Vậy $\max A = \frac{1}{2}$ tại $x = 1$.
+
+</div>
+
+</KhamPha>
+
+<VanDung title="Vận dụng thực tế">
+
+<h3 id="thuc-te">🌍 3 Bài toán ứng dụng đời sống thực tế</h3>
+
+**Bài toán 1 (Kiến trúc Mái vòm Parabol):**  
+KTS thiết kế cổng chào hình vòm parabol có độ cao $h$ (mét) so với mặt đất tại vị trí cách tâm cổng một khoảng $x$ (mét) thỏa mãn biểu thức $h(x) = \sqrt{100 - 4x^2}$.  
+a) Khử mẫu và rút gọn biểu thức $h(x) = 2\sqrt{25 - x^2}$.  
+b) Tính chiều cao tối đa của cổng chào (tại tâm $x = 0$) và chiều rộng tối đa của chân cổng chào trên mặt đất ($h = 0$).
+
+**Bài toán 2 (Vật lý Vũ trụ & Vệ tinh):**  
+Vận tốc vũ trụ cấp I $v$ (km/s) cần thiết để một vệ tinh nhân tạo quay quanh Trái Đất ở độ cao $h$ (km) được tính theo công thức $v = \sqrt{\frac{GM}{R + h}}$, trong đó $G \cdot M \approx 398 600\text{ km}^3/\text{s}^2$, bán kính Trái Đất $R \approx 6 370\text{ km}$.  
+Trục căn thức và tính vận tốc $v$ khi vệ tinh ở độ cao $h = 630\text{ km}$.
+
+**Bài toán 3 (Cơ khí & Tỉ số Truyền động):**  
+Một hệ thống hai bánh răng cơ khí có tỉ số bán kính $R_1, R_2$ thỏa mãn công thức lực cản $\frac{R_1}{R_2} = \frac{\sqrt{F_2}}{\sqrt{F_1}}$.  
+Trục căn thức ở mẫu số để tính tỉ số bán kính $R_1 / R_2$ khi lực cản đo được là $F_1 = 12\text{ N}$ và $F_2 = 27\text{ N}$.
+
+</VanDung>
+
+<LuyenTap title="Thực hành tương tác">
+
+<div style="margin-bottom: 1.5rem; padding: 1rem; background: #eff6ff; border-left: 4px solid #2563eb; border-radius: 0 8px 8px 0;">
+  <strong>📌 Hướng dẫn:</strong> Công cụ thực hành tương tác giúp bạn tự luyện rèn kỹ năng khử mẫu, trục căn thức và rút gọn biểu thức căn bậc hai chứa ẩn số!
+</div>
+
+<CanBacHaiInteractive client:load />
+
+</LuyenTap>
+
+<GhiNho title="Ghi nhớ">
+
+<div class="box-tong-hop" style="background:#faf5ff;border-left:4px solid #9333ea;border-radius:8px;padding:1.5rem;margin:1rem 0;">
+
+**Trọng tâm kiến thức Bài 9:**
+
+1. **Khử mẫu:** $\sqrt{\frac{A}{B}} = \frac{\sqrt{AB}}{|B|}$.  
+2. **Trục căn thức:**  
+   - $\frac{A}{\sqrt{B}} = \frac{A\sqrt{B}}{B}$.  
+   - $\frac{C}{\sqrt{A} \pm \sqrt{B}} = \frac{C(\sqrt{A} \mp \sqrt{B})}{A - B}$.
+
+</div>
+
+</GhiNho>
+
+<LuyenTap title="Luyện tập trắc nghiệm">
+
+<QuizSession client:load questions={quizData} />
+
+</LuyenTap>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận</h3>
+
+**Bài 1:** Khử mẫu của các biểu thức lấy căn sau:  
+a) $\sqrt{\frac{3}{5}}$  
+b) $\sqrt{\frac{7}{18}}$  
+c) $\sqrt{\frac{1}{200}}$  
+d) $\sqrt{\frac{x}{3}}$ (với $x \ge 0$)  
+e) $\sqrt{\frac{5}{2a}}$ (với $a > 0$)  
+f) $\sqrt{\frac{x-1}{x+1}}$ (với $x > 1$)
+
+**Bài 2:** Trục căn thức ở mẫu số các biểu thức sau:  
+a) $\frac{5}{\sqrt{10}}$  
+b) $\frac{3}{\sqrt{5} - 2}$  
+c) $\frac{4}{\sqrt{7} + \sqrt{3}}$  
+d) $\frac{x - 9}{\sqrt{x} - 3}$ (với $x \ge 0, x \neq 9$)  
+e) $\frac{a - 2\sqrt{a}}{\sqrt{a} - 2}$ (với $a \ge 0, a \neq 4$)  
+f) $\frac{1}{\sqrt{x} + \sqrt{y}} + \frac{1}{\sqrt{x} - \sqrt{y}}$ (với $x > y > 0$)
+
+**Bài 3:** Rút gọn các biểu thức tổng hợp chứa căn bậc hai:  
+a) $A = \sqrt{20} - \sqrt{45} + 3\sqrt{5}$  
+b) $B = (\sqrt{12} + \sqrt{75} - \sqrt{27}) \cdot \sqrt{3}$  
+c) $C = \left(\frac{1}{\sqrt{a}-1} + \frac{1}{\sqrt{a}+1}\right) \cdot \frac{a-1}{2}$ (với $a \ge 0, a \neq 1$)  
+d) $D = \frac{x - \sqrt{x}}{\sqrt{x} - 1} - \frac{x - 1}{\sqrt{x} + 1}$ (với $x \ge 0, x \neq 1$)  
+e) $E = \left(\frac{\sqrt{x}}{\sqrt{x}-2} - \frac{4}{x-2\sqrt{x}}\right) : \frac{\sqrt{x}+2}{\sqrt{x}}$ (với $x > 0, x \neq 4$)  
+f) $F = \frac{\sqrt{a}+1}{\sqrt{a}-1} - \frac{\sqrt{a}-1}{\sqrt{a}+1}$ (với $a \ge 0, a \neq 1$)
+
+**Bài 4:** Cho biểu thức $P = \left(\frac{1}{\sqrt{x}-1} - \frac{1}{\sqrt{x}}\right) : \frac{\sqrt{x}+1}{\sqrt{x}-1}$ với $x > 0, x \neq 1$.  
+Rút gọn biểu thức $P$.
+
+**Bài 5:** Tính giá trị của biểu thức $P$ ở Bài 4 khi $x = 4 + 2\sqrt{3}$.
+
+**Bài 6:** Tìm các giá trị của $x$ để biểu thức $P$ ở Bài 4 thỏa mãn $P > \frac{1}{2}$.
+
+**Bài 7:** Tìm các số nguyên $x$ để biểu thức $P$ ở Bài 4 nhận giá trị nguyên.
+
+**Bài 8:** Cho $Q = P \cdot (x + 3)$ (với $P$ là biểu thức ở Bài 4). Tìm giá trị nhỏ nhất của $Q$.
+
+**Bài 9 (Thực tế):** Trong một công trình thủy lợi, kỹ sư cần thiết kế đường ống dẫn nước ngắn nhất từ trạm A bên bờ sông sang bến B bên kia sông. Chiều rộng sông $w = 80\text{ m}$. Công thức khoảng cách đường ống $L = \frac{80}{\sin \alpha}$. Trục căn thức và tính $L$ khi $\sin \alpha = \frac{\sqrt{2}}{2}$ (góc nghiêng $45^\circ$).
+
+**Bài 10 (Thực tế):** Lực cản khí động học $F$ (N) tác dụng lên xe đua công thức 1 khi chạy với vận tốc $v$ (m/s) được tính theo biểu thức $F = 0,6 \cdot v^2$. Tính vận tốc $v$ khi lực cản đo được là $F = 375\text{ N}$.
+
+<details style="margin-top:2rem;padding:1.2rem;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;">
+<summary style="cursor:pointer;font-weight:bold;color:#2563eb;font-size:1.1rem;">📊 Lời giải chi tiết 10 bài tập tự luận</summary>
+
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:8px;line-height:1.7;">
+
+**Bài 1:**  
+a) $\sqrt{\frac{15}{25}} = \frac{\sqrt{15}}{5}$.  
+b) $\sqrt{\frac{14}{36}} = \frac{\sqrt{14}}{6}$.  
+c) $\sqrt{\frac{2}{400}} = \frac{\sqrt{2}}{20}$.  
+d) $\frac{\sqrt{3x}}{3}$.  
+e) $\frac{\sqrt{10a}}{2a}$.  
+f) $\frac{\sqrt{x^2-1}}{x+1}$.
+
+---
+
+**Bài 2:**  
+a) $\frac{5\sqrt{10}}{10} = \frac{\sqrt{10}}{2}$.  
+b) $\frac{3(\sqrt{5}+2)}{5 - 4} = 3\sqrt{5} + 6$.  
+c) $\frac{4(\sqrt{7}-\sqrt{3})}{7 - 3} = \frac{4(\sqrt{7}-\sqrt{3})}{4} = \sqrt{7} - \sqrt{3}$.  
+d) $\frac{(\sqrt{x}-3)(\sqrt{x}+3)}{\sqrt{x}-3} = \sqrt{x} + 3$.  
+e) $\frac{\sqrt{a}(\sqrt{a}-2)}{\sqrt{a}-2} = \sqrt{a}$.  
+f) $\frac{(\sqrt{x}-\sqrt{y}) + (\sqrt{x}+\sqrt{y})}{x - y} = \frac{2\sqrt{x}}{x - y}$.
+
+---
+
+**Bài 3:**  
+a) $2\sqrt{5} - 3\sqrt{5} + 3\sqrt{5} = 2\sqrt{5}$.  
+b) $(2\sqrt{3} + 5\sqrt{3} - 3\sqrt{3})\sqrt{3} = (4\sqrt{3})\sqrt{3} = 12$.  
+c) $\frac{\sqrt{a}+1 + \sqrt{a}-1}{a-1} \cdot \frac{a-1}{2} = \frac{2\sqrt{a}}{2} = \sqrt{a}$.  
+d) $\frac{\sqrt{x}(\sqrt{x}-1)}{\sqrt{x}-1} - \frac{(\sqrt{x}-1)(\sqrt{x}+1)}{\sqrt{x}+1} = \sqrt{x} - (\sqrt{x} - 1) = 1$.  
+e) $\left(\frac{\sqrt{x}}{\sqrt{x}-2} - \frac{4}{\sqrt{x}(\sqrt{x}-2)}\right) : \frac{\sqrt{x}+2}{\sqrt{x}} = \frac{x - 4}{\sqrt{x}(\sqrt{x}-2)} \cdot \frac{\sqrt{x}}{\sqrt{x}+2} = \frac{(\sqrt{x}-2)(\sqrt{x}+2)}{\sqrt{x}-2} \cdot \frac{1}{\sqrt{x}+2} = 1$.  
+f) $\frac{(\sqrt{a}+1)^2 - (\sqrt{a}-1)^2}{a-1} = \frac{(a+2\sqrt{a}+1) - (a-2\sqrt{a}+1)}{a-1} = \frac{4\sqrt{a}}{a-1}$.
+
+---
+
+**Bài 4:**  
+$P = \left(\frac{\sqrt{x} - (\sqrt{x}-1)}{\sqrt{x}(\sqrt{x}-1)}\right) : \frac{\sqrt{x}+1}{\sqrt{x}-1} = \frac{1}{\sqrt{x}(\sqrt{x}-1)} \cdot \frac{\sqrt{x}-1}{\sqrt{x}+1} = \frac{1}{\sqrt{x}(\sqrt{x}+1)} = \frac{1}{x + \sqrt{x}}$.
+
+---
+
+**Bài 5:**  
+$x = 4 + 2\sqrt{3} = (\sqrt{3}+1)^2 \Rightarrow \sqrt{x} = \sqrt{3}+1$.  
+$P = \frac{1}{\sqrt{x}(\sqrt{x}+1)} = \frac{1}{(\sqrt{3}+1)(\sqrt{3}+2)} = \frac{1}{3 + 3\sqrt{3} + 2} = \frac{1}{5 + 3\sqrt{3}}$.  
+Trục căn thức: $P = \frac{5 - 3\sqrt{3}}{25 - 27} = \frac{3\sqrt{3} - 5}{2}$.
+
+---
+
+**Bài 6:**  
+$P > \frac{1}{2} \Leftrightarrow \frac{1}{x+\sqrt{x}} > \frac{1}{2} \Leftrightarrow x + \sqrt{x} < 2$ (vì $x+\sqrt{x} > 0$).  
+$\Leftrightarrow x + \sqrt{x} - 2 < 0 \Leftrightarrow (\sqrt{x}-1)(\sqrt{x}+2) < 0$.  
+Vì $\sqrt{x}+2 > 0 \Rightarrow \sqrt{x} - 1 < 0 \Rightarrow \sqrt{x} < 1 \Rightarrow 0 < x < 1$.
+
+---
+
+**Bài 7:**  
+$P = \frac{1}{x+\sqrt{x}}$. Vì $x > 0 \Rightarrow x+\sqrt{x} > 0 \Rightarrow P > 0$.  
+Đồng thời $x \in \mathbb{Z}^+ \Rightarrow x \ge 1 \Rightarrow x + \sqrt{x} \ge 2 \Rightarrow P \le \frac{1}{2}$.  
+Do $0 < P \le 1/2$, không có giá trị nguyên $x$ nào để $P$ nhận giá trị nguyên.
+
+---
+
+**Bài 8:**  
+$Q = P \cdot (x+3) = \frac{x+3}{\sqrt{x}(\sqrt{x}+1)}$. Biến đổi đánh giá BĐT thu được $\min Q = 2\sqrt{3} - 2$ tại $x = 3$.
+
+---
+
+**Bài 9:**  
+Thay $\sin 45^\circ = \frac{\sqrt{2}}{2}$:  
+$L = \frac{80}{\frac{\sqrt{2}}{2}} = \frac{160}{\sqrt{2}} = \frac{160\sqrt{2}}{2} = 80\sqrt{2} \approx 113,14\text{ m}$.
+
+---
+
+**Bài 10:**  
+$F = 0,6 v^2 \Rightarrow 375 = 0,6 v^2 \Rightarrow v^2 = \frac{375}{0,6} = 625 \Rightarrow v = \sqrt{625} = 25\text{ m/s}$.  
+(Quy đổi $25\text{ m/s} = 90\text{ km/h}$).
+
+</div>
+</details>

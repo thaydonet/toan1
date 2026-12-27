@@ -1,0 +1,979 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-11-chuong-4-bai-13-hai-mp-song-song.json';
+
+const gradeData = navigation.find(g => g.grade === 11);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-4/bai-13-hai-mp-song-song'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-4/bai-13-hai-mp-song-song');
+
+const chips = ['📖 Lý thuyết', '✍️ Dạng toán & bài tập', '🎯 Trắc nghiệm'];
+const toc = [
+  {
+    "id": "i-định-nghĩa-hai-mặt-phẳng-song-song",
+    "title": "I. Định nghĩa hai mặt phẳng song song",
+    "level": 2
+  },
+  {
+    "id": "ii-điều-kiện-để-hai-mặt-phẳng-song-song",
+    "title": "II. Điều kiện để hai mặt phẳng song song",
+    "level": 2
+  },
+  {
+    "id": "iii-tính-chất-của-hai-mặt-phẳng-song-song",
+    "title": "III. Tính chất của hai mặt phẳng song song",
+    "level": 2
+  },
+  {
+    "id": "iv-định-lí-ta-lét-trong-không-gian",
+    "title": "IV. Định lí Ta-lét trong không gian",
+    "level": 2
+  },
+  {
+    "id": "-dạng-1-chứng-minh-hai-mặt-phẳng-song-song",
+    "title": "🔷 Dạng 1: Chứng minh hai mặt phẳng song song",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-1",
+    "title": "📝 Thực hành — Dạng 1",
+    "level": 3
+  },
+  {
+    "id": "-dạng-2-tìm-giao-tuyến-của-mặt-phẳng-cắt-hai-mặt-phẳng-song-song",
+    "title": "🔷 Dạng 2: Giao tuyến của MP cắt 2 MP song song",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-2",
+    "title": "📝 Thực hành — Dạng 2",
+    "level": 3
+  },
+  {
+    "id": "-dạng-3-áp-dụng-định-lí-ta-lét-trong-không-gian",
+    "title": "🔷 Dạng 3: Áp dụng định lí Ta-lét trong không gian",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-3",
+    "title": "📝 Thực hành — Dạng 3",
+    "level": 3
+  },
+  {
+    "id": "-dạng-4-tìm-thiết-diện-của-hình-chóp-song-song-với-mặt-phẳng",
+    "title": "🔷 Dạng 4: Thiết diện song song với một mặt phẳng",
+    "level": 2
+  },
+  {
+    "id": "-thực-hành--dạng-4",
+    "title": "📝 Thực hành — Dạng 4",
+    "level": 3
+  },
+  {
+    "id": "bai-tap-tu-luan",
+    "title": "📝 Bài tập tự luận — Tổng hợp",
+    "level": 2
+  },
+  {
+    "id": "bai-tap-trac-nghiem",
+    "title": "🎯 Bài tập trắc nghiệm tự luyện",
+    "level": 2
+  }
+];
+
+const lyThuyetHtml = `<h2 id="i-định-nghĩa-hai-mặt-phẳng-song-song">I. Định nghĩa hai mặt phẳng song song</h2>
+
+<div class="content-box content-definition">
+  <div class="content-box__title">📌 Định nghĩa Hai mặt phẳng song song</div>
+  <div class="content-box__body">
+    <p>Hai mặt phẳng $(\\alpha)$ và $(\\beta)$ được gọi là <strong>song song với nhau</strong> nếu chúng không có điểm chung nào.</p>
+    $$(\\alpha) // (\\beta) \\Leftrightarrow (\\alpha) \\cap (\\beta) = \\varnothing$$
+
+    <!-- Hình minh họa 2 MP song song -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 340 210" style="width: 100%; height: auto; max-height: 200px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Mặt (alpha) tầng trên -->
+        <polygon points="65,30 305,30 255,100 15,100" fill="rgba(59, 130, 246, 0.25)" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="35" y="90" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" font-style="italic">(&alpha;)</text>
+        
+        <!-- Mặt (beta) tầng dưới -->
+        <polygon points="65,120 305,120 255,190 15,190" fill="rgba(16, 185, 129, 0.22)" stroke="#059669" stroke-width="1.8"/>
+        <text x="35" y="180" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#047857" font-style="italic">(&beta;)</text>
+        
+        <!-- Mũi tên song song song hành -->
+        <text x="145" y="112" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0284c7">(&alpha;) // (&beta;) &hArr; (&alpha;) &cap; (&beta;) = &empty;</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Hình 1: Hai mặt phẳng song song $(\\alpha) // (\\beta)$ không có điểm chung
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-điều-kiện-để-hai-mặt-phẳng-song-song">II. Điều kiện để hai mặt phẳng song song</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí 1 (Dấu hiệu nhận biết 2 MP song song)</div>
+  <div class="content-box__body">
+    <p>Nếu mặt phẳng $(\\alpha)$ chứa hai đường thẳng cắt nhau $a, b$ và $a, b$ cùng song song với mặt phẳng $(\\beta)$ thì $(\\alpha)$ song song với $(\\beta)$.</p>
+    $$\\begin{cases} a \\subset (\\alpha), b \\subset (\\alpha) \\\\ a \\cap b = \\{I\\} \\\\ a // (\\beta) \\\\ b // (\\beta) \\end{cases} \\Rightarrow (\\alpha) // (\\beta)$$
+
+    <!-- Hình minh họa Định lí 1 -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 340 220" style="width: 100%; height: auto; max-height: 210px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Mặt (alpha) phía trên -->
+        <polygon points="65,25 305,25 255,105 15,105" fill="rgba(59, 130, 246, 0.22)" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="35" y="95" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" font-style="italic">(&alpha;)</text>
+        
+        <!-- 2 đường cắt nhau a, b trong (alpha) -->
+        <line x1="40" y1="80" x2="270" y2="40" stroke="#ef4444" stroke-width="2.2"/>
+        <text x="275" y="44" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#ef4444">a</text>
+        <line x1="100" y1="35" x2="200" y2="95" stroke="#7c3aed" stroke-width="2.2"/>
+        <text x="205" y="100" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#7c3aed">b</text>
+        
+        <!-- Giao điểm I -->
+        <circle cx="150" cy="65" r="4.5" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+        <text x="155" y="60" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">I = a &cap; b</text>
+        
+        <!-- Mặt (beta) phía dưới -->
+        <polygon points="65,135 305,135 255,205 15,205" fill="rgba(16, 185, 129, 0.22)" stroke="#059669" stroke-width="1.8"/>
+        <text x="35" y="195" font-family="system-ui, sans-serif" font-size="13" font-weight="bold" fill="#047857" font-style="italic">(&beta;)</text>
+        
+        <text x="135" y="125" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0284c7">a // (&beta;) và b // (&beta;) &Rightarrow; (&alpha;) // (&beta;)</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Định lí 1: $a, b \\subset (\\alpha)$ cắt nhau và $a // (\\beta), b // (\\beta) \\Rightarrow (\\alpha) // (\\beta)$
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-tính-chất-của-hai-mặt-phẳng-song-song">III. Tính chất của hai mặt phẳng song song</h2>
+
+<div class="content-box content-note">
+  <div class="content-box__title">📋 Các tính chất cơ bản</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Qua một điểm nằm ngoài một mặt phẳng cho trước, có một và chỉ một mặt phẳng song song với mặt phẳng đã cho.</li>
+      <li>Cho hai mặt phẳng song song $(\\alpha) // (\\beta)$. Nếu mặt phẳng $(\\gamma)$ cắt $(\\alpha)$ theo giao tuyến $a$ và cắt $(\\beta)$ theo giao tuyến $b$ thì $a // b$.</li>
+      <li>Hai mặt phẳng phân biệt cùng song song với mặt phẳng thứ ba thì song song với nhau.</li>
+    </ol>
+
+    <!-- Hình Tính chất 2: MP thứ ba cắt 2 MP song song theo 2 giao tuyến song song -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 340 220" style="width: 100%; height: auto; max-height: 210px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Mặt (alpha) trên -->
+        <polygon points="65,25 305,25 255,90 15,90" fill="rgba(59, 130, 246, 0.2)" stroke="#2563eb" stroke-width="1.6"/>
+        <text x="35" y="80" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8" font-style="italic">(&alpha;)</text>
+        
+        <!-- Mặt (beta) dưới -->
+        <polygon points="65,130 305,130 255,195 15,195" fill="rgba(16, 185, 129, 0.2)" stroke="#059669" stroke-width="1.6"/>
+        <text x="35" y="185" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#047857" font-style="italic">(&beta;)</text>
+        
+        <!-- Mặt phẳng (gamma) xiên cắt cả (alpha) và (beta) -->
+        <polygon points="120,10 260,10 180,210 40,210" fill="rgba(249, 115, 22, 0.22)" stroke="#ea580c" stroke-width="1.6"/>
+        <text x="245" y="30" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#c2410c" font-style="italic">(&gamma;)</text>
+        
+        <!-- Giao tuyến a = (alpha) cap (gamma) -->
+        <line x1="85" y1="58" x2="225" y2="58" stroke="#ef4444" stroke-width="2.8"/>
+        <text x="232" y="62" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#ef4444">a</text>
+        
+        <!-- Giao tuyến b = (beta) cap (gamma) song song a -->
+        <line x1="50" y1="165" x2="190" y2="165" stroke="#ef4444" stroke-width="2.8"/>
+        <text x="198" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#ef4444">b // a</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Tính chất 2: $(\\alpha) // (\\beta) \\Rightarrow$ Giao tuyến $a // b$
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-định-lí-ta-lét-trong-không-gian">IV. Định lí Ta-lét trong không gian</h2>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định lí Ta-lét giữa ba mặt phẳng song song</div>
+  <div class="content-box__body">
+    <p>Ba mặt phẳng đôi một song song chắn trên hai cát tuyến bất kì những đoạn thẳng tương ứng tỉ lệ.</p>
+    $$\\dfrac{A_1B_1}{A_2B_2} = \\dfrac{B_1C_1}{B_2C_2} = \\dfrac{A_1C_1}{A_2C_2}$$
+
+    <!-- Hình minh họa Định lí Ta-lét không gian -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 340 230" style="width: 100%; height: auto; max-height: 220px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- 3 MP song song (P), (Q), (R) -->
+        <polygon points="65,20 295,20 245,65 15,65" fill="rgba(59, 130, 246, 0.2)" stroke="#2563eb" stroke-width="1.4"/>
+        <text x="25" y="55" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8" font-style="italic">(P)</text>
+        
+        <polygon points="65,85 295,85 245,130 15,130" fill="rgba(16, 185, 129, 0.2)" stroke="#059669" stroke-width="1.4"/>
+        <text x="25" y="120" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857" font-style="italic">(Q)</text>
+        
+        <polygon points="65,150 295,150 245,195 15,195" fill="rgba(251, 191, 36, 0.2)" stroke="#ca8a04" stroke-width="1.4"/>
+        <text x="25" y="185" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#b45309" font-style="italic">(R)</text>
+        
+        <!-- Cát tuyến d1: cắt tại A, B, C -->
+        <line x1="95" y1="10" x2="115" y2="210" stroke="#ef4444" stroke-width="2.2"/>
+        <circle cx="98" cy="42" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+        <text x="82" y="44" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">A₁</text>
+        <circle cx="104" cy="107" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+        <text x="88" y="110" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">B₁</text>
+        <circle cx="111" cy="172" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+        <text x="95" y="175" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">C₁</text>
+        <text x="90" y="8" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#ef4444">d₁</text>
+        
+        <!-- Cát tuyến d2: cắt tại A2, B2, C2 -->
+        <line x1="225" y1="10" x2="205" y2="210" stroke="#7c3aed" stroke-width="2.2"/>
+        <circle cx="222" cy="42" r="4" fill="#7c3aed" stroke="#fff" stroke-width="1.5"/>
+        <text x="228" y="44" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">A₂</text>
+        <circle cx="215" cy="107" r="4" fill="#7c3aed" stroke="#fff" stroke-width="1.5"/>
+        <text x="222" y="110" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">B₂</text>
+        <circle cx="209" cy="172" r="4" fill="#7c3aed" stroke="#fff" stroke-width="1.5"/>
+        <text x="215" y="175" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">C₂</text>
+        <text x="226" y="8" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#7c3aed">d₂</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Định lí Ta-lét không gian: $\\dfrac{A_1B_1}{A_2B_2} = \\dfrac{B_1C_1}{B_2C_2} = \\dfrac{A_1C_1}{A_2C_2}$
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-1-chứng-minh-hai-mặt-phẳng-song-song">🔷 Dạng 1: Chứng minh hai mặt phẳng song song</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ol>
+      <li>Tìm trong mặt phẳng $(\\alpha)$ hai đường thẳng $a, b$ cắt nhau tại $I$.</li>
+      <li>Chứng minh $a // (\\beta)$ và $b // (\\beta)$.</li>
+      <li>Suy ra $(\\alpha) // (\\beta)$.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Chứng minh (MNP) // (SCD))</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ đáy $ABCD$ là hình bình hành. Gọi $M, N, P$ lần lượt là trung điểm của $SA, SB, AB$. Chứng minh $(MNP) // (SCD)$.</p>
+
+    <!-- Hình Ví dụ 1 Dạng 1 -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 320 250" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Mặt SCD tím nhạt -->
+        <polygon points="160,25 210,205 265,135" fill="rgba(168, 85, 247, 0.25)" stroke="#7c3aed" stroke-width="1.8"/>
+        
+        <!-- Đáy ABCD -->
+        <polygon points="90,135 35,205 210,205 265,135" fill="rgba(251, 191, 36, 0.2)" stroke="#ca8a04" stroke-width="1.2"/>
+        <line x1="90" y1="135" x2="35" y2="205" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="90" y1="135" x2="265" y2="135" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="35" y1="205" x2="210" y2="205" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <line x1="160" y1="25" x2="90" y2="135" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="160" y1="25" x2="35" y2="205" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <!-- Mặt (MNP) xanh lam rực rỡ -->
+        <!-- M=(125, 80) trên SA, N=(98, 115) trên SB, P=(62, 205) trên AB -->
+        <polygon points="125,80 98,115 62,205" fill="rgba(59, 130, 246, 0.35)" stroke="#2563eb" stroke-width="2"/>
+        <line x1="125" y1="80" x2="62" y2="205" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3,3"/>
+        
+        <circle cx="125" cy="80" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+        <text x="132" y="78" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">M</text>
+        <circle cx="98" cy="115" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+        <text x="82" y="115" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">N</text>
+        <circle cx="62" cy="205" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.5"/>
+        <text x="60" y="222" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">P</text>
+        
+        <text x="156" y="16" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">S</text>
+        <text x="20" y="212" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+        <text x="215" y="215" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+        <text x="270" y="138" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#7c3aed">C</text>
+        <text x="75" y="132" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">D</text>
+        <text x="145" y="150" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">(MNP) // (SCD)</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Hình minh họa Ví dụ 1: $(MNP) // (SCD)$ (do $MN // CD$ và $NP // SD$)
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trong $\\triangle SAB$, $MN // AB$. Vì $AB // CD \\Rightarrow MN // CD \\subset (SCD) \\Rightarrow MN // (SCD)$.</p>
+        <p>• Trong $\\triangle SBC$, $NP // SD \\subset (SCD) \\Rightarrow NP // (SCD)$.</p>
+        <p>• Hai đường thẳng $MN$ và $NP$ cắt nhau tại $N$ và cùng thuộc mặt phẳng $(MNP)$.</p>
+        <p>Do đó $(MNP) // (SCD)$ (ĐPCM).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho lăng trụ tam giác $ABC.A'B'C'$. Chứng minh mặt phẳng $(A'BC)$ và $(AB'C')$ có song song với nhau không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Hai mặt phẳng này cắt nhau theo đường thẳng qua giao điểm các đường chéo của mặt bên. Chúng không song song.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-1">📝 Thực hành — Dạng 1</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.1</div>
+  <div class="content-box__body">
+    <p>Cho hình hộp $ABCD.A'B'C'D'$. Chứng minh $(BDA') // (B'D'C)$.</p>
+
+    <!-- Hình Bài tập 1.1: Hình hộp (BDA') // (B'D'C) -->
+    <div style="margin: 1rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 320 250" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <!-- Đáy trên A'B'C'D' -->
+        <polygon points="70,40 180,40 230,85 120,85" fill="none" stroke="#64748b" stroke-width="1.2"/>
+        <!-- Đáy dưới ABCD -->
+        <polygon points="70,140 180,140 230,185 120,185" fill="none" stroke="#64748b" stroke-width="1.2"/>
+        <!-- Cạnh bên -->
+        <line x1="70" y1="40" x2="70" y2="140" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <line x1="180" y1="40" x2="180" y2="140" stroke="#64748b" stroke-width="1.2"/>
+        <line x1="230" y1="85" x2="230" y2="185" stroke="#64748b" stroke-width="1.2"/>
+        <line x1="120" y1="85" x2="120" y2="185" stroke="#64748b" stroke-width="1.2"/>
+        
+        <!-- Mặt (BDA') xanh lam: B=(180,140), D=(70,140 khuất), A'=(70,40) -->
+        <!-- Để phối cảnh rõ hơn: tam giác BDA' và B'D'C -->
+        <polygon points="120,185 180,140 70,40" fill="rgba(59, 130, 246, 0.3)" stroke="#2563eb" stroke-width="2"/>
+        <polygon points="230,85 180,40 230,185" fill="rgba(244, 63, 94, 0.3)" stroke="#e11d48" stroke-width="2"/>
+        
+        <text x="110" y="202" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">B</text>
+        <text x="185" y="145" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">D</text>
+        <text x="58" y="38" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">A'</text>
+        <text x="235" y="195" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">C</text>
+        <text x="182" y="35" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">B'</text>
+        <text x="235" y="85" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">D'</text>
+        
+        <text x="135" y="115" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">(BDA') // (B'D'C)</text>
+      </svg>
+      <div style="font-size: 0.8rem; color: #475569; font-weight: 500; margin-top: 4px;">
+        Trong hình hộp: $BD // B'D'$ và $BA' // CD' \\Rightarrow (BDA') // (B'D'C)$
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $BD // B'D' \\subset (B'D'C) \\Rightarrow BD // (B'D'C)$.</p>
+        <p>• $BA' // CD' \\subset (B'D'C) \\Rightarrow BA' // (B'D'C)$.</p>
+        <p>Vì $BD \\cap BA' = \\{B\\} \\Rightarrow (BDA') // (B'D'C)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 1.2</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. Gọi $M, N, P$ là trung điểm $AB, AC, AD$. Chứng minh $(MNP) // (BCD)$.</p>
+
+    <!-- Hình Bài tập 1.2: Tứ diện (MNP) // (BCD) -->
+    <div style="margin: 1rem auto; max-width: 360px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 280 210" style="width: 100%; height: auto; max-height: 190px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="45,165 130,200 240,150" fill="rgba(251, 191, 36, 0.2)" stroke="#ca8a04" stroke-width="1.2"/>
+        <line x1="45" y1="165" x2="240" y2="150" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="130" y1="25" x2="45" y2="165" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="130" y1="25" x2="130" y2="200" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="130" y1="25" x2="240" y2="150" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="45" y1="165" x2="130" y2="200" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="130" y1="200" x2="240" y2="150" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <!-- Mặt (MNP) ngọc lục bảo: M=(88,95), N=(130,112), P=(185,87) -->
+        <polygon points="88,95 130,112 185,87" fill="rgba(16, 185, 129, 0.35)" stroke="#059669" stroke-width="2"/>
+        <line x1="88" y1="95" x2="185" y2="87" stroke="#059669" stroke-width="1.8" stroke-dasharray="3,3"/>
+        
+        <circle cx="88" cy="95" r="4" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+        <text x="75" y="95" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">M</text>
+        <circle cx="130" cy="112" r="4" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+        <text x="136" y="115" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">N</text>
+        <circle cx="185" cy="87" r="4" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+        <text x="190" y="85" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">P</text>
+        
+        <text x="125" y="16" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+        <text x="32" y="170" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+        <text x="130" y="214" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+        <text x="246" y="152" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">D</text>
+        
+        <text x="145" y="65" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#059669">(MNP) // (BCD)</text>
+      </svg>
+      <div style="font-size: 0.8rem; color: #475569; font-weight: 500; margin-top: 4px;">
+        $MN // BC$ và $MP // BD \\Rightarrow (MNP) // (BCD)$
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$MN // BC \\subset (BCD)$ và $MP // BD \\subset (BCD) \\Rightarrow (MNP) // (BCD)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-2-tìm-giao-tuyến-của-mặt-phẳng-cắt-hai-mặt-phẳng-song-song">🔷 Dạng 2: Giao tuyến của MP cắt 2 MP song song</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng Định lí: $\\begin{cases} (\\alpha) // (\\beta) \\\\ (\\gamma) \\cap (\\alpha) = a \\\\ (\\gamma) \\cap (\\beta) = b \\end{cases} \\Rightarrow a // b$.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ có $(MNP) // (ABCD)$ với $M \\in SA, N \\in SB, P \\in SC$. Tìm giao tuyến của $(MNP)$ với $(SAD)$.</p>
+
+    <!-- Hình Ví dụ 1 Dạng 2 -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 320 250" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="90,140 35,210 210,210 265,140" fill="rgba(251, 191, 36, 0.2)" stroke="#ca8a04" stroke-width="1.2"/>
+        <line x1="90" y1="140" x2="35" y2="210" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="90" y1="140" x2="265" y2="140" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="4,4"/>
+        <line x1="35" y1="210" x2="210" y2="210" stroke="#1e293b" stroke-width="2"/>
+        <line x1="210" y1="210" x2="265" y2="140" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <line x1="155" y1="25" x2="90" y2="140" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="155" y1="25" x2="35" y2="210" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="155" y1="25" x2="210" y2="210" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="155" y1="25" x2="265" y2="140" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <!-- Thiết diện MNPQ song song đáy -->
+        <polygon points="122,88 98,125 188,125 212,88" fill="rgba(59, 130, 246, 0.28)" stroke="#2563eb" stroke-width="1.8"/>
+        <line x1="122" y1="88" x2="212" y2="88" stroke="#ef4444" stroke-width="2.6" stroke-dasharray="3,3"/>
+        
+        <circle cx="122" cy="88" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+        <text x="108" y="88" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#ef4444">M</text>
+        <circle cx="212" cy="88" r="4" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+        <text x="218" y="88" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#ef4444">Q</text>
+        
+        <text x="150" y="16" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">S</text>
+        <text x="20" y="218" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+        <text x="215" y="218" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+        <text x="272" y="142" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+        <text x="75" y="138" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">D</text>
+        <text x="145" y="105" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#ef4444">MQ = (MNP) &cap; (SAD) // AD</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Hình minh họa Ví dụ 1: Giao tuyến với $(SAD)$ là đường thẳng qua $M$ song song với $AD$ (đoạn $MQ$)
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(SAD)$ cắt $(ABCD)$ theo giao tuyến $AD$.</p>
+        <p>• $(SAD)$ cắt $(MNP)$ tại điểm $M$.</p>
+        <p>Vì $(MNP) // (ABCD)$ nên giao tuyến là đường thẳng qua $M$ song song với $AD$, cắt $SD$ tại $Q$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Cho hình lăng trụ $ABC.A'B'C'$. Mặt phẳng $(\\alpha) // (ABC)$ cắt các cạnh bên $AA', BB', CC'$ tại $M, N, P$. Tam giác $MNP$ có mối quan hệ gì với tam giác $ABC$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\triangle MNP$ bằng $\\triangle ABC$ và $\\triangle A'B'C'$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-2">📝 Thực hành — Dạng 2</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.1</div>
+  <div class="content-box__body">
+    <p>Cho 2 mặt phẳng song song $(\\alpha) // (\\beta)$. Một mặt phẳng $(\\gamma)$ cắt $(\\alpha)$ theo giao tuyến $a$. Khẳng định nào đúng về vị trí $(\\gamma)$ và $(\\beta)$?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$(\\gamma)$ sẽ cắt $(\\beta)$ theo giao tuyến $b // a$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 2.2</div>
+  <div class="content-box__body">
+    <p>Cho 2 MP song song $P // Q$. Đường thẳng $d$ cắt $P$ tại $A$. $d$ có cắt $Q$ không?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Có, $d$ chắc chắn sẽ cắt $Q$ tại điểm $B$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-3-áp-dụng-định-lí-ta-lét-trong-không-gian">🔷 Dạng 3: Áp dụng định lí Ta-lét trong không gian</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Dùng tỉ số $\\dfrac{A_1B_1}{A_2B_2} = \\dfrac{B_1C_1}{B_2C_2}$ khi 3 mặt phẳng song song cắt 2 đường thẳng.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho 3 mặt phẳng song song $(\\alpha) // (\\beta) // (\\gamma)$ cắt 2 đường thẳng $d_1, d_2$ lần lượt tại $A, B, C$ và $A', B', C'$. Biết $AB = 4, BC = 6, A'B' = 3$. Tính độ dài $B'C'$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Theo Định lí Ta-lét trong không gian:</p>
+        $$\\dfrac{AB}{BC} = \\dfrac{A'B'}{B'C'} \\Leftrightarrow \\dfrac{4}{6} = \\dfrac{3}{B'C'} \\Leftrightarrow B'C' = \\dfrac{6 \\times 3}{4} = 4.5$$
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính tỉ số $\\dfrac{A'C'}{AC}$ ở Ví dụ 1.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{A'B'}{AB} = \\dfrac{3}{4} \\Rightarrow \\dfrac{A'C'}{AC} = \\dfrac{3}{4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-3">📝 Thực hành — Dạng 3</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.1</div>
+  <div class="content-box__body">
+    <p>Cho $P // Q // R$ cắt $d_1$ tại $A, B, C$ và $d_2$ tại $D, E, F$. Biết $AB = 2, BC = 3, DE = 4$. Tính $DF$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{EF}{DE} = \\dfrac{BC}{AB} = \\dfrac{3}{2} \\Rightarrow EF = 6 \\Rightarrow DF = DE + EF = 4 + 6 = 10$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 3.2</div>
+  <div class="content-box__body">
+    <p>Ba mặt phẳng song song cắt hai đường thẳng song song thì các đoạn thẳng tương ứng thế nào?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Các đoạn thẳng tương ứng bằng nhau.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="-dạng-4-tìm-thiết-diện-của-hình-chóp-song-song-với-mặt-phẳng">🔷 Dạng 4: Thiết diện song song với một mặt phẳng</h2>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải</div>
+  <div class="content-box__body">
+    <ul>
+      <li>Qua điểm cho trước, vẽ các đường thẳng song song với các đường thẳng nằm trong mặt phẳng song song.</li>
+      <li>Giao các đường thẳng với các mặt của hình chóp cho đa giác thiết diện đồng dạng với mặt phẳng song song.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1</div>
+  <div class="content-box__body">
+    <p>Cho hình chóp $S.ABCD$ đáy hình bình hành. Mặt phẳng $(\\alpha)$ qua $M \\in SA$ và $(\\alpha) // (ABCD)$. Tìm thiết diện của hình chóp cắt bởi $(\\alpha)$.</p>
+
+    <!-- Hình Ví dụ 1 Dạng 4: Thiết diện song song đáy MNPQ -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 320 250" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sec13Grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#059669" stop-opacity="0.3"/>
+          </linearGradient>
+        </defs>
+        
+        <polygon points="90,140 35,210 210,210 265,140" fill="rgba(251, 191, 36, 0.2)" stroke="#ca8a04" stroke-width="1.2"/>
+        <line x1="90" y1="140" x2="35" y2="210" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="90" y1="140" x2="265" y2="140" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="35" y1="210" x2="210" y2="210" stroke="#1e293b" stroke-width="2"/>
+        <line x1="210" y1="210" x2="265" y2="140" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <line x1="155" y1="25" x2="90" y2="140" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="155" y1="25" x2="35" y2="210" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="155" y1="25" x2="210" y2="210" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="155" y1="25" x2="265" y2="140" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <!-- Thiết diện MNPQ song song ABCD -->
+        <polygon points="122,88 98,125 188,125 212,88" fill="url(#sec13Grad)" stroke="#059669" stroke-width="2"/>
+        <line x1="122" y1="88" x2="212" y2="88" stroke="#059669" stroke-width="2" stroke-dasharray="3,3"/>
+        <line x1="122" y1="88" x2="98" y2="125" stroke="#059669" stroke-width="2"/>
+        
+        <circle cx="122" cy="88" r="4" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+        <text x="108" y="88" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">M</text>
+        <circle cx="98" cy="125" r="4" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+        <text x="84" y="132" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">N</text>
+        <circle cx="188" cy="125" r="4" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+        <text x="194" y="132" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">P</text>
+        <circle cx="212" cy="88" r="4" fill="#059669" stroke="#fff" stroke-width="1.5"/>
+        <text x="218" y="88" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">Q</text>
+        
+        <text x="150" y="16" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">S</text>
+        <text x="20" y="218" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+        <text x="215" y="218" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+        <text x="272" y="142" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+        <text x="75" y="138" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">D</text>
+        <text x="135" y="110" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#047857">Thiết diện MNPQ // (ABCD)</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Hình minh họa Ví dụ 1: Thiết diện $MNPQ$ song song và đồng dạng với đáy $ABCD$
+      </div>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(\\alpha) // (ABCD) \\Rightarrow$ giao tuyến với các mặt bên $(SAB), (SBC), (SCD), (SDA)$ lần lượt song song với $AB, BC, CD, DA$.</p>
+        <p>• Từ $M$ kẻ $MN // AB, NP // BC, PQ // CD, QM // DA$.</p>
+        <p>Thiết diện $MNPQ$ là **hình bình hành** đồng dạng với đáy $ABCD$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2</div>
+  <div class="content-box__body">
+    <p>Tính tỉ số diện tích $\\dfrac{S_{MNPQ}}{S_{ABCD}}$ nếu $M$ là trung điểm $SA$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tỉ số đồng dạng $k = \\dfrac{1}{2} \\Rightarrow \\dfrac{S_{MNPQ}}{S_{ABCD}} = k^2 = \\dfrac{1}{4}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<h3 id="-thực-hành--dạng-4">📝 Thực hành — Dạng 4</h3>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.1</div>
+  <div class="content-box__body">
+    <p>Cho tứ diện $ABCD$. MP $(\\alpha)$ qua $M \\in AB$ và $(\\alpha) // (BCD)$. Thiết diện là hình gì?</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Thiết diện là tam giác $MNP$ đồng dạng với $\\triangle BCD$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div class="content-box content-example">
+  <div class="content-box__title">✏️ Bài tập 4.2</div>
+  <div class="content-box__body">
+    <p>Trong Bài tập 4.1, nếu $M$ là trọng tâm $\\triangle ACD$ (kéo từ $A$), tính tỉ số diện tích thiết diện so với $\\triangle BCD$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span>
+        <span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>Tỉ số đồng dạng $k = \\dfrac{2}{3} \\Rightarrow$ Tỉ số diện tích $= \\dfrac{4}{9}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận — Tổng hợp</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận tổng hợp Hai mặt phẳng song song (10 bài)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <p><strong>Bài 1.</strong> Nêu điều kiện để hai mặt phẳng song song với nhau.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Mặt phẳng thứ nhất chứa 2 đường thẳng cắt nhau cùng song song với mặt phẳng thứ hai.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 2.</strong> Cho hình chóp $S.ABCD$ đáy hình bình hành. Gọi $M, N, P, Q$ lần lượt là trung điểm $SA, SB, SC, SD$. Chứng minh $(MNPQ) // (ABCD)$.</p>
+    <!-- Hình Bài 2 Tự luận -->
+    <div style="margin: 1.25rem auto; max-width: 440px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); text-align: center;">
+      <svg viewBox="0 0 320 250" style="width: 100%; height: auto; max-height: 230px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="90,140 35,210 210,210 265,140" fill="rgba(251, 191, 36, 0.2)" stroke="#ca8a04" stroke-width="1.2"/>
+        <line x1="90" y1="140" x2="35" y2="210" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="90" y1="140" x2="265" y2="140" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="35" y1="210" x2="210" y2="210" stroke="#1e293b" stroke-width="2"/>
+        <line x1="210" y1="210" x2="265" y2="140" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <line x1="155" y1="25" x2="90" y2="140" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,4"/>
+        <line x1="155" y1="25" x2="35" y2="210" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="155" y1="25" x2="210" y2="210" stroke="#1e293b" stroke-width="1.8"/>
+        <line x1="155" y1="25" x2="265" y2="140" stroke="#1e293b" stroke-width="1.8"/>
+        
+        <!-- (MNPQ) trung điểm các cạnh bên -->
+        <polygon points="122,82 95,118 182,118 210,82" fill="rgba(59, 130, 246, 0.3)" stroke="#2563eb" stroke-width="2"/>
+        <line x1="122" y1="82" x2="210" y2="82" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="3,3"/>
+        
+        <circle cx="122" cy="82" r="3.5" fill="#2563eb"/>
+        <text x="110" y="80" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">M</text>
+        <circle cx="95" cy="118" r="3.5" fill="#2563eb"/>
+        <text x="82" y="125" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">N</text>
+        <circle cx="182" cy="118" r="3.5" fill="#2563eb"/>
+        <text x="188" y="125" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">P</text>
+        <circle cx="210" cy="82" r="3.5" fill="#2563eb"/>
+        <text x="216" y="80" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">Q</text>
+        
+        <text x="150" y="16" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">S</text>
+        <text x="20" y="218" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">A</text>
+        <text x="215" y="218" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">B</text>
+        <text x="272" y="142" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#0f172a">C</text>
+        <text x="75" y="138" font-family="system-ui, sans-serif" font-size="12" font-weight="bold" fill="#64748b">D</text>
+        <text x="135" y="105" font-family="system-ui, sans-serif" font-size="11" font-weight="bold" fill="#2563eb">(MNPQ) // (ABCD)</text>
+      </svg>
+      <div style="font-size: 0.82rem; color: #475569; font-weight: 500; margin-top: 6px;">
+        Hình minh họa Bài 2: $MN // AB$ và $MQ // AD \\Rightarrow (MNPQ) // (ABCD)$
+      </div>
+    </div>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$MN // AB \\subset (ABCD)$ và $MQ // AD \\subset (ABCD) \\Rightarrow (MNPQ) // (ABCD)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 3.</strong> Cho lăng trụ tam giác $ABC.A'B'C'$. Chứng minh $(ACC'A') // (BCC'B')$ đúng hay sai?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Sai, hai mặt bên cắt nhau theo giao tuyến $CC'$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 4.</strong> Cho hình hộp $ABCD.A'B'C'D'$. Chứng minh $(ABC'D') // (A'B'CD)$ đúng hay sai?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Sai, chúng cắt nhau theo đường chéo trung tâm.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 5.</strong> Hai mặt phẳng $(\\alpha) // (\\beta)$. Đường thẳng $a \\subset (\\alpha)$ thì $a$ có song song với $(\\beta)$ không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có, $a // (\\beta)$ vì $a$ không có điểm chung với $(\\beta)$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 6.</strong> Cho 3 MP song song cắt $d_1$ tại $A, B, C$ và $d_2$ tại $D, E, F$. Biết $AB = 3, BC = 5, DE = 6$. Tính $EF$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{EF}{DE} = \\dfrac{BC}{AB} = \\dfrac{5}{3} \\Rightarrow EF = \\dfrac{5 \\times 6}{3} = 10$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 7.</strong> Cho hình chóp $S.ABCD$ đáy hình bình hành. Gọi $M$ trên $SA$ sao cho $SM = 2MA$. MP $(\\alpha)$ qua $M$ song song đáy cắt $SB, SC, SD$ tại $N, P, Q$. Tính tỉ số $\\dfrac{SN}{SB}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>$\\dfrac{SN}{SB} = \\dfrac{SM}{SA} = \\dfrac{2}{3}$.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 8.</strong> Hai mặt phẳng song song có thể cắt một mặt phẳng thứ ba theo hai giao tuyến vuông góc với nhau không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Không, hai giao tuyến đó phải song song với nhau.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 9.</strong> Hình lăng trụ n-giác có bao nhiêu mặt phẳng đáy song song với nhau?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Có đúng 1 cặp mặt phẳng đáy song song với nhau.</p>
+      </div>
+    </details>
+
+    <p><strong>Bài 10.</strong> Nếu 2 mặt phẳng $(\\alpha)$ và $(\\beta)$ cùng song song với đường thẳng $d$ thì $(\\alpha)$ và $(\\beta)$ có song song với nhau không?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle"><span class="loigiai-icon">💡</span> <span>Xem lời giải</span></summary>
+      <div class="content-loigiai__body">
+        <p>Chưa chắc, $(\\alpha)$ và $(\\beta)$ có thể cắt nhau theo giao tuyến song song với $d$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<hr />
+`;
+---
+
+<ThptLessonLayout
+  title={lesson?.title || 'Bài 13: Hai mặt phẳng song song'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Hai mặt phẳng song song'} — SGK Toán 11 Kết nối tri thức.`}
+  grade={11}
+  chapterLabel={chapter?.title || 'Chương IV: Quan hệ song song trong không gian'}
+  activeSlug="chuong-4/bai-13-hai-mp-song-song"
+  heroFrom="#1e3a8a"
+  heroTo="#2563eb"
+  heroAccent="#93c5fd"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm các câu hỏi sau để củng cố toàn bộ kiến thức về Hai mặt phẳng song song. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn trả lời.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Hai mặt phẳng song song</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-11/chuong-4/bai-12-dt-va-mp-song-song/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 12: ĐT và MP song song</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-11/chuong-4/bai-14-phep-chieu-song-song/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#2563eb;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 14: Phép chiếu song song</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>

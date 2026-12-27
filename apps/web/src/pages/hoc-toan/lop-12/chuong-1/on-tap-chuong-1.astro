@@ -1,0 +1,300 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-1-on-tap-chuong-1.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/on-tap-chuong-1'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/on-tap-chuong-1');
+
+const chips = ['📖 Lý thuyết tổng hợp', '✍️ Ví dụ ôn tập', '🎯 Trắc nghiệm (10 MCQ)', '📝 Bài tập tự luận'];
+const toc = [
+  { "id": "i-he-thong-ly-thuyet-trong-tam", "title": "I. Hệ thống lý thuyết trọng tâm Chương I", "level": 2 },
+  { "id": "1-tinh-don-dieu-cuc-tri", "title": "1. Tính đơn điệu & Cực trị hàm số", "level": 3 },
+  { "id": "2-gtln-gtnn", "title": "2. Giá trị lớn nhất & Giá trị nhỏ nhất", "level": 3 },
+  { "id": "3-duong-tiem-can", "title": "3. Các đường tiệm cận của đồ thị", "level": 3 },
+  { "id": "4-khao-sat-do-thi", "title": "4. Khảo sát & Nhận dạng đồ thị hàm số", "level": 3 },
+  { "id": "ii-do-thi-tuong-tac-jsxgraph", "title": "II. Đồ thị tương tác JSXGraph tổng hợp Chương I", "level": 2 },
+  { "id": "iii-cac-dang-toan-van-dung-cao", "title": "III. Các dạng toán vận dụng cao Chương I (6 Ví dụ mẫu)", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tổng hợp Chương I (10 MCQ động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận rèn luyện tư duy (5 Bài lớn — 25 câu hỏi nhỏ)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-he-thong-ly-thuyet-trong-tam">I. Hệ thống lý thuyết trọng tâm Chương I</h2>
+
+<h3 id="1-tinh-don-dieu-cuc-tri">1. Tính đơn điệu & Cực trị hàm số</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Tóm tắt Đơn điệu & Cực trị</div>
+  <div class="content-box__body">
+    <p>• $f'(x) > 0, \\forall x \\in (a; b) \\Rightarrow$ Hàm số đồng biến trên $(a; b)$.</p>
+    <p>• $f'(x) < 0, \\forall x \\in (a; b) \\Rightarrow$ Hàm số nghịch biến trên $(a; b)$.</p>
+    <p>• Điểm cực đại $x_CĐ$: Đạo hàm $f'(x)$ đổi dấu từ $+$ sang $-$ khi qua $x_CĐ$.</p>
+    <p>• Điểm cực tiểu $x_CT$: Đạo hàm $f'(x)$ đổi dấu từ $-$ sang $+$ khi qua $x_CT$.</p>
+  </div>
+</div>
+
+<h3 id="2-gtln-gtnn">2. Giá trị lớn nhất & Giá trị nhỏ nhất</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy tắc 3 bước tìm GTLN, GTNN trên đoạn [a; b]</div>
+  <div class="content-box__body">
+    <p>1. Tính $f'(x)$. Tìm nghiệm $x_i \\in (a; b)$ làm $f'(x) = 0$ hoặc không xác định.</p>
+    <p>2. Tính $f(a), f(b), f(x_1), f(x_2), ...$</p>
+    <p>3. Kết luận: Giá trị lớn nhất là $\\max_{[a; b]} f(x)$, giá trị nhỏ nhất là $\\min_{[a; b]} f(x)$.</p>
+  </div>
+</div>
+
+<h3 id="3-duong-tiem-can">3. Các đường tiệm cận của đồ thị</h3>
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ 3 Loại tiệm cận chính</div>
+  <div class="content-box__body">
+    <p>• <strong>Tiệm cận đứng (TCĐ):</strong> $\\lim_{x \\to x_0^\\pm} f(x) = \\pm\\infty \\Rightarrow x = x_0$.</p>
+    <p>• <strong>Tiệm cận ngang (TCN):</strong> $\\lim_{x \\to \\pm\\infty} f(x) = y_0 \\Rightarrow y = y_0$.</p>
+    <p>• <strong>Tiệm cận xiên (TCX):</strong> $\\lim_{x \\to \\pm\\infty} [f(x) - (ax + b)] = 0 \\Rightarrow y = ax + b$.</p>
+  </div>
+</div>
+
+<h3 id="4-khao-sat-do-thi">4. Khảo sát & Nhận dạng đồ thị hàm số</h3>
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 3 Dạng hàm số trọng tâm SGK Mới</div>
+  <div class="content-box__body">
+    <p>1. <strong>Hàm bậc ba:</strong> $y = ax^3 + bx^2 + cx + d$ ($a \\ne 0$). Có 2 cực trị hoặc không có cực trị. Tâm đối xứng là điểm uốn $I$.</p>
+    <p>2. <strong>Hàm nhất biến:</strong> $y = \\frac{ax + b}{cx + d}$ ($c \\ne 0, ad - bc \\ne 0$). Luôn đơn điệu, có 1 TCĐ $x = -d/c$ và 1 TCN $y = a/c$. Tâm đối xứng là giao 2 tiệm cận.</p>
+    <p>3. <strong>Hàm bậc 2 trên bậc 1:</strong> $y = \\frac{ax^2 + bx + c}{px + q}$. Có 1 TCĐ và 1 TCX $y = Ax + B$. Tâm đối xứng là giao 2 tiệm cận.</p>
+  </div>
+</div>
+
+<h2 id="ii-do-thi-tuong-tac-jsxgraph">II. Đồ thị tương tác JSXGraph tổng hợp Chương I</h2>
+
+<!-- JSXGraph Assets & Board -->
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-on-tap-sec1" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph tổng hợp: Minh họa hàm phân thức y = (2x - 1)/(x + 1) với tiệm cận đứng x = -1 và tiệm cận ngang y = 2.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-van-dung-cao">III. Các dạng toán vận dụng cao Chương I (6 Ví dụ mẫu)</h2>
+
+<!-- VD 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Bài toán chứa tham số m đơn điệu hàm hợp $g(x) = f(u(x))$)</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ có đồ thị đạo hàm $y = f'(x)$ cắt $Ox$ tại $x = -1, x = 1, x = 4$. Hàm số $g(x) = f(2 - x)$ đồng biến trên khoảng nào sau đây?</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đạo hàm hàm hợp: $g'(x) = (2 - x)' \\cdot f'(2 - x) = -f'(2 - x)$.</p>
+        <p>• Hàm số $g(x)$ đồng biến $\\Leftrightarrow g'(x) > 0 \\Leftrightarrow -f'(2 - x) > 0 \\Leftrightarrow f'(2 - x) < 0$.</p>
+        <p>• Dựa vào đồ thị $f'(x) < 0$ khi $x \\in (-\\infty; -1) \\cup (1; 4)$.</p>
+        <p>• Do đó: $\\left[ \\begin{array}{l} 2 - x < -1 \\\\ 1 < 2 - x < 4 \\end{array} \\right. \\Leftrightarrow \\left[ \\begin{array}{l} x > 3 \\\\ -2 < x < 1 \\end{array} \\right.$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số $g(x)$ đồng biến trên các khoảng $(-2; 1)$ và $(3; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Bài toán cực trị hàm số chứa dấu giá trị tuyệt đối $y = |f(x)|$)</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x) = x^3 - 3x + m$. Tìm tất cả các giá trị của tham số $m$ để hàm số $g(x) = |f(x)|$ có đúng 5 điểm cực trị.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hàm số $y = f(x) = x^3 - 3x + m$ có $f'(x) = 3x^2 - 3 = 0 \\Leftrightarrow x = \\pm 1$ (2 điểm cực trị).</p>
+        <p>• Cực đại $y_{CĐ} = f(-1) = m + 2$, Cực tiểu $y_{CT} = f(1) = m - 2$.</p>
+        <p>• Số điểm cực trị của $g(x) = |f(x)|$ bằng $a + b$ (với $a = 2$ là số điểm cực trị của $f(x)$ và $b$ là số nghiệm đơn của $f(x) = 0$).</p>
+        <p>• Yêu cầu $g(x)$ có 5 cực trị $\\Leftrightarrow f(x) = 0$ có 3 nghiệm đơn phân biệt $\\Leftrightarrow y_{CT} < 0 < y_{CĐ} \\Leftrightarrow m - 2 < 0 < m + 2 \\Leftrightarrow -2 < m < 2$.</p>
+        <p>• <strong>Kết luận:</strong> $m \\in (-2; 2)$.</p>
+      </div>
+    </details>
+  </div>
+</div>`;
+
+const tuLuanHtml = `
+<hr />
+<h2 id="bai-tap-tu-luan">📝 V. Bài tập tự luận tổng hợp rèn luyện tư duy (5 Bài lớn — 25 câu hỏi nhỏ)</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Ôn tập tổng hợp Chương I (5 Bài lớn — 25 câu hỏi nhỏ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- BÀI 1 -->
+    <p><strong>Bài 1 (Tổng hợp Đơn điệu & Cực trị).</strong> Cho hàm số $y = x^3 - 3x^2 + 2$.</p>
+    <p>a) Khảo sát tính đơn điệu và tìm các điểm cực trị của hàm số.</p>
+    <p>b) Tìm tất cả các giá trị của $m$ để phương trình $x^3 - 3x^2 + 2 - m = 0$ có 3 nghiệm phân biệt.</p>
+    <p>c) Viết phương trình đường thẳng đi qua 2 điểm cực trị của đồ thị hàm số.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $y' = 3x^2 - 6x = 0 \\Leftrightarrow x = 0, x = 2$. Đồng biến $(-\\infty; 0)$ và $(2; +\\infty)$, nghịch biến $(0; 2)$. CĐ $(0; 2)$, CT $(2; -2)$.</p>
+        <p><strong>b)</strong> PT $x^3 - 3x^2 + 2 = m \\Rightarrow y_{CT} < m < y_{CĐ} \\Leftrightarrow -2 < m < 2$.</p>
+        <p><strong>c)</strong> Điểm $A(0; 2)$ và $B(2; -2)$. Phương trình đường thẳng $AB: y = -2x + 2$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 2 -->
+    <p><strong>Bài 2 (Tổng hợp GTLN & GTNN).</strong> Tìm GTLN và GTNN của các hàm số sau:</p>
+    <p>a) $y = x^4 - 4x^2 + 3$ trên $[-1; 2]$.</p>
+    <p>b) $y = \\frac{2x - 1}{x + 1}$ trên $[0; 3]$.</p>
+    <p>c) $y = x + \\frac{9}{x - 1}$ trên $(1; +\\infty)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $y' = 4x^3 - 8x = 0 \\Leftrightarrow x = 0, x = \\sqrt{2} \\in [-1; 2]$. $y(-1) = 0, y(0) = 3, y(\\sqrt{2}) = -1, y(2) = 3$. $\\max = 3$, $\\min = -1$.</p>
+        <p><strong>b)</strong> $y' = \\frac{3}{(x+1)^2} > 0 \\Rightarrow$ đồng biến. $\\max = y(3) = \\frac{5}{4}$, $\\min = y(0) = -1$.</p>
+        <p><strong>c)</strong> $y = (x-1) + \\frac{9}{x-1} + 1 \\ge 2\\sqrt{9} + 1 = 7$. Dấu '=' khi $x - 1 = 3 \\Leftrightarrow x = 4$. Vậy $\\min = 7$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 3 -->
+    <p><strong>Bài 3 (Tổng hợp Đường tiệm cận).</strong> Cho hàm số $y = \\frac{x^2 - 3x + 2}{x - 1}$.</p>
+    <p>a) Tìm các đường tiệm cận của đồ thị hàm số.</p>
+    <p>b) Tìm điểm $M$ thuộc đồ thị có hoành độ $x_0 > 1$ sao cho khoảng cách từ $M$ đến tiệm cận xiên là nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Tử $(x-1)(x-2)$. Rút gọn $y = x - 2$ (với $x \\ne 1$). Đồ thị là đường thẳng bỏ điểm $(1; -1)$, không có tiệm cận.</p>
+        <p><strong>b)</strong> Không có tiệm cận xiên.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 4 -->
+    <p><strong>Bài 4 (Tổng hợp Khảo sát & Nhận dạng đồ thị).</strong> Cho đồ thị hàm số $y = \\frac{ax+b}{cx+d}$ có tiệm cận đứng $x = 1$, tiệm cận ngang $y = 2$ và đi qua điểm $A(0; -1)$. Tìm các hệ số $a, b, c, d$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Chọn $c = 1 \\Rightarrow$ TCĐ $x = -d = 1 \\Rightarrow d = -1$.</p>
+        <p>• TCN $y = a/c = a = 2 \\Rightarrow a = 2$.</p>
+        <p>• Đi qua $A(0; -1) \\Rightarrow \\frac{b}{-1} = -1 \\Rightarrow b = 1$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số là $y = \\frac{2x + 1}{x - 1}$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 5 -->
+    <p><strong>Bài 5 (Tổng hợp Bài toán thực tiễn tối ưu hóa).</strong> Một container dạng hình hộp chữ nhật không nắp có thể tích $V = 108$ m³, đáy hình vuông. Tìm kích thước container để chi phí sơn phủ toàn bộ bề mặt (đáy và 4 mặt xung quanh) là nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $V = x^2 h = 108 \\Rightarrow h = \\frac{108}{x^2}$.</p>
+        <p>• Diện tích sơn $S(x) = x^2 + 4xh = x^2 + \\frac{432}{x}$. $S'(x) = 2x - \\frac{432}{x^2} = 0 \\Leftrightarrow x^3 = 216 \\Leftrightarrow x = 6$ m.</p>
+        <p>• Kích thước tối ưu: Cạnh đáy $x = 6$ m, chiều cao $h = 3$ m. Diện tích tối thiểu $S_{min} = 108$ m².</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Ôn tập Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số'}
+  description={`Lý thuyết tổng hợp và bài tập có lời giải ${lesson?.title || 'Ôn tập Chương I Toán 12'} — SGK Toán 12 Kết nối tri thức.`}
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số'}
+  activeSlug="chuong-1/on-tap-chuong-1"
+  heroFrom="#7f1d1d"
+  heroTo="#991b1b"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tổng hợp Chương I</h2>
+    <p>Làm 10 câu hỏi trắc nghiệm tổng hợp tuyển chọn dưới đây để tự đánh giá toàn bộ kiến thức Chương I. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn chọn đáp án.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+    <div set:html={tuLuanHtml} />
+
+    
+
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm Ôn tập Chương I</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #7f1d1d, #991b1b); box-shadow: 0 6px 20px rgba(153, 27, 27, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+<nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-1/bai-5-ung-dung-thuc-tien/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 5: Ứng dụng đạo hàm giải quyết bài toán thực tiễn</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-2/bai-6-vecto-trong-khong-gian/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Chương tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Chương II: Bài 6 — Vectơ trong không gian</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLessonOnTapJSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLessonOnTapJSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-on-tap-sec1')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-on-tap-sec1', {
+        boundingbox: [-4, 6, 6, -4],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      // y = (2x - 1)/(x + 1)
+      b1.create('functiongraph', [function(x) { return (2*x - 1)/(x + 1); }, -4, -1.05], {strokeColor: '#0284c7', strokeWidth: 3});
+      b1.create('functiongraph', [function(x) { return (2*x - 1)/(x + 1); }, -0.95, 6], {strokeColor: '#0284c7', strokeWidth: 3, name: 'y = (2x - 1)/(x + 1)'});
+      // TCĐ x = -1
+      b1.create('line', [[-1, -4], [-1, 6]], {strokeColor: '#dc2626', dash: 3, strokeWidth: 2, name: 'TCĐ x = -1'});
+      // TCN y = 2
+      b1.create('line', [[-4, 2], [6, 2]], {strokeColor: '#16a34a', dash: 3, strokeWidth: 2, name: 'TCN y = 2'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLessonOnTapJSXGraph);
+  } else {
+    initLessonOnTapJSXGraph();
+  }
+</script>

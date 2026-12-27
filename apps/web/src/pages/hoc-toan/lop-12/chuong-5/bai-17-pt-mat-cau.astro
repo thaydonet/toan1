@@ -1,0 +1,708 @@
+﻿---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-5-bai-17-pt-mat-cau.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-5/bai-17-pt-mat-cau'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-5/bai-17-pt-mat-cau');
+
+const chips = ['📖 Lý thuyết chuẩn SGK', '✍️ 6 Dạng toán có 18+ Ví dụ', '🎯 Trắc nghiệm động', '📝 5 Bài tự luận lớn'];
+const toc = [
+  { "id": "i-ly-thuyet-trong-tam", "title": "I. Lý thuyết trọng tâm Phương trình Mặt cầu", "level": 2 },
+  { "id": "1-dinh-nghia-mat-cau", "title": "1. Khái niệm & Phương trình dạng chính đống", "level": 3 },
+  { "id": "2-phuong-trinh-khai-trien", "title": "2. Phương trình dạng khai triển & Điều kiện tồn tại", "level": 3 },
+  { "id": "3-vi-tri-tuong-doi", "title": "3. Vị trí tương đối của Mặt cầu với MP & ĐT", "level": 3 },
+  { "id": "ii-minh-hoa-truc-quan-jsxgraph", "title": "II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)", "level": 2 },
+  { "id": "iii-cac-dang-toan-va-vi-du-chi-tiet", "title": "III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)", "level": 2 },
+  { "id": "dang-1", "title": "Dạng 1: Xác định tâm I và bán kính R từ phương trình mặt cầu", "level": 3 },
+  { "id": "dang-2", "title": "Dạng 2: Lập phương trình mặt cầu biết tâm I & điểm thuộc mặt cầu / đường kính AB", "level": 3 },
+  { "id": "dang-3", "title": "Dạng 3: Mặt cầu tiếp xúc với Mặt phẳng / Mặt phẳng tọa độ", "level": 3 },
+  { "id": "dang-4", "title": "Dạng 4: Phương trình Mặt phẳng Tiếp diện tại 1 điểm", "level": 3 },
+  { "id": "dang-5", "title": "Dạng 5: Đường tròn giao tuyến của Mặt phẳng và Mặt cầu", "level": 3 },
+  { "id": "dang-6", "title": "Dạng 6: Mặt cầu đi qua 4 điểm & Bài toán ứng dụng thực tế", "level": 3 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 IV. Bài tập trắc nghiệm tự luyện (10 câu động)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 V. Bài tập tự luận tổng hợp (5 bài lớn phân cấp)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-ly-thuyet-trong-tam">I. Lý thuyết trọng tâm Phương trình Mặt cầu</h2>
+
+<h3 id="1-dinh-nghia-mat-cau">1. Khái niệm & Phương trình dạng chính đống</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phương trình dạng chính đống của Mặt cầu</div>
+  <div class="content-box__body">
+    <p>Mặt cầu $(S)$ tâm $I(a; b; c)$ và bán kính $R > 0$ có phương trình dạng chính đống:</p>
+    <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: #b91c1c;">$$(x - a)^2 + (y - b)^2 + (z - c)^2 = R^2$$</p>
+  </div>
+</div>
+
+<h3 id="2-phuong-trinh-khai-trien">2. Phương trình dạng khai triển & Điều kiện tồn tại</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Phương trình dạng khai triển</div>
+  <div class="content-box__body">
+    <p>Phương trình $x^2 + y^2 + z^2 - 2ax - 2by - 2cz + d = 0$ là phương trình mặt cầu khi và chỉ khi $a^2 + b^2 + c^2 - d > 0$.</p>
+    <p>Khi đó mặt cầu $(S)$ có tâm $I(a; b; c)$ và bán kính $R = \\sqrt{a^2 + b^2 + c^2 - d}$.</p>
+  </div>
+</div>
+
+<h3 id="3-vi-tri-tuong-doi">3. Vị trí tương đối của Mặt cầu với MP & ĐT</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Giao tuyến giữa Mặt phẳng (P) và Mặt cầu (S)</div>
+  <div class="content-box__body">
+    <p>Gọi $h = d(I, (P))$ là khoảng cách từ tâm $I$ đến mặt phẳng $(P)$:</p>
+    <ul>
+      <li>$h > R$: $(P)$ không cắt mặt cầu.</li>
+      <li>$h = R$: $(P)$ tiếp xúc với mặt cầu tại $H$ (khi đó $(P)$ là mặt phẳng tiếp diện).</li>
+      <li>$h < R$: $(P)$ cắt mặt cầu theo giao tuyến là **đường tròn** có bán kính $r = \\sqrt{R^2 - h^2}$.</li>
+    </ul>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="ii-minh-hoa-truc-quan-jsxgraph">II. Minh họa trực quan & Đồ thị tương tác (JSXGraph)</h2>
+
+<p>Đồ thị dưới đây mô phỏng thiết diện đường tròn giao tuyến bán kính $r = \sqrt{R^2 - h^2}$ của mặt phẳng $(P)$ với mặt cầu $(S)$.</p>
+
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 620px; text-align: center;">
+  <div id="jxg-board-sphere" class="jxgbox" style="width: 100%; height: 360px; border-radius: 12px; border: 2px solid #b91c1c; box-shadow: 0 4px 14px rgba(185,28,28,0.15);"></div>
+  <p style="font-size: 0.85rem; color: #475569; margin-top: 8px;">💡 <em>Mô phỏng 1: Thiết diện cắt mặt cầu R = 5 tại h = 3 sinh ra đường tròn r = 4.</em></p>
+</div>
+
+<hr />
+
+<h2 id="iii-cac-dang-toan-va-vi-du-chi-tiet">III. Các dạng toán trọng tâm (Mỗi dạng kèm ít nhất 3 ví dụ liền)</h2>
+
+<!-- DẠNG 1 -->
+<h3 id="dang-1">Dạng 1: Xác định tâm I và bán kính R từ phương trình mặt cầu</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 1</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Dạng chính đống $(x-a)^2 + (y-b)^2 + (z-c)^2 = R^2$:</strong> Tâm $I(a; b; c)$, bán kính $R = \\sqrt{R^2}$.</li>
+      <li><strong>Dạng khai triển $x^2 + y^2 + z^2 - 2ax - 2by - 2cz + d = 0$:</strong>
+        <ul>
+          <li>Tọa độ tâm $I(a; b; c)$ với $a = \\frac{\\text{hệ số } x}{-2}$, $b = \\frac{\\text{hệ số } y}{-2}$, $c = \\frac{\\text{hệ số } z}{-2}$.</li>
+          <li>Bán kính $R = \\sqrt{a^2 + b^2 + c^2 - d}$ (với điều kiện $a^2+b^2+c^2-d > 0$).</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 1.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.1 (Xác định tâm I và R từ phương trình khai triển)</div>
+  <div class="content-box__body">
+    <p>Xác định tọa độ tâm $I$ và bán kính $R$ của mặt cầu $(S): x^2 + y^2 + z^2 - 4x + 6y - 2z - 3 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a = \\frac{-4}{-2} = 2$; $b = \\frac{6}{-2} = -3$; $c = \\frac{-2}{-2} = 1$; $d = -3$.</p>
+        <p>• Tâm mặt cầu: $I(2; -3; 1)$.</p>
+        <p>• Bán kính $R = \\sqrt{2^2 + (-3)^2 + 1^2 - (-3)} = \\sqrt{4 + 9 + 1 + 3} = \\sqrt{17}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.2 (Xác định tâm I và R khi hệ số x^2, y^2, z^2 khác 1)</div>
+  <div class="content-box__body">
+    <p>Xác định tâm $I$ và bán kính $R$ của mặt cầu $(S): 2x^2 + 2y^2 + 2z^2 - 8x + 4y + 12z - 6 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Chia cả hai vế cho 2 để đưa về hệ số bậc hai bằng 1:</p>
+        <p>$$x^2 + y^2 + z^2 - 4x + 2y + 6z - 3 = 0$$</p>
+        <p>• $a = 2, b = -1, c = -3, d = -3 \\Rightarrow$ Tâm $I(2; -1; -3)$.</p>
+        <p>• Bán kính $R = \\sqrt{2^2 + (-1)^2 + (-3)^2 - (-3)} = \\sqrt{4 + 1 + 9 + 3} = \\sqrt{17}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 1.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1.3 (Tìm điều kiện m để phương trình là phương trình mặt cầu)</div>
+  <div class="content-box__body">
+    <p>Tìm $m$ để phương trình $x^2 + y^2 + z^2 - 2mx + 4y + 2z + m^2 + 2m - 3 = 0$ là phương trình mặt cầu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $a = m, b = -2, c = -1, d = m^2 + 2m - 3$.</p>
+        <p>• Điều kiện mặt cầu $a^2 + b^2 + c^2 - d > 0$:</p>
+        <p>$$m^2 + 4 + 1 - (m^2 + 2m - 3) > 0 \\Leftrightarrow -2m + 8 > 0 \\Leftrightarrow m < 4$$</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 2 -->
+<h3 id="dang-2">Dạng 2: Lập phương trình mặt cầu biết tâm I & điểm thuộc mặt cầu / đường kính AB</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 2</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Mặt cầu qua A:</strong> Bán kính $R = IA = \\sqrt{(x_A-a)^2 + (y_A-b)^2 + (z_A-c)^2}$.</li>
+      <li><strong>Mặt cầu đường kính AB:</strong> Tâm $I$ là trung điểm $AB$, bán kính $R = \\frac{AB}{2} = \\frac{\\sqrt{(x_B-x_A)^2 + (y_B-y_A)^2 + (z_B-z_A)^2}}{2}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 2.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.1 (Mặt cầu đường kính AB)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu đường kính $AB$ với $A(2; 1; -1)$ và $B(4; 3; 3)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Trung điểm $I(3; 2; 1)$. $\\vec{AB} = (2; 2; 4) \\Rightarrow AB = \\sqrt{4+4+16} = 2\\sqrt{6}$.</p>
+        <p>• Bán kính $R = \\sqrt{6} \\Rightarrow R^2 = 6$.</p>
+        <p>• Phương trình $(S): (x - 3)^2 + (y - 2)^2 + (z - 1)^2 = 6$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.2 (Mặt cầu tâm I và đi qua điểm A)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu $(S)$ tâm $I(-1; 2; 3)$ và đi qua điểm $A(2; 6; 3)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $R^2 = IA^2 = (2 - (-1))^2 + (6 - 2)^2 + (3 - 3)^2 = 3^2 + 4^2 + 0 = 9 + 16 = 25$.</p>
+        <p>• Phương trình mặt cầu $(S): (x + 1)^2 + (y - 2)^2 + (z - 3)^2 = 25$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2.3 (Mặt cầu tâm I và đi qua gốc tọa độ O)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu $(S)$ tâm $I(3; -1; 4)$ và đi qua gốc tọa độ $O(0; 0; 0)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Bán kính $R^2 = IO^2 = 3^2 + (-1)^2 + 4^2 = 9 + 1 + 16 = 26$.</p>
+        <p>• Phương trình mặt cầu $(S): (x - 3)^2 + (y + 1)^2 + (z - 4)^2 = 26$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 3 -->
+<h3 id="dang-3">Dạng 3: Mặt cầu tiếp xúc với Mặt phẳng / Mặt phẳng tọa độ</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 3</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Mặt cầu tiếp xúc với (P):</strong> Bán kính $R = d(I, (P)) = \\frac{|Aa + Bb + Cc + D|}{\\sqrt{A^2 + B^2 + C^2}}$.</li>
+      <li><strong>Tiếp xúc mặt phẳng tọa độ:</strong> Với $(Oxy) \\Rightarrow R = |c|$; với $(Oyz) \\Rightarrow R = |a|$; với $(Ozx) \\Rightarrow R = |b|$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 3.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.1 (Mặt cầu tâm I tiếp xúc với MP tổng quát)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu $(S)$ có tâm $I(1; -2; 3)$ và tiếp xúc với mặt phẳng $(P): 2x - y + 2z + 1 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $R = d(I, (P)) = \\frac{|2(1) - (-2) + 2(3) + 1|}{\\sqrt{4 + 1 + 4}} = \\frac{11}{3}$.</p>
+        <p>• Phương trình mặt cầu $(S): (x - 1)^2 + (y + 2)^2 + (z - 3)^2 = \\frac{121}{9}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.2 (Mặt cầu tâm I tiếp xúc với các mặt phẳng tọa độ)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu $(S)$ tâm $I(2; -3; 4)$ và tiếp xúc với mặt phẳng $(Oxy)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mặt phẳng $(Oxy)$ có phương trình $z = 0$. Khoảng cách $d(I, (Oxy)) = |z_I| = |4| = 4$.</p>
+        <p>• Vì $(S)$ tiếp xúc với $(Oxy)$ nên $R = 4 \\Rightarrow R^2 = 16$.</p>
+        <p>• Phương trình $(S): (x - 2)^2 + (y + 3)^2 + (z - 4)^2 = 16$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3.3 (Mặt cầu tiếp xúc với trục hoành Ox)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu $(S)$ tâm $I(1; 2; 3)$ tiếp xúc với trục $Ox$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoảng cách từ tâm $I(1; 2; 3)$ đến trục $Ox$ là $R = d(I, Ox) = \\sqrt{y_I^2 + z_I^2} = \\sqrt{2^2 + 3^2} = \\sqrt{13}$.</p>
+        <p>• Phương trình mặt cầu $(S): (x - 1)^2 + (y - 2)^2 + (z - 3)^2 = 13$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 4 -->
+<h3 id="dang-4">Dạng 4: Phương trình Mặt phẳng Tiếp diện tại 1 điểm</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 4</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Bước 1:</strong> Xác định tọa độ tâm $I(a; b; c)$ của mặt cầu và điểm tiếp xúc $M_0(x_0; y_0; z_0) \\in (S)$.</li>
+      <li><strong>Bước 2:</strong> Vectơ pháp tuyến của mặt phẳng tiếp diện $(\\alpha)$ là $\\vec{n} = \\vec{IM_0} = (x_0-a; y_0-b; z_0-c)$.</li>
+      <li><strong>Bước 3:</strong> Viết phương trình mặt phẳng $(\\alpha)$ qua $M_0$ có VPT $\\vec{IM_0}$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 4.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.1 (Mặt phẳng tiếp diện tại điểm M0 cơ bản)</div>
+  <div class="content-box__body">
+    <p>Cho mặt cầu $(S): (x-1)^2 + (y+1)^2 + (z-2)^2 = 9$ và điểm $M_0(2; 1; 4) \\in (S)$. Viết phương trình mặt phẳng tiếp diện $(\\alpha)$ của $(S)$ tại $M_0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $I(1; -1; 2)$. VPT $\\vec{n} = \\vec{IM_0} = (1; 2; 2)$.</p>
+        <p>• Phương trình $(\\alpha): 1(x - 2) + 2(y - 1) + 2(z - 4) = 0 \\Leftrightarrow x + 2y + 2z - 12 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.2 (Mặt phẳng tiếp diện của mặt cầu dạng khai triển)</div>
+  <div class="content-box__body">
+    <p>Cho mặt cầu $(S): x^2 + y^2 + z^2 - 2x - 4y + 2z = 0$ và điểm $N(0; 0; 0) \\in (S)$. Viết phương trình mặt phẳng tiếp diện tại $N$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $I(1; 2; -1)$. $\\vec{IN} = (0-1; 0-2; 0-(-1)) = (-1; -2; 1) = -(1; 2; -1)$.</p>
+        <p>• Phương trình tiếp diện qua $N(0;0;0)$: $1(x-0) + 2(y-0) - 1(z-0) = 0 \\Leftrightarrow x + 2y - z = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4.3 (Viết phương trình các MP song song với MP khác và tiếp xúc mặt cầu)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình các mặt phẳng tiếp xúc với mặt cầu $(S): x^2 + y^2 + z^2 = 9$ và song song với mặt phẳng $(P): x + 2y - 2z + 5 = 0$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $O(0;0;0)$, $R = 3$. Mặt phẳng song song có dạng $(\\alpha): x + 2y - 2z + D = 0$ ($D \\ne 5$).</p>
+        <p>• $(\\alpha)$ tiếp xúc với $(S) \\Leftrightarrow d(O, (\\alpha)) = 3 \\Leftrightarrow \\frac{|D|}{\\sqrt{1+4+4}} = 3 \\Leftrightarrow |D| = 9 \\Rightarrow D = \\pm 9$.</p>
+        <p>• Kết luận có 2 mặt phẳng: $x + 2y - 2z + 9 = 0$ và $x + 2y - 2z - 9 = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 5 -->
+<h3 id="dang-5">Dạng 5: Đường tròn giao tuyến của Mặt phẳng và Mặt cầu</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 5</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Khoảng cách $h = d(I, (P))$:</strong> Tính khoảng cách từ tâm $I$ đến mặt phẳng $(P)$.</li>
+      <li><strong>Bán kính đường tròn $r$:</strong> Áp dụng định lý Pythagoras: $r = \\sqrt{R^2 - h^2}$.</li>
+      <li><strong>Diện tích & Chu vi đường tròn:</strong> $S_{\\text{tròn}} = \\pi r^2$, $C_{\\text{tròn}} = 2\\pi r$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 5.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.1 (Tính bán kính đường tròn giao tuyến)</div>
+  <div class="content-box__body">
+    <p>Cho mặt cầu $(S): x^2 + y^2 + z^2 - 2x + 4y - 6z - 11 = 0$ và mặt phẳng $(P): 2x + 2y - z + 18 = 0$. Tính bán kính $r$ của đường tròn giao tuyến.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $I(1; -2; 3)$, $R = 5$. $h = d(I, (P)) = \\frac{|2(1) + 2(-2) - 3 + 18|}{\\sqrt{4 + 4 + 1}} = \\frac{13}{3}$.</p>
+        <p>• Bán kính đường tròn $r = \\sqrt{R^2 - h^2} = \\sqrt{25 - \\frac{169}{9}} = \\frac{2\\sqrt{14}}{3}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.2 (Tìm tâm H của đường tròn giao tuyến)</div>
+  <div class="content-box__body">
+    <p>Tìm tọa độ tâm $H$ của đường tròn giao tuyến giữa mặt phẳng $(P): x + y + z - 3 = 0$ và mặt cầu $(S): x^2 + y^2 + z^2 = 9$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $H$ của đường tròn giao tuyến chính là hình chiếu vuông góc của tâm mặt cầu $O(0;0;0)$ lên $(P)$.</p>
+        <p>• Đường thẳng $OH \\perp (P): \\begin{cases} x = t \\\\ y = t \\\\ z = t \\end{cases}$. Thay vào $(P)$: $t + t + t - 3 = 0 \\Rightarrow 3t = 3 \\Rightarrow t = 1$.</p>
+        <p>• Vậy tọa độ tâm đường tròn giao tuyến là $H(1; 1; 1)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5.3 (Tính diện tích thiết diện lớn nhất của mặt phẳng và mặt cầu)</div>
+  <div class="content-box__body">
+    <p>Cho mặt cầu $(S): (x-1)^2 + y^2 + (z+2)^2 = 16$. Tính diện tích thiết diện lớn nhất tạo bởi một mặt phẳng đi qua tâm $I$ cắt mặt cầu.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mặt phẳng đi qua tâm $I$ có khoảng cách $h = 0$, khi đó thiết diện là đường tròn lớn có bán kính $r_{\\max} = R = 4$.</p>
+        <p>• Diện tích thiết diện lớn nhất: $S_{\\max} = \\pi R^2 = \\pi (4^2) = 16\\pi$ (đvdt).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<!-- DẠNG 6 -->
+<h3 id="dang-6">Dạng 6: Mặt cầu đi qua 4 điểm & Bài toán ứng dụng thực tế</h3>
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp giải Dạng 6</div>
+  <div class="content-box__body">
+    <ol>
+      <li><strong>Mặt cầu ngoại tiếp 4 điểm O, A, B, C:</strong> Dùng dạng khai triển $x^2+y^2+z^2-2ax-2by-2cz+d=0$. Thay lần lượt tọa độ 4 điểm để lập hệ 4 phương trình 4 ẩn $a, b, c, d$.</li>
+      <li><strong>Ứng dụng thực tế:</strong> Chuyển khoảng cách vệ tinh, tầm chiếu sáng thành khoảng cách $d(V, S) = OV - R$.</li>
+    </ol>
+  </div>
+</div>
+
+<!-- VD 6.1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.1 (Lập phương trình mặt cầu ngoại tiếp tứ diện OABC)</div>
+  <div class="content-box__body">
+    <p>Viết phương trình mặt cầu đi qua 4 điểm $O(0;0;0), A(2;0;0), B(0;4;0), C(0;0;6)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Dạng tổng quát $x^2 + y^2 + z^2 - 2ax - 2by - 2cz + d = 0$.</p>
+        <p>• $O(0;0;0) \\Rightarrow d = 0$. $A(2;0;0) \\Rightarrow a = 1$. $B(0;4;0) \\Rightarrow b = 2$. $C(0;0;6) \\Rightarrow c = 3$.</p>
+        <p>• Phương trình mặt cầu $(S): x^2 + y^2 + z^2 - 2x - 4y - 6z = 0$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.2 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.2 (Bài toán Vệ tinh định vị Trái Đất)</div>
+  <div class="content-box__body">
+    <p>Trái Đất có dạng mặt cầu $(S): x^2 + y^2 + z^2 = 6400^2$ (km). Một vệ tinh $V(0; 0; 10000)$ ở độ cao trên cực Bắc. Tính khoảng cách ngắn nhất từ vệ tinh $V$ tới bề mặt Trái Đất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Khoảng cách từ vệ tinh đến tâm Trái Đất $O(0;0;0)$ là $OV = 10000$ km.</p>
+        <p>• Bán kính Trái Đất $R = 6400$ km.</p>
+        <p>• Khoảng cách ngắn nhất $h = OV - R = 10000 - 6400 = 3600$ km.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6.3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6.3 (Bài toán diện tích bóng che ngọn đèn chiếu sáng)</div>
+  <div class="content-box__body">
+    <p>Một nguồn sáng điểm $S(0; 0; 6)$ chiếu sáng quả cầu bán kính $R = 2$ m có tâm $I(0; 0; 3)$. Tính diện tích bóng che của quả cầu trên mặt đất $(Oxy)$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải chi tiết</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Ta có $SI = 6 - 3 = 3$ m và $SO = 6$ m.</p>
+        <p>• Theo hình học đồng dạng: bán kính bóng che trên sàn $r = R \\cdot \\frac{SO}{SI} = 2 \\cdot \\frac{6}{3} = 4$ m.</p>
+        <p>• Diện tích bóng che $S = \\pi r^2 = 16\\pi \\approx 50,27 \\text{ m}^2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+
+const tuLuanHtml = `<h2 id="bai-tap-tu-luan">📝 Bài tập tự luận tổng hợp (Bài tập về nhà)</h2>
+
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận Phương trình mặt cầu (5 Bài lớn phân loại)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- Bài 1 -->
+    <p><strong>Bài 1 (Cơ bản).</strong> Viết phương trình mặt cầu $(S)$ trong các trường hợp sau:</p>
+    <p>a) Tâm $I(-1; 2; 3)$ và bán kính $R = 4$.</p>
+    <p>b) Tâm $I(2; 0; -1)$ và đi qua điểm $A(4; 2; 1)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>a) $(x + 1)^2 + (y - 2)^2 + (z - 3)^2 = 16$.</p>
+        <p>b) $R^2 = IA^2 = (4-2)^2 + (2-0)^2 + (1-(-1))^2 = 12 \\Rightarrow (x-2)^2 + y^2 + (z+1)^2 = 12$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 2 -->
+    <p><strong>Bài 2 (Thông hiểu — Mặt cầu & Mặt phẳng).</strong> Cho mặt cầu $(S): x^2 + y^2 + z^2 - 2x - 4y + 2z - 3 = 0$ và mặt phẳng $(P): 2x - y + 2z + d = 0$.</p>
+    <p>a) Tìm $d$ để mặt phẳng $(P)$ tiếp xúc với mặt cầu $(S)$.</p>
+    <p>b) Viết phương trình mặt phẳng $(Q)$ song song với $(P)$ và cắt $(S)$ theo một đường tròn có bán kính $r = 2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tâm $I(1; 2; -1)$, $R = 3$.</p>
+        <p>a) $d(I, (P)) = 3 \\Rightarrow d = 11$ hoặc $d = -7$.</p>
+        <p>b) $r = 2 \\Rightarrow h = \\sqrt{9-4} = \\sqrt{5} \\Rightarrow |d-2| = 3\\sqrt{5} \\Rightarrow d = 2 \\pm 3\\sqrt{5}$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 3 -->
+    <p><strong>Bài 3 (Vận dụng — Tiếp diện chứa đường thẳng).</strong> Viết phương trình mặt phẳng $(\\alpha)$ chứa đường thẳng $d: \\frac{x-1}{1} = \\frac{y}{1} = \\frac{z+1}{2}$ và tiếp xúc với mặt cầu $(S): (x-2)^2 + (y-1)^2 + z^2 = 1$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $(\\alpha)$ qua $M(1;0;-1) \\in d$ có VPT $\\vec{n} = (A; B; C)$. Vì $d \\subset (\\alpha) \\Rightarrow B = -A - 2C$.</p>
+        <p>• Tiếp xúc $(S)$ tâm $I(2;1;0), R=1 \\Rightarrow d(I, (\\alpha)) = 1 \\Rightarrow A^2 + 2AC + 2C^2 = 0$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 4 -->
+    <p><strong>Bài 4 (Vận dụng cao — Cực trị khoảng cách đến mặt cầu).</strong> Trong không gian Oxyz, cho mặt cầu $(S): (x-1)^2 + (y-2)^2 + (z-3)^2 = 9$ và điểm $A(4; 6; 3)$. Tìm tọa độ điểm $M \\in (S)$ sao cho độ dài $AM$ đạt giá trị nhỏ nhất và lớn nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• $IA = 5 > R = 3$. $AM_{\\min} = 5 - 3 = 2$; $AM_{\\max} = 5 + 3 = 8$.</p>
+        <p>• $M_{\\min} = (14/5; 22/5; 3)$. $M_{\\max} = (-4/5; -2/5; 3)$.</p>
+      </div>
+    </details>
+
+    <hr style="margin: 15px 0; border: none; border-top: 1px dashed #cbd5e1;" />
+
+    <!-- Bài 5 -->
+    <p><strong>Bài 5 (Thực tế Vật lí / Bóng đèn chiếu sáng).</strong> Một nguồn sáng điểm $S(0; 0; 6)$ chiếu sáng quả cầu $R = 2$ m tâm $I(0; 0; 3)$. Tính diện tích bóng che trên mặt đất $(Oxy)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Bán kính bóng che $r = R \\cdot \\frac{SO}{SI} = 2 \\cdot \\frac{6}{3} = 4$ m.</p>
+        <p>• Diện tích bóng che $S_{\\text{bóng}} = 16\\pi \\approx 50,27 \\text{ m}^2$.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 17: Phương trình mặt cầu'}
+  description="Lý thuyết chi tiết chuẩn SGK Toán 12, phân dạng toán rõ ràng kèm phương pháp giải và 18+ ví dụ minh họa từng dạng, đồ thị JSXGraph, trắc nghiệm động và bài tập tự luận."
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương V: Phương pháp tọa độ trong không gian'}
+  activeSlug="chuong-5/bai-17-pt-mat-cau"
+  heroFrom="#991b1b"
+  heroTo="#b91c1c"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <hr />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 IV. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Dưới đây là 10 câu hỏi trắc nghiệm động (tự tạo số ngẫu nhiên & chấm điểm trực tiếp) giúp bạn củng cố toàn bộ kiến thức bài học.</p>
+    
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+
+
+    <div set:html={tuLuanHtml} />
+    <!-- Quiz CTA Box -->
+    <div class="quiz-cta-box" style="margin: 30px 0; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #0f172a, #1e293b); text-align: center; color: #fff;">
+      <h3 class="quiz-cta-title" style="color:#fca5a5; font-size: 1.3rem; margin-bottom: 8px;">Ngân hàng câu hỏi trắc nghiệm Phương trình mặt cầu</h3>
+      <p class="quiz-cta-desc" style="color:#94a3b8; font-size: 0.95rem; margin-bottom: 16px;">Rèn luyện trắc nghiệm động với giải thích chi tiết — mở ngay giao diện thi thử trực tuyến!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="display:inline-block; padding: 10px 24px; border-radius: 30px; font-weight:bold; color:#fff; text-decoration:none; background: linear-gradient(135deg, #b91c1c, #991b1b); box-shadow: 0 6px 20px rgba(185, 28, 28, 0.4);"> 🚀 Làm bài trắc nghiệm ngay → </a>
+      <div class="quiz-cta-sub" style="font-size: 0.8rem; color:#64748b; margin-top: 8px;">Miễn phí · Giao diện mượt mà · Tự động chấm điểm</div>
+    </div>
+
+
+    <nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-5/bai-16-goc-trong-khong-gian/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#b91c1c;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 16: Góc và khoảng cách trong không gian</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-5/on-tap-chuong-5/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#b91c1c;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Ôn tập Chương 5: Phương pháp tọa độ trong không gian</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson17JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson17JSXGraph, 100);
+      return;
+    }
+
+    if (document.getElementById('jxg-board-sphere')) {
+      const b = JXG.JSXGraph.initBoard('jxg-board-sphere', {
+        boundingbox: [-6, 6, 6, -6],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+
+      const C = b.create('circle', [[0, 0], 5], {strokeColor: '#b91c1c', strokeWidth: 3, name: 'Mặt cầu (S)'});
+      const I = b.create('point', [0, 0], {name: 'I(0;0;0)', color: '#b91c1c', fixed: true});
+
+      const P1 = b.create('point', [-5, 3], {name: '', visible: false, fixed: true});
+      const P2 = b.create('point', [5, 3], {name: '', visible: false, fixed: true});
+      b.create('line', [P1, P2], {strokeColor: '#2563eb', strokeWidth: 2, name: '(P): z = 3'});
+
+      const H = b.create('point', [0, 3], {name: 'H(0;0;3)', color: '#2563eb', fixed: true});
+      const A = b.create('point', [4, 3], {name: 'A(4;0;3)', color: '#059669', fixed: true});
+      b.create('segment', [H, A], {strokeColor: '#059669', strokeWidth: 3, name: 'r = 4'});
+      b.create('segment', [I, A], {strokeColor: '#b91c1c', dash: 2, name: 'R = 5'});
+      b.create('segment', [I, H], {strokeColor: '#2563eb', dash: 2, name: 'h = 3'});
+
+      b.create('text', [-4.5, 4.5, 'r = √(R² - h²) = √(25 - 9) = 4'], {fontSize: 13, fontWeight: 'bold', strokeColor: '#b91c1c'});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson17JSXGraph);
+  } else {
+    initLesson17JSXGraph();
+  }
+</script>

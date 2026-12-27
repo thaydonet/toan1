@@ -811,10 +811,7 @@ export interface CommunityCommentUpdate {
 
 export type DiscoveryMediaKind = 'video' | 'visual';
 export type DiscoveryMediaProvider =
-  | 'youtube-nocookie'
-  | 'r2-mp4'
-  | 'cloudflare-stream'
-  | 'asset-url';
+  'youtube-nocookie' | 'r2-mp4' | 'cloudflare-stream' | 'asset-url';
 
 export interface DiscoveryMediaRow {
   slug: string;
@@ -837,6 +834,32 @@ export interface DiscoveryMediaUpsert {
   posterUrl: string;
   captionsUrl: string;
   updatedBy: string | null;
+}
+
+export interface SolveHistoryRow {
+  id: string;
+  user_id: string;
+  query: string;
+  interpreted_as: string;
+  result_value: string;
+  result_latex: string;
+  topic: string;
+  is_favorite: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SolveHistoryUpsert {
+  id: string;
+  userId: string;
+  query: string;
+  interpretedAs: string;
+  resultValue: string;
+  resultLatex: string;
+  topic: string;
+  isFavorite: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Toan1Repository {
@@ -1064,4 +1087,17 @@ export interface Toan1Repository {
   listDiscoveryMedia(grade?: number): Promise<DiscoveryMediaRow[]>;
   upsertDiscoveryMedia(item: DiscoveryMediaUpsert): Promise<DiscoveryMediaRow>;
   deleteDiscoveryMedia(slug: string): Promise<boolean>;
+
+  // Solve History & Favorites (/giai-toan/)
+  listSolveHistory(
+    userId: string,
+    options?: { favoritesOnly?: boolean; limit?: number },
+  ): Promise<SolveHistoryRow[]>;
+  upsertSolveHistory(item: SolveHistoryUpsert): Promise<SolveHistoryRow>;
+  toggleSolveHistoryFavorite(
+    id: string,
+    userId: string,
+    isFavorite: boolean,
+  ): Promise<SolveHistoryRow | null>;
+  deleteSolveHistoryItem(id: string, userId: string): Promise<boolean>;
 }

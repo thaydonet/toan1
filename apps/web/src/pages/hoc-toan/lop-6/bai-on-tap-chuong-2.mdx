@@ -1,0 +1,560 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Ôn tập chương 2 - Toán 6"
+description: "Ôn tập toàn bộ kiến thức chương 2 Toán 6 KNTT về tính chia hết"
+grade: "Lớp 6"
+chapter: "Chương II: Tính chia hết trong tập hợp các số tự nhiên"
+currentSlug: "lop6/bai-on-tap-chuong-2"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import OnTapChuong2ChiaHetInteractive from '../../../components/hoc-toan/thcs/interactive/OnTapChuong2ChiaHetInteractive';
+
+export const quizData = [
+  // ─── Phần 1: MCQ (8 câu) ────────────────────────────────────────────────────
+  {
+    type: "mcq",
+    question: "Số 48 chia hết cho những số nào?",
+    option_a: "$1, 2, 3, 4, 6, 8, 12, 16, 24, 48$",
+    option_b: "$2, 3, 5, 6$",
+    option_c: "$1, 2, 3, 4$",
+    option_d: "$2, 4, 8$",
+    correct_option: "A",
+    explanation: "Các ước của 48 là: 1, 2, 3, 4, 6, 8, 12, 16, 24, 48",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số nào là số nguyên tố?",
+    option_a: "$17$",
+    option_b: "$15$",
+    option_c: "$21$",
+    option_d: "$25$",
+    correct_option: "A",
+    explanation: "17 chỉ có 2 ước là 1 và 17, nên 17 là số nguyên tố.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "ƯCLN(24, 36) bằng:",
+    option_a: "$12$",
+    option_b: "$6$",
+    option_c: "$18$",
+    option_d: "$24$",
+    correct_option: "A",
+    explanation: "24 = 2³ × 3, 36 = 2² × 3². ƯCLN = 2² × 3 = 12",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "BCNN(12, 18) bằng:",
+    option_a: "$36$",
+    option_b: "$24$",
+    option_c: "$18$",
+    option_d: "$12$",
+    correct_option: "A",
+    explanation: "12 = 2² × 3, 18 = 2 × 3². BCNN = 2² × 3² = 36",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Phân tích 120 thành thừa số nguyên tố:",
+    option_a: "$2^3 \\times 3 \\times 5$",
+    option_b: "$2^2 \\times 3 \\times 5$",
+    option_c: "$2 \\times 3 \\times 5$",
+    option_d: "$2^4 \\times 3 \\times 5$",
+    correct_option: "A",
+    explanation: "$120 = 8 \\times 15 = 2^3 \\times 3 \\times 5$",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số 2024 có chia hết cho 8 không?",
+    option_a: "Có",
+    option_b: "Không",
+    option_c: "Không xác định",
+    option_d: "Tùy trường hợp",
+    correct_option: "A",
+    explanation: "2024 ÷ 8 = 253, dư 0. Vậy 2024 chia hết cho 8 (ba chữ số tận cùng 024 = 24 chia hết cho 8).",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Số nào là hợp số?",
+    option_a: "$15$",
+    option_b: "$13$",
+    option_c: "$11$",
+    option_d: "$7$",
+    correct_option: "A",
+    explanation: "15 = 3 × 5, có nhiều hơn 2 ước, nên 15 là hợp số.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Hai số $!a(2,3,5,7)!$ và $!b(11,13,17,19)!$ có phải nguyên tố cùng nhau không?",
+    option_a: "Có",
+    option_b: "Không",
+    option_c: "Không xác định",
+    option_d: "Tùy trường hợp",
+    correct_option: "A",
+    explanation: "ƯCLN$(!a!, !b!) = 1$ nên hai số nguyên tố cùng nhau.",
+    difficulty_level: "medium",
+    is_dynamic: true,
+  },
+
+  // ─── Phần 2: MSQ (2 câu) ────────────────────────────────────────────────────
+  {
+    type: "msq",
+    question: "Những số nào chia hết cho $3$?",
+    option_a: "$123$",
+    option_b: "$235$",
+    option_c: "$348$",
+    option_d: "$456$",
+    correct_option: "A,C,D",
+    explanation: "$123$: $1+2+3=6 \\vdots 3$ ✓; $235$: $2+3+5=10$ không chia hết cho $3$ ✗; $348$: $3+4+8=15 \\vdots 3$ ✓; $456$: $4+5+6=15 \\vdots 3$ ✓.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Những cặp số nào nguyên tố cùng nhau?",
+    option_a: "$(8, 15)$",
+    option_b: "$(12, 18)$",
+    option_c: "$(7, 11)$",
+    option_d: "$(9, 16)$",
+    correct_option: "A,C,D",
+    explanation: "ƯCLN$(8,15)=1$, ƯCLN$(12,18)=6$, ƯCLN$(7,11)=1$, ƯCLN$(9,16)=1$. Nguyên tố cùng nhau: A, C, D.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+
+  // ─── Phần 3: SA (2 câu) ─────────────────────────────────────────────────────
+  {
+    type: "sa",
+    question: "Tìm ƯCLN(48, 72).",
+    correct_option: "24",
+    explanation: "$48 = 2^4 \\times 3$, $72 = 2^3 \\times 3^2$. ƯCLN = $2^3 \\times 3 = 24$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Tìm BCNN(10, 15, 20).",
+    correct_option: "60",
+    explanation: "$10 = 2 \\times 5$, $15 = 3 \\times 5$, $20 = 2^2 \\times 5$. BCNN = $2^2 \\times 3 \\times 5 = 60$.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🎯 Ôn tập chương 2 — Tính chia hết</h3>
+
+Chương 2 giúp chúng ta hiểu sâu hơn về quan hệ chia hết, số nguyên tố, và cách tìm ước chung lớn nhất, bội chung nhỏ nhất.
+
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔗</div>
+    <strong>Chia hết</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Quan hệ chia hết</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🔢</div>
+    <strong>Số nguyên tố</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Phân tích thừa số</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #fde68a;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">🎯</div>
+    <strong>ƯCLN & BCNN</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Ứng dụng thực tế</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="ly-thuyet">📖 I. LÝ THUYẾT</h3>
+
+<h4 id="quan-he-chia-het">1. Quan hệ chia hết</h4>
+
+<div class="box-dinh-nghia">
+
+**Định nghĩa:** Số tự nhiên $a$ chia hết cho số tự nhiên $b$ (ký hiệu $a \vdots b$) nếu tồn tại số tự nhiên $q$ sao cho $a = b \times q$.
+
+**Tính chất:**
+- Nếu $a \vdots b$ và $b \vdots c$ thì $a \vdots c$
+- Nếu $a \vdots b$ và $a \vdots c$ thì $a \vdots \text{BCNN}(b, c)$
+
+</div>
+
+<h4 id="dau-hieu-chia-het">2. Dấu hiệu chia hết</h4>
+
+<div class="box-dinh-ly">
+
+- **Chia hết cho 2:** Chữ số tận cùng là 0, 2, 4, 6, 8
+- **Chia hết cho 5:** Chữ số tận cùng là 0 hoặc 5
+- **Chia hết cho 3:** Tổng các chữ số chia hết cho 3
+- **Chia hết cho 9:** Tổng các chữ số chia hết cho 9
+- **Chia hết cho 4:** Hai chữ số tận cùng tạo thành số chia hết cho 4
+- **Chia hết cho 8:** Ba chữ số tận cùng tạo thành số chia hết cho 8
+
+</div>
+
+<h4 id="so-nguyen-to">3. Số nguyên tố và hợp số</h4>
+
+<div class="box-dinh-nghia">
+
+**Số nguyên tố:** Số tự nhiên lớn hơn 1, chỉ có hai ước là 1 và chính nó.
+
+**Hợp số:** Số tự nhiên lớn hơn 1, có nhiều hơn hai ước.
+
+**Lưu ý:** Số 0 và 1 không phải số nguyên tố, cũng không phải hợp số.
+
+</div>
+
+**Các số nguyên tố nhỏ hơn 30:** 2, 3, 5, 7, 11, 13, 17, 19, 23, 29
+
+<h4 id="phan-tich-thua-so">4. Phân tích thành thừa số nguyên tố</h4>
+
+**Định nghĩa:** Viết một số dưới dạng tích của các số nguyên tố.
+
+**Ví dụ:** $60 = 2^2 \times 3 \times 5$
+
+**Phương pháp:** Chia liên tiếp cho các số nguyên tố từ nhỏ đến lớn.
+
+<h4 id="uoc-chung">5. Ước chung. Ước chung lớn nhất (ƯCLN)</h4>
+
+<div class="box-dinh-ly">
+
+**Ước chung:** Số vừa là ước của $a$, vừa là ước của $b$.
+
+**ƯCLN:** Ước chung lớn nhất của $a$ và $b$.
+
+**Cách tìm ƯCLN:**
+- Phân tích thành thừa số nguyên tố
+- Lấy tích các thừa số chung với số mũ nhỏ nhất
+
+**Ví dụ:** ƯCLN(24, 36) = ƯCLN($2^3 \times 3$, $2^2 \times 3^2$) = $2^2 \times 3 = 12$
+
+</div>
+
+<h4 id="boi-chung">6. Bội chung. Bội chung nhỏ nhất (BCNN)</h4>
+
+<div class="box-dinh-nghia">
+
+**Bội chung:** Số vừa là bội của $a$, vừa là bội của $b$.
+
+**BCNN:** Bội chung nhỏ nhất của $a$ và $b$.
+
+**Cách tìm BCNN:**
+- Phân tích thành thừa số nguyên tố
+- Lấy tích các thừa số chung và riêng với số mũ lớn nhất
+
+**Ví dụ:** BCNN(12, 18) = BCNN($2^2 \times 3$, $2 \times 3^2$) = $2^2 \times 3^2 = 36$
+
+</div>
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<OnTapChuong2ChiaHetInteractive client:load />
+
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Một cửa hàng có $48$ cái bàn và $36$ cái ghế. Người bán muốn chia đều thành các bộ (mỗi bộ gồm một bàn và một ghế) sao cho không thừa.
+
+a) Có thể chia được nhiều nhất bao nhiêu bộ?
+
+b) Mỗi bộ có bao nhiêu cái bàn và bao nhiêu cái ghế?
+
+<div style="background:#f0f9ff;border-left:4px solid #0ea5e9;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Số bộ nhiều nhất = ƯCLN$(48, 36)$
+
+Phân tích:
+- $48 = 2^4 \times 3$
+- $36 = 2^2 \times 3^2$
+
+ƯCLN$(48, 36) = 2^2 \times 3 = 12$
+
+**Có thể chia được nhiều nhất 12 bộ.**
+
+b) Mỗi bộ có:
+- Số bàn: $48 : 12 = 4$ (cái)
+- Số ghế: $36 : 12 = 3$ (cái)
+
+</div>
+
+**📝 Bài toán 2:** Hai chiếc xe buýt xuất phát cùng lúc từ một bến. Xe thứ nhất chạy vòng quanh thành phố mất $30$ phút, xe thứ hai mất $45$ phút.
+
+a) Sau bao lâu thì hai xe lại gặp nhau tại bến?
+
+b) Lúc đó, mỗi xe đã chạy được bao nhiêu vòng?
+
+<div style="background:#f0fdf4;border-left:4px solid #22c55e;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Thời gian gặp lại = BCNN$(30, 45)$
+
+Phân tích:
+- $30 = 2 \times 3 \times 5$
+- $45 = 3^2 \times 5$
+
+BCNN$(30, 45) = 2 \times 3^2 \times 5 = 90$
+
+**Sau 90 phút (1 giờ 30 phút) hai xe lại gặp nhau tại bến.**
+
+b) Lúc đó:
+- Xe thứ nhất: $90 : 30 = 3$ (vòng)
+- Xe thứ hai: $90 : 45 = 2$ (vòng)
+
+</div>
+
+**📝 Bài toán 3:** Một thư viện có một số quyển sách trong khoảng từ $200$ đến $300$ quyển. Khi xếp số sách đó thành các chồng, mỗi chồng $8$ quyển, $12$ quyển hoặc $15$ quyển thì đều vừa đủ chồng.
+
+a) Tìm BCNN$(8, 12, 15)$.
+
+b) Hỏi thư viện có bao nhiêu quyển sách?
+
+<div style="background:#fff7ed;border-left:4px solid #ea580c;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0;">
+
+**Giải:**
+
+a) Phân tích:
+- $8 = 2^3$
+- $12 = 2^2 \times 3$
+- $15 = 3 \times 5$
+
+BCNN$(8, 12, 15) = 2^3 \times 3 \times 5 = 120$
+
+b) Số sách phải là bội chung của $8, 12, 15$, tức là bội của $120$: $120, 240, 360, ...$
+
+Số trong khoảng từ $200$ đến $300$ chỉ có $240$.
+
+**Thư viện có 240 quyển sách.**
+
+</div>
+
+</VanDung>
+
+<GhiNho>
+
+<h3 id="ghi-nho">💡 Những điều cần ghi nhớ</h3>
+
+- **Chia hết:** $a \vdots b$ nếu $a = b \times q$
+- **Dấu hiệu chia hết:** Nhớ cho 2, 3, 5, 9
+- **Số nguyên tố:** Chỉ có 2 ước là 1 và chính nó
+- **Phân tích thừa số:** Chia liên tiếp cho số nguyên tố
+- **ƯCLN:** Tích các thừa số chung với số mũ nhỏ nhất
+- **BCNN:** Tích các thừa số chung và riêng với số mũ lớn nhất
+- **Ứng dụng:** ƯCLN dùng để chia đều, BCNN dùng để tìm thời gian gặp lại
+
+</GhiNho>
+
+---
+
+<h3 id="bai-tap-tu-luan" style="margin-top:3rem;padding-top:2rem;border-top:2px solid #e5e7eb;">📝 Bài tập tự luận (10 câu từ dễ đến khó)</h3>
+
+<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem;margin-top:2rem;">
+
+**Bài 1 (Dễ - Nhận biết):** Trong các số $120, 135, 246, 350, 405$, hãy tìm:
+
+a) Các số chia hết cho $2$
+
+b) Các số chia hết cho $5$
+
+c) Các số chia hết cho $3$
+
+d) Các số chia hết cho cả $2$ và $5$
+
+**Bài 2 (Dễ - Nhận biết):** Số nguyên tố và hợp số:
+
+a) Liệt kê các số nguyên tố nhỏ hơn $30$
+
+b) Trong các số $31, 33, 35, 37, 39$, số nào là số nguyên tố?
+
+c) Trong các số $43, 45, 47, 49, 51$, số nào là hợp số?
+
+**Bài 3 (Dễ - Nhận biết):** Phân tích các số sau thành thừa số nguyên tố:
+
+a) $60$
+
+b) $84$
+
+c) $100$
+
+d) $180$
+
+**Bài 4 (Thông hiểu):** Tìm ƯCLN của:
+
+a) ƯCLN$(24, 36)$
+
+b) ƯCLN$(60, 90)$
+
+c) ƯCLN$(48, 72, 96)$
+
+**Bài 5 (Thông hiểu):** Tìm BCNN của:
+
+a) BCNN$(12, 18)$
+
+b) BCNN$(15, 20)$
+
+c) BCNN$(10, 15, 20)$
+
+**Bài 6 (Thông hiểu):** Áp dụng mối liên hệ ƯCLN$(a, b) \times$ BCNN$(a, b) = a \times b$:
+
+a) Biết ƯCLN$(15, 20) = 5$. Tìm BCNN$(15, 20)$.
+
+b) Biết BCNN$(24, 36) = 72$. Tìm ƯCLN$(24, 36)$.
+
+**Bài 7 (Thông hiểu - dấu hiệu chia hết):** Tìm chữ số thích hợp để điền vào $*$:
+
+a) $\overline{3*4}$ chia hết cho $3$
+
+b) $\overline{5*2}$ chia hết cho $9$
+
+c) $\overline{48*}$ chia hết cho cả $2$ và $5$
+
+**Bài 8 (Vận dụng):** Một lớp có $30$ học sinh nam và $24$ học sinh nữ. Cô giáo muốn chia đều thành các nhóm, mỗi nhóm có số nam và số nữ như nhau.
+
+a) Có thể chia được nhiều nhất bao nhiêu nhóm?
+
+b) Mỗi nhóm có bao nhiêu học sinh nam và bao nhiêu học sinh nữ?
+
+**Bài 9 (Vận dụng):** Tìm số tự nhiên $x$ nhỏ nhất khác $0$ sao cho $x \vdots 8$, $x \vdots 12$ và $x \vdots 15$.
+
+**Bài 10 (Vận dụng cao):** Tìm hai số tự nhiên $a$ và $b$ biết $a \times b = 180$ và ƯCLN$(a, b) = 6$.
+
+</div>
+
+<details style="margin-top:2rem;padding:1.25rem;background:#f0f9ff;border-radius:12px;border:2px solid #bae6fd;">
+<summary style="cursor:pointer;font-weight:700;color:#0284c7;font-size:1.1rem;user-select:none;">
+📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN
+</summary>
+
+<div style="margin-top:1.25rem;padding:1rem;background:white;border-radius:8px;color:#1e293b;line-height:1.7;">
+
+**Bài 1:**
+a) Chia hết cho $2$: $120, 246, 350$ (tận cùng là chữ số chẵn hoặc $0$).
+
+b) Chia hết cho $5$: $120, 135, 350, 405$ (tận cùng là $0$ hoặc $5$).
+
+c) Chia hết cho $3$: $120, 135, 246, 405$ (tổng chữ số chia hết cho $3$).
+
+d) Chia hết cho cả $2$ và $5$: $120, 350$ (tận cùng là $0$).
+
+---
+
+**Bài 2:**
+a) Các số nguyên tố nhỏ hơn $30$: $2, 3, 5, 7, 11, 13, 17, 19, 23, 29$.
+
+b) Số nguyên tố: $31$ và $37$ (vì $33 = 3 \times 11$, $35 = 5 \times 7$, $39 = 3 \times 13$ là hợp số).
+
+c) Hợp số: $45 = 3^2 \times 5$, $49 = 7^2$, $51 = 3 \times 17$ (còn $43$, $47$ là số nguyên tố).
+
+---
+
+**Bài 3:**
+a) $60 = 2^2 \times 3 \times 5$
+
+b) $84 = 2^2 \times 3 \times 7$
+
+c) $100 = 2^2 \times 5^2$
+
+d) $180 = 2^2 \times 3^2 \times 5$
+
+---
+
+**Bài 4:**
+a) $24 = 2^3 \times 3$; $36 = 2^2 \times 3^2$. ƯCLN = $2^2 \times 3 = 12$.
+
+b) $60 = 2^2 \times 3 \times 5$; $90 = 2 \times 3^2 \times 5$. ƯCLN = $2 \times 3 \times 5 = 30$.
+
+c) $48 = 2^4 \times 3$; $72 = 2^3 \times 3^2$; $96 = 2^5 \times 3$. ƯCLN = $2^3 \times 3 = 24$.
+
+---
+
+**Bài 5:**
+a) $12 = 2^2 \times 3$; $18 = 2 \times 3^2$. BCNN = $2^2 \times 3^2 = 36$.
+
+b) $15 = 3 \times 5$; $20 = 2^2 \times 5$. BCNN = $2^2 \times 3 \times 5 = 60$.
+
+c) $10 = 2 \times 5$; $15 = 3 \times 5$; $20 = 2^2 \times 5$. BCNN = $2^2 \times 3 \times 5 = 60$.
+
+---
+
+**Bài 6:**
+a) BCNN$(15, 20) = \frac{15 \times 20}{5} = \frac{300}{5} = 60$.
+
+b) ƯCLN$(24, 36) = \frac{24 \times 36}{72} = \frac{864}{72} = 12$.
+
+---
+
+**Bài 7:**
+a) $\overline{3*4}$ chia hết cho $3$ khi $3 + * + 4 = 7 + * \vdots 3$, suy ra $* \in \{2, 5, 8\}$.
+
+b) $\overline{5*2}$ chia hết cho $9$ khi $5 + * + 2 = 7 + * \vdots 9$, suy ra $* = 2$.
+
+c) $\overline{48*}$ chia hết cho cả $2$ và $5$ khi tận cùng là $0$, suy ra $* = 0$.
+
+---
+
+**Bài 8:**
+a) Số nhóm nhiều nhất = ƯCLN$(30, 24)$.
+
+$30 = 2 \times 3 \times 5$; $24 = 2^3 \times 3$. ƯCLN = $2 \times 3 = 6$.
+
+**Có thể chia được nhiều nhất 6 nhóm.**
+
+b) Mỗi nhóm có: $30 : 6 = 5$ học sinh nam và $24 : 6 = 4$ học sinh nữ.
+
+---
+
+**Bài 9:**
+Số cần tìm là BCNN$(8, 12, 15)$.
+
+$8 = 2^3$; $12 = 2^2 \times 3$; $15 = 3 \times 5$.
+
+BCNN$(8, 12, 15) = 2^3 \times 3 \times 5 = 120$.
+
+**Số tự nhiên $x$ cần tìm là 120.**
+
+---
+
+**Bài 10:**
+Đặt $a = 6m$, $b = 6n$ với ƯCLN$(m, n) = 1$.
+
+$a \times b = 180 \Rightarrow 6m \times 6n = 180 \Rightarrow 36mn = 180 \Rightarrow mn = 5$.
+
+Các cặp $(m, n)$ với ƯCLN$(m, n) = 1$ và $mn = 5$: $(1, 5), (5, 1)$.
+
+Vậy các cặp $(a, b)$: $(6, 30)$ hoặc $(30, 6)$.
+
+</div>
+</details>

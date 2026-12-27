@@ -1,0 +1,850 @@
+---
+import ThptLessonLayout from '../../../../layouts/ThptLessonLayout.astro';
+import { navigation } from '../../../../lib/hoc-toan/thpt/navigation';
+import QuizRenderer from '../../../../components/hoc-toan/thpt/QuizRenderer';
+import quizData from '../../../../data/hoc-toan/thpt-quiz/toan-12-chuong-1-bai-2-gtln-gtnn.json';
+
+const gradeData = navigation.find(g => g.grade === 12);
+const chapter = gradeData?.chapters.find(c => c.lessons.some(l => l.slug === 'chuong-1/bai-2-gtln-gtnn'));
+const lesson = chapter?.lessons.find(l => l.slug === 'chuong-1/bai-2-gtln-gtnn');
+
+const chips = ['📖 Lý thuyết', '✍️ Ví dụ đủ dạng', '🎯 Trắc nghiệm (10 MCQ)', '📝 Bài tập tự luận'];
+const toc = [
+  { "id": "i-dinh-nghia-gtln-gtnn", "title": "I. Định nghĩa & Ý nghĩa hình học GTLN, GTNN", "level": 2 },
+  { "id": "1-dinh-nghia", "title": "1. Định nghĩa & Điều kiện tồn tại", "level": 3 },
+  { "id": "2-do-thi-tuong-tac-jsxgraph", "title": "2. Đồ thị tương tác JSXGraph minh họa GTLN, GTNN", "level": 3 },
+  { "id": "ii-gtln-gtnn-tren-doan", "title": "II. Phương pháp & Ví dụ tìm GTLN, GTNN trên đoạn [a; b]", "level": 2 },
+  { "id": "1-phuong-phap-doan", "title": "1. Quy tắc 3 bước giải nhanh bằng đạo hàm", "level": 3 },
+  { "id": "2-vi-du-doan", "title": "2. Ví dụ mẫu trên đoạn (Đủ 6 dạng hàm số)", "level": 3 },
+  { "id": "iii-gtln-gtnn-tren-khoang", "title": "III. Tìm GTLN, GTNN trên khoảng hoặc tập xác định", "level": 2 },
+  { "id": "1-phuong-phap-khoang", "title": "1. Phương pháp Bảng biến thiên & BĐT Cô-si", "level": 3 },
+  { "id": "2-vi-du-khoang", "title": "2. Ví dụ mẫu trên khoảng (Phân thức, Mũ-Logarit, Lượng giác)", "level": 3 },
+  { "id": "iv-bai-toan-tham-so-m", "title": "IV. Bài toán chứa tham số m (Phương pháp & 3 Ví dụ từ Dễ đến Khó)", "level": 2 },
+  { "id": "1-phuong-phap-tham-so", "title": "1. Phương pháp tìm m liên quan GTLN, GTNN", "level": 3 },
+  { "id": "2-vi-du-tham-so", "title": "2. 3 Ví dụ bài toán tham số m (GTLN trên đoạn, Hàm trị tuyệt đối |f(x)|)", "level": 3 },
+  { "id": "v-ung-dung-thuc-te", "title": "V. Ứng dụng bài toán thực tế tối ưu hóa (5 Ví dụ nâng cao)", "level": 2 },
+  { "id": "bai-tap-trac-nghiem", "title": "🎯 VI. Bài tập trắc nghiệm tự luyện (10 MCQ)", "level": 2 },
+  { "id": "bai-tap-tu-luan", "title": "📝 VII. Bài tập tự luận rèn luyện tư duy (5 Bài lớn — 20 câu hỏi nhỏ)", "level": 2 }
+];
+
+const lyThuyetHtml = `<h2 id="i-dinh-nghia-gtln-gtnn">I. Định nghĩa & Ý nghĩa hình học GTLN, GTNN</h2>
+
+<h3 id="1-dinh-nghia">1. Định nghĩa & Điều kiện tồn tại</h3>
+
+<div class="content-box content-theorem">
+  <div class="content-box__title">⚡ Định nghĩa Giá trị lớn nhất (GTLN) & Giá trị nhỏ nhất (GTNN)</div>
+  <div class="content-box__body">
+    <p>Cho hàm số $y = f(x)$ xác định trên tập hợp $D$ (với $D \\subset \\mathbb{R}$):</p>
+    <ul>
+      <li>Số $M$ được gọi là <strong>giá trị lớn nhất (GTLN)</strong> của hàm số $f(x)$ trên tập $D$ nếu:
+        $$\\begin{cases} f(x) \\le M, \\quad \\forall x \\in D \\\\ \\exists x_0 \\in D \\text{ sao cho } f(x_0) = M \\end{cases}$$
+        Ký hiệu: $M = \\max_{D} f(x)$ hoặc $M = \\max_{x \\in D} f(x)$.
+      </li>
+      <li>Số $m$ được gọi là <strong>giá trị nhỏ nhất (GTNN)</strong> của hàm số $f(x)$ trên tập $D$ nếu:
+        $$\\begin{cases} f(x) \\ge m, \\quad \\forall x \\in D \\\\ \\exists x_0 \\in D \\text{ sao cho } f(x_0) = m \\end{cases}$$
+        Ký hiệu: $m = \\min_{D} f(x)$ hoặc $m = \\min_{x \\in D} f(x)$.
+      </li>
+    </ul>
+    <p>📌 <strong>Định lý Weierstrass (Sự tồn tại GTLN, GTNN):</strong> Mọi hàm số $y = f(x)$ <strong>liên tục trên một đoạn $[a; b]$</strong> đều luôn luôn tồn tại cả giá trị lớn nhất và giá trị nhỏ nhất trên đoạn $[a; b]$ đó.</p>
+  </div>
+</div>
+
+<h3 id="2-do-thi-tuong-tac-jsxgraph">2. Đồ thị tương tác JSXGraph minh họa GTLN, GTNN</h3>
+<p>Hình ảnh hình học của GTLN $M$ là tung độ của điểm cao nhất và GTNN $m$ là tung độ của điểm thấp nhất của đồ thị hàm số trên miền xét $D$.</p>
+
+<!-- JSXGraph Assets & Board 1 -->
+<div class="jxgbox-container" style="margin: 20px auto; max-width: 560px; text-align: center;">
+  <div id="jxg-board-b2-sec1" class="jxgbox" style="width: 100%; height: 350px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+  <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: GTLN M = 4 (tại x = 1 và x = -2) và GTNN m = 0 (tại x = -1 và x = 2) trên đoạn [-2; 2].</em></p>
+</div>
+
+<hr />
+
+<h2 id="ii-gtln-gtnn-tren-doan">II. Phương pháp & Ví dụ tìm GTLN, GTNN trên đoạn [a; b]</h2>
+
+<h3 id="1-phuong-phap-doan">1. Quy tắc 3 bước giải nhanh bằng đạo hàm</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Quy tắc 3 bước tìm GTLN, GTNN của hàm số liên tục trên đoạn [a; b]</div>
+  <div class="content-box__body">
+    <p>Không cần lập bảng biến thiên, ta thực hiện theo 3 bước đại số nhanh sau:</p>
+    <p><strong>Bước 1:</strong> Tính đạo hàm $f'(x)$. Tìm các điểm $x_1, x_2, ..., x_n \\in (a; b)$ làm cho $f'(x) = 0$ hoặc $f'(x)$ không xác định.</p>
+    <p><strong>Bước 2:</strong> Tính giá trị của hàm số tại 2 đầu mút và tại các điểm vừa tìm được:</p>
+    <p>$$f(a), \\quad f(b), \\quad f(x_1), \\quad f(x_2), \\quad ..., \\quad f(x_n)$$</p>
+    <p><strong>Bước 3:</strong> So sánh các giá trị đã tính ở Bước 2:</p>
+    <ul>
+      <li>Giá trị lớn nhất trong các số đó chính là $M = \\max_{[a; b]} f(x)$.</li>
+      <li>Giá trị nhỏ nhất trong các số đó chính là $m = \\min_{[a; b]} f(x)$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-vi-du-doan">2. Ví dụ mẫu trên đoạn (Đủ 6 dạng hàm số)</h3>
+
+<!-- VD 1: Hàm bậc 3 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 1 (Hàm bậc ba trên đoạn $[a; b]$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = x^3 - 3x^2 - 9x + 35$ trên đoạn $[-2; 4]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hàm số liên tục trên đoạn $[-2; 4]$.</p>
+        <p>• Đạo hàm: $y' = 3x^2 - 6x - 9 = 3(x^2 - 2x - 3) = 3(x + 1)(x - 3)$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow \\left[ \\begin{array}{l} x = -1 \\in [-2; 4] \\\\ x = 3 \\in [-2; 4] \\end{array} \\right.$.</p>
+        <p>• Tính giá trị hàm số tại các điểm cần xét:</p>
+        <p>- $y(-2) = (-2)^3 - 3(-2)^2 - 9(-2) + 35 = -8 - 12 + 18 + 35 = 33$.</p>
+        <p>- $y(4) = 4^3 - 3(4)^2 - 9(4) + 35 = 64 - 48 - 36 + 35 = 15$.</p>
+        <p>- $y(-1) = (-1)^3 - 3(-1)^2 - 9(-1) + 35 = -1 - 3 + 9 + 35 = 40$.</p>
+        <p>- $y(3) = 3^3 - 3(3)^2 - 9(3) + 35 = 27 - 27 - 27 + 35 = 8$.</p>
+        <p>• So sánh các giá trị: $40 > 33 > 15 > 8$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{[-2; 4]} y = 40$ tại $x = -1$; $\\min_{[-2; 4]} y = 8$ tại $x = 3$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 2: Hàm trùng phương -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 2 (Hàm trùng phương trên đoạn $[a; b]$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = x^4 - 4x^2 + 5$ trên đoạn $[-1; 3]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hàm số liên tục trên đoạn $[-1; 3]$.</p>
+        <p>• Đạo hàm: $y' = 4x^3 - 8x = 4x(x^2 - 2) = 0 \\Leftrightarrow \\left[ \\begin{array}{l} x = 0 \\in [-1; 3] \\\\ x = \\sqrt{2} \\in [-1; 3] \\\\ x = -\\sqrt{2} \\notin [-1; 3] \\text{ (loại)} \\end{array} \\right.$.</p>
+        <p>• Tính giá trị hàm số tại các điểm thuộc $[-1; 3]$:</p>
+        <p>- $y(-1) = (-1)^4 - 4(-1)^2 + 5 = 2$.</p>
+        <p>- $y(3) = 3^4 - 4(3)^2 + 5 = 81 - 36 + 5 = 50$.</p>
+        <p>- $y(0) = 5$.</p>
+        <p>- $y(\\sqrt{2}) = (\\sqrt{2})^4 - 4(\\sqrt{2})^2 + 5 = 4 - 8 + 5 = 1$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{[-1; 3]} y = 50$ tại $x = 3$; $\\min_{[-1; 3]} y = 1$ tại $x = \\sqrt{2}$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 3: Hàm nhất biến -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 3 (Hàm nhất biến $y = \\frac{ax+b}{cx+d}$ trên đoạn $[a; b]$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = \\frac{3x - 1}{x + 2}$ trên đoạn $[0; 4]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nghiệm mẫu số $x = -2 \\notin [0; 4]$ nên hàm số liên tục và xác định trên đoạn $[0; 4]$.</p>
+        <p>• Đạo hàm: $y' = \\frac{3(2) - (-1)(1)}{(x+2)^2} = \\frac{7}{(x+2)^2} > 0, \\forall x \\in [0; 4]$.</p>
+        <p>• Vì $y' > 0$ trên $[0; 4]$ nên hàm số đồng biến liên tục trên $[0; 4]$. Do đó GTLN và GTNN đạt tại hai đầu mút:</p>
+        <p>- GTNN $m = y(0) = \\frac{3(0) - 1}{0 + 2} = -\\frac{1}{2}$.</p>
+        <p>- GTLN $M = y(4) = \\frac{3(4) - 1}{4 + 2} = \\frac{11}{6}$.</p>
+        <p>• <em>Ghi nhớ:</em> Hàm nhất biến liên tục trên $[a; b]$ luôn đơn điệu, GTLN và GTNN luôn luôn rơi vào hai đầu mút $y(a)$ và $y(b)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 4: Hàm bậc 2 / bậc 1 -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 4 (Hàm phân thức bậc 2 / bậc 1 trên đoạn $[a; b]$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = \\frac{x^2 + 3}{x - 1}$ trên đoạn $[2; 5]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Mẫu số có nghiệm $x = 1 \\notin [2; 5]$ nên hàm số liên tục trên $[2; 5]$.</p>
+        <p>• Đạo hàm: $y' = \\frac{2x(x-1) - (x^2 + 3)(1)}{(x-1)^2} = \\frac{x^2 - 2x - 3}{(x-1)^2} = \\frac{(x+1)(x-3)}{(x-1)^2}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow \\left[ \\begin{array}{l} x = 3 \\in [2; 5] \\\\ x = -1 \\notin [2; 5] \\text{ (loại)} \\end{array} \\right.$.</p>
+        <p>• Tính giá trị tại hai đầu mút và nghiệm đạo hàm:</p>
+        <p>- $y(2) = \\frac{2^2 + 3}{2 - 1} = 7$.</p>
+        <p>- $y(5) = \\frac{5^2 + 3}{5 - 1} = \\frac{28}{4} = 7$.</p>
+        <p>- $y(3) = \\frac{3^2 + 3}{3 - 1} = \\frac{12}{2} = 6$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{[2; 5]} y = 7$ (tại $x = 2$ và $x = 5$); $\\min_{[2; 5]} y = 6$ (tại $x = 3$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 5: Hàm chứa căn -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 5 (Hàm chứa căn thức trên đoạn $[a; b]$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = x + \\sqrt{4 - x^2}$ trên đoạn $[-2; 2]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Biểu thức dưới căn $4 - x^2 \\ge 0 \\Leftrightarrow x \\in [-2; 2]$. Hàm số liên tục trên $[-2; 2]$.</p>
+        <p>• Đạo hàm trên khoảng $(-2; 2)$: $y' = 1 + \\frac{-2x}{2\\sqrt{4 - x^2}} = 1 - \\frac{x}{\\sqrt{4 - x^2}} = \\frac{\\sqrt{4 - x^2} - x}{\\sqrt{4 - x^2}}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow \\sqrt{4 - x^2} = x \\Leftrightarrow \\begin{cases} x > 0 \\\\ 4 - x^2 = x^2 \\end{cases} \\Leftrightarrow 2x^2 = 4 \\Leftrightarrow x = \\sqrt{2} \\in (-2; 2)$.</p>
+        <p>• Tính giá trị tại hai đầu mút và nghiệm đạo hàm:</p>
+        <p>- $y(-2) = -2 + \\sqrt{4 - 4} = -2$.</p>
+        <p>- $y(2) = 2 + \\sqrt{4 - 4} = 2$.</p>
+        <p>- $y(\\sqrt{2}) = \\sqrt{2} + \\sqrt{4 - 2} = \\sqrt{2} + \\sqrt{2} = 2\\sqrt{2} \\approx 2{,}83$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{[-2; 2]} y = 2\\sqrt{2}$ tại $x = \\sqrt{2}$; $\\min_{[-2; 2]} y = -2$ tại $x = -2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 6: Hàm lượng giác -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 6 (Hàm lượng giác đưa về ẩn phụ $t = \\cos x$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = \\sin^2 x - \\sqrt{3} \\cos x + 1$ trên đoạn $[0; \\pi]$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đổi $\\sin^2 x = 1 - \\cos^2 x \\Rightarrow y = (1 - \\cos^2 x) - \\sqrt{3}\\cos x + 1 = -\\cos^2 x - \\sqrt{3}\\cos x + 2$.</p>
+        <p>• Đặt ẩn phụ $t = \\cos x$. Với $x \\in [0; \\pi] \\Rightarrow t \\in [-1; 1]$.</p>
+        <p>• Bài toán trở thành tìm GTLN, GTNN của hàm bậc hai $f(t) = -t^2 - \\sqrt{3}t + 2$ trên đoạn $[-1; 1]$.</p>
+        <p>• Đạo hàm: $f'(t) = -2t - \\sqrt{3} = 0 \\Leftrightarrow t = -\\frac{\\sqrt{3}}{2} \\in [-1; 1]$.</p>
+        <p>• Tính các giá trị $f(t)$:</p>
+        <p>- $f(-1) = -(-1)^2 - \\sqrt{3}(-1) + 2 = 1 + \\sqrt{3} \\approx 2{,}73$.</p>
+        <p>- $f(1) = -(1)^2 - \\sqrt{3}(1) + 2 = 1 - \\sqrt{3} \\approx -0{,}73$.</p>
+        <p>- $f\\left(-\\frac{\\sqrt{3}}{2}\\right) = -\\left(-\\frac{\\sqrt{3}}{2}\\right)^2 - \\sqrt{3}\\left(-\\frac{\\sqrt{3}}{2}\\right) + 2 = -\\frac{3}{4} + \\frac{3}{2} + 2 = \\frac{11}{4} = 2{,}75$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{[0; \\pi]} y = \\frac{11}{4}$ (tại $\\cos x = -\\frac{\\sqrt{3}}{2} \\Leftrightarrow x = \\frac{5\\pi}{6}$); $\\min_{[0; \\pi]} y = 1 - \\sqrt{3}$ (tại $\\cos x = 1 \\Leftrightarrow x = 0$).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iii-gtln-gtnn-tren-khoang">III. Tìm GTLN, GTNN trên khoảng hoặc tập xác định</h2>
+
+<h3 id="1-phuong-phap-khoang">1. Phương pháp Bảng biến thiên & BĐT Cô-si</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Phương pháp tìm GTLN, GTNN trên khoảng (a; b) hoặc (0; +∞)</div>
+  <div class="content-box__body">
+    <p>Trường hợp xét trên khoảng $(a; b)$ không phải đoạn đóng, ta bắt buộc phải lập bảng biến thiên hoặc dùng bất đẳng thức cổ điển:</p>
+    <ul>
+      <li><strong>Phương pháp Bảng biến thiên (BBT):</strong>
+        <ul>
+          <li>Lập BBT trên khoảng $(a; b)$. Dựa vào hướng mũi tên suy ra điểm cao nhất (GTLN) và thấp nhất (GTNN).</li>
+          <li><em>Đặc biệt:</em> Nếu hàm số liên tục trên khoảng $(a; b)$ và chỉ có <strong>duy nhất 1 điểm cực trị $x_0 \\in (a; b)$</strong>:
+            <ul>
+              <li>Nếu $x_0$ là điểm cực đại $\\Rightarrow \\max_{(a; b)} f(x) = f(x_0)$.</li>
+              <li>Nếu $x_0$ là điểm cực tiểu $\\Rightarrow \\min_{(a; b)} f(x) = f(x_0)$.</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li><strong>Phương pháp Bất đẳng thức Cô-si (Cauchy):</strong>
+        $$\\text{Với } A, B > 0: \\quad A + B \\ge 2\\sqrt{AB}, \\quad \\text{Dấu '=' xảy ra } \\Leftrightarrow A = B$$
+        $$\\text{Với } A, B, C > 0: \\quad A + B + C \\ge 3\\sqrt[3]{ABC}, \\quad \\text{Dấu '=' xảy ra } \\Leftrightarrow A = B = C$$
+      </li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-vi-du-khoang">2. Ví dụ mẫu trên khoảng (Phân thức, Mũ-Logarit, Lượng giác)</h3>
+
+
+<!-- VD 7: Hàm bậc ba trên khoảng -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 7 (Hàm bậc ba trên khoảng)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất (nếu có) của hàm số $y = -x^3 + 3x + 2$ trên khoảng $(0; 3)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đạo hàm: $y' = -3x^2 + 3 = -3(x^2 - 1)$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow x = 1 \\in (0; 3)$ hoặc $x = -1 \\notin (0; 3)$.</p>
+        <p>• Lập bảng biến thiên trên khoảng $(0; 3)$:</p>
+        <p>- Khi $x$ đi từ $0$ đến $1$, $y' > 0$ nên hàm số đồng biến.</p>
+        <p>- Khi $x$ đi từ $1$ đến $3$, $y' < 0$ nên hàm số nghịch biến.</p>
+        <p>• Tại $x = 1$, $y = 4$. Tại $x \\to 0^+$, $y \\to 2$. Tại $x \\to 3^-$, $y \\to -16$.</p>
+        <p>• Từ bảng biến thiên, hàm số đạt GTLN tại $x = 1$. Tuy nhiên, hàm số không có điểm thấp nhất trên khoảng $(0; 3)$ vì $\\lim_{x \\to 3^-} y = -16$ nhưng không bao giờ đạt được giá trị $-16$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{(0; 3)} y = 4$ tại $x = 1$. Hàm số không có giá trị nhỏ nhất trên $(0; 3)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 8: Hàm nhất biến trên khoảng -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 8 (Hàm nhất biến trên khoảng)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và nhỏ nhất (nếu có) của hàm số $y = \\frac{2x - 1}{x - 2}$ trên khoảng $(2; +\\infty)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đạo hàm: $y' = \\frac{-3}{(x - 2)^2} < 0, \\forall x \\in (2; +\\infty)$.</p>
+        <p>• Suy ra hàm số nghịch biến (giảm) trên toàn bộ khoảng $(2; +\\infty)$.</p>
+        <p>• Giới hạn: $\\lim_{x \\to 2^+} y = +\\infty$ và $\\lim_{x \\to +\\infty} y = 2$.</p>
+        <p>• Bảng biến thiên cho thấy đồ thị đi từ $+\infty$ xuống sát đường tiệm cận ngang $y = 2$ nhưng không bao giờ chạm tới $2$.</p>
+        <p>• <strong>Kết luận:</strong> Hàm số không có giá trị lớn nhất và cũng không có giá trị nhỏ nhất trên khoảng $(2; +\\infty)$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 9: Phân thức -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 9 (Hàm phân thức trên khoảng $(2; +\\infty)$ — Áp dụng Bảng biến thiên)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị nhỏ nhất của hàm số $y = x + \\frac{16}{x - 2}$ trên khoảng $(2; +\\infty)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đạo hàm: $y' = 1 - \\frac{16}{(x - 2)^2} = \\frac{(x - 2)^2 - 16}{(x - 2)^2} = \\frac{x^2 - 4x - 12}{(x - 2)^2}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow x^2 - 4x - 12 = 0 \\Leftrightarrow x = 6 \\in (2; +\\infty)$ hoặc $x = -2 \\notin (2; +\\infty)$.</p>
+        <p>• Lập bảng biến thiên trên khoảng $(2; +\\infty)$:</p>
+        <p>- Khi $2 < x < 6$, $y' < 0$ nên hàm số nghịch biến.</p>
+        <p>- Khi $x > 6$, $y' > 0$ nên hàm số đồng biến.</p>
+        <p>• Tại $x = 6$, $y(6) = 6 + \\frac{16}{6 - 2} = 10$. Giới hạn $\\lim_{x \\to 2^+} y = +\\infty$ và $\\lim_{x \\to +\\infty} y = +\\infty$.</p>
+        <p>• <strong>Kết luận:</strong> Dựa vào bảng biến thiên, hàm số đạt GTNN tại điểm cực tiểu duy nhất trên khoảng. Vậy $\\min_{(2; +\\infty)} y = 10$ tại $x = 6$.</p>
+        <div style="background: white; padding: 15px; border-radius: 8px; border: 1.5px dashed #cbd5e1; overflow-x: auto; text-align: center; margin-top: 15px;">
+        <svg width="660" height="200" viewBox="0 0 660 200" xmlns="http://www.w3.org/2000/svg" style="background-color: white; font-family: 'Times New Roman', Times, serif;">
+          <rect x="0.5" y="0.5" width="659" height="199" fill="none" stroke="black" stroke-width="1"/>
+          <line x1="80" y1="0" x2="80" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="40" x2="660" y2="40" stroke="black" stroke-width="1"/>
+          <line x1="0" y1="80" x2="660" y2="80" stroke="black" stroke-width="1"/>
+          <defs><marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="black" /></marker></defs>
+          <text x="40" y="25" text-anchor="middle" font-size="18" font-style="italic">x</text>
+          <text x="40" y="65" text-anchor="middle" font-size="18" font-style="italic">y'</text>
+          <text x="40" y="145" text-anchor="middle" font-size="18" font-style="italic">y</text>
+          <text x="105" y="25" text-anchor="middle" font-size="18">2</text>
+          <text x="635" y="25" text-anchor="middle" font-size="18">+\\infty</text>
+          
+          <text x="370" y="25" text-anchor="middle" font-size="18">6</text>
+
+          <line x1="102.5" y1="40" x2="102.5" y2="200" stroke="black" stroke-width="1"/>
+          <line x1="107.5" y1="40" x2="107.5" y2="200" stroke="black" stroke-width="1"/>
+
+          <line x1="370" y1="40" x2="370" y2="80" stroke="black" stroke-width="0.8" stroke-dasharray="2,2"/>
+
+          <text x="370" y="65" text-anchor="middle" font-size="18">0</text>
+
+          <text x="237.5" y="65" text-anchor="middle" font-size="18">-</text>
+          <text x="502.5" y="65" text-anchor="middle" font-size="18">+</text>
+
+          <text x="125" y="105" text-anchor="middle" font-size="18">+\\infty</text>
+          <text x="370" y="185" text-anchor="middle" font-size="18">10</text>
+          <text x="635" y="105" text-anchor="middle" font-size="18">+\\infty</text>
+
+          <line x1="145" y1="115" x2="340" y2="175" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <line x1="400" y1="175" x2="615" y2="115" stroke="black" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </svg>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 10: Mũ logarit -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 10 (Hàm logarit $y = \\frac{\\ln x}{x}$ trên khoảng $(0; +\\infty)$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất của hàm số $y = \\frac{\\ln x}{x}$ trên khoảng $(0; +\\infty)$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $D = (0; +\\infty)$.</p>
+        <p>• Tính đạo hàm: $y' = \\frac{\\left(\\frac{1}{x}\\right) \\cdot x - \\ln x \\cdot 1}{x^2} = \\frac{1 - \\ln x}{x^2}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow 1 - \\ln x = 0 \\Leftrightarrow \\ln x = 1 \\Leftrightarrow x = e \\approx 2{,}718$.</p>
+        <p>• Lập bảng xét dấu $y'$: Khi $0 < x < e \\Rightarrow y' > 0$; khi $x > e \\Rightarrow y' < 0$.</p>
+        <p>• Vì $x = e$ là điểm cực đại duy nhất trên khoảng $(0; +\\infty)$ nên hàm số đạt GTLN tại $x = e$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{(0; +\\infty)} y = y(e) = \\frac{\\ln e}{e} = \\frac{1}{e} \\approx 0{,}368$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 11: Hàm chứa căn -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 11 (Hàm tổng hai căn thức $y = \\sqrt{x - 1} + \\sqrt{5 - x}$)</div>
+  <div class="content-box__body">
+    <p>Tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = \\sqrt{x - 1} + \\sqrt{5 - x}$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $\\begin{cases} x - 1 \\ge 0 \\\\ 5 - x \\ge 0 \\end{cases} \\Leftrightarrow 1 \\le x \\le 5 \\Rightarrow D = [1; 5]$.</p>
+        <p>• Đạo hàm trên khoảng $(1; 5)$: $y' = \\frac{1}{2\\sqrt{x - 1}} - \\frac{1}{2\\sqrt{5 - x}} = \\frac{\\sqrt{5 - x} - \\sqrt{x - 1}}{2\\sqrt{x - 1}\\sqrt{5 - x}}$.</p>
+        <p>• Cho $y' = 0 \\Leftrightarrow \\sqrt{5 - x} = \\sqrt{x - 1} \\Leftrightarrow 5 - x = x - 1 \\Leftrightarrow 2x = 6 \\Leftrightarrow x = 3 \\in (1; 5)$.</p>
+        <p>• Tính giá trị tại các điểm:</p>
+        <p>- $y(1) = \\sqrt{0} + \\sqrt{4} = 2$.</p>
+        <p>- $y(5) = \\sqrt{4} + \\sqrt{0} = 2$.</p>
+        <p>- $y(3) = \\sqrt{2} + \\sqrt{2} = 2\\sqrt{2} \\approx 2{,}83$.</p>
+        <p>• <strong>Kết luận:</strong> $\\max_{[1; 5]} y = 2\\sqrt{2}$ tại $x = 3$; $\\min_{[1; 5]} y = 2$ tại $x = 1$ hoặc $x = 5$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="iv-bai-toan-tham-so-m">IV. Bài toán chứa tham số m (Phương pháp & 3 Ví dụ từ Dễ đến Khó)</h2>
+
+<h3 id="1-phuong-phap-tham-so">1. Phương pháp tìm m liên quan GTLN, GTNN</h3>
+
+<div class="content-box content-method">
+  <div class="content-box__title">📌 Các dạng bài toán tham số m thường gặp trong đề thi</div>
+  <div class="content-box__body">
+    <p><strong>Dạng 1: Cho trước giá trị $\\max f(x) = K$ hoặc $\\min f(x) = K$ trên $[a; b]$</strong></p>
+    <ul>
+      <li>Tính $f'(x)$, tìm các nghiệm $x_i \\in (a; b)$.</li>
+      <li>Tính các giá trị $f(a), f(b), f(x_i)$ (biểu diễn theo $m$).</li>
+      <li>Xác định số lớn nhất/nhỏ nhất theo $m$ và cho bằng $K$ để tìm $m$.</li>
+    </ul>
+
+    <p><strong>Dạng 2: Cô lập tham số $m$</strong></p>
+    <ul>
+      <li>Bất phương trình $m \\ge f(x), \\forall x \\in D \\Leftrightarrow m \\ge \\max_{D} f(x)$.</li>
+      <li>Bất phương trình $m \\le f(x), \\forall x \\in D \\Leftrightarrow m \\le \\min_{D} f(x)$.</li>
+    </ul>
+
+    <p><strong>Dạng 3: GTLN của hàm chứa dấu giá trị tuyệt đối $g(x) = |f(x)|$ trên $[a; b]$</strong></p>
+    <ul>
+      <li>Giả sử $M = \\max_{[a; b]} f(x)$ và $m = \\min_{[a; b]} f(x)$.</li>
+      <li>Công thức nhanh: $\\max_{[a; b]} |f(x)| = \\max \\{ |M|, |m| \\} = \\frac{|M + m| + |M - m|}{2}$.</li>
+    </ul>
+  </div>
+</div>
+
+<h3 id="2-vi-du-tham-so">2. 3 Ví dụ bài toán tham số m (GTLN trên đoạn, Hàm trị tuyệt đối |f(x)|)</h3>
+
+<!-- VD 12: Tham số m hàm bậc 3 (Mức Dễ) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 12 (Mức độ Dễ — Tìm m để GTNN trên đoạn [0; 2] bằng 5)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các giá trị thực của tham số $m$ để giá trị nhỏ nhất của hàm số $y = x^3 - 3x + m$ trên đoạn $[0; 2]$ bằng $5$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Hàm số liên tục trên $[0; 2]$. Đạo hàm $y' = 3x^2 - 3 = 3(x^2 - 1) = 0 \\Leftrightarrow x = 1 \\in [0; 2]$ (nghiệm $x = -1 \\notin [0; 2]$).</p>
+        <p>• Tính giá trị hàm số theo $m$ tại các điểm:</p>
+        <p>- $y(0) = m$.</p>
+        <p>- $y(2) = 2^3 - 3(2) + m = m + 2$.</p>
+        <p>- $y(1) = 1^3 - 3(1) + m = m - 2$.</p>
+        <p>• So sánh các giá trị: $m - 2 < m < m + 2$. Do đó $\\min_{[0; 2]} y = m - 2$.</p>
+        <p>• Theo đề bài: $\\min_{[0; 2]} y = 5 \\Leftrightarrow m - 2 = 5 \\Leftrightarrow m = 7$.</p>
+        <p>• <strong>Kết luận:</strong> $m = 7$ là giá trị duy nhất cần tìm.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 13: Tham số m hàm nhất biến (Mức TB) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 13 (Mức độ Trung bình — Tìm m để GTLN của hàm nhất biến trên [0; 1] bằng 2)</div>
+  <div class="content-box__body">
+    <p>Tìm tất cả các giá trị của tham số $m \\ne 1$ để giá trị lớn nhất của hàm số $y = \\frac{x + m}{x + 1}$ trên đoạn $[0; 1]$ bằng $2$.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Nghiệm mẫu $x = -1 \\notin [0; 1]$ nên hàm số liên tục trên $[0; 1]$.</p>
+        <p>• Đạo hàm: $y' = \\frac{1 - m}{(x+1)^2}$. Vì $m \\ne 1 \\Rightarrow y' \\ne 0, \\forall x \\in [0; 1]$.</p>
+        <p>• Do hàm số đơn điệu liên tục trên $[0; 1]$ nên GTLN chỉ có thể đạt tại $x = 0$ hoặc $x = 1$:</p>
+        <p>- $y(0) = m$.</p>
+        <p>- $y(1) = \\frac{1 + m}{2}$.</p>
+        <p>• Xét 2 trường hợp đơn điệu:</p>
+        <p>1) Nếu $1 - m > 0 \\Leftrightarrow m < 1$: Hàm số đồng biến $\\Rightarrow \\max_{[0; 1]} y = y(1) = \\frac{1+m}{2} = 2 \\Leftrightarrow 1 + m = 4 \\Leftrightarrow m = 3$ (loại vì $m < 1$).</p>
+        <p>2) Nếu $1 - m < 0 \\Leftrightarrow m > 1$: Hàm số nghịch biến $\\Rightarrow \\max_{[0; 1]} y = y(0) = m = 2$ (thỏa mãn $m > 1$).</p>
+        <p>• <strong>Kết luận:</strong> $m = 2$ là giá trị thỏa mãn bài toán.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- VD 14: Tham số m hàm trị tuyệt đối (Mức Khó) -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 14 (Mức độ Khó — GTLN của hàm chứa dấu trị tuyệt đối $y = |x^3 - 3x + m|$)</div>
+  <div class="content-box__body">
+    <p>Tìm tham số $m$ để giá trị lớn nhất của hàm số $y = |x^3 - 3x + m|$ trên đoạn $[0; 2]$ đạt giá trị nhỏ nhất.</p>
+
+    <!-- JSXGraph Board 2 -->
+    <div class="jxgbox-container" style="margin: 16px auto; max-width: 500px; text-align: center;">
+      <div id="jxg-board-b2-sec2" class="jxgbox" style="width: 100%; height: 320px; border-radius: 12px; border: 2px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.12);"></div>
+      <p style="font-size: 0.82rem; color: #64748b; margin-top: 6px;">💡 <em>Đồ thị tương tác JSXGraph: Minh họa phép lật đồ thị trị tuyệt đối y = |f(x)|.</em></p>
+    </div>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Xét hàm số không chứa trị tuyệt đối $f(x) = x^3 - 3x + m$ trên $[0; 2]$.</p>
+        <p>• Đạo hàm $f'(x) = 3x^2 - 3 = 0 \\Leftrightarrow x = 1 \\in [0; 2]$.</p>
+        <p>• Giá trị tại các điểm: $f(0) = m$, $f(1) = m - 2$, $f(2) = m + 2$.</p>
+        <p>• Nhận xét: Với mọi $x \\in [0; 2]$ ta có $m - 2 \\le f(x) \\le m + 2$.</p>
+        <p>• Do đó $M = \\max_{[0; 2]} f(x) = m + 2$ và $m_0 = \\min_{[0; 2]} f(x) = m - 2$.</p>
+        <p>• GTLN của hàm số $y = |f(x)|$ trên $[0; 2]$ là:</p>
+        <p>$$K(m) = \\max_{[0; 2]} |f(x)| = \\max \\{ |m + 2|, |m - 2| \\}$$</p>
+        <p>• Áp dụng bất đẳng thức $\\max \\{ |A|, |B| \\} \\ge \\frac{|A + B|}{2}$:</p>
+        <p>$$K(m) \\ge \\frac{|(m + 2) + (-(m - 2))|}{2} = \\frac{|(m+2) + (2-m)|}{2} \\ge \\frac{|(m+2) + (2-m)|}{2} = \\frac{4}{2} = 2$$</p>
+        <p>• Dấu '=' xảy ra khi $|m + 2| = |m - 2| \\Leftrightarrow (m + 2)^2 = (m - 2)^2 \\Leftrightarrow 4m = -4m \\Leftrightarrow m = 0$.</p>
+        <p>• Khi $m = 0$, $\\max_{[0; 2]} |x^3 - 3x| = \\max \\{ |2|, |-2| \\} = 2$.</p>
+        <p>• <strong>Kết luận:</strong> $m = 0$ làm cho GTLN của $y = |x^3 - 3x + m|$ đạt giá trị nhỏ nhất bằng $2$.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<hr />
+
+<h2 id="v-ung-dung-thuc-te">V. Ứng dụng bài toán thực tế tối ưu hóa (5 Ví dụ nâng cao)</h2>
+
+<!-- Ví dụ 15: Hộp quà tối ưu -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 15 (Kinh tế — Tối ưu diện tích bìa làm hộp quà không nắp)</div>
+  <div class="content-box__body">
+    <p>Một công ty bao bì sản xuất hộp quà có dạng hình hộp chữ nhật không nắp có thể tích cố định $V = 500$ cm³, đáy là hình vuông cạnh $x$ (cm), chiều cao $h$ (cm). Tìm độ dài cạnh đáy $x$ để tổng diện tích bìa bìa carton dùng làm hộp là nhỏ nhất nhằm tiết kiệm chi phí sản xuất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Biểu thức thể tích: $V = x^2 h = 500 \\Rightarrow h = \\frac{500}{x^2}$ ($x > 0$).</p>
+        <p>• Diện tích bìa carton dùng làm hộp không nắp (1 đáy + 4 mặt bên):</p>
+        <p>$$S(x) = S_{\\text{đáy}} + S_{xq} = x^2 + 4xh = x^2 + 4x\\left(\\frac{500}{x^2}\\right) = x^2 + \\frac{2000}{x} \\quad (x > 0)$$</p>
+        <p>• Tính đạo hàm: $S'(x) = 2x - \\frac{2000}{x^2} = \\frac{2x^3 - 2000}{x^2}$.</p>
+        <p>• Cho $S'(x) = 0 \\Leftrightarrow 2x^3 - 2000 = 0 \\Leftrightarrow x^3 = 1000 \\Leftrightarrow x = 10$ cm.</p>
+        <p>• Bảng biến thiên cho thấy $S'(x) < 0$ với $0 < x < 10$ và $S'(x) > 0$ với $x > 10$. Do đó $S(x)$ đạt GTNN tại $x = 10$ cm.</p>
+        <p>• <strong>Kết luận:</strong> Độ dài cạnh đáy $x = 10$ cm (chiều cao $h = 5$ cm) sẽ tiết kiệm bìa nhất với diện tích tối thiểu $S_{min} = 300$ cm².</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 16: Vận tải biển -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 16 (Giao thông — Vận tốc tàu thủy tối ưu chi phí hành trình)</div>
+  <div class="content-box__body">
+    <p>Một tàu vận tải chạy dịch vụ trên sông dài $120$ km với vận tốc không đổi $v$ (km/h) ($v > 0$). Chi phí nhiên liệu tính theo giờ tỉ lệ thuận với bình phương vận tốc: $F(v) = 3v^2$ (nghìn đồng/giờ). Các chi phí cố định khác (khấu hao, lương thuyền viên) là $1200$ nghìn đồng cho mỗi giờ chạy. Xác định vận tốc $v$ để tổng chi phí cho toàn bộ chuyến đi là nhỏ nhất.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Thời gian đi hết chuyến đường $120$ km là: $t = \\frac{120}{v}$ (giờ).</p>
+        <p>• Chi phí cho 1 giờ hoạt động: $C_{1h}(v) = 3v^2 + 1200$ (nghìn đồng/giờ).</p>
+        <p>• Tổng chi phí toàn bộ hành trình $120$ km:</p>
+        <p>$$T(v) = C_{1h}(v) \\cdot t = (3v^2 + 1200) \\cdot \\frac{120}{v} = 360v + \\frac{144000}{v} \\quad (v > 0)$$</p>
+        <p>• Áp dụng BĐT Cô-si cho 2 số dương $360v$ và $\\frac{144000}{v}$:</p>
+        <p>$$T(v) \\ge 2\\sqrt{360v \\cdot \\frac{144000}{v}} = 2\\sqrt{51840000} = 2 \\cdot 7200 = 14400 \\text{ (nghìn đồng)}$$</p>
+        <p>• Dấu '=' xảy ra khi $360v = \\frac{144000}{v} \\Leftrightarrow v^2 = 400 \\Leftrightarrow v = 20$ km/h.</p>
+        <p>• <strong>Kết luận:</strong> Tàu nên vận hành với vận tốc $v = 20$ km/h để tổng chi phí nhỏ nhất là $14{,}4$ triệu đồng ($14.400.000$ VNĐ).</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 17: Cửa sổ lấy sáng -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 17 (Architectural Design — Cửa sổ hình chữ nhật gắn nửa hình tròn có diện tích lớn nhất)</div>
+  <div class="content-box__body">
+    <p>Một cửa sổ có thiết kế gồm một hình chữ nhật phía dưới và một nửa hình tròn phía trên. Biết tổng chu vi của khung cửa sổ là $P = 6$ m cố định. Tìm bán kính $r$ của nửa hình tròn phía trên để diện tích toàn bộ cửa sổ là lớn nhất (lấy sáng tối đa).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Gọi $r > 0$ là bán kính của nửa hình tròn (mét) $\\Rightarrow$ chiều ngang hình chữ nhật là $2r$. Gọi $h > 0$ là chiều cao hình chữ nhật.</p>
+        <p>• Chu vi khung cửa (1 đáy dưới + 2 cạnh bên + cung tròn nửa chu vi $\\pi r$):</p>
+        <p>$$P = 2r + 2h + \\pi r = 6 \\Rightarrow 2h = 6 - (2 + \\pi)r \\Rightarrow h = 3 - \\frac{2 + \\pi}{2}r$$</p>
+        <p>• Diện tích toàn bộ cửa sổ (diện tích hình chữ nhật + diện tích nửa hình tròn):</p>
+        <p>$$S(r) = 2r \\cdot h + \\frac{1}{2}\\pi r^2 = 2r\\left(3 - \\frac{2+\\pi}{2}r\\right) + \\frac{\\pi r^2}{2} = 6r - (2+\\pi)r^2 + \\frac{\\pi r^2}{2} = 6r - \\left(2 + \\frac{\\pi}{2}\\right)r^2$$</p>
+        <p>• Đạo hàm $S'(r) = 6 - 2\\left(2 + \\frac{\\pi}{2}\\right)r = 6 - (4 + \\pi)r = 0 \\Leftrightarrow r = \\frac{6}{4 + \\pi} \\approx 0{,}84$ m.</p>
+        <p>• Vì $S''(r) = -(4 + \\pi) < 0$ nên $S(r)$ đạt GTLN tại $r = \\frac{6}{4 + \\pi}$ m.</p>
+        <p>• <strong>Kết luận:</strong> Bán kính nửa hình tròn $r = \\frac{6}{4 + \\pi} \\approx 0{,}84$ m sẽ cho diện tích lấy sáng lớn nhất.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 18: Mương nước hình thang -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 18 (Xây dựng — Thể tích mương dẫn nước hình thang cân lớn nhất)</div>
+  <div class="content-box__body">
+    <p>Một mương dẫn nước bằng bê tông có mặt cắt ngang là một hình thang cân không nắp được ghép từ 3 tấm bê tông phẳng có cùng chiều rộng $a = 2$ m. Gọi $\\theta$ là góc nghiêng giữa tấm bên và phương nằm ngang ($0 < \\theta < \\frac{\\pi}{2}$). Tìm góc $\\theta$ để diện tích mặt cắt ngang của mương đạt giá trị lớn nhất (lưu lượng nước chảy qua tối đa).</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Đáy nhỏ hình thang $b = 2$ m, tấm bên nghiêng góc $\\theta \\Rightarrow$ chiều cao hình thang $h = 2\\sin\\theta$, phần mở rộng mỗi bên đáy lớn là $2\\cos\\theta$.</p>
+        <p>• Đáy lớn hình thang $B = 2 + 4\\cos\\theta$.</p>
+        <p>• Diện tích mặt cắt ngang hình thang:</p>
+        <p>$$S(\\theta) = \\frac{b + B}{2} \\cdot h = \\frac{2 + (2 + 4\\cos\\theta)}{2} \\cdot (2\\sin\\theta) = (2 + 2\\cos\\theta)(2\\sin\\theta) = 4\\sin\\theta(1 + \\cos\\theta)$$</p>
+        <p>• Đặt $t = \\cos\\theta \\Rightarrow \\sin\\theta = \\sqrt{1 - t^2}$ với $t \\in (0; 1)$.</p>
+        <p>• Ta xét $S^2 = 16(1 - t^2)(1 + t)^2 = 16(1 - t)(1 + t)^3$. Đạo hàm $f(t) = (1 - t)(1 + t)^3$ trên $(0; 1)$:</p>
+        <p>$$f'(t) = -(1 + t)^3 + 3(1 - t)(1 + t)^2 = (1 + t)^2 [-1 - t + 3 - 3t] = (1 + t)^2 (2 - 4t) = 0 \\Leftrightarrow t = \\frac{1}{2}$$</p>
+        <p>• Vì $t = \\cos\\theta = \\frac{1}{2} \\Rightarrow \\theta = \\frac{\\pi}{3} = 60^\\circ$.</p>
+        <p>• <strong>Kết luận:</strong> Góc nghiêng tấm bên $\\theta = 60^\\circ$ sẽ cho diện tích mặt cắt lớn nhất $S_{max} = 3\\sqrt{3} \\approx 5{,}20$ m².</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Ví dụ 19: Y học Nồng độ thuốc -->
+<div class="content-box content-example">
+  <div class="content-box__title">🔍 Ví dụ 19 (Y học & Dược học — Thời điểm nồng độ thuốc trong máu đạt đỉnh cao nhất)</div>
+  <div class="content-box__body">
+    <p>Sau khi tiêm một liều thuốc vào bắp tay của bệnh nhân, nồng độ thuốc trong máu $C(t)$ (đơn vị: mg/L) sau $t$ giờ được mô hình hóa bởi hàm số $C(t) = \\frac{0{,}6t}{t^2 + 4}$ ($t \\ge 0$). Xác định thời điểm $t$ sau khi tiêm để nồng độ thuốc trong máu bệnh nhân đạt mức cao nhất và tìm nồng độ đỉnh đó.</p>
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p>• Tập xác định: $t \\in [0; +\\infty)$.</p>
+        <p>• Đạo hàm nồng độ thuốc theo thời gian:</p>
+        <p>$$C'(t) = \\frac{0{,}6(t^2 + 4) - 0{,}6t(2t)}{(t^2 + 4)^2} = \\frac{0{,}6(4 - t^2)}{(t^2 + 4)^2}$$</p>
+        <p>• Cho $C'(t) = 0 \\Leftrightarrow 4 - t^2 = 0 \\Leftrightarrow t = 2$ giờ (do $t \\ge 0$).</p>
+        <p>• Lập bảng xét dấu $C'(t)$: Khi $0 \\le t < 2 \\Rightarrow C'(t) > 0$; khi $t > 2 \\Rightarrow C'(t) < 0$.</p>
+        <p>• Do đó $C(t)$ đạt GTLN tại điểm cực đại duy nhất $t = 2$ giờ.</p>
+        <p>• Nồng độ thuốc cao nhất trong máu là: $C_{max} = C(2) = \\frac{0{,}6(2)}{2^2 + 4} = \\frac{1{,}2}{8} = 0{,}15$ mg/L.</p>
+        <p>• <strong>Kết luận:</strong> Sau khi tiêm $2$ giờ, nồng độ thuốc trong máu bệnh nhân đạt mức cao nhất là $0{,}15$ mg/L.</p>
+      </div>
+    </details>
+  </div>
+</div>`;
+
+const tuLuanHtml = `
+<hr />
+<h2 id="bai-tap-tu-luan">📝 VII. Bài tập tự luận rèn luyện tư duy (5 Bài lớn — 20 câu hỏi nhỏ)</h2>
+<div class="content-box content-tuluan">
+  <div class="content-tuluan__header">
+    <span class="tuluan-icon">📝</span>
+    <span class="tuluan-title">Bài tập tự luận GTLN & GTNN Nâng cao tư duy (5 Bài lớn — 20 câu hỏi nhỏ)</span>
+  </div>
+  <div class="content-tuluan__body">
+
+    <!-- BÀI 1 -->
+    <p><strong>Bài 1 (Tìm GTLN, GTNN trên đoạn).</strong> Tìm giá trị lớn nhất và giá trị nhỏ nhất của các hàm số sau trên các đoạn chỉ ra:</p>
+    <p>a) $y = x^3 - 3x + 5$ trên đoạn $[0; 2]$.</p>
+    <p>b) $y = x^4 - 2x^2 + 3$ trên đoạn $[-2; 3]$.</p>
+    <p>c) $y = \\frac{2x - 1}{x + 1}$ trên đoạn $[0; 3]$.</p>
+    <p>d) $y = \\frac{x^2 - 3x + 3}{x - 1}$ trên đoạn $[2; 4]$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 1</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $y' = 3x^2 - 3 = 0 \\Leftrightarrow x = 1 \\in [0; 2]$. $y(0) = 5, y(1) = 3, y(2) = 7$. Kết luận: $\\max_{[0; 2]} y = 7$ (tại $x = 2$); $\\min_{[0; 2]} y = 3$ (tại $x = 1$).</p>
+        <p><strong>b)</strong> $y' = 4x^3 - 4x = 4x(x^2 - 1) = 0 \\Leftrightarrow x = 0, x = \\pm 1 \\in [-2; 3]$. $y(-2) = 11, y(-1) = 2, y(0) = 3, y(1) = 2, y(3) = 66$. Kết luận: $\\max_{[-2; 3]} y = 66$ (tại $x = 3$); $\\min_{[-2; 3]} y = 2$ (tại $x = \\pm 1$).</p>
+        <p><strong>c)</strong> $y' = \\frac{3}{(x+1)^2} > 0, \\forall x \\in [0; 3] \\Rightarrow$ hàm đồng biến. $\\max_{[0; 3]} y = y(3) = \\frac{5}{4}$; $\\min_{[0; 3]} y = y(0) = -1$.</p>
+        <p><strong>d)</strong> $y' = \\frac{x^2 - 2x}{(x-1)^2} = 0 \\Leftrightarrow x = 2 \\in [2; 4]$ (nghiệm $x = 0 \\notin [2; 4]$). $y(2) = 1, y(4) = \\frac{7}{3} \\approx 2{,}33$. Kết luận: $\\max_{[2; 4]} y = \\frac{7}{3}$ (tại $x = 4$); $\\min_{[2; 4]} y = 1$ (tại $x = 2$).</p>
+      </div>
+    </details>
+
+    <!-- BÀI 2 -->
+    <p><strong>Bài 2 (Tìm GTLN, GTNN trên khoảng hoặc miền xác định).</strong> Tìm GTLN và GTNN của các hàm số sau:</p>
+    <p>a) $y = x + \\frac{4}{x}$ trên khoảng $(0; +\\infty)$.</p>
+    <p>b) $y = \\sqrt{16 - x^2}$ trên đoạn $[-4; 4]$.</p>
+    <p>c) $y = x + \\sqrt{4 - x^2}$.</p>
+    <p>d) $y = \\sin x + \\cos x$.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 2</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> BĐT Cô-si: $x + \\frac{4}{x} \\ge 2\\sqrt{4} = 4$. Dấu '=' khi $x = 2$. Kết luận: $\\min_{(0; +\\infty)} y = 4$.</p>
+        <p><strong>b)</strong> $0 \\le 16 - x^2 \\le 16 \\Rightarrow 0 \\le \\sqrt{16 - x^2} \\le 4$. Kết luận: $\\max y = 4$ (tại $x = 0$); $\\min y = 0$ (tại $x = \\pm 4$).</p>
+        <p><strong>c)</strong> TXĐ $[-2; 2]$. $y' = 1 - \\frac{x}{\\sqrt{4-x^2}} = 0 \\Leftrightarrow x = \\sqrt{2}$. $y(-2) = -2, y(2) = 2, y(\\sqrt{2}) = 2\\sqrt{2}$. Kết luận: $\\max y = 2\\sqrt{2}$ (tại $x = \\sqrt{2}$); $\\min y = -2$ (tại $x = -2$).</p>
+        <p><strong>d)</strong> $y = \\sqrt{2}\\sin\\left(x + \\frac{\\pi}{4}\\right) \\Rightarrow -\\sqrt{2} \\le y \\le \\sqrt{2}$. Kết luận: $\\max y = \\sqrt{2}$, $\\min y = -\\sqrt{2}$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 3 -->
+    <p><strong>Bài 3 (Bài toán chứa tham số m).</strong></p>
+    <p>a) Tìm $m$ để giá trị nhỏ nhất của $y = x^3 - 3x + m$ trên $[0; 2]$ bằng $10$.</p>
+    <p>b) Tìm $m$ để giá trị lớn nhất của $y = \\frac{mx + 1}{x + m}$ trên $[0; 2]$ bằng $3$.</p>
+    <p>c) Tìm $m$ để giá trị lớn nhất của hàm số $y = |x^2 - 4x + m|$ trên đoạn $[0; 3]$ đạt giá trị nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 3</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> $\\min_{[0; 2]} y = y(1) = m - 2 = 10 \\Leftrightarrow m = 12$.</p>
+        <p><strong>b)</strong> $y' = \\frac{m^2 - 1}{(x+m)^2}$. GTLN đạt tại đầu mút: $\\max \\left\\{ m, \\frac{2m+1}{m+2} \\right\\} = 3$. Nếu $m > 1 \\Rightarrow m = 3$. Nếu $m < -1 \\Rightarrow \\frac{2m+1}{m+2} = 3 \\Leftrightarrow 2m+1 = 3m+6 \\Leftrightarrow m = -5$. Thỏa mãn $m \\in \\{-5; 3\\}$.</p>
+        <p><strong>c)</strong> Biểu thức $f(x) = x^2 - 4x + m$ có đỉnh $x = 2 \\in [0; 3]$. $f(0) = m, f(2) = m - 4, f(3) = m - 3$. $\\max f = m, \\min f = m - 4$. $\\max |f(x)| = \\max \\{ |m|, |m-4| \\} \\ge \\frac{|m + (4-m)|}{2} = 2$. Dấu '=' khi $|m| = |m-4| \\Leftrightarrow m = 2$.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 4 -->
+    <p><strong>Bài 4 (Ứng dụng thực tế tối ưu hóa kích thước & chi phí).</strong></p>
+    <p>a) Một mảnh đất hình chữ nhật có diện tích $900$ m². Muốn rào xung quanh mảnh đất này thì chiều dài và chiều rộng bằng bao nhiêu để độ dài hàng rào là ngắn nhất?</p>
+    <p>b) Một nhà máy cần sản xuất lon nước giải khát hình trụ nắp kín có thể tích $V = 500\\pi$ cm³. Tìm bán kính đáy $r$ và chiều cao $h$ để lượng nhôm dùng làm lon là nhỏ nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 4</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Chu vi $P = 2\\left(x + \\frac{900}{x}\\right) \\ge 2 \\cdot 2\\sqrt{900} = 120$ m. Dấu '=' khi $x = 30$ m. Cạnh bằng $30$ m (hình vuông).</p>
+        <p><strong>b)</strong> $V = \\pi r^2 h = 500\\pi \\Rightarrow h = \\frac{500}{r^2}$. Diện tích toàn phần lon nắp kín: $S(r) = 2\\pi r^2 + 2\\pi rh = 2\\pi r^2 + \\frac{1000\\pi}{r}$. $S'(r) = 4\\pi r - \\frac{1000\\pi}{r^2} = 0 \\Leftrightarrow r^3 = 250 \\Leftrightarrow r = \\sqrt[3]{250} = 5\\sqrt[3]{2} \\approx 6{,}3$ cm. Chiều cao $h = 2r = 10\\sqrt[3]{2} \\approx 12{,}6$ cm.</p>
+      </div>
+    </details>
+
+    <!-- BÀI 5 -->
+    <p><strong>Bài 5 (Ứng dụng thực tế tối ưu hóa vận tải & dược học).</strong></p>
+    <p>a) Chi phí nhiên liệu của một xe khách chạy trên cao tốc dài $240$ km là $F(v) = \\frac{v^2}{150} + 20$ (nghìn đồng/giờ). Khấu hao cố định là $130$ nghìn đồng/giờ. Tìm vận tốc $v$ để tổng chi phí chuyến đi là nhỏ nhất.</p>
+    <p>b) Nồng độ một loại hóa chất xử lý vi khuẩn trong nước sau $t$ phút là $N(t) = \\frac{4t}{t^2 + 9}$ (mg/L). Tìm thời điểm $t$ mà nồng độ hóa chất đạt giá trị cao nhất.</p>
+
+    <details class="content-loigiai">
+      <summary class="content-loigiai__toggle">
+        <span class="loigiai-icon">💡</span><span>Xem lời giải Bài 5</span>
+        <svg class="loigiai-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </summary>
+      <div class="content-loigiai__body">
+        <p><strong>a)</strong> Thời gian $t = \\frac{240}{v}$. Tổng chi phí $C(v) = \\left(\\frac{v^2}{150} + 150\\right)\\frac{240}{v} = \\frac{8v}{5} + \\frac{36000}{v} \\ge 2\\sqrt{\\frac{8v}{5} \\cdot \\frac{36000}{v}} = 2\\sqrt{57600} = 480$ nghìn đồng. Dấu '=' khi $\\frac{8v}{5} = \\frac{36000}{v} \\Leftrightarrow 8v^2 = 180000 \\Leftrightarrow v^2 = 22500 \\Leftrightarrow v = 150$ km/h.</p>
+        <p><strong>b)</strong> $N'(t) = \\frac{4(9 - t^2)}{(t^2 + 9)^2} = 0 \\Leftrightarrow t = 3$ phút. Nồng độ đạt đỉnh lớn nhất $N(3) = \\frac{12}{18} = \\frac{2}{3}$ mg/L sau $3$ phút.</p>
+      </div>
+    </details>
+  </div>
+</div>
+`;
+---
+
+<ThptLessonLayout hasJsxGraph={true}
+  title={lesson?.title || 'Bài 2: Giá trị lớn nhất và giá trị nhỏ nhất của hàm số'}
+  description={`Lý thuyết chi tiết và bài tập có lời giải ${lesson?.title || 'Giá trị lớn nhất và giá trị nhỏ nhất của hàm số'} — SGK Toán 12 Kết nối tri thức.`}
+  grade={12}
+  chapterLabel={chapter?.title || 'Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số'}
+  activeSlug="chuong-1/bai-2-gtln-gtnn"
+  heroFrom="#7f1d1d"
+  heroTo="#991b1b"
+  heroAccent="#fca5a5"
+  chips={chips}
+  toc={toc}
+>
+  <Fragment slot="ly-thuyet">
+    <div set:html={lyThuyetHtml} />
+
+    <h2 id="bai-tap-trac-nghiem">🎯 VI. Bài tập trắc nghiệm tự luyện</h2>
+    <p>Làm 10 câu hỏi trắc nghiệm tuyển chọn về Giá trị lớn nhất và Giá trị nhỏ nhất dưới đây để kiểm tra năng lực. Hệ thống sẽ hiển thị kết quả và lời giải chi tiết ngay khi bạn chọn đáp án.</p>
+    {quizData && quizData.length > 0 && (
+      <QuizRenderer client:load items={quizData as any} />
+    )}
+    <div set:html={tuLuanHtml} />
+
+    
+
+
+    <div class="lmdx-quiz-cta" id="quizCTA">
+      <div class="quiz-cta-icon">🎯</div>
+      <h3 class="quiz-cta-title">Ngân hàng câu hỏi trắc nghiệm GTLN & GTNN</h3>
+      <p class="quiz-cta-desc">Hàng trăm câu hỏi ngẫu nhiên từ ngân hàng đề — kiểm tra và tự đánh giá năng lực ngay!</p>
+      <a href="#ngan-hang-d1" class="quiz-cta-btn" style="background: linear-gradient(135deg, #7f1d1d, #991b1b); box-shadow: 0 6px 20px rgba(153, 27, 27, 0.4);"> 🚀 Làm bài trắc nghiệm → </a>
+      <div class="quiz-cta-sub">Miễn phí · Mở trong tab mới</div>
+    </div>
+<nav class="lmdx-lesson-nav" aria-label="Điều hướng bài học">
+      <div class="lmdx-lesson-nav__inner">
+        <a href="/hoc-toan/lop-12/chuong-1/bai-1-tinh-don-dieu-cuc-tri/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--prev" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__arrow">←</span>
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--left">
+            <span class="lmdx-lesson-nav__label">Bài trước</span>
+            <span class="lmdx-lesson-nav__title">Bài 1: Tính đơn điệu và cực trị của hàm số</span>
+          </span>
+        </a>
+        <a href="/hoc-toan/lop-12/chuong-1/bai-3-duong-tiem-can/" class="lmdx-lesson-nav__btn lmdx-lesson-nav__btn--next" style="--nav-color:#991b1b;">
+          <span class="lmdx-lesson-nav__info lmdx-lesson-nav__info--right">
+            <span class="lmdx-lesson-nav__label">Bài tiếp theo</span>
+            <span class="lmdx-lesson-nav__title">Bài 3: Đường tiệm cận của đồ thị hàm số</span>
+          </span>
+          <span class="lmdx-lesson-nav__arrow">→</span>
+        </a>
+      </div>
+    </nav>
+  </Fragment>
+</ThptLessonLayout>
+
+<script is:inline>
+  function initLesson2JSXGraph() {
+    if (typeof JXG === 'undefined') {
+      setTimeout(initLesson2JSXGraph, 100);
+      return;
+    }
+
+    // Board 1: Sec 1 GTLN / GTNN trên đoạn [-2, 2]
+    if (document.getElementById('jxg-board-b2-sec1')) {
+      const b1 = JXG.JSXGraph.initBoard('jxg-board-b2-sec1', {
+        boundingbox: [-3, 6, 3, -2],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      b1.create('functiongraph', [function(x) { return -x*x*x + 3*x + 2; }, -2, 2], {strokeColor: '#0284c7', strokeWidth: 3, name: 'y = f(x)'});
+      b1.create('point', [1, 4], {name: 'GTLN M = 4 (x = 1)', color: '#dc2626', size: 5, fixed: true, label: {offset: [-40, 15]}});
+      b1.create('point', [-1, 0], {name: 'GTNN m = 0 (x = -1)', color: '#2563eb', size: 5, fixed: true, label: {offset: [-50, -15]}});
+      b1.create('line', [[-2.5, 4], [2.5, 4]], {strokeColor: '#dc2626', dash: 3, strokeWidth: 1.5});
+      b1.create('line', [[-2.5, 0], [2.5, 0]], {strokeColor: '#2563eb', dash: 3, strokeWidth: 1.5});
+      b1.create('segment', [[1, 0], [1, 4]], {dash: 2, strokeColor: '#dc2626'});
+      b1.create('segment', [[-1, 0], [-1, 0]], {dash: 2, strokeColor: '#2563eb'});
+    }
+
+    // Board 2: Sec 4 Hàm trị tuyệt đối |f(x)|
+    if (document.getElementById('jxg-board-b2-sec2')) {
+      const b2 = JXG.JSXGraph.initBoard('jxg-board-b2-sec2', {
+        boundingbox: [-1, 5, 3, -3],
+        axis: true,
+        showCopyright: false,
+        showNavigation: false
+      });
+      b2.create('functiongraph', [function(x) { return x*x*x - 3*x; }, 0, 2], {strokeColor: '#94a3b8', strokeWidth: 2, dash: 2, name: 'f(x) = x³ - 3x'});
+      b2.create('functiongraph', [function(x) { return Math.abs(x*x*x - 3*x); }, 0, 2], {strokeColor: '#dc2626', strokeWidth: 3, name: 'y = |x³ - 3x|'});
+      b2.create('point', [1, 2], {name: 'Lật đỉnh |f(1)| = 2', color: '#dc2626', size: 4, fixed: true, label: {offset: [-30, 15]}});
+      b2.create('point', [2, 2], {name: '|f(2)| = 2', color: '#dc2626', size: 4, fixed: true, label: {offset: [10, 15]}});
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLesson2JSXGraph);
+  } else {
+    initLesson2JSXGraph();
+  }
+</script>

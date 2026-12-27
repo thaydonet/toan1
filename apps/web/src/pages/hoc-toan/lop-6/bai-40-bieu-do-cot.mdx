@@ -1,0 +1,341 @@
+---
+layout: ../../../layouts/ThcsMdxLessonLayout.astro
+title: "Bài 40: Biểu đồ cột"
+description: "Cách vẽ và đọc biểu đồ cột - Toán 6 KNTT Chương IX"
+grade: "Lớp 6"
+chapter: "Chương IX: Dữ liệu và xác suất thực nghiệm"
+currentSlug: "lop6/bai-40-bieu-do-cot"
+---
+
+import KhoiDong from '../../../components/hoc-toan/thcs/sections/KhoiDong.astro';
+import KhamPha from '../../../components/hoc-toan/thcs/sections/KhamPha.astro';
+import LuyenTap from '../../../components/hoc-toan/thcs/sections/LuyenTap.astro';
+import VanDung from '../../../components/hoc-toan/thcs/sections/VanDung.astro';
+
+import GhiNho from '../../../components/hoc-toan/thcs/sections/GhiNho.astro';
+import QuizSession from '../../../components/hoc-toan/thcs/ui/QuizSession';
+import BieuDoCotInteractive from '../../../components/hoc-toan/thcs/interactive/BieuDoCotInteractive';
+
+export const quizData = [
+  {
+    type: "mcq",
+    question: "Biểu đồ cột dùng để làm gì?",
+    option_a: "Biểu diễn dữ liệu bằng các cột hình chữ nhật",
+    option_b: "Vẽ hình",
+    option_c: "Tính toán",
+    option_d: "Viết văn",
+    correct_option: "A",
+    explanation: "Biểu đồ cột dùng các cột hình chữ nhật để biểu diễn dữ liệu.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Ưu điểm của biểu đồ cột là gì?",
+    option_a: "Dễ so sánh, trực quan, chính xác",
+    option_b: "Khó hiểu",
+    option_c: "Không có ưu điểm",
+    option_d: "Chỉ dùng cho trẻ em",
+    correct_option: "A",
+    explanation: "Biểu đồ cột dễ so sánh các giá trị, trực quan và chính xác.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trục dọc (Oy) trong biểu đồ cột biểu diễn gì?",
+    option_a: "Số lượng, tần số, giá trị",
+    option_b: "Các danh mục",
+    option_c: "Thời gian",
+    option_d: "Tên người vẽ",
+    correct_option: "A",
+    explanation: "Trục dọc (Oy) trong biểu đồ cột biểu diễn số lượng, tần số hoặc giá trị.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Chiều cao của cột trong biểu đồ cột biểu thị điều gì?",
+    option_a: "Giá trị dữ liệu tương ứng",
+    option_b: "Màu sắc",
+    option_c: "Vị trí",
+    option_d: "Tên tiêu chí",
+    correct_option: "A",
+    explanation: "Chiều cao của mỗi cột tương ứng với giá trị dữ liệu.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Trong biểu đồ cột, trục ngang (Ox) thường biểu diễn gì?",
+    option_a: "Các tiêu chí, loại, danh mục",
+    option_b: "Số lượng",
+    option_c: "Thời gian",
+    option_d: "Kích thước",
+    correct_option: "A",
+    explanation: "Trục ngang (Ox) thường biểu diễn các tiêu chí, loại hoặc danh mục.",
+    difficulty_level: "easy",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Biểu đồ cột khác biểu đồ tranh ở điểm nào?",
+    option_a: "Biểu đồ cột dùng cột hình chữ nhật, biểu đồ tranh dùng hình vẽ",
+    option_b: "Hai loại giống nhau",
+    option_c: "Biểu đồ tranh chính xác hơn",
+    option_d: "Biểu đồ cột không trực quan",
+    correct_option: "A",
+    explanation: "Biểu đồ cột dùng các cột hình chữ nhật có chiều cao tương ứng dữ liệu, còn biểu đồ tranh dùng hình vẽ/ký hiệu.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Điều tra 40 học sinh: Toán 12, Văn 10, Anh 15, Khoa học 3. Học sinh nào chiếm tỉ lệ lớn nhất?",
+    option_a: "Anh (15/40 = 37,5%)",
+    option_b: "Toán (12/40 = 30%)",
+    option_c: "Văn (10/40 = 25%)",
+    option_d: "Khoa học (3/40 = 7,5%)",
+    correct_option: "A",
+    explanation: "Anh có 15/40 = 37,5%, chiếm tỉ lệ lớn nhất.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "mcq",
+    question: "Một cửa hàng có doanh thu: T1 50 triệu, T2 60 triệu, T3 55 triệu, T4 70 triệu. Tháng nào tăng so với tháng trước?",
+    option_a: "T2 tăng so với T1, T4 tăng so với T3",
+    option_b: "Chỉ T2",
+    option_c: "Chỉ T4",
+    option_d: "Không tháng nào tăng",
+    correct_option: "A",
+    explanation: "T2 (60 > 50) tăng so với T1, T4 (70 > 55) tăng so với T3. T3 (55 < 60) giảm so với T2.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Khi vẽ biểu đồ cột, cần đảm bảo những yếu tố nào?",
+    option_a: "Có tiêu đề rõ ràng",
+    option_b: "Trục có ghi chú số liệu đầy đủ",
+    option_c: "Các cột có màu sắc khác nhau dễ phân biệt",
+    option_d: "Có chú thích giải thích ký hiệu",
+    correct_options: ["A", "B", "C"],
+    explanation: "Biểu đồ cột cần tiêu đề, trục đầy đủ số liệu và màu sắc phân biệt. Chú thích thêm nếu cần.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "msq",
+    question: "Dữ liệu sau đây thích hợp vẽ biểu đồ cột không? Tại sao?",
+    option_a: "Số lượng sách bán được trong 5 ngày → Có",
+    option_b: "Điểm Toán của 10 học sinh → Có",
+    option_c: "Chiều cao trung bình của học sinh lớp 6A theo tháng → Có",
+    option_d: "Số lần học sinh mắc lỗi theo tuần → Có",
+    correct_options: ["A", "B", "C", "D"],
+    explanation: "Tất cả đều là dữ liệu số có thể so sánh, rất thích hợp vẽ biểu đồ cột.",
+    difficulty_level: "medium",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Một cửa hàng có doanh thu 5 tháng: T1: 40, T2: 55, T3: 48, T4: 62, T5: 70 (triệu đồng). a) Lập bảng thống kê. b) Tháng nào doanh thu cao nhất? c) Tháng nào thấp nhất? d) Tính doanh thu trung bình.",
+    answer: "a) Bảng: T1 40, T2 55, T3 48, T4 62, T5 70, Tổng 275. b) Cao nhất: T5 (70 triệu). c) Thấp nhất: T1 (40 triệu). d) TB = 275/5 = 55 triệu đồng.",
+    explanation: "Lập bảng đầy đủ, so sánh để tìm max/min, tính trung bình cộng.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+  {
+    type: "sa",
+    question: "Điều tra số HS tham gia câu lạc bộ: MC 8, Nhạc 12, Họa 15, Thể thao 25, Khoa học 10. a) Lập bảng. b) CLB nào đông nhất? Ít nhất? c) Vẽ biểu đồ cột (trục dọc từ 0 đến 30). d) Tính tổng số HS.",
+    answer: "a) Bảng: MC 8, Nhạc 12, Họa 15, Thể thao 25, Khoa học 10. b) Đông nhất: Thể thao (25). Ít nhất: MC (8). c) Vẽ 5 cột với chiều cao tương ứng. d) Tổng: 8+12+15+25+10 = 70 HS.",
+    explanation: "Lập bảng, so sánh, vẽ biểu đồ cột với trục phù hợp và tính tổng.",
+    difficulty_level: "hard",
+    is_dynamic: false,
+  },
+];
+
+<KhoiDong>
+
+<h3 id="mo-dau">🔷 Biểu đồ cột — Cách biểu diễn dữ liệu hiệu quả</h3>
+
+Biểu đồ cột giúp ta dễ dàng so sánh các giá trị dữ liệu!
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0;">
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #bfdbfe;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📊</div>
+    <strong>Biểu đồ cột</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">So sánh dữ liệu</p>
+  </div>
+  <div style="background:white;border-radius:12px;padding:1rem;border:2px solid #a7f3d0;">
+    <div style="font-size:1.5rem;margin-bottom:.5rem;">📈</div>
+    <strong>Trực quan</strong>
+    <p style="margin:.5rem 0 0;font-size:.9rem;color:#475569;">Dễ hiểu ngay</p>
+  </div>
+</div>
+
+</KhoiDong>
+
+<KhamPha>
+
+<h3 id="khai-niem">📖 1. Khái niệm biểu đồ cột</h3>
+
+<div class="box-dinh-nghia">
+
+**Biểu đồ cột** là biểu đồ dùng các cột hình chữ nhật để biểu diễn dữ liệu.
+
+Chiều cao của mỗi cột tương ứng với giá trị dữ liệu.
+
+</div>
+
+<h3 id="thanh-phan" style="margin-top:2rem;">📖 2. Các thành phần của biểu đồ cột</h3>
+
+- **Tiêu đề:** Tên của biểu đồ
+- **Trục ngang (Ox):** Biểu diễn các tiêu chí, loại, danh mục
+- **Trục dọc (Oy):** Biểu diễn số lượng, tần số, giá trị
+- **Các cột:** Hình chữ nhật có chiều cao tương ứng với dữ liệu
+- **Chú thích:** Giải thích các ký hiệu (nếu có)
+
+<h3 id="vi-du" style="margin-top:2rem;">📖 3. Ví dụ biểu đồ cột</h3>
+
+**Ví dụ:** Điều tra sở thích ăn trái cây của 35 học sinh:
+
+Cam: 8, Xoài: 12, Chuối: 5, Dâu tây: 10
+
+| Loại trái cây | Số học sinh |
+|---|---|
+| Cam | 8 |
+| Xoài | 12 |
+| Chuối | 5 |
+| Dâu tây | 10 |
+
+Từ bảng này, ta có thể vẽ biểu đồ cột với:
+- Trục ngang: Cam, Xoài, Chuối, Dâu tây
+- Trục dọc: Số học sinh (0 đến 12)
+- Các cột có chiều cao: 8, 12, 5, 10
+
+</KhamPha>
+
+<LuyenTap>
+
+<h3 id="luy-en-tap" style="display:none">Luyện tập</h3>
+
+<BieuDoCotInteractive client:load />
+<QuizSession client:load questions={quizData} groupedShuffle />
+
+</LuyenTap>
+
+<VanDung>
+
+<h3 id="van-dung">🌍 Vận dụng thực tế</h3>
+
+**📝 Bài toán 1:** Điều tra số lượng sách yêu thích của 30 học sinh:
+
+Truyện tranh: 10, Tiểu thuyết: 8, Sách khoa học: 7, Sách lịch sử: 5
+
+a) Lập bảng thống kê
+
+b) Loại sách nào được yêu thích nhất?
+
+c) Loại sách nào được yêu thích ít nhất?
+
+**📝 Bài toán 2:** Nhiệt độ trung bình các tháng (°C): T1: 20, T2: 22, T3: 25, T4: 28, T5: 32, T6: 35
+
+a) Lập bảng thống kê
+
+b) Tháng nào nóng nhất? Tháng nào mát nhất?
+
+c) Vẽ biểu đồ cột
+
+**📝 Bài toán 3:** Số lượng học sinh vắng mặt trong 5 ngày: T2: 3, T3: 5, T4: 2, T5: 4, T6: 1
+
+a) Lập bảng thống kê
+
+b) Ngày nào nhiều HS vắng nhất?
+
+c) Tính tổng số HS vắng mặt trong tuần
+
+</VanDung>
+
+### Bài tập tự luận
+
+**Bài 1:** Điểm kiểm tra của 8 học sinh: 7, 8, 9, 6, 7, 8, 10, 5. Lập bảng thống kê và vẽ biểu đồ cột.
+
+**Bài 2:** Số lượng hoa trong vườn: Hoa hồng 25, Hoa cúc 18, Hoa lan 30, Hoa ly 12. Lập bảng và vẽ biểu đồ.
+
+**Bài 3:** Doanh thu các ngày trong tuần (triệu đồng): T2: 5, T3: 7, T4: 6, T5: 8, T6: 10. Lập bảng, tính trung bình.
+
+**Bài 4:** Số lượng xe qua cầu trong 5 giờ: 6h: 120, 7h: 180, 8h: 200, 9h: 150, 10h: 100. Vẽ biểu đồ cột.
+
+**Bài 5:** Chiều cao trung bình (cm) các lớp: 6A: 148, 6B: 150, 6C: 147, 6D: 152. Lập bảng và so sánh.
+
+**Bài 6:** Số lượng sách mượn theo tháng: T1: 45, T2: 50, T3: 40, T4: 55, T5: 60, T6: 52. Lập bảng, vẽ biểu đồ cột.
+
+**Bài 7:** Số người đi xe buýt theo giờ cao điểm: 6h30: 45, 7h: 60, 7h30: 55, 8h: 30. Tính tỉ lệ phần trăm mỗi khung giờ.
+
+**Bài 8:** Điều tra số bạn thích thể thao: Bóng đá 20, Cầu lông 15, Bơi 10, Chạy 5. Lập bảng, tính tổng và tỉ lệ %.
+
+**Bài 9:** Doanh thu 4 quý: Q1: 200, Q2: 250, Q3: 180, Q4: 300 (triệu đồng). Quý nào cao nhất? Tính trung bình.
+
+**Bài 10:** SốHS tham gia CLB: MC 10, Nhạc 15, Họa 20, Khoa học 12, Thể thao 30. Lập bảng, vẽ biểu đồ, tính tổng.
+
+<details style="margin-top:2rem;padding:1rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb;">
+<summary style="cursor:pointer;font-weight:600;color:#2563eb;user-select:none;">📖 XEM LỜI GIẢI CHI TIẾT 10 BÀI TẬP TỰ LUẬN</summary>
+<div style="margin-top:1rem;padding:1rem;background:white;border-radius:6px;">
+
+**Bài 1:**
+| Điểm | Số HS |
+|------|-------|
+| 5 | 1 |
+| 6 | 1 |
+| 7 | 2 |
+| 8 | 2 |
+| 9 | 1 |
+| 10 | 1 |
+Biểu đồ: 6 cột với chiều cao tương ứng.
+
+**Bài 2:**
+| Loại hoa | Số bông |
+|----------|---------|
+| Hồng | 25 |
+| Cúc | 18 |
+| Lan | 30 |
+| Ly | 12 |
+Lan nhiều nhất (30), Ly ít nhất (12).
+
+**Bài 3:**
+TB = (5+7+6+8+10)/5 = 36/5 = 7,2 triệu đồng/ngày.
+
+**Bài 4:** Biểu đồ: 5 cột. 8h nhiều nhất (200 xe), 10h ít nhất (100 xe).
+
+**Bài 5:** 6D cao nhất (152 cm), 6C thấp nhất (147 cm).
+
+**Bài 6:**
+| Tháng | Số sách |
+|-------|---------|
+| T1 | 45 |
+| T2 | 50 |
+| T3 | 40 |
+| T4 | 55 |
+| T5 | 60 |
+| T6 | 52 |
+T5 nhiều nhất (60).
+
+**Bài 7:** Tổng: 45+60+55+30=190. Tỉ lệ: 6h30: 23,7%; 7h: 31,6%; 7h30: 28,9%; 8h: 15,8%.
+
+**Bài 8:** Tổng: 20+15+10+5=50. Tỉ lệ: Bóng đá 40%, Cầu lông 30%, Bơi 20%, Chạy 10%.
+
+**Bài 9:** Q4 cao nhất (300). TB = (200+250+180+300)/4 = 232,5 triệu.
+
+**Bài 10:** Tổng: 10+15+20+12+30=87. Thể thao nhiều nhất (30).
+
+</div>
+</details>
+
+<GhiNho>
+
+- **Biểu đồ cột:** Dùng các cột hình chữ nhật để biểu diễn dữ liệu
+- **Thành phần:** Tiêu đề, trục ngang, trục dọc, các cột, chú thích
+- **Ưu điểm:** Dễ so sánh, trực quan, chính xác
+
+</GhiNho>
