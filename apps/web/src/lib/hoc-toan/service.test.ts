@@ -88,14 +88,28 @@ describe('hoc-toan service', () => {
       expect(getLevelForGrade(g)).toBe('thpt');
     }
 
-    expect(getExternalGradeCatalog(6)?.chapters.flatMap((c) => c.lessons).length).toBeGreaterThanOrEqual(40);
-    expect(getExternalGradeCatalog(7)?.chapters.flatMap((c) => c.lessons).length).toBeGreaterThanOrEqual(35);
-    expect(getExternalGradeCatalog(8)?.chapters.flatMap((c) => c.lessons).length).toBeGreaterThanOrEqual(35);
-    expect(getExternalGradeCatalog(9)?.chapters.flatMap((c) => c.lessons).length).toBeGreaterThanOrEqual(30);
+    expect(
+      getExternalGradeCatalog(6)?.chapters.flatMap((c) => c.lessons).length,
+    ).toBeGreaterThanOrEqual(40);
+    expect(
+      getExternalGradeCatalog(7)?.chapters.flatMap((c) => c.lessons).length,
+    ).toBeGreaterThanOrEqual(35);
+    expect(
+      getExternalGradeCatalog(8)?.chapters.flatMap((c) => c.lessons).length,
+    ).toBeGreaterThanOrEqual(35);
+    expect(
+      getExternalGradeCatalog(9)?.chapters.flatMap((c) => c.lessons).length,
+    ).toBeGreaterThanOrEqual(30);
 
-    expect(getExternalGradeCatalog(10)?.chapters.flatMap((c) => c.lessons).length).toBeGreaterThanOrEqual(30);
-    expect(getExternalGradeCatalog(11)?.chapters.flatMap((c) => c.lessons).length).toBeGreaterThanOrEqual(40);
-    expect(getExternalGradeCatalog(12)?.chapters.flatMap((c) => c.lessons).length).toBeGreaterThanOrEqual(25);
+    expect(
+      getExternalGradeCatalog(10)?.chapters.flatMap((c) => c.lessons).length,
+    ).toBeGreaterThanOrEqual(30);
+    expect(
+      getExternalGradeCatalog(11)?.chapters.flatMap((c) => c.lessons).length,
+    ).toBeGreaterThanOrEqual(40);
+    expect(
+      getExternalGradeCatalog(12)?.chapters.flatMap((c) => c.lessons).length,
+    ).toBeGreaterThanOrEqual(25);
 
     for (const cat of thcsExternalCatalogs) {
       expect(cat.portalUrl).toBe('/hoc-toan/?cap=thcs');

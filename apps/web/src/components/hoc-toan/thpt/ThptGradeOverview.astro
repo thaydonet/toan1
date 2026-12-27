@@ -16,7 +16,10 @@ const lessonCount = gradeNav.chapters.reduce((sum, ch) => sum + ch.lessons.lengt
 const regularChapters = gradeNav.chapters.filter((ch) => !ch.title.includes('Chuyên đề'));
 const specialChapters = gradeNav.chapters.filter((ch) => ch.title.includes('Chuyên đề'));
 
-const colors: Record<10 | 11 | 12, { heroCls: string; cardCls: string; dotCls: string; textCls: string }> = {
+const colors: Record<
+  10 | 11 | 12,
+  { heroCls: string; cardCls: string; dotCls: string; textCls: string }
+> = {
   10: {
     heroCls: 'background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;',
     cardCls: 'background: #eff6ff; border-bottom: 1px solid #bfdbfe;',
@@ -72,25 +75,38 @@ const jsonLd = {
         style="display:flex; flex-wrap:wrap; align-items:center; gap:0.4rem; font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;"
         aria-label="Đường dẫn"
       >
-        <a href="/hoc-toan/" style="color:var(--accent); font-weight:600; text-decoration:none;">Học Toán</a>
+        <a href="/hoc-toan/" style="color:var(--accent); font-weight:600; text-decoration:none;"
+          >Học Toán</a
+        >
         <span aria-hidden="true">›</span>
-        <a href="/hoc-toan/?cap=thpt" style="color:var(--accent); font-weight:600; text-decoration:none;">THPT</a>
+        <a
+          href="/hoc-toan/?cap=thpt"
+          style="color:var(--accent); font-weight:600; text-decoration:none;">THPT</a
+        >
         <span aria-hidden="true">›</span>
         <span>Toán {grade}</span>
       </nav>
 
-      <section style={`${theme.heroCls} border-radius: 1.25rem; padding: 2.25rem 2rem; margin-bottom: 1.75rem;`}>
-        <div style="display:inline-block; padding:0.25rem 0.75rem; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); border-radius:999px; font-size:0.8rem; font-weight:700; margin-bottom:0.75rem;">
+      <section
+        style={`${theme.heroCls} border-radius: 1.25rem; padding: 2.25rem 2rem; margin-bottom: 1.75rem;`}
+      >
+        <div
+          style="display:inline-block; padding:0.25rem 0.75rem; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); border-radius:999px; font-size:0.8rem; font-weight:700; margin-bottom:0.75rem;"
+        >
           {gradeNav.emoji} THPT · KẾT NỐI TRI THỨC
         </div>
-        <h1 style="font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight:800; margin:0 0 0.5rem; color:#fff;">
+        <h1
+          style="font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight:800; margin:0 0 0.5rem; color:#fff;"
+        >
           Toán {grade}
         </h1>
         <p style="opacity:0.92; line-height:1.65; margin:0 0 1.25rem; max-width:720px;">
           {regularChapters.length} chương chính
-          {specialChapters.length > 0 ? ` + ${specialChapters.length} chuyên đề học tập` : ''} ·{' '}
-          {lessonCount} bài học đầy đủ lý thuyết, dạng toán, ví dụ từng bước, đồ thị tương tác
-          JSXGraph và bài tập trắc nghiệm động.
+          {specialChapters.length > 0 ? ` + ${specialChapters.length} chuyên đề học tập` : ''} ·{
+            ' '
+          }
+          {lessonCount} bài học đầy đủ lý thuyết, dạng toán, ví dụ từng bước, đồ thị tương tác JSXGraph
+          và bài tập trắc nghiệm động.
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
           {
@@ -118,13 +134,15 @@ const jsonLd = {
         </div>
       </section>
 
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.15rem;">
+      <div
+        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.15rem;"
+      >
         {
           gradeNav.chapters.map((chapter, ci) => (
-            <section
-              style="background:var(--bg-card); border:1px solid var(--border); border-radius:1rem; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.05);"
-            >
-              <div style={`${theme.cardCls} display:flex; align-items:center; gap:0.7rem; padding:0.85rem 1.1rem;`}>
+            <section style="background:var(--bg-card); border:1px solid var(--border); border-radius:1rem; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+              <div
+                style={`${theme.cardCls} display:flex; align-items:center; gap:0.7rem; padding:0.85rem 1.1rem;`}
+              >
                 <span
                   style={`${theme.dotCls} display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; font-size:0.78rem; font-weight:800; flex-shrink:0;`}
                 >

@@ -17,7 +17,9 @@ for (const gradeNum of [6, 7, 8, 9]) {
       grade: gradeNum,
       lesson: raw.meta.lesson,
       title: raw.meta.title || raw.meta.lesson,
-      totalQuestions: Array.isArray(raw.questions) ? raw.questions.length : (raw.meta.totalQuestions ?? 0),
+      totalQuestions: Array.isArray(raw.questions)
+        ? raw.questions.length
+        : (raw.meta.totalQuestions ?? 0),
       url: `/hoc-toan/trac-nghiem-thcs/lop-${gradeNum}/${raw.meta.lesson}/`,
     });
   }

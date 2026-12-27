@@ -71,9 +71,14 @@ for (const [, mod] of Object.entries(questionFiles)) {
   lessons.push({ meta: file.meta, count: file.questions?.length ?? 0 });
 }
 
-lessons.sort((a, b) => lessonSortKey(a.meta.lesson, gradeKey) - lessonSortKey(b.meta.lesson, gradeKey));
+lessons.sort(
+  (a, b) => lessonSortKey(a.meta.lesson, gradeKey) - lessonSortKey(b.meta.lesson, gradeKey),
+);
 
-const gradeInfo: Record<string, { label: string; icon: string; color: string; bg: string; border: string }> = {
+const gradeInfo: Record<
+  string,
+  { label: string; icon: string; color: string; bg: string; border: string }
+> = {
   lop6: { label: 'Lớp 6', icon: '🍕', color: '#1d4ed8', bg: '#dbeafe', border: '#93c5fd' },
   lop7: { label: 'Lớp 7', icon: '📐', color: '#0f766e', bg: '#ccfbf1', border: '#5eead4' },
   lop8: { label: 'Lớp 8', icon: '📈', color: '#7e22ce', bg: '#f3e8ff', border: '#d8b4fe' },
@@ -102,22 +107,26 @@ const totalQuestions = lessons.reduce((s, v) => s + v.count, 0);
     <div class="sidebar-title">📝 Trắc nghiệm THCS</div>
     <ul class="sidebar-lesson-list">
       <li><a href="/hoc-toan/trac-nghiem-thcs/">← Tất cả lớp</a></li>
-      {grades.map((g) => (
-        <li>
-          <a
-            href={`/hoc-toan/trac-nghiem-thcs/${g.route}/`}
-            style={`color:${g.color};${g.slug === gradeKey ? ' font-weight:700;' : ''}`}
-            class={g.slug === gradeKey ? 'active' : ''}
-          >
-            <span style="font-size:1.1rem;">{g.icon}</span> {g.label}
-          </a>
-        </li>
-      ))}
+      {
+        grades.map((g) => (
+          <li>
+            <a
+              href={`/hoc-toan/trac-nghiem-thcs/${g.route}/`}
+              style={`color:${g.color};${g.slug === gradeKey ? ' font-weight:700;' : ''}`}
+              class={g.slug === gradeKey ? 'active' : ''}
+            >
+              <span style="font-size:1.1rem;">{g.icon}</span> {g.label}
+            </a>
+          </li>
+        ))
+      }
       <li><a href={`/hoc-toan/lop-${gradeNum}/`}>📚 Về bài học Toán {gradeNum}</a></li>
     </ul>
   </div>
 
-  <div style={`display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; padding:1.25rem 1.5rem; background:white; border:2px solid ${gInfo.border}; border-radius:16px;`}>
+  <div
+    style={`display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; padding:1.25rem 1.5rem; background:white; border:2px solid ${gInfo.border}; border-radius:16px;`}
+  >
     <div style="font-size:2.6rem;">{gInfo.icon}</div>
     <div style="flex:1;">
       <h1 style={`font-size:1.45rem; font-weight:800; color:${gInfo.color}; margin:0 0 .25rem;`}>
@@ -131,20 +140,26 @@ const totalQuestions = lessons.reduce((s, v) => s + v.count, 0);
   </div>
 
   <div style="display:flex; flex-direction:column; gap:.6rem;">
-    {lessons.map(({ meta, count }, idx) => (
-      <a
-        href={`/hoc-toan/trac-nghiem-thcs/${grade}/${meta.lesson}/`}
-        style={`display:flex; align-items:center; gap:1rem; padding:.88rem 1.15rem; background:white; border:2px solid #e2e8f0; border-left:4px solid ${gInfo.color}; border-radius:10px; text-decoration:none;`}
-      >
-        <div style={`min-width:2.2rem; height:2.2rem; border-radius:50%; background:${gInfo.bg}; color:${gInfo.color}; font-weight:800; font-size:.82rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;`}>
-          {idx + 1}
-        </div>
-        <div style="flex:1; min-width:0;">
-          <div style="font-size:.95rem; font-weight:700; color:#1e293b;">{meta.title}</div>
-          <div style="font-size:.78rem; color:#64748b;">📋 {count} câu hỏi</div>
-        </div>
-        <div style={`font-size:.85rem; font-weight:700; color:${gInfo.color}; flex-shrink:0;`}>Bắt đầu →</div>
-      </a>
-    ))}
+    {
+      lessons.map(({ meta, count }, idx) => (
+        <a
+          href={`/hoc-toan/trac-nghiem-thcs/${grade}/${meta.lesson}/`}
+          style={`display:flex; align-items:center; gap:1rem; padding:.88rem 1.15rem; background:white; border:2px solid #e2e8f0; border-left:4px solid ${gInfo.color}; border-radius:10px; text-decoration:none;`}
+        >
+          <div
+            style={`min-width:2.2rem; height:2.2rem; border-radius:50%; background:${gInfo.bg}; color:${gInfo.color}; font-weight:800; font-size:.82rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;`}
+          >
+            {idx + 1}
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:.95rem; font-weight:700; color:#1e293b;">{meta.title}</div>
+            <div style="font-size:.78rem; color:#64748b;">📋 {count} câu hỏi</div>
+          </div>
+          <div style={`font-size:.85rem; font-weight:700; color:${gInfo.color}; flex-shrink:0;`}>
+            Bắt đầu →
+          </div>
+        </a>
+      ))
+    }
   </div>
 </ThcsLessonLayout>

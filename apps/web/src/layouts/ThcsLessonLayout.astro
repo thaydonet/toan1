@@ -64,16 +64,15 @@ const getGradeIcon = (g: string) => {
 };
 
 // Check if matching THCS quiz JSON exists for this lesson
-const allQuizJsonKeys = Object.keys(
-  import.meta.glob('../data/hoc-toan/thcs-questions/**/*.json'),
-);
+const allQuizJsonKeys = Object.keys(import.meta.glob('../data/hoc-toan/thcs-questions/**/*.json'));
 const quizPath =
-  gradeNum && lessonSlug && allQuizJsonKeys.some((k) => k.endsWith(`/${gradeKey}/${lessonSlug}.json`))
+  gradeNum &&
+  lessonSlug &&
+  allQuizJsonKeys.some((k) => k.endsWith(`/${gradeKey}/${lessonSlug}.json`))
     ? `/hoc-toan/trac-nghiem-thcs/lop-${gradeNum}/${lessonSlug}/`
     : null;
 
-const isQuizOrToolPage =
-  currentSlug.startsWith('trac-nghiem') || currentSlug.startsWith('cong-cu');
+const isQuizOrToolPage = currentSlug.startsWith('trac-nghiem') || currentSlug.startsWith('cong-cu');
 
 const breadcrumbItems: Array<{ name: string; path: string }> = [
   { name: 'Trang chủ', path: '/' },
@@ -131,9 +130,7 @@ const pageTitle =
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/jsxgraph@1.12.2/distrib/jsxgraph.css"
     />
-    <script
-      is:inline
-      src="https://cdn.jsdelivr.net/npm/jsxgraph@1.12.2/distrib/jsxgraphcore.js"
+    <script is:inline src="https://cdn.jsdelivr.net/npm/jsxgraph@1.12.2/distrib/jsxgraphcore.js"
     ></script>
     <script
       is:inline
@@ -171,7 +168,11 @@ const pageTitle =
       {
         !fullWidth &&
           (currentCurriculum ? (
-            <aside id="thcsLeftSidebar" class="sidebar left-sidebar" aria-label={`Mục lục ${currentCurriculum.title}`}>
+            <aside
+              id="thcsLeftSidebar"
+              class="sidebar left-sidebar"
+              aria-label={`Mục lục ${currentCurriculum.title}`}
+            >
               <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:1.1rem; padding-bottom:0.85rem; border-bottom:2px dashed #e2e8f0;">
                 <a
                   href={`/hoc-toan/lop-${gradeNum}/`}
@@ -179,8 +180,12 @@ const pageTitle =
                 >
                   <span style="font-size:1.7rem;">{getGradeIcon(gradeKey)}</span>
                   <div>
-                    <h3 style="font-size:1.05rem; color:#1e40af; margin:0;">{currentCurriculum.title}</h3>
-                    <span style="font-size:0.72rem; color:#64748b; font-weight:700;">MỤC LỤC KNTT</span>
+                    <h3 style="font-size:1.05rem; color:#1e40af; margin:0;">
+                      {currentCurriculum.title}
+                    </h3>
+                    <span style="font-size:0.72rem; color:#64748b; font-weight:700;">
+                      MỤC LỤC KNTT
+                    </span>
                   </div>
                 </a>
                 <button
@@ -226,11 +231,15 @@ const pageTitle =
               </div>
 
               <div style="margin-top:1rem; padding-top:0.8rem; border-top:1px dashed #cbd5e1; display:flex; flex-direction:column; gap:0.3rem;">
-                <a class="thcs-action-btn" href="/hoc-toan/?cap=thcs">← Tất cả lớp THCS</a>
+                <a class="thcs-action-btn" href="/hoc-toan/?cap=thcs">
+                  ← Tất cả lớp THCS
+                </a>
                 <a class="thcs-action-btn" href={`/hoc-toan/trac-nghiem-thcs/lop-${gradeNum}/`}>
                   📝 Trắc nghiệm Lớp {gradeNum}
                 </a>
-                <a class="thcs-action-btn" href="/hoc-toan/cong-cu-thcs/">🧮 Công cụ Toán C2</a>
+                <a class="thcs-action-btn" href="/hoc-toan/cong-cu-thcs/">
+                  🧮 Công cụ Toán C2
+                </a>
               </div>
             </aside>
           ) : (
@@ -295,7 +304,8 @@ const pageTitle =
                     Luyện sâu &amp; lưu tiến độ bài học
                   </strong>
                   <span style="font-size:0.84rem; color:#64748b;">
-                    Đánh dấu hoàn thành ngay trên thiết bị, làm đề trắc nghiệm riêng hoặc dùng Máy tính Super.
+                    Đánh dấu hoàn thành ngay trên thiết bị, làm đề trắc nghiệm riêng hoặc dùng Máy
+                    tính Super.
                   </span>
                 </div>
                 <div class="thcs-bridge-actions">
@@ -312,7 +322,9 @@ const pageTitle =
                       📝 Làm đề trắc nghiệm bài này →
                     </a>
                   )}
-                  <a class="thcs-action-btn" href="/giai-toan/">🧮 Máy tính Super</a>
+                  <a class="thcs-action-btn" href="/giai-toan/">
+                    🧮 Máy tính Super
+                  </a>
                   <a class="thcs-action-btn" href={`/dau-truong-toan/lop-${gradeNum}/`}>
                     🏆 Đấu trường Toán {gradeNum}
                   </a>
@@ -338,7 +350,11 @@ const pageTitle =
 
       {
         !fullWidth && !isQuizOrToolPage && (
-          <aside id="thcsRightSidebar" class="sidebar right-sidebar" aria-label="Mục lục nội dung bài">
+          <aside
+            id="thcsRightSidebar"
+            class="sidebar right-sidebar"
+            aria-label="Mục lục nội dung bài"
+          >
             <div class="toc-container">
               <h4 class="toc-title">MỤC LỤC BÀI HỌC</h4>
               <ul id="thcsAutoToc" class="toc-list" />

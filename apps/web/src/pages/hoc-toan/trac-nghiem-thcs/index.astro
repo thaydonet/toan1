@@ -56,10 +56,42 @@ for (const [, mod] of Object.entries(questionFiles)) {
 }
 
 const grades = [
-  { slug: 'lop6', route: 'lop-6', label: 'Lớp 6', icon: '🍕', color: '#1d4ed8', bg: '#dbeafe', border: '#93c5fd' },
-  { slug: 'lop7', route: 'lop-7', label: 'Lớp 7', icon: '📐', color: '#0f766e', bg: '#ccfbf1', border: '#5eead4' },
-  { slug: 'lop8', route: 'lop-8', label: 'Lớp 8', icon: '📈', color: '#7e22ce', bg: '#f3e8ff', border: '#d8b4fe' },
-  { slug: 'lop9', route: 'lop-9', label: 'Lớp 9', icon: '🧠', color: '#c2410c', bg: '#ffedd5', border: '#fdba74' },
+  {
+    slug: 'lop6',
+    route: 'lop-6',
+    label: 'Lớp 6',
+    icon: '🍕',
+    color: '#1d4ed8',
+    bg: '#dbeafe',
+    border: '#93c5fd',
+  },
+  {
+    slug: 'lop7',
+    route: 'lop-7',
+    label: 'Lớp 7',
+    icon: '📐',
+    color: '#0f766e',
+    bg: '#ccfbf1',
+    border: '#5eead4',
+  },
+  {
+    slug: 'lop8',
+    route: 'lop-8',
+    label: 'Lớp 8',
+    icon: '📈',
+    color: '#7e22ce',
+    bg: '#f3e8ff',
+    border: '#d8b4fe',
+  },
+  {
+    slug: 'lop9',
+    route: 'lop-9',
+    label: 'Lớp 9',
+    icon: '🧠',
+    color: '#c2410c',
+    bg: '#ffedd5',
+    border: '#fdba74',
+  },
 ];
 
 const lessonsByGrade: Record<string, { meta: QuestionMeta; count: number }[]> = {};
@@ -87,18 +119,20 @@ const totalQuestions = Object.values(availableLessons).reduce((s, v) => s + v.co
   <div slot="home-sidebar">
     <div class="sidebar-title">📝 Trắc nghiệm THCS</div>
     <ul class="sidebar-lesson-list">
-      {grades.map((g) => (
-        <li>
-          <a href={`/hoc-toan/trac-nghiem-thcs/${g.route}/`} style={`color: ${g.color};`}>
-            <span style="font-size:1.1rem;">{g.icon}</span> {g.label}
-            {lessonsByGrade[g.slug] && (
-              <span style="margin-left:auto; font-size:.75rem; background:#f1f5f9; padding:.1rem .45rem; border-radius:99px; color:#64748b;">
-                {lessonsByGrade[g.slug]!.length} bài
-              </span>
-            )}
-          </a>
-        </li>
-      ))}
+      {
+        grades.map((g) => (
+          <li>
+            <a href={`/hoc-toan/trac-nghiem-thcs/${g.route}/`} style={`color: ${g.color};`}>
+              <span style="font-size:1.1rem;">{g.icon}</span> {g.label}
+              {lessonsByGrade[g.slug] && (
+                <span style="margin-left:auto; font-size:.75rem; background:#f1f5f9; padding:.1rem .45rem; border-radius:99px; color:#64748b;">
+                  {lessonsByGrade[g.slug]!.length} bài
+                </span>
+              )}
+            </a>
+          </li>
+        ))
+      }
       <li>
         <a href="/hoc-toan/trac-nghiem-thcs/tao-de/">🛠️ Tạo đề ngẫu nhiên</a>
       </li>
@@ -107,8 +141,12 @@ const totalQuestions = Object.values(availableLessons).reduce((s, v) => s + v.co
       </li>
     </ul>
 
-    <div style="margin-top:1.5rem; padding:1.1rem; background:#eff6ff; border:2px dashed #bfdbfe; border-radius:12px;">
-      <div style="font-size:0.95rem; font-weight:700; color:#1d4ed8; margin-bottom:.4rem;">💡 Hướng dẫn</div>
+    <div
+      style="margin-top:1.5rem; padding:1.1rem; background:#eff6ff; border:2px dashed #bfdbfe; border-radius:12px;"
+    >
+      <div style="font-size:0.95rem; font-weight:700; color:#1d4ed8; margin-bottom:.4rem;">
+        💡 Hướng dẫn
+      </div>
       <ul style="font-size:.82rem; color:#334155; margin:0; padding-left:1.2rem; line-height:1.8;">
         <li>Chọn lớp và bài muốn ôn tập</li>
         <li>Cấu hình số câu, thời gian</li>
@@ -118,26 +156,34 @@ const totalQuestions = Object.values(availableLessons).reduce((s, v) => s + v.co
     </div>
   </div>
 
-  <div class="hero" style="border-radius:20px; margin-bottom:2rem; background:linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);">
+  <div
+    class="hero"
+    style="border-radius:20px; margin-bottom:2rem; background:linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);"
+  >
     <h1 style="color:#fff;">📝 Ngân hàng câu hỏi Toán THCS</h1>
     <p style="max-width:620px; color:rgba(255,255,255,0.92);">
-      Luyện tập trắc nghiệm và thi thử theo từng bài học Lớp 6–9. Câu hỏi động — mỗi lần thi là một đề mới!
+      Luyện tập trắc nghiệm và thi thử theo từng bài học Lớp 6–9. Câu hỏi động — mỗi lần thi là một
+      đề mới!
     </p>
   </div>
 
-  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:1rem; margin-bottom:2rem;">
-    {[
-      { icon: '📚', label: 'Bài có câu hỏi', value: totalLessons },
-      { icon: '❓', label: 'Tổng câu hỏi', value: totalQuestions },
-      { icon: '🎲', label: 'Có câu hỏi động', value: '✓' },
-      { icon: '⏱', label: 'Thi giới hạn giờ', value: '✓' },
-    ].map((stat) => (
-      <div style="text-align:center; padding:1.1rem; background:white; border:2px solid #e2e8f0; border-radius:12px;">
-        <div style="font-size:1.6rem; margin-bottom:.25rem;">{stat.icon}</div>
-        <div style="font-size:1.45rem; font-weight:800; color:#1e293b;">{stat.value}</div>
-        <div style="font-size:.78rem; color:#64748b; font-weight:600;">{stat.label}</div>
-      </div>
-    ))}
+  <div
+    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:1rem; margin-bottom:2rem;"
+  >
+    {
+      [
+        { icon: '📚', label: 'Bài có câu hỏi', value: totalLessons },
+        { icon: '❓', label: 'Tổng câu hỏi', value: totalQuestions },
+        { icon: '🎲', label: 'Có câu hỏi động', value: '✓' },
+        { icon: '⏱', label: 'Thi giới hạn giờ', value: '✓' },
+      ].map((stat) => (
+        <div style="text-align:center; padding:1.1rem; background:white; border:2px solid #e2e8f0; border-radius:12px;">
+          <div style="font-size:1.6rem; margin-bottom:.25rem;">{stat.icon}</div>
+          <div style="font-size:1.45rem; font-weight:800; color:#1e293b;">{stat.value}</div>
+          <div style="font-size:.78rem; color:#64748b; font-weight:600;">{stat.label}</div>
+        </div>
+      ))
+    }
   </div>
 
   <div style="margin-bottom:2rem;">
@@ -146,11 +192,16 @@ const totalQuestions = Object.values(availableLessons).reduce((s, v) => s + v.co
       style="display:flex; flex-direction:column; padding:1.75rem; background:linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border-radius:16px; text-decoration:none; color:white; box-shadow:0 10px 25px rgba(59,130,246,0.28);"
     >
       <div style="font-size:2.4rem; margin-bottom:0.75rem;">🛠️</div>
-      <h2 style="font-size:1.6rem; font-weight:800; margin:0 0 .45rem 0; color:#fff;">Tạo đề Toán từ Ngân hàng</h2>
+      <h2 style="font-size:1.6rem; font-weight:800; margin:0 0 .45rem 0; color:#fff;">
+        Tạo đề Toán từ Ngân hàng
+      </h2>
       <p style="font-size:0.98rem; opacity:0.92; margin:0; line-height:1.55;">
-        Chọn chủ đề, dạng câu hỏi và số lượng để tạo đề thi ngẫu nhiên trong giây lát. Phù hợp ôn tập và kiểm tra định kỳ.
+        Chọn chủ đề, dạng câu hỏi và số lượng để tạo đề thi ngẫu nhiên trong giây lát. Phù hợp ôn
+        tập và kiểm tra định kỳ.
       </p>
-      <div style="margin-top:1.2rem; font-weight:700; background:rgba(255,255,255,0.2); padding:.55rem 1.15rem; border-radius:8px; align-self:flex-start;">
+      <div
+        style="margin-top:1.2rem; font-weight:700; background:rgba(255,255,255,0.2); padding:.55rem 1.15rem; border-radius:8px; align-self:flex-start;"
+      >
         Bắt đầu tạo đề →
       </div>
     </a>
@@ -158,30 +209,38 @@ const totalQuestions = Object.values(availableLessons).reduce((s, v) => s + v.co
 
   <h2 style="font-size:1.4rem; margin-bottom:1.15rem; color:#1e293b;">📚 Chọn lớp học của bạn</h2>
 
-  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1.25rem; margin-bottom:2rem;">
-    {[...grades].reverse().map((g) => {
-      const lessons = lessonsByGrade[g.slug];
-      if (!lessons || lessons.length === 0) return null;
-      return (
-        <a
-          href={`/hoc-toan/trac-nghiem-thcs/${g.route}/`}
-          style={`display:flex; flex-direction:column; padding:1.4rem; background:${g.bg}; border-top:4px solid ${g.color}; border-radius:12px; text-decoration:none; box-shadow:0 4px 12px rgba(0,0,0,0.05);`}
-        >
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.8rem;">
-            <div style="font-size:2.2rem;">{g.icon}</div>
-            <span style={`font-size:.78rem; font-weight:700; padding:.25rem .75rem; border-radius:99px; background:white; color:${g.color};`}>
-              {lessons.length} bài
-            </span>
-          </div>
-          <h3 style={`font-size:1.25rem; font-weight:800; color:${g.color}; margin:0 0 .4rem 0;`}>Trắc nghiệm {g.label}</h3>
-          <p style="font-size:.85rem; color:#475569; margin:0; line-height:1.5;">
-            Luyện tập trắc nghiệm và làm đề thi tương tác cho môn {g.label}.
-          </p>
-          <div style={`margin-top:auto; padding-top:1rem; font-weight:700; color:${g.color};`}>
-            Vào thi ngay →
-          </div>
-        </a>
-      );
-    })}
+  <div
+    style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:1.25rem; margin-bottom:2rem;"
+  >
+    {
+      [...grades].reverse().map((g) => {
+        const lessons = lessonsByGrade[g.slug];
+        if (!lessons || lessons.length === 0) return null;
+        return (
+          <a
+            href={`/hoc-toan/trac-nghiem-thcs/${g.route}/`}
+            style={`display:flex; flex-direction:column; padding:1.4rem; background:${g.bg}; border-top:4px solid ${g.color}; border-radius:12px; text-decoration:none; box-shadow:0 4px 12px rgba(0,0,0,0.05);`}
+          >
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.8rem;">
+              <div style="font-size:2.2rem;">{g.icon}</div>
+              <span
+                style={`font-size:.78rem; font-weight:700; padding:.25rem .75rem; border-radius:99px; background:white; color:${g.color};`}
+              >
+                {lessons.length} bài
+              </span>
+            </div>
+            <h3 style={`font-size:1.25rem; font-weight:800; color:${g.color}; margin:0 0 .4rem 0;`}>
+              Trắc nghiệm {g.label}
+            </h3>
+            <p style="font-size:.85rem; color:#475569; margin:0; line-height:1.5;">
+              Luyện tập trắc nghiệm và làm đề thi tương tác cho môn {g.label}.
+            </p>
+            <div style={`margin-top:auto; padding-top:1rem; font-weight:700; color:${g.color};`}>
+              Vào thi ngay →
+            </div>
+          </a>
+        );
+      })
+    }
   </div>
 </ThcsLessonLayout>

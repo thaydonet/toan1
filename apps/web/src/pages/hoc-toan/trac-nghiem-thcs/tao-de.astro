@@ -7,7 +7,10 @@ const questionFiles = import.meta.glob('../../../data/hoc-toan/thcs-questions/**
   eager: true,
 });
 
-const topicsMap: Record<string, Array<{ id: string; name: string; types: { mcq: number; tf: number; sa: number; tl: number } }>> = {};
+const topicsMap: Record<
+  string,
+  Array<{ id: string; name: string; types: { mcq: number; tf: number; sa: number; tl: number } }>
+> = {};
 const questionsMap: Record<string, unknown[]> = {};
 
 function formatTopicName(topicId: string) {
@@ -17,11 +20,17 @@ function formatTopicName(topicId: string) {
 }
 
 for (const filePath in questionFiles) {
-  const file = questionFiles[filePath] as { meta?: { grade: string; lesson: string }; questions?: Array<{ topic?: string; type?: string }> };
+  const file = questionFiles[filePath] as {
+    meta?: { grade: string; lesson: string };
+    questions?: Array<{ topic?: string; type?: string }>;
+  };
   if (!file.meta || !file.questions) continue;
 
   const key = `${file.meta.grade}/${file.meta.lesson}`;
-  const topics: Record<string, { id: string; name: string; types: { mcq: number; tf: number; sa: number; tl: number } }> = {};
+  const topics: Record<
+    string,
+    { id: string; name: string; types: { mcq: number; tf: number; sa: number; tl: number } }
+  > = {};
   questionsMap[key] = file.questions;
 
   for (const q of file.questions) {
@@ -54,8 +63,8 @@ for (const filePath in questionFiles) {
 >
   <ExamGenerator
     client:load
-    curriculum={curriculumData as any}
+    curriculum={curriculumData as unknown as Parameters<typeof ExamGenerator>[0]['curriculum']}
     topicsMap={topicsMap}
-    questionsMap={questionsMap as any}
+    questionsMap={questionsMap as unknown as Parameters<typeof ExamGenerator>[0]['questionsMap']}
   />
 </ThcsLessonLayout>

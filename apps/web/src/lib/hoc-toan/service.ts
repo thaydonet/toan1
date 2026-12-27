@@ -3,11 +3,7 @@ import { grade2 } from './catalogs/grade-2';
 import { grade3 } from './catalogs/grade-3';
 import { grade4 } from './catalogs/grade-4';
 import { grade5 } from './catalogs/grade-5';
-import {
-  secondaryGradeCatalogs,
-  thcsGradeCatalogs,
-  thptGradeCatalogs,
-} from './secondary-index';
+import { secondaryGradeCatalogs, thcsGradeCatalogs, thptGradeCatalogs } from './secondary-index';
 import { createSeededRng } from '../games/edu-games-engine';
 import { getQuestionGenerator } from './generators/registry';
 import {

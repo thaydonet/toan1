@@ -55,7 +55,10 @@ for (const file of thptQuizFiles) {
   );
   // Ensure React 19 compatibility for window.renderMathInElement typing
   if (content.includes('window.renderMathInElement') && !content.includes('declare global')) {
-    content = content.replaceAll('window.renderMathInElement', '(window as any).renderMathInElement');
+    content = content.replaceAll(
+      'window.renderMathInElement',
+      '(window as any).renderMathInElement',
+    );
   }
   fs.writeFileSync(path.join(thptCompDir, file), content, 'utf8');
 }

@@ -27,12 +27,18 @@ function copyDirJson(src, dst) {
 function rewriteToanc2Links(text) {
   let out = text;
   // Specific paths first
-  out = out.replace(/\/toanc2\/trac-nghiem\/tao-de\/?(?=["'#)\s>`]|$)/g, '/hoc-toan/trac-nghiem-thcs/tao-de/');
+  out = out.replace(
+    /\/toanc2\/trac-nghiem\/tao-de\/?(?=["'#)\s>`]|$)/g,
+    '/hoc-toan/trac-nghiem-thcs/tao-de/',
+  );
   out = out.replace(
     /\/toanc2\/trac-nghiem\/lop(6|7|8|9)\/([^"'#)\s>`]+?)\/?(?=["'#)\s>`]|$)/g,
     '/hoc-toan/trac-nghiem-thcs/lop-$1/$2/',
   );
-  out = out.replace(/\/toanc2\/trac-nghiem\/lop(6|7|8|9)\/?(?=["'#)\s>`]|$)/g, '/hoc-toan/trac-nghiem-thcs/lop-$1/');
+  out = out.replace(
+    /\/toanc2\/trac-nghiem\/lop(6|7|8|9)\/?(?=["'#)\s>`]|$)/g,
+    '/hoc-toan/trac-nghiem-thcs/lop-$1/',
+  );
   out = out.replace(/\/toanc2\/trac-nghiem\/?(?=["'#)\s>`]|$)/g, '/hoc-toan/trac-nghiem-thcs/');
   out = out.replace(/\/toanc2\/cong-cu-toan-c2\/?(?=["'#)\s>`]|$)/g, '/hoc-toan/cong-cu-thcs/');
   out = out.replace(
@@ -137,7 +143,10 @@ for (const grade of [6, 7, 8, 9]) {
       )
       .replaceAll('../../components/sections/', '../../../components/hoc-toan/thcs/sections/')
       .replaceAll('../../components/ui/', '../../../components/hoc-toan/thcs/ui/')
-      .replaceAll('../../components/interactive/', '../../../components/hoc-toan/thcs/interactive/');
+      .replaceAll(
+        '../../components/interactive/',
+        '../../../components/hoc-toan/thcs/interactive/',
+      );
 
     content = rewriteToanc2Links(content);
 
@@ -185,13 +194,25 @@ congCu = congCu
     "import ThcsLessonLayout from '../../../layouts/ThcsLessonLayout.astro';",
   )
   .replaceAll('../components/interactive/', '../../../components/hoc-toan/thcs/interactive/')
-  .replace(/<LessonLayout\b/g, '<ThcsLessonLayout schemaType="WebPage" canonicalPath="/hoc-toan/cong-cu-thcs/"')
+  .replace(
+    /<LessonLayout\b/g,
+    '<ThcsLessonLayout schemaType="WebPage" canonicalPath="/hoc-toan/cong-cu-thcs/"',
+  )
   .replace(/<\/LessonLayout>/g, '</ThcsLessonLayout>');
 congCu = rewriteToanc2Links(congCu);
 fs.writeFileSync(path.join(congCuDstDir, 'index.astro'), congCu, 'utf8');
 
 console.log('THCS Migration Complete:');
-console.log(' - Sections:', sectionCount, '| UI:', uiCount, '| Interactive:', interCount, '| JSON:', jsonCount);
+console.log(
+  ' - Sections:',
+  sectionCount,
+  '| UI:',
+  uiCount,
+  '| Interactive:',
+  interCount,
+  '| JSON:',
+  jsonCount,
+);
 console.log(' - MDX:', mdxStats, '| Total MDX:', mdxTotal);
 if (leftoverRefs.length > 0) {
   console.log('LEFTOVER /toanc2 REFS:', leftoverRefs.length);

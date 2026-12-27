@@ -11,7 +11,10 @@ export interface SecondarySearchEntry {
   url: string;
 }
 
-function parseLessonNumberAndTitle(rawTitle: string, fallback: number): {
+function parseLessonNumberAndTitle(
+  rawTitle: string,
+  fallback: number,
+): {
   number: number;
   title: string;
   isReview: boolean;

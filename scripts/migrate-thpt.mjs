@@ -65,7 +65,10 @@ function rewriteContent(raw, relPath, grade) {
 
   // Replace LessonLayout tags
   content = content
-    .replace(/<LessonLayout\b/g, hasJsxGraph ? '<ThptLessonLayout hasJsxGraph={true}' : '<ThptLessonLayout')
+    .replace(
+      /<LessonLayout\b/g,
+      hasJsxGraph ? '<ThptLessonLayout hasJsxGraph={true}' : '<ThptLessonLayout',
+    )
     .replace(/<\/LessonLayout>/g, '</ThptLessonLayout>');
 
   // Rewrite internal links
@@ -100,32 +103,31 @@ function rewriteContent(raw, relPath, grade) {
     /href=(["'])\/sachtoan\/cong-cu-toan\/may-tinh-super\/?\1/g,
     'href="/giai-toan/"',
   );
-  content = content.replace(
-    /href=(["'])\/sachtoan\/cong-cu-toan[^"']*\1/g,
-    'href="/cong-cu/"',
-  );
+  content = content.replace(/href=(["'])\/sachtoan\/cong-cu-toan[^"']*\1/g, 'href="/cong-cu/"');
 
   // 5. Root /sachtoan links
-  content = content.replace(
-    /href=(["'])\/sachtoan\/?\1/g,
-    'href="/hoc-toan/?cap=thpt"',
-  );
+  content = content.replace(/href=(["'])\/sachtoan\/?\1/g, 'href="/hoc-toan/?cap=thpt"');
 
   // Remove any target="_blank" left on internal #ngan-hang-d1 links
-  content = content.replace(
-    /(<a[^>]*href="#ngan-hang-d1"[^>]*)\s+target=["']_blank["']/g,
-    '$1',
-  );
+  content = content.replace(/(<a[^>]*href="#ngan-hang-d1"[^>]*)\s+target=["']_blank["']/g, '$1');
 
   // Remove any hardcoded canonical pointing to sachtoan.pages.dev or booktoan.com
-  content = content.replace(/\s*canonical=(["'])https?:\/\/[^"']*(?:sachtoan|booktoan)[^"']*\1/g, '');
+  content = content.replace(
+    /\s*canonical=(["'])https?:\/\/[^"']*(?:sachtoan|booktoan)[^"']*\1/g,
+    '',
+  );
 
   // Rewrite bare /sachtoan/ strings in template literals or JS if any
-  content = content.replace(/`\/sachtoan\/toan-(10|11|12)\/([^`]+)`/g, (_, g, rest) => `\`/hoc-toan/lop-${g}/${rest.replace(/\/+$/, '')}/\``);
+  content = content.replace(
+    /`\/sachtoan\/toan-(10|11|12)\/([^`]+)`/g,
+    (_, g, rest) => `\`/hoc-toan/lop-${g}/${rest.replace(/\/+$/, '')}/\``,
+  );
 
   // Track leftovers
   if (/\/sachtoan|sachtoan\.pages\.dev|booktoan\.com\/sachtoan/i.test(content)) {
-    const matches = content.match(/.{0,30}(\/sachtoan|sachtoan\.pages\.dev|booktoan\.com\/sachtoan).{0,30}/gi) || [];
+    const matches =
+      content.match(/.{0,30}(\/sachtoan|sachtoan\.pages\.dev|booktoan\.com\/sachtoan).{0,30}/gi) ||
+      [];
     leftoverRefs.push({ file: `lop-${grade}/${relPath}`, matches });
   }
 
@@ -150,7 +152,14 @@ for (const grade of grades) {
   }
 }
 
-console.log('THPT Migration Complete:', stats, '| Total:', totalMigrated, '| JSXGraph pages:', jsxGraphCount);
+console.log(
+  'THPT Migration Complete:',
+  stats,
+  '| Total:',
+  totalMigrated,
+  '| JSXGraph pages:',
+  jsxGraphCount,
+);
 if (leftoverRefs.length > 0) {
   console.log('LEFTOVER REFS FOUND:', leftoverRefs.length);
   for (const item of leftoverRefs.slice(0, 15)) {

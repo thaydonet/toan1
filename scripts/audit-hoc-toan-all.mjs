@@ -39,7 +39,10 @@ if (fs.existsSync(sitemapPath)) {
   sitemapCount = locs.length;
   for (const loc of locs) {
     if (loc.includes('/hoc-toan/')) sitemapHocToanCount++;
-    const pathname = loc.replace(/^https:\/\/toan1\.com/, '').split('?')[0].split('#')[0];
+    const pathname = loc
+      .replace(/^https:\/\/toan1\.com/, '')
+      .split('?')[0]
+      .split('#')[0];
     const htmlPath = path.join(distDir, pathname, 'index.html');
     const directPath = path.join(distDir, pathname);
     if (!fs.existsSync(htmlPath) && !fs.existsSync(directPath)) {
@@ -51,7 +54,8 @@ if (fs.existsSync(sitemapPath)) {
 }
 
 // 2. Audit all HTML under dist/hoc-toan/
-const oldRefRe = /sachtoan\.pages\.dev|booktoan\.com\/(?:sachtoan|toanc2)|href=["']\/(?:sachtoan|toanc2)\b/i;
+const oldRefRe =
+  /sachtoan\.pages\.dev|booktoan\.com\/(?:sachtoan|toanc2)|href=["']\/(?:sachtoan|toanc2)\b/i;
 const internalHrefRe = /href="(\/hoc-toan\/[^"#?]*)"/g;
 const checkedLinks = new Set();
 
@@ -100,9 +104,13 @@ for (const file of hocToanHtmlFiles) {
 }
 
 console.log('=== AUDIT /hoc-toan/ (Lớp 1–12) ===');
-console.log(`Total dist files: ${allDistFiles.length} / 20000 (Cloudflare Workers Static Assets limit)`);
+console.log(
+  `Total dist files: ${allDistFiles.length} / 20000 (Cloudflare Workers Static Assets limit)`,
+);
 console.log(`Total /hoc-toan/ HTML pages: ${hocToanHtmlFiles.length}`);
-console.log(`Sitemap total URLs: ${sitemapCount} | /hoc-toan/ URLs in sitemap: ${sitemapHocToanCount}`);
+console.log(
+  `Sitemap total URLs: ${sitemapCount} | /hoc-toan/ URLs in sitemap: ${sitemapHocToanCount}`,
+);
 console.log('--- Issue summary ---');
 for (const [key, list] of Object.entries(issues)) {
   console.log(`  ${key}: ${list.length}`);

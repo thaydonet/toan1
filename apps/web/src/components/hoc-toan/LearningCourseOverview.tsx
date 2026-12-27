@@ -543,7 +543,10 @@ export function LearningCourseOverview() {
               )}
             </>
           ) : (
-            <div className="home-primary-cards" aria-label={`Tổng quan các lớp ${currentLevelMeta.shortLabel}`}>
+            <div
+              className="home-primary-cards"
+              aria-label={`Tổng quan các lớp ${currentLevelMeta.shortLabel}`}
+            >
               {secondaryCardsStats.map((card) => (
                 <article
                   key={card.grade}
