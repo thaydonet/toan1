@@ -317,7 +317,8 @@ export function parseD1BankImportJson(rawInput: string): D1BankImportParseResult
       rawItems = parsedUnknown;
     } else if (typeof parsedUnknown === 'object') {
       const obj = parsedUnknown as Record<string, unknown>;
-      if (typeof obj.title === 'string') title = obj.title.trim();
+      const rawTitle = obj.title ?? obj.Title;
+      if (typeof rawTitle === 'string') title = rawTitle.trim();
       if (Array.isArray(obj.questions)) {
         rawItems = obj.questions;
       } else if (typeof obj.question === 'string') {
@@ -333,7 +334,8 @@ export function parseD1BankImportJson(rawInput: string): D1BankImportParseResult
     }
   } else {
     const recovered = parseLenientQuizJson(trimmed);
-    title = recovered.title;
+    const recoveredTitle = recovered.title.trim();
+    title = recoveredTitle && recoveredTitle !== 'Đề thi Toán' ? recoveredTitle : '';
     warnings.push(...recovered.warnings);
     questions = recovered.questions
       .filter((q) => q.question.trim().length > 0)
@@ -407,17 +409,20 @@ export function buildD1BankImportPayload(
     chapter: string;
     lesson: string;
     questionType: string;
+    source?: string;
     forceDynamicAll?: boolean;
   },
 ) {
   const defaultLesson = defaults.lesson.trim();
   const defaultQuestionType = defaults.questionType.trim();
+  const resolvedSource = (defaults.source?.trim() || parsed.title.trim()).slice(0, 200);
 
   return {
     grade: defaults.grade.trim() || parsed.suggestedGrade || 'Toán 9',
     chapter: defaults.chapter.trim() || parsed.suggestedChapter || 'Học kỳ 1',
     lesson: defaultLesson,
     ...(defaultQuestionType ? { questionType: defaultQuestionType } : {}),
+    ...(resolvedSource ? { source: resolvedSource } : {}),
     questions: parsed.questions.map((q) => {
       const resolvedLesson =
         q.lesson || defaultLesson || (q.dang_toan ? formatDangToanToLessonName(q.dang_toan) : '');
@@ -477,11 +482,13 @@ export function d1RecordToQuizBankQuestion(
     record.bankScope === 'teacher' || record.source === TEACHER_PRIVATE_BANK_SOURCE
       ? 'teacher'
       : 'd1';
+  const source = record.source?.trim() ? record.source.trim() : undefined;
 
   return {
     id: numericId,
     rawId: record.id,
     sourceBank,
+    ...(source ? { source } : {}),
     question_type_id: record.questionTypeId ?? 0,
     type: record.type,
     question: record.question,

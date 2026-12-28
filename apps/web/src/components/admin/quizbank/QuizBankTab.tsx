@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
-import type {
-  BankQuestionRecord,
-  BankScope,
-  ExamDifficulty,
-  ExamQuestion,
-  ExamQuestionType,
+import {
+  TEACHER_PRIVATE_BANK_SOURCE,
+  type BankQuestionRecord,
+  type BankScope,
+  type ExamDifficulty,
+  type ExamQuestion,
+  type ExamQuestionType,
 } from '@toan1/shared';
 import {
   CheckSquare,
@@ -29,12 +30,14 @@ import {
   clearQuizBankCache,
   detectGradeFromSubjectName,
   fetchQuizBankQuestionsByType,
+  fetchQuizBankSources,
   fetchQuizBankStats,
   fetchQuizBankSubjects,
   searchQuizBankQuestions,
   toExamQuestion,
   type QuizBankQuestion,
   type QuizBankSearchScope,
+  type QuizBankSourceSummary,
   type QuizBankStats,
   type QuizBankSubject,
   type QuizBankTypeCounts,
@@ -133,6 +136,7 @@ function quizBankQuestionToRecord(q: QuizBankQuestion): BankQuestionRecord {
     explanation: q.explanation,
     difficulty: q.difficulty,
     isDynamic: q.isDynamic,
+    ...(q.source ? { source: q.source } : {}),
     bankScope: q.sourceBank === 'teacher' ? 'teacher' : 'd1',
     createdAt: q.createdAt || new Date().toISOString(),
   };
@@ -161,6 +165,7 @@ export function QuizBankTab({
 
   const [subjects, setSubjects] = useState<QuizBankSubject[]>([]);
   const [stats, setStats] = useState<QuizBankStats | null>(null);
+  const [d1Sources, setD1Sources] = useState<QuizBankSourceSummary[]>([]);
   const [d1RefreshKey, setD1RefreshKey] = useState(0);
 
   const [questions, setQuestions] = useState<QuizBankQuestion[]>([]);
@@ -171,6 +176,7 @@ export function QuizBankTab({
 
   const [searchTerm, setSearchTerm] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
+  const [activeSourceFilter, setActiveSourceFilter] = useState('');
   const [activeDifficulty, setActiveDifficulty] = useState<'all' | ExamDifficulty>('all');
   const [dynamicOnly, setDynamicOnly] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | ExamQuestionType>('all');
@@ -202,6 +208,7 @@ export function QuizBankTab({
 
   const [teacherSearchTerm, setTeacherSearchTerm] = useState('');
   const [teacherSubmittedSearch, setTeacherSubmittedSearch] = useState('');
+  const [teacherSourceFilter, setTeacherSourceFilter] = useState('');
   const [teacherDifficulty, setTeacherDifficulty] = useState<'all' | ExamDifficulty>('all');
   const [teacherDynamicOnly, setTeacherDynamicOnly] = useState(false);
   const [teacherActiveTab, setTeacherActiveTab] = useState<'all' | ExamQuestionType>('all');
@@ -218,12 +225,14 @@ export function QuizBankTab({
 
   const loadD1StatsAndSubjects = useCallback(async (forceRefresh = false) => {
     try {
-      const [statsRes, subjectsRes] = await Promise.all([
+      const [statsRes, subjectsRes, sourcesRes] = await Promise.all([
         fetchQuizBankStats(forceRefresh),
         fetchQuizBankSubjects(forceRefresh),
+        fetchQuizBankSources(forceRefresh).catch(() => [] as QuizBankSourceSummary[]),
       ]);
       setStats(statsRes);
       setSubjects(subjectsRes);
+      setD1Sources(sourcesRes);
     } catch {
       /* main view displays error if search also fails */
     }
@@ -298,6 +307,7 @@ export function QuizBankTab({
     try {
       const hasFilters =
         Boolean(submittedSearch.trim()) ||
+        Boolean(activeSourceFilter) ||
         activeDifficulty !== 'all' ||
         dynamicOnly ||
         !activeQuestionTypeId;
@@ -306,6 +316,7 @@ export function QuizBankTab({
       const result = hasFilters
         ? await searchQuizBankQuestions({
             q: submittedSearch.trim(),
+            source: activeSourceFilter || undefined,
             subjectId: searchScope.subject_id,
             chapterId: searchScope.chapter_id,
             lessonId: searchScope.lesson_id,
@@ -338,6 +349,7 @@ export function QuizBankTab({
     }
   }, [
     submittedSearch,
+    activeSourceFilter,
     activeDifficulty,
     dynamicOnly,
     activeQuestionTypeId,
@@ -408,6 +420,17 @@ export function QuizBankTab({
     setCurrentPage(1);
     setSubmittedSearch(searchTerm.trim());
   };
+
+  const handleFilterByD1Source = useCallback((src: string) => {
+    setActiveSourceFilter(src);
+    setActiveQuestionTypeId(0);
+    setActivePath('');
+    setActiveName('Tất cả câu hỏi D1');
+    setActiveSubjectName('');
+    setSearchScope({});
+    setCurrentPage(1);
+    setActiveTab('all');
+  }, []);
 
   const scopeTypeCounts = useMemo(
     () => ({
@@ -532,6 +555,7 @@ export function QuizBankTab({
         setTeacherActiveGrade('');
         setTeacherSearchTerm('');
         setTeacherSubmittedSearch('');
+        setTeacherSourceFilter('');
         setTeacherDifficulty('all');
         setTeacherDynamicOnly(false);
         setTeacherActiveTab('all');
@@ -549,6 +573,28 @@ export function QuizBankTab({
     () => teacherRawItems.map((record, idx) => d1RecordToQuizBankQuestion(record, idx)),
     [teacherRawItems],
   );
+
+  const teacherSources = useMemo<QuizBankSourceSummary[]>(() => {
+    const counts = new Map<string, number>();
+    for (const q of teacherMappedQuestions) {
+      const src = (q.source ?? '').trim();
+      if (!src || src === TEACHER_PRIVATE_BANK_SOURCE) continue;
+      counts.set(src, (counts.get(src) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([source, count]) => ({ source, count }))
+      .sort((a, b) => b.count - a.count || a.source.localeCompare(b.source));
+  }, [teacherMappedQuestions]);
+
+  const handleFilterByTeacherSource = useCallback((src: string) => {
+    setTeacherSourceFilter(src);
+    setTeacherScope({});
+    setTeacherActivePath('');
+    setTeacherActiveName('');
+    setTeacherActiveGrade('');
+    setTeacherCurrentPage(1);
+    setTeacherActiveTab('all');
+  }, []);
 
   const teacherGlobalStats = useMemo(() => {
     let mcq = 0;
@@ -576,10 +622,12 @@ export function QuizBankTab({
         return false;
       }
       if (teacherDifficulty !== 'all' && q.difficulty !== teacherDifficulty) return false;
+      if (teacherSourceFilter && (q.source ?? '').trim() !== teacherSourceFilter) return false;
       if (teacherDynamicOnly && !q.isDynamic) return false;
       if (!kw) return true;
       return (
         q.question.toLowerCase().includes(kw) ||
+        (q.source ?? '').toLowerCase().includes(kw) ||
         (q.rawId ?? String(q.id)).toLowerCase().includes(kw) ||
         (q.subjectName ?? '').toLowerCase().includes(kw) ||
         (q.chapterName ?? '').toLowerCase().includes(kw) ||
@@ -590,6 +638,7 @@ export function QuizBankTab({
   }, [
     teacherMappedQuestions,
     teacherScope,
+    teacherSourceFilter,
     teacherDifficulty,
     teacherDynamicOnly,
     teacherSubmittedSearch,
@@ -997,7 +1046,7 @@ export function QuizBankTab({
                     type="search"
                     className="qb-search-input"
                     aria-label="Tìm kiếm câu hỏi"
-                    placeholder="Tìm kiếm theo nội dung hoặc ID câu hỏi..."
+                    placeholder="Tìm kiếm theo nội dung, nguồn hoặc ID câu hỏi..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -1019,6 +1068,28 @@ export function QuizBankTab({
                   <option value="easy">Dễ</option>
                   <option value="medium">Trung bình</option>
                   <option value="hard">Khó</option>
+                </select>
+
+                <select
+                  aria-label="Lọc theo nguồn câu hỏi"
+                  className="qb-select qb-select--source"
+                  value={activeSourceFilter}
+                  onChange={(e) => {
+                    setActiveSourceFilter(e.target.value);
+                    setCurrentPage(1);
+                    setActiveTab('all');
+                  }}
+                >
+                  <option value="">Tất cả nguồn</option>
+                  {activeSourceFilter &&
+                    !d1Sources.some((s) => s.source === activeSourceFilter) && (
+                      <option value={activeSourceFilter}>{activeSourceFilter}</option>
+                    )}
+                  {d1Sources.map((s) => (
+                    <option key={s.source} value={s.source}>
+                      {s.source} ({s.count})
+                    </option>
+                  ))}
                 </select>
 
                 <label className="qb-check-label">
@@ -1054,6 +1125,22 @@ export function QuizBankTab({
                     <span style={{ marginLeft: '0.75rem' }}>
                       TN ({questionTypeCounts.mcq}) · Đ/S ({questionTypeCounts.msq}) · TLN (
                       {questionTypeCounts.sa}) · TL ({questionTypeCounts.tl})
+                    </span>
+                  )}
+                  {activeSourceFilter && (
+                    <span className="qb-source-chip" title={`Nguồn: ${activeSourceFilter}`}>
+                      <span className="qb-source-chip__text">Nguồn: {activeSourceFilter}</span>
+                      <button
+                        type="button"
+                        className="qb-source-chip__clear"
+                        aria-label="Bỏ lọc theo nguồn"
+                        onClick={() => {
+                          setActiveSourceFilter('');
+                          setCurrentPage(1);
+                        }}
+                      >
+                        <X size={13} />
+                      </button>
                     </span>
                   )}
                 </div>
@@ -1208,6 +1295,7 @@ export function QuizBankTab({
                     index={(currentPage - 1) * PAGE_SIZE + idx}
                     isSelected={selectedMap.has(question.id)}
                     onToggleSelect={toggleSelectQuestion}
+                    onFilterBySource={handleFilterByD1Source}
                     onEdit={isAdmin ? openEditD1Modal : undefined}
                     onDelete={isAdmin ? (q) => void handleDeleteD1Question(q) : undefined}
                   />
@@ -1415,7 +1503,7 @@ export function QuizBankTab({
                     type="search"
                     className="qb-search-input"
                     aria-label="Tìm kiếm câu hỏi Ngân hàng GV"
-                    placeholder="Tìm kiếm theo nội dung, bài học, dang_toan hoặc ID..."
+                    placeholder="Tìm kiếm theo nội dung, bài học, nguồn hoặc ID..."
                     value={teacherSearchTerm}
                     onChange={(e) => setTeacherSearchTerm(e.target.value)}
                   />
@@ -1437,6 +1525,28 @@ export function QuizBankTab({
                   <option value="easy">Dễ</option>
                   <option value="medium">Trung bình</option>
                   <option value="hard">Khó</option>
+                </select>
+
+                <select
+                  aria-label="Lọc theo nguồn Ngân hàng GV"
+                  className="qb-select qb-select--source"
+                  value={teacherSourceFilter}
+                  onChange={(e) => {
+                    setTeacherSourceFilter(e.target.value);
+                    setTeacherCurrentPage(1);
+                    setTeacherActiveTab('all');
+                  }}
+                >
+                  <option value="">Tất cả nguồn</option>
+                  {teacherSourceFilter &&
+                    !teacherSources.some((s) => s.source === teacherSourceFilter) && (
+                      <option value={teacherSourceFilter}>{teacherSourceFilter}</option>
+                    )}
+                  {teacherSources.map((s) => (
+                    <option key={s.source} value={s.source}>
+                      {s.source} ({s.count})
+                    </option>
+                  ))}
                 </select>
 
                 <label className="qb-check-label">
@@ -1472,6 +1582,22 @@ export function QuizBankTab({
                     TN ({teacherScopeTypeCounts.mcq}) · Đ/S ({teacherScopeTypeCounts.msq}) · TLN (
                     {teacherScopeTypeCounts.sa}) · TL ({teacherScopeTypeCounts.tl})
                   </span>
+                  {teacherSourceFilter && (
+                    <span className="qb-source-chip" title={`Nguồn: ${teacherSourceFilter}`}>
+                      <span className="qb-source-chip__text">Nguồn: {teacherSourceFilter}</span>
+                      <button
+                        type="button"
+                        className="qb-source-chip__clear"
+                        aria-label="Bỏ lọc theo nguồn Ngân hàng GV"
+                        onClick={() => {
+                          setTeacherSourceFilter('');
+                          setTeacherCurrentPage(1);
+                        }}
+                      >
+                        <X size={13} />
+                      </button>
+                    </span>
+                  )}
                 </div>
                 {teacherActivePath && (
                   <button
@@ -1641,6 +1767,7 @@ export function QuizBankTab({
                     index={(teacherSafePage - 1) * PAGE_SIZE + idx}
                     isSelected={teacherSelectedMap.has(question.rawId ?? String(question.id))}
                     onToggleSelect={toggleTeacherSelectQuestion}
+                    onFilterBySource={handleFilterByTeacherSource}
                     onEdit={openEditTeacherModal}
                     onDelete={(q) => void handleDeleteTeacherQuestion(q)}
                   />

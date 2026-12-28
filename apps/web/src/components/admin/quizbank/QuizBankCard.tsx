@@ -1,4 +1,5 @@
 import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { TEACHER_PRIVATE_BANK_SOURCE } from '@toan1/shared';
 import { Pencil, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import {
   processDynamicQuestion,
@@ -12,6 +13,7 @@ interface QuizBankCardProps {
   index: number;
   isSelected: boolean;
   onToggleSelect: (question: QuizBankQuestion) => void;
+  onFilterBySource?: (source: string) => void;
   onEdit?: (question: QuizBankQuestion) => void;
   onDelete?: (question: QuizBankQuestion) => void;
 }
@@ -34,6 +36,7 @@ export function QuizBankCard({
   index,
   isSelected,
   onToggleSelect,
+  onFilterBySource,
   onEdit,
   onDelete,
 }: QuizBankCardProps) {
@@ -101,15 +104,15 @@ export function QuizBankCard({
     }
   };
 
-  const breadcrumbParts = [question.subjectName, question.chapterName, question.lessonName];
-  if (
-    question.questionTypeName &&
-    question.questionTypeName !== 'Mặc định' &&
-    question.questionTypeName !== question.lessonName
-  ) {
-    breadcrumbParts.push(question.questionTypeName);
-  }
-  const breadcrumb = breadcrumbParts.filter(Boolean).join(' › ');
+  const rawSource = question.source?.trim() ?? '';
+  const sourceDisplay = !rawSource
+    ? '—'
+    : rawSource === TEACHER_PRIVATE_BANK_SOURCE
+      ? 'Ngân hàng GV'
+      : rawSource;
+  const canFilterSource = Boolean(
+    onFilterBySource && rawSource && rawSource !== TEACHER_PRIVATE_BANK_SOURCE,
+  );
 
   return (
     <div
@@ -248,7 +251,23 @@ export function QuizBankCard({
       )}
 
       <div className="qb-card-footer">
-        <span className="qb-card-meta">{breadcrumb}</span>
+        {canFilterSource ? (
+          <button
+            type="button"
+            className="qb-card-meta qb-card-source-btn"
+            title={`Lọc tất cả câu hỏi từ nguồn: ${sourceDisplay}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onFilterBySource!(rawSource);
+            }}
+          >
+            Nguồn: {sourceDisplay}
+          </button>
+        ) : (
+          <span className="qb-card-meta" title={`Nguồn: ${sourceDisplay}`}>
+            Nguồn: {sourceDisplay}
+          </span>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
           {onEdit && (
             <button

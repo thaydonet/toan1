@@ -2,7 +2,11 @@ import { useEffect, useMemo, useState, type ChangeEvent } from 'react';
 import type { ExamQuestion } from '@toan1/shared';
 import { FileJson, Upload, Wrench } from 'lucide-react';
 import { validateJsonContent } from '../../../lib/cong-cu/quizJsonValidator';
-import { D1_BANK_GRADES, detectGradeAndChapterFromText } from '../../../lib/exam/d1BankImport';
+import {
+  D1_BANK_GRADES,
+  detectGradeAndChapterFromText,
+  parseD1BankImportJson,
+} from '../../../lib/exam/d1BankImport';
 import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
 import {
   fetchQuizBankChapters,
@@ -34,6 +38,7 @@ export function JsonSourcePanel({
   onImportQuestions,
 }: JsonSourcePanelProps) {
   const [jsonText, setJsonText] = useState('');
+  const [uploadedFileName, setUploadedFileName] = useState('');
   const [status, setStatus] = useState<{
     type: 'success' | 'warning' | 'error';
     msg: string;
@@ -153,6 +158,7 @@ export function JsonSourcePanel({
     e.target.value = '';
     if (!file) return;
     const text = await file.text();
+    setUploadedFileName(file.name);
     setJsonText(text);
     setStatus(null);
   };
@@ -196,6 +202,9 @@ export function JsonSourcePanel({
       }`,
     });
 
+    const explicitJsonTitle = parseD1BankImportJson(jsonText).title.trim();
+    const resolvedSource = (uploadedFileName.trim() || explicitJsonTitle).slice(0, 200);
+
     const nextBankOptions: JsonBankImportDraft = {
       ...bankImportOptions,
       grade:
@@ -210,6 +219,7 @@ export function JsonSourcePanel({
         !bankImportOptions.lesson.trim() && recovered.title.trim()
           ? recovered.title.trim()
           : bankImportOptions.lesson,
+      source: resolvedSource,
     };
     onBankImportOptionsChange(nextBankOptions);
     onImportQuestions(recovered.questions, recovered.title, resolvedGradeHint);
@@ -279,7 +289,11 @@ export function JsonSourcePanel({
         <textarea
           rows={9}
           value={jsonText}
-          onChange={(e) => setJsonText(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value;
+            setJsonText(next);
+            if (!next.trim()) setUploadedFileName('');
+          }}
           placeholder='{"title":"Đề Toán 12","questions":[{"type":"mcq","question":"...","option_a":"...","option_b":"...","option_c":"...","option_d":"...","correct_option":"A"}]}'
           style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.82rem' }}
         />

@@ -425,7 +425,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     const bankBodyAfter = (await bankListAfter.json()) as { items: Array<{ id: string }> };
     expect(bankBodyAfter.items).toHaveLength(0);
 
-    // Import batch with per-question dang_toan, lesson, difficulty_level, and explicit is_dynamic
+    // Import batch with per-question dang_toan, lesson, difficulty_level, explicit is_dynamic, and top-level source
     const importAdd = await req(fetch, env, '/api/v1/admin/bank', {
       method: 'POST',
       token: adminToken,
@@ -433,6 +433,7 @@ describe('Auth, Exams, Results & Bank API', () => {
         grade: 'Toán 9',
         chapter: 'Học kỳ 1',
         lesson: '',
+        source: 'toan-9-hk1-2026.json',
         questions: [
           {
             type: 'mcq',
@@ -473,6 +474,7 @@ describe('Auth, Exams, Results & Bank API', () => {
         questionType?: string;
         difficulty: string;
         isDynamic?: boolean;
+        source?: string;
       }>;
     };
     expect(bank9Body.items).toHaveLength(2);
@@ -485,8 +487,10 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(firstItem?.lesson).toBe('Phương trình quy về bậc nhất');
     expect(firstItem?.difficulty).toBe('easy');
     expect(firstItem?.isDynamic).toBeUndefined();
+    expect(firstItem?.source).toBe('toan-9-hk1-2026.json');
     expect(secondItem?.lesson).toBe('Căn bậc hai & Căn bậc ba');
     expect(secondItem?.isDynamic).toBe(true);
+    expect(secondItem?.source).toBe('toan-9-hk1-2026.json');
 
     // Edit an existing D1 bank question via PUT
     const updateRes = await req(fetch, env, `/api/v1/admin/bank/${firstItem!.id}`, {
@@ -787,6 +791,48 @@ describe('Auth, Exams, Results & Bank API', () => {
       token: t1Token,
     });
     expect(((await t1PrivateAfter.json()) as { items: unknown[] }).items).toHaveLength(0);
+
+    // 8. Teacher private bank preserves custom JSON filename/title source while remaining isolated
+    const t1CustomSrc = await req(fetch, env, '/api/v1/admin/bank', {
+      method: 'POST',
+      token: t1Token,
+      body: {
+        scope: 'teacher',
+        grade: 'Toán 10',
+        chapter: 'Học kỳ 1',
+        lesson: 'Mệnh đề',
+        source: 'de-gv1-2026.json',
+        questions: [{ type: 'sa', question: 'Câu có nguồn riêng của GV1', correct_option: '1' }],
+      },
+    });
+    expect(t1CustomSrc.status).toBe(201);
+    const t1CustomSrcBody = (await t1CustomSrc.json()) as {
+      items: Array<{ id: string; bankScope?: string; source?: string }>;
+    };
+    const t1CustomId = t1CustomSrcBody.items[0]!.id;
+    expect(t1CustomSrcBody.items[0]?.bankScope).toBe('teacher');
+    expect(t1CustomSrcBody.items[0]?.source).toBe('de-gv1-2026.json');
+
+    const t1CustomList = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t1Token,
+    });
+    expect(
+      ((await t1CustomList.json()) as { items: Array<{ id: string; source?: string }> }).items,
+    ).toMatchObject([{ id: t1CustomId, source: 'de-gv1-2026.json' }]);
+
+    const sharedAfterCustom = await req(fetch, env, '/api/v1/admin/bank?scope=d1', {
+      token: adminToken,
+    });
+    expect(
+      ((await sharedAfterCustom.json()) as { items: Array<{ id: string }> }).items.map(
+        (i) => i.id,
+      ),
+    ).not.toContain(t1CustomId);
+
+    const t2AfterCustom = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
+      token: t2Token,
+    });
+    expect(((await t2AfterCustom.json()) as { items: unknown[] }).items).toHaveLength(0);
   });
 
   it('auto-imports questions from JSON exams into teacher private bank for teachers and shared D1 bank for admins', async () => {
@@ -878,6 +924,7 @@ describe('Auth, Exams, Results & Bank API', () => {
           bankScope?: string;
           grade: string;
           questionType?: string;
+          source?: string;
         }>;
       }
     ).items;
@@ -886,6 +933,7 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(gv1BankItems[0]?.bankScope).toBe('teacher');
     expect(gv1BankItems[0]?.grade).toBe('Toán 10');
     expect(gv1BankItems[0]?.questionType).toBe('toan-10-hk1-menh-de');
+    expect(gv1BankItems[0]?.source).toBe('Đề JSON của GV1 Toán 10 Học kỳ 1');
 
     // Does NOT leak into GV2 private bank or shared D1 bank
     const gv2BankRes = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
@@ -906,6 +954,10 @@ describe('Auth, Exams, Results & Bank API', () => {
         title: 'Đề thi Toán 9 Cuối học kỳ I 2026',
         grade: 'Lớp 9',
         sourceType: 'json',
+        bankImport: {
+          enabled: true,
+          source: 'toan-9-hk1-2026.json',
+        },
         questions: [
           {
             type: 'sa',
@@ -937,6 +989,7 @@ describe('Auth, Exams, Results & Bank API', () => {
           lesson: string;
           questionType?: string;
           bankScope?: string;
+          source?: string;
         }>;
       }
     ).items;
@@ -947,6 +1000,7 @@ describe('Auth, Exams, Results & Bank API', () => {
       lesson: 'Căn bậc hai & Căn bậc ba',
       questionType: 'toan-9-hk1-can-bac-hai-can-bac-ba',
       bankScope: 'd1',
+      source: 'toan-9-hk1-2026.json',
     });
 
     // 3. Non-JSON exam creation does NOT auto-import into any bank

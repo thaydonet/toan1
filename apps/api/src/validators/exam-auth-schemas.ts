@@ -362,7 +362,7 @@ export function normalizeExamQuestions(
         : undefined;
 
     const itemId = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `q${idx + 1}`;
-    const rawSourceStr = typeof raw.source === 'string' ? raw.source : '';
+    const rawSourceStr = asTrimmedString(raw.source).slice(0, 200);
     const explicitBankIdRaw = raw.bank_question_id ?? raw.bankQuestionId;
     let bankQuestionId: number | undefined;
     if (
@@ -499,6 +499,7 @@ export interface ExamBankImportOptions {
   lesson?: string;
   examTitle?: string;
   questionType?: string;
+  source?: string;
 }
 
 export interface CreateOrUpdateExamPayload {
@@ -646,6 +647,7 @@ export function validateExamPayload(
     const lesson = asTrimmedString(input.bankImport.lesson).slice(0, 200);
     const examTitle = asTrimmedString(input.bankImport.examTitle).slice(0, 200);
     const questionType = asTrimmedString(input.bankImport.questionType).slice(0, 200);
+    const source = asTrimmedString(input.bankImport.source).slice(0, 200);
     bankImport = {
       enabled: Boolean(input.bankImport.enabled),
       ...(grade ? { grade } : {}),
@@ -653,6 +655,7 @@ export function validateExamPayload(
       ...(lesson ? { lesson } : {}),
       ...(examTitle ? { examTitle } : {}),
       ...(questionType ? { questionType } : {}),
+      ...(source ? { source } : {}),
     };
   }
 
@@ -937,6 +940,7 @@ export interface CreateBankQuestionsPayload {
   chapter: string;
   lesson: string;
   questionType?: string;
+  source?: string;
   subjectId?: number;
   chapterId?: number;
   lessonId?: number;
@@ -959,6 +963,7 @@ export function validateCreateBankQuestionsPayload(
   const chapter = asTrimmedString(input.chapter).slice(0, 160);
   const lesson = asTrimmedString(input.lesson).slice(0, 160);
   const questionType = asTrimmedString(input.questionType).slice(0, 160);
+  const source = asTrimmedString(input.source).slice(0, 200);
   const subjectId = asOptionalPositiveInt(input.subjectId);
   const chapterId = asOptionalPositiveInt(input.chapterId);
   const lessonId = asOptionalPositiveInt(input.lessonId);
@@ -996,6 +1001,7 @@ export function validateCreateBankQuestionsPayload(
       chapter,
       lesson,
       ...(questionType ? { questionType } : {}),
+      ...(source ? { source } : {}),
       ...(subjectId !== undefined ? { subjectId } : {}),
       ...(chapterId !== undefined ? { chapterId } : {}),
       ...(lessonId !== undefined ? { lessonId } : {}),

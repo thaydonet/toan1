@@ -64,8 +64,9 @@ function normalizeParsedQuiz(parsed: unknown): { title: string; questions: ExamQ
     rawQuestions = parsed;
   } else if (parsed && typeof parsed === 'object') {
     const obj = parsed as Record<string, unknown>;
-    if (typeof obj.title === 'string' && obj.title.trim()) {
-      title = obj.title.trim();
+    const rawTitle = obj.title ?? obj.Title;
+    if (typeof rawTitle === 'string' && rawTitle.trim()) {
+      title = rawTitle.trim();
     }
     if (Array.isArray(obj.questions)) {
       rawQuestions = obj.questions;

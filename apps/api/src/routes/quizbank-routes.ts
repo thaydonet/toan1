@@ -106,6 +106,11 @@ export async function handleQuizBankRoutes(
     return quizBankJson({ success: true, data }, 200, metaCacheControl);
   }
 
+  if (method === 'GET' && path === '/api/v1/quizbank/questions/sources') {
+    const data = await ctx.repo.listQuizBankSources();
+    return quizBankJson({ success: true, data }, 200, metaCacheControl);
+  }
+
   const typeQuestionsMatch = /^\/api\/v1\/quizbank\/question-types\/(\d+)\/questions$/.exec(path);
   if (method === 'GET' && typeQuestionsMatch) {
     const questionTypeId = Number.parseInt(typeQuestionsMatch[1]!, 10);
@@ -142,6 +147,7 @@ export async function handleQuizBankRoutes(
 
   if (method === 'GET' && path === '/api/v1/quizbank/questions/search') {
     const q = url.searchParams.get('q')?.trim().slice(0, 200) || undefined;
+    const source = url.searchParams.get('source')?.trim().slice(0, 200) || undefined;
     const subjectId = parseOptionalPositiveInt(url.searchParams.get('subject_id'));
     const chapterId = parseOptionalPositiveInt(url.searchParams.get('chapter_id'));
     const lessonId = parseOptionalPositiveInt(url.searchParams.get('lesson_id'));
@@ -154,6 +160,7 @@ export async function handleQuizBankRoutes(
 
     const result = await ctx.repo.searchQuizBankQuestions({
       q,
+      source,
       subjectId,
       chapterId,
       lessonId,

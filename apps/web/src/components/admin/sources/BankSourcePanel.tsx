@@ -23,7 +23,7 @@ import {
   type QuestionMode,
   type SelectionState,
 } from '../../../lib/exam/bankRandomBuilder';
-import { D1_BANK_GRADES } from '../../../lib/exam/d1BankImport';
+import { D1_BANK_GRADES, parseD1BankImportJson } from '../../../lib/exam/d1BankImport';
 import { parseLenientQuizJson } from '../../../lib/exam/lenientQuizParser';
 import {
   clearQuizBankCache,
@@ -206,6 +206,7 @@ export function BankSourcePanel({
   const [newCorrect, setNewCorrect] = useState('A');
   const [newExpl, setNewExpl] = useState('');
   const [bulkJsonText, setBulkJsonText] = useState('');
+  const [bulkJsonFileName, setBulkJsonFileName] = useState('');
 
   // 1. Load D1 subjects when in shared d1 mode
   const reloadD1Hierarchy = useCallback(async () => {
@@ -710,6 +711,7 @@ export function BankSourcePanel({
     e.target.value = '';
     if (!file) return;
     const text = await file.text();
+    setBulkJsonFileName(file.name);
     setBulkJsonText(text);
     setStatusMsg('');
   };
@@ -736,6 +738,8 @@ export function BankSourcePanel({
       }
 
       setStatusMsg(`Đang lưu ${recovered.questions.length} câu vào ${targetLabel}...`);
+      const parsedMeta = parseD1BankImportJson(bulkJsonText);
+      const resolvedSource = (bulkJsonFileName.trim() || parsedMeta.title.trim()).slice(0, 200);
       try {
         const res = await apiRequest<{ insertedCount: number }>('/api/v1/admin/bank', {
           method: 'POST',
@@ -745,6 +749,7 @@ export function BankSourcePanel({
             chapter: newTerm.trim(),
             lesson: newLesson.trim(),
             ...(newQuestionType.trim() ? { questionType: newQuestionType.trim() } : {}),
+            ...(resolvedSource ? { source: resolvedSource } : {}),
             questions: recovered.questions.map((q) => ({
               type: q.type,
               question: q.question,
@@ -769,6 +774,7 @@ export function BankSourcePanel({
           `✅ Đã thêm ${res.insertedCount} câu hỏi (${newGrade} · ${newTerm}) vào ${targetLabel}!`,
         );
         setBulkJsonText('');
+        setBulkJsonFileName('');
         setShowAddD1(false);
         if (targetScope === 'teacher') {
           await loadD1Bank('teacher');
@@ -1097,7 +1103,11 @@ export function BankSourcePanel({
               <textarea
                 rows={5}
                 value={bulkJsonText}
-                onChange={(e) => setBulkJsonText(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setBulkJsonText(next);
+                  if (!next.trim()) setBulkJsonFileName('');
+                }}
                 placeholder='[{"type":"mcq","question":"$25 + 17 = ?$","option_a":"40","option_b":"42","option_c":"43","option_d":"44","correct_option":"B"}]'
                 style={{
                   width: '100%',

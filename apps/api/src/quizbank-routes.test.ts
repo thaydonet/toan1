@@ -35,6 +35,7 @@ describe('QuizBank D1 routes', () => {
         correctOption: 'B',
         explanation: 'Giải chi tiết',
         difficulty: 'easy',
+        source: 'de-toan-12-hk1.json',
         createdBy: null,
       },
       {
@@ -53,6 +54,7 @@ describe('QuizBank D1 routes', () => {
         explanation: 'Đáp án động',
         difficulty: 'hard',
         isDynamic: true,
+        source: 'Đề thi thử THPT 2026',
         createdBy: null,
       },
       {
@@ -152,6 +154,48 @@ describe('QuizBank D1 routes', () => {
     expect(searchBody.pagination.total).toBe(1);
     expect(searchBody.pagination.per_page).toBe(100);
     expect(searchBody.by_type.sa).toBe(1);
+
+    const sourcesRes = await handler(
+      new Request('https://example.local/api/v1/quizbank/questions/sources'),
+      env,
+    );
+    expect(sourcesRes.status).toBe(200);
+    const sourcesBody = (await sourcesRes.json()) as {
+      data: Array<{ source: string; count: number }>;
+    };
+    expect(sourcesBody.data).toHaveLength(2);
+    expect(sourcesBody.data).toEqual(
+      expect.arrayContaining([
+        { source: 'de-toan-12-hk1.json', count: 1 },
+        { source: 'Đề thi thử THPT 2026', count: 1 },
+      ]),
+    );
+
+    const exactSourceRes = await handler(
+      new Request(
+        'https://example.local/api/v1/quizbank/questions/search?source=de-toan-12-hk1.json',
+      ),
+      env,
+    );
+    expect(exactSourceRes.status).toBe(200);
+    const exactSourceBody = (await exactSourceRes.json()) as {
+      data: Array<{ id: number; source: string }>;
+      pagination: { total: number };
+    };
+    expect(exactSourceBody.pagination.total).toBe(1);
+    expect(exactSourceBody.data[0]?.source).toBe('de-toan-12-hk1.json');
+
+    const kwSourceRes = await handler(
+      new Request('https://example.local/api/v1/quizbank/questions/search?q=THPT+2026'),
+      env,
+    );
+    expect(kwSourceRes.status).toBe(200);
+    const kwSourceBody = (await kwSourceRes.json()) as {
+      data: Array<{ id: number; source: string }>;
+      pagination: { total: number };
+    };
+    expect(kwSourceBody.pagination.total).toBe(1);
+    expect(kwSourceBody.data[0]?.source).toBe('Đề thi thử THPT 2026');
 
     const qtQuestionsRes = await handler(
       new Request(

@@ -65,6 +65,7 @@ import type {
   QuizBankQuestionTypeRow,
   QuizBankSearchOptions,
   QuizBankSearchResult,
+  QuizBankSourceSummaryRow,
   QuizBankStatsRow,
   QuizBankSubjectRow,
   QuizBankTypeCountsRow,
@@ -199,6 +200,7 @@ interface QuizBankMetaSnapshot {
     qt: Record<string, QuizBankTypeCountsRow>;
   };
   qtInfoById: Record<string, QuizBankQtInfo>;
+  sources: QuizBankSourceSummaryRow[];
 }
 
 let metaMemCache: { data: QuizBankMetaSnapshot; expiresAt: number } | null = null;
@@ -244,7 +246,7 @@ async function isAuthorTeacher(db: D1Database, userId: string | null): Promise<b
 }
 
 async function buildQuizBankMetaSnapshot(db: D1Database): Promise<QuizBankMetaSnapshot> {
-  const [countsRes, subjectsRes, chaptersRes, lessonsRes, qtypesRes] = await Promise.all([
+  const [countsRes, sourcesRes, subjectsRes, chaptersRes, lessonsRes, qtypesRes] = await Promise.all([
     db
       .prepare(
         `SELECT question_type_id, type, COALESCE(difficulty, 'medium') AS difficulty, COUNT(*) AS cnt
@@ -253,6 +255,15 @@ async function buildQuizBankMetaSnapshot(db: D1Database): Promise<QuizBankMetaSn
          GROUP BY question_type_id, type, COALESCE(difficulty, 'medium')`,
       )
       .all<{ question_type_id: number; type: string; difficulty: string; cnt: number }>(),
+    db
+      .prepare(
+        `SELECT TRIM(source) AS source, COUNT(*) AS cnt
+         FROM questions
+         WHERE is_shared = 1 AND source IS NOT NULL AND TRIM(source) <> ''
+         GROUP BY TRIM(source)
+         ORDER BY cnt DESC, source ASC`,
+      )
+      .all<{ source: string; cnt: number }>(),
     db
       .prepare(
         `SELECT id, name, slug, description, grade, COALESCE(display_order, 0) AS display_order, is_active
@@ -506,6 +517,12 @@ async function buildQuizBankMetaSnapshot(db: D1Database): Promise<QuizBankMetaSn
       qt: qtCounts,
     },
     qtInfoById,
+    sources: (sourcesRes.results ?? [])
+      .map((r) => ({
+        source: String(r.source ?? '').trim(),
+        count: Number(r.cnt ?? 0),
+      }))
+      .filter((r) => r.source.length > 0 && r.count > 0),
   };
 }
 
@@ -522,7 +539,13 @@ async function getQuizBankMeta(db: D1Database): Promise<QuizBankMetaSnapshot> {
       .first<{ payload_json: string }>();
     if (cached?.payload_json) {
       const parsed = JSON.parse(cached.payload_json) as QuizBankMetaSnapshot;
-      if (parsed && parsed.stats && parsed.nodeTypeCounts && parsed.qtInfoById) {
+      if (
+        parsed &&
+        parsed.stats &&
+        parsed.nodeTypeCounts &&
+        parsed.qtInfoById &&
+        Array.isArray(parsed.sources)
+      ) {
         metaMemCache = { data: parsed, expiresAt: nowMs + QUIZBANK_META_MEM_TTL_MS };
         return parsed;
       }
@@ -2093,7 +2116,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
 
       if (scope === 'teacher') {
         if (!ownerId) return [];
-        conditions.push(`q.source = ?`);
+        conditions.push(`(q.is_shared = 0 OR q.source = ?)`);
         bindings.push(TEACHER_PRIVATE_BANK_SOURCE);
         conditions.push(`q.created_by = ?`);
         bindings.push(ownerId);
@@ -2135,6 +2158,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           COALESCE(q.difficulty, 'medium') AS difficulty,
           q.is_dynamic,
           q.source,
+          q.is_shared,
           q.created_by,
           q.created_at,
           q.updated_at
@@ -2180,6 +2204,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
              COALESCE(q.difficulty, 'medium') AS difficulty,
              q.is_dynamic,
              q.source,
+             q.is_shared,
              q.created_by,
              q.created_at,
              q.updated_at
@@ -2257,7 +2282,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
             teacherRoleCache.set(item.createdBy, authorIsTeacher);
           }
         }
-        const isShared = source !== TEACHER_PRIVATE_BANK_SOURCE && !authorIsTeacher ? 1 : 0;
+        const isShared =
+          item.isShared === false || source === TEACHER_PRIVATE_BANK_SOURCE || authorIsTeacher
+            ? 0
+            : 1;
         if (isShared === 1) touchedShared = true;
 
         const stmt = db
@@ -2320,6 +2348,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
             difficulty: entry.item.difficulty,
             is_dynamic: entry.isDynamic,
             source: entry.source,
+            is_shared: entry.isShared,
             created_by: entry.item.createdBy,
             created_at: now,
             updated_at: now,
@@ -2391,7 +2420,12 @@ export function createD1Repository(db: D1Database): Toan1Repository {
           : 0;
 
       const authorIsTeacher = await isAuthorTeacher(db, existing.created_by);
-      const isShared = existing.source !== TEACHER_PRIVATE_BANK_SOURCE && !authorIsTeacher ? 1 : 0;
+      const isShared =
+        existing.is_shared === 0 ||
+        existing.source === TEACHER_PRIVATE_BANK_SOURCE ||
+        authorIsTeacher
+          ? 0
+          : 1;
 
       await db
         .prepare(
@@ -2446,6 +2480,7 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         difficulty: patch.difficulty,
         is_dynamic: isDynamic,
         source: existing.source,
+        is_shared: isShared,
         created_by: existing.created_by,
         created_at: existing.created_at,
         updated_at: now,
@@ -2596,6 +2631,11 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       return meta.stats;
     },
 
+    async listQuizBankSources(): Promise<QuizBankSourceSummaryRow[]> {
+      const meta = await getQuizBankMeta(db);
+      return meta.sources;
+    },
+
     async searchQuizBankQuestions(options: QuizBankSearchOptions): Promise<QuizBankSearchResult> {
       const meta = await getQuizBankMeta(db);
       const safePerPage = Math.max(1, Math.min(100, options.perPage));
@@ -2603,8 +2643,12 @@ export function createD1Repository(db: D1Database): Toan1Repository {
       const offset = (safePage - 1) * safePerPage;
 
       const trimmedQ = options.q?.trim() ?? '';
+      const trimmedSource = options.source?.trim() ?? '';
       const hasDynamicFilters =
-        Boolean(trimmedQ) || Boolean(options.difficulty) || options.isDynamic !== undefined;
+        Boolean(trimmedQ) ||
+        Boolean(trimmedSource) ||
+        Boolean(options.difficulty) ||
+        options.isDynamic !== undefined;
 
       // Build single-table conditions (zero 4-table JOINs!)
       const conditions: string[] = [`is_shared = 1`];
@@ -2682,6 +2726,10 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         };
       }
 
+      if (trimmedSource) {
+        conditions.push(`TRIM(COALESCE(source, '')) = ?`);
+        bindings.push(trimmedSource);
+      }
       if (options.difficulty) {
         conditions.push(`difficulty = ?`);
         bindings.push(options.difficulty);
@@ -2737,8 +2785,11 @@ export function createD1Repository(db: D1Database): Toan1Repository {
         }
 
         const pattern = `%${escapeSqlLike(trimmedQ)}%`;
-        const searchClauses: string[] = [`question_text LIKE ? ESCAPE '\\'`];
-        const searchBindings: unknown[] = [pattern];
+        const searchClauses: string[] = [
+          `question_text LIKE ? ESCAPE '\\'`,
+          `source LIKE ? ESCAPE '\\'`,
+        ];
+        const searchBindings: unknown[] = [pattern, pattern];
         if (isPureInt) {
           searchClauses.unshift(`id = ?`);
           searchBindings.unshift(Number.parseInt(trimmedQ, 10));

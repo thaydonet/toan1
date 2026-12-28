@@ -66,6 +66,11 @@ export interface QuizBankHierarchySubject extends QuizBankSubject {
 
 export type QuizBankTypeCounts = Record<ExamQuestionType, number>;
 
+export interface QuizBankSourceSummary {
+  source: string;
+  count: number;
+}
+
 export interface QuizBankStats {
   total_questions: number;
   by_difficulty: Record<string, number>;
@@ -118,6 +123,7 @@ export interface QuizBankQuestion {
   chapterName?: string;
   lessonName?: string;
   questionTypeName?: string;
+  source?: string;
   sourceBank?: 'd1' | 'teacher';
   rawId?: string;
   createdAt?: string;
@@ -152,6 +158,7 @@ interface ApiEnvelope<T> {
 let subjectsCache: QuizBankSubject[] | null = null;
 let hierarchyCache: QuizBankHierarchySubject[] | null = null;
 let statsCache: QuizBankStats | null = null;
+let sourcesCache: QuizBankSourceSummary[] | null = null;
 let cacheBypassVersion = 0;
 const chaptersCache = new Map<number, QuizBankChapter[]>();
 const lessonsCache = new Map<number, QuizBankLesson[]>();
@@ -173,6 +180,7 @@ export function clearQuizBankCache(): void {
   subjectsCache = null;
   hierarchyCache = null;
   statsCache = null;
+  sourcesCache = null;
   chaptersCache.clear();
   lessonsCache.clear();
   questionTypesCache.clear();
@@ -237,6 +245,9 @@ export function mapApiQuestionToQuizBankQuestion(raw: ApiRawQuizBankQuestion): Q
     is_dynamic: raw.is_dynamic,
   });
 
+  const source =
+    typeof raw.source === 'string' && raw.source.trim() ? raw.source.trim() : undefined;
+
   return {
     id: Number(raw.id),
     question_type_id: Number(raw.question_type_id),
@@ -255,6 +266,7 @@ export function mapApiQuestionToQuizBankQuestion(raw: ApiRawQuizBankQuestion): Q
     ...(raw.chapter_name ? { chapterName: raw.chapter_name } : {}),
     ...(raw.lesson_name ? { lessonName: raw.lesson_name } : {}),
     ...(raw.question_type_name ? { questionTypeName: raw.question_type_name } : {}),
+    ...(source ? { source } : {}),
     sourceBank: 'd1',
     rawId: String(raw.id),
     ...(raw.created_at ? { createdAt: raw.created_at } : {}),
@@ -532,9 +544,23 @@ export async function fetchQuizBankTypeCounts(
   return counts;
 }
 
+export async function fetchQuizBankSources(
+  forceRefresh = false,
+): Promise<QuizBankSourceSummary[]> {
+  if (sourcesCache && !forceRefresh) return sourcesCache;
+  const endpoint = withMetaCacheQuery('/api/v1/quizbank/questions/sources', forceRefresh);
+  const res = await apiRequest<ApiEnvelope<QuizBankSourceSummary[]>>(endpoint, {
+    token: null,
+  });
+  const items = res.data ?? [];
+  sourcesCache = items;
+  return items;
+}
+
 export async function searchQuizBankQuestions(
   params: {
     q?: string;
+    source?: string;
     subjectId?: number;
     chapterId?: number;
     lessonId?: number;
@@ -548,6 +574,7 @@ export async function searchQuizBankQuestions(
 ): Promise<QuizBankPaginatedResult> {
   const query = new URLSearchParams();
   if (params.q?.trim()) query.set('q', params.q.trim());
+  if (params.source?.trim()) query.set('source', params.source.trim());
   if (params.subjectId) query.set('subject_id', String(params.subjectId));
   if (params.chapterId) query.set('chapter_id', String(params.chapterId));
   if (params.lessonId) query.set('lesson_id', String(params.lessonId));

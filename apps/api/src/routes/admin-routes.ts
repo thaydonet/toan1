@@ -151,7 +151,7 @@ function toBankQuestionRecord(r: BankQuestionRow): BankQuestionRecord {
     difficulty: r.difficulty,
     isDynamic: r.is_dynamic === 1 ? true : undefined,
     source: r.source || undefined,
-    bankScope: r.source === TEACHER_PRIVATE_BANK_SOURCE ? 'teacher' : 'd1',
+    bankScope: r.is_shared === 0 || r.source === TEACHER_PRIVATE_BANK_SOURCE ? 'teacher' : 'd1',
     createdBy: r.created_by,
     createdAt: r.created_at,
   };
@@ -437,40 +437,62 @@ export async function handleAdminRoutes(
         const examBankLesson = overrideLesson || data.title;
 
         try {
+          const requestedExamSource = (
+            data.bankImport?.source?.trim() ||
+            data.title.trim() ||
+            ''
+          ).slice(0, 200);
+          const sanitizedExamSource =
+            requestedExamSource && requestedExamSource !== TEACHER_PRIVATE_BANK_SOURCE
+              ? requestedExamSource
+              : undefined;
+          const fallbackSource =
+            targetScope === 'teacher'
+              ? (sanitizedExamSource ?? TEACHER_PRIVATE_BANK_SOURCE)
+              : (sanitizedExamSource ?? 'json_exam');
+
           const inserted = await ctx.repo.insertBankQuestions(
-            bankCandidates.map((q) => ({
-              grade: overrideGrade
-                ? examBankGrade
-                : q.grade
-                  ? normalizeBankGradeLabel(q.grade, undefined, q.dang_toan)
-                  : examBankGrade,
-              chapter:
-                overrideChapter ||
-                q.chapter?.trim() ||
-                (q.dang_toan ? detectBankChapterFromText(q.dang_toan) : undefined) ||
-                examBankChapter,
-              lesson:
-                overrideLesson ||
-                q.lesson?.trim() ||
-                (q.dang_toan ? formatDangToanToLessonName(q.dang_toan) : '') ||
-                examBankLesson,
-              questionType: overrideQuestionType || q.dang_toan?.trim() || undefined,
-              type: q.type,
-              question: q.question,
-              optionA: q.option_a ?? '',
-              optionB: q.option_b ?? '',
-              optionC: q.option_c ?? '',
-              optionD: q.option_d ?? '',
-              correctOption:
-                q.type === 'msq'
-                  ? normalizeMsqCorrectOption(q.correct_option ?? '')
-                  : (q.correct_option ?? ''),
-              explanation: q.explanation ?? '',
-              difficulty: q.difficulty ?? 'medium',
-              isDynamic: q.is_dynamic,
-              source: targetScope === 'teacher' ? TEACHER_PRIVATE_BANK_SOURCE : 'json_exam',
-              createdBy: auth.user.id,
-            })),
+            bankCandidates.map((q) => {
+              const candidateSource = q.source?.trim();
+              const resolvedSource =
+                candidateSource && candidateSource !== TEACHER_PRIVATE_BANK_SOURCE
+                  ? candidateSource.slice(0, 200)
+                  : fallbackSource;
+              return {
+                grade: overrideGrade
+                  ? examBankGrade
+                  : q.grade
+                    ? normalizeBankGradeLabel(q.grade, undefined, q.dang_toan)
+                    : examBankGrade,
+                chapter:
+                  overrideChapter ||
+                  q.chapter?.trim() ||
+                  (q.dang_toan ? detectBankChapterFromText(q.dang_toan) : undefined) ||
+                  examBankChapter,
+                lesson:
+                  overrideLesson ||
+                  q.lesson?.trim() ||
+                  (q.dang_toan ? formatDangToanToLessonName(q.dang_toan) : '') ||
+                  examBankLesson,
+                questionType: overrideQuestionType || q.dang_toan?.trim() || undefined,
+                type: q.type,
+                question: q.question,
+                optionA: q.option_a ?? '',
+                optionB: q.option_b ?? '',
+                optionC: q.option_c ?? '',
+                optionD: q.option_d ?? '',
+                correctOption:
+                  q.type === 'msq'
+                    ? normalizeMsqCorrectOption(q.correct_option ?? '')
+                    : (q.correct_option ?? ''),
+                explanation: q.explanation ?? '',
+                difficulty: q.difficulty ?? 'medium',
+                isDynamic: q.is_dynamic,
+                source: resolvedSource,
+                isShared: targetScope !== 'teacher',
+                createdBy: auth.user.id,
+              };
+            }),
           );
           if (inserted.length > 0) {
             bankImport = {
@@ -805,6 +827,18 @@ export async function handleAdminRoutes(
         const sameQType =
           sameLesson && (!q.questionType || q.questionType === validation.data.questionType);
 
+        const requestedSource = (
+          q.source?.trim() ||
+          validation.data.source?.trim() ||
+          ''
+        ).slice(0, 200);
+        const sanitizedSource =
+          requestedSource && requestedSource !== TEACHER_PRIVATE_BANK_SOURCE
+            ? requestedSource
+            : undefined;
+        const resolvedSource =
+          scope === 'teacher' ? (sanitizedSource ?? TEACHER_PRIVATE_BANK_SOURCE) : sanitizedSource;
+
         return {
           grade: itemGrade,
           chapter: itemChapter,
@@ -824,12 +858,8 @@ export async function handleAdminRoutes(
           explanation: q.explanation ?? '',
           difficulty: q.difficulty ?? 'medium',
           isDynamic: q.is_dynamic,
-          source:
-            scope === 'teacher'
-              ? TEACHER_PRIVATE_BANK_SOURCE
-              : q.source === TEACHER_PRIVATE_BANK_SOURCE
-                ? undefined
-                : q.source,
+          source: resolvedSource,
+          isShared: scope !== 'teacher',
           createdBy: auth.user.id,
         };
       }),
@@ -950,7 +980,8 @@ export async function handleAdminRoutes(
       if (!existing) {
         return jsonResponse({ error: 'Không tìm thấy câu hỏi.' }, 404);
       }
-      const isTeacherPrivate = existing.source === TEACHER_PRIVATE_BANK_SOURCE;
+      const isTeacherPrivate =
+        existing.is_shared === 0 || existing.source === TEACHER_PRIVATE_BANK_SOURCE;
       if (isTeacherPrivate) {
         if (auth.user.role !== 'teacher' || existing.created_by !== auth.user.id) {
           return jsonResponse(

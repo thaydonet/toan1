@@ -632,6 +632,7 @@ export function D1AddQuestionModal({
 
   // Tab 2: JSON import state
   const [jsonText, setJsonText] = useState('');
+  const [importFileName, setImportFileName] = useState('');
   const [importGrade, setImportGrade] = useState(defaultGrade || 'Toán 9');
   const [importChapter, setImportChapter] = useState(defaultChapter || '');
   const [importLesson, setImportLesson] = useState(defaultLesson);
@@ -686,6 +687,7 @@ export function D1AddQuestionModal({
     setCorrectOption('A');
     setExplanation('');
 
+    setImportFileName('');
     setImportGrade(defaultGrade || 'Toán 12');
     setImportChapter(defaultChapter || '');
     setImportLesson(defaultLesson);
@@ -750,6 +752,11 @@ export function D1AddQuestionModal({
     return parseD1BankImportJson(jsonText);
   }, [jsonText]);
 
+  const resolvedImportSource = (importFileName.trim() || parsedJson?.title.trim() || '').slice(
+    0,
+    200,
+  );
+
   const applySuggestedMetadata = (raw: string) => {
     const res = parseD1BankImportJson(raw);
     if (res.suggestedGrade) {
@@ -778,6 +785,7 @@ export function D1AddQuestionModal({
     e.target.value = '';
     if (!file) return;
     const text = await file.text();
+    setImportFileName(file.name);
     setJsonText(text);
     setError('');
     applySuggestedMetadata(text);
@@ -960,6 +968,7 @@ export function D1AddQuestionModal({
       chapter: importChapter,
       lesson: importLesson,
       questionType: importQuestionType,
+      source: resolvedImportSource,
       forceDynamicAll,
     });
 
@@ -987,6 +996,7 @@ export function D1AddQuestionModal({
         body: payload,
       });
       setJsonText('');
+      setImportFileName('');
       onSaved({ insertedCount: res.insertedCount, targetGrade: payload.grade });
       onClose();
     } catch (err) {
@@ -1361,6 +1371,7 @@ export function D1AddQuestionModal({
                   type="button"
                   className="admin-btn admin-btn-secondary"
                   onClick={() => {
+                    setImportFileName('');
                     setJsonText(D1_SAMPLE_JSON_TEMPLATE);
                     setError('');
                     applySuggestedMetadata(D1_SAMPLE_JSON_TEMPLATE);
@@ -1373,6 +1384,7 @@ export function D1AddQuestionModal({
                     type="button"
                     className="admin-btn admin-btn-secondary"
                     onClick={() => {
+                      setImportFileName('');
                       setJsonText('');
                       setError('');
                     }}
@@ -1393,6 +1405,7 @@ export function D1AddQuestionModal({
               onChange={(e) => {
                 const next = e.target.value;
                 setJsonText(next);
+                if (!next.trim()) setImportFileName('');
                 setError('');
                 if (!jsonText.trim() && next.trim()) {
                   applySuggestedMetadata(next);
@@ -1468,6 +1481,12 @@ export function D1AddQuestionModal({
                           </span>
                         ))}
                       </div>
+                    )}
+
+                    {resolvedImportSource && (
+                      <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', color: '#334155' }}>
+                        Nguồn sẽ lưu: <strong>{resolvedImportSource}</strong>
+                      </p>
                     )}
 
                     {parsedJson.warnings.length > 0 && (

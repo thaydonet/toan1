@@ -41,6 +41,7 @@ export interface JsonBankImportDraft {
   chapter: string;
   lesson: string;
   questionType: string;
+  source?: string;
 }
 
 export interface ExamEditorDraft {
@@ -259,6 +260,7 @@ export function ExamDraftEditor({
       if (draft.sourceType === 'json') {
         const bankOpts = draft.jsonBankImport;
         const enabled = bankOpts ? bankOpts.enabled : true;
+        const resolvedSource = (bankOpts?.source?.trim() || draft.title.trim()).slice(0, 200);
         payload.bankImport = enabled
           ? {
               enabled: true,
@@ -266,6 +268,7 @@ export function ExamDraftEditor({
               chapter: bankOpts?.chapter?.trim() || '',
               lesson: bankOpts?.lesson?.trim() || '',
               questionType: bankOpts?.questionType?.trim() || '',
+              ...(resolvedSource ? { source: resolvedSource } : {}),
             }
           : { enabled: false };
       }

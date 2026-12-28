@@ -329,6 +329,7 @@ export interface BankQuestionRow {
   difficulty: ExamDifficulty;
   is_dynamic?: number;
   source?: string | null;
+  is_shared?: number;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -355,6 +356,7 @@ export interface BankQuestionInsert {
   difficulty: ExamDifficulty;
   isDynamic?: boolean;
   source?: string;
+  isShared?: boolean;
   createdBy: string | null;
 }
 
@@ -573,8 +575,14 @@ export interface QuizBankStatsRow {
   }>;
 }
 
+export interface QuizBankSourceSummaryRow {
+  source: string;
+  count: number;
+}
+
 export interface QuizBankSearchOptions {
   q?: string;
+  source?: string;
   subjectId?: number;
   chapterId?: number;
   lessonId?: number;
@@ -962,6 +970,7 @@ export interface Toan1Repository {
   listQuizBankQuestionTypes(lessonId: number): Promise<QuizBankQuestionTypeRow[]>;
   getQuizBankHierarchy(): Promise<QuizBankHierarchySubjectRow[]>;
   getQuizBankStats(): Promise<QuizBankStatsRow>;
+  listQuizBankSources(): Promise<QuizBankSourceSummaryRow[]>;
   searchQuizBankQuestions(options: QuizBankSearchOptions): Promise<QuizBankSearchResult>;
   getQuizBankQuestionById(id: number): Promise<QuizBankQuestionItemRow | null>;
   getRandomQuizBankQuestions(options: {

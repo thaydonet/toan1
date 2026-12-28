@@ -58,9 +58,35 @@ describe('d1BankImport helpers', () => {
 
     expect(payload.grade).toBe('Toán 9');
     expect(payload.chapter).toBe('Học kỳ 1');
+    expect(payload.source).toBe('Đề thi Toán 9 Cuối học kỳ I 2026');
     expect(payload.questions).toHaveLength(22);
     expect(payload.questions[0]?.lesson).toBe('Phương trình quy về bậc nhất');
     expect(payload.questions[0]?.questionType).toBe('toan-9-hk1-phuong-trinh-quy-ve-bac-nhat');
+
+    const payloadFromFile = buildD1BankImportPayload(parsed, {
+      grade: 'Toán 9',
+      chapter: 'Học kỳ 1',
+      lesson: '',
+      questionType: '',
+      source: 'toan-9-hk1-2026.json',
+    });
+    expect(payloadFromFile.source).toBe('toan-9-hk1-2026.json');
+
+    const parsedCapitalTitle = parseD1BankImportJson(
+      JSON.stringify({
+        Title: 'Đề kiểm tra giữa kỳ 2',
+        questions: [{ type: 'sa', question: '1+1=?', correct_option: '2' }],
+      }),
+    );
+    expect(parsedCapitalTitle.title).toBe('Đề kiểm tra giữa kỳ 2');
+    expect(
+      buildD1BankImportPayload(parsedCapitalTitle, {
+        grade: 'Toán 6',
+        chapter: 'Học kỳ 2',
+        lesson: '',
+        questionType: '',
+      }).source,
+    ).toBe('Đề kiểm tra giữa kỳ 2');
   });
 
   it('handles explicit is_dynamic and forceDynamicAll when building D1 import payload', () => {
@@ -120,6 +146,7 @@ describe('d1BankImport helpers', () => {
         correct_option: 'B',
         difficulty: 'easy',
         isDynamic: true,
+        source: 'toan-9-hk1-2026.json',
         createdBy: 'u1',
         createdAt: '2026-01-01',
       },
@@ -141,6 +168,7 @@ describe('d1BankImport helpers', () => {
     expect(mapped.sourceBank).toBe('d1');
     expect(mapped.rawId).toBe('101');
     expect(mapped.isDynamic).toBe(true);
+    expect(mapped.source).toBe('toan-9-hk1-2026.json');
 
     const examQ = toExamQuestion(mapped, { materializeDynamic: false });
     expect(examQ.id).toBe('101');

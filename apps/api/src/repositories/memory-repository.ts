@@ -62,6 +62,7 @@ import type {
   QuizBankQuestionTypeRow,
   QuizBankSearchOptions,
   QuizBankSearchResult,
+  QuizBankSourceSummaryRow,
   QuizBankStatsRow,
   QuizBankSubjectRow,
   QuizBankTypeCountsRow,
@@ -171,6 +172,7 @@ export function createMemoryRepository(
   }
 
   function isSharedBankRow(q: BankQuestionRow): boolean {
+    if (q.is_shared === 0) return false;
     if (q.source === TEACHER_PRIVATE_BANK_SOURCE) return false;
     if (q.created_by) {
       const author = users.get(q.created_by);
@@ -966,10 +968,10 @@ export function createMemoryRepository(
       return [...bankQuestions.values()]
         .filter((q) => {
           if (scope === 'teacher') {
-            if (!ownerId || q.source !== TEACHER_PRIVATE_BANK_SOURCE || q.created_by !== ownerId) {
+            if (!ownerId || isSharedBankRow(q) || q.created_by !== ownerId) {
               return false;
             }
-          } else if (q.source === TEACHER_PRIVATE_BANK_SOURCE) {
+          } else if (!isSharedBankRow(q)) {
             return false;
           }
           if (gradeFilter && gradeFilter !== 'all' && q.grade !== gradeFilter) {
@@ -1005,6 +1007,13 @@ export function createMemoryRepository(
           ].join(' '),
         );
         const isDynamic = item.isDynamic === true || hasDyn ? 1 : 0;
+        const authorIsTeacher = Boolean(
+          item.createdBy && users.get(item.createdBy)?.role === 'teacher',
+        );
+        const isShared =
+          item.isShared === false || item.source === TEACHER_PRIVATE_BANK_SOURCE || authorIsTeacher
+            ? 0
+            : 1;
         const row: BankQuestionRow = {
           id,
           grade: item.grade,
@@ -1023,6 +1032,7 @@ export function createMemoryRepository(
           difficulty: item.difficulty,
           is_dynamic: isDynamic,
           source: item.source ?? null,
+          is_shared: isShared,
           created_by: item.createdBy,
           created_at: now,
           updated_at: now,
@@ -1088,9 +1098,7 @@ export function createMemoryRepository(
           ? submissions.reduce((sum, s) => sum + s.percentage, 0) / submissions.length
           : 0;
 
-      const sharedBankCount = [...bankQuestions.values()].filter(
-        (q) => q.source !== TEACHER_PRIVATE_BANK_SOURCE,
-      ).length;
+      const sharedBankCount = [...bankQuestions.values()].filter(isSharedBankRow).length;
 
       return {
         totalUsers: users.size,
@@ -1202,6 +1210,18 @@ export function createMemoryRepository(
       };
     },
 
+    async listQuizBankSources(): Promise<QuizBankSourceSummaryRow[]> {
+      const counts = new Map<string, number>();
+      for (const item of getSharedQuizBankItems()) {
+        const src = (item.source ?? '').trim();
+        if (!src) continue;
+        counts.set(src, (counts.get(src) ?? 0) + 1);
+      }
+      return [...counts.entries()]
+        .map(([source, count]) => ({ source, count }))
+        .sort((a, b) => b.count - a.count || a.source.localeCompare(b.source));
+    },
+
     async searchQuizBankQuestions(options: QuizBankSearchOptions): Promise<QuizBankSearchResult> {
       const hierarchy = buildMemQuizBankHierarchy();
       const subNameById = new Map<number, string>();
@@ -1230,6 +1250,7 @@ export function createMemoryRepository(
       }
 
       const kw = options.q?.trim().toLowerCase() ?? '';
+      const trimmedSource = options.source?.trim() ?? '';
       const scoped = getSharedQuizBankItems().filter((item) => {
         if (options.subjectId && item.subject_name !== subNameById.get(options.subjectId)) {
           return false;
@@ -1253,6 +1274,7 @@ export function createMemoryRepository(
         if (options.questionTypeId && item.question_type_id !== options.questionTypeId) {
           return false;
         }
+        if (trimmedSource && (item.source ?? '').trim() !== trimmedSource) return false;
         if (options.difficulty && item.difficulty !== options.difficulty) return false;
         if (options.isDynamic !== undefined && (item.is_dynamic === 1) !== options.isDynamic) {
           return false;
@@ -1261,6 +1283,7 @@ export function createMemoryRepository(
           const matchedId = /^\d+$/.test(kw) && item.id === Number.parseInt(kw, 10);
           const matchedText =
             item.question_text.toLowerCase().includes(kw) ||
+            (item.source ?? '').toLowerCase().includes(kw) ||
             item.subject_name.toLowerCase().includes(kw) ||
             item.chapter_name.toLowerCase().includes(kw) ||
             item.lesson_name.toLowerCase().includes(kw) ||
