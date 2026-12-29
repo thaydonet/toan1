@@ -1,6 +1,12 @@
 (function (ns) {
   "use strict";
 
+  const PDF_QUALITY_PRESETS = {
+    compact:  { scale: 1.45, jpegQuality: 0.72 },
+    balanced: { scale: 1.7,  jpegQuality: 0.80 },
+    high:     { scale: 2.0,  jpegQuality: 0.88 }
+  };
+
   function shuffleArray(a) {
     const arr = [...a];
     for (let i = arr.length - 1; i > 0; i--) {
@@ -350,6 +356,19 @@
         svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
       }
 
+      if (svg.classList.contains("wm-svg")) {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const w = Math.ceil(rect.width);
+          const h = Math.ceil(rect.height);
+          svg.setAttribute("width", String(w));
+          svg.setAttribute("height", String(h));
+          svg.style.width = `${w}px`;
+          svg.style.height = `${h}px`;
+        }
+        return;
+      }
+
       // Ensure viewBox exists so scaling never crops content
       if (!svg.getAttribute("viewBox")) {
         const attrW = parseFloat(svg.getAttribute("width"));
@@ -396,12 +415,13 @@
           { left: "\\(", right: "\\)", display: false },
           { left: "\\[", right: "\\]", display: true }
         ],
+        output: "html",
         throwOnError: false
       });
     }
   }
 
-  async function buildMultiExamPdfBlob(variants, baseCfg, mode, onProgress) {
+  async function buildMultiExamPdfBlob(variants, baseCfg, mode, onProgress, pdfQuality = "compact") {
     if (typeof window.html2canvas === "undefined" || !window.jspdf || !window.jspdf.jsPDF) {
       throw new Error("Thư viện html2canvas hoặc jsPDF chưa được tải. Vui lòng kiểm tra kết nối mạng.");
     }
@@ -410,8 +430,9 @@
       try { await document.fonts.ready; } catch { /* ignore */ }
     }
 
+    const preset = PDF_QUALITY_PRESETS[pdfQuality] || PDF_QUALITY_PRESETS.compact;
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true, putOnlyUsedFonts: true });
     let totalPdfPagesAdded = 0;
 
     const stage = document.createElement("div");
@@ -533,7 +554,7 @@
           await nextFrame();
 
           const canvas = await window.html2canvas(pageEl, {
-            scale: 2,
+            scale: preset.scale,
             useCORS: true,
             allowTaint: true,
             backgroundColor: "#ffffff",
@@ -542,12 +563,14 @@
             height: pageEl.offsetHeight
           });
 
-          const imgData = canvas.toDataURL("image/jpeg", 0.94);
+          const imgData = canvas.toDataURL("image/jpeg", preset.jpegQuality);
 
           if (totalPdfPagesAdded > 0) {
             pdf.addPage("a4", "portrait");
           }
           pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+          canvas.width = 0;
+          canvas.height = 0;
           totalPdfPagesAdded++;
 
           pageEl.remove();
@@ -595,7 +618,51 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  async function exportBatchZip(rawQuestions, resolvedQuestions, baseCfg, options, onProgress) {
+  async function prepareAndPrintBatchVector(variants, baseCfg, mode) {
+    const stage = document.getElementById("batchPrintStage");
+    if (!stage) {
+      throw new Error("Không tìm thấy vùng in vector batchPrintStage.");
+    }
+    if (!Array.isArray(variants) || !variants.length) {
+      throw new Error("Chưa có bộ đề đã trộn để in.");
+    }
+
+    const { buildWatermarkHtml, buildExamBodyHtml, updateBatchPrintPageStyle, updatePrintPageStyle, adjustMcqMediaLayout } = ns.renderer;
+
+    cloneSheetAppearance(stage);
+    const wmHtml = buildWatermarkHtml(baseCfg);
+    const sectionsHtml = variants.map((variant, idx) => {
+      const examCfg = { ...baseCfg, code: variant.code, mode };
+      const { bodyHtml } = buildExamBodyHtml(variant.questions, examCfg);
+      return `<section class="batch-print-exam print-wrapper" data-batch-idx="${idx}">${bodyHtml}</section>`;
+    }).join("");
+
+    stage.innerHTML = `<div class="page-frame"></div>${wmHtml}${sectionsHtml}`;
+
+    renderMathInNode(stage);
+    await waitForImages(stage);
+    if (typeof adjustMcqMediaLayout === "function") {
+      adjustMcqMediaLayout(stage);
+    }
+    if (typeof updateBatchPrintPageStyle === "function") {
+      updateBatchPrintPageStyle(variants, baseCfg);
+    }
+
+    const cleanup = () => {
+      document.body.classList.remove("is-batch-printing");
+      stage.innerHTML = "";
+      if (typeof updatePrintPageStyle === "function") {
+        updatePrintPageStyle(baseCfg);
+      }
+    };
+
+    window.addEventListener("afterprint", cleanup, { once: true });
+    document.body.classList.add("is-batch-printing");
+    await nextFrame();
+    window.print();
+  }
+
+  async function exportBatchZip(rawQuestions, resolvedQuestions, baseCfg, options, onProgress, prebuiltVariants = null) {
     if (typeof window.JSZip === "undefined") {
       throw new Error("Thư viện JSZip chưa được tải. Vui lòng kiểm tra kết nối mạng.");
     }
@@ -607,9 +674,16 @@
     };
 
     const count = Math.max(1, Math.min(50, parseInt(options.count, 10) || 4));
-    report(2, `Đang trộn ${count} mã đề thi...`);
+    const pdfQuality = options.pdfQuality || "compact";
 
-    const variants = createShuffledVariants(rawQuestions, resolvedQuestions, { ...options, count });
+    let variants;
+    if (Array.isArray(prebuiltVariants) && prebuiltVariants.length) {
+      variants = prebuiltVariants;
+      report(2, `Đang sử dụng bộ ${variants.length} mã đề đã trộn...`);
+    } else {
+      report(2, `Đang trộn ${count} mã đề thi...`);
+      variants = createShuffledVariants(rawQuestions, resolvedQuestions, { ...options, count });
+    }
 
     // 1. PDF Đề thi phát học sinh (student mode)
     const studentPdfRes = await buildMultiExamPdfBlob(
@@ -618,7 +692,8 @@
       "student",
       (frac, curIdx, total, code) => {
         report(5 + frac * 43, `Đang tạo PDF đề thi học sinh (${curIdx}/${total} — Mã đề ${code})...`);
-      }
+      },
+      pdfQuality
     );
 
     // 2. PDF Đề thi có lời giải chi tiết (solution mode)
@@ -628,19 +703,20 @@
       "solution",
       (frac, curIdx, total, code) => {
         report(48 + frac * 42, `Đang tạo PDF lời giải chi tiết (${curIdx}/${total} — Mã đề ${code})...`);
-      }
+      },
+      pdfQuality
     );
 
-    // 3. Excel đáp án 4 đề trộn
-    report(91, `Đang tạo file Excel đáp án ${count} đề...`);
+    // 3. Excel đáp án N đề trộn
+    report(91, `Đang tạo file Excel đáp án ${variants.length} đề...`);
     const excelBlob = buildAnswerExcelBlob(variants, baseCfg);
 
     // 4. Nén chung vào file ZIP
     report(94, "Đang nén các file vào gói ZIP...");
     const zip = new window.JSZip();
-    zip.file(`De_thi_tron_${count}_de.pdf`, studentPdfRes.blob);
-    zip.file(`De_thi_loi_giai_${count}_de.pdf`, solutionPdfRes.blob);
-    zip.file(`Dap_an_${count}_de.xlsx`, excelBlob);
+    zip.file(`De_thi_tron_${variants.length}_de.pdf`, studentPdfRes.blob);
+    zip.file(`De_thi_loi_giai_${variants.length}_de.pdf`, solutionPdfRes.blob);
+    zip.file(`Dap_an_${variants.length}_de.xlsx`, excelBlob);
 
     const zipBlob = await zip.generateAsync(
       { type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } },
@@ -651,8 +727,8 @@
 
     const firstCode = variants[0].code;
     const lastCode = variants[variants.length - 1].code;
-    const codeSpan = count === 1 ? firstCode : `${firstCode}-${lastCode}`;
-    const zipFileName = `Bo_${count}_De_Thi_Tron_${codeSpan}.zip`;
+    const codeSpan = variants.length === 1 ? firstCode : `${firstCode}-${lastCode}`;
+    const zipFileName = `Bo_${variants.length}_De_Thi_Tron_${codeSpan}.zip`;
 
     triggerBlobDownload(zipBlob, zipFileName);
     report(100, `Hoàn tất! Đã tải xuống "${zipFileName}".`);
@@ -664,11 +740,13 @@
   }
 
   ns.batch = {
+    PDF_QUALITY_PRESETS,
     generateExamCodes,
     createShuffledVariants,
     buildAnswerExcelBlob,
     buildMultiExamPdfBlob,
     buildSingleExamPdf,
+    prepareAndPrintBatchVector,
     triggerBlobDownload,
     exportBatchZip
   };

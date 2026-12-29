@@ -26,11 +26,11 @@
 }
 
 .watermark-text {
-  font-family: system-ui, sans-serif;
+  font-family: inherit;
   font-size: 54pt;
-  font-weight: 800;
-  color: var(--t-accent);
-  opacity: var(--wm-opacity);
+  font-weight: 700;
+  color: var(--wm-text-color, #e5e7eb);
+  opacity: 1;
   transform: rotate(-32deg);
   white-space: nowrap;
   letter-spacing: 4px;
@@ -38,37 +38,48 @@
   user-select: none;
 }
 
-.watermark-layer.pattern-grid {
-  background-image: radial-gradient(var(--t-accent) 0.9px, transparent 0.9px);
-  background-size: 16px 16px;
-  opacity: calc(var(--wm-opacity) * 1.4);
+.watermark-layer .wm-svg {
+  display: none;
+  width: 100%;
+  height: 100%;
 }
 
-.watermark-layer.pattern-math {
-  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23334155' stroke-width='0.8'%3E%3Ccircle cx='25' cy='25' r='12'/%3E%3Cpath d='M75 15 L95 45 L55 45 Z'/%3E%3Cpath d='M15 95 Q35 65 55 95 T95 95'/%3E%3Cline x1='85' y1='75' x2='105' y2='75'/%3E%3Cline x1='95' y1='65' x2='95' y2='85'/%3E%3C/g%3E%3C/svg%3E");
-  opacity: calc(var(--wm-opacity) * 1.1);
+.export-a4-page .watermark-layer .wm-svg {
+  display: block;
 }
 
-/* Kẻ hàng ngang như tập viết bài học sinh */
-.watermark-layer.pattern-ruled {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 7.6mm,
-    var(--t-accent) 7.6mm,
-    var(--t-accent) 7.95mm
-  );
-  background-position: 0 10mm;
-  opacity: calc(var(--wm-opacity) * 2.2);
-}
+/* Lightweight CSS tiling for arbitrary-height screen preview only (never printed or captured) */
+@media screen {
+  .exam-sheet:not(.export-a4-page) .watermark-layer.pattern-grid {
+    background-image: radial-gradient(var(--t-accent) 0.9px, transparent 0.9px);
+    background-size: 16px 16px;
+    opacity: calc(var(--wm-opacity) * 1.4);
+  }
 
-/* Kẻ ô ly tập vở học sinh */
-.watermark-layer.pattern-oli {
-  background-image:
-    linear-gradient(to right, var(--t-accent) 0.6px, transparent 0.6px),
-    linear-gradient(to bottom, var(--t-accent) 0.6px, transparent 0.6px);
-  background-size: 8mm 8mm;
-  opacity: calc(var(--wm-opacity) * 2.0);
+  .exam-sheet:not(.export-a4-page) .watermark-layer.pattern-math {
+    background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23334155' stroke-width='0.8'%3E%3Ccircle cx='25' cy='25' r='12'/%3E%3Cpath d='M75 15 L95 45 L55 45 Z'/%3E%3Cpath d='M15 95 Q35 65 55 95 T95 95'/%3E%3Cline x1='85' y1='75' x2='105' y2='75'/%3E%3Cline x1='95' y1='65' x2='95' y2='85'/%3E%3C/g%3E%3C/svg%3E");
+    opacity: calc(var(--wm-opacity) * 1.1);
+  }
+
+  .exam-sheet:not(.export-a4-page) .watermark-layer.pattern-ruled {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 7.6mm,
+      var(--t-accent) 7.6mm,
+      var(--t-accent) 7.95mm
+    );
+    background-position: 0 10mm;
+    opacity: calc(var(--wm-opacity) * 2.2);
+  }
+
+  .exam-sheet:not(.export-a4-page) .watermark-layer.pattern-oli {
+    background-image:
+      linear-gradient(to right, var(--t-accent) 0.6px, transparent 0.6px),
+      linear-gradient(to bottom, var(--t-accent) 0.6px, transparent 0.6px);
+    background-size: 8mm 8mm;
+    opacity: calc(var(--wm-opacity) * 2.0);
+  }
 }
 
 /* Page border frame (none / single / double) */
@@ -210,7 +221,6 @@
   border: none;
   border-top: 1px solid currentColor;
   margin: 4px auto;
-  opacity: 0.7;
 }
 
 .student-info {

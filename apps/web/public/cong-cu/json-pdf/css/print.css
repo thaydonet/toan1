@@ -9,10 +9,32 @@
   margin-top: 12mm;
 }
 
+.batch-print-stage {
+  display: none;
+}
+
 @media print {
-  * {
+  .exam-sheet,
+  .exam-header,
+  .exam-code-box,
+  .part-heading,
+  .q-num,
+  .question-item,
+  .explanation-box,
+  .ans-table th,
+  .watermark-layer,
+  .page-frame,
+  .opt-correct-mark {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .katex-mathml {
+    display: none !important;
+  }
+
+  .exam-sheet[data-theme="modern-blue"] .exam-header {
+    background: var(--t-accent) !important;
   }
 
   .screen-only-hf {
@@ -62,10 +84,41 @@
   .watermark-layer {
     position: fixed;
     inset: 0;
+    background-image: none !important;
+  }
+
+  .watermark-layer .wm-svg {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
   }
 
   .page-frame {
     position: fixed;
     inset: 0;
+  }
+
+  /* Direct vector batch printing for multiple shuffled exam codes */
+  body.is-batch-printing .studio-shell {
+    display: none !important;
+  }
+
+  body.is-batch-printing .batch-print-stage {
+    display: block !important;
+  }
+
+  body.is-batch-printing .batch-print-exam {
+    width: 100% !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  body.is-batch-printing .batch-print-exam:last-child {
+    break-after: auto;
+    page-break-after: auto;
   }
 }

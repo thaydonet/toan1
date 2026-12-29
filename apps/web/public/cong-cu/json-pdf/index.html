@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ExamPDF Studio — JSON to PDF (LaTeX / TeXPage Style)</title>
 
-  <!-- Academic & Vietnamese Fonts (fallback to Times New Roman offline) -->
+  <!-- Academic & Vietnamese Fonts (lazy-loaded in js/app.js when needed; fallback to Times New Roman offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" />
 
   <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -283,6 +282,9 @@
     </div>
   </div>
 
+  <!-- HIDDEN VECTOR BATCH PRINT STAGE (used when printing multiple exams directly as vector PDF) -->
+  <div id="batchPrintStage" class="batch-print-stage exam-sheet" aria-hidden="true"></div>
+
   <!-- MODAL: TRỘN NHIỀU ĐỀ THI OFFLINE & XUẤT ZIP -->
   <div class="modal-backdrop" id="batchShuffleModal" hidden>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
@@ -328,8 +330,29 @@
           </label>
         </div>
 
+        <div class="batch-vector-box">
+          <div class="panel-title">Xuất PDF Vector siêu nhẹ (khuyên dùng)</div>
+          <p class="batch-vector-desc">In trực tiếp nhiều mã đề dạng vector sắc nét, chữ tìm kiếm được, dung lượng siêu nhẹ (gần tương đương LaTeX .tex), kèm nút tải Excel khớp đúng bộ mã đề vừa trộn.</p>
+          <div class="batch-cache-row" id="batchCacheRow" hidden>
+            <span id="batchCacheText"></span>
+            <button type="button" class="btn-link" id="btnBatchReshuffle">🔄 Trộn bộ mới</button>
+          </div>
+          <div class="batch-vector-actions">
+            <button type="button" class="btn-primary" id="btnBatchPrintStudent">🖨️ In PDF Vector (Đề HS)</button>
+            <button type="button" class="btn-outline" id="btnBatchPrintSolution">📘 In PDF Vector (Lời giải)</button>
+            <button type="button" class="btn-outline" id="btnBatchDownloadExcel">📊 Tải Excel đáp án</button>
+          </div>
+        </div>
+
         <div class="batch-files-info">
-          <div class="panel-title">Bộ file trong gói ZIP tải xuống</div>
+          <div class="panel-title">Hoặc xuất trọn gói ZIP (ảnh raster offline)</div>
+          <label class="field">Chất lượng PDF trong gói ZIP
+            <select id="selBatchPdfQuality">
+              <option value="compact" selected>Nhẹ — Tối ưu dung lượng (~144 DPI, nhỏ hơn 4–5 lần)</option>
+              <option value="balanced">Tiêu chuẩn — Cân bằng (~165 DPI)</option>
+              <option value="high">Nét cao — Độ phân giải lớn (~192 DPI)</option>
+            </select>
+          </label>
           <ul>
             <li>📄 <strong>De_thi_tron_<span class="batch-count-lbl">4</span>_de.pdf</strong> — Gồm <span class="batch-count-lbl">4</span> đề phát học sinh (hết mỗi đề tự động ngắt trang)</li>
             <li>📘 <strong>De_thi_loi_giai_<span class="batch-count-lbl">4</span>_de.pdf</strong> — Gồm <span class="batch-count-lbl">4</span> đề kèm lời giải chi tiết (ngắt trang từng đề)</li>

@@ -15,6 +15,22 @@
       .replace(/\r?\n/g, " ");
   }
 
+  let wmPatternSeq = 0;
+
+  function blendHexWithWhite(hex, alpha) {
+    const a = Math.max(0, Math.min(1, Number(alpha) || 0));
+    let clean = String(hex || "#000000").trim().replace("#", "");
+    if (clean.length === 3) {
+      clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+    }
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) clean = "000000";
+    const r = Math.round(255 * (1 - a) + parseInt(clean.slice(0, 2), 16) * a);
+    const g = Math.round(255 * (1 - a) + parseInt(clean.slice(2, 4), 16) * a);
+    const b = Math.round(255 * (1 - a) + parseInt(clean.slice(4, 6), 16) * a);
+    const toHex = (n) => n.toString(16).padStart(2, "0");
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+  }
+
   function updatePrintPageStyle(cfg) {
     let styleEl = document.getElementById("dynamicPrintPageStyle");
     if (!styleEl) {
@@ -41,6 +57,7 @@
     const headerRight = escapeCssString(cfg.runHeader);
     const footerLeft = escapeCssString(cfg.runFooter);
     const code = escapeCssString(cfg.code);
+    const pageFont = cfg.fontStack || '"Times New Roman", Times, serif';
 
     styleEl.textContent = `
       @page {
@@ -49,7 +66,7 @@
 
         @top-left {
           content: "${headerLeft}";
-          font-family: "Times New Roman", Times, serif;
+          font-family: ${pageFont};
           font-size: 9pt;
           font-style: italic;
           color: #475569;
@@ -61,7 +78,7 @@
 
         @top-right {
           content: "${headerRight}";
-          font-family: "Times New Roman", Times, serif;
+          font-family: ${pageFont};
           font-size: 9pt;
           font-style: italic;
           color: #475569;
@@ -73,7 +90,7 @@
 
         @bottom-left {
           content: "${footerLeft}";
-          font-family: "Times New Roman", Times, serif;
+          font-family: ${pageFont};
           font-size: 9.5pt;
           color: #475569;
           vertical-align: top;
@@ -84,9 +101,9 @@
 
         @bottom-right {
           content: "Mã đề ${code} - " counter(page) "/" counter(pages);
-          font-family: "Times New Roman", Times, serif;
+          font-family: ${pageFont};
           font-size: 9.5pt;
-          font-weight: 600;
+          font-weight: 700;
           color: #475569;
           vertical-align: top;
           padding-top: 4px;
@@ -106,6 +123,123 @@
           border-bottom: none;
         }
       }
+    `;
+  }
+
+  function updateBatchPrintPageStyle(variants, cfg) {
+    let styleEl = document.getElementById("dynamicPrintPageStyle");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "dynamicPrintPageStyle";
+      document.head.appendChild(styleEl);
+    }
+
+    if (!cfg.showRunHF) {
+      const rules = variants.map((_, idx) => `
+        @page batch_exam_${idx} {
+          size: A4 portrait;
+          margin: 12mm 13mm 14mm 14mm;
+          @top-left { content: none; }
+          @top-right { content: none; }
+          @bottom-left { content: none; }
+          @bottom-right { content: none; }
+        }
+        .batch-print-exam[data-batch-idx="${idx}"] {
+          page: batch_exam_${idx};
+        }
+      `).join("\n");
+      styleEl.textContent = `
+        @page {
+          size: A4 portrait;
+          margin: 12mm 13mm 14mm 14mm;
+        }
+        ${rules}
+      `;
+      return;
+    }
+
+    const headerLeft = escapeCssString(cfg.title);
+    const headerRight = escapeCssString(cfg.runHeader);
+    const footerLeft = escapeCssString(cfg.runFooter);
+    const pageFont = cfg.fontStack || '"Times New Roman", Times, serif';
+
+    const rules = variants.map((v, idx) => {
+      const code = escapeCssString(v.code);
+      return `
+        @page batch_exam_${idx} {
+          size: A4 portrait;
+          margin: 17mm 13mm 17mm 14mm;
+
+          @top-left {
+            content: "${headerLeft}";
+            font-family: ${pageFont};
+            font-size: 9pt;
+            font-style: italic;
+            color: #475569;
+            vertical-align: bottom;
+            padding-bottom: 4px;
+            margin-bottom: 4mm;
+            border-bottom: 0.75px solid #cbd5e1;
+          }
+
+          @top-right {
+            content: "${headerRight}";
+            font-family: ${pageFont};
+            font-size: 9pt;
+            font-style: italic;
+            color: #475569;
+            vertical-align: bottom;
+            padding-bottom: 4px;
+            margin-bottom: 4mm;
+            border-bottom: 0.75px solid #cbd5e1;
+          }
+
+          @bottom-left {
+            content: "${footerLeft}";
+            font-family: ${pageFont};
+            font-size: 9.5pt;
+            color: #475569;
+            vertical-align: top;
+            padding-top: 4px;
+            margin-top: 4mm;
+            border-top: 0.75px solid #cbd5e1;
+          }
+
+          @bottom-right {
+            content: "Mã đề ${code} - Trang " counter(page);
+            font-family: ${pageFont};
+            font-size: 9.5pt;
+            font-weight: 700;
+            color: #475569;
+            vertical-align: top;
+            padding-top: 4px;
+            margin-top: 4mm;
+            border-top: 0.75px solid #cbd5e1;
+          }
+        }
+        .batch-print-exam[data-batch-idx="${idx}"] {
+          page: batch_exam_${idx};
+        }
+      `;
+    }).join("\n");
+
+    styleEl.textContent = `
+      @page {
+        size: A4 portrait;
+        margin: 17mm 13mm 17mm 14mm;
+      }
+      @page :first {
+        margin-top: 12mm;
+        @top-left {
+          content: none;
+          border-bottom: none;
+        }
+        @top-right {
+          content: none;
+          border-bottom: none;
+        }
+      }
+      ${rules}
     `;
   }
 
@@ -150,15 +284,54 @@
   function buildWatermarkHtml(cfg) {
     if (cfg.wmType === "text") {
       return `<div class="watermark-layer"><div class="watermark-text">${escapeHtml(cfg.wmText)}</div></div>`;
-    } else if (cfg.wmType === "ruled") {
-      return `<div class="watermark-layer pattern-ruled"></div>`;
-    } else if (cfg.wmType === "oli") {
-      return `<div class="watermark-layer pattern-oli"></div>`;
-    } else if (cfg.wmType === "math") {
-      return `<div class="watermark-layer pattern-math"></div>`;
-    } else if (cfg.wmType === "grid") {
-      return `<div class="watermark-layer pattern-grid"></div>`;
     }
+
+    const baseOpacity = (Number(cfg.wmOpacity) || 8) / 100;
+    const accent = cfg.accentColor || "#111827";
+
+    if (cfg.wmType === "ruled") {
+      const color = blendHexWithWhite(accent, Math.min(0.6, baseOpacity * 2.2));
+      let d = "";
+      for (let y = 10; y <= 296; y += 7.6) {
+        d += `M0 ${y.toFixed(1)}H210`;
+      }
+      return `<div class="watermark-layer pattern-ruled"><svg class="wm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="${color}" stroke-width="0.28" fill="none"/></svg></div>`;
+    }
+
+    if (cfg.wmType === "oli") {
+      const color = blendHexWithWhite(accent, Math.min(0.6, baseOpacity * 2.0));
+      let d = "";
+      for (let x = 8; x <= 208; x += 8) {
+        d += `M${x} 0V297`;
+      }
+      for (let y = 8; y <= 296; y += 8) {
+        d += `M0 ${y}H210`;
+      }
+      return `<div class="watermark-layer pattern-oli"><svg class="wm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="${color}" stroke-width="0.2" fill="none"/></svg></div>`;
+    }
+
+    if (cfg.wmType === "grid") {
+      const color = blendHexWithWhite(accent, Math.min(0.6, baseOpacity * 1.6));
+      const rowId = `wmGridRow_${++wmPatternSeq}`;
+      let uses = "";
+      for (let y = 4; y <= 296; y += 4.23) {
+        uses += `<use href="#${rowId}" y="${y.toFixed(2)}"/>`;
+      }
+      return `<div class="watermark-layer pattern-grid"><svg class="wm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true"><defs><line id="${rowId}" x1="2" y1="0" x2="208" y2="0" stroke="${color}" stroke-width="0.42" stroke-linecap="round" stroke-dasharray="0.01 4.22"/></defs>${uses}</svg></div>`;
+    }
+
+    if (cfg.wmType === "math") {
+      const color = blendHexWithWhite(accent, Math.min(0.6, baseOpacity * 1.2));
+      const tileId = `wmTile_${++wmPatternSeq}`;
+      let uses = "";
+      for (let y = 0; y <= 264; y += 33) {
+        for (let x = 0; x <= 175; x += 35) {
+          uses += `<use href="#${tileId}" x="${x}" y="${y}"/>`;
+        }
+      }
+      return `<div class="watermark-layer pattern-math"><svg class="wm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true"><defs><g id="${tileId}" fill="none" stroke="${color}" stroke-width="0.26"><circle cx="7" cy="7" r="3.4"/><path d="M21 4.2L26.6 12.6H15.4Z"/><path d="M4.2 26.6Q9.8 18.2 15.4 26.6T26.6 26.6"/><path d="M23.8 21H29.4M26.6 18.2V23.8"/></g></defs>${uses}</svg></div>`;
+    }
+
     return "";
   }
 
@@ -367,6 +540,7 @@
           { left: "\\(", right: "\\)", display: false },
           { left: "\\[", right: "\\]", display: true }
         ],
+        output: "html",
         throwOnError: false
       });
     }
@@ -376,5 +550,14 @@
     return groups;
   }
 
-  ns.renderer = { renderExam, buildWatermarkHtml, buildExamBodyHtml, adjustMcqMediaLayout, escapeHtml };
+  ns.renderer = {
+    renderExam,
+    buildWatermarkHtml,
+    buildExamBodyHtml,
+    adjustMcqMediaLayout,
+    blendHexWithWhite,
+    updatePrintPageStyle,
+    updateBatchPrintPageStyle,
+    escapeHtml
+  };
 })(window.ExamPDF = window.ExamPDF || {});

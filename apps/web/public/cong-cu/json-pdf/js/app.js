@@ -33,6 +33,24 @@
     sans: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif'
   };
 
+  const WEB_FONT_URLS = {
+    stix: "https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap",
+    garamond: "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap",
+    sans: "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+  };
+
+  function ensureWebFontLoaded(fontKey) {
+    const url = WEB_FONT_URLS[fontKey];
+    if (!url) return;
+    const id = `webfont-${fontKey}`;
+    if (document.getElementById(id)) return;
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = url;
+    document.head.appendChild(link);
+  }
+
   const MARGIN_MAP = {
     normal: "14mm 15mm 16mm 16mm",
     narrow: "10mm 11mm 12mm 12mm",
@@ -62,6 +80,7 @@
       colPref: $("selCols").value,
       fontSize: $("selFontSize").value,
       fontFamily: $("selFontFamily").value,
+      fontStack: FONT_MAP[$("selFontFamily").value] || FONT_MAP.times,
       margin: $("selMargin").value,
       lineHeight: $("rngLineHeight").value,
       accentColor: $("inAccentColor").value,
@@ -74,11 +93,16 @@
   function applyTypographyAndCssVars(cfg) {
     const root = document.documentElement.style;
     const sheet = $("examSheet");
+    const blend = ns.renderer && ns.renderer.blendHexWithWhite;
+    ensureWebFontLoaded(cfg.fontFamily);
     root.setProperty("--font-size-exam", cfg.fontSize);
     root.setProperty("--font-exam", FONT_MAP[cfg.fontFamily] || FONT_MAP.times);
     root.setProperty("--page-padding", MARGIN_MAP[cfg.margin] || MARGIN_MAP.normal);
     root.setProperty("--line-height-exam", cfg.lineHeight);
     root.setProperty("--wm-opacity", (Number(cfg.wmOpacity) / 100).toFixed(2));
+    if (typeof blend === "function") {
+      root.setProperty("--wm-text-color", blend(cfg.accentColor || "#111827", Number(cfg.wmOpacity) / 100));
+    }
 
     $("wmVal").textContent = cfg.wmOpacity + "%";
     $("lhVal").textContent = Number(cfg.lineHeight).toFixed(2);
@@ -88,17 +112,23 @@
     sheet.setAttribute("data-fill-part", cfg.fillPart ? "true" : "false");
     sheet.setAttribute("data-fill-q", cfg.fillQuestion || "none");
 
-    // Apply custom accent color overrides on the exam sheet
+    // Apply custom accent color overrides on the exam sheet (use solid blended hex to avoid alpha bloat in PDF)
     if (cfg.accentColor) {
+      const solidLight = typeof blend === "function"
+        ? blend(cfg.accentColor, 0.08)
+        : hexToRgba(cfg.accentColor, 0.08);
       sheet.style.setProperty("--t-accent", cfg.accentColor);
-      sheet.style.setProperty("--t-accent-light", hexToRgba(cfg.accentColor, 0.08));
+      sheet.style.setProperty("--t-accent-light", solidLight);
       sheet.style.setProperty("--t-border-color", cfg.accentColor);
       sheet.style.setProperty("--t-part-border", cfg.accentColor);
       sheet.style.setProperty("--t-qnum-color", cfg.accentColor);
       if (cfg.theme === "modern-blue") {
         sheet.style.setProperty("--t-header-bg", `linear-gradient(135deg, ${cfg.accentColor} 0%, ${hexToRgba(cfg.accentColor, 0.82)} 100%)`);
       } else if (cfg.theme === "emerald") {
-        sheet.style.setProperty("--t-header-bg", hexToRgba(cfg.accentColor, 0.09));
+        const solidHeader = typeof blend === "function"
+          ? blend(cfg.accentColor, 0.09)
+          : hexToRgba(cfg.accentColor, 0.09);
+        sheet.style.setProperty("--t-header-bg", solidHeader);
         sheet.style.setProperty("--t-header-color", cfg.accentColor);
       } else {
         sheet.style.removeProperty("--t-header-bg");
@@ -245,6 +275,7 @@
 
     if (res.data && Array.isArray(res.data.questions)) {
       ns.state.currentData = res.data;
+      ns.state.batchCache = null;
       render(true);
     }
 
@@ -430,6 +461,69 @@
     }
   }
 
+  function readBatchOptions() {
+    const countEl = $("inBatchCount");
+    const count = Math.max(1, Math.min(50, parseInt(countEl.value, 10) || 4));
+    return {
+      count,
+      startCode: $("inBatchStartCode").value,
+      shuffleQuestions: $("chkBatchShuffleQ").checked,
+      shuffleMcqOptions: $("chkBatchShuffleMcq").checked,
+      shuffleMsqOptions: $("chkBatchShuffleMsq").checked,
+      rerollDynamic: $("chkBatchRerollDynamic").checked,
+      pdfQuality: $("selBatchPdfQuality") ? $("selBatchPdfQuality").value : "compact"
+    };
+  }
+
+  function getBatchSignature(opts) {
+    return [
+      opts.count,
+      String(opts.startCode || "").trim(),
+      opts.shuffleQuestions ? 1 : 0,
+      opts.shuffleMcqOptions ? 1 : 0,
+      opts.shuffleMsqOptions ? 1 : 0,
+      opts.rerollDynamic ? 1 : 0
+    ].join("|");
+  }
+
+  function updateBatchCacheUi() {
+    const row = $("batchCacheRow");
+    const txt = $("batchCacheText");
+    if (!row || !txt) return;
+    const cache = ns.state.batchCache;
+    if (!cache || !Array.isArray(cache.variants) || !cache.variants.length) {
+      row.hidden = true;
+      return;
+    }
+    const codes = cache.variants.map(v => v.code);
+    const span = codes.length === 1 ? codes[0] : `${codes[0]}–${codes[codes.length - 1]}`;
+    txt.textContent = `Đã sẵn sàng ${codes.length} mã đề (${span}) — Đề HS, Lời giải & Excel khớp nhau`;
+    row.hidden = false;
+  }
+
+  function getOrCreateBatchVariants(forceNew = false) {
+    const opts = readBatchOptions();
+    $("inBatchCount").value = String(opts.count);
+    const sig = getBatchSignature(opts);
+    if (!forceNew && ns.state.batchCache && ns.state.batchCache.signature === sig) {
+      updateBatchCacheUi();
+      return ns.state.batchCache.variants;
+    }
+    const variants = ns.batch.createShuffledVariants(
+      ns.state.currentData.questions,
+      ns.state.resolvedQuestions,
+      opts
+    );
+    ns.state.batchCache = { signature: sig, variants };
+    updateBatchCacheUi();
+    return variants;
+  }
+
+  function invalidateBatchCache() {
+    ns.state.batchCache = null;
+    updateBatchCacheUi();
+  }
+
   function openBatchModal() {
     if (!ns.state.currentData || !Array.isArray(ns.state.currentData.questions) || !ns.state.currentData.questions.length) {
       showStatus("Chưa có dữ liệu câu hỏi để trộn đề.", "err");
@@ -439,6 +533,10 @@
     $("batchProgressWrap").hidden = true;
     showBatchStatus("");
     updateBatchModalPreview();
+    if (ns.state.batchCache && ns.state.batchCache.signature !== getBatchSignature(readBatchOptions())) {
+      ns.state.batchCache = null;
+    }
+    updateBatchCacheUi();
     $("batchShuffleModal").hidden = false;
   }
 
@@ -454,19 +552,10 @@
       return;
     }
 
-    const countEl = $("inBatchCount");
-    const count = Math.max(1, Math.min(50, parseInt(countEl.value, 10) || 4));
-    countEl.value = String(count);
+    const options = readBatchOptions();
+    $("inBatchCount").value = String(options.count);
     updateBatchModalPreview();
-
-    const options = {
-      count,
-      startCode: $("inBatchStartCode").value,
-      shuffleQuestions: $("chkBatchShuffleQ").checked,
-      shuffleMcqOptions: $("chkBatchShuffleMcq").checked,
-      shuffleMsqOptions: $("chkBatchShuffleMsq").checked,
-      rerollDynamic: $("chkBatchRerollDynamic").checked
-    };
+    const cachedVariants = getOrCreateBatchVariants(false);
 
     const btnGen = $("btnGenerateBatchZip");
     const btnQuick = $("btnShuffleSingleQuick");
@@ -494,7 +583,8 @@
           progFill.style.width = `${pct}%`;
           progPct.textContent = `${pct}%`;
           progText.textContent = text;
-        }
+        },
+        cachedVariants
       );
       showBatchStatus(`Đã tạo thành công ${result.codes.length} mã đề (${result.codes.join(", ")}) và tải xuống "${result.zipFileName}".`, "ok");
     } catch (err) {
@@ -504,6 +594,39 @@
       btnGen.disabled = false;
       btnQuick.disabled = false;
       btnClose.disabled = false;
+    }
+  }
+
+  async function runBatchVectorPrint(mode) {
+    if (ns.state.isBatchExporting) return;
+    if (!ns.state.currentData || !Array.isArray(ns.state.currentData.questions) || !ns.state.currentData.questions.length) {
+      showBatchStatus("Chưa có dữ liệu câu hỏi để trộn đề.", "err");
+      return;
+    }
+    try {
+      const variants = getOrCreateBatchVariants(false);
+      await ns.batch.prepareAndPrintBatchVector(variants, readConfig(), mode);
+    } catch (err) {
+      showBatchStatus(`Lỗi khi in PDF vector: ${err && err.message ? err.message : String(err)}`, "err");
+    }
+  }
+
+  function runBatchExcelDownload() {
+    if (!ns.state.currentData || !Array.isArray(ns.state.currentData.questions) || !ns.state.currentData.questions.length) {
+      showBatchStatus("Chưa có dữ liệu câu hỏi để xuất Excel.", "err");
+      return;
+    }
+    try {
+      const variants = getOrCreateBatchVariants(false);
+      const excelBlob = ns.batch.buildAnswerExcelBlob(variants, readConfig());
+      const firstCode = variants[0].code;
+      const lastCode = variants[variants.length - 1].code;
+      const codeSpan = variants.length === 1 ? firstCode : `${firstCode}-${lastCode}`;
+      const filename = `Dap_an_${variants.length}_de_${codeSpan}.xlsx`;
+      ns.batch.triggerBlobDownload(excelBlob, filename);
+      showBatchStatus(`Đã tải xuống "${filename}" (khớp đúng bộ ${variants.length} mã đề đang sẵn sàng).`, "ok");
+    } catch (err) {
+      showBatchStatus(`Lỗi khi xuất Excel: ${err && err.message ? err.message : String(err)}`, "err");
     }
   }
 
@@ -519,8 +642,27 @@
       }
     });
 
-    $("inBatchCount").addEventListener("input", updateBatchModalPreview);
-    $("inBatchStartCode").addEventListener("input", updateBatchModalPreview);
+    $("inBatchCount").addEventListener("input", () => {
+      updateBatchModalPreview();
+      invalidateBatchCache();
+    });
+    $("inBatchStartCode").addEventListener("input", () => {
+      updateBatchModalPreview();
+      invalidateBatchCache();
+    });
+    ["chkBatchShuffleQ", "chkBatchShuffleMcq", "chkBatchShuffleMsq", "chkBatchRerollDynamic"].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener("change", invalidateBatchCache);
+    });
+
+    $("btnBatchPrintStudent").addEventListener("click", () => runBatchVectorPrint("student"));
+    $("btnBatchPrintSolution").addEventListener("click", () => runBatchVectorPrint("solution"));
+    $("btnBatchDownloadExcel").addEventListener("click", runBatchExcelDownload);
+    $("btnBatchReshuffle").addEventListener("click", () => {
+      const variants = getOrCreateBatchVariants(true);
+      const codes = variants.map(v => v.code).join(", ");
+      showBatchStatus(`Đã trộn bộ đề mới gồm ${variants.length} mã đề: ${codes}.`, "ok");
+    });
 
     $("btnShuffleSingleQuick").addEventListener("click", () => {
       if (ns.state.isBatchExporting) return;
@@ -529,6 +671,7 @@
       if (!isNaN(parseInt(codeEl.value, 10))) {
         codeEl.value = parseInt(codeEl.value, 10) + 1;
       }
+      invalidateBatchCache();
       render(true);
       closeBatchModal();
     });
@@ -598,7 +741,10 @@
     $("btnSaveJson").addEventListener("click", saveJsonToLaptop);
 
     // Exam tools
-    $("btnRedrawDynamic").addEventListener("click", () => render(true));
+    $("btnRedrawDynamic").addEventListener("click", () => {
+      invalidateBatchCache();
+      render(true);
+    });
 
     // Export & Print
     $("btnPrintSidebar").addEventListener("click", () => window.print());

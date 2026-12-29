@@ -7,7 +7,8 @@
     currentData: null,
     resolvedQuestions: [],
     zoom: 1,
-    theme: "texpage"
+    theme: "texpage",
+    batchCache: null
   };
 
   function shuffleArray(a) {
