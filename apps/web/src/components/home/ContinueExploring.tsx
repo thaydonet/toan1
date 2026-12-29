@@ -47,7 +47,7 @@ export function ContinueExploring() {
       void apiRequest<{ items: PublicExamSummary[] }>('/api/v1/exams', { token: null })
         .then((res) => {
           if (!active) return;
-          const { items } = selectRecentExams(res.items ?? [], { limit: 3 });
+          const { items } = selectRecentExams(res.items ?? [], { limit: 4 });
           setRecentExams(items);
         })
         .catch(() => {
@@ -116,9 +116,9 @@ export function ContinueExploring() {
             <div className="continue-exams-head">
               <div className="continue-exams-head-left">
                 <span className="badge badge--success">
-                  {entries.length === 0 ? '✨ Tiếp tục khám phá' : '🔥 3 Đề thi mới nhất'}
+                  {entries.length === 0 ? '✨ Tiếp tục khám phá' : '🔥 4 Đề thi mới nhất'}
                 </span>
-                <span className="continue-exams-sub">3 đề thi trực tuyến mới nhất</span>
+                <span className="continue-exams-sub">4 đề thi trực tuyến mới nhất</span>
               </div>
               <a className="continue-exams-all" href="/thi-toan/">
                 Xem tất cả đề thi <ArrowRight size={14} />

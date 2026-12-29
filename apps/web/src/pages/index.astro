@@ -2,7 +2,12 @@
 import { ContinueExploring } from '../components/home/ContinueExploring';
 import KidsHero from '../components/home/KidsHero.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { EDUCATION_LEVELS, gradeRoute, primaryLearningCatalogs } from '../lib/hoc-toan/service';
+import {
+  gradeRoute,
+  primaryLearningCatalogs,
+  thcsExternalCatalogs,
+  thptExternalCatalogs,
+} from '../lib/hoc-toan/service';
 
 const FEATURED_TILES = [
   {
@@ -56,18 +61,79 @@ const FEATURED_TILES = [
   },
 ];
 
-const GRADE_CARDS = primaryLearningCatalogs.map((catalog) => {
-  const totalLessons = catalog.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0);
-  return {
-    grade: catalog.grade,
-    href: gradeRoute(catalog.grade),
-    chapterCount: catalog.chapters.length,
-    lessonCount: totalLessons,
-    periodicCount: catalog.periodicExams?.length ?? 0,
-  };
-});
+interface HomeGradeCard {
+  grade: number;
+  href: string;
+  pill: string;
+  stats: string;
+}
 
-const EXTERNAL_LEVELS = EDUCATION_LEVELS.filter((lvl) => lvl.mode === 'external');
+interface HomeGradeLevelGroup {
+  id: 'thpt' | 'thcs' | 'tieu-hoc';
+  title: string;
+  icon: string;
+  href: string;
+  columns: 3 | 4 | 5;
+  cards: HomeGradeCard[];
+}
+
+const GRADE_LEVEL_GROUPS: HomeGradeLevelGroup[] = [
+  {
+    id: 'thpt',
+    title: 'THPT · Lớp 12 – 10',
+    icon: '🎓',
+    href: '/hoc-toan/?cap=thpt',
+    columns: 3,
+    cards: [...thptExternalCatalogs]
+      .sort((a, b) => b.grade - a.grade)
+      .map((catalog) => {
+        const regularChapters = catalog.chapters.filter((ch) => ch.volume !== 3).length;
+        const totalLessons = catalog.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0);
+        return {
+          grade: catalog.grade,
+          href: catalog.gradeUrl,
+          pill: 'THPT · KNTT',
+          stats: `${regularChapters} chương · ${totalLessons} bài`,
+        };
+      }),
+  },
+  {
+    id: 'thcs',
+    title: 'THCS · Lớp 9 – 6',
+    icon: '📘',
+    href: '/hoc-toan/?cap=thcs',
+    columns: 4,
+    cards: [...thcsExternalCatalogs]
+      .sort((a, b) => b.grade - a.grade)
+      .map((catalog) => {
+        const totalLessons = catalog.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0);
+        return {
+          grade: catalog.grade,
+          href: catalog.gradeUrl,
+          pill: 'THCS · KNTT',
+          stats: `${catalog.chapters.length} chương · ${totalLessons} bài`,
+        };
+      }),
+  },
+  {
+    id: 'tieu-hoc',
+    title: 'Tiểu học · Lớp 5 – 1',
+    icon: '🌱',
+    href: '/hoc-toan/?cap=tieu-hoc',
+    columns: 5,
+    cards: [...primaryLearningCatalogs]
+      .sort((a, b) => b.grade - a.grade)
+      .map((catalog) => {
+        const totalLessons = catalog.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0);
+        return {
+          grade: catalog.grade,
+          href: gradeRoute(catalog.grade),
+          pill: 'Kết nối tri thức',
+          stats: `${catalog.chapters.length} chủ đề · ${totalLessons} bài`,
+        };
+      }),
+  },
+];
 
 const FAQS = [
   {
@@ -166,7 +232,7 @@ const homeJsonLd = {
   <div class="container flex flex-col gap-8 py-6 pb-10">
     <ContinueExploring client:load />
 
-    <!-- Học từ gốc, vững từng bài: Lộ trình Tiểu học Lớp 1-5 (tương tự hoc.io.vn mở rộng cho trẻ em) -->
+    <!-- Học từ gốc, vững từng bài: Lộ trình Toán Lớp 12 → Lớp 1 theo 3 cấp học -->
     <section aria-labelledby="hoc-toan-tieu-hoc-title" class="panel" id="hoc-toan-tieu-hoc">
       <div class="panel-bar">
         <div>
@@ -174,7 +240,7 @@ const homeJsonLd = {
             Học từ gốc, vững từng bài
           </p>
           <h2 id="hoc-toan-tieu-hoc-title" class="m-0 text-base font-bold text-white sm:text-xl">
-            📚 Học Toán Tiểu học (Lớp 1–5 · Kết nối tri thức)
+            📚 Học Toán Lớp 12 → Lớp 1 (Kết nối tri thức)
           </h2>
         </div>
         <a
@@ -185,73 +251,58 @@ const homeJsonLd = {
         </a>
       </div>
 
-      <div class="p-4 sm:p-6">
+      <div class="p-3.5 sm:p-6">
         <p class="mt-0 mb-5 text-sm leading-relaxed text-ink-2">
-          Xây nền tảng Toán học vững chắc cho trẻ em từ Lớp 1 đến Lớp 5 theo bộ sách giáo khoa{' '}
-          <strong>Kết nối tri thức</strong>. Chọn lớp và chủ đề để bé đọc lý thuyết trực quan, xem
-          ví dụ mẫu và làm bài tập tự luyện có chấm điểm tức thì.
+          Lộ trình Toán học trọn bộ 12 lớp từ <strong>THPT (12–10)</strong>,{' '}
+          <strong>THCS (9–6)</strong> đến <strong>Tiểu học (5–1)</strong> theo bộ sách giáo khoa{' '}
+          <strong>Kết nối tri thức</strong>. Chọn lớp để học lý thuyết trực quan, xem ví dụ mẫu và
+          làm bài tập tự luyện có chấm điểm tức thì.
         </p>
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div class="home-grade-groups">
           {
-            GRADE_CARDS.map((card) => (
-              <a class={`home-grade-card home-grade-card--g${card.grade}`} href={card.href}>
-                <span class="home-grade-card__bg-num" aria-hidden="true">
-                  {card.grade}
-                </span>
-                <div class="home-grade-card__body">
-                  <div class="home-grade-card__top">
-                    <span class="home-grade-card__emblem">
-                      {card.grade}
-                      <small>TOÁN</small>
-                    </span>
-                    <div>
-                      <span class="home-grade-card__pill">Kết nối tri thức</span>
-                      <h3>Toán Lớp {card.grade}</h3>
-                    </div>
-                  </div>
-                  <p class="home-grade-card__stats">
-                    {card.chapterCount} chủ đề · {card.lessonCount} bài học
-                    {card.periodicCount > 0 ? ` · ${card.periodicCount} đề học kì` : ''}
-                  </p>
+            GRADE_LEVEL_GROUPS.map((group) => (
+              <div class="home-grade-group">
+                <div class="home-grade-group__head">
+                  <h3 class="home-grade-group__title">
+                    <span aria-hidden="true">{group.icon}</span>
+                    <span>{group.title}</span>
+                  </h3>
+                  <a class="home-grade-group__link" href={group.href}>
+                    Xem cấp {group.id === 'thpt' ? 'THPT' : group.id === 'thcs' ? 'THCS' : 'Tiểu học'}{' '}
+                    →
+                  </a>
                 </div>
-                <span class="home-grade-card__cta">Vào học Toán {card.grade} →</span>
-              </a>
-            ))
-          }
 
-          <article class="home-grade-card home-grade-card--ext">
-            <span class="home-grade-card__bg-num home-grade-card__bg-num--sm" aria-hidden="true">
-              6–12
-            </span>
-            <div class="home-grade-card__body">
-              <div class="home-grade-card__top">
-                <span class="home-grade-card__emblem">
-                  6–12
-                  <small>CẤP 2–3</small>
-                </span>
-                <div>
-                  <span class="home-grade-card__pill">THCS &amp; THPT</span>
-                  <h3>Liên thông 6–12</h3>
+                <div class={`home-grade-row home-grade-row--${group.columns}`}>
+                  {group.cards.map((card) => (
+                    <a class={`home-grade-card home-grade-card--g${card.grade}`} href={card.href}>
+                      <span
+                        class={`home-grade-card__bg-num${card.grade >= 10 ? ' home-grade-card__bg-num--2d' : ''}`}
+                        aria-hidden="true"
+                      >
+                        {card.grade}
+                      </span>
+                      <div class="home-grade-card__body">
+                        <div class="home-grade-card__top">
+                          <span class="home-grade-card__emblem">
+                            {card.grade}
+                            <small>TOÁN</small>
+                          </span>
+                          <div>
+                            <span class="home-grade-card__pill">{card.pill}</span>
+                            <h3>Toán Lớp {card.grade}</h3>
+                          </div>
+                        </div>
+                        <p class="home-grade-card__stats">{card.stats}</p>
+                      </div>
+                      <span class="home-grade-card__cta">Vào học Toán {card.grade} →</span>
+                    </a>
+                  ))}
                 </div>
               </div>
-              <ul class="home-grade-card__ext-links">
-                {
-                  EXTERNAL_LEVELS.map((lvl) => (
-                    <li>
-                      <a href={lvl.externalUrl} target="_blank" rel="noopener noreferrer">
-                        <span>
-                          {lvl.label} ({lvl.gradeRangeLabel})
-                        </span>
-                        <span>↗</span>
-                      </a>
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-            <a class="home-grade-card__cta" href="/hoc-toan/"> Khám phá lộ trình 3 cấp → </a>
-          </article>
+            ))
+          }
         </div>
       </div>
     </section>

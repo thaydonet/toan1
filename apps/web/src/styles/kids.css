@@ -1320,23 +1320,26 @@ h3 {
 /* ---------- Floating Scroll-to-Top Button ---------- */
 .floating-top-btn {
   position: fixed;
-  right: 1rem;
-  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  right: 0.35rem;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
   z-index: 65;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  min-height: 2.6rem;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius-pill);
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
   border: 2px solid var(--rbx-dark);
   background: var(--rbx-green);
   color: #ffffff;
   font-family: var(--font-kid);
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   font-weight: 800;
+  line-height: 1;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(15, 42, 31, 0.32);
+  box-shadow: 0 4px 12px rgba(15, 42, 31, 0.28);
   opacity: 0;
   pointer-events: none;
   transform: translateY(12px);
@@ -1359,12 +1362,95 @@ h3 {
 
 @media (min-width: 768px) {
   .floating-top-btn {
-    right: 1.5rem;
-    bottom: 1.5rem;
+    right: 0.4rem;
+    bottom: 1.15rem;
   }
 }
 
-/* ---------- Home Grade Cards with Big Number Backdrop ---------- */
+/* ---------- Home Grade Cards (12 → 1 Grouped by Level: 3 / 4 / 5) ---------- */
+.home-grade-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.home-grade-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.home-grade-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.home-grade-group__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--rbx-ink);
+}
+
+.home-grade-group__link {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--rbx-green-dark);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-grade-group__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-grade-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .home-grade-row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .home-grade-row--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .home-grade-row--5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .home-grade-row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .home-grade-row--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .home-grade-row--5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+}
+
 .home-grade-card {
   --hg-bg: linear-gradient(145deg, #fff7ed 0%, #ffffff 74%);
   --hg-border: #fdba74;
@@ -1375,13 +1461,14 @@ h3 {
 
   position: relative;
   overflow: hidden;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.9rem;
-  min-height: 11.25rem;
-  padding: 1.1rem;
-  border-radius: 1.15rem;
+  gap: 0.65rem;
+  min-height: 9.8rem;
+  padding: 0.85rem 0.78rem;
+  border-radius: 1.05rem;
   border: 2px solid var(--hg-border);
   background: var(--hg-bg);
   text-decoration: none;
@@ -1389,6 +1476,15 @@ h3 {
   transition:
     transform 0.16s ease,
     box-shadow 0.16s ease;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card {
+    gap: 0.85rem;
+    min-height: 10.6rem;
+    padding: 1.05rem;
+    border-radius: 1.15rem;
+  }
 }
 
 a.home-grade-card:hover {
@@ -1441,33 +1537,102 @@ a.home-grade-card:hover {
   --hg-num: rgba(219, 39, 119, 0.14);
 }
 
-.home-grade-card--ext {
-  --hg-bg: linear-gradient(145deg, #eefcf4 0%, #ffffff 75%);
-  --hg-border: #86efac;
+.home-grade-card--g6 {
+  --hg-bg: linear-gradient(145deg, #f0f9ff 0%, #ffffff 75%);
+  --hg-border: #7dd3fc;
+  --hg-accent: #0284c7;
+  --hg-dark: #075985;
+  --hg-pill-bg: #e0f2fe;
+  --hg-num: rgba(2, 132, 199, 0.13);
+}
+
+.home-grade-card--g7 {
+  --hg-bg: linear-gradient(145deg, #ecfdf5 0%, #ffffff 75%);
+  --hg-border: #6ee7b7;
   --hg-accent: #059669;
-  --hg-dark: #064e3b;
-  --hg-pill-bg: #dcfce7;
-  --hg-num: rgba(5, 150, 105, 0.11);
+  --hg-dark: #065f46;
+  --hg-pill-bg: #d1fae5;
+  --hg-num: rgba(5, 150, 105, 0.13);
+}
+
+.home-grade-card--g8 {
+  --hg-bg: linear-gradient(145deg, #f5f3ff 0%, #ffffff 75%);
+  --hg-border: #c4b5fd;
+  --hg-accent: #7c3aed;
+  --hg-dark: #4c1d95;
+  --hg-pill-bg: #ede9fe;
+  --hg-num: rgba(124, 58, 237, 0.13);
+}
+
+.home-grade-card--g9 {
+  --hg-bg: linear-gradient(145deg, #fff1f2 0%, #ffffff 75%);
+  --hg-border: #fda4af;
+  --hg-accent: #e11d48;
+  --hg-dark: #881337;
+  --hg-pill-bg: #ffe4e6;
+  --hg-num: rgba(225, 29, 72, 0.12);
+}
+
+.home-grade-card--g10 {
+  --hg-bg: linear-gradient(145deg, #faf5ff 0%, #ffffff 75%);
+  --hg-border: #d8b4fe;
+  --hg-accent: #9333ea;
+  --hg-dark: #581c87;
+  --hg-pill-bg: #f3e8ff;
+  --hg-num: rgba(147, 51, 234, 0.12);
+}
+
+.home-grade-card--g11 {
+  --hg-bg: linear-gradient(145deg, #eef2ff 0%, #ffffff 75%);
+  --hg-border: #a5b4fc;
+  --hg-accent: #4338ca;
+  --hg-dark: #312e81;
+  --hg-pill-bg: #e0e7ff;
+  --hg-num: rgba(67, 56, 202, 0.12);
+}
+
+.home-grade-card--g12 {
+  --hg-bg: linear-gradient(145deg, #f0fdfa 0%, #ffffff 75%);
+  --hg-border: #5eead4;
+  --hg-accent: #0f766e;
+  --hg-dark: #134e4a;
+  --hg-pill-bg: #ccfbf1;
+  --hg-num: rgba(15, 118, 110, 0.13);
 }
 
 .home-grade-card__bg-num {
   position: absolute;
-  right: 0.75rem;
-  bottom: -1.1rem;
+  right: 0.55rem;
+  bottom: -0.9rem;
   z-index: 0;
   pointer-events: none;
   user-select: none;
   font-family: var(--font-kid);
-  font-size: 7.4rem;
+  font-size: 5.2rem;
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.04em;
   color: var(--hg-num);
 }
 
-.home-grade-card__bg-num--sm {
-  font-size: 4.5rem;
-  bottom: 0.2rem;
+@media (min-width: 640px) {
+  .home-grade-card__bg-num {
+    right: 0.75rem;
+    bottom: -1.1rem;
+    font-size: 7rem;
+  }
+}
+
+.home-grade-card__bg-num--2d {
+  font-size: 4.4rem;
+  bottom: -0.55rem;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card__bg-num--2d {
+    font-size: 5.5rem;
+    bottom: -0.65rem;
+  }
 }
 
 .home-grade-card__body {
@@ -1475,13 +1640,29 @@ a.home-grade-card:hover {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.55rem;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card__body {
+    gap: 0.72rem;
+  }
 }
 
 .home-grade-card__top {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.6rem;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card__top {
+    gap: 0.8rem;
+  }
+}
+
+.home-grade-card__top > div {
+  min-width: 0;
 }
 
 .home-grade-card__emblem {
@@ -1489,84 +1670,103 @@ a.home-grade-card:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 3.45rem;
-  height: 3.7rem;
-  border-radius: 0.9rem;
+  width: 2.6rem;
+  height: 2.8rem;
+  border-radius: 0.75rem;
   background: var(--hg-accent);
   color: #ffffff;
   font-family: var(--font-kid);
-  font-size: 1.65rem;
+  font-size: 1.32rem;
   font-weight: 800;
   line-height: 1;
   flex-shrink: 0;
   box-shadow: 0 3px 0 var(--hg-dark);
 }
 
-.home-grade-card--ext .home-grade-card__emblem {
-  font-size: 1.12rem;
+@media (min-width: 640px) {
+  .home-grade-card__emblem {
+    width: 3.3rem;
+    height: 3.55rem;
+    border-radius: 0.9rem;
+    font-size: 1.6rem;
+  }
+}
+
+.home-grade-card--g10 .home-grade-card__emblem,
+.home-grade-card--g11 .home-grade-card__emblem,
+.home-grade-card--g12 .home-grade-card__emblem {
+  font-size: 1.15rem;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card--g10 .home-grade-card__emblem,
+  .home-grade-card--g11 .home-grade-card__emblem,
+  .home-grade-card--g12 .home-grade-card__emblem {
+    font-size: 1.38rem;
+  }
 }
 
 .home-grade-card__emblem small {
   font-family: var(--font-sans);
-  font-size: 0.54rem;
+  font-size: 0.46rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  margin-top: 0.15rem;
+  letter-spacing: 0.1em;
+  margin-top: 0.12rem;
   opacity: 0.9;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card__emblem small {
+    font-size: 0.54rem;
+    letter-spacing: 0.12em;
+    margin-top: 0.15rem;
+  }
 }
 
 .home-grade-card__pill {
   display: inline-block;
-  padding: 0.18rem 0.55rem;
+  padding: 0.14rem 0.45rem;
   border-radius: 999px;
   background: var(--hg-pill-bg);
   color: var(--hg-dark);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 800;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card__pill {
+    padding: 0.18rem 0.55rem;
+    font-size: 0.68rem;
+    margin-bottom: 0.24rem;
+  }
 }
 
 .home-grade-card__top h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: var(--hg-dark);
   line-height: 1.2;
 }
 
+@media (min-width: 640px) {
+  .home-grade-card__top h3 {
+    font-size: 1.15rem;
+  }
+}
+
 .home-grade-card__stats {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #365044;
 }
 
-.home-grade-card__ext-links {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.home-grade-card__ext-links a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.4rem 0.65rem;
-  border-radius: 0.65rem;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid #bbf7d0;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #064e3b;
-  text-decoration: none;
-}
-
-.home-grade-card__ext-links a:hover {
-  border-color: #059669;
-  color: #059669;
+@media (min-width: 640px) {
+  .home-grade-card__stats {
+    font-size: 0.8rem;
+  }
 }
 
 .home-grade-card__cta {
@@ -1575,20 +1775,112 @@ a.home-grade-card:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.58rem 0.9rem;
-  border-radius: 0.78rem;
+  padding: 0.48rem 0.55rem;
+  border-radius: 0.72rem;
   background: var(--hg-accent);
   color: #ffffff;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
   box-shadow: 0 3px 0 var(--hg-dark);
   transition: filter 0.14s ease;
+}
+
+@media (min-width: 640px) {
+  .home-grade-card__cta {
+    padding: 0.56rem 0.85rem;
+    border-radius: 0.78rem;
+    font-size: 0.8rem;
+  }
 }
 
 .home-grade-card:hover .home-grade-card__cta,
 .home-grade-card__cta:hover {
   filter: brightness(1.08);
+}
+
+/* Compact desktop sizing for 4-card THCS and 5-card Tiểu học rows */
+@media (min-width: 900px) {
+  .home-grade-row--4 .home-grade-card {
+    padding: 0.92rem 0.85rem;
+    min-height: 10.25rem;
+    gap: 0.72rem;
+  }
+
+  .home-grade-row--4 .home-grade-card__emblem {
+    width: 2.85rem;
+    height: 3.05rem;
+    font-size: 1.42rem;
+  }
+
+  .home-grade-row--4 .home-grade-card__top h3 {
+    font-size: 1.06rem;
+  }
+
+  .home-grade-row--4 .home-grade-card__cta {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.76rem;
+  }
+
+  .home-grade-row--5 .home-grade-card {
+    padding: 0.82rem 0.72rem;
+    min-height: 9.75rem;
+    gap: 0.6rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__body {
+    gap: 0.55rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__top {
+    gap: 0.5rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__emblem {
+    width: 2.45rem;
+    height: 2.65rem;
+    border-radius: 0.72rem;
+    font-size: 1.28rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__emblem small {
+    font-size: 0.44rem;
+    letter-spacing: 0.08em;
+  }
+
+  .home-grade-row--5 .home-grade-card__pill {
+    padding: 0.12rem 0.42rem;
+    font-size: 0.6rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__top h3 {
+    font-size: 0.96rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__stats {
+    font-size: 0.74rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__cta {
+    padding: 0.46rem 0.55rem;
+    font-size: 0.74rem;
+  }
+
+  .home-grade-row--5 .home-grade-card__bg-num {
+    font-size: 5rem;
+    right: 0.45rem;
+    bottom: -0.75rem;
+  }
+}
+
+:root[data-theme='dark'] .home-grade-group__title {
+  color: #eaf6ef;
+}
+
+:root[data-theme='dark'] .home-grade-group__link {
+  color: #34d399;
 }
 
 :root[data-theme='dark'] .home-grade-card--g1 {
@@ -1631,20 +1923,62 @@ a.home-grade-card:hover {
   --hg-num: rgba(244, 114, 182, 0.16);
 }
 
-:root[data-theme='dark'] .home-grade-card--ext {
+:root[data-theme='dark'] .home-grade-card--g6 {
+  --hg-bg: linear-gradient(145deg, #102b40 0%, #141d24 76%);
+  --hg-border: #0369a1;
+  --hg-dark: #bae6fd;
+  --hg-pill-bg: #153c59;
+  --hg-num: rgba(56, 189, 248, 0.16);
+}
+
+:root[data-theme='dark'] .home-grade-card--g7 {
   --hg-bg: linear-gradient(145deg, #103224 0%, #141f1a 76%);
-  --hg-border: #166534;
-  --hg-dark: #bbf7d0;
-  --hg-pill-bg: #144430;
-  --hg-num: rgba(52, 211, 153, 0.14);
+  --hg-border: #047857;
+  --hg-dark: #a7f3d0;
+  --hg-pill-bg: #134432;
+  --hg-num: rgba(52, 211, 153, 0.16);
+}
+
+:root[data-theme='dark'] .home-grade-card--g8 {
+  --hg-bg: linear-gradient(145deg, #271a42 0%, #1c1829 76%);
+  --hg-border: #6d28d9;
+  --hg-dark: #ddd6fe;
+  --hg-pill-bg: #3b2369;
+  --hg-num: rgba(167, 139, 250, 0.16);
+}
+
+:root[data-theme='dark'] .home-grade-card--g9 {
+  --hg-bg: linear-gradient(145deg, #3b1724 0%, #25171d 76%);
+  --hg-border: #be123c;
+  --hg-dark: #fecdd3;
+  --hg-pill-bg: #54182b;
+  --hg-num: rgba(251, 113, 133, 0.16);
+}
+
+:root[data-theme='dark'] .home-grade-card--g10 {
+  --hg-bg: linear-gradient(145deg, #2d1842 0%, #1e1626 76%);
+  --hg-border: #7e22ce;
+  --hg-dark: #e9d5ff;
+  --hg-pill-bg: #3f1d68;
+  --hg-num: rgba(192, 132, 252, 0.15);
+}
+
+:root[data-theme='dark'] .home-grade-card--g11 {
+  --hg-bg: linear-gradient(145deg, #1b1f44 0%, #17192c 76%);
+  --hg-border: #4338ca;
+  --hg-dark: #c7d2fe;
+  --hg-pill-bg: #252b69;
+  --hg-num: rgba(129, 140, 248, 0.15);
+}
+
+:root[data-theme='dark'] .home-grade-card--g12 {
+  --hg-bg: linear-gradient(145deg, #0f3130 0%, #142222 76%);
+  --hg-border: #0f766e;
+  --hg-dark: #99f6e4;
+  --hg-pill-bg: #134441;
+  --hg-num: rgba(45, 212, 191, 0.16);
 }
 
 :root[data-theme='dark'] .home-grade-card__stats {
   color: #c5e2d3;
-}
-
-:root[data-theme='dark'] .home-grade-card__ext-links a {
-  background: rgba(19, 36, 29, 0.85);
-  border-color: #274a3b;
-  color: #d1fae5;
 }
