@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   SITE_ORIGIN,
   buildBreadcrumbJsonLd,
+  buildExamRssXml,
   buildFaqPageJsonLd,
   buildHowToJsonLd,
   buildRssXml,
   buildSitemapXml,
   escapeXml,
+  getPeriodicExamRssItems,
   getRssItems,
   getSitemapEntries,
   toAbsoluteUrl,
@@ -126,6 +128,21 @@ describe('seo, sitemap, and rss helpers', () => {
     );
     expect(xml).toContain('<language>vi</language>');
     expect(xml).toContain('<guid isPermaLink="true">https://toan1.com/hoc-toan/</guid>');
+  });
+
+  it('generates valid RSS 2.0 XML for periodic primary exams at /thi-toan/rss.xml', () => {
+    const buildDate = new Date('2026-12-30T10:00:00Z');
+    const items = getPeriodicExamRssItems(SITE_ORIGIN, buildDate);
+    expect(items.length).toBe(20);
+    expect(items[0]?.link).toContain('https://toan1.com/thi-toan/lam-bai/?slug=');
+    expect(items[0]?.link).toContain('&source=periodic');
+
+    const xml = buildExamRssXml(items, buildDate, SITE_ORIGIN);
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    expect(xml).toContain(
+      '<atom:link href="https://toan1.com/thi-toan/rss.xml" rel="self" type="application/rss+xml" />',
+    );
+    expect(xml).toContain('<link>https://toan1.com/thi-toan/</link>');
   });
 
   it('builds BreadcrumbList JSON-LD with absolute item URLs', () => {

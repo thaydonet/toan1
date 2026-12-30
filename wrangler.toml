@@ -1,7 +1,13 @@
 # Root Cloudflare Workers Static Assets configuration for GitHub -> Cloudflare Workers Builds
 # Ten phai TRUNG voi Worker da tao tren Cloudflare (toan1 -> toan1.com).
 name = "toan1"
+main = "./apps/web/src/worker/rss-edge-worker.ts"
 compatibility_date = "2026-12-01"
+
+[vars]
+API_BASE_URL = "https://toan1-api.toanhoc.workers.dev"
 
 [assets]
 directory = "./apps/web/dist"
+binding = "ASSETS"
+run_worker_first = ["/rss.xml", "/thi-toan/rss.xml"]

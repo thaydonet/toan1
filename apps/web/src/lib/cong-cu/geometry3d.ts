@@ -180,6 +180,8 @@ export interface CameraState {
   pitch: number;
   zoom: number;
   projection: ProjectionMode;
+  panX?: number;
+  panY?: number;
 }
 
 export interface CameraBasis {
@@ -1592,17 +1594,23 @@ export function buildDemoScenarioForPreset(
         id: 'chop-tu-giac-sa-distance',
         kind,
         label: 'Khoảng cách d(A,(SBD))',
-        description: 'Kẻ SO (O = AC ∩ BD) và hạ AH ⊥ SO minh họa khoảng cách d(A, (SBD)).',
+        description: 'Kẻ AK ⊥ BD (K ∈ BD) và hạ AH ⊥ SK minh họa chính xác khoảng cách d(A, (SBD)).',
         presetId: effectivePreset,
         params: { ...baseParams, showBaseDiagonals: true },
         camera,
         auxPoints: [
-          { id: 'H', label: 'H', mode: 'foot-line', p: 'A', a: 'S', b: 'O', color: '#dc2626' },
+          { id: 'K', label: 'K', mode: 'foot-line', p: 'A', a: 'B', b: 'D', color: '#0369a1' },
+          { id: 'H', label: 'H', mode: 'foot-line', p: 'A', a: 'S', b: 'K', color: '#dc2626' },
         ],
         segments: [
-          { id: 'demo-SO', from: 'S', to: 'O', style: 'auto', color: '#0369a1', strokeWidth: 1.8 },
+          { id: 'demo-BD', from: 'B', to: 'D', style: 'auto', color: '#475569', strokeWidth: 1.5 },
+          { id: 'demo-AK', from: 'A', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
+          { id: 'demo-SK', from: 'S', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.8 },
         ],
-        rightAngles: [{ id: 'demo-ra-AHO', a: 'A', vertex: 'H', b: 'O', color: '#dc2626' }],
+        rightAngles: [
+          { id: 'demo-ra-AKD', a: 'A', vertex: 'K', b: 'D', color: '#0369a1' },
+          { id: 'demo-ra-AHK', a: 'A', vertex: 'H', b: 'K', color: '#dc2626' },
+        ],
         crossSections: [],
         shadedPlanes: [
           { id: 'plane-sbd', label: '(SBD)', vertices: ['S', 'B', 'D'], color: '#0284c7', opacity: 0.14 },
@@ -1787,6 +1795,46 @@ export function buildDemoScenarioForPreset(
       };
     }
     if (kind === 'distance') {
+      if (baseParams.pyramidType === 'sa-perp') {
+        return {
+          id: 'tu-dien-distance',
+          kind,
+          label: 'Khoảng cách d(A,(SBC))',
+          description: 'Kẻ AK ⊥ BC và hạ AH ⊥ SK xác định chính xác khoảng cách d(A, (SBC)).',
+          presetId: effectivePreset,
+          params: baseParams,
+          camera,
+          auxPoints: [
+            { id: 'K', label: 'K', mode: 'foot-line', p: 'A', a: 'B', b: 'C', color: '#0369a1' },
+            { id: 'H', label: 'H', mode: 'foot-line', p: 'A', a: 'S', b: 'K', color: '#dc2626' },
+          ],
+          segments: [
+            { id: 'demo-AK', from: 'A', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
+            { id: 'demo-SK', from: 'S', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.7 },
+          ],
+          rightAngles: [
+            { id: 'demo-ra-AKC', a: 'A', vertex: 'K', b: 'C', color: '#0369a1' },
+            { id: 'demo-ra-AHK', a: 'A', vertex: 'H', b: 'K', color: '#dc2626' },
+          ],
+          crossSections: [],
+          shadedPlanes: [
+            { id: 'plane-sbc', label: '(SBC)', vertices: ['S', 'B', 'C'], color: '#0284c7', opacity: 0.14 },
+          ],
+          distanceAnnotations: [
+            {
+              id: 'dist-demo-1',
+              label: 'd(A,(SBC))',
+              kind: 'point-plane',
+              points: ['A', 'S', 'B', 'C'],
+              color: '#dc2626',
+              showValue: true,
+            },
+          ],
+          angleAnnotations: [],
+          title: 'Khoảng cách d(A, (SBC)) = AH',
+        };
+      }
+      const isRegular = baseParams.pyramidType === 'regular';
       return {
         id: 'tu-dien-distance',
         kind,
@@ -1795,12 +1843,21 @@ export function buildDemoScenarioForPreset(
         presetId: effectivePreset,
         params: baseParams,
         camera,
-        auxPoints: [{ id: 'M', label: 'M', mode: 'midpoint', a: 'B', b: 'C', color: '#0369a1' }],
-        segments: [
-          { id: 'demo-AM', from: 'A', to: 'M', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
-          { id: 'demo-SM', from: 'S', to: 'M', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
-        ],
-        rightAngles: [],
+        auxPoints: isRegular
+          ? [
+              { id: 'M', label: 'M', mode: 'midpoint', a: 'B', b: 'C', color: '#0369a1' },
+              { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: 'S', b: 'B', c: 'C', color: '#dc2626' },
+            ]
+          : [
+              { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: 'S', b: 'B', c: 'C', color: '#dc2626' },
+            ],
+        segments: isRegular
+          ? [
+              { id: 'demo-AM', from: 'A', to: 'M', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
+              { id: 'demo-SM', from: 'S', to: 'M', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
+            ]
+          : [],
+        rightAngles: [{ id: 'demo-ra-AHC', a: 'A', vertex: 'H', b: 'C', color: '#dc2626' }],
         crossSections: [],
         shadedPlanes: [
           { id: 'plane-sbc', label: '(SBC)', vertices: ['S', 'B', 'C'], color: '#0284c7', opacity: 0.14 },
@@ -1816,7 +1873,7 @@ export function buildDemoScenarioForPreset(
           },
         ],
         angleAnnotations: [],
-        title: 'Khoảng cách d(A, (SBC))',
+        title: 'Khoảng cách d(A, (SBC)) = AH',
       };
     }
     return {
@@ -1887,13 +1944,15 @@ export function buildDemoScenarioForPreset(
         id: 'lang-tru-distance',
         kind,
         label: "Khoảng cách d(A,(BCC'B'))",
-        description: "Khoảng cách từ đỉnh A đến mặt bên (BCC'B').",
+        description: "Hạ hình chiếu H của A lên mặt bên (BCC'B').",
         presetId: effectivePreset,
         params: baseParams,
         camera,
-        auxPoints: [],
+        auxPoints: [
+          { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: 'B', b: 'C', c: "C'", color: '#dc2626' },
+        ],
         segments: [],
-        rightAngles: [],
+        rightAngles: [{ id: 'demo-ra-AHC', a: 'A', vertex: 'H', b: 'C', color: '#dc2626' }],
         crossSections: [],
         shadedPlanes: [
           {
@@ -1915,7 +1974,7 @@ export function buildDemoScenarioForPreset(
           },
         ],
         angleAnnotations: [],
-        title: "Khoảng cách d(A, (BCC'B'))",
+        title: "Khoảng cách d(A, (BCC'B')) = AH",
       };
     }
     return {
@@ -1983,19 +2042,38 @@ export function buildDemoScenarioForPreset(
       };
     }
     if (kind === 'distance') {
+      const isUpright = Math.abs(baseParams.slantX) < 1e-6 && Math.abs(baseParams.slantY) < 1e-6;
       return {
         id: 'hinh-hop-distance',
         kind,
         label: "Khoảng cách d(A,(A'BD))",
-        description: "Khoảng cách từ đỉnh A đến mặt phẳng chéo (A'BD).",
+        description: isUpright
+          ? "Kẻ AK ⊥ BD và hạ AH ⊥ A'K xác định chính xác d(A, (A'BD))."
+          : "Hạ hình chiếu H của A lên mặt phẳng chéo (A'BD).",
         presetId: effectivePreset,
         params: { ...baseParams, showBaseDiagonals: true },
         camera,
-        auxPoints: [],
-        segments: [
-          { id: 'demo-ApO', from: "A'", to: 'O', style: 'auto', color: '#0369a1', strokeWidth: 1.7 },
-        ],
-        rightAngles: [],
+        auxPoints: isUpright
+          ? [
+              { id: 'K', label: 'K', mode: 'foot-line', p: 'A', a: 'B', b: 'D', color: '#0369a1' },
+              { id: 'H', label: 'H', mode: 'foot-line', p: 'A', a: "A'", b: 'K', color: '#dc2626' },
+            ]
+          : [
+              { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: "A'", b: 'B', c: 'D', color: '#dc2626' },
+            ],
+        segments: isUpright
+          ? [
+              { id: 'demo-BD', from: 'B', to: 'D', style: 'auto', color: '#475569', strokeWidth: 1.5 },
+              { id: 'demo-AK', from: 'A', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
+              { id: 'demo-ApK', from: "A'", to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.7 },
+            ]
+          : [],
+        rightAngles: isUpright
+          ? [
+              { id: 'demo-ra-AKD', a: 'A', vertex: 'K', b: 'D', color: '#0369a1' },
+              { id: 'demo-ra-AHK', a: 'A', vertex: 'H', b: 'K', color: '#dc2626' },
+            ]
+          : [{ id: 'demo-ra-AHB', a: 'A', vertex: 'H', b: 'B', color: '#dc2626' }],
         crossSections: [],
         shadedPlanes: [
           { id: 'plane-apbd', label: "(A'BD)", vertices: ["A'", 'B', 'D'], color: '#0284c7', opacity: 0.14 },
@@ -2011,7 +2089,7 @@ export function buildDemoScenarioForPreset(
           },
         ],
         angleAnnotations: [],
-        title: "Khoảng cách d(A, (A'BD))",
+        title: "Khoảng cách d(A, (A'BD)) = AH",
       };
     }
     return {
@@ -2084,13 +2162,20 @@ export function buildDemoScenarioForPreset(
       id: 'chop-cut-distance',
       kind,
       label: "Khoảng cách d(O,(BCC'B'))",
-      description: "Khoảng cách từ tâm đáy O đến mặt bên (BCC'B').",
+      description: "Gọi I, I' lần lượt là trung điểm BC, B'C', hạ OH ⊥ II' xác định chính xác d(O, (BCC'B')).",
       presetId: effectivePreset,
       params: { ...baseParams, showBaseDiagonals: true, showAltitude: true },
       camera,
-      auxPoints: [],
-      segments: [],
-      rightAngles: [],
+      auxPoints: [
+        { id: 'I', label: 'I', mode: 'midpoint', a: 'B', b: 'C', color: '#0369a1' },
+        { id: "I'", label: "I'", mode: 'midpoint', a: "B'", b: "C'", color: '#0369a1' },
+        { id: 'H', label: 'H', mode: 'foot-line', p: 'O', a: 'I', b: "I'", color: '#dc2626' },
+      ],
+      segments: [
+        { id: 'demo-OI', from: 'O', to: 'I', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
+        { id: 'demo-IIp', from: 'I', to: "I'", style: 'auto', color: '#0369a1', strokeWidth: 1.7 },
+      ],
+      rightAngles: [{ id: 'demo-ra-OHIp', a: 'O', vertex: 'H', b: "I'", color: '#dc2626' }],
       crossSections: [],
       shadedPlanes: [
         {
@@ -2112,7 +2197,7 @@ export function buildDemoScenarioForPreset(
         },
       ],
       angleAnnotations: [],
-      title: "Khoảng cách d(O, (BCC'B'))",
+      title: "Khoảng cách d(O, (BCC'B')) = OH",
     };
   }
   return {
@@ -2203,8 +2288,8 @@ export function resolveGeometry3DScene(
   const padY = 64;
   const usableW = Math.max(200, width - padX * 2);
   const usableH = Math.max(200, height - titleMarginTop - padY);
-  const cx = width / 2;
-  const cy = titleMarginTop + usableH / 2 + 6;
+  const cx = width / 2 + (input.camera.panX ?? 0);
+  const cy = titleMarginTop + usableH / 2 + 6 + (input.camera.panY ?? 0);
   const sceneCenter: Vec3 = solid.vertices.length > 0 ? solid.center : [0, 0, 1.5];
 
   let maxExtX = solid.vertices.length > 0 ? 1e-3 : 4.0;

@@ -526,4 +526,103 @@ describe('square base, free-drawing mode, dynamic demos, annotations & grid', ()
     const svgNoGrid = buildGeometry3DSvgMarkup(noGrid);
     expect(svgNoGrid).not.toContain('stroke="#e2e8f0"');
   });
+
+  it('keeps distance demo foot H locked to true orthogonal projection across camera rotations and base shapes', () => {
+    const cases: Array<{ presetId: typeof SOLID_PRESETS[number]['id']; patch: Partial<SolidParams> }> = [
+      { presetId: 'chop-tu-giac-sa', patch: { baseShape: 'square', a: 4, b: 4, h: 4 } },
+      { presetId: 'chop-tu-giac-sa', patch: { baseShape: 'rect', a: 5, b: 2.5, h: 3.8 } },
+      { presetId: 'chop-tu-giac-sa', patch: { baseShape: 'parallelogram', a: 4.5, b: 3, h: 4 } },
+      { presetId: 'chop-tu-giac-sa', patch: { baseShape: 'trapezoid', a: 4.6, b: 2.8, h: 3.6 } },
+      { presetId: 'chop-tu-giac-deu', patch: { a: 4, h: 4.2 } },
+      { presetId: 'tu-dien', patch: { pyramidType: 'sa-perp', a: 4.4, b: 2.8, h: 3.8 } },
+      { presetId: 'tu-dien', patch: { pyramidType: 'regular', a: 4, h: 3.5 } },
+      { presetId: 'tu-dien', patch: { pyramidType: 'general', a: 4.2, b: 3.0, h: 3.6 } },
+      { presetId: 'lang-tru-tam-giac', patch: { a: 4.2, b: 2.8, h: 3.6 } },
+      { presetId: 'hinh-hop', patch: { baseShape: 'rect', a: 5, b: 2.5, h: 3.5, slantX: 0, slantY: 0 } },
+      { presetId: 'hinh-hop', patch: { baseShape: 'parallelogram', a: 4.2, b: 2.8, h: 3.6, slantX: 1.2, slantY: 0.4 } },
+      { presetId: 'chop-cut-deu', patch: { a: 4.4, topRatio: 0.5, h: 3.4 } },
+    ];
+
+    const rotations: Array<[number, number]> = [
+      [-108, 22],
+      [-40, 15],
+      [25, 45],
+      [140, 15],
+    ];
+
+    for (const { presetId, patch } of cases) {
+      const preset = SOLID_PRESETS.find((p) => p.id === presetId)!;
+      const demo = buildDemoScenarioForPreset(presetId, 'distance', {
+        ...preset.defaultParams,
+        ...patch,
+      });
+      for (const [yaw, pitch] of rotations) {
+        const resolved = resolveGeometry3DScene({
+          presetId: demo.presetId,
+          params: demo.params,
+          camera: { yaw, pitch, zoom: 1, projection: 'orthographic' },
+          autoHiddenLines: true,
+          showGrid: true,
+          showFaces: true,
+          showRightAngles: true,
+          showLabels: true,
+          showTriad: false,
+          title: demo.title,
+          auxPoints: demo.auxPoints,
+          segments: demo.segments,
+          rightAngles: demo.rightAngles,
+          crossSections: demo.crossSections,
+          shadedPlanes: demo.shadedPlanes,
+          distanceAnnotations: demo.distanceAnnotations,
+          angleAnnotations: demo.angleAnnotations,
+          labelOffsets: {},
+        });
+        expect(Object.keys(resolved.auxErrors)).toHaveLength(0);
+        const hVert = resolved.vertices.find((v) => v.id === 'H');
+        const dist = resolved.distances[0];
+        expect(hVert).toBeDefined();
+        expect(dist).toBeDefined();
+        expect(dist?.error).toBeUndefined();
+        const pxErr = Math.hypot(hVert!.screen[0] - dist!.p2[0], hVert!.screen[1] - dist!.p2[1]);
+        expect(pxErr).toBeLessThan(0.05);
+      }
+    }
+  });
+
+  it('pans the entire 3D figure rigidly when camera panX/panY change', () => {
+    const preset = SOLID_PRESETS[0]!;
+    const baseInput = {
+      presetId: preset.id,
+      params: preset.defaultParams,
+      autoHiddenLines: true,
+      showGrid: true,
+      showFaces: true,
+      showRightAngles: true,
+      showLabels: true,
+      showTriad: false,
+      title: '',
+      auxPoints: [],
+      segments: [],
+      rightAngles: [],
+      crossSections: [],
+      shadedPlanes: [],
+      labelOffsets: {},
+    };
+    const r0 = resolveGeometry3DScene({
+      ...baseInput,
+      camera: { ...preset.defaultCamera, projection: 'orthographic', panX: 0, panY: 0 },
+    });
+    const r1 = resolveGeometry3DScene({
+      ...baseInput,
+      camera: { ...preset.defaultCamera, projection: 'orthographic', panX: 65, panY: -40 },
+    });
+
+    expect(r1.cx).toBeCloseTo(r0.cx + 65, 6);
+    expect(r1.cy).toBeCloseTo(r0.cy - 40, 6);
+    for (let i = 0; i < r0.vertices.length; i += 1) {
+      expect(r1.vertices[i]!.screen[0]).toBeCloseTo(r0.vertices[i]!.screen[0] + 65, 6);
+      expect(r1.vertices[i]!.screen[1]).toBeCloseTo(r0.vertices[i]!.screen[1] - 40, 6);
+    }
+    expect(r1.edges.map((e) => e.dashed)).toEqual(r0.edges.map((e) => e.dashed));
+  });
 });

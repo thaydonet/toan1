@@ -2,6 +2,7 @@ import { getExperiencePath } from '@toan1/experience-sdk';
 import { experienceRegistry } from '../experiences/registry.js';
 import { GIAI_TOAN_TOPICS } from '../data/giai-toan/topics.js';
 import { getExperienceTypeLabel } from './catalog.js';
+import { listAllPeriodicExams, periodicExamRunnerUrl } from './hoc-toan/periodic-exams.js';
 import { learningCatalogs, learningTitle } from './hoc-toan/service.js';
 import { secondaryGradeCatalogs } from './hoc-toan/secondary-index.js';
 import { thcsQuizIndex } from './hoc-toan/thcs/quiz-index.js';
@@ -268,6 +269,60 @@ export function getRssItems(origin = SITE_ORIGIN, buildDate = new Date()): RssFe
   }
 
   return items;
+}
+
+export function getPeriodicExamRssItems(
+  origin = SITE_ORIGIN,
+  buildDate = new Date(),
+): RssFeedItem[] {
+  const pubDate = buildDate.toUTCString();
+  return listAllPeriodicExams().map((entry) => ({
+    title: entry.fullTitle,
+    link: toAbsoluteUrl(periodicExamRunnerUrl(entry.slug), origin),
+    description: `${entry.scope} (${entry.questions.length} câu, ${entry.duration} phút).`,
+    category: `Lớp ${entry.grade}`,
+    pubDate,
+  }));
+}
+
+export function buildExamRssXml(
+  items: readonly RssFeedItem[],
+  buildDate = new Date(),
+  origin = SITE_ORIGIN,
+): string {
+  const normalizedOrigin = normalizeOrigin(origin);
+  const lastBuildDate = buildDate.toUTCString();
+  const feedUrl = `${normalizedOrigin}/thi-toan/rss.xml`;
+  const listUrl = `${normalizedOrigin}/thi-toan/`;
+
+  const renderedItems = items
+    .map(
+      (item) =>
+        `    <item>\n` +
+        `      <title>${escapeXml(item.title)}</title>\n` +
+        `      <link>${escapeXml(item.link)}</link>\n` +
+        `      <guid isPermaLink="true">${escapeXml(item.link)}</guid>\n` +
+        `      <description>${escapeXml(item.description)}</description>\n` +
+        `      <category>${escapeXml(item.category)}</category>\n` +
+        `      <pubDate>${escapeXml(item.pubDate)}</pubDate>\n` +
+        `    </item>`,
+    )
+    .join('\n');
+
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n` +
+    `  <channel>\n` +
+    `    <title>${escapeXml('Đề thi Toán Online mới nhất | TOAN1.COM')}</title>\n` +
+    `    <link>${escapeXml(listUrl)}</link>\n` +
+    `    <description>${escapeXml('Kho đề thi Toán trực tuyến miễn phí mới nhất trên TOAN1.COM.')}</description>\n` +
+    `    <language>vi</language>\n` +
+    `    <lastBuildDate>${escapeXml(lastBuildDate)}</lastBuildDate>\n` +
+    `    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />\n` +
+    `${renderedItems}\n` +
+    `  </channel>\n` +
+    `</rss>\n`
+  );
 }
 
 export function buildRssXml(

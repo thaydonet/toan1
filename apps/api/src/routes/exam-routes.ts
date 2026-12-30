@@ -162,9 +162,13 @@ export async function handleExamRoutes(
         exam: toPublicExamSummary({ ...exam, view_count: exam.view_count + 1 }),
       });
     }
-    return jsonResponse({
-      exam: toPublicExamSummary(exam),
-    });
+    return jsonResponse(
+      {
+        exam: toPublicExamSummary(exam),
+      },
+      200,
+      { 'x-robots-tag': 'noindex, follow' },
+    );
   }
 
   const startAttemptMatch = /^\/api\/v1\/exams\/([a-zA-Z0-9_-]{1,100})\/attempts$/.exec(path);

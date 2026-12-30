@@ -89,26 +89,26 @@ function fmtNum(val: number, digits = 2): string {
 function distanceSlotLabels(kind: DistanceAnnotationKind): string[] {
   switch (kind) {
     case 'point-point':
-      return ['Điểm A', 'Điểm B'];
+      return ['A', 'B'];
     case 'point-line':
-      return ['Điểm P', 'Đường (A)', 'Đường (B)'];
+      return ['P', 'A', 'B'];
     case 'point-plane':
-      return ['Điểm P', 'Mặt (A)', 'Mặt (B)', 'Mặt (C)'];
+      return ['P', 'A', 'B', 'C'];
     case 'skew-lines':
-      return ['Đường 1 (A)', 'Đường 1 (B)', 'Đường 2 (C)', 'Đường 2 (D)'];
+      return ['A', 'B', 'C', 'D'];
   }
 }
 
 function angleSlotLabels(kind: AngleAnnotationKind): string[] {
   switch (kind) {
     case 'vertex':
-      return ['Điểm A', 'Đỉnh B', 'Điểm C'];
+      return ['A', 'Đỉnh', 'C'];
     case 'line-line':
-      return ['Đường 1 (A)', 'Đường 1 (B)', 'Đường 2 (C)', 'Đường 2 (D)'];
+      return ['A', 'B', 'C', 'D'];
     case 'line-plane':
-      return ['Đường (A)', 'Đường (B)', 'Mặt (P)', 'Mặt (Q)', 'Mặt (R)'];
+      return ['A', 'B', 'P', 'Q', 'R'];
     case 'plane-plane':
-      return ['Mặt 1 (A)', 'Mặt 1 (B)', 'Mặt 1 (C)', 'Mặt 2 (P)', 'Mặt 2 (Q)', 'Mặt 2 (R)'];
+      return ['A', 'B', 'C', 'P', 'Q', 'R'];
   }
 }
 
@@ -124,6 +124,40 @@ function ensurePointsArray(
     else out.push(available[Math.min(i, Math.max(0, available.length - 1))] ?? 'A');
   }
   return out;
+}
+
+interface SidebarSectionProps {
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  badge?: number | string;
+  children: React.ReactNode;
+}
+
+function SidebarSection({ title, open, onToggle, badge, children }: SidebarSectionProps) {
+  return (
+    <div className="rounded-lg border border-sky-100 bg-white overflow-hidden">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left text-[11px] font-bold text-sky-950 bg-sky-50/60 hover:bg-sky-100/70 transition-colors cursor-pointer"
+      >
+        <span className="truncate flex items-center gap-1.5">
+          <span>{title}</span>
+          {badge !== undefined && badge !== 0 && (
+            <span className="rounded-full bg-sky-100 text-sky-800 px-1.5 py-0 text-[10px] font-semibold leading-4">
+              {badge}
+            </span>
+          )}
+        </span>
+        <span className="text-[10px] text-sky-700 shrink-0" aria-hidden="true">
+          {open ? '▾' : '▸'}
+        </span>
+      </button>
+      {open && <div className="p-2 flex flex-col gap-2 border-t border-sky-100">{children}</div>}
+    </div>
+  );
 }
 
 export default function Geometry3DDrawer() {
@@ -152,6 +186,27 @@ export default function Geometry3DDrawer() {
   const [angleAnnotations, setAngleAnnotations] = useState<AngleAnnotationSpec[]>([]);
   const [labelOffsets, setLabelOffsets] = useState<Record<string, Vec2>>({});
 
+  // Collapsible sidebar section state
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    'solid-dims': true,
+    'solid-display': false,
+    'solid-camera': false,
+    'solid-metrics': false,
+    'con-point': true,
+    'con-seg': false,
+    'con-ra': false,
+    'con-list': true,
+    'sec-auto': true,
+    'sec-manual': false,
+    'sec-list': true,
+    'mea-dist': true,
+    'mea-dist-add': false,
+    'mea-ang': false,
+    'mea-ang-add': false,
+  });
+  const toggleSection = (key: string) =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+
   // Freehand click-to-place state
   const [clickPlaceMode, setClickPlaceMode] = useState(false);
   const [placeZ, setPlaceZ] = useState(0);
@@ -163,7 +218,10 @@ export default function Geometry3DDrawer() {
   const [notice, setNotice] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
   const noticeTimerRef = useRef<number | null>(null);
 
-  // Dragging state
+  // Dragging, pan & auto-rotate state
+  const [panMode, setPanMode] = useState(false);
+  const [isPanning, setIsPanning] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(false);
   const [isOrbiting, setIsOrbiting] = useState(false);
   const [draggingLabelId, setDraggingLabelId] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -174,6 +232,13 @@ export default function Geometry3DDrawer() {
     startYaw: number;
     startPitch: number;
     moved: boolean;
+  } | null>(null);
+  const panRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startPanX: number;
+    startPanY: number;
   } | null>(null);
   const labelDragRef = useRef<{
     pointerId: number;
@@ -213,7 +278,7 @@ export default function Geometry3DDrawer() {
   const [csOpacity, setCsOpacity] = useState(0.22);
   const [manualPlaneVerts, setManualPlaneVerts] = useState<string[]>(['S', 'A', 'C']);
   const [manualPlaneColor, setManualPlaneColor] = useState('#0f766e');
-  const [manualPlaneOpacity, setManualPlaneOpacity] = useState(0.16);
+  const manualPlaneOpacity = 0.16;
 
   // Measure / Distance / Angle creator state
   const [newDistKind, setNewDistKind] = useState<DistanceAnnotationKind>('point-plane');
@@ -245,6 +310,26 @@ export default function Geometry3DDrawer() {
       }
     };
   }, []);
+
+  // Smooth auto-rotate loop
+  useEffect(() => {
+    if (!autoRotate || isOrbiting || isPanning || draggingLabelId) return;
+    let rafId = 0;
+    let lastTime = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+      setCamera((prev) => {
+        let nextYaw = prev.yaw + 22 * dt;
+        if (nextYaw > 180) nextYaw -= 360;
+        if (nextYaw < -180) nextYaw += 360;
+        return { ...prev, yaw: nextYaw };
+      });
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [autoRotate, isOrbiting, isPanning, draggingLabelId]);
 
   const resolved = useMemo(
     () =>
@@ -343,10 +428,13 @@ export default function Geometry3DDrawer() {
     setPresetId(preset.id);
     setActiveDemoKind(null);
     setClickPlaceMode(false);
+    setPanMode(false);
     setParams({ ...preset.defaultParams });
     setCamera({
       ...preset.defaultCamera,
       projection: camera.projection,
+      panX: 0,
+      panY: 0,
     });
     setAuxPoints([]);
     setSegments([]);
@@ -365,8 +453,9 @@ export default function Geometry3DDrawer() {
     setPresetId(demo.presetId);
     setActiveDemoKind(kind);
     setClickPlaceMode(false);
+    setPanMode(false);
     setParams({ ...demo.params });
-    setCamera({ ...demo.camera });
+    setCamera({ ...demo.camera, panX: 0, panY: 0 });
     setAuxPoints([...demo.auxPoints]);
     setSegments([...demo.segments]);
     setRightAngles([...demo.rightAngles]);
@@ -379,10 +468,15 @@ export default function Geometry3DDrawer() {
     setAutoHiddenLines(true);
     setShowRightAngles(true);
     setShowFaces(true);
-    if (kind === 'distance' || kind === 'angle') {
+    if (kind === 'distance') {
       setActiveTab('measure');
+      setOpenSections((prev) => ({ ...prev, 'mea-dist': true, 'mea-ang': false }));
+    } else if (kind === 'angle') {
+      setActiveTab('measure');
+      setOpenSections((prev) => ({ ...prev, 'mea-dist': false, 'mea-ang': true }));
     } else {
       setActiveTab('section');
+      setOpenSections((prev) => ({ ...prev, 'sec-list': true }));
     }
     showTempNotice('ok', `Đã nạp ví dụ "${demo.label}" cho hình đang chọn.`);
   };
@@ -404,18 +498,35 @@ export default function Geometry3DDrawer() {
     setAuxMode('free');
     setAuxLabel('A');
     setAuxFree([0, 0, 0]);
+    setAutoRotate(false);
+    setPanMode(false);
     setClickPlaceMode(true);
     setPlaceZ(0);
-    setCamera({ yaw: -112, pitch: 24, zoom: 1, projection: camera.projection });
-    showTempNotice('ok', 'Đã xóa hình cũ! Chạm vào nền lưới hoặc nhập tọa độ để dựng hình mới.');
+    setCamera({ yaw: -112, pitch: 24, zoom: 1, projection: camera.projection, panX: 0, panY: 0 });
+    setOpenSections((prev) => ({ ...prev, 'con-point': true, 'con-list': true }));
+    showTempNotice('ok', 'Đã xóa hình cũ! Chạm nền lưới hoặc nhập tọa độ để dựng hình mới.');
   };
 
   const setCameraPreset = (yaw: number, pitch: number) => {
     setCamera((prev) => ({ ...prev, yaw, pitch }));
   };
 
-  // Pointer handlers for orbiting camera (+ click-to-place in free mode)
+  // Pointer handlers for panning, orbiting camera (+ click-to-place in free mode)
   const handleCanvasPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    const wantsPan =
+      panMode || e.button === 1 || e.button === 2 || e.shiftKey;
+    if (wantsPan) {
+      panRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startPanX: camera.panX ?? 0,
+        startPanY: camera.panY ?? 0,
+      };
+      setIsPanning(true);
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     orbitRef.current = {
       pointerId: e.pointerId,
@@ -445,6 +556,18 @@ export default function Geometry3DDrawer() {
       return;
     }
 
+    if (panRef.current && panRef.current.pointerId === e.pointerId) {
+      const rect = svgRef.current?.getBoundingClientRect();
+      const sx = rect ? BOARD_WIDTH / Math.max(1, rect.width) : 1;
+      const sy = rect ? BOARD_HEIGHT / Math.max(1, rect.height) : 1;
+      const dx = (e.clientX - panRef.current.startX) * sx;
+      const dy = (e.clientY - panRef.current.startY) * sy;
+      const nextPanX = Math.max(-320, Math.min(320, panRef.current.startPanX + dx));
+      const nextPanY = Math.max(-240, Math.min(240, panRef.current.startPanY + dy));
+      setCamera((prev) => ({ ...prev, panX: nextPanX, panY: nextPanY }));
+      return;
+    }
+
     if (!orbitRef.current || orbitRef.current.pointerId !== e.pointerId) return;
     const dx = e.clientX - orbitRef.current.startX;
     const dy = e.clientY - orbitRef.current.startY;
@@ -467,12 +590,15 @@ export default function Geometry3DDrawer() {
       labelDragRef.current = null;
       setDraggingLabelId(null);
     }
+    if (panRef.current && panRef.current.pointerId === e.pointerId) {
+      panRef.current = null;
+      setIsPanning(false);
+    }
     const orbit = orbitRef.current;
     if (orbit && orbit.pointerId === e.pointerId) {
       orbitRef.current = null;
       setIsOrbiting(false);
 
-      // If user clicked (did not drag) while click-to-place is enabled, place a point on z = placeZ
       if (!orbit.moved && clickPlaceMode && svgRef.current) {
         const rect = svgRef.current.getBoundingClientRect();
         const svgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * BOARD_WIDTH;
@@ -493,9 +619,10 @@ export default function Geometry3DDrawer() {
           showTempNotice('error', 'Góc nhìn quá ngang — hãy nghiêng camera lên một chút để đặt điểm.');
         } else {
           const used = new Set(availablePointIds);
-          const cleanLabel = auxLabel.trim() && !used.has(auxLabel.trim())
-            ? auxLabel.trim()
-            : suggestAuxLabel(used, true);
+          const cleanLabel =
+            auxLabel.trim() && !used.has(auxLabel.trim())
+              ? auxLabel.trim()
+              : suggestAuxLabel(used, true);
           const spec: AuxPointSpec = {
             id: cleanLabel,
             label: cleanLabel,
@@ -551,6 +678,7 @@ export default function Geometry3DDrawer() {
       coords: [...auxFree],
     };
     setAuxPoints((prev) => [...prev, newSpec]);
+    setOpenSections((prev) => ({ ...prev, 'con-list': true }));
     const nextUsed = new Set([...availablePointIds, id, cleanLabel]);
     setAuxLabel(suggestAuxLabel(nextUsed, isFreeMode));
     showTempNotice('ok', `Đã thêm điểm ${cleanLabel}.`);
@@ -582,6 +710,7 @@ export default function Geometry3DDrawer() {
       strokeWidth: 2.0,
     };
     setSegments((prev) => [...prev, newSeg]);
+    setOpenSections((prev) => ({ ...prev, 'con-list': true }));
     showTempNotice('ok', `Đã nối đoạn ${segFrom}${segTo}.`);
   };
 
@@ -599,6 +728,7 @@ export default function Geometry3DDrawer() {
     };
     setRightAngles((prev) => [...prev, newRa]);
     setShowRightAngles(true);
+    setOpenSections((prev) => ({ ...prev, 'con-list': true }));
     showTempNotice('ok', `Đã thêm ký hiệu góc vuông ∠${raA}${raVertex}${raB}.`);
   };
 
@@ -615,6 +745,7 @@ export default function Geometry3DDrawer() {
       opacity: csOpacity,
     };
     setCrossSections((prev) => [...prev, newCs]);
+    setOpenSections((prev) => ({ ...prev, 'sec-list': true }));
     showTempNotice('ok', `Đã dựng thiết diện qua (${csP}${csQ}${csR}).`);
   };
 
@@ -631,6 +762,7 @@ export default function Geometry3DDrawer() {
       opacity: manualPlaneOpacity,
     };
     setShadedPlanes((prev) => [...prev, newSp]);
+    setOpenSections((prev) => ({ ...prev, 'sec-list': true }));
     showTempNotice('ok', `Đã tô mặt phẳng (${manualPlaneVerts.join('')}).`);
   };
 
@@ -669,6 +801,7 @@ export default function Geometry3DDrawer() {
         showValue: newDistShowVal,
       },
     ]);
+    setOpenSections((prev) => ({ ...prev, 'mea-dist': true, 'mea-dist-add': false }));
     showTempNotice('ok', `Đã thêm khoảng cách ${newDistLabel.trim() || autoLabel}.`);
   };
 
@@ -702,6 +835,7 @@ export default function Geometry3DDrawer() {
         showValue: newAngShowVal,
       },
     ]);
+    setOpenSections((prev) => ({ ...prev, 'mea-ang': true, 'mea-ang-add': false }));
     showTempNotice('ok', `Đã thêm góc ${newAngLabel.trim() || 'φ'}.`);
   };
 
@@ -760,6 +894,20 @@ export default function Geometry3DDrawer() {
     showTempNotice('ok', 'Đã tải file vector SVG.');
   };
 
+  const handleDownloadTikzFile = () => {
+    const code = generateGeometry3DTikz(resolved);
+    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `hinh-3d-${presetId}.tex`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showTempNotice('ok', 'Đã tải file TikZ (.tex).');
+  };
+
   const handleCopyTikz = async () => {
     const code = generateGeometry3DTikz(resolved);
     try {
@@ -777,13 +925,13 @@ export default function Geometry3DDrawer() {
     onChange: (val: string) => void,
     label: string,
   ) => (
-    <label className="flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
+    <label className="flex flex-col gap-0.5 text-[10px] font-medium text-slate-600">
       <span>{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={availablePointIds.length === 0}
-        className="rounded-lg border border-slate-200 bg-white px-1.5 py-1 text-xs font-semibold text-slate-800 outline-none focus:border-sky-500 disabled:opacity-50"
+        className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[11px] font-semibold text-slate-800 outline-none focus:border-sky-500 disabled:opacity-50"
       >
         {availablePointIds.length === 0 ? (
           <option value="">—</option>
@@ -822,9 +970,9 @@ export default function Geometry3DDrawer() {
     presetId === 'chop-cut-deu' ||
     (presetId === 'tu-dien' && params.pyramidType !== 'sa-perp');
 
-  const activePresetName = isFreeMode
-    ? 'Hình tự do'
-    : currentPreset.shortLabel;
+  const activePresetName = isFreeMode ? 'Hình tự do' : currentPreset.shortLabel;
+  const constructCount = auxPoints.length + segments.length + rightAngles.length;
+  const sectionCount = crossSections.length + shadedPlanes.length;
 
   const gridLinesX = useMemo(() => {
     const arr: number[] = [];
@@ -838,32 +986,24 @@ export default function Geometry3DDrawer() {
   }, []);
 
   return (
-    <section className="bg-white rounded-xl shadow-lg border-t-4 border-sky-400 overflow-hidden">
-      {/* Header — calm light blue */}
-      <div className="bg-gradient-to-r from-sky-50 to-white px-4 py-2.5 border-b border-sky-100">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-base sm:text-lg font-bold text-sky-950 m-0">
-              🧊 Vẽ hình học 3D — Hình học không gian Toán 11
-            </h1>
-            <p className="text-[11px] text-sky-800/85 mt-0.5 mb-0 leading-snug">
-              Nền lưới mờ, kéo xoay 3D tự động nét khuất/liền, dựng hình bất kỳ, thiết diện tự
-              động, sửa khoảng cách &amp; góc trực tiếp, xuất PNG/SVG/TikZ.
-            </p>
-          </div>
-          <a
-            href="/cong-cu/"
-            className="text-xs font-semibold text-sky-700 hover:text-sky-950 hover:underline shrink-0"
-          >
-            ← Kho công cụ
-          </a>
-        </div>
+    <section className="bg-white rounded-xl shadow-md border-t-4 border-sky-400 overflow-hidden">
+      {/* Compact Header */}
+      <div className="bg-gradient-to-r from-sky-50 to-white px-2.5 sm:px-3 py-1 sm:py-1.5 border-b border-sky-100 flex items-center justify-between gap-2">
+        <h1 className="text-xs sm:text-base font-bold text-sky-950 m-0 truncate">
+          🧊 Vẽ hình học 3D <span className="hidden sm:inline">— Hình học không gian Toán 11</span>
+        </h1>
+        <a
+          href="/cong-cu/"
+          className="text-[11px] font-semibold text-sky-700 hover:text-sky-950 hover:underline shrink-0"
+        >
+          ← Công cụ
+        </a>
       </div>
 
-      {/* Presets & Dynamic Demo strip */}
-      <div className="px-4 py-2 bg-slate-50/80 border-b border-slate-200 flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-slate-500 mr-0.5">Khối hình:</span>
+      {/* Compact Presets & Demo Strip (single-line horizontal scroll on mobile) */}
+      <div className="px-2 sm:px-3 py-1 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1 sm:gap-x-2">
+        <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1 [scrollbar-width:none]">
+          <span className="text-[10px] font-semibold text-slate-500 shrink-0">Khối:</span>
           {SOLID_PRESETS.map((preset) => {
             const isActive = presetId === preset.id && !activeDemoKind;
             return (
@@ -872,7 +1012,7 @@ export default function Geometry3DDrawer() {
                 type="button"
                 onClick={() => applyPreset(preset)}
                 aria-pressed={isActive}
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-medium border transition-colors cursor-pointer leading-tight ${
                   isActive
                     ? 'bg-sky-100 text-sky-950 border-sky-400 font-bold shadow-2xs'
                     : 'bg-white text-slate-700 border-sky-200 hover:border-sky-400 hover:bg-sky-50'
@@ -886,7 +1026,7 @@ export default function Geometry3DDrawer() {
             type="button"
             onClick={handleStartFreeDrawing}
             aria-pressed={isFreeMode}
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-medium border transition-colors cursor-pointer leading-tight ${
               isFreeMode
                 ? 'bg-sky-100 text-sky-950 border-sky-400 font-bold shadow-2xs'
                 : 'bg-white text-slate-600 border-slate-300 hover:border-sky-400 hover:bg-sky-50'
@@ -896,9 +1036,11 @@ export default function Geometry3DDrawer() {
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-slate-500 mr-0.5">
-            Ví dụ Toán 11 ({activePresetName}):
+        <span className="hidden sm:inline text-slate-300">|</span>
+
+        <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1 [scrollbar-width:none]">
+          <span className="text-[10px] font-semibold text-slate-500 shrink-0">
+            Ví dụ ({activePresetName}):
           </span>
           {DEMO_BUTTONS.map((btn) => {
             const isActive = activeDemoKind === btn.id;
@@ -908,7 +1050,7 @@ export default function Geometry3DDrawer() {
                 type="button"
                 onClick={() => applyDemoKind(btn.id)}
                 aria-pressed={isActive}
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] sm:text-[11px] font-medium border transition-colors cursor-pointer leading-tight ${
                   isActive
                     ? 'bg-sky-600 text-white border-sky-600 shadow-2xs'
                     : 'bg-white text-sky-800 border-sky-200 hover:border-sky-400 hover:bg-sky-50'
@@ -921,21 +1063,21 @@ export default function Geometry3DDrawer() {
         </div>
       </div>
 
-      {/* Main 12-col workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 sm:p-4">
-        {/* Left Control Panel */}
-        <div className="lg:col-span-4 flex flex-col gap-3">
+      {/* Main Workspace: canvas FIRST on mobile, narrow left sidebar on desktop */}
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[276px_minmax(0,1fr)] gap-2 sm:gap-3 p-1.5 sm:p-3">
+        {/* Narrow Left Control Sidebar (below canvas on mobile) */}
+        <aside className="order-last lg:order-first flex flex-col gap-2 min-w-0">
           {/* 4 compact tabs */}
           <div
-            className="grid grid-cols-4 gap-1 rounded-xl bg-sky-50 p-1 border border-sky-100"
+            className="grid grid-cols-4 gap-0.5 rounded-lg bg-sky-50 p-0.5 border border-sky-100"
             role="tablist"
             aria-label="Bảng điều khiển 3D"
           >
             {(
               [
                 { id: 'solid', label: 'Khối 3D' },
-                { id: 'construct', label: 'Dựng hình' },
-                { id: 'section', label: 'Thiết diện' },
+                { id: 'construct', label: 'Dựng' },
+                { id: 'section', label: 'T.diện' },
                 { id: 'measure', label: 'Đo đạc' },
               ] as const
             ).map((tab) => (
@@ -945,9 +1087,9 @@ export default function Geometry3DDrawer() {
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-lg px-1.5 py-1.5 text-[11px] font-bold transition-colors cursor-pointer ${
+                className={`rounded-md px-1 py-1 text-[11px] font-bold transition-colors cursor-pointer truncate ${
                   activeTab === tab.id
-                    ? 'bg-white text-sky-900 shadow-xs border border-sky-200'
+                    ? 'bg-white text-sky-900 shadow-2xs border border-sky-200'
                     : 'text-slate-600 hover:text-sky-900'
                 }`}
               >
@@ -958,83 +1100,63 @@ export default function Geometry3DDrawer() {
 
           {/* TAB 1: Khối 3D */}
           {activeTab === 'solid' && (
-            <div className="flex flex-col gap-3 rounded-xl border border-sky-100 bg-sky-50/40 p-3">
+            <div className="flex flex-col gap-1.5">
               {isFreeMode ? (
-                <div className="rounded-lg border border-sky-200 bg-sky-50 p-2.5 text-xs text-sky-900">
-                  <div className="font-bold mb-1">✏️ Đang ở chế độ vẽ hình tự do</div>
-                  <p className="text-[11px] text-sky-800 m-0 leading-snug mb-2">
-                    Mọi khối mẫu đã được xóa để bạn tự đặt điểm, nối đoạn thẳng và dựng hình theo
-                    đề bài bất kỳ.
+                <div className="rounded-lg border border-sky-200 bg-sky-50 p-2 text-[11px] text-sky-900">
+                  <div className="font-bold mb-1">✏️ Chế độ vẽ hình tự do</div>
+                  <p className="m-0 text-sky-800 leading-snug mb-1.5">
+                    Chạm nền lưới hoặc nhập tọa độ để dựng hình bất kỳ.
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab('construct')}
-                    className="rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+                    className="rounded bg-sky-600 hover:bg-sky-700 text-white px-2 py-0.5 text-[10px] font-semibold cursor-pointer"
                   >
-                    Mở tab Dựng hình →
+                    Mở tab Dựng →
                   </button>
                 </div>
               ) : (
-                <>
-                  {/* Sub-type selector */}
+                <SidebarSection
+                  title="Kích thước & Đáy"
+                  open={openSections['solid-dims'] ?? true}
+                  onToggle={() => toggleSection('solid-dims')}
+                >
                   {presetId === 'chop-tu-giac-sa' && (
-                    <div>
-                      <div className="text-[11px] font-semibold text-slate-600 mb-1">Dạng đáy:</div>
-                      <div className="grid grid-cols-2 gap-1">
-                        {(
-                          [
-                            { v: 'square', l: 'Hình vuông' },
-                            { v: 'rect', l: 'Chữ nhật' },
-                            { v: 'parallelogram', l: 'Hình bình hành' },
-                            { v: 'trapezoid', l: 'Thang vuông' },
-                          ] as const
-                        ).map((opt) => (
-                          <button
-                            key={opt.v}
-                            type="button"
-                            onClick={() =>
-                              setParams((p) => ({ ...p, baseShape: opt.v as BaseShapeType }))
-                            }
-                            className={`rounded-lg border px-1.5 py-1 text-[11px] font-medium cursor-pointer ${
-                              params.baseShape === opt.v
-                                ? 'bg-sky-100 text-sky-950 border-sky-400 font-bold'
-                                : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
-                            }`}
-                          >
-                            {opt.l}
-                          </button>
-                        ))}
-                      </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      {(
+                        [
+                          { v: 'square', l: 'Hình vuông' },
+                          { v: 'rect', l: 'Chữ nhật' },
+                          { v: 'parallelogram', l: 'Hình bình hành' },
+                          { v: 'trapezoid', l: 'Thang vuông' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.v}
+                          type="button"
+                          onClick={() =>
+                            setParams((p) => ({ ...p, baseShape: opt.v as BaseShapeType }))
+                          }
+                          className={`rounded border px-1.5 py-0.5 text-[10px] font-medium cursor-pointer ${
+                            params.baseShape === opt.v
+                              ? 'bg-sky-100 text-sky-950 border-sky-400 font-bold'
+                              : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
+                          }`}
+                        >
+                          {opt.l}
+                        </button>
+                      ))}
                     </div>
                   )}
 
                   {presetId === 'hinh-hop' && (
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-[11px] font-semibold text-slate-600">Dạng đáy:</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setParams((p) => ({
-                              ...p,
-                              baseShape: 'square',
-                              b: p.a,
-                              h: p.a,
-                              slantX: 0,
-                              slantY: 0,
-                            }))
-                          }
-                          className="text-[10px] font-semibold text-sky-700 hover:underline cursor-pointer"
-                        >
-                          Đặt thành lập phương
-                        </button>
-                      </div>
+                    <div className="flex flex-col gap-1">
                       <div className="grid grid-cols-3 gap-1">
                         {(
                           [
-                            { v: 'square', l: 'Hình vuông' },
-                            { v: 'rect', l: 'Chữ nhật' },
-                            { v: 'parallelogram', l: 'Bình hành' },
+                            { v: 'square', l: 'Vuông' },
+                            { v: 'rect', l: 'C.nhật' },
+                            { v: 'parallelogram', l: 'B.hành' },
                           ] as const
                         ).map((opt) => (
                           <button
@@ -1043,7 +1165,7 @@ export default function Geometry3DDrawer() {
                             onClick={() =>
                               setParams((p) => ({ ...p, baseShape: opt.v as BaseShapeType }))
                             }
-                            className={`rounded-lg border px-1.5 py-1 text-[11px] font-medium cursor-pointer ${
+                            className={`rounded border px-1 py-0.5 text-[10px] font-medium cursor-pointer ${
                               params.baseShape === opt.v
                                 ? 'bg-sky-100 text-sky-950 border-sky-400 font-bold'
                                 : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
@@ -1053,50 +1175,60 @@ export default function Geometry3DDrawer() {
                           </button>
                         ))}
                       </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setParams((p) => ({
+                            ...p,
+                            baseShape: 'square',
+                            b: p.a,
+                            h: p.a,
+                            slantX: 0,
+                            slantY: 0,
+                          }))
+                        }
+                        className="text-[10px] font-semibold text-sky-700 hover:underline text-left cursor-pointer"
+                      >
+                        ↳ Đặt thành lập phương
+                      </button>
                     </div>
                   )}
 
                   {presetId === 'tu-dien' && (
-                    <div>
-                      <div className="text-[11px] font-semibold text-slate-600 mb-1">
-                        Loại hình chóp:
-                      </div>
-                      <div className="grid grid-cols-3 gap-1">
-                        {(
-                          [
-                            { v: 'sa-perp', l: 'SA⊥đáy' },
-                            { v: 'regular', l: 'Đều' },
-                            { v: 'general', l: 'Thường' },
-                          ] as const
-                        ).map((opt) => (
-                          <button
-                            key={opt.v}
-                            type="button"
-                            onClick={() =>
-                              setParams((p) => ({
-                                ...p,
-                                pyramidType: opt.v as PyramidType,
-                                showAltitude: opt.v !== 'sa-perp' ? true : p.showAltitude,
-                              }))
-                            }
-                            className={`rounded-lg border px-1.5 py-1 text-[11px] font-medium cursor-pointer ${
-                              params.pyramidType === opt.v
-                                ? 'bg-sky-100 text-sky-950 border-sky-400 font-bold'
-                                : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
-                            }`}
-                          >
-                            {opt.l}
-                          </button>
-                        ))}
-                      </div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(
+                        [
+                          { v: 'sa-perp', l: 'SA⊥đáy' },
+                          { v: 'regular', l: 'Đều' },
+                          { v: 'general', l: 'Thường' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.v}
+                          type="button"
+                          onClick={() =>
+                            setParams((p) => ({
+                              ...p,
+                              pyramidType: opt.v as PyramidType,
+                              showAltitude: opt.v !== 'sa-perp' ? true : p.showAltitude,
+                            }))
+                          }
+                          className={`rounded border px-1 py-0.5 text-[10px] font-medium cursor-pointer ${
+                            params.pyramidType === opt.v
+                              ? 'bg-sky-100 text-sky-950 border-sky-400 font-bold'
+                              : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
+                          }`}
+                        >
+                          {opt.l}
+                        </button>
+                      ))}
                     </div>
                   )}
 
-                  {/* Dimension sliders */}
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs text-slate-700">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[11px] text-slate-700">
                       <div className="flex justify-between font-medium">
-                        <span>{isSquareBase ? 'Cạnh đáy hình vuông a' : 'Cạnh đáy a'}</span>
+                        <span>{isSquareBase ? 'Cạnh vuông a' : 'Cạnh đáy a'}</span>
                         <span className="font-mono text-sky-800">{fmtNum(params.a, 1)}</span>
                       </div>
                       <input
@@ -1106,12 +1238,12 @@ export default function Geometry3DDrawer() {
                         step={0.1}
                         value={params.a}
                         onChange={(e) => setParams((p) => ({ ...p, a: Number(e.target.value) }))}
-                        className="w-full accent-sky-600"
+                        className="w-full h-3.5 accent-sky-600"
                       />
                     </label>
 
                     {hasWidth && (
-                      <label className="text-xs text-slate-700">
+                      <label className="text-[11px] text-slate-700">
                         <div className="flex justify-between font-medium">
                           <span>Cạnh đáy b</span>
                           <span className="font-mono text-sky-800">{fmtNum(params.b, 1)}</span>
@@ -1123,12 +1255,12 @@ export default function Geometry3DDrawer() {
                           step={0.1}
                           value={params.b}
                           onChange={(e) => setParams((p) => ({ ...p, b: Number(e.target.value) }))}
-                          className="w-full accent-sky-600"
+                          className="w-full h-3.5 accent-sky-600"
                         />
                       </label>
                     )}
 
-                    <label className="text-xs text-slate-700">
+                    <label className="text-[11px] text-slate-700">
                       <div className="flex justify-between font-medium">
                         <span>Chiều cao h</span>
                         <span className="font-mono text-sky-800">{fmtNum(params.h, 1)}</span>
@@ -1140,14 +1272,14 @@ export default function Geometry3DDrawer() {
                         step={0.1}
                         value={params.h}
                         onChange={(e) => setParams((p) => ({ ...p, h: Number(e.target.value) }))}
-                        className="w-full accent-sky-600"
+                        className="w-full h-3.5 accent-sky-600"
                       />
                     </label>
 
                     {presetId === 'chop-cut-deu' && (
-                      <label className="text-xs text-slate-700">
+                      <label className="text-[11px] text-slate-700">
                         <div className="flex justify-between font-medium">
-                          <span>Tỉ lệ đáy trên (a&apos;/a)</span>
+                          <span>Tỉ lệ đáy trên</span>
                           <span className="font-mono text-sky-800">
                             {fmtNum(params.topRatio, 2)}
                           </span>
@@ -1161,15 +1293,15 @@ export default function Geometry3DDrawer() {
                           onChange={(e) =>
                             setParams((p) => ({ ...p, topRatio: Number(e.target.value) }))
                           }
-                          className="w-full accent-sky-600"
+                          className="w-full h-3.5 accent-sky-600"
                         />
                       </label>
                     )}
 
                     {hasSlant && (
-                      <label className="text-xs text-slate-700">
+                      <label className="text-[11px] text-slate-700">
                         <div className="flex justify-between font-medium">
-                          <span>Độ nghiêng xiên (X)</span>
+                          <span>Nghiêng xiên (X)</span>
                           <span className="font-mono text-sky-800">
                             {fmtNum(params.slantX, 1)}
                           </span>
@@ -1183,134 +1315,136 @@ export default function Geometry3DDrawer() {
                           onChange={(e) =>
                             setParams((p) => ({ ...p, slantX: Number(e.target.value) }))
                           }
-                          className="w-full accent-sky-600"
+                          className="w-full h-3.5 accent-sky-600"
                         />
                       </label>
                     )}
                   </div>
-                </>
+                </SidebarSection>
               )}
 
-              {/* Display toggles */}
-              <div className="border-t border-sky-100 pt-2.5 grid grid-cols-2 gap-1.5 text-[11px] text-slate-700">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showGrid}
-                    onChange={(e) => setShowGrid(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  <span>Lưới nền mờ</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={autoHiddenLines}
-                    onChange={(e) => setAutoHiddenLines(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  <span>Tự động nét đứt</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showFaces}
-                    onChange={(e) => setShowFaces(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  <span>Tô mặt xanh nhạt</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showRightAngles}
-                    onChange={(e) => setShowRightAngles(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  <span>Ký hiệu góc vuông</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showLabels}
-                    onChange={(e) => setShowLabels(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  <span>Nhãn đỉnh</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showTriad}
-                    onChange={(e) => setShowTriad(e.target.checked)}
-                    className="accent-sky-600"
-                  />
-                  <span>Trục Oxyz nhỏ</span>
-                </label>
-                {!isFreeMode && hasDiagonalsOption && (
-                  <label className="flex items-center gap-1.5 cursor-pointer">
+              <SidebarSection
+                title="Hiển thị"
+                open={openSections['solid-display'] ?? false}
+                onToggle={() => toggleSection('solid-display')}
+              >
+                <div className="grid grid-cols-2 gap-1 text-[11px] text-slate-700">
+                  <label className="flex items-center gap-1 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={params.showBaseDiagonals}
-                      onChange={(e) =>
-                        setParams((p) => ({ ...p, showBaseDiagonals: e.target.checked }))
-                      }
+                      checked={showGrid}
+                      onChange={(e) => setShowGrid(e.target.checked)}
                       className="accent-sky-600"
                     />
-                    <span>Đường chéo đáy</span>
+                    <span>Lưới mờ</span>
                   </label>
-                )}
-                {!isFreeMode && hasAltitudeOption && (
-                  <label className="flex items-center gap-1.5 cursor-pointer">
+                  <label className="flex items-center gap-1 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={params.showAltitude}
-                      onChange={(e) =>
-                        setParams((p) => ({ ...p, showAltitude: e.target.checked }))
-                      }
+                      checked={autoHiddenLines}
+                      onChange={(e) => setAutoHiddenLines(e.target.checked)}
                       className="accent-sky-600"
                     />
-                    <span>Đường cao</span>
+                    <span>Nét đứt tự động</span>
                   </label>
-                )}
-              </div>
-
-              {/* Camera controls */}
-              <div className="border-t border-sky-100 pt-2.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-700">
-                    Góc nhìn &amp; Phép chiếu
-                  </span>
-                  <div className="inline-flex rounded-md border border-sky-200 bg-white p-0.5 text-[10px] font-semibold">
-                    {(
-                      [
-                        { id: 'orthographic', label: 'Song song SGK' },
-                        { id: 'perspective', label: 'Phối cảnh' },
-                      ] as const
-                    ).map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() =>
-                          setCamera((c) => ({ ...c, projection: m.id as ProjectionMode }))
+                  <label className="flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showFaces}
+                      onChange={(e) => setShowFaces(e.target.checked)}
+                      className="accent-sky-600"
+                    />
+                    <span>Tô mặt mờ</span>
+                  </label>
+                  <label className="flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showRightAngles}
+                      onChange={(e) => setShowRightAngles(e.target.checked)}
+                      className="accent-sky-600"
+                    />
+                    <span>Góc vuông</span>
+                  </label>
+                  <label className="flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showLabels}
+                      onChange={(e) => setShowLabels(e.target.checked)}
+                      className="accent-sky-600"
+                    />
+                    <span>Nhãn đỉnh</span>
+                  </label>
+                  <label className="flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={showTriad}
+                      onChange={(e) => setShowTriad(e.target.checked)}
+                      className="accent-sky-600"
+                    />
+                    <span>Trục Oxyz</span>
+                  </label>
+                  {!isFreeMode && hasDiagonalsOption && (
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={params.showBaseDiagonals}
+                        onChange={(e) =>
+                          setParams((p) => ({ ...p, showBaseDiagonals: e.target.checked }))
                         }
-                        className={`px-1.5 py-0.5 rounded cursor-pointer ${
-                          camera.projection === m.id
-                            ? 'bg-sky-600 text-white'
-                            : 'text-slate-600 hover:bg-sky-50'
-                        }`}
-                      >
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
+                        className="accent-sky-600"
+                      />
+                      <span>Chéo đáy</span>
+                    </label>
+                  )}
+                  {!isFreeMode && hasAltitudeOption && (
+                    <label className="flex items-center gap-1 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={params.showAltitude}
+                        onChange={(e) =>
+                          setParams((p) => ({ ...p, showAltitude: e.target.checked }))
+                        }
+                        className="accent-sky-600"
+                      />
+                      <span>Đường cao</span>
+                    </label>
+                  )}
                 </div>
+              </SidebarSection>
 
-                <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-700">
+              <SidebarSection
+                title="Góc nhìn & Phép chiếu"
+                open={openSections['solid-camera'] ?? false}
+                onToggle={() => toggleSection('solid-camera')}
+              >
+                <div className="inline-flex w-full rounded border border-sky-200 bg-white p-0.5 text-[10px] font-semibold">
+                  {(
+                    [
+                      { id: 'orthographic', label: 'Song song SGK' },
+                      { id: 'perspective', label: 'Phối cảnh' },
+                    ] as const
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() =>
+                        setCamera((c) => ({ ...c, projection: m.id as ProjectionMode }))
+                      }
+                      className={`flex-1 py-0.5 rounded cursor-pointer ${
+                        camera.projection === m.id
+                          ? 'bg-sky-600 text-white'
+                          : 'text-slate-600 hover:bg-sky-50'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 text-[10px] text-slate-700">
                   <label>
                     <div className="flex justify-between">
                       <span>Xoay ngang</span>
-                      <span className="font-mono">{camera.yaw}°</span>
+                      <span className="font-mono">{Math.round(camera.yaw)}°</span>
                     </div>
                     <input
                       type="range"
@@ -1318,7 +1452,7 @@ export default function Geometry3DDrawer() {
                       max={180}
                       value={camera.yaw}
                       onChange={(e) => setCamera((c) => ({ ...c, yaw: Number(e.target.value) }))}
-                      className="w-full accent-sky-600"
+                      className="w-full h-3 accent-sky-600"
                     />
                   </label>
                   <label>
@@ -1332,28 +1466,11 @@ export default function Geometry3DDrawer() {
                       max={85}
                       value={camera.pitch}
                       onChange={(e) => setCamera((c) => ({ ...c, pitch: Number(e.target.value) }))}
-                      className="w-full accent-sky-600"
+                      className="w-full h-3 accent-sky-600"
                     />
                   </label>
                 </div>
-
-                <label className="text-[11px] text-slate-700">
-                  <div className="flex justify-between">
-                    <span>Thu phóng</span>
-                    <span className="font-mono">{Math.round(camera.zoom * 100)}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0.6}
-                    max={1.6}
-                    step={0.05}
-                    value={camera.zoom}
-                    onChange={(e) => setCamera((c) => ({ ...c, zoom: Number(e.target.value) }))}
-                    className="w-full accent-sky-600"
-                  />
-                </label>
-
-                <div className="grid grid-cols-4 gap-1">
+                <div className="grid grid-cols-3 gap-1">
                   <button
                     type="button"
                     onClick={() =>
@@ -1362,142 +1479,135 @@ export default function Geometry3DDrawer() {
                         currentPreset.defaultCamera.pitch,
                       )
                     }
-                    className="rounded-md border border-sky-200 bg-white hover:bg-sky-50 py-1 text-[10px] font-semibold text-slate-700 cursor-pointer"
+                    className="rounded border border-sky-200 bg-white hover:bg-sky-50 py-0.5 text-[10px] font-semibold text-slate-700 cursor-pointer"
                   >
-                    Chuẩn SGK
+                    Mặc định
                   </button>
                   <button
                     type="button"
                     onClick={() => setCameraPreset(-90, 0)}
-                    className="rounded-md border border-sky-200 bg-white hover:bg-sky-50 py-1 text-[10px] font-semibold text-slate-700 cursor-pointer"
+                    className="rounded border border-sky-200 bg-white hover:bg-sky-50 py-0.5 text-[10px] font-semibold text-slate-700 cursor-pointer"
                   >
                     Chính diện
                   </button>
                   <button
                     type="button"
                     onClick={() => setCameraPreset(-90, 82)}
-                    className="rounded-md border border-sky-200 bg-white hover:bg-sky-50 py-1 text-[10px] font-semibold text-slate-700 cursor-pointer"
+                    className="rounded border border-sky-200 bg-white hover:bg-sky-50 py-0.5 text-[10px] font-semibold text-slate-700 cursor-pointer"
                   >
                     Từ trên
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setCameraPreset(-135, 35)}
-                    className="rounded-md border border-sky-200 bg-white hover:bg-sky-50 py-1 text-[10px] font-semibold text-slate-700 cursor-pointer"
-                  >
-                    Trục đo
-                  </button>
                 </div>
-              </div>
+              </SidebarSection>
 
-              {/* Live metrics card */}
               {!isFreeMode && (
-                <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-2.5">
-                  <div className="text-[11px] font-bold text-sky-950 mb-1.5">
-                    📊 Thông số hình học khối
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-xs">
-                    <div className="rounded bg-white px-2 py-1 border border-sky-100">
-                      <span className="text-[10px] text-slate-500 block">Diện tích đáy S</span>
+                <SidebarSection
+                  title="Thông số hình học"
+                  open={openSections['solid-metrics'] ?? false}
+                  onToggle={() => toggleSection('solid-metrics')}
+                >
+                  <div className="grid grid-cols-2 gap-1 text-[11px]">
+                    <div className="rounded bg-sky-50/70 px-1.5 py-1 border border-sky-100">
+                      <span className="text-[9px] text-slate-500 block">S đáy</span>
                       <strong className="font-mono text-sky-900">
                         {fmtNum(resolved.metrics.baseArea, 2)}
                       </strong>
                     </div>
-                    <div className="rounded bg-white px-2 py-1 border border-sky-100">
-                      <span className="text-[10px] text-slate-500 block">Chiều cao h</span>
+                    <div className="rounded bg-sky-50/70 px-1.5 py-1 border border-sky-100">
+                      <span className="text-[9px] text-slate-500 block">Chiều cao h</span>
                       <strong className="font-mono text-sky-900">
                         {fmtNum(resolved.metrics.height, 2)}
                       </strong>
                     </div>
-                    <div className="rounded bg-white px-2 py-1 border border-sky-100">
-                      <span className="text-[10px] text-slate-500 block">Thể tích V</span>
+                    <div className="rounded bg-sky-50/70 px-1.5 py-1 border border-sky-100">
+                      <span className="text-[9px] text-slate-500 block">Thể tích V</span>
                       <strong className="font-mono text-sky-700">
                         {fmtNum(resolved.metrics.volume, 2)}
                       </strong>
                     </div>
-                    <div className="rounded bg-white px-2 py-1 border border-sky-100">
-                      <span className="text-[10px] text-slate-500 block">Tổng diện tích Stp</span>
+                    <div className="rounded bg-sky-50/70 px-1.5 py-1 border border-sky-100">
+                      <span className="text-[9px] text-slate-500 block">S toàn phần</span>
                       <strong className="font-mono text-sky-900">
                         {fmtNum(resolved.metrics.surfaceArea, 2)}
                       </strong>
                     </div>
                   </div>
-                </div>
+                </SidebarSection>
               )}
             </div>
           )}
 
           {/* TAB 2: Dựng hình */}
           {activeTab === 'construct' && (
-            <div className="flex flex-col gap-3 rounded-xl border border-sky-100 bg-sky-50/40 p-3">
-              {/* Clear old solid / Free-drawing bar */}
-              <div className="rounded-lg border border-sky-200 bg-white p-2.5 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={handleStartFreeDrawing}
-                  className="w-full rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors"
-                >
-                  🗑️ Xóa hình cũ — Vẽ hình mới bất kỳ
-                </button>
-                {isFreeMode && (
-                  <div className="rounded-lg bg-sky-50 border border-sky-200 p-2 flex flex-col gap-1.5 text-[11px] text-sky-950">
-                    <label className="flex items-center gap-1.5 font-semibold cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={clickPlaceMode}
-                        onChange={(e) => setClickPlaceMode(e.target.checked)}
-                        className="accent-sky-600"
-                      />
-                      <span>📍 Chạm lên khung lưới để đặt điểm</span>
-                    </label>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-slate-600 font-medium">Cao độ z =</span>
-                      <input
-                        type="number"
-                        step={0.5}
-                        value={placeZ}
-                        onChange={(e) => setPlaceZ(Number(e.target.value) || 0)}
-                        className="w-16 rounded border border-sky-200 bg-white px-1.5 py-0.5 text-xs font-mono"
-                      />
-                      {[0, 3, 4].map((zv) => (
-                        <button
-                          key={zv}
-                          type="button"
-                          onClick={() => setPlaceZ(zv)}
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-mono border cursor-pointer ${
-                            placeZ === zv
-                              ? 'bg-sky-600 text-white border-sky-600'
-                              : 'bg-white text-sky-800 border-sky-200'
-                          }`}
-                        >
-                          z={zv}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+            <div className="flex flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={handleStartFreeDrawing}
+                className="w-full rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 px-2.5 py-1.5 text-[11px] font-bold cursor-pointer transition-colors"
+              >
+                🗑️ Xóa hình cũ — Vẽ mới
+              </button>
 
-              {/* Add Aux Point */}
-              <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-800">1. Thêm điểm</div>
-                <div className="grid grid-cols-3 gap-2">
-                  <label className="flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
-                    <span>Tên điểm</span>
+              {isFreeMode && (
+                <div className="rounded-lg bg-sky-50 border border-sky-200 p-2 flex flex-col gap-1 text-[10px] text-sky-950">
+                  <label className="flex items-center gap-1.5 font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={clickPlaceMode}
+                      onChange={(e) => setClickPlaceMode(e.target.checked)}
+                      className="accent-sky-600"
+                    />
+                    <span>📍 Chạm nền lưới đặt điểm</span>
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <span className="text-slate-600 font-medium">z=</span>
+                    <input
+                      type="number"
+                      step={0.5}
+                      value={placeZ}
+                      onChange={(e) => setPlaceZ(Number(e.target.value) || 0)}
+                      className="w-12 rounded border border-sky-200 bg-white px-1 py-0.5 text-[10px] font-mono"
+                    />
+                    {[0, 3, 4].map((zv) => (
+                      <button
+                        key={zv}
+                        type="button"
+                        onClick={() => setPlaceZ(zv)}
+                        className={`rounded px-1 py-0.5 text-[10px] font-mono border cursor-pointer ${
+                          placeZ === zv
+                            ? 'bg-sky-600 text-white border-sky-600'
+                            : 'bg-white text-sky-800 border-sky-200'
+                        }`}
+                      >
+                        {zv}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <SidebarSection
+                title="Thêm điểm"
+                open={openSections['con-point'] ?? true}
+                onToggle={() => toggleSection('con-point')}
+              >
+                <div className="grid grid-cols-3 gap-1.5">
+                  <label className="flex flex-col gap-0.5 text-[10px] font-medium text-slate-600">
+                    <span>Tên</span>
                     <input
                       type="text"
                       value={auxLabel}
                       onChange={(e) => setAuxLabel(e.target.value)}
                       maxLength={4}
-                      className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-800 outline-none focus:border-sky-500"
+                      className="rounded border border-slate-200 px-1.5 py-0.5 text-[11px] font-bold text-slate-800 outline-none focus:border-sky-500"
                     />
                   </label>
-                  <label className="col-span-2 flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
+                  <label className="col-span-2 flex flex-col gap-0.5 text-[10px] font-medium text-slate-600">
                     <span>Cách dựng</span>
                     <select
                       value={auxMode}
                       onChange={(e) => setAuxMode(e.target.value as AuxPointMode)}
-                      className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 outline-none focus:border-sky-500"
+                      className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[11px] text-slate-800 outline-none focus:border-sky-500"
                     >
                       {AUX_MODE_OPTIONS.map((o) => (
                         <option key={o.value} value={o.value}>
@@ -1509,15 +1619,15 @@ export default function Geometry3DDrawer() {
                 </div>
 
                 {(auxMode === 'midpoint' || auxMode === 'ratio') && (
-                  <div className="grid grid-cols-2 gap-2">
-                    {renderPointSelect(auxA, setAuxA, 'Điểm A')}
-                    {renderPointSelect(auxB, setAuxB, 'Điểm B')}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {renderPointSelect(auxA, setAuxA, 'A')}
+                    {renderPointSelect(auxB, setAuxB, 'B')}
                   </div>
                 )}
                 {auxMode === 'ratio' && (
-                  <label className="text-[11px] text-slate-700">
+                  <label className="text-[10px] text-slate-700">
                     <div className="flex justify-between">
-                      <span>Tỉ số t (P = (1−t)A + tB)</span>
+                      <span>Tỉ số t</span>
                       <span className="font-mono font-bold text-sky-800">{fmtNum(auxT, 2)}</span>
                     </div>
                     <input
@@ -1527,30 +1637,30 @@ export default function Geometry3DDrawer() {
                       step={0.05}
                       value={auxT}
                       onChange={(e) => setAuxT(Number(e.target.value))}
-                      className="w-full accent-sky-600"
+                      className="w-full h-3 accent-sky-600"
                     />
                   </label>
                 )}
                 {auxMode === 'centroid' && (
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1">
                     {renderPointSelect(auxA, setAuxA, 'A')}
                     {renderPointSelect(auxB, setAuxB, 'B')}
                     {renderPointSelect(auxC, setAuxC, 'C')}
                   </div>
                 )}
                 {auxMode === 'foot-line' && (
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {renderPointSelect(auxP, setAuxP, 'Điểm P')}
-                    {renderPointSelect(auxA, setAuxA, 'A ∈ d')}
-                    {renderPointSelect(auxB, setAuxB, 'B ∈ d')}
+                  <div className="grid grid-cols-3 gap-1">
+                    {renderPointSelect(auxP, setAuxP, 'P')}
+                    {renderPointSelect(auxA, setAuxA, 'A')}
+                    {renderPointSelect(auxB, setAuxB, 'B')}
                   </div>
                 )}
                 {auxMode === 'foot-plane' && (
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {renderPointSelect(auxP, setAuxP, 'Điểm P')}
-                    {renderPointSelect(auxA, setAuxA, 'Mặt (A)')}
-                    {renderPointSelect(auxB, setAuxB, 'Mặt (B)')}
-                    {renderPointSelect(auxC, setAuxC, 'Mặt (C)')}
+                  <div className="grid grid-cols-4 gap-1">
+                    {renderPointSelect(auxP, setAuxP, 'P')}
+                    {renderPointSelect(auxA, setAuxA, 'A')}
+                    {renderPointSelect(auxB, setAuxB, 'B')}
+                    {renderPointSelect(auxC, setAuxC, 'C')}
                   </div>
                 )}
                 {auxMode === 'line-intersection' && (
@@ -1562,9 +1672,9 @@ export default function Geometry3DDrawer() {
                   </div>
                 )}
                 {auxMode === 'free' && (
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1">
                     {(['x', 'y', 'z'] as const).map((axis, idx) => (
-                      <label key={axis} className="text-[11px] font-medium text-slate-600">
+                      <label key={axis} className="text-[10px] font-medium text-slate-600">
                         <span>{axis}</span>
                         <input
                           type="number"
@@ -1575,22 +1685,22 @@ export default function Geometry3DDrawer() {
                             next[idx] = Number(e.target.value) || 0;
                             setAuxFree(next);
                           }}
-                          className="w-full rounded-lg border border-slate-200 px-2 py-1 text-xs font-mono"
+                          className="w-full rounded border border-slate-200 px-1 py-0.5 text-[11px] font-mono"
                         />
                       </label>
                     ))}
                   </div>
                 )}
 
-                <div className="flex items-center justify-between gap-2 pt-0.5">
+                <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1">
-                    {GEOMETRY3D_COLORS.slice(0, 6).map((c) => (
+                    {GEOMETRY3D_COLORS.slice(0, 5).map((c) => (
                       <button
                         key={c.value}
                         type="button"
                         title={c.label}
                         onClick={() => setAuxColor(c.value)}
-                        className={`w-5 h-5 rounded-full border cursor-pointer ${
+                        className={`w-4 h-4 rounded-full border cursor-pointer ${
                           auxColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
@@ -1600,41 +1710,43 @@ export default function Geometry3DDrawer() {
                   <button
                     type="button"
                     onClick={handleAddAuxPoint}
-                    className="rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                    className="rounded bg-sky-600 hover:bg-sky-700 text-white px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
                   >
-                    + Thêm điểm
+                    + Thêm
                   </button>
                 </div>
-              </div>
+              </SidebarSection>
 
-              {/* Add Segment */}
-              <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-800">2. Nối đoạn thẳng</div>
-                <div className="grid grid-cols-3 gap-1.5">
+              <SidebarSection
+                title="Nối đoạn thẳng"
+                open={openSections['con-seg'] ?? false}
+                onToggle={() => toggleSection('con-seg')}
+              >
+                <div className="grid grid-cols-3 gap-1">
                   {renderPointSelect(segFrom, setSegFrom, 'Từ')}
                   {renderPointSelect(segTo, setSegTo, 'Đến')}
-                  <label className="flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
-                    <span>Kiểu nét</span>
+                  <label className="flex flex-col gap-0.5 text-[10px] font-medium text-slate-600">
+                    <span>Nét</span>
                     <select
                       value={segStyle}
                       onChange={(e) => setSegStyle(e.target.value as LineVisibilityStyle)}
-                      className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
+                      className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[11px] text-slate-800"
                     >
                       <option value="auto">Tự động</option>
-                      <option value="solid">Nét liền</option>
-                      <option value="dashed">Nét đứt</option>
+                      <option value="solid">Liền</option>
+                      <option value="dashed">Đứt</option>
                     </select>
                   </label>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1">
-                    {GEOMETRY3D_COLORS.slice(0, 6).map((c) => (
+                    {GEOMETRY3D_COLORS.slice(0, 5).map((c) => (
                       <button
                         key={c.value}
                         type="button"
                         title={c.label}
                         onClick={() => setSegColor(c.value)}
-                        className={`w-5 h-5 rounded-full border cursor-pointer ${
+                        className={`w-4 h-4 rounded-full border cursor-pointer ${
                           segColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
@@ -1644,30 +1756,32 @@ export default function Geometry3DDrawer() {
                   <button
                     type="button"
                     onClick={handleAddSegment}
-                    className="rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                    className="rounded bg-slate-800 hover:bg-slate-900 text-white px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
                   >
-                    + Nối đoạn
+                    + Nối
                   </button>
                 </div>
-              </div>
+              </SidebarSection>
 
-              {/* Add Right Angle */}
-              <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-800">3. Ký hiệu góc vuông</div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {renderPointSelect(raA, setRaA, 'Điểm A')}
+              <SidebarSection
+                title="Ký hiệu góc vuông"
+                open={openSections['con-ra'] ?? false}
+                onToggle={() => toggleSection('con-ra')}
+              >
+                <div className="grid grid-cols-3 gap-1">
+                  {renderPointSelect(raA, setRaA, 'A')}
                   {renderPointSelect(raVertex, setRaVertex, 'Đỉnh')}
-                  {renderPointSelect(raB, setRaB, 'Điểm B')}
+                  {renderPointSelect(raB, setRaB, 'B')}
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1">
-                    {GEOMETRY3D_COLORS.slice(0, 6).map((c) => (
+                    {GEOMETRY3D_COLORS.slice(0, 5).map((c) => (
                       <button
                         key={c.value}
                         type="button"
                         title={c.label}
                         onClick={() => setRaColor(c.value)}
-                        className={`w-5 h-5 rounded-full border cursor-pointer ${
+                        className={`w-4 h-4 rounded-full border cursor-pointer ${
                           raColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
@@ -1677,41 +1791,39 @@ export default function Geometry3DDrawer() {
                   <button
                     type="button"
                     onClick={handleAddRightAngle}
-                    className="rounded-lg bg-teal-600 hover:bg-teal-700 text-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                    className="rounded bg-teal-600 hover:bg-teal-700 text-white px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
                   >
-                    + Đánh dấu ⊥
+                    + Góc ⊥
                   </button>
                 </div>
-              </div>
+              </SidebarSection>
 
-              {/* Active constructed items list (with inline coords editing for free points) */}
-              {(auxPoints.length > 0 || segments.length > 0 || rightAngles.length > 0) && (
-                <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">Đối tượng đã thêm</span>
-                    <button
-                      type="button"
-                      onClick={handleClearAux}
-                      className="text-[11px] font-semibold text-red-600 hover:underline cursor-pointer"
-                    >
-                      Xóa nét phụ
-                    </button>
-                  </div>
+              {constructCount > 0 && (
+                <SidebarSection
+                  title="Đối tượng đã thêm"
+                  badge={constructCount}
+                  open={openSections['con-list'] ?? true}
+                  onToggle={() => toggleSection('con-list')}
+                >
+                  <button
+                    type="button"
+                    onClick={handleClearAux}
+                    className="self-end text-[10px] font-semibold text-red-600 hover:underline cursor-pointer"
+                  >
+                    Xóa tất cả nét phụ
+                  </button>
                   {auxPoints.map((ap) => (
                     <div
                       key={ap.id}
-                      className="flex flex-col gap-1 rounded bg-sky-50/60 border border-sky-100 px-2 py-1.5 text-[11px]"
+                      className="flex flex-col gap-1 rounded bg-sky-50/60 border border-sky-100 px-1.5 py-1 text-[10px]"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5 font-semibold text-slate-800">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="flex items-center gap-1 font-semibold text-slate-800 truncate">
                           <span
-                            className="w-2.5 h-2.5 rounded-full"
+                            className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: ap.color || '#dc2626' }}
                           />
-                          Điểm {ap.label}{' '}
-                          <span className="text-[10px] font-normal text-slate-500">
-                            ({ap.mode})
-                          </span>
+                          {ap.label} <span className="font-normal text-slate-500">({ap.mode})</span>
                         </span>
                         <button
                           type="button"
@@ -1725,7 +1837,7 @@ export default function Geometry3DDrawer() {
                       {ap.mode === 'free' && ap.coords && (
                         <div className="grid grid-cols-3 gap-1">
                           {(['x', 'y', 'z'] as const).map((axis, idx) => (
-                            <label key={axis} className="flex items-center gap-0.5 text-[10px]">
+                            <label key={axis} className="flex items-center gap-0.5">
                               <span className="text-slate-500">{axis}:</span>
                               <input
                                 type="number"
@@ -1738,39 +1850,36 @@ export default function Geometry3DDrawer() {
                                     Number(e.target.value),
                                   )
                                 }
-                                className="w-full rounded border border-sky-200 bg-white px-1 py-0.5 font-mono text-[10px]"
+                                className="w-full rounded border border-sky-200 bg-white px-0.5 py-0 font-mono text-[10px]"
                               />
                             </label>
                           ))}
                         </div>
                       )}
                       {resolved.auxErrors[ap.id] && (
-                        <span className="text-[10px] text-red-600 font-medium">
-                          ⚠️ {resolved.auxErrors[ap.id]}
-                        </span>
+                        <span className="text-[10px] text-red-600">⚠️ {resolved.auxErrors[ap.id]}</span>
                       )}
                     </div>
                   ))}
                   {segments.map((seg) => (
                     <div
                       key={seg.id}
-                      className="flex items-center justify-between gap-2 rounded bg-slate-50 px-2 py-1 text-[11px]"
+                      className="flex items-center justify-between gap-1 rounded bg-slate-50 px-1.5 py-0.5 text-[10px]"
                     >
-                      <span className="flex items-center gap-1.5 font-medium text-slate-800">
+                      <span className="flex items-center gap-1 font-medium text-slate-800">
                         <span
-                          className="w-3 border-t-2"
+                          className="w-2.5 border-t-2"
                           style={{
                             borderColor: seg.color,
                             borderStyle: seg.style === 'dashed' ? 'dashed' : 'solid',
                           }}
                         />
-                        Đoạn {seg.from}{seg.to}
+                        {seg.from}{seg.to}
                       </span>
                       <button
                         type="button"
                         onClick={() => setSegments((prev) => prev.filter((x) => x.id !== seg.id))}
                         className="text-slate-400 hover:text-red-600 cursor-pointer"
-                        aria-label={`Xóa đoạn ${seg.from}${seg.to}`}
                       >
                         ✕
                       </button>
@@ -1779,45 +1888,40 @@ export default function Geometry3DDrawer() {
                   {rightAngles.map((ra) => (
                     <div
                       key={ra.id}
-                      className="flex items-center justify-between gap-2 rounded bg-slate-50 px-2 py-1 text-[11px]"
+                      className="flex items-center justify-between gap-1 rounded bg-slate-50 px-1.5 py-0.5 text-[10px]"
                     >
                       <span className="font-medium text-slate-800">
-                        Vuông góc ∠{ra.a}{ra.vertex}{ra.b}
+                        ∠{ra.a}{ra.vertex}{ra.b} ⊥
                       </span>
                       <button
                         type="button"
                         onClick={() => setRightAngles((prev) => prev.filter((x) => x.id !== ra.id))}
                         className="text-slate-400 hover:text-red-600 cursor-pointer"
-                        aria-label={`Xóa ký hiệu góc vuông ${ra.vertex}`}
                       >
                         ✕
                       </button>
                     </div>
                   ))}
-                </div>
+                </SidebarSection>
               )}
             </div>
           )}
 
           {/* TAB 3: Thiết diện */}
           {activeTab === 'section' && (
-            <div className="flex flex-col gap-3 rounded-xl border border-sky-100 bg-sky-50/40 p-3">
-              {/* Auto Cross-section */}
-              <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-800">
-                  Cắt thiết diện tự động qua (PQR)
+            <div className="flex flex-col gap-1.5">
+              <SidebarSection
+                title="Cắt thiết diện tự động (PQR)"
+                open={openSections['sec-auto'] ?? true}
+                onToggle={() => toggleSection('sec-auto')}
+              >
+                <div className="grid grid-cols-3 gap-1">
+                  {renderPointSelect(csP, setCsP, 'P')}
+                  {renderPointSelect(csQ, setCsQ, 'Q')}
+                  {renderPointSelect(csR, setCsR, 'R')}
                 </div>
-                <p className="text-[11px] text-slate-500 m-0 leading-snug">
-                  Tự động tìm giao điểm mặt phẳng với mọi cạnh khối 3D, sắp xếp đa giác, tính diện
-                  tích và chu vi.
-                </p>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {renderPointSelect(csP, setCsP, 'Điểm P')}
-                  {renderPointSelect(csQ, setCsQ, 'Điểm Q')}
-                  {renderPointSelect(csR, setCsR, 'Điểm R')}
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-600">
-                  <span>Mờ: {Math.round(csOpacity * 100)}%</span>
+                <div className="flex items-center gap-1.5 text-[10px] text-slate-600">
+                  <span>Mờ {Math.round(csOpacity * 100)}%</span>
                   <input
                     type="range"
                     min={0.1}
@@ -1825,18 +1929,18 @@ export default function Geometry3DDrawer() {
                     step={0.02}
                     value={csOpacity}
                     onChange={(e) => setCsOpacity(Number(e.target.value))}
-                    className="flex-1 accent-sky-600"
+                    className="flex-1 h-3 accent-sky-600"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1">
-                    {GEOMETRY3D_COLORS.slice(1, 7).map((c) => (
+                    {GEOMETRY3D_COLORS.slice(1, 6).map((c) => (
                       <button
                         key={c.value}
                         type="button"
                         title={c.label}
                         onClick={() => setCsColor(c.value)}
-                        className={`w-5 h-5 rounded-full border cursor-pointer ${
+                        className={`w-4 h-4 rounded-full border cursor-pointer ${
                           csColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
@@ -1846,18 +1950,18 @@ export default function Geometry3DDrawer() {
                   <button
                     type="button"
                     onClick={handleAddCrossSection}
-                    className="rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                    className="rounded bg-sky-600 hover:bg-sky-700 text-white px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
                   >
-                    + Cắt thiết diện
+                    + Cắt
                   </button>
                 </div>
-              </div>
+              </SidebarSection>
 
-              {/* Manual Shaded Plane */}
-              <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-800">
-                  Tô mặt phẳng thủ công (3–6 đỉnh)
-                </div>
+              <SidebarSection
+                title="Tô mặt phẳng thủ công"
+                open={openSections['sec-manual'] ?? false}
+                onToggle={() => toggleSection('sec-manual')}
+              >
                 <div className="flex flex-wrap gap-1">
                   {availablePointIds.map((id) => {
                     const checked = manualPlaneVerts.includes(id);
@@ -1865,16 +1969,16 @@ export default function Geometry3DDrawer() {
                       <button
                         key={id}
                         type="button"
-                        onClick={() => {
+                        onClick={() =>
                           setManualPlaneVerts((prev) =>
                             checked
                               ? prev.filter((x) => x !== id)
                               : prev.length < 6
                                 ? [...prev, id]
                                 : prev,
-                          );
-                        }}
-                        className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold cursor-pointer ${
+                          )
+                        }
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold cursor-pointer ${
                           checked
                             ? 'bg-sky-600 text-white border-sky-600'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50'
@@ -1885,30 +1989,16 @@ export default function Geometry3DDrawer() {
                     );
                   })}
                 </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-600">
-                  <span>Mờ: {Math.round(manualPlaneOpacity * 100)}%</span>
-                  <input
-                    type="range"
-                    min={0.08}
-                    max={0.5}
-                    step={0.02}
-                    value={manualPlaneOpacity}
-                    onChange={(e) => setManualPlaneOpacity(Number(e.target.value))}
-                    className="flex-1 accent-teal-600"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1">
-                    {GEOMETRY3D_COLORS.slice(1, 7).map((c) => (
+                    {GEOMETRY3D_COLORS.slice(1, 6).map((c) => (
                       <button
                         key={c.value}
                         type="button"
                         title={c.label}
                         onClick={() => setManualPlaneColor(c.value)}
-                        className={`w-5 h-5 rounded-full border cursor-pointer ${
-                          manualPlaneColor === c.value
-                            ? 'ring-2 ring-teal-500 border-white'
-                            : 'border-slate-300'
+                        className={`w-4 h-4 rounded-full border cursor-pointer ${
+                          manualPlaneColor === c.value ? 'ring-2 ring-teal-500 border-white' : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
                       />
@@ -1917,25 +2007,29 @@ export default function Geometry3DDrawer() {
                   <button
                     type="button"
                     onClick={handleAddManualPlane}
-                    className="rounded-lg bg-teal-600 hover:bg-teal-700 text-white px-3 py-1 text-xs font-semibold cursor-pointer"
+                    className="rounded bg-teal-600 hover:bg-teal-700 text-white px-2 py-0.5 text-[11px] font-semibold cursor-pointer"
                   >
                     + Tô mặt
                   </button>
                 </div>
-              </div>
+              </SidebarSection>
 
-              {/* Active cross sections & shaded planes */}
-              {(crossSections.length > 0 || shadedPlanes.length > 0) && (
-                <div className="flex flex-col gap-2">
+              {sectionCount > 0 && (
+                <SidebarSection
+                  title="Danh sách thiết diện & mặt"
+                  badge={sectionCount}
+                  open={openSections['sec-list'] ?? true}
+                  onToggle={() => toggleSection('sec-list')}
+                >
                   {resolved.crossSectionResults.map((res) => (
                     <div
                       key={res.specId}
-                      className="rounded-lg border border-sky-200 bg-white p-2.5 text-[11px]"
+                      className="rounded border border-sky-100 bg-sky-50/40 p-1.5 text-[10px]"
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="flex items-center gap-1.5 font-bold text-slate-800">
+                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <span className="flex items-center gap-1 font-bold text-slate-800 truncate">
                           <span
-                            className="w-3 h-3 rounded-sm"
+                            className="w-2.5 h-2.5 rounded-xs shrink-0"
                             style={{ backgroundColor: res.color }}
                           />
                           {res.label}
@@ -1955,22 +2049,19 @@ export default function Geometry3DDrawer() {
                       ) : (
                         <>
                           <div className="text-slate-600">
-                            Đa giác <strong>{res.vertices.length} đỉnh</strong> · Diện tích{' '}
+                            {res.vertices.length} đỉnh · S=
                             <strong className="font-mono text-sky-800">
                               {fmtNum(res.area, 2)}
                             </strong>{' '}
-                            · Chu vi{' '}
-                            <strong className="font-mono">{fmtNum(res.perimeter, 2)}</strong>
+                            · P=<strong className="font-mono">{fmtNum(res.perimeter, 2)}</strong>
                           </div>
-                          <div className="mt-1 flex flex-wrap gap-1">
+                          <div className="mt-1 flex flex-wrap gap-0.5">
                             {res.vertices.map((v, idx) => (
                               <span
                                 key={`${v.edgeLabel}-${idx}`}
-                                className="rounded bg-sky-50 border border-sky-200 px-1.5 py-0.5 font-mono text-[10px] text-sky-900"
+                                className="rounded bg-white border border-sky-200 px-1 py-0 font-mono text-[9px] text-sky-900"
                               >
-                                {v.vertexId
-                                  ? v.vertexId
-                                  : `${v.edgeLabel}(t=${fmtNum(v.ratio, 2)})`}
+                                {v.vertexId ? v.vertexId : `${v.edgeLabel}(${fmtNum(v.ratio, 2)})`}
                               </span>
                             ))}
                           </div>
@@ -1981,14 +2072,14 @@ export default function Geometry3DDrawer() {
                   {shadedPlanes.map((sp) => (
                     <div
                       key={sp.id}
-                      className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px]"
+                      className="flex items-center justify-between rounded border border-slate-200 bg-slate-50 px-1.5 py-1 text-[10px]"
                     >
-                      <span className="flex items-center gap-1.5 font-semibold text-slate-800">
+                      <span className="flex items-center gap-1 font-semibold text-slate-800">
                         <span
-                          className="w-3 h-3 rounded-sm"
+                          className="w-2.5 h-2.5 rounded-xs"
                           style={{ backgroundColor: sp.color }}
                         />
-                        Mặt phẳng {sp.label}
+                        MP {sp.label}
                       </span>
                       <button
                         type="button"
@@ -1999,135 +2090,118 @@ export default function Geometry3DDrawer() {
                       </button>
                     </div>
                   ))}
-                </div>
+                </SidebarSection>
               )}
             </div>
           )}
 
           {/* TAB 4: Đo đạc — Editable Distance & Angle objects */}
           {activeTab === 'measure' && (
-            <div className="flex flex-col gap-3 rounded-xl border border-sky-100 bg-sky-50/40 p-3">
-              {/* Create Distance Annotation */}
-              <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-800">
-                  📏 Thêm đối tượng Khoảng cách
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  <label className="col-span-2 flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
-                    <span>Loại khoảng cách</span>
-                    <select
-                      value={newDistKind}
-                      onChange={(e) => {
-                        const k = e.target.value as DistanceAnnotationKind;
-                        setNewDistKind(k);
-                        setNewDistPts((prev) =>
-                          ensurePointsArray(prev, distanceSlotLabels(k).length, availablePointIds),
-                        );
-                      }}
-                      className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
+            <div className="flex flex-col gap-1.5">
+              {/* Distance Group */}
+              <SidebarSection
+                title="Khoảng cách"
+                badge={distanceAnnotations.length}
+                open={openSections['mea-dist'] ?? true}
+                onToggle={() => toggleSection('mea-dist')}
+              >
+                {distanceAnnotations.map((d) => {
+                  const rd = resolved.distances.find((x) => x.id === d.id);
+                  return (
+                    <div
+                      key={d.id}
+                      className="rounded bg-sky-50/50 border border-sky-100 p-1.5 flex flex-col gap-1 text-[10px]"
                     >
-                      {DISTANCE_KIND_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
-                    <span>Nhãn</span>
-                    <input
-                      type="text"
-                      value={newDistLabel}
-                      onChange={(e) => setNewDistLabel(e.target.value)}
-                      placeholder="d"
-                      className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800"
-                    />
-                  </label>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  {distanceSlotLabels(newDistKind).map((lbl, idx) =>
-                    renderPointSelect(
-                      newDistPts[idx] ?? availablePointIds[0] ?? 'A',
-                      (val) =>
-                        setNewDistPts((prev) => {
-                          const next = [...prev];
-                          next[idx] = val;
-                          return next;
-                        }),
-                      lbl,
-                    ),
-                  )}
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <label className="flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={newDistShowVal}
-                      onChange={(e) => setNewDistShowVal(e.target.checked)}
-                      className="accent-sky-600"
-                    />
-                    <span>Hiện số</span>
-                  </label>
-                  <div className="flex items-center gap-1">
-                    {GEOMETRY3D_COLORS.slice(1, 5).map((c) => (
-                      <button
-                        key={c.value}
-                        type="button"
-                        onClick={() => setNewDistColor(c.value)}
-                        className={`w-4 h-4 rounded-full border cursor-pointer ${
-                          newDistColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
-                        }`}
-                        style={{ backgroundColor: c.value }}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleAddDistanceAnnotation}
-                    disabled={availablePointIds.length < 2}
-                    className="rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
-                  >
-                    + Thêm
-                  </button>
-                </div>
-              </div>
-
-              {/* Active Editable Distance Annotations */}
-              {distanceAnnotations.map((d) => {
-                const rd = resolved.distances.find((x) => x.id === d.id);
-                return (
-                  <div
-                    key={d.id}
-                    className="rounded-lg bg-white border border-sky-200 p-2 flex flex-col gap-1.5 text-[11px]"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: d.color }}
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-slate-800 flex items-center gap-1 truncate">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: d.color }}
+                          />
+                          {rd?.displayText ?? d.label}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDistanceAnnotations((prev) => prev.filter((x) => x.id !== d.id))
+                          }
+                          className="text-slate-400 hover:text-red-600 cursor-pointer"
+                          aria-label={`Xóa khoảng cách ${d.label}`}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1">
+                        <select
+                          value={d.kind}
+                          onChange={(e) =>
+                            handleUpdateDistance(d.id, {
+                              kind: e.target.value as DistanceAnnotationKind,
+                            })
+                          }
+                          className="col-span-2 rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px]"
+                        >
+                          {DISTANCE_KIND_OPTIONS.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="text"
+                          value={d.label}
+                          onChange={(e) => handleUpdateDistance(d.id, { label: e.target.value })}
+                          className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px] font-semibold"
+                          aria-label="Sửa nhãn khoảng cách"
                         />
-                        {rd?.displayText ?? d.label}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDistanceAnnotations((prev) => prev.filter((x) => x.id !== d.id))
-                        }
-                        className="text-slate-400 hover:text-red-600 cursor-pointer"
-                        aria-label={`Xóa khoảng cách ${d.label}`}
-                      >
-                        ✕
-                      </button>
+                      </div>
+                      <div className="grid grid-cols-4 gap-1">
+                        {distanceSlotLabels(d.kind).map((lbl, idx) => (
+                          <select
+                            key={`${d.id}-p-${idx}`}
+                            value={d.points[idx] ?? ''}
+                            title={lbl}
+                            onChange={(e) => {
+                              const next = [...d.points];
+                              next[idx] = e.target.value;
+                              handleUpdateDistance(d.id, { points: next });
+                            }}
+                            className="rounded border border-slate-200 bg-white px-0.5 py-0.5 text-[10px] font-semibold"
+                          >
+                            {availablePointIds.map((pid) => (
+                              <option key={pid} value={pid}>
+                                {pid}
+                              </option>
+                            ))}
+                          </select>
+                        ))}
+                      </div>
+                      {rd?.error && <span className="text-red-600">⚠️ {rd.error}</span>}
                     </div>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection('mea-dist-add')}
+                  className="text-[10px] font-bold text-sky-700 hover:underline text-left cursor-pointer"
+                >
+                  {openSections['mea-dist-add'] ? '▾ Ẩn form thêm' : '+ Thêm khoảng cách'}
+                </button>
+
+                {openSections['mea-dist-add'] && (
+                  <div className="rounded border border-sky-200 bg-white p-1.5 flex flex-col gap-1.5">
                     <div className="grid grid-cols-3 gap-1">
                       <select
-                        value={d.kind}
-                        onChange={(e) =>
-                          handleUpdateDistance(d.id, {
-                            kind: e.target.value as DistanceAnnotationKind,
-                          })
-                        }
-                        className="col-span-2 rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium"
+                        value={newDistKind}
+                        onChange={(e) => {
+                          const k = e.target.value as DistanceAnnotationKind;
+                          setNewDistKind(k);
+                          setNewDistPts((prev) =>
+                            ensurePointsArray(prev, distanceSlotLabels(k).length, availablePointIds),
+                          );
+                        }}
+                        className="col-span-2 rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px]"
                       >
                         {DISTANCE_KIND_OPTIONS.map((o) => (
                           <option key={o.value} value={o.value}>
@@ -2137,157 +2211,166 @@ export default function Geometry3DDrawer() {
                       </select>
                       <input
                         type="text"
-                        value={d.label}
-                        onChange={(e) => handleUpdateDistance(d.id, { label: e.target.value })}
-                        className="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-semibold"
-                        aria-label="Sửa nhãn khoảng cách"
+                        value={newDistLabel}
+                        onChange={(e) => setNewDistLabel(e.target.value)}
+                        placeholder="d"
+                        className="rounded border border-slate-200 px-1 py-0.5 text-[10px]"
                       />
                     </div>
                     <div className="grid grid-cols-4 gap-1">
-                      {distanceSlotLabels(d.kind).map((lbl, idx) => (
-                        <select
-                          key={`${d.id}-p-${idx}`}
-                          value={d.points[idx] ?? ''}
-                          title={lbl}
-                          onChange={(e) => {
-                            const next = [...d.points];
-                            next[idx] = e.target.value;
-                            handleUpdateDistance(d.id, { points: next });
-                          }}
-                          className="rounded border border-slate-200 bg-sky-50/40 px-1 py-0.5 text-[10px] font-semibold"
+                      {distanceSlotLabels(newDistKind).map((lbl, idx) =>
+                        renderPointSelect(
+                          newDistPts[idx] ?? availablePointIds[0] ?? 'A',
+                          (val) =>
+                            setNewDistPts((prev) => {
+                              const next = [...prev];
+                              next[idx] = val;
+                              return next;
+                            }),
+                          lbl,
+                        ),
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-1">
+                      <label className="flex items-center gap-1 text-[10px] text-slate-600 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={newDistShowVal}
+                          onChange={(e) => setNewDistShowVal(e.target.checked)}
+                          className="accent-sky-600"
+                        />
+                        <span>Số</span>
+                      </label>
+                      <div className="flex items-center gap-1">
+                        {GEOMETRY3D_COLORS.slice(1, 5).map((c) => (
+                          <button
+                            key={c.value}
+                            type="button"
+                            onClick={() => setNewDistColor(c.value)}
+                            className={`w-3.5 h-3.5 rounded-full border cursor-pointer ${
+                              newDistColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
+                            }`}
+                            style={{ backgroundColor: c.value }}
+                          />
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddDistanceAnnotation}
+                        disabled={availablePointIds.length < 2}
+                        className="rounded bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white px-2 py-0.5 text-[10px] font-semibold cursor-pointer"
+                      >
+                        Thêm
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </SidebarSection>
+
+              {/* Angle Group */}
+              <SidebarSection
+                title="Góc"
+                badge={angleAnnotations.length}
+                open={openSections['mea-ang'] ?? false}
+                onToggle={() => toggleSection('mea-ang')}
+              >
+                {angleAnnotations.map((a) => {
+                  const ra = resolved.angles.find((x) => x.id === a.id);
+                  return (
+                    <div
+                      key={a.id}
+                      className="rounded bg-teal-50/50 border border-teal-100 p-1.5 flex flex-col gap-1 text-[10px]"
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-bold text-slate-800 flex items-center gap-1 truncate">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: a.color }}
+                          />
+                          {ra?.displayText ?? a.label}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAngleAnnotations((prev) => prev.filter((x) => x.id !== a.id))
+                          }
+                          className="text-slate-400 hover:text-red-600 cursor-pointer"
+                          aria-label={`Xóa góc ${a.label}`}
                         >
-                          {availablePointIds.map((pid) => (
-                            <option key={pid} value={pid}>
-                              {pid}
+                          ✕
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1">
+                        <select
+                          value={a.kind}
+                          onChange={(e) =>
+                            handleUpdateAngle(a.id, {
+                              kind: e.target.value as AngleAnnotationKind,
+                            })
+                          }
+                          className="col-span-2 rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px]"
+                        >
+                          {ANGLE_KIND_OPTIONS.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
                             </option>
                           ))}
                         </select>
-                      ))}
-                    </div>
-                    {rd?.error && <span className="text-[10px] text-red-600">⚠️ {rd.error}</span>}
-                  </div>
-                );
-              })}
-
-              {/* Create Angle Annotation */}
-              <div className="rounded-lg bg-white border border-slate-200 p-2.5 flex flex-col gap-2">
-                <div className="text-xs font-bold text-slate-800">📐 Thêm đối tượng Góc</div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  <label className="col-span-2 flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
-                    <span>Loại góc</span>
-                    <select
-                      value={newAngKind}
-                      onChange={(e) => {
-                        const k = e.target.value as AngleAnnotationKind;
-                        setNewAngKind(k);
-                        setNewAngPts((prev) =>
-                          ensurePointsArray(prev, angleSlotLabels(k).length, availablePointIds),
-                        );
-                      }}
-                      className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
-                    >
-                      {ANGLE_KIND_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="flex flex-col gap-0.5 text-[11px] font-medium text-slate-600">
-                    <span>Nhãn</span>
-                    <input
-                      type="text"
-                      value={newAngLabel}
-                      onChange={(e) => setNewAngLabel(e.target.value)}
-                      placeholder="φ"
-                      className="rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800"
-                    />
-                  </label>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {angleSlotLabels(newAngKind).map((lbl, idx) =>
-                    renderPointSelect(
-                      newAngPts[idx] ?? availablePointIds[0] ?? 'A',
-                      (val) =>
-                        setNewAngPts((prev) => {
-                          const next = [...prev];
-                          next[idx] = val;
-                          return next;
-                        }),
-                      lbl,
-                    ),
-                  )}
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <label className="flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={newAngShowVal}
-                      onChange={(e) => setNewAngShowVal(e.target.checked)}
-                      className="accent-teal-600"
-                    />
-                    <span>Hiện độ</span>
-                  </label>
-                  <div className="flex items-center gap-1">
-                    {GEOMETRY3D_COLORS.slice(1, 5).map((c) => (
-                      <button
-                        key={c.value}
-                        type="button"
-                        onClick={() => setNewAngColor(c.value)}
-                        className={`w-4 h-4 rounded-full border cursor-pointer ${
-                          newAngColor === c.value ? 'ring-2 ring-teal-500 border-white' : 'border-slate-300'
-                        }`}
-                        style={{ backgroundColor: c.value }}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleAddAngleAnnotation}
-                    disabled={availablePointIds.length < 3}
-                    className="rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
-                  >
-                    + Thêm
-                  </button>
-                </div>
-              </div>
-
-              {/* Active Editable Angle Annotations */}
-              {angleAnnotations.map((a) => {
-                const ra = resolved.angles.find((x) => x.id === a.id);
-                return (
-                  <div
-                    key={a.id}
-                    className="rounded-lg bg-white border border-teal-200 p-2 flex flex-col gap-1.5 text-[11px]"
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-slate-800 flex items-center gap-1.5">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: a.color }}
+                        <input
+                          type="text"
+                          value={a.label}
+                          onChange={(e) => handleUpdateAngle(a.id, { label: e.target.value })}
+                          className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px] font-semibold"
+                          aria-label="Sửa nhãn góc"
                         />
-                        {ra?.displayText ?? a.label}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setAngleAnnotations((prev) => prev.filter((x) => x.id !== a.id))
-                        }
-                        className="text-slate-400 hover:text-red-600 cursor-pointer"
-                        aria-label={`Xóa góc ${a.label}`}
-                      >
-                        ✕
-                      </button>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1">
+                        {angleSlotLabels(a.kind).map((lbl, idx) => (
+                          <select
+                            key={`${a.id}-p-${idx}`}
+                            value={a.points[idx] ?? ''}
+                            title={lbl}
+                            onChange={(e) => {
+                              const next = [...a.points];
+                              next[idx] = e.target.value;
+                              handleUpdateAngle(a.id, { points: next });
+                            }}
+                            className="rounded border border-slate-200 bg-white px-0.5 py-0.5 text-[10px] font-semibold"
+                          >
+                            {availablePointIds.map((pid) => (
+                              <option key={pid} value={pid}>
+                                {pid}
+                              </option>
+                            ))}
+                          </select>
+                        ))}
+                      </div>
+                      {ra?.error && <span className="text-red-600">⚠️ {ra.error}</span>}
                     </div>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => toggleSection('mea-ang-add')}
+                  className="text-[10px] font-bold text-teal-700 hover:underline text-left cursor-pointer"
+                >
+                  {openSections['mea-ang-add'] ? '▾ Ẩn form thêm' : '+ Thêm góc'}
+                </button>
+
+                {openSections['mea-ang-add'] && (
+                  <div className="rounded border border-teal-200 bg-white p-1.5 flex flex-col gap-1.5">
                     <div className="grid grid-cols-3 gap-1">
                       <select
-                        value={a.kind}
-                        onChange={(e) =>
-                          handleUpdateAngle(a.id, {
-                            kind: e.target.value as AngleAnnotationKind,
-                          })
-                        }
-                        className="col-span-2 rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-medium"
+                        value={newAngKind}
+                        onChange={(e) => {
+                          const k = e.target.value as AngleAnnotationKind;
+                          setNewAngKind(k);
+                          setNewAngPts((prev) =>
+                            ensurePointsArray(prev, angleSlotLabels(k).length, availablePointIds),
+                          );
+                        }}
+                        className="col-span-2 rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px]"
                       >
                         {ANGLE_KIND_OPTIONS.map((o) => (
                           <option key={o.value} value={o.value}>
@@ -2297,134 +2380,192 @@ export default function Geometry3DDrawer() {
                       </select>
                       <input
                         type="text"
-                        value={a.label}
-                        onChange={(e) => handleUpdateAngle(a.id, { label: e.target.value })}
-                        className="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-semibold"
-                        aria-label="Sửa nhãn góc"
+                        value={newAngLabel}
+                        onChange={(e) => setNewAngLabel(e.target.value)}
+                        placeholder="φ"
+                        className="rounded border border-slate-200 px-1 py-0.5 text-[10px]"
                       />
                     </div>
                     <div className="grid grid-cols-3 gap-1">
-                      {angleSlotLabels(a.kind).map((lbl, idx) => (
-                        <select
-                          key={`${a.id}-p-${idx}`}
-                          value={a.points[idx] ?? ''}
-                          title={lbl}
-                          onChange={(e) => {
-                            const next = [...a.points];
-                            next[idx] = e.target.value;
-                            handleUpdateAngle(a.id, { points: next });
-                          }}
-                          className="rounded border border-slate-200 bg-teal-50/40 px-1 py-0.5 text-[10px] font-semibold"
-                        >
-                          {availablePointIds.map((pid) => (
-                            <option key={pid} value={pid}>
-                              {pid}
-                            </option>
-                          ))}
-                        </select>
-                      ))}
+                      {angleSlotLabels(newAngKind).map((lbl, idx) =>
+                        renderPointSelect(
+                          newAngPts[idx] ?? availablePointIds[0] ?? 'A',
+                          (val) =>
+                            setNewAngPts((prev) => {
+                              const next = [...prev];
+                              next[idx] = val;
+                              return next;
+                            }),
+                          lbl,
+                        ),
+                      )}
                     </div>
-                    {ra?.error && <span className="text-[10px] text-red-600">⚠️ {ra.error}</span>}
+                    <div className="flex items-center justify-between gap-1">
+                      <label className="flex items-center gap-1 text-[10px] text-slate-600 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={newAngShowVal}
+                          onChange={(e) => setNewAngShowVal(e.target.checked)}
+                          className="accent-teal-600"
+                        />
+                        <span>Độ</span>
+                      </label>
+                      <div className="flex items-center gap-1">
+                        {GEOMETRY3D_COLORS.slice(1, 5).map((c) => (
+                          <button
+                            key={c.value}
+                            type="button"
+                            onClick={() => setNewAngColor(c.value)}
+                            className={`w-3.5 h-3.5 rounded-full border cursor-pointer ${
+                              newAngColor === c.value ? 'ring-2 ring-teal-500 border-white' : 'border-slate-300'
+                            }`}
+                            style={{ backgroundColor: c.value }}
+                          />
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddAngleAnnotation}
+                        disabled={availablePointIds.length < 3}
+                        className="rounded bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white px-2 py-0.5 text-[10px] font-semibold cursor-pointer"
+                      >
+                        Thêm
+                      </button>
+                    </div>
                   </div>
-                );
-              })}
+                )}
+              </SidebarSection>
             </div>
           )}
-        </div>
+        </aside>
 
-        {/* Right Interactive 3D Board */}
-        <div className="lg:col-span-8 flex flex-col gap-2.5">
+        {/* Dominant 3D Canvas Area (FIRST on mobile) */}
+        <div className="order-first lg:order-last flex flex-col gap-2 min-w-0">
           <div className="relative rounded-xl border border-sky-200 bg-white shadow-inner overflow-hidden">
-            {/* Subtle top overlay controls */}
-            <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-wrap items-center justify-between gap-2">
-              <div className="pointer-events-auto flex items-center gap-1.5">
-                <span className="rounded-full bg-white/90 border border-sky-200 px-2.5 py-0.5 text-[11px] font-mono text-slate-700 shadow-2xs backdrop-blur-xs">
-                  Yaw {camera.yaw}° · Pitch {camera.pitch}°
+            {/* Compact top-right overlay: Quay, Kéo, Lưới, +, − */}
+            <div className="pointer-events-none absolute right-1.5 top-1.5 z-10 flex flex-wrap justify-end items-center gap-1">
+              {clickPlaceMode && (
+                <span className="pointer-events-auto rounded bg-sky-100/95 border border-sky-300 px-1.5 py-0.5 text-[10px] font-semibold text-sky-900 shadow-2xs">
+                  Đặt {auxLabel || 'điểm'} (z={placeZ})
                 </span>
-                {clickPlaceMode && (
-                  <span className="rounded-full bg-sky-100 border border-sky-300 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900 shadow-2xs">
-                    Chạm nền để đặt {auxLabel || 'điểm'} (z={placeZ})
-                  </span>
-                )}
-              </div>
-              <div className="pointer-events-auto flex items-center gap-1">
+              )}
+              {Object.keys(labelOffsets).length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setShowGrid((g) => !g)}
-                  className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold shadow-2xs cursor-pointer ${
-                    showGrid
-                      ? 'bg-sky-100 border-sky-300 text-sky-900'
-                      : 'bg-white/90 border-slate-200 text-slate-600'
-                  }`}
+                  onClick={() => setLabelOffsets({})}
+                  title="Đặt lại vị trí nhãn"
+                  className="pointer-events-auto rounded bg-white/90 border border-slate-200 hover:bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 shadow-2xs cursor-pointer"
                 >
-                  Lưới
+                  ↺ Nhãn
                 </button>
+              )}
+              {((camera.panX ?? 0) !== 0 || (camera.panY ?? 0) !== 0) && (
                 <button
                   type="button"
-                  onClick={() =>
-                    setCameraPreset(
-                      currentPreset.defaultCamera.yaw,
-                      currentPreset.defaultCamera.pitch,
-                    )
-                  }
-                  className="rounded-md bg-white/90 border border-slate-200 hover:bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 shadow-2xs cursor-pointer"
+                  onClick={() => setCamera((c) => ({ ...c, panX: 0, panY: 0 }))}
+                  title="Đưa hình về giữa"
+                  aria-label="Đưa hình về giữa"
+                  className="pointer-events-auto rounded bg-white/90 border border-slate-200 hover:bg-sky-50 w-5 h-5 flex items-center justify-center text-[11px] font-bold text-sky-800 shadow-2xs cursor-pointer"
                 >
-                  Chuẩn SGK
+                  ⌖
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCamera((c) => ({
-                      ...c,
-                      zoom: Math.min(1.6, Number((c.zoom + 0.1).toFixed(2))),
-                    }))
-                  }
-                  aria-label="Phóng to"
-                  className="rounded-md bg-white/90 border border-slate-200 hover:bg-sky-50 w-6 h-6 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer"
-                >
-                  +
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCamera((c) => ({
-                      ...c,
-                      zoom: Math.max(0.6, Number((c.zoom - 0.1).toFixed(2))),
-                    }))
-                  }
-                  aria-label="Thu nhỏ"
-                  className="rounded-md bg-white/90 border border-slate-200 hover:bg-sky-50 w-6 h-6 text-xs font-bold text-slate-700 shadow-2xs cursor-pointer"
-                >
-                  −
-                </button>
-                {Object.keys(labelOffsets).length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setLabelOffsets({})}
-                    className="rounded-md bg-white/90 border border-slate-200 hover:bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 shadow-2xs cursor-pointer"
-                  >
-                    Đặt lại nhãn
-                  </button>
-                )}
-              </div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoRotate((r) => {
+                    const next = !r;
+                    if (next) setClickPlaceMode(false);
+                    return next;
+                  });
+                }}
+                aria-pressed={autoRotate}
+                title={autoRotate ? 'Dừng tự quay' : 'Tự động quay 3D'}
+                className={`pointer-events-auto rounded border px-1.5 py-0.5 text-[10px] font-semibold shadow-2xs cursor-pointer ${
+                  autoRotate
+                    ? 'bg-sky-600 border-sky-600 text-white'
+                    : 'bg-white/90 border-slate-200 text-slate-700 hover:bg-sky-50'
+                }`}
+              >
+                {autoRotate ? '⏸ Dừng' : '▶ Quay'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPanMode((p) => {
+                    const next = !p;
+                    if (next) setClickPlaceMode(false);
+                    return next;
+                  });
+                }}
+                aria-pressed={panMode}
+                title="Bật để nắm kéo di chuyển nguyên hình"
+                className={`pointer-events-auto rounded border px-1.5 py-0.5 text-[10px] font-semibold shadow-2xs cursor-pointer ${
+                  panMode
+                    ? 'bg-sky-600 border-sky-600 text-white'
+                    : 'bg-white/90 border-slate-200 text-slate-700 hover:bg-sky-50'
+                }`}
+              >
+                ✋ Kéo
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGrid((g) => !g)}
+                className={`pointer-events-auto rounded border px-1.5 py-0.5 text-[10px] font-semibold shadow-2xs cursor-pointer ${
+                  showGrid
+                    ? 'bg-sky-100/95 border-sky-300 text-sky-900'
+                    : 'bg-white/90 border-slate-200 text-slate-600'
+                }`}
+              >
+                Lưới
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCamera((c) => ({
+                    ...c,
+                    zoom: Math.min(1.6, Number((c.zoom + 0.1).toFixed(2))),
+                  }))
+                }
+                aria-label="Phóng to"
+                className="pointer-events-auto rounded bg-white/90 border border-slate-200 hover:bg-sky-50 w-5 h-5 flex items-center justify-center text-[11px] font-bold text-slate-700 shadow-2xs cursor-pointer"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setCamera((c) => ({
+                    ...c,
+                    zoom: Math.max(0.6, Number((c.zoom - 0.1).toFixed(2))),
+                  }))
+                }
+                aria-label="Thu nhỏ"
+                className="pointer-events-auto rounded bg-white/90 border border-slate-200 hover:bg-sky-50 w-5 h-5 flex items-center justify-center text-[11px] font-bold text-slate-700 shadow-2xs cursor-pointer"
+              >
+                −
+              </button>
             </div>
 
             <svg
               ref={svgRef}
               viewBox={`0 0 ${BOARD_WIDTH} ${BOARD_HEIGHT}`}
               className={`block w-full h-auto select-none ${
-                draggingLabelId || isOrbiting
+                draggingLabelId || isOrbiting || isPanning
                   ? 'cursor-grabbing'
-                  : clickPlaceMode
-                    ? 'cursor-crosshair'
-                    : 'cursor-grab'
+                  : panMode
+                    ? 'cursor-move'
+                    : clickPlaceMode
+                      ? 'cursor-crosshair'
+                      : 'cursor-grab'
               }`}
               style={{ touchAction: 'none' }}
               onPointerDown={handleCanvasPointerDown}
               onPointerMove={handleCanvasPointerMove}
               onPointerUp={handleCanvasPointerUp}
               onPointerCancel={handleCanvasPointerUp}
-              aria-label="Khung vẽ hình học không gian 3D — kéo để xoay hình, kéo chữ đỉnh để dời nhãn"
+              onContextMenu={(e) => e.preventDefault()}
+              aria-label="Khung vẽ hình học không gian 3D — kéo để xoay hình, bật Kéo hoặc giữ Shift/chuột phải để dời nguyên hình"
             >
               <rect width={BOARD_WIDTH} height={BOARD_HEIGHT} fill="#ffffff" />
 
@@ -2719,86 +2860,78 @@ export default function Geometry3DDrawer() {
                   fill="#64748b"
                   style={{ fontFamily: FONT_MAIN, fontSize: 15 }}
                 >
-                  Chạm lên nền lưới để đặt điểm đầu tiên (hoặc nhập tọa độ ở tab Dựng hình)
+                  Chạm lên nền lưới để đặt điểm đầu tiên (hoặc nhập tọa độ ở tab Dựng)
                 </text>
               )}
             </svg>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-            <span>💡 Kéo chuột để xoay 3D · Kéo chữ đỉnh để dời nhãn · Bấm 🗑️ ở tab Dựng hình để vẽ hình mới.</span>
-            <span>Nét đứt = cạnh khuất</span>
-          </div>
-
-          {/* Title + Export Bar */}
-          <div className="rounded-xl border border-sky-100 bg-sky-50/50 p-2.5 flex flex-col gap-2">
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Tiêu đề hình (tùy chọn), ví dụ: Hình chóp S.ABCD có SA ⊥ (ABCD)"
-              className="w-full rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-sky-500"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-white p-0.5 text-[11px]">
-                <span className="px-1.5 text-slate-500 font-medium">DPI:</span>
+          {/* Slim Title + Compact Export Bar */}
+          <div className="rounded-lg border border-sky-100 bg-sky-50/50 p-2 flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Tiêu đề hình (tùy chọn)..."
+                className="min-w-[160px] flex-1 rounded-md border border-sky-200 bg-white px-2.5 py-1 text-[11px] text-slate-800 outline-none focus:border-sky-500"
+              />
+              <div className="inline-flex items-center gap-0.5 rounded-md border border-sky-200 bg-white p-0.5 text-[10px]">
                 {([2, 3, 4] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setExportScale(s)}
-                    className={`rounded px-2 py-0.5 font-semibold cursor-pointer ${
+                    className={`rounded px-1.5 py-0.5 font-semibold cursor-pointer ${
                       exportScale === s
                         ? 'bg-sky-600 text-white'
-                        : 'text-slate-700 hover:bg-sky-50'
+                        : 'text-slate-600 hover:bg-sky-50'
                     }`}
                   >
                     {s}×
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => void handleDownloadPng()}
-                  disabled={exportBusy}
-                  className="rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white px-3 py-1.5 text-xs font-semibold shadow-2xs cursor-pointer"
-                >
-                  {exportBusy ? 'Đang xuất...' : '📥 Tải PNG nét cao'}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadSvg}
-                  className="rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                >
-                  📐 Tải SVG
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowTikz((v) => !v)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
-                    showTikz
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100'
-                  }`}
-                >
-                  🧾 Mã TikZ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleCopyTikz()}
-                  className="rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                >
-                  📋 Copy TikZ
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => void handleDownloadPng()}
+                disabled={exportBusy}
+                className="rounded-md bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white px-2.5 py-1 text-[11px] font-semibold shadow-2xs cursor-pointer"
+              >
+                {exportBusy ? '...' : '↓ PNG'}
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadSvg}
+                className="rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+              >
+                ↓ SVG
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowTikz((v) => !v)}
+                className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                  showTikz
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100'
+                }`}
+              >
+                ↓ TikZ
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyTikz()}
+                className="rounded-md border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+              >
+                Copy TikZ
+              </button>
             </div>
           </div>
 
           {notice && (
             <div
               role="status"
-              className={`rounded-lg border px-3 py-2 text-xs font-medium ${
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium ${
                 notice.type === 'ok'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                   : 'border-red-200 bg-red-50 text-red-800'
@@ -2809,34 +2942,41 @@ export default function Geometry3DDrawer() {
           )}
 
           {showTikz && (
-            <div className="rounded-xl border border-blue-200 bg-blue-50/40 overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-blue-200 bg-blue-50">
-                <span className="text-xs font-bold text-blue-900">
-                  Mã TikZ (tương thích Overleaf / pdflatex)
+            <div className="rounded-lg border border-blue-200 bg-blue-50/40 overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 border-b border-blue-200 bg-blue-50">
+                <span className="text-[11px] font-bold text-blue-900">
+                  Mã TikZ (Overleaf / pdflatex)
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleDownloadTikzFile}
+                    className="rounded bg-white border border-blue-300 hover:bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-800 cursor-pointer"
+                  >
+                    ↓ .tex
+                  </button>
                   <button
                     type="button"
                     onClick={() => void handleCopyTikz()}
-                    className="rounded bg-white border border-blue-300 hover:bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-800 cursor-pointer"
+                    className="rounded bg-white border border-blue-300 hover:bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-800 cursor-pointer"
                   >
-                    📋 Copy
+                    Copy
                   </button>
                   <a
                     href="/cong-cu/tikz2svg"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] font-semibold text-blue-700 hover:underline"
+                    className="text-[10px] font-semibold text-blue-700 hover:underline"
                   >
-                    Mở trong TikZ → SVG ↗
+                    TikZ → SVG ↗
                   </a>
                 </div>
               </div>
               <textarea
                 readOnly
                 value={tikzCode}
-                rows={10}
-                className="w-full p-3 font-mono text-xs bg-white text-slate-800 border-0 outline-none resize-y"
+                rows={9}
+                className="w-full p-2.5 font-mono text-[11px] bg-white text-slate-800 border-0 outline-none resize-y"
               />
             </div>
           )}

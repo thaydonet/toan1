@@ -17,6 +17,7 @@ import { handleDiscoveryRoutes } from './discovery-routes.js';
 import { handleExamRoutes } from './exam-routes.js';
 import { handleLearningRoutes } from './learning-routes.js';
 import { handleQuizBankRoutes } from './quizbank-routes.js';
+import { handleRssRoutes } from './rss-routes.js';
 import { handleSolveRoutes } from './solve-routes.js';
 import { createId, jsonResponse, type RouterContext } from './helpers.js';
 
@@ -61,6 +62,9 @@ export async function routeRequest(request: Request, deps: RouterDependencies): 
 
     const solveRes = await handleSolveRoutes(request, path, deps);
     if (solveRes) return respond(solveRes);
+
+    const rssRes = await handleRssRoutes(request, path, url, deps);
+    if (rssRes) return respond(rssRes);
 
     if (method === 'GET' && path === '/api/v1/health') {
       return respond(

@@ -8,6 +8,7 @@ import {
   LockKeyhole,
   Play,
   RefreshCw,
+  Rss,
   Search,
   UserRound,
 } from 'lucide-react';
@@ -105,6 +106,14 @@ export function OnlineExamList() {
         </div>
 
         <div className="thi-exams-actions">
+          <a
+            href="/thi-toan/rss.xml"
+            className="thi-btn-secondary"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Rss size={15} /> RSS Đề thi
+          </a>
           <button type="button" className="thi-btn-secondary" onClick={() => void loadExams()}>
             <RefreshCw size={15} /> Làm mới
           </button>

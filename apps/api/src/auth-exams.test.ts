@@ -1143,6 +1143,10 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(officialRes.status).toBe(201);
     const officialExam = ((await officialRes.json()) as { exam: AdminExamDetail }).exam;
 
+    const getOfficialRes = await req(fetch, env, `/api/v1/exams/${officialExam.slug}`);
+    expect(getOfficialRes.status).toBe(200);
+    expect(getOfficialRes.headers.get('x-robots-tag')).toBe('noindex, follow');
+
     const startOfficial = await req(fetch, env, `/api/v1/exams/${officialExam.id}/attempts`, {
       method: 'POST',
       token: stuBody.token,
@@ -1222,6 +1226,10 @@ describe('Auth, Exams, Results & Bank API', () => {
     expect(practiceRes.status).toBe(201);
     const practiceExam = ((await practiceRes.json()) as { exam: AdminExamDetail }).exam;
     expect(practiceExam.isOfficialExam).toBe(false);
+
+    const getPracticeRes = await req(fetch, env, `/api/v1/exams/${practiceExam.slug}`);
+    expect(getPracticeRes.status).toBe(200);
+    expect(getPracticeRes.headers.get('x-robots-tag')).toBeNull();
 
     // Start without student info
     const startPractice = await req(fetch, env, `/api/v1/exams/${practiceExam.id}/attempts`, {

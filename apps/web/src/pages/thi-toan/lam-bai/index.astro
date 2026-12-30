@@ -7,9 +7,35 @@ import { OnlineExamRunner } from '../../../components/exam/OnlineExamRunner';
   title="Làm bài thi trực tuyến | TOAN1.COM"
   description="Không gian làm bài thi Toán trực tuyến theo đề thi từ hệ thống TOAN1.COM."
   canonicalPath="/thi-toan/lam-bai/"
-  noindex={true}
   htmlClass="exam-runner-html"
   bodyClass="exam-runner-page"
 >
+  <script is:inline slot="head">
+    (() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const slug = (params.get('slug') || params.get('de') || '').trim();
+        const source = (params.get('source') || '').trim();
+        const robotsEl = document.querySelector('meta[name="robots"]');
+        if (!slug) {
+          if (robotsEl) robotsEl.setAttribute('content', 'noindex, follow');
+          return;
+        }
+        const isPeriodic =
+          source === 'periodic' ||
+          /^lop-[1-5]-(giua-hoc-ki-[12]|cuoi-hoc-ki-1|cuoi-nam)$/.test(slug);
+        const canonical =
+          'https://toan1.com/thi-toan/lam-bai/?slug=' +
+          encodeURIComponent(slug) +
+          (isPeriodic ? '&source=periodic' : '');
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute('href', canonical);
+        const ogUrlEl = document.querySelector('meta[property="og:url"]');
+        if (ogUrlEl) ogUrlEl.setAttribute('content', canonical);
+      } catch {
+        /* ignore URL/DOM errors */
+      }
+    })();
+  </script>
   <OnlineExamRunner client:load />
 </BaseLayout>

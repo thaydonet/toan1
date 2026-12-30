@@ -20,6 +20,7 @@ import {
   type SubmitReason,
   type TabViolationNotice,
 } from '../../lib/exam/antiCheat';
+import { applyExamSeoToDocument, buildExamSeoMeta } from '../../lib/exam/examSeo';
 import ExamWorkspace from './ExamWorkspace';
 
 const DRAFT_DEBOUNCE_MS = 10_000;
@@ -336,6 +337,20 @@ export function OnlineExamRunner() {
     reloadNonce,
     applyAttempt,
   ]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (exam) {
+      const meta = buildExamSeoMeta(exam, {
+        isPeriodic: localPeriodicEntryRef.current !== null,
+      });
+      applyExamSeoToDocument(document, meta);
+      return;
+    }
+    if (!loading && error) {
+      applyExamSeoToDocument(document, null);
+    }
+  }, [exam, loading, error]);
 
   const flushDraft = useCallback(async () => {
     if (
