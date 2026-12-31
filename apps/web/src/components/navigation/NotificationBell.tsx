@@ -99,7 +99,7 @@ export function NotificationBell() {
     };
   }, [open]);
 
-  if (!loggedIn) return null;
+  if (!loggedIn) return <></>;
 
   const handleItemClick = async (item: UserNotification) => {
     if (!item.isRead) {

@@ -11,125 +11,158 @@ interface ToolCardItem {
   iconClass: string;
 }
 
-const TOOL_CARDS: readonly ToolCardItem[] = [
+interface ToolGroup {
+  id: string;
+  title: string;
+  icon: string;
+  tools: readonly ToolCardItem[];
+}
+
+const TOOL_GROUPS: readonly ToolGroup[] = [
   {
-    name: 'Vẽ đồ thị hàm số',
-    href: '/cong-cu/ve-do-thi',
-    icon: '📈',
-    cardClass: 'bg-teal-50 border-teal-200 hover:border-teal-400 hover:bg-teal-100/80 text-teal-950',
-    iconClass: 'bg-teal-500/15 text-teal-700',
-  },
-  {
-    name: 'Vẽ hình học 3D (Toán 11)',
-    href: '/cong-cu/ve-hinh-hoc-3d',
-    icon: '🧊',
-    cardClass:
-      'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
-    iconClass: 'bg-sky-500/15 text-sky-700',
-  },
-  {
-    name: 'Khảo sát hàm số bậc ba',
-    href: '/cong-cu/khao-sat-ham-bac-ba',
-    icon: '📊',
-    cardClass:
-      'bg-orange-50 border-orange-200 hover:border-orange-400 hover:bg-orange-100/80 text-orange-950',
-    iconClass: 'bg-orange-500/15 text-orange-700',
-  },
-  {
-    name: 'Khảo sát hàm số trùng phương',
-    href: '/cong-cu/khao-sat-ham-trung-phuong',
-    icon: '🌊',
-    cardClass:
-      'bg-lime-50 border-lime-200 hover:border-lime-400 hover:bg-lime-100/80 text-lime-950',
-    iconClass: 'bg-lime-500/15 text-lime-700',
-  },
-  {
-    name: 'Khảo sát hàm số nhất biến',
-    href: '/cong-cu/khao-sat-ham-nhat-bien',
-    icon: '📉',
-    cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
-    iconClass: 'bg-sky-500/15 text-sky-700',
-  },
-  {
-    name: 'Khảo sát hàm phân thức b2/b1',
-    href: '/cong-cu/khao-sat-ham-bac-2-bac-1',
+    id: 'cong-cu-toan',
+    title: 'Công cụ Toán',
     icon: '📐',
-    cardClass:
-      'bg-fuchsia-50 border-fuchsia-200 hover:border-fuchsia-400 hover:bg-fuchsia-100/80 text-fuchsia-950',
-    iconClass: 'bg-fuchsia-500/15 text-fuchsia-700',
+    tools: [
+      {
+        name: 'Vẽ đồ thị hàm số',
+        href: '/cong-cu/ve-do-thi',
+        icon: '📈',
+        cardClass:
+          'bg-teal-50 border-teal-200 hover:border-teal-400 hover:bg-teal-100/80 text-teal-950',
+        iconClass: 'bg-teal-500/15 text-teal-700',
+      },
+      {
+        name: 'Vẽ hình học 3D (Toán 11)',
+        href: '/cong-cu/ve-hinh-hoc-3d',
+        icon: '🧊',
+        cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
+        iconClass: 'bg-sky-500/15 text-sky-700',
+      },
+      {
+        name: 'Khảo sát hàm số bậc ba',
+        href: '/cong-cu/khao-sat-ham-bac-ba',
+        icon: '📊',
+        cardClass:
+          'bg-orange-50 border-orange-200 hover:border-orange-400 hover:bg-orange-100/80 text-orange-950',
+        iconClass: 'bg-orange-500/15 text-orange-700',
+      },
+      {
+        name: 'Khảo sát hàm số trùng phương',
+        href: '/cong-cu/khao-sat-ham-trung-phuong',
+        icon: '🌊',
+        cardClass:
+          'bg-lime-50 border-lime-200 hover:border-lime-400 hover:bg-lime-100/80 text-lime-950',
+        iconClass: 'bg-lime-500/15 text-lime-700',
+      },
+      {
+        name: 'Khảo sát hàm số nhất biến',
+        href: '/cong-cu/khao-sat-ham-nhat-bien',
+        icon: '📉',
+        cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
+        iconClass: 'bg-sky-500/15 text-sky-700',
+      },
+      {
+        name: 'Khảo sát hàm phân thức b2/b1',
+        href: '/cong-cu/khao-sat-ham-bac-2-bac-1',
+        icon: '📐',
+        cardClass:
+          'bg-fuchsia-50 border-fuchsia-200 hover:border-fuchsia-400 hover:bg-fuchsia-100/80 text-fuchsia-950',
+        iconClass: 'bg-fuchsia-500/15 text-fuchsia-700',
+      },
+    ],
   },
   {
-    name: CALCULATOR_TOOLS[0]!.name,
-    href: CALCULATOR_TOOLS[0]!.url,
+    id: 'may-tinh',
+    title: 'Máy tính',
     icon: '🧮',
-    external: true,
-    cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
-    iconClass: 'bg-sky-500/15 text-sky-700',
+    tools: [
+      {
+        name: CALCULATOR_TOOLS[0]!.name,
+        href: CALCULATOR_TOOLS[0]!.url,
+        icon: '🧮',
+        external: true,
+        cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
+        iconClass: 'bg-sky-500/15 text-sky-700',
+      },
+      {
+        name: CALCULATOR_TOOLS[1]!.name,
+        href: CALCULATOR_TOOLS[1]!.url,
+        icon: '🤖',
+        external: true,
+        cardClass:
+          'bg-indigo-50 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-100/80 text-indigo-950',
+        iconClass: 'bg-indigo-500/15 text-indigo-700',
+      },
+      {
+        name: CALCULATOR_TOOLS[2]!.name,
+        href: CALCULATOR_TOOLS[2]!.url,
+        icon: '🔢',
+        external: true,
+        cardClass:
+          'bg-cyan-50 border-cyan-200 hover:border-cyan-400 hover:bg-cyan-100/80 text-cyan-950',
+        iconClass: 'bg-cyan-500/15 text-cyan-700',
+      },
+    ],
   },
   {
-    name: CALCULATOR_TOOLS[1]!.name,
-    href: CALCULATOR_TOOLS[1]!.url,
-    icon: '🤖',
-    external: true,
-    cardClass:
-      'bg-indigo-50 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-100/80 text-indigo-950',
-    iconClass: 'bg-indigo-500/15 text-indigo-700',
-  },
-  {
-    name: CALCULATOR_TOOLS[2]!.name,
-    href: CALCULATOR_TOOLS[2]!.url,
-    icon: '🔢',
-    external: true,
-    cardClass: 'bg-cyan-50 border-cyan-200 hover:border-cyan-400 hover:bg-cyan-100/80 text-cyan-950',
-    iconClass: 'bg-cyan-500/15 text-cyan-700',
-  },
-  {
-    name: 'LaTeX / JSON / Shortcode',
-    href: '/cong-cu/bo-chuyen-doi',
-    icon: '🧰',
-    cardClass:
-      'bg-amber-50 border-amber-200 hover:border-amber-400 hover:bg-amber-100/80 text-amber-950',
-    iconClass: 'bg-amber-500/15 text-amber-700',
-  },
-  {
-    name: 'TikZ → SVG',
-    href: '/cong-cu/tikz2svg',
-    icon: '📐',
-    cardClass: 'bg-blue-50 border-blue-200 hover:border-blue-400 hover:bg-blue-100/80 text-blue-950',
-    iconClass: 'bg-blue-500/15 text-blue-700',
-  },
-  {
-    name: 'Sửa HTML đề Toán',
-    href: '/cong-cu/sua-html',
-    icon: '🌐',
-    cardClass:
-      'bg-emerald-50 border-emerald-200 hover:border-emerald-400 hover:bg-emerald-100/80 text-emerald-950',
-    iconClass: 'bg-emerald-500/15 text-emerald-700',
-  },
-  {
-    name: 'Kiểm tra LaTeX (KaTeX)',
-    href: '/cong-cu/latex',
-    icon: '∑',
-    cardClass:
-      'bg-violet-50 border-violet-200 hover:border-violet-400 hover:bg-violet-100/80 text-violet-950',
-    iconClass: 'bg-violet-500/15 text-violet-700',
-  },
-  {
-    name: 'JSON → PDF',
-    href: '/cong-cu/json-pdf/index.html',
-    icon: '📄',
-    external: true,
-    cardClass: 'bg-rose-50 border-rose-200 hover:border-rose-400 hover:bg-rose-100/80 text-rose-950',
-    iconClass: 'bg-rose-500/15 text-rose-700',
+    id: 'soan-thao-toan-de-thi',
+    title: 'Công cụ soạn thảo Toán và đề thi',
+    icon: '📝',
+    tools: [
+      {
+        name: 'JSON ↔ LaTeX',
+        href: '/cong-cu/json-latex',
+        icon: '🔄',
+        cardClass:
+          'bg-amber-50 border-amber-200 hover:border-amber-400 hover:bg-amber-100/80 text-amber-950',
+        iconClass: 'bg-amber-500/15 text-amber-700',
+      },
+      {
+        name: 'TikZ → SVG',
+        href: '/cong-cu/tikz2svg',
+        icon: '📐',
+        cardClass:
+          'bg-blue-50 border-blue-200 hover:border-blue-400 hover:bg-blue-100/80 text-blue-950',
+        iconClass: 'bg-blue-500/15 text-blue-700',
+      },
+      {
+        name: 'Sửa HTML đề Toán',
+        href: '/cong-cu/sua-html',
+        icon: '🌐',
+        cardClass:
+          'bg-emerald-50 border-emerald-200 hover:border-emerald-400 hover:bg-emerald-100/80 text-emerald-950',
+        iconClass: 'bg-emerald-500/15 text-emerald-700',
+      },
+      {
+        name: 'Kiểm tra LaTeX (KaTeX)',
+        href: '/cong-cu/latex',
+        icon: '∑',
+        cardClass:
+          'bg-violet-50 border-violet-200 hover:border-violet-400 hover:bg-violet-100/80 text-violet-950',
+        iconClass: 'bg-violet-500/15 text-violet-700',
+      },
+      {
+        name: 'JSON → PDF',
+        href: '/cong-cu/json-pdf/index.html',
+        icon: '📄',
+        external: true,
+        cardClass:
+          'bg-rose-50 border-rose-200 hover:border-rose-400 hover:bg-rose-100/80 text-rose-950',
+        iconClass: 'bg-rose-500/15 text-rose-700',
+      },
+    ],
   },
 ];
+
+const totalTools = TOOL_GROUPS.reduce((sum, group) => sum + group.tools.length, 0);
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   name: 'Công cụ Toán học Trực tuyến | TOAN1.COM',
   description:
-    'Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi Ex_TeX, TikZ sang SVG, kiểm tra JSON, Shortcode, sửa HTML đề Toán.',
+    'Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi JSON ↔ LaTeX Ex_TeX, TikZ sang SVG, kiểm tra JSON, sửa HTML đề Toán.',
   url: 'https://toan1.com/cong-cu/',
   inLanguage: 'vi',
   mainEntity: {
@@ -147,7 +180,7 @@ const jsonLd = {
 
 <BaseLayout
   title="Công cụ Toán học Trực tuyến — Vẽ đồ thị, Vẽ hình học 3D, Casio 580 vnx & Ex_TeX | TOAN1.COM"
-  description="Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi Ex_TeX, TikZ sang SVG, kiểm tra JSON, Shortcode, sửa HTML đề Toán."
+  description="Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi JSON ↔ LaTeX Ex_TeX, TikZ sang SVG, kiểm tra JSON, sửa HTML đề Toán."
   keywords={[
     'vẽ đồ thị hàm số',
     'vẽ hình học 3D',
@@ -168,29 +201,61 @@ const jsonLd = {
 >
   <section class="section" style="padding-top: 1.5rem;">
     <div class="container">
-      <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 class="m-0 text-xl font-extrabold text-ink sm:text-2xl">🧰 Công cụ Toán học</h1>
-        <span class="badge">{TOOL_CARDS.length} công cụ</span>
+        <span class="badge">{totalTools} công cụ</span>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+      <nav class="mb-6 flex flex-wrap gap-2" aria-label="Phân nhóm công cụ">
         {
-          TOOL_CARDS.map((tool) => (
+          TOOL_GROUPS.map((group) => (
             <a
-              href={tool.href}
-              target={tool.external ? '_blank' : undefined}
-              rel={tool.external ? 'noopener noreferrer' : undefined}
-              aria-label={tool.name}
-              class={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-4 text-center shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${tool.cardClass}`}
+              href={`#${group.id}`}
+              class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-ink-2 transition-colors hover:border-brand hover:text-brand sm:text-sm"
             >
-              <span
-                class={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl transition-transform duration-150 group-hover:scale-105 ${tool.iconClass}`}
-                aria-hidden="true"
-              >
-                {tool.icon}
-              </span>
-              <span class="text-sm font-bold leading-snug">{tool.name}</span>
+              <span aria-hidden="true">{group.icon}</span>
+              <span>{group.title}</span>
+              <span class="text-muted">({group.tools.length})</span>
             </a>
+          ))
+        }
+      </nav>
+
+      <div class="flex flex-col gap-8">
+        {
+          TOOL_GROUPS.map((group) => (
+            <section id={group.id} aria-labelledby={`${group.id}-heading`} class="scroll-mt-20">
+              <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
+                <h2
+                  id={`${group.id}-heading`}
+                  class="m-0 flex items-center gap-2 text-lg font-extrabold text-ink sm:text-xl"
+                >
+                  <span aria-hidden="true">{group.icon}</span>
+                  <span>{group.title}</span>
+                </h2>
+                <span class="badge">{group.tools.length} công cụ</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+                {group.tools.map((tool) => (
+                  <a
+                    href={tool.href}
+                    target={tool.external ? '_blank' : undefined}
+                    rel={tool.external ? 'noopener noreferrer' : undefined}
+                    aria-label={tool.name}
+                    class={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-4 text-center shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${tool.cardClass}`}
+                  >
+                    <span
+                      class={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl transition-transform duration-150 group-hover:scale-105 ${tool.iconClass}`}
+                      aria-hidden="true"
+                    >
+                      {tool.icon}
+                    </span>
+                    <span class="text-sm font-bold leading-snug">{tool.name}</span>
+                  </a>
+                ))}
+              </div>
+            </section>
           ))
         }
       </div>

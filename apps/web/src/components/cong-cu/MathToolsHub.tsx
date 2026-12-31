@@ -3,14 +3,9 @@ import {
   validateJsonContent,
   type QuizJsonValidationResult,
 } from '../../lib/cong-cu/quizJsonValidator';
-import {
-  generateQuizShortcode,
-  parseQuizShortcode,
-  type ToolQuizJson,
-} from '../../lib/cong-cu/wordpressShortcode';
 import ExTexConverter from './ExTexConverter';
 
-type ToolWorkbenchTab = 'ex_tex' | 'tikz' | 'json' | 'shortcode';
+type ToolWorkbenchTab = 'ex_tex' | 'json';
 
 const TABS: ReadonlyArray<{
   key: ToolWorkbenchTab;
@@ -21,24 +16,17 @@ const TABS: ReadonlyArray<{
 }> = [
   {
     key: 'ex_tex',
-    label: 'Ex_TeX',
-    icon: '📝',
+    label: 'JSON ↔ LaTeX',
+    icon: '🔄',
     active: 'bg-indigo-600 text-white shadow-md border border-indigo-600',
     inactive: 'bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-50',
   },
   {
     key: 'json',
-    label: 'JSON',
+    label: 'Kiểm tra JSON',
     icon: '📦',
     active: 'bg-amber-500 text-white shadow-md border border-amber-500',
     inactive: 'bg-white text-amber-700 border border-amber-200 hover:bg-amber-50',
-  },
-  {
-    key: 'shortcode',
-    label: 'Shortcode',
-    icon: '🧩',
-    active: 'bg-fuchsia-600 text-white shadow-md border border-fuchsia-600',
-    inactive: 'bg-white text-fuchsia-700 border border-fuchsia-200 hover:bg-fuchsia-50',
   },
 ];
 
@@ -49,7 +37,7 @@ function CopyButton({
   onCopied,
 }: {
   text: string;
-  color?: 'amber' | 'fuchsia' | 'gray';
+  color?: 'amber' | 'gray';
   label?: string;
   onCopied: (msg: string) => void;
 }) {
@@ -68,9 +56,7 @@ function CopyButton({
     ? 'bg-emerald-100 text-emerald-700 border-emerald-300 shadow-sm'
     : color === 'amber'
       ? 'bg-amber-100 text-amber-700 border-amber-200 hover:bg-amber-200'
-      : color === 'fuchsia'
-        ? 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200 hover:bg-fuchsia-200'
-        : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200';
+      : 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-200';
 
   return (
     <button
@@ -85,30 +71,16 @@ function CopyButton({
 }
 
 export function MathToolsHub() {
-  const [activeTab, setActiveTab] = useState<ToolWorkbenchTab>('json');
+  const [activeTab, setActiveTab] = useState<ToolWorkbenchTab>('ex_tex');
   const [jsonInput, setJsonInput] = useState('');
   const [jsonValidation, setJsonValidation] = useState<QuizJsonValidationResult | null>(null);
-  const [shortcodeOutput, setShortcodeOutput] = useState('');
-  const [error, setError] = useState('');
   const [copyToast, setCopyToast] = useState<string | null>(null);
 
   const jsonTextareaRef = useRef<HTMLTextAreaElement>(null);
-  const workbenchRef = useRef<HTMLElement>(null);
 
   const triggerCopyToast = (msg: string) => {
     setCopyToast(msg);
     setTimeout(() => setCopyToast(null), 3000);
-  };
-
-  const parseJson = (json: string): ToolQuizJson => {
-    try {
-      if (!json.trim()) throw new Error('Vui lòng nhập JSON.');
-      return JSON.parse(json) as ToolQuizJson;
-    } catch (err: unknown) {
-      throw new Error(`Lỗi cú pháp JSON: ${err instanceof Error ? err.message : String(err)}`, {
-        cause: err,
-      });
-    }
   };
 
   const handleValidateJson = () => {
@@ -132,55 +104,30 @@ export function MathToolsHub() {
     setJsonValidation(val);
   };
 
-  const convertJsonToShortcode = () => {
-    try {
-      const data = parseJson(jsonInput);
-      setShortcodeOutput(generateQuizShortcode(data));
-      setError('');
-      setActiveTab('shortcode');
-    } catch (err: unknown) {
-      setError(`Lỗi: ${err instanceof Error ? err.message : String(err)}`);
-      handleValidateJson();
-    }
-  };
-
-  const convertShortcodeToJson = () => {
-    try {
-      const data = parseQuizShortcode(shortcodeOutput);
-      setJsonInput(JSON.stringify(data, null, 2));
-      setError('');
-      setActiveTab('json');
-    } catch (err: unknown) {
-      setError(`Lỗi: ${err instanceof Error ? err.message : String(err)}`);
-    }
-  };
-
   return (
     <div className="cong-cu-hub flex flex-col gap-8">
-      {/* BLOCK A: Bộ công cụ Chuyển đổi & Soạn thảo trực tiếp (từ quizbank16/cong-cu) */}
       <section
-        ref={workbenchRef}
-        id="bo-chuyen-doi"
+        id="json-latex"
         className="panel overflow-hidden scroll-mt-20"
         aria-labelledby="workbench-title"
       >
         <div className="panel-bar">
           <div>
-            <h2
+            <h1
               id="workbench-title"
               className="m-0 text-base font-bold text-white sm:text-lg"
               style={{ fontFamily: 'var(--font-sans)' }}
             >
-              🧰 Bộ công cụ Chuyển đổi &amp; Soạn thảo Toán học
-            </h2>
+              🔄 JSON ↔ LaTeX
+            </h1>
           </div>
           <span className="badge">Chạy trực tiếp trên trình duyệt</span>
         </div>
 
         <div className="p-4 sm:p-6 bg-slate-50/70">
           <p className="text-sm text-ink-2 mb-4">
-            Chuyển đổi qua lại giữa <strong>LaTeX Ex_TeX</strong>, <strong>JSON Quiz Bank</strong>{' '}
-            và <strong>WordPress Shortcode</strong>. Muốn sửa HTML đề Toán hãy mở{' '}
+            Chuyển đổi qua lại giữa <strong>JSON Quiz Bank</strong> và <strong>LaTeX Ex_TeX</strong>
+            , kèm công cụ kiểm tra cú pháp JSON. Muốn sửa HTML đề Toán hãy mở{' '}
             <a href="/cong-cu/sua-html" className="text-emerald-700 underline">
               trang Sửa HTML riêng
             </a>
@@ -191,22 +138,10 @@ export function MathToolsHub() {
             .
           </p>
 
-          {error && (
-            <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-5 rounded-r shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">⚠️</span>
-                <div>
-                  <p className="font-bold m-0">Có lỗi xảy ra</p>
-                  <p className="text-sm m-0">{error}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
           <div
             className="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-4"
             role="tablist"
-            aria-label="Công cụ chuyển đổi"
+            aria-label="Công cụ JSON và LaTeX"
           >
             {TABS.map((tab) => (
               <button
@@ -214,10 +149,7 @@ export function MathToolsHub() {
                 type="button"
                 role="tab"
                 aria-selected={activeTab === tab.key}
-                onClick={() => {
-                  setActiveTab(tab.key);
-                  setError('');
-                }}
+                onClick={() => setActiveTab(tab.key)}
                 className={`px-4 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 transition-all cursor-pointer ${
                   activeTab === tab.key ? tab.active : tab.inactive
                 }`}
@@ -228,20 +160,22 @@ export function MathToolsHub() {
             ))}
           </div>
 
+          {activeTab === 'ex_tex' && <ExTexConverter />}
+
           {activeTab === 'json' && (
             <div className="bg-white rounded-xl shadow-lg border-t-4 border-amber-500 overflow-hidden">
               <div className="bg-gradient-to-r from-amber-50 to-white px-6 py-4 border-b border-amber-100 flex flex-wrap justify-between items-center gap-3">
                 <div className="flex items-center gap-3">
                   <span className="p-2 bg-amber-100 rounded-lg text-2xl">📦</span>
                   <div>
-                    <h3
+                    <h2
                       className="text-lg font-bold text-amber-800 m-0"
                       style={{ fontFamily: 'var(--font-sans)' }}
                     >
                       JSON Quiz Bank &amp; Validator
-                    </h3>
+                    </h2>
                     <p className="text-xs text-amber-600 m-0">
-                      Kiểm tra cú pháp JSON, thống kê MCQ/MSQ/SA/TL và chuyển sang Shortcode
+                      Kiểm tra cú pháp JSON và thống kê MCQ/MSQ/SA/TL
                     </p>
                   </div>
                 </div>
@@ -293,14 +227,6 @@ export function MathToolsHub() {
                     className="flex-1 min-w-[160px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-lg shadow transition-colors flex justify-center items-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     <span>🔍 Kiểm tra JSON</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={convertJsonToShortcode}
-                    disabled={!jsonInput.trim()}
-                    className="flex-1 min-w-[150px] bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-2.5 px-4 rounded-lg shadow transition-colors flex justify-center items-center gap-2 disabled:opacity-50 cursor-pointer"
-                  >
-                    <span>JSON ➜ Shortcode</span>
                   </button>
                 </div>
 
@@ -405,63 +331,6 @@ export function MathToolsHub() {
               </div>
             </div>
           )}
-
-          {activeTab === 'shortcode' && (
-            <div className="bg-white rounded-xl shadow-lg border-t-4 border-fuchsia-500 overflow-hidden">
-              <div className="bg-gradient-to-r from-fuchsia-50 to-white px-6 py-4 border-b border-fuchsia-100 flex flex-wrap justify-between items-center gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="p-2 bg-fuchsia-100 rounded-lg text-2xl">🧩</span>
-                  <div>
-                    <h3
-                      className="text-lg font-bold text-fuchsia-800 m-0"
-                      style={{ fontFamily: 'var(--font-sans)' }}
-                    >
-                      WordPress Shortcode
-                    </h3>
-                    <p className="text-xs text-fuchsia-600 m-0">
-                      Chuyển đổi qua lại giữa Shortcode bài thi WordPress và JSON
-                    </p>
-                  </div>
-                </div>
-                <CopyButton
-                  text={shortcodeOutput}
-                  color="fuchsia"
-                  label="Copy Shortcode"
-                  onCopied={triggerCopyToast}
-                />
-              </div>
-
-              <div className="p-6 bg-fuchsia-50/30">
-                <div className="mb-3 px-3.5 py-2.5 bg-fuchsia-50/90 border border-fuchsia-200 rounded-lg text-xs text-fuchsia-900 flex items-start gap-2.5 shadow-xs">
-                  <span className="text-base leading-none mt-0.5">💡</span>
-                  <div className="leading-relaxed">
-                    <strong>Định dạng tối ưu WordPress:</strong> Giữ nguyên các thẻ hình ảnh{' '}
-                    <code>&lt;img ... /&gt;</code> và bảng <code>&lt;table&gt;</code>; công thức
-                    LaTeX tự động giữ <strong>2 dấu gạch chéo</strong> (<code>\\frac12</code>,{' '}
-                    <code>\\sqrt</code>...); các ký tự đặc biệt ngoài thẻ được mã hóa HTML an toàn.
-                  </div>
-                </div>
-                <textarea
-                  className="w-full h-56 p-4 border border-fuchsia-200 rounded-xl font-mono text-sm focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 outline-none resize-y bg-white text-slate-700 shadow-inner"
-                  value={shortcodeOutput}
-                  onChange={(e) => setShortcodeOutput(e.target.value)}
-                  placeholder="[quiz_set]..."
-                />
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={convertShortcodeToJson}
-                    disabled={!shortcodeOutput.trim()}
-                    className="flex-1 min-w-[160px] bg-white border border-fuchsia-300 text-fuchsia-700 hover:bg-fuchsia-50 font-semibold py-2 px-4 rounded-lg shadow-sm transition-colors flex justify-center items-center gap-2 disabled:opacity-50 cursor-pointer"
-                  >
-                    <span>Shortcode ➜ JSON</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'ex_tex' && <ExTexConverter />}
         </div>
       </section>
 

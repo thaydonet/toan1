@@ -110,7 +110,7 @@ export function getSitemapEntries(
     '/cong-cu/khao-sat-ham-trung-phuong/',
     '/cong-cu/khao-sat-ham-nhat-bien/',
     '/cong-cu/khao-sat-ham-bac-2-bac-1/',
-    '/cong-cu/bo-chuyen-doi/',
+    '/cong-cu/json-latex/',
     '/cong-cu/tikz2svg/',
     '/cong-cu/sua-html/',
     '/cong-cu/latex/',
@@ -225,7 +225,7 @@ export function getRssItems(origin = SITE_ORIGIN, buildDate = new Date()): RssFe
       title: 'Kho Công cụ Toán học Trực tuyến — Ex_TeX, TikZ, Casio 580 & Word',
       link: toAbsoluteUrl('/cong-cu/', origin),
       description:
-        'Chuyển đổi LaTeX Ex_TeX, TikZ sang SVG, kiểm tra JSON, Shortcode, sửa HTML đề Toán và bộ công cụ từ tool.lop12.com.',
+        'Chuyển đổi JSON ↔ LaTeX Ex_TeX, TikZ sang SVG, kiểm tra JSON, sửa HTML đề Toán và bộ công cụ từ tool.lop12.com.',
       category: 'Công cụ',
       pubDate,
     },
