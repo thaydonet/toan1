@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { sanitizeQuestionHtml } from '../../lib/exam/sanitizeQuestionHtml';
+import { normalizeInlineLimitOperators } from '../../lib/katexHelpers';
 import './examMathContent.css';
 
 interface ExamMathContentProps {
@@ -55,7 +56,7 @@ export function renderRichMathHtml(rawText: string): string {
 
     let rendered: string;
     try {
-      rendered = katex.renderToString(mathBody, {
+      rendered = katex.renderToString(normalizeInlineLimitOperators(mathBody, matched.display), {
         displayMode: matched.display,
         throwOnError: false,
         strict: false,

@@ -8,6 +8,7 @@ import { ClipboardCheck, Download, Eye, RefreshCw, Trash2 } from 'lucide-react';
 import { apiRequest } from '../../lib/api-client';
 import {
   buildResultsCsv,
+  buildResultsCsvFilename,
   formatDurationMinSec,
   formatVietnamDateTime,
 } from '../../lib/exam/formatters';
@@ -163,11 +164,13 @@ export function TeacherResultsTab() {
 
   const handleExportCsv = () => {
     const csv = buildResultsCsv(filtered);
+    const selectedExamTitle =
+      examFilter !== 'all' ? exams.find((ex) => ex.id === examFilter)?.title : undefined;
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ket-qua-thi-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = buildResultsCsvFilename({ selectedExamTitle, rows: filtered });
     a.click();
     URL.revokeObjectURL(url);
   };

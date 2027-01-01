@@ -2,13 +2,26 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CALCULATOR_TOOLS } from '../../lib/cong-cu/calculatorTools';
 
+type ToolTone =
+  | 'teal'
+  | 'sky'
+  | 'orange'
+  | 'lime'
+  | 'fuchsia'
+  | 'indigo'
+  | 'cyan'
+  | 'amber'
+  | 'blue'
+  | 'emerald'
+  | 'violet'
+  | 'rose';
+
 interface ToolCardItem {
   name: string;
   href: string;
   icon: string;
   external?: boolean;
-  cardClass: string;
-  iconClass: string;
+  tone: ToolTone;
 }
 
 interface ToolGroup {
@@ -28,47 +41,37 @@ const TOOL_GROUPS: readonly ToolGroup[] = [
         name: 'Vẽ đồ thị hàm số',
         href: '/cong-cu/ve-do-thi',
         icon: '📈',
-        cardClass:
-          'bg-teal-50 border-teal-200 hover:border-teal-400 hover:bg-teal-100/80 text-teal-950',
-        iconClass: 'bg-teal-500/15 text-teal-700',
+        tone: 'teal',
       },
       {
         name: 'Vẽ hình học 3D (Toán 11)',
         href: '/cong-cu/ve-hinh-hoc-3d',
         icon: '🧊',
-        cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
-        iconClass: 'bg-sky-500/15 text-sky-700',
+        tone: 'sky',
       },
       {
         name: 'Khảo sát hàm số bậc ba',
         href: '/cong-cu/khao-sat-ham-bac-ba',
         icon: '📊',
-        cardClass:
-          'bg-orange-50 border-orange-200 hover:border-orange-400 hover:bg-orange-100/80 text-orange-950',
-        iconClass: 'bg-orange-500/15 text-orange-700',
+        tone: 'orange',
       },
       {
         name: 'Khảo sát hàm số trùng phương',
         href: '/cong-cu/khao-sat-ham-trung-phuong',
         icon: '🌊',
-        cardClass:
-          'bg-lime-50 border-lime-200 hover:border-lime-400 hover:bg-lime-100/80 text-lime-950',
-        iconClass: 'bg-lime-500/15 text-lime-700',
+        tone: 'lime',
       },
       {
         name: 'Khảo sát hàm số nhất biến',
         href: '/cong-cu/khao-sat-ham-nhat-bien',
         icon: '📉',
-        cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
-        iconClass: 'bg-sky-500/15 text-sky-700',
+        tone: 'sky',
       },
       {
         name: 'Khảo sát hàm phân thức b2/b1',
         href: '/cong-cu/khao-sat-ham-bac-2-bac-1',
         icon: '📐',
-        cardClass:
-          'bg-fuchsia-50 border-fuchsia-200 hover:border-fuchsia-400 hover:bg-fuchsia-100/80 text-fuchsia-950',
-        iconClass: 'bg-fuchsia-500/15 text-fuchsia-700',
+        tone: 'fuchsia',
       },
     ],
   },
@@ -82,26 +85,21 @@ const TOOL_GROUPS: readonly ToolGroup[] = [
         href: CALCULATOR_TOOLS[0]!.url,
         icon: '🧮',
         external: true,
-        cardClass: 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:bg-sky-100/80 text-sky-950',
-        iconClass: 'bg-sky-500/15 text-sky-700',
+        tone: 'sky',
       },
       {
         name: CALCULATOR_TOOLS[1]!.name,
         href: CALCULATOR_TOOLS[1]!.url,
         icon: '🤖',
         external: true,
-        cardClass:
-          'bg-indigo-50 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-100/80 text-indigo-950',
-        iconClass: 'bg-indigo-500/15 text-indigo-700',
+        tone: 'indigo',
       },
       {
         name: CALCULATOR_TOOLS[2]!.name,
         href: CALCULATOR_TOOLS[2]!.url,
         icon: '🔢',
         external: true,
-        cardClass:
-          'bg-cyan-50 border-cyan-200 hover:border-cyan-400 hover:bg-cyan-100/80 text-cyan-950',
-        iconClass: 'bg-cyan-500/15 text-cyan-700',
+        tone: 'cyan',
       },
     ],
   },
@@ -114,42 +112,32 @@ const TOOL_GROUPS: readonly ToolGroup[] = [
         name: 'JSON ↔ LaTeX',
         href: '/cong-cu/json-latex',
         icon: '🔄',
-        cardClass:
-          'bg-amber-50 border-amber-200 hover:border-amber-400 hover:bg-amber-100/80 text-amber-950',
-        iconClass: 'bg-amber-500/15 text-amber-700',
+        tone: 'amber',
       },
       {
         name: 'TikZ → SVG',
         href: '/cong-cu/tikz2svg',
         icon: '📐',
-        cardClass:
-          'bg-blue-50 border-blue-200 hover:border-blue-400 hover:bg-blue-100/80 text-blue-950',
-        iconClass: 'bg-blue-500/15 text-blue-700',
+        tone: 'blue',
       },
       {
         name: 'Sửa HTML đề Toán',
         href: '/cong-cu/sua-html',
         icon: '🌐',
-        cardClass:
-          'bg-emerald-50 border-emerald-200 hover:border-emerald-400 hover:bg-emerald-100/80 text-emerald-950',
-        iconClass: 'bg-emerald-500/15 text-emerald-700',
+        tone: 'emerald',
       },
       {
         name: 'Kiểm tra LaTeX (KaTeX)',
         href: '/cong-cu/latex',
         icon: '∑',
-        cardClass:
-          'bg-violet-50 border-violet-200 hover:border-violet-400 hover:bg-violet-100/80 text-violet-950',
-        iconClass: 'bg-violet-500/15 text-violet-700',
+        tone: 'violet',
       },
       {
-        name: 'JSON → PDF',
+        name: 'JSON → PDF / Word',
         href: '/cong-cu/json-pdf/index.html',
         icon: '📄',
         external: true,
-        cardClass:
-          'bg-rose-50 border-rose-200 hover:border-rose-400 hover:bg-rose-100/80 text-rose-950',
-        iconClass: 'bg-rose-500/15 text-rose-700',
+        tone: 'rose',
       },
     ],
   },
@@ -162,7 +150,7 @@ const jsonLd = {
   '@type': 'CollectionPage',
   name: 'Công cụ Toán học Trực tuyến | TOAN1.COM',
   description:
-    'Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi JSON ↔ LaTeX Ex_TeX, TikZ sang SVG, kiểm tra JSON, sửa HTML đề Toán.',
+    'Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi JSON ↔ LaTeX Ex_TeX, JSON sang PDF & Word (Equation/MathType), TikZ sang SVG, kiểm tra JSON, sửa HTML đề Toán.',
   url: 'https://toan1.com/cong-cu/',
   inLanguage: 'vi',
   mainEntity: {
@@ -180,7 +168,7 @@ const jsonLd = {
 
 <BaseLayout
   title="Công cụ Toán học Trực tuyến — Vẽ đồ thị, Vẽ hình học 3D, Casio 580 vnx & Ex_TeX | TOAN1.COM"
-  description="Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi JSON ↔ LaTeX Ex_TeX, TikZ sang SVG, kiểm tra JSON, sửa HTML đề Toán."
+  description="Kho công cụ Toán học miễn phí: vẽ đồ thị hàm số chuẩn TikZ/SGK tải PNG nét cao, vẽ hình học 3D và hình học không gian Toán 11, khảo sát hàm số bậc ba, trùng phương, nhất biến, phân thức b2/b1 Toán 12 in PDF, máy tính Casio 580 vnx, Casio 888gpt, Vinacal 680, chuyển đổi JSON ↔ LaTeX Ex_TeX, JSON sang PDF & Word (Equation/MathType), TikZ sang SVG, kiểm tra JSON, sửa HTML đề Toán."
   keywords={[
     'vẽ đồ thị hàm số',
     'vẽ hình học 3D',
@@ -199,10 +187,10 @@ const jsonLd = {
   canonicalPath="/cong-cu/"
   jsonLd={jsonLd}
 >
-  <section class="section" style="padding-top: 1.5rem;">
+  <section class="section cong-cu-page" style="padding-top: 1.5rem;">
     <div class="container">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 class="m-0 text-xl font-extrabold text-ink sm:text-2xl">🧰 Công cụ Toán học</h1>
+        <h1 class="cong-cu-title m-0 text-xl font-extrabold sm:text-2xl">🧰 Công cụ Toán học</h1>
         <span class="badge">{totalTools} công cụ</span>
       </div>
 
@@ -211,11 +199,11 @@ const jsonLd = {
           TOOL_GROUPS.map((group) => (
             <a
               href={`#${group.id}`}
-              class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-ink-2 transition-colors hover:border-brand hover:text-brand sm:text-sm"
+              class="cong-cu-pill inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors sm:text-sm"
             >
               <span aria-hidden="true">{group.icon}</span>
               <span>{group.title}</span>
-              <span class="text-muted">({group.tools.length})</span>
+              <span class="cong-cu-pill__count">({group.tools.length})</span>
             </a>
           ))
         }
@@ -225,10 +213,10 @@ const jsonLd = {
         {
           TOOL_GROUPS.map((group) => (
             <section id={group.id} aria-labelledby={`${group.id}-heading`} class="scroll-mt-20">
-              <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
+              <div class="cong-cu-group-head mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
                 <h2
                   id={`${group.id}-heading`}
-                  class="m-0 flex items-center gap-2 text-lg font-extrabold text-ink sm:text-xl"
+                  class="cong-cu-title m-0 flex items-center gap-2 text-lg font-extrabold sm:text-xl"
                 >
                   <span aria-hidden="true">{group.icon}</span>
                   <span>{group.title}</span>
@@ -243,10 +231,10 @@ const jsonLd = {
                     target={tool.external ? '_blank' : undefined}
                     rel={tool.external ? 'noopener noreferrer' : undefined}
                     aria-label={tool.name}
-                    class={`group flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-4 text-center shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${tool.cardClass}`}
+                    class={`cong-cu-card cong-cu-card--${tool.tone} group flex flex-col items-center justify-center gap-2.5 rounded-2xl border p-4 text-center shadow-2xs transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md`}
                   >
                     <span
-                      class={`flex h-12 w-12 items-center justify-center rounded-xl text-2xl transition-transform duration-150 group-hover:scale-105 ${tool.iconClass}`}
+                      class="cong-cu-card__icon flex h-12 w-12 items-center justify-center rounded-xl text-2xl transition-transform duration-150 group-hover:scale-105"
                       aria-hidden="true"
                     >
                       {tool.icon}
@@ -261,4 +249,290 @@ const jsonLd = {
       </div>
     </div>
   </section>
+
+  <style is:global>
+    .cong-cu-title {
+      color: var(--text);
+    }
+
+    .cong-cu-group-head {
+      border-color: var(--border);
+    }
+
+    .cong-cu-pill {
+      background-color: var(--surface);
+      border-color: var(--border);
+      color: var(--text-2);
+    }
+
+    .cong-cu-pill:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .cong-cu-pill__count {
+      color: var(--text-muted);
+    }
+
+    .cong-cu-card {
+      background-color: var(--cc-bg);
+      border-color: var(--cc-border);
+      color: var(--cc-text);
+    }
+
+    .cong-cu-card:hover {
+      background-color: var(--cc-hover-bg);
+      border-color: var(--cc-hover-border);
+    }
+
+    .cong-cu-card__icon {
+      background-color: var(--cc-icon-bg);
+      color: var(--cc-icon-color);
+    }
+
+    .cong-cu-card--teal {
+      --cc-bg: #f0fdfa;
+      --cc-border: #99f6e4;
+      --cc-hover-bg: rgba(204, 251, 241, 0.8);
+      --cc-hover-border: #2dd4bf;
+      --cc-text: #042f2e;
+      --cc-icon-bg: rgba(20, 184, 166, 0.15);
+      --cc-icon-color: #0f766e;
+    }
+
+    .cong-cu-card--sky {
+      --cc-bg: #f0f9ff;
+      --cc-border: #bae6fd;
+      --cc-hover-bg: rgba(224, 242, 254, 0.8);
+      --cc-hover-border: #38bdf8;
+      --cc-text: #082f49;
+      --cc-icon-bg: rgba(14, 165, 233, 0.15);
+      --cc-icon-color: #0369a1;
+    }
+
+    .cong-cu-card--orange {
+      --cc-bg: #fff7ed;
+      --cc-border: #fed7aa;
+      --cc-hover-bg: rgba(255, 237, 213, 0.8);
+      --cc-hover-border: #fb923c;
+      --cc-text: #431407;
+      --cc-icon-bg: rgba(249, 115, 22, 0.15);
+      --cc-icon-color: #c2410c;
+    }
+
+    .cong-cu-card--lime {
+      --cc-bg: #f7fee7;
+      --cc-border: #d9f99d;
+      --cc-hover-bg: rgba(236, 252, 203, 0.8);
+      --cc-hover-border: #a3e635;
+      --cc-text: #1a2e05;
+      --cc-icon-bg: rgba(132, 204, 22, 0.15);
+      --cc-icon-color: #4d7c0f;
+    }
+
+    .cong-cu-card--fuchsia {
+      --cc-bg: #fdf4ff;
+      --cc-border: #f5d0fe;
+      --cc-hover-bg: rgba(250, 232, 255, 0.8);
+      --cc-hover-border: #e879f9;
+      --cc-text: #4a044e;
+      --cc-icon-bg: rgba(217, 70, 239, 0.15);
+      --cc-icon-color: #a21caf;
+    }
+
+    .cong-cu-card--indigo {
+      --cc-bg: #eef2ff;
+      --cc-border: #c7d2fe;
+      --cc-hover-bg: rgba(224, 231, 255, 0.8);
+      --cc-hover-border: #818cf8;
+      --cc-text: #1e1b4b;
+      --cc-icon-bg: rgba(99, 102, 241, 0.15);
+      --cc-icon-color: #4338ca;
+    }
+
+    .cong-cu-card--cyan {
+      --cc-bg: #ecfeff;
+      --cc-border: #a5f3fc;
+      --cc-hover-bg: rgba(207, 250, 254, 0.8);
+      --cc-hover-border: #22d3ee;
+      --cc-text: #083344;
+      --cc-icon-bg: rgba(6, 182, 212, 0.15);
+      --cc-icon-color: #0e7490;
+    }
+
+    .cong-cu-card--amber {
+      --cc-bg: #fffbeb;
+      --cc-border: #fde68a;
+      --cc-hover-bg: rgba(254, 243, 199, 0.8);
+      --cc-hover-border: #fbbf24;
+      --cc-text: #451a03;
+      --cc-icon-bg: rgba(245, 158, 11, 0.15);
+      --cc-icon-color: #b45309;
+    }
+
+    .cong-cu-card--blue {
+      --cc-bg: #eff6ff;
+      --cc-border: #bfdbfe;
+      --cc-hover-bg: rgba(219, 234, 254, 0.8);
+      --cc-hover-border: #60a5fa;
+      --cc-text: #172554;
+      --cc-icon-bg: rgba(59, 130, 246, 0.15);
+      --cc-icon-color: #1d4ed8;
+    }
+
+    .cong-cu-card--emerald {
+      --cc-bg: #ecfdf5;
+      --cc-border: #a7f3d0;
+      --cc-hover-bg: rgba(209, 250, 229, 0.8);
+      --cc-hover-border: #34d399;
+      --cc-text: #022c22;
+      --cc-icon-bg: rgba(16, 185, 129, 0.15);
+      --cc-icon-color: #047857;
+    }
+
+    .cong-cu-card--violet {
+      --cc-bg: #f5f3ff;
+      --cc-border: #ddd6fe;
+      --cc-hover-bg: rgba(237, 233, 254, 0.8);
+      --cc-hover-border: #a78bfa;
+      --cc-text: #2e1065;
+      --cc-icon-bg: rgba(139, 92, 246, 0.15);
+      --cc-icon-color: #6d28d9;
+    }
+
+    .cong-cu-card--rose {
+      --cc-bg: #fff1f2;
+      --cc-border: #fecdd3;
+      --cc-hover-bg: rgba(255, 228, 230, 0.8);
+      --cc-hover-border: #fb7185;
+      --cc-text: #4c0519;
+      --cc-icon-bg: rgba(244, 63, 94, 0.15);
+      --cc-icon-color: #be123c;
+    }
+
+    :root[data-theme='dark'] .cong-cu-pill:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--teal {
+      --cc-bg: #102a29;
+      --cc-border: #1f5954;
+      --cc-hover-bg: #153836;
+      --cc-hover-border: #2dd4bf;
+      --cc-text: #ccfbf1;
+      --cc-icon-bg: rgba(45, 212, 191, 0.18);
+      --cc-icon-color: #5eead4;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--sky {
+      --cc-bg: #102536;
+      --cc-border: #1e4f73;
+      --cc-hover-bg: #153249;
+      --cc-hover-border: #38bdf8;
+      --cc-text: #e0f2fe;
+      --cc-icon-bg: rgba(56, 189, 248, 0.18);
+      --cc-icon-color: #7dd3fc;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--orange {
+      --cc-bg: #2d1c12;
+      --cc-border: #7c3c18;
+      --cc-hover-bg: #3d2517;
+      --cc-hover-border: #fb923c;
+      --cc-text: #ffedd5;
+      --cc-icon-bg: rgba(251, 146, 60, 0.18);
+      --cc-icon-color: #fdba74;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--lime {
+      --cc-bg: #1c2912;
+      --cc-border: #44661d;
+      --cc-hover-bg: #253717;
+      --cc-hover-border: #a3e635;
+      --cc-text: #ecfccb;
+      --cc-icon-bg: rgba(163, 230, 53, 0.18);
+      --cc-icon-color: #bef264;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--fuchsia {
+      --cc-bg: #2e1633;
+      --cc-border: #702678;
+      --cc-hover-bg: #3e1e45;
+      --cc-hover-border: #e879f9;
+      --cc-text: #fae8ff;
+      --cc-icon-bg: rgba(232, 121, 249, 0.18);
+      --cc-icon-color: #f0abfc;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--indigo {
+      --cc-bg: #1b1e3b;
+      --cc-border: #3e458c;
+      --cc-hover-bg: #252952;
+      --cc-hover-border: #818cf8;
+      --cc-text: #e0e7ff;
+      --cc-icon-bg: rgba(129, 140, 248, 0.18);
+      --cc-icon-color: #a5b4fc;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--cyan {
+      --cc-bg: #0f2a33;
+      --cc-border: #1b596b;
+      --cc-hover-bg: #143845;
+      --cc-hover-border: #22d3ee;
+      --cc-text: #cffafe;
+      --cc-icon-bg: rgba(34, 211, 238, 0.18);
+      --cc-icon-color: #67e8f9;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--amber {
+      --cc-bg: #2d2210;
+      --cc-border: #755117;
+      --cc-hover-bg: #3d2e14;
+      --cc-hover-border: #fbbf24;
+      --cc-text: #fef3c7;
+      --cc-icon-bg: rgba(251, 191, 36, 0.18);
+      --cc-icon-color: #fcd34d;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--blue {
+      --cc-bg: #13223b;
+      --cc-border: #254b85;
+      --cc-hover-bg: #1a2f52;
+      --cc-hover-border: #60a5fa;
+      --cc-text: #dbeafe;
+      --cc-icon-bg: rgba(96, 165, 250, 0.18);
+      --cc-icon-color: #93c5fd;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--emerald {
+      --cc-bg: #102a20;
+      --cc-border: #1b5e43;
+      --cc-hover-bg: #153a2c;
+      --cc-hover-border: #34d399;
+      --cc-text: #d1fae5;
+      --cc-icon-bg: rgba(52, 211, 153, 0.18);
+      --cc-icon-color: #6ee7b7;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--violet {
+      --cc-bg: #211938;
+      --cc-border: #4f3585;
+      --cc-hover-bg: #2e224d;
+      --cc-hover-border: #a78bfa;
+      --cc-text: #ede9fe;
+      --cc-icon-bg: rgba(167, 139, 250, 0.18);
+      --cc-icon-color: #c4b5fd;
+    }
+
+    :root[data-theme='dark'] .cong-cu-card--rose {
+      --cc-bg: #301520;
+      --cc-border: #7a2642;
+      --cc-hover-bg: #401c2b;
+      --cc-hover-border: #fb7185;
+      --cc-text: #ffe4e6;
+      --cc-icon-bg: rgba(251, 113, 133, 0.18);
+      --cc-icon-color: #fda4af;
+    }
+  </style>
 </BaseLayout>

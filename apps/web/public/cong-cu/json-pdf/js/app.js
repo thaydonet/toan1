@@ -61,6 +61,38 @@
     return document.getElementById(id);
   }
 
+  const WORD_MATH_HINTS = {
+    equation: "Xuất công thức Equation gốc của Word (OMML), sửa trực tiếp không cần cài thêm.",
+    mathtype: "Xuất công thức MathType OLE (MTEF v5) nhúng trực tiếp — mở Word hiển thị ngay, nhấp đúp sửa bằng MathType."
+  };
+
+  function getWordMathMode() {
+    const checked = document.querySelector('input[name="wordMathMode"]:checked');
+    if (checked && checked.value === "mathtype") return "mathtype";
+    return "equation";
+  }
+
+  function setWordMathMode(mode, shouldSave = true) {
+    const normalized = mode === "mathtype" ? "mathtype" : "equation";
+    document.querySelectorAll('input[name="wordMathMode"]').forEach(radio => {
+      radio.checked = radio.value === normalized;
+    });
+    document.querySelectorAll(".word-math-option").forEach(lbl => {
+      lbl.classList.toggle("active", lbl.dataset.mathMode === normalized);
+    });
+    const batchSel = $("selBatchWordMathMode");
+    if (batchSel && batchSel.value !== normalized) {
+      batchSel.value = normalized;
+    }
+    const hint = $("wordMathHint");
+    if (hint) {
+      hint.textContent = WORD_MATH_HINTS[normalized];
+    }
+    if (shouldSave) {
+      ns.store.saveSettings(readConfig());
+    }
+  }
+
   function readConfig() {
     return {
       theme: ns.state.theme,
@@ -86,7 +118,8 @@
       accentColor: $("inAccentColor").value,
       pageBorder: $("selPageBorder").value,
       fillQuestion: $("selFillQuestion").value,
-      fillPart: $("chkFillPart").checked
+      fillPart: $("chkFillPart").checked,
+      wordMathMode: getWordMathMode()
     };
   }
 
@@ -386,6 +419,12 @@
         c.classList.toggle("active", c.dataset.val === saved.theme);
       });
     }
+
+    if (saved.wordMathMode) {
+      setWordMathMode(saved.wordMathMode, false);
+    } else {
+      setWordMathMode("equation", false);
+    }
   }
 
   function bindTabs() {
@@ -630,6 +669,77 @@
     }
   }
 
+  async function runSingleWordExport() {
+    if (!ns.state.resolvedQuestions || !ns.state.resolvedQuestions.length) {
+      showStatus("Chưa có dữ liệu câu hỏi để xuất Word.", "err");
+      return;
+    }
+    if (!ns.word || typeof ns.word.exportCurrentExamToWord !== "function") {
+      showStatus("Mô-đun xuất Word chưa sẵn sàng. Vui lòng tải lại trang.", "err");
+      return;
+    }
+
+    const btn = $("btnExportWord");
+    const origText = btn ? btn.innerHTML : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Đang tạo Word...";
+    }
+
+    try {
+      const cfg = readConfig();
+      const result = await ns.word.exportCurrentExamToWord(ns.state.resolvedQuestions, cfg);
+      const extraTip = result.wordMathMode === "mathtype"
+        ? " — Công thức MathType OLE (MTEF v5) đã nhúng sẵn, nhấp đúp trong Word để sửa bằng MathType."
+        : " — Công thức Equation (OMML) đã nhúng sẵn, sửa trực tiếp trong Word.";
+      showStatus(`Đã xuất file "${result.filename}"${extraTip}`, "ok");
+    } catch (err) {
+      showStatus(`Lỗi khi xuất Word: ${err && err.message ? err.message : String(err)}`, "err");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+      }
+    }
+  }
+
+  async function runBatchWordExport(mode) {
+    if (ns.state.isBatchExporting) return;
+    if (!ns.state.currentData || !Array.isArray(ns.state.currentData.questions) || !ns.state.currentData.questions.length) {
+      showBatchStatus("Chưa có dữ liệu câu hỏi để xuất Word.", "err");
+      return;
+    }
+    if (!ns.word || typeof ns.word.exportBatchExamsToWord !== "function") {
+      showBatchStatus("Mô-đun xuất Word chưa sẵn sàng.", "err");
+      return;
+    }
+
+    const btnStu = $("btnBatchExportWordStudent");
+    const btnSol = $("btnBatchExportWordSolution");
+    const targetBtn = mode === "solution" ? btnSol : btnStu;
+    const origLabel = targetBtn ? targetBtn.innerHTML : "";
+
+    if (btnStu) btnStu.disabled = true;
+    if (btnSol) btnSol.disabled = true;
+    if (targetBtn) targetBtn.innerHTML = "⏳ Đang tạo...";
+
+    try {
+      const variants = getOrCreateBatchVariants(false);
+      const cfg = readConfig();
+      const result = await ns.word.exportBatchExamsToWord(variants, cfg, mode);
+      const extraTip = result.wordMathMode === "mathtype"
+        ? " Công thức MathType OLE (MTEF v5) đã nhúng sẵn, nhấp đúp trong Word để sửa bằng MathType."
+        : " Công thức Equation (OMML) chỉnh sửa trực tiếp trong Word.";
+      showBatchStatus(`Đã tải "${result.filename}" (${result.count} mã đề).${extraTip}`, "ok");
+    } catch (err) {
+      showBatchStatus(`Lỗi khi xuất Word bộ đề: ${err && err.message ? err.message : String(err)}`, "err");
+    } finally {
+      if (btnStu) btnStu.disabled = false;
+      if (btnSol) btnSol.disabled = false;
+      if (targetBtn) targetBtn.innerHTML = origLabel;
+    }
+  }
+
   function bindBatchModal() {
     $("btnShuffle").addEventListener("click", openBatchModal);
     $("btnCloseBatchModal").addEventListener("click", closeBatchModal);
@@ -658,6 +768,11 @@
     $("btnBatchPrintStudent").addEventListener("click", () => runBatchVectorPrint("student"));
     $("btnBatchPrintSolution").addEventListener("click", () => runBatchVectorPrint("solution"));
     $("btnBatchDownloadExcel").addEventListener("click", runBatchExcelDownload);
+    $("btnBatchExportWordStudent").addEventListener("click", () => runBatchWordExport("student"));
+    $("btnBatchExportWordSolution").addEventListener("click", () => runBatchWordExport("solution"));
+    $("selBatchWordMathMode").addEventListener("change", (e) => {
+      setWordMathMode(e.target.value, true);
+    });
     $("btnBatchReshuffle").addEventListener("click", () => {
       const variants = getOrCreateBatchVariants(true);
       const codes = variants.map(v => v.code).join(", ");
@@ -748,6 +863,10 @@
 
     // Export & Print
     $("btnPrintSidebar").addEventListener("click", () => window.print());
+    $("btnExportWord").addEventListener("click", runSingleWordExport);
+    document.querySelectorAll('input[name="wordMathMode"]').forEach(radio => {
+      radio.addEventListener("change", () => setWordMathMode(radio.value, true));
+    });
 
     // Zoom & sidebar toggle
     $("btnZoomOut").addEventListener("click", () => setZoom(ns.state.zoom - 0.1));

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { normalizeInlineLimitOperators } from '../../../lib/katexHelpers';
 
 interface KatexSpanProps {
   math: string;
@@ -20,7 +21,7 @@ export default function KatexSpan({ math, display = false, className = '', style
       const w = typeof window !== 'undefined' ? (window as any) : null;
       if (w && w.katex && typeof w.katex.renderToString === 'function') {
         try {
-          const html = w.katex.renderToString(math, {
+          const html = w.katex.renderToString(normalizeInlineLimitOperators(math, display), {
             displayMode: display,
             throwOnError: false,
           });

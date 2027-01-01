@@ -1,6 +1,7 @@
 import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { normalizeInlineLimitOperators } from '../../lib/katexHelpers';
 
 interface CommunityMathContentProps {
   content: string;
@@ -315,7 +316,7 @@ export function renderCommunityMathHtml(text: string): string {
 
     let katexHtml: string;
     try {
-      katexHtml = katex.renderToString(mathBody, {
+      katexHtml = katex.renderToString(normalizeInlineLimitOperators(mathBody, matched.display), {
         displayMode: matched.display,
         throwOnError: false,
         strict: false,

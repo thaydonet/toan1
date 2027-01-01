@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AdminSubmissionSummary } from '@toan1/shared';
 import {
   buildResultsCsv,
+  buildResultsCsvFilename,
   formatDurationMinSec,
   formatVietnamDateTime,
   fromVietnamDateTimeLocalInput,
@@ -65,5 +66,67 @@ describe('exam formatters & CSV export', () => {
     expect(lines[1]).toMatch(/^"024","Nguyễn Văn An","12A1"/);
     expect(lines[1]).toContain('"13 phút 05 giây"');
     expect(lines[1]).toContain('"11/12/2026:14:50:55"');
+  });
+
+  it('builds CSV filenames from exam title with safe cross-platform sanitization', () => {
+    const base: AdminSubmissionSummary = {
+      id: 'sub-1',
+      examId: 'ex-1',
+      examTitle: 'Đề HK1 Toán 12',
+      examSlug: 'de-hk1-toan-12',
+      userId: 'u-1',
+      studentName: 'A',
+      studentEmail: 'a@toan1.com',
+      studentClass: '12A1',
+      studentCode: '001',
+      tabSwitchCount: 0,
+      score: 9,
+      totalPoints: 10,
+      percentage: 90,
+      correctCount: 9,
+      wrongCount: 1,
+      unansweredCount: 0,
+      totalQuestions: 10,
+      status: 'submitted',
+      gradingStatus: 'graded',
+      attemptNumber: 1,
+      timeSpentSeconds: 600,
+      startedAt: 1796975455,
+      submittedAt: '2026-12-11T07:50:55.000Z',
+      createdAt: '2026-12-11T07:50:55.000Z',
+    };
+    const fixedDate = new Date('2026-12-31T18:00:00.000Z'); // 2027-01-01 in UTC+7
+
+    expect(
+      buildResultsCsvFilename({
+        selectedExamTitle: '  Đề kiểm tra: Toán 11 / CHK1?  ',
+        rows: [],
+        date: fixedDate,
+      }),
+    ).toBe('Đề kiểm tra- Toán 11 - CHK1-.csv'.replace('-.csv', '.csv'));
+
+    expect(
+      buildResultsCsvFilename({
+        selectedExamTitle: undefined,
+        rows: [base, { ...base, id: 'sub-2' }],
+        date: fixedDate,
+      }),
+    ).toBe('Đề HK1 Toán 12.csv');
+
+    expect(
+      buildResultsCsvFilename({
+        selectedExamTitle: undefined,
+        rows: [base, { ...base, id: 'sub-2', examId: 'ex-2', examTitle: 'Đề khác' }],
+        date: fixedDate,
+      }),
+    ).toBe('ket-qua-thi-2027-01-01.csv');
+
+    expect(
+      buildResultsCsvFilename({
+        selectedExamTitle: '///:::***',
+        rows: [],
+        date: fixedDate,
+      }),
+    ).toBe('ket-qua-thi-2027-01-01.csv');
   });
 });

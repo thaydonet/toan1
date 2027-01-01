@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { normalizeInlineLimitOperators } from '../../lib/katexHelpers';
 
 interface MathContentProps {
   content: string;
@@ -84,7 +85,7 @@ export function renderMathHtml(text: string): string {
     remaining = remaining.slice(closeIdx + matchedDelim.right.length);
 
     try {
-      result += katex.renderToString(mathContent, {
+      result += katex.renderToString(normalizeInlineLimitOperators(mathContent, matchedDelim.display), {
         displayMode: matchedDelim.display,
         throwOnError: false,
         strict: false,

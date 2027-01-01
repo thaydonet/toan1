@@ -66,6 +66,43 @@ function escapeCsvCell(val: string | number | null | undefined): string {
 }
 
 /**
+ * Builds a cross-platform CSV filename named after the exam title when a single exam
+ * is selected or present in rows; otherwise falls back to `ket-qua-thi-YYYY-MM-DD.csv`.
+ */
+export function buildResultsCsvFilename(options: {
+  selectedExamTitle?: string | null;
+  rows: readonly AdminSubmissionSummary[];
+  date?: Date;
+}): string {
+  const refDate = options.date ?? new Date();
+  const vn = new Date(refDate.getTime() + VIETNAM_OFFSET_MS);
+  const dateStr = `${vn.getUTCFullYear()}-${String(vn.getUTCMonth() + 1).padStart(2, '0')}-${String(vn.getUTCDate()).padStart(2, '0')}`;
+  const fallback = `ket-qua-thi-${dateStr}.csv`;
+
+  let rawTitle = options.selectedExamTitle?.trim() ?? '';
+  if (!rawTitle) {
+    const uniqueTitles = new Set(
+      options.rows.map((r) => (r.examTitle ?? '').trim()).filter(Boolean),
+    );
+    if (uniqueTitles.size === 1) {
+      rawTitle = Array.from(uniqueTitles)[0] ?? '';
+    }
+  }
+
+  if (!rawTitle) return fallback;
+
+  const safeTitle = rawTitle
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\\/:*?"<>|\x00-\x1F]/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/^[.\-\s]+|[.\-\s]+$/g, '')
+    .slice(0, 120)
+    .replace(/[.\-\s]+$/g, '');
+
+  return safeTitle ? `${safeTitle}.csv` : fallback;
+}
+
+/**
  * Exports filtered submissions to UTF-8 BOM CSV with Số báo danh (STT) in the first column.
  */
 export function buildResultsCsv(rows: readonly AdminSubmissionSummary[]): string {

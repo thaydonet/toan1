@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ExamPDF Studio — JSON to PDF (LaTeX / TeXPage Style)</title>
+  <title>ExamPDF Studio — JSON to PDF &amp; Word (Equation / MathType)</title>
 
   <!-- Academic & Vietnamese Fonts (lazy-loaded in js/app.js when needed; fallback to Times New Roman offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +35,7 @@
         <button class="btn-topbar" id="btnToggleSidebar" title="Ẩn/hiện bảng điều khiển">☰</button>
         <div class="brand">
           <span>ExamPDF Studio</span>
-          <span class="brand-badge">LaTeX Pro</span>
+          <span class="brand-badge">PDF • Word</span>
         </div>
         <span class="doc-stats" id="docStats">0 câu</span>
       </div>
@@ -267,7 +267,26 @@
         </div>
 
         <div class="sidebar-footer">
-          <button class="btn-success" id="btnPrintSidebar">🖨️ In / Lưu PDF</button>
+          <div class="word-math-picker">
+            <div class="word-math-picker__label">Công thức khi xuất Word (.docx):</div>
+            <div class="word-math-segmented" id="wordMathModeGroup" role="radiogroup" aria-label="Định dạng công thức Word">
+              <label class="word-math-option active" data-math-mode="equation">
+                <input type="radio" name="wordMathMode" value="equation" checked />
+                <span>Equation (Word)</span>
+              </label>
+              <label class="word-math-option" data-math-mode="mathtype">
+                <input type="radio" name="wordMathMode" value="mathtype" />
+                <span>MathType (OLE MTEF)</span>
+              </label>
+            </div>
+            <div class="word-math-hint" id="wordMathHint">
+              Xuất công thức Equation gốc của Word (OMML), sửa trực tiếp không cần cài thêm.
+            </div>
+          </div>
+          <div class="sidebar-footer-actions">
+            <button class="btn-success" id="btnPrintSidebar">🖨️ In / Lưu PDF</button>
+            <button class="btn-word" id="btnExportWord">📝 Xuất Word</button>
+          </div>
         </div>
       </aside>
 
@@ -344,6 +363,20 @@
           </div>
         </div>
 
+        <div class="batch-word-box">
+          <div class="panel-title">Xuất Word (.docx) cho bộ đề trộn</div>
+          <label class="field">Định dạng công thức trong Word
+            <select id="selBatchWordMathMode">
+              <option value="equation">Word Equation (OMML — sửa trực tiếp trong Word)</option>
+              <option value="mathtype">MathType (Công thức OLE MTEF — mở Word hiển thị &amp; nhấp đúp sửa bằng MathType)</option>
+            </select>
+          </label>
+          <div class="batch-word-actions">
+            <button type="button" class="btn-word" id="btnBatchExportWordStudent">📝 Tải Word (Đề HS)</button>
+            <button type="button" class="btn-outline" id="btnBatchExportWordSolution">📘 Tải Word (Lời giải)</button>
+          </div>
+        </div>
+
         <div class="batch-files-info">
           <div class="panel-title">Hoặc xuất trọn gói ZIP (ảnh raster offline)</div>
           <label class="field">Chất lượng PDF trong gói ZIP
@@ -385,6 +418,8 @@
   <script defer src="js/json-validator.js"></script>
   <script defer src="js/dynamic-engine.js"></script>
   <script defer src="js/exam-renderer.js"></script>
+  <script defer src="js/mtef-encoder.js"></script>
+  <script defer src="js/word-exporter.js"></script>
   <script defer src="js/batch-exporter.js"></script>
   <script defer src="js/state.js"></script>
   <script defer src="js/app.js"></script>

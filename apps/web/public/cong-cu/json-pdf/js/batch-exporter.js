@@ -415,6 +415,7 @@
           { left: "\\(", right: "\\)", display: false },
           { left: "\\[", right: "\\]", display: true }
         ],
+        preProcess: (math) => String(math).replace(/\\(lim|limsup|liminf)(?![a-zA-Z])(?=\s*_)/g, "\\$1\\limits"),
         output: "html",
         throwOnError: false
       });
