@@ -191,4 +191,4 @@ export const secondarySearchEntries: SecondarySearchEntry[] = secondaryGradeCata
     ]),
 );
 
-export const SECONDARY_PROGRESS_STORAGE_KEY = 'toan1:hoc-toan-secondary-progress:v1';
+export { SECONDARY_PROGRESS_STORAGE_KEY } from './secondary-progress';

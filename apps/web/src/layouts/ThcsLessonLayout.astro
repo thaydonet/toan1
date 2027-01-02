@@ -385,37 +385,6 @@ const pageTitle =
     closeBtn?.addEventListener('click', () => setOpen(false));
     backdrop?.addEventListener('click', () => setOpen(false));
 
-    // Mark complete
-    const STORAGE_KEY = 'toan1:hoc-toan-secondary-progress:v1';
-    const doneBtn = document.getElementById('thcsMarkCompleteBtn');
-    const key = doneBtn?.getAttribute('data-key');
-    const readMap = () => {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
-      } catch {
-        return {};
-      }
-    };
-    const syncBtn = () => {
-      if (!doneBtn || !key) return;
-      const done = Boolean(readMap()[key]);
-      doneBtn.classList.toggle('is-done', done);
-      doneBtn.textContent = done ? '✅ Đã học xong bài này' : '✓ Đánh dấu đã học xong';
-    };
-    syncBtn();
-    doneBtn?.addEventListener('click', () => {
-      if (!key) return;
-      const map = readMap();
-      if (map[key]) delete map[key];
-      else map[key] = new Date().toISOString();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-      } catch {
-        /* ignore */
-      }
-      syncBtn();
-    });
-
     // Auto TOC from headings
     const tocList = document.getElementById('thcsAutoToc');
     const content = scope.querySelector('.thcs-lesson-main');
@@ -482,4 +451,9 @@ const pageTitle =
       ensureMath();
     }
   })();
+</script>
+
+<script>
+  import { bindLessonProgress } from '../lib/hoc-toan/secondary-progress';
+  bindLessonProgress('thcsMarkCompleteBtn');
 </script>

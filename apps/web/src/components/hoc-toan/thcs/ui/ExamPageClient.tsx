@@ -1,3 +1,5 @@
+import {useAuth} from '../../../../lib/auth';
+import {learningOwner} from '../../../../lib/hoc-toan/catalog-helpers';
 /**
  * ExamPageClient.tsx — Wrapper client-side cho trang thi
  * Quản lý màn hình cấu hình → thi → kết quả + lịch sử
@@ -38,7 +40,13 @@ type Screen = 'config' | 'exam';
 
 
 
-export default function ExamPageClient({ questions, lessonTitle, gradeLabel, storageKey, totalQuestions }: Props) {
+export default function ExamPageClient(props: Props) {
+  const { user } = useAuth();
+  const key = `${props.storageKey}:${learningOwner(user?.id)}`;
+  return <OwnedExam key={key} {...props} storageKey={key} />;
+}
+
+function OwnedExam({ questions, lessonTitle, gradeLabel, storageKey, totalQuestions }: Props) {
   const [screen, setScreen] = useState<Screen>('config');
   const [config, setConfig] = useState<ExamConfig>({
     totalTime: 600, // 10 phút

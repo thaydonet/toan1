@@ -1,3 +1,4 @@
+import { learningOwner } from '../../lib/hoc-toan/catalog-helpers';
 import { useCallback, useEffect, useMemo, useState, type SyntheticEvent } from 'react';
 import type {
   AdminSubmissionSummary,
@@ -179,7 +180,7 @@ export function StudentPortal({ user, onLogout }: Props) {
   useEffect(() => {
     void loadRemoteData();
 
-    const events = readLearningEvents();
+    const events = readLearningEvents(learningOwner(user.id));
     const rows: GradeProgress[] = [];
     for (let grade = 1; grade <= 5; grade += 1) {
       const catalog = getLearningCatalog(grade);
@@ -218,7 +219,7 @@ export function StudentPortal({ user, onLogout }: Props) {
     recent.sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
     setActiveLessons(recent);
     setRewards(readGamesRewards());
-  }, [loadRemoteData]);
+  }, [loadRemoteData, user.id]);
 
   const stats = useMemo(() => {
     const graded = results.filter((r) => r.gradingStatus === 'graded');
@@ -791,9 +792,7 @@ export function StudentPortal({ user, onLogout }: Props) {
           <section className="admin-card">
             <div className="admin-q-head" style={{ marginBottom: '0.6rem' }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.1rem' }}>
-                  🧭 Hộ chiếu Khám phá 12 lớp
-                </h2>
+                <h2 style={{ margin: 0, fontSize: '1.1rem' }}>🧭 Hộ chiếu Khám phá 12 lớp</h2>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem', color: '#4f685d' }}>
                   Đã hoàn thành <strong>{discovery.completed.length}</strong> hoạt động ·{' '}
                   <strong>

@@ -1,16 +1,14 @@
+import { readCheckpoint, syncPages } from './learning-sync';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type {
-  LearningProgressSyncResponse,
-  LearningStreakSummary,
-  SyncedLearningEvent,
-} from '@toan1/shared';
-import { apiRequest } from '../api-client';
-import { useAuth } from '../auth';
+import type { LearningSyncPage, LearningStreakSummary, SyncedLearningEvent } from '@toan1/shared';
+import { apiRequest, getStoredAuthToken } from '../api-client';
+import { useAuth, getStoredUser } from '../auth';
 import {
   catalogContainsTarget,
   findLessonInCatalog,
   gradeLearningEventInCatalog,
   learningStorageKey,
+  learningOwner,
   mergeLearningEventsSafe,
   summarizeLearningInCatalog,
   type LearningCatalog,
@@ -22,8 +20,6 @@ import {
   computeLocalLearningSummary,
   type LearningRewardNotification,
 } from './rewards-bridge';
-
-const DEFAULT_OWNER = 'guest';
 
 export type CloudSyncState = 'idle' | 'syncing' | 'synced' | 'error';
 
@@ -37,7 +33,7 @@ function resolveGradeFromTarget(target: string, catalog?: LearningCatalog): numb
   return catalog?.grade ?? 1;
 }
 
-function readRawEvents(owner = DEFAULT_OWNER): LearningEvent[] {
+function readRawEvents(owner: string): LearningEvent[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(learningStorageKey(owner));
@@ -49,7 +45,7 @@ function readRawEvents(owner = DEFAULT_OWNER): LearningEvent[] {
   }
 }
 
-function writeRawEvents(events: readonly LearningEvent[], owner = DEFAULT_OWNER): boolean {
+function writeRawEvents(events: readonly LearningEvent[], owner: string): boolean {
   if (typeof window === 'undefined') return false;
   try {
     window.localStorage.setItem(learningStorageKey(owner), JSON.stringify(events));
@@ -123,18 +119,27 @@ export function useLearningProgress(catalog?: LearningCatalog) {
   const [streak, setStreak] = useState<LearningStreakSummary | null>(null);
   const [syncState, setSyncState] = useState<CloudSyncState>('idle');
   const [lastReward, setLastReward] = useState<LearningRewardNotification | null>(null);
-  const syncedUserIdRef = useRef<string | null>(null);
+  const userId = user?.id;
+  const owner = learningOwner(userId);
+  const [loadedOwner, setLoadedOwner] = useState<string | null>(null);
+  const generation = useRef(0);
+  const ready = loadedOwner === owner;
 
   useEffect(() => {
-    const loaded = mergeLearningEventsSafe([readRawEvents(DEFAULT_OWNER)], (ev) =>
+    setLoadedOwner(owner);
+    setStreak(null);
+    setLastReward(null);
+    setSyncState('idle');
+    setStatus('Tiến độ lưu trực tiếp trên thiết bị này.');
+    const loaded = mergeLearningEventsSafe([readRawEvents(owner)], (ev) =>
       validateAgainstCatalog(ev, catalogRef.current),
     );
     eventsRef.current = loaded;
     setEvents(loaded);
 
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === learningStorageKey(DEFAULT_OWNER)) {
-        const updated = mergeLearningEventsSafe([readRawEvents(DEFAULT_OWNER)], (ev) =>
+      if (event.key === learningStorageKey(owner)) {
+        const updated = mergeLearningEventsSafe([readRawEvents(owner)], (ev) =>
           validateAgainstCatalog(ev, catalogRef.current),
         );
         eventsRef.current = updated;
@@ -143,64 +148,83 @@ export function useLearningProgress(catalog?: LearningCatalog) {
     };
 
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
+    return () => {
+      generation.current++;
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [owner]);
 
-  const syncWithCloud = useCallback(
-    async (localSubset?: LearningEvent[]) => {
-      if (!user) return;
+  const queue = useRef(Promise.resolve());
+  const syncWithCloud = useCallback(() => {
+    const token = getStoredAuthToken();
+    if (!userId || !token || getStoredUser()?.id !== userId) return;
+    const current = generation.current;
+    const stale = () =>
+      current !== generation.current ||
+      token !== getStoredAuthToken() ||
+      getStoredUser()?.id !== userId;
+    const key = learningStorageKey(owner) + ':checkpoint';
+    queue.current = queue.current.then(async () => {
+      if (stale()) return;
       setSyncState('syncing');
       try {
-        const source = localSubset ?? eventsRef.current;
-        const payloadEvents = source.slice(-500).map((ev) => toSyncedEvent(ev, catalogRef.current));
-        const res = await apiRequest<LearningProgressSyncResponse>(
-          '/api/v1/learning/progress/sync',
-          {
-            method: 'POST',
-            body: { events: payloadEvents },
+        await syncPages({
+          local: mergeLearningEventsSafe([readRawEvents(owner), eventsRef.current]),
+          checkpoint: readCheckpoint(key),
+          encode: (event) => toSyncedEvent(event, catalogRef.current),
+          request: (cursor, events) =>
+            apiRequest<LearningSyncPage>('/api/v1/learning/progress/sync', {
+              method: 'POST',
+              token,
+              body: { ownerId: userId, events, cursor },
+            }),
+          stale,
+          save: (page, checkpoint) => {
+            const merged = mergeLearningEventsSafe(
+              [readRawEvents(owner), eventsRef.current, page.events.map(fromSyncedEvent)],
+              (event) => validateAgainstCatalog(event, catalogRef.current),
+            );
+            eventsRef.current = merged;
+            setEvents(merged);
+            setStreak(page.streak);
+            if (!writeRawEvents(merged, owner)) throw new Error('Storage unavailable');
+            const keptIds = new Set(merged.map((event) => event.id));
+            window.localStorage.setItem(
+              key,
+              JSON.stringify({
+                ...checkpoint,
+                known: checkpoint.known.filter((id) => keptIds.has(id)),
+              }),
+            );
           },
-        );
-        const remoteEvents = (res.events ?? []).map(fromSyncedEvent);
-        const merged = mergeLearningEventsSafe(
-          [readRawEvents(DEFAULT_OWNER), eventsRef.current, remoteEvents],
-          (ev) => validateAgainstCatalog(ev, catalogRef.current),
-        );
-        writeRawEvents(merged, DEFAULT_OWNER);
-        eventsRef.current = merged;
-        setEvents(merged);
-        setStreak(res.streak);
+        });
+        if (stale()) return;
         setSyncState('synced');
         setStatus('Đã đồng bộ tiến độ lên đám mây D1.');
       } catch {
+        if (stale()) return;
         setSyncState('error');
-        setStatus('Đã lưu trên thiết bị (chưa đồng bộ được đám mây D1).');
+        setStatus('Đồng bộ chưa hoàn tất. Vui lòng thử lại.');
       }
-    },
-    [user],
-  );
+    });
+  }, [userId, owner]);
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!user) {
-      syncedUserIdRef.current = null;
-      setStreak(null);
-      setSyncState('idle');
-      return;
-    }
-    if (syncedUserIdRef.current === user.id) return;
-    syncedUserIdRef.current = user.id;
-    const currentLocal = readRawEvents(DEFAULT_OWNER);
-    void syncWithCloud(currentLocal);
-  }, [authLoading, user, syncWithCloud]);
+    if (authLoading || !userId || !ready) return;
+    syncWithCloud();
+    window.addEventListener('online', syncWithCloud);
+    return () => window.removeEventListener('online', syncWithCloud);
+  }, [authLoading, userId, ready, syncWithCloud]);
 
   const record = useCallback(
     (event: LearningEvent) => {
+      if (!ready || learningOwner(getStoredUser()?.id) !== owner) return;
       const activeCatalog = catalogRef.current;
       const merged = mergeLearningEventsSafe(
-        [readRawEvents(DEFAULT_OWNER), eventsRef.current, [event]],
+        [readRawEvents(owner), eventsRef.current, [event]],
         (ev) => validateAgainstCatalog(ev, activeCatalog),
       );
-      const saved = writeRawEvents(merged, DEFAULT_OWNER);
+      const saved = writeRawEvents(merged, owner);
       eventsRef.current = merged;
       setEvents(merged);
 
@@ -233,6 +257,7 @@ export function useLearningProgress(catalog?: LearningCatalog) {
       }
 
       const reward = awardLearningAction({
+        owner,
         kind: event.kind,
         target: event.target,
         grade: resolveGradeFromTarget(event.target, activeCatalog),
@@ -251,32 +276,33 @@ export function useLearningProgress(catalog?: LearningCatalog) {
           : 'Trình duyệt không lưu được tiến độ. Giữ trang mở để xem kết quả.',
       );
       if (user) {
-        void syncWithCloud([event]);
+        syncWithCloud();
       }
     },
-    [user, syncWithCloud],
+    [user, syncWithCloud, owner, ready],
   );
 
   const syncNow = useCallback(() => {
-    void syncWithCloud(eventsRef.current);
-  }, [syncWithCloud]);
+    if (ready) syncWithCloud();
+  }, [syncWithCloud, ready]);
 
   const localSummary = useMemo(
-    () => computeLocalLearningSummary(events, catalog),
-    [events, catalog],
+    () => computeLocalLearningSummary(ready ? events : [], catalog),
+    [events, catalog, ready],
   );
 
   return {
-    events,
+    owner,
+    events: ready ? events : [],
     status,
     record,
-    streak,
+    streak: ready ? streak : null,
     localSummary,
-    lastReward,
+    lastReward: ready ? lastReward : null,
     clearRewardNotification: useCallback(() => setLastReward(null), []),
     syncState,
     syncNow,
-    isSignedIn: Boolean(user),
+    isSignedIn: ready && Boolean(user),
     user,
   };
 }

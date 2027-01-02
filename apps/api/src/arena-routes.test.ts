@@ -3,6 +3,7 @@ import { createApiHandler, type Env } from './index.js';
 import { InMemoryRateLimiter } from './middleware/rate-limit.js';
 import { createMemoryRepository } from './repositories/memory-repository.js';
 import { hashPassword, sha256Hex } from './services/auth-service.js';
+import { createRankedQuestions } from './services/ranked-arena.js';
 
 async function makeArenaTestApp() {
   const repo = createMemoryRepository();
@@ -37,58 +38,68 @@ async function makeArenaTestApp() {
 }
 
 describe('arena game show API routes', () => {
-  it('records arena runs and serves sorted leaderboard by grade & format', async () => {
-    const { fetch, env } = await makeArenaTestApp();
-
-    const r1 = await fetch(
-      new Request('https://example.local/api/v1/arena/runs', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          nickname: 'Minh',
-          grade: 'lop-5',
-          format: 'millionaire',
-          score: 300,
-          correctCount: 8,
-          totalCount: 15,
-          bestCombo: 5,
-          durationSeconds: 95,
+  it('grades only server-issued questions and binds submissions to the session owner', async () => {
+    const { fetch, env, teacherToken } = await makeArenaTestApp();
+    const post = (path: string, body: unknown, token = teacherToken) =>
+      fetch(
+        new Request('https://example.local/api/v1/arena/' + path, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+          body: JSON.stringify(body),
         }),
-      }),
-      env,
-    );
-    expect(r1.status).toBe(201);
+        env,
+      );
+    expect((await post('runs', { score: 100 })).status).toBe(400);
+    for (const mistakes of [3, 0]) {
+      const start = await post('sessions', { grade: 'lop-1' });
+      expect(start.status).toBe(201);
+      const { sessionId, durationMs, questions } = (await start.json()) as {
+        sessionId: string;
+        durationMs: number;
+        questions: { prompt: string; options: number[] }[];
+      };
+      expect(durationMs).toBe(300_000);
+      expect(questions).toHaveLength(10);
+      const answers = questions.map(({ prompt, options }, i) => {
+        const sum = prompt.split(' + ').reduce((acc, n) => acc + Number(n), 0);
+        expect(new Set(options).size).toBe(4);
+        expect(options).toContain(sum);
+        return (options.indexOf(sum) + (i < mistakes ? 1 : 0)) % 4;
+      });
+      expect(questions[0]).not.toHaveProperty('answer');
+      const body = { sessionId, answers };
+      expect((await post('runs', body, 'other')).status).toBe(409);
+      expect((await post('runs', { ...body, score: 999 })).status).toBe(400);
+      expect((await post('runs', { ...body, answers: answers.slice(1) })).status).toBe(400);
+      expect((await post('runs', body)).status).toBe(201);
+      expect((await post('runs', body)).status).toBe(409);
+    }
+    const res = await fetch(new Request('https://example.local/api/v1/arena/leaderboard'), env);
+    const { items } = (await res.json()) as { items: { score: number }[] };
+    expect(items.map((r) => r.score)).toEqual([100, 70]);
+    expect(items[1]).toMatchObject({ correct_count: 7, best_combo: 7 });
+    expect(items[0]).not.toHaveProperty('user_id');
+  });
 
-    const r2 = await fetch(
-      new Request('https://example.local/api/v1/arena/runs', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          nickname: 'An',
-          grade: 'lop-5',
-          format: 'millionaire',
-          score: 600,
-          correctCount: 10,
-          totalCount: 15,
-          bestCombo: 10,
-          durationSeconds: 110,
-        }),
-      }),
-      env,
-    );
-    expect(r2.status).toBe(201);
-
-    const boardRes = await fetch(
-      new Request('https://example.local/api/v1/arena/leaderboard?grade=lop-5&format=millionaire'),
-      env,
-    );
-    expect(boardRes.status).toBe(200);
-    const board = (await boardRes.json()) as {
-      items: Array<{ nickname: string; score: number }>;
-    };
-    expect(board.items).toHaveLength(2);
-    expect(board.items[0]?.nickname).toBe('An');
-    expect(board.items[0]?.score).toBe(600);
+  it('generates balanced distractors below and above negative grade 8 answers', () => {
+    let negativeCount = 0;
+    let hasLowerDistractor = false;
+    for (let run = 0; run < 40; run += 1) {
+      for (const q of createRankedQuestions(8)) {
+        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size).toBe(4);
+        expect(q.options.every((opt) => Number.isInteger(opt))).toBe(true);
+        const correct = q.options[q.answer]!;
+        if (correct < 0) {
+          negativeCount += 1;
+          if (q.options.some((opt) => opt < correct)) {
+            hasLowerDistractor = true;
+          }
+        }
+      }
+    }
+    expect(negativeCount).toBeGreaterThan(0);
+    expect(hasLowerDistractor).toBe(true);
   });
 
   it('creates 6-digit PIN room, supports join/next/answer, and prevents duplicate answers', async () => {

@@ -420,6 +420,14 @@ export interface LearningProgressResponse {
   summary: LearningProgressSummary;
 }
 
+export interface LearningSyncPage {
+  syncedCount: number;
+  events: SyncedLearningEvent[];
+  cursor: string | null;
+  hasMore: boolean;
+  streak: LearningStreakSummary;
+}
+
 export interface LearningProgressSyncResponse extends LearningProgressResponse {
   syncedCount: number;
   totalEvents: number;

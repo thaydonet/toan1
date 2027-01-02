@@ -1,3 +1,4 @@
+import { learningOwner } from './catalog-helpers';
 import { grade1 } from './catalogs/grade-1';
 import { grade2 } from './catalogs/grade-2';
 import { grade3 } from './catalogs/grade-3';
@@ -170,7 +171,7 @@ export function summarizeLearning(events: LearningEvent[], slug: string): Learni
   return summarizeLearningInCatalog(catalog, events, slug);
 }
 
-export function readLearningEvents(owner = 'guest'): LearningEvent[] {
+export function readLearningEvents(owner = learningOwner()): LearningEvent[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(learningStorageKey(owner));
@@ -182,7 +183,7 @@ export function readLearningEvents(owner = 'guest'): LearningEvent[] {
   }
 }
 
-export function writeLearningEvents(events: LearningEvent[], owner = 'guest'): boolean {
+export function writeLearningEvents(events: LearningEvent[], owner = learningOwner()): boolean {
   if (typeof window === 'undefined') return false;
   try {
     window.localStorage.setItem(learningStorageKey(owner), JSON.stringify(events));

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { ArenaBankQuestion } from '../../data/dau-truong-toan/arena-bank';
-import { apiRequest } from '../../lib/api-client';
 import { recordArenaResult } from '../../lib/dau-truong/arena-storage';
 import {
   MILLIONAIRE_LADDER,
@@ -161,7 +160,6 @@ export function GameShowRunner({
   } | null>(null);
 
   const reportedFinishRef = useRef(false);
-  const startMsRef = useRef<number>(Date.now());
   const autoAdvanceRef = useRef<number | null>(null);
   const pendingAdvanceRef = useRef<(() => void) | null>(null);
 
@@ -177,7 +175,6 @@ export function GameShowRunner({
       }
       pendingAdvanceRef.current = null;
       reportedFinishRef.current = false;
-      startMsRef.current = Date.now();
       setCompletionInfo(null);
       setPickedOption(null);
       setLocked(false);
@@ -235,14 +232,13 @@ export function GameShowRunner({
     (format === 'speed60' && speed60.finished) ||
     (format === 'olympia' && olympia.round === 'finished');
 
-  // Persist record, award rewards & badges, and post optional API run once on finish
+  // Persist record, award rewards & badges locally once on finish
   useEffect(() => {
     if (!isFinished || reportedFinishRef.current) return;
     reportedFinishRef.current = true;
 
     let finalScore = 0;
     let correct = 0;
-    let total = 0;
     let bestCombo = 0;
     const badgeTriggers: string[] = [];
 
@@ -253,30 +249,25 @@ export function GameShowRunner({
         : millionaire.stoppedVoluntarily
           ? millionaire.currentIndex
           : Math.max(0, millionaire.currentIndex);
-      total = 15;
       bestCombo = correct;
       if (millionaire.wonGrandPrize) badgeTriggers.push('millionaire-master');
     } else if (format === 'golden-bell') {
       finalScore = goldenBell.score;
       correct = goldenBell.correctCount;
-      total = goldenBell.questions.length;
       bestCombo = goldenBell.bestCombo;
       if (goldenBell.wonBell) badgeTriggers.push('golden-bell');
     } else if (format === 'speed60') {
       finalScore = speed60.score;
       correct = speed60.correctCount;
-      total = Math.max(1, speed60.answeredCount);
       bestCombo = speed60.bestCombo;
       if (speed60.correctCount >= 15) badgeTriggers.push('speed-king');
     } else if (format === 'olympia') {
       finalScore = olympia.score;
       correct = olympia.correctCount;
-      total = Math.max(1, olympia.totalQuestionsAnswered);
       bestCombo = olympia.bestCombo;
       if (olympia.score >= 180) badgeTriggers.push('olympia-laurel');
     }
 
-    const durationSeconds = Math.max(1, Math.round((Date.now() - startMsRef.current) / 1000));
     const rec = recordArenaResult(grade.id, format, {
       score: finalScore,
       correct,
@@ -304,22 +295,6 @@ export function GameShowRunner({
     if (finalScore > 0) {
       playMilestone();
     }
-
-    // Fire-and-forget D1 run logging (silently ignored when offline)
-    void apiRequest('/api/v1/arena/runs', {
-      method: 'POST',
-      body: {
-        grade: grade.id,
-        format,
-        mode: 'don',
-        seed,
-        score: finalScore,
-        correctCount: correct,
-        totalCount: total,
-        bestCombo,
-        durationSeconds,
-      },
-    }).catch(() => {});
   }, [
     isFinished,
     format,

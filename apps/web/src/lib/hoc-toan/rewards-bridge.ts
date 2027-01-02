@@ -108,11 +108,11 @@ function emptyLedger(): LearningRewardsLedger {
   };
 }
 
-function readLedger(storage?: Storage): LearningRewardsLedger {
+function readLedger(key: string, storage?: Storage): LearningRewardsLedger {
   const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
   if (!store) return emptyLedger();
   try {
-    const raw = store.getItem(LEARNING_REWARDS_LEDGER_KEY);
+    const raw = store.getItem(key);
     if (!raw) return emptyLedger();
     const parsed = JSON.parse(raw) as Partial<LearningRewardsLedger>;
     return {
@@ -127,17 +127,18 @@ function readLedger(storage?: Storage): LearningRewardsLedger {
   }
 }
 
-function writeLedger(ledger: LearningRewardsLedger, storage?: Storage): void {
+function writeLedger(key: string, ledger: LearningRewardsLedger, storage?: Storage): void {
   const store = storage ?? (typeof window !== 'undefined' ? window.localStorage : null);
   if (!store) return;
   try {
-    store.setItem(LEARNING_REWARDS_LEDGER_KEY, JSON.stringify(ledger));
+    store.setItem(key, JSON.stringify(ledger));
   } catch {
     // Ignore storage quota errors
   }
 }
 
 export interface AwardLearningInput {
+  owner?: string;
   kind: 'read' | 'practice' | 'check' | 'activity';
   target: string;
   grade: number;
@@ -151,7 +152,10 @@ export function awardLearningAction(
   input: AwardLearningInput,
   storage?: Storage,
 ): LearningRewardNotification | null {
-  const ledger = readLedger(storage);
+  const key = input.owner
+    ? `${LEARNING_REWARDS_LEDGER_KEY}:${input.owner}`
+    : LEARNING_REWARDS_LEDGER_KEY;
+  const ledger = readLedger(key, storage);
   const dateKey = toVietnamDateKey(input.createdAt ?? new Date().toISOString()) ?? 'today';
   let addedStars = 0;
   let addedCoins = 0;
@@ -199,7 +203,7 @@ export function awardLearningAction(
     return null;
   }
 
-  writeLedger(ledger, storage);
+  writeLedger(key, ledger, storage);
   awardGameReward(
     {
       category: 'edu',

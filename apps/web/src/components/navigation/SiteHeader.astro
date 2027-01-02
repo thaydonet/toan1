@@ -1,6 +1,5 @@
 ---
 import { DESKTOP_NAV_ITEMS } from '../../lib/catalog';
-import { NotificationBell } from './NotificationBell';
 
 interface Props {
   currentPath: string;
@@ -47,7 +46,7 @@ const { currentPath } = Astro.props;
         <span aria-hidden="true">⭐</span>
         <b data-header-stars>0</b>
       </a>
-      <NotificationBell client:only="react" />
+      <div data-notifications hidden></div>
       <a
         class="header-auth-pill"
         href="/tai-khoan/"
@@ -62,7 +61,30 @@ const { currentPath } = Astro.props;
 
 <script>
   const PROGRESS_KEY = 'toan1:kids-progress';
-  const AUTH_USER_KEY = 'toan1:auth-user';
+  import { AUTH_USER_KEY, AUTH_UPDATED_EVENT, getStoredUser } from '../../lib/auth-storage';
+  import { AUTH_TOKEN_KEY, getStoredAuthToken } from '../../lib/api-client';
+
+  const host = document.querySelector<HTMLElement>('[data-notifications]');
+  let mountedFor: string | undefined;
+  let unmount: (() => void) | undefined;
+  async function syncBell() {
+    if (!host || location.pathname.startsWith('/thi-toan/lam-bai')) return;
+    const id = getStoredAuthToken() ? getStoredUser()?.id : undefined;
+    if (id === mountedFor) return;
+    mountedFor = id;
+    unmount?.();
+    unmount = undefined;
+    host.hidden = true;
+    if (!id) return;
+    try {
+      const { mountBell } = await import('./mount-bell');
+      if (mountedFor !== id || unmount) return;
+      unmount = mountBell(host);
+      host.hidden = false;
+    } catch {
+      if (mountedFor === id) mountedFor = undefined;
+    }
+  }
 
   const syncHeaderStars = () => {
     const el = document.querySelector<HTMLElement>('[data-header-stars]');
@@ -76,6 +98,7 @@ const { currentPath } = Astro.props;
   };
 
   const syncHeaderAuth = () => {
+    void syncBell();
     const labelEl = document.querySelector<HTMLElement>('[data-footer-auth-label]');
     const headerAuthEl = document.querySelector<HTMLElement>('[data-header-auth]');
     const registerEl = document.querySelector<HTMLElement>('[data-footer-register]');
@@ -103,8 +126,9 @@ const { currentPath } = Astro.props;
   syncHeaderStars();
   syncHeaderAuth();
   window.addEventListener('toan1:progress-updated', syncHeaderStars);
-  window.addEventListener('toan1:auth-updated', syncHeaderAuth);
-  window.addEventListener('storage', () => {
+  window.addEventListener(AUTH_UPDATED_EVENT, syncHeaderAuth);
+  window.addEventListener('storage', ({ key }) => {
+    if (key && ![AUTH_TOKEN_KEY, AUTH_USER_KEY, PROGRESS_KEY].includes(key)) return;
     syncHeaderStars();
     syncHeaderAuth();
   });

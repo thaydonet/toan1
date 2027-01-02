@@ -231,13 +231,7 @@ export interface SegmentSpec {
 }
 
 export type AuxPointMode =
-  | 'midpoint'
-  | 'ratio'
-  | 'centroid'
-  | 'foot-line'
-  | 'foot-plane'
-  | 'line-intersection'
-  | 'free';
+  'midpoint' | 'ratio' | 'centroid' | 'foot-line' | 'foot-plane' | 'line-intersection' | 'free';
 
 export interface AuxPointSpec {
   readonly id: string;
@@ -438,7 +432,15 @@ export interface ProjectedVertex {
   readonly depth: number;
   readonly isAux: boolean;
   readonly color: string;
-  readonly anchorHint: 'above' | 'below' | 'left' | 'right' | 'above left' | 'above right' | 'below left' | 'below right';
+  readonly anchorHint:
+    | 'above'
+    | 'below'
+    | 'left'
+    | 'right'
+    | 'above left'
+    | 'above right'
+    | 'below left'
+    | 'below right';
 }
 
 export interface ResolvedTriad {
@@ -519,11 +521,7 @@ export function vecDot(a: Vec3, b: Vec3): number {
 }
 
 export function vecCross(a: Vec3, b: Vec3): Vec3 {
-  return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
-  ];
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
 export function vecNorm(a: Vec3): number {
@@ -537,11 +535,7 @@ export function vecNormalize(a: Vec3): Vec3 {
 }
 
 export function vecLerp(a: Vec3, b: Vec3, t: number): Vec3 {
-  return [
-    a[0] + (b[0] - a[0]) * t,
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-  ];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
 export function vecDist(a: Vec3, b: Vec3): number {
@@ -692,10 +686,10 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
       // At yaw = -108°, pitch = 22°, A(0,0,0) is back-left, B front-left, C front-right, D back-right,
       // S directly above A. Only AD is hidden (dashed); SA, SB, SC, SD, AB, BC, CD are solid.
       const bw = params.baseShape === 'square' ? a : b;
-      let vA: Vec3 = [0, 0, 0];
+      const vA: Vec3 = [0, 0, 0];
       let vB: Vec3 = [0, -bw, 0];
       let vC: Vec3 = [a, -bw, 0];
-      let vD: Vec3 = [a, 0, 0];
+      const vD: Vec3 = [a, 0, 0];
       if (params.baseShape === 'parallelogram') {
         const skew = -0.22 * a;
         vB = [skew, -bw, 0];
@@ -725,8 +719,24 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
         const oPos = computeLineIntersection2DXY(vA, vC, vB, vD);
         aux.push({ id: 'O', label: 'O', pos: oPos, isAux: true });
         segs.push(
-          { id: 'builtin-AC', from: 'A', to: 'C', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
-          { id: 'builtin-BD', from: 'B', to: 'D', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
+          {
+            id: 'builtin-AC',
+            from: 'A',
+            to: 'C',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
+          {
+            id: 'builtin-BD',
+            from: 'B',
+            to: 'D',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
         );
       }
       const ra: RightAngleSpec[] = [
@@ -736,7 +746,17 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
       if (params.baseShape !== 'parallelogram') {
         ra.push({ id: 'builtin-ra-BAD', a: 'B', vertex: 'A', b: 'D' });
       }
-      return finalizeSolid(presetId, vertices, faces, ['A', 'B', 'C', 'D'], ['S'], h, aux, segs, ra);
+      return finalizeSolid(
+        presetId,
+        vertices,
+        faces,
+        ['A', 'B', 'C', 'D'],
+        ['S'],
+        h,
+        aux,
+        segs,
+        ra,
+      );
     }
 
     case 'chop-tu-giac-deu': {
@@ -768,8 +788,24 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
       }
       if (params.showBaseDiagonals) {
         segs.push(
-          { id: 'builtin-AC', from: 'A', to: 'C', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
-          { id: 'builtin-BD', from: 'B', to: 'D', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
+          {
+            id: 'builtin-AC',
+            from: 'A',
+            to: 'C',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
+          {
+            id: 'builtin-BD',
+            from: 'B',
+            to: 'D',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
         );
       }
       if (params.showAltitude) {
@@ -784,7 +820,17 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
         });
         ra.push({ id: 'builtin-ra-SOC', a: 'S', vertex: 'O', b: 'C' });
       }
-      return finalizeSolid(presetId, vertices, faces, ['A', 'B', 'C', 'D'], ['S'], h, aux, segs, ra);
+      return finalizeSolid(
+        presetId,
+        vertices,
+        faces,
+        ['A', 'B', 'C', 'D'],
+        ['S'],
+        h,
+        aux,
+        segs,
+        ra,
+      );
     }
 
     case 'tu-dien': {
@@ -892,7 +938,17 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
           { id: 'builtin-ra-ApAC', a: "A'", vertex: 'A', b: 'C' },
         );
       }
-      return finalizeSolid(presetId, vertices, faces, ['A', 'B', 'C'], ["A'", "B'", "C'"], h, [], [], ra);
+      return finalizeSolid(
+        presetId,
+        vertices,
+        faces,
+        ['A', 'B', 'C'],
+        ["A'", "B'", "C'"],
+        h,
+        [],
+        [],
+        ra,
+      );
     }
 
     case 'hinh-hop': {
@@ -936,8 +992,24 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
         const oPos = computeLineIntersection2DXY(vA, vC, vB, vD);
         aux.push({ id: 'O', label: 'O', pos: oPos, isAux: true });
         segs.push(
-          { id: 'builtin-AC', from: 'A', to: 'C', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
-          { id: 'builtin-BD', from: 'B', to: 'D', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
+          {
+            id: 'builtin-AC',
+            from: 'A',
+            to: 'C',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
+          {
+            id: 'builtin-BD',
+            from: 'B',
+            to: 'D',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
         );
       }
       if (params.baseShape === 'square' || params.baseShape === 'rect') {
@@ -1019,8 +1091,24 @@ export function buildSolid(presetId: SolidPresetId, params: SolidParams): BuiltS
       }
       if (params.showBaseDiagonals) {
         segs.push(
-          { id: 'builtin-AC', from: 'A', to: 'C', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
-          { id: 'builtin-BD', from: 'B', to: 'D', style: 'auto', color: '#475569', strokeWidth: 1.4, builtIn: true },
+          {
+            id: 'builtin-AC',
+            from: 'A',
+            to: 'C',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
+          {
+            id: 'builtin-BD',
+            from: 'B',
+            to: 'D',
+            style: 'auto',
+            color: '#475569',
+            strokeWidth: 1.4,
+            builtIn: true,
+          },
         );
       }
       if (params.showAltitude) {
@@ -1159,15 +1247,12 @@ export function unprojectScreenToZPlane(
   const camY = (cy - sy) / safeScale;
   const dz = z0 - center[2];
 
-  let x = 0;
-  let y = 0;
+  let x: number;
+  let y: number;
   if (projection === 'perspective') {
     const D = 18;
     const eye = vecAdd(center, vecScale(basis.vCam, D));
-    const focalPt = vecAdd(
-      center,
-      vecAdd(vecScale(basis.right, camX), vecScale(basis.up, camY)),
-    );
+    const focalPt = vecAdd(center, vecAdd(vecScale(basis.right, camX), vecScale(basis.up, camY)));
     const dir = vecSub(focalPt, eye);
     if (Math.abs(dir[2]) < 0.04) return null;
     const t = (z0 - eye[2]) / dir[2];
@@ -1277,7 +1362,11 @@ export function resolveAuxPoints(
           errors[spec.id] = `Điểm ${name}: cần chọn đủ 3 điểm.`;
           continue;
         }
-        points[spec.id] = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3, (A[2] + B[2] + C[2]) / 3];
+        points[spec.id] = [
+          (A[0] + B[0] + C[0]) / 3,
+          (A[1] + B[1] + C[1]) / 3,
+          (A[2] + B[2] + C[2]) / 3,
+        ];
         break;
       }
       case 'foot-line': {
@@ -1337,7 +1426,8 @@ export function resolveAuxPoints(
         const w = vecSub(C, A);
         const skewDist = Math.abs(vecDot(w, crossUV)) / Math.sqrt(denom);
         if (skewDist > 0.05) {
-          errors[spec.id] = `Điểm ${name}: hai đường thẳng chéo nhau (khoảng cách ≈ ${skewDist.toFixed(2)}).`;
+          errors[spec.id] =
+            `Điểm ${name}: hai đường thẳng chéo nhau (khoảng cách ≈ ${skewDist.toFixed(2)}).`;
           continue;
         }
         const s = vecDot(vecCross(w, v), crossUV) / denom;
@@ -1594,7 +1684,8 @@ export function buildDemoScenarioForPreset(
         id: 'chop-tu-giac-sa-distance',
         kind,
         label: 'Khoảng cách d(A,(SBD))',
-        description: 'Kẻ AK ⊥ BD (K ∈ BD) và hạ AH ⊥ SK minh họa chính xác khoảng cách d(A, (SBD)).',
+        description:
+          'Kẻ AK ⊥ BD (K ∈ BD) và hạ AH ⊥ SK minh họa chính xác khoảng cách d(A, (SBD)).',
         presetId: effectivePreset,
         params: { ...baseParams, showBaseDiagonals: true },
         camera,
@@ -1613,7 +1704,13 @@ export function buildDemoScenarioForPreset(
         ],
         crossSections: [],
         shadedPlanes: [
-          { id: 'plane-sbd', label: '(SBD)', vertices: ['S', 'B', 'D'], color: '#0284c7', opacity: 0.14 },
+          {
+            id: 'plane-sbd',
+            label: '(SBD)',
+            vertices: ['S', 'B', 'D'],
+            color: '#0284c7',
+            opacity: 0.14,
+          },
         ],
         distanceAnnotations: [
           {
@@ -1644,7 +1741,13 @@ export function buildDemoScenarioForPreset(
       rightAngles: [{ id: 'demo-ra-SAC', a: 'S', vertex: 'A', b: 'C', color: '#0f766e' }],
       crossSections: [],
       shadedPlanes: [
-        { id: 'plane-sac', label: '(SAC)', vertices: ['S', 'A', 'C'], color: '#0284c7', opacity: 0.16 },
+        {
+          id: 'plane-sac',
+          label: '(SAC)',
+          vertices: ['S', 'A', 'C'],
+          color: '#0284c7',
+          opacity: 0.16,
+        },
       ],
       distanceAnnotations: [],
       angleAnnotations: [
@@ -1713,7 +1816,13 @@ export function buildDemoScenarioForPreset(
         rightAngles: [{ id: 'demo-ra-OHI', a: 'O', vertex: 'H', b: 'I', color: '#dc2626' }],
         crossSections: [],
         shadedPlanes: [
-          { id: 'plane-sbc', label: '(SBC)', vertices: ['S', 'B', 'C'], color: '#0284c7', opacity: 0.14 },
+          {
+            id: 'plane-sbc',
+            label: '(SBC)',
+            vertices: ['S', 'B', 'C'],
+            color: '#0284c7',
+            opacity: 0.14,
+          },
         ],
         distanceAnnotations: [
           {
@@ -1745,7 +1854,13 @@ export function buildDemoScenarioForPreset(
       rightAngles: [],
       crossSections: [],
       shadedPlanes: [
-        { id: 'plane-soi', label: '(SOI)', vertices: ['S', 'O', 'I'], color: '#0284c7', opacity: 0.16 },
+        {
+          id: 'plane-soi',
+          label: '(SOI)',
+          vertices: ['S', 'O', 'I'],
+          color: '#0284c7',
+          opacity: 0.16,
+        },
       ],
       distanceAnnotations: [],
       angleAnnotations: [
@@ -1809,8 +1924,22 @@ export function buildDemoScenarioForPreset(
             { id: 'H', label: 'H', mode: 'foot-line', p: 'A', a: 'S', b: 'K', color: '#dc2626' },
           ],
           segments: [
-            { id: 'demo-AK', from: 'A', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
-            { id: 'demo-SK', from: 'S', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.7 },
+            {
+              id: 'demo-AK',
+              from: 'A',
+              to: 'K',
+              style: 'auto',
+              color: '#0369a1',
+              strokeWidth: 1.6,
+            },
+            {
+              id: 'demo-SK',
+              from: 'S',
+              to: 'K',
+              style: 'auto',
+              color: '#0369a1',
+              strokeWidth: 1.7,
+            },
           ],
           rightAngles: [
             { id: 'demo-ra-AKC', a: 'A', vertex: 'K', b: 'C', color: '#0369a1' },
@@ -1818,7 +1947,13 @@ export function buildDemoScenarioForPreset(
           ],
           crossSections: [],
           shadedPlanes: [
-            { id: 'plane-sbc', label: '(SBC)', vertices: ['S', 'B', 'C'], color: '#0284c7', opacity: 0.14 },
+            {
+              id: 'plane-sbc',
+              label: '(SBC)',
+              vertices: ['S', 'B', 'C'],
+              color: '#0284c7',
+              opacity: 0.14,
+            },
           ],
           distanceAnnotations: [
             {
@@ -1846,21 +1981,59 @@ export function buildDemoScenarioForPreset(
         auxPoints: isRegular
           ? [
               { id: 'M', label: 'M', mode: 'midpoint', a: 'B', b: 'C', color: '#0369a1' },
-              { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: 'S', b: 'B', c: 'C', color: '#dc2626' },
+              {
+                id: 'H',
+                label: 'H',
+                mode: 'foot-plane',
+                p: 'A',
+                a: 'S',
+                b: 'B',
+                c: 'C',
+                color: '#dc2626',
+              },
             ]
           : [
-              { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: 'S', b: 'B', c: 'C', color: '#dc2626' },
+              {
+                id: 'H',
+                label: 'H',
+                mode: 'foot-plane',
+                p: 'A',
+                a: 'S',
+                b: 'B',
+                c: 'C',
+                color: '#dc2626',
+              },
             ],
         segments: isRegular
           ? [
-              { id: 'demo-AM', from: 'A', to: 'M', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
-              { id: 'demo-SM', from: 'S', to: 'M', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
+              {
+                id: 'demo-AM',
+                from: 'A',
+                to: 'M',
+                style: 'auto',
+                color: '#0369a1',
+                strokeWidth: 1.6,
+              },
+              {
+                id: 'demo-SM',
+                from: 'S',
+                to: 'M',
+                style: 'auto',
+                color: '#0369a1',
+                strokeWidth: 1.6,
+              },
             ]
           : [],
         rightAngles: [{ id: 'demo-ra-AHC', a: 'A', vertex: 'H', b: 'C', color: '#dc2626' }],
         crossSections: [],
         shadedPlanes: [
-          { id: 'plane-sbc', label: '(SBC)', vertices: ['S', 'B', 'C'], color: '#0284c7', opacity: 0.14 },
+          {
+            id: 'plane-sbc',
+            label: '(SBC)',
+            vertices: ['S', 'B', 'C'],
+            color: '#0284c7',
+            opacity: 0.14,
+          },
         ],
         distanceAnnotations: [
           {
@@ -1890,7 +2063,15 @@ export function buildDemoScenarioForPreset(
       crossSections: [],
       shadedPlanes:
         baseParams.pyramidType === 'sa-perp'
-          ? [{ id: 'plane-sac', label: '(SAC)', vertices: ['S', 'A', 'C'], color: '#0284c7', opacity: 0.16 }]
+          ? [
+              {
+                id: 'plane-sac',
+                label: '(SAC)',
+                vertices: ['S', 'A', 'C'],
+                color: '#0284c7',
+                opacity: 0.16,
+              },
+            ]
           : [],
       distanceAnnotations: [],
       angleAnnotations: [
@@ -1949,7 +2130,16 @@ export function buildDemoScenarioForPreset(
         params: baseParams,
         camera,
         auxPoints: [
-          { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: 'B', b: 'C', c: "C'", color: '#dc2626' },
+          {
+            id: 'H',
+            label: 'H',
+            mode: 'foot-plane',
+            p: 'A',
+            a: 'B',
+            b: 'C',
+            c: "C'",
+            color: '#dc2626',
+          },
         ],
         segments: [],
         rightAngles: [{ id: 'demo-ra-AHC', a: 'A', vertex: 'H', b: 'C', color: '#dc2626' }],
@@ -1992,7 +2182,13 @@ export function buildDemoScenarioForPreset(
       rightAngles: [],
       crossSections: [],
       shadedPlanes: [
-        { id: 'plane-aab', label: "(A'AB)", vertices: ["A'", 'A', 'B'], color: '#0284c7', opacity: 0.15 },
+        {
+          id: 'plane-aab',
+          label: "(A'AB)",
+          vertices: ["A'", 'A', 'B'],
+          color: '#0284c7',
+          opacity: 0.15,
+        },
       ],
       distanceAnnotations: [],
       angleAnnotations: [
@@ -2059,13 +2255,43 @@ export function buildDemoScenarioForPreset(
               { id: 'H', label: 'H', mode: 'foot-line', p: 'A', a: "A'", b: 'K', color: '#dc2626' },
             ]
           : [
-              { id: 'H', label: 'H', mode: 'foot-plane', p: 'A', a: "A'", b: 'B', c: 'D', color: '#dc2626' },
+              {
+                id: 'H',
+                label: 'H',
+                mode: 'foot-plane',
+                p: 'A',
+                a: "A'",
+                b: 'B',
+                c: 'D',
+                color: '#dc2626',
+              },
             ],
         segments: isUpright
           ? [
-              { id: 'demo-BD', from: 'B', to: 'D', style: 'auto', color: '#475569', strokeWidth: 1.5 },
-              { id: 'demo-AK', from: 'A', to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.6 },
-              { id: 'demo-ApK', from: "A'", to: 'K', style: 'auto', color: '#0369a1', strokeWidth: 1.7 },
+              {
+                id: 'demo-BD',
+                from: 'B',
+                to: 'D',
+                style: 'auto',
+                color: '#475569',
+                strokeWidth: 1.5,
+              },
+              {
+                id: 'demo-AK',
+                from: 'A',
+                to: 'K',
+                style: 'auto',
+                color: '#0369a1',
+                strokeWidth: 1.6,
+              },
+              {
+                id: 'demo-ApK',
+                from: "A'",
+                to: 'K',
+                style: 'auto',
+                color: '#0369a1',
+                strokeWidth: 1.7,
+              },
             ]
           : [],
         rightAngles: isUpright
@@ -2076,7 +2302,13 @@ export function buildDemoScenarioForPreset(
           : [{ id: 'demo-ra-AHB', a: 'A', vertex: 'H', b: 'B', color: '#dc2626' }],
         crossSections: [],
         shadedPlanes: [
-          { id: 'plane-apbd', label: "(A'BD)", vertices: ["A'", 'B', 'D'], color: '#0284c7', opacity: 0.14 },
+          {
+            id: 'plane-apbd',
+            label: "(A'BD)",
+            vertices: ["A'", 'B', 'D'],
+            color: '#0284c7',
+            opacity: 0.14,
+          },
         ],
         distanceAnnotations: [
           {
@@ -2108,7 +2340,13 @@ export function buildDemoScenarioForPreset(
       rightAngles: [],
       crossSections: [],
       shadedPlanes: [
-        { id: 'plane-apac', label: "(A'AC)", vertices: ["A'", 'A', 'C'], color: '#0284c7', opacity: 0.15 },
+        {
+          id: 'plane-apac',
+          label: "(A'AC)",
+          vertices: ["A'", 'A', 'C'],
+          color: '#0284c7',
+          opacity: 0.15,
+        },
       ],
       distanceAnnotations: [],
       angleAnnotations: [
@@ -2162,7 +2400,8 @@ export function buildDemoScenarioForPreset(
       id: 'chop-cut-distance',
       kind,
       label: "Khoảng cách d(O,(BCC'B'))",
-      description: "Gọi I, I' lần lượt là trung điểm BC, B'C', hạ OH ⊥ II' xác định chính xác d(O, (BCC'B')).",
+      description:
+        "Gọi I, I' lần lượt là trung điểm BC, B'C', hạ OH ⊥ II' xác định chính xác d(O, (BCC'B')).",
       presetId: effectivePreset,
       params: { ...baseParams, showBaseDiagonals: true, showAltitude: true },
       camera,
@@ -2295,9 +2534,7 @@ export function resolveGeometry3DScene(
   let maxExtX = solid.vertices.length > 0 ? 1e-3 : 4.0;
   let maxExtY = solid.vertices.length > 0 ? 1e-3 : 3.0;
   const extentSources =
-    solid.vertices.length > 0
-      ? solid.vertices.map((v) => v.pos)
-      : Object.values(allPoints);
+    solid.vertices.length > 0 ? solid.vertices.map((v) => v.pos) : Object.values(allPoints);
   for (const pos of extentSources) {
     const rel = vecSub(pos, sceneCenter);
     maxExtX = Math.max(maxExtX, Math.abs(vecDot(rel, basis.right)));
@@ -2310,9 +2547,7 @@ export function resolveGeometry3DScene(
     projectPoint3D(p, sceneCenter, basis, scale, cx, cy, input.camera.projection);
 
   // Project solid faces (soft light-blue palette)
-  const faceFrontMap: boolean[] = solid.faces.map(
-    (f) => vecDot(f.normal, basis.vCam) > 1e-6,
-  );
+  const faceFrontMap: boolean[] = solid.faces.map((f) => vecDot(f.normal, basis.vCam) > 1e-6);
   const faces: ProjectedFace[] = solid.faces.map((face, idx) => {
     const projPts = face.vertices.map((id) => proj(solid.vertexMap[id] ?? [0, 0, 0]));
     const depth = projPts.reduce((s, p) => s + p.depth, 0) / Math.max(1, projPts.length);
@@ -2370,9 +2605,7 @@ export function resolveGeometry3DScene(
         const mid = vecLerp(va.coords, vb.coords, 0.5);
         // Slightly test visibility against solid; a boundary edge lying on a front face is solid
         const onFrontFace = solid.faces.some(
-          (f, fi) =>
-            faceFrontMap[fi] &&
-            Math.abs(vecDot(f.normal, vecSub(mid, f.center))) < 1e-3,
+          (f, fi) => faceFrontMap[fi] && Math.abs(vecDot(f.normal, vecSub(mid, f.center))) < 1e-3,
         );
         const dashed = input.autoHiddenLines
           ? !onFrontFace && isPointOccludedBySolid(mid, solid, basis.vCam)
@@ -2462,7 +2695,10 @@ export function resolveGeometry3DScene(
   const rightAngles: ProjectedRightAngle[] = [];
   if (input.showRightAngles) {
     const allRa = [...solid.builtInRightAngles, ...input.rightAngles];
-    const leg = Math.max(0.2, Math.min(0.42, 0.08 * Math.min(input.params.a, input.params.h) + 0.06));
+    const leg = Math.max(
+      0.2,
+      Math.min(0.42, 0.08 * Math.min(input.params.a, input.params.h) + 0.06),
+    );
     for (const ra of allRa) {
       const pA = allPoints[ra.a];
       const pV = allPoints[ra.vertex];
@@ -2514,11 +2750,11 @@ export function resolveGeometry3DScene(
         error: err,
       });
 
-    let endA: Vec3 | null = null;
-    let endB: Vec3 | null = null;
+    let endA: Vec3 | null;
+    let endB: Vec3 | null;
     let dot1 = false;
     let dot2 = false;
-    let val = NaN;
+    let val: number;
 
     if (dSpec.kind === 'point-point') {
       if (!pts[0] || !pts[1]) {
@@ -2696,7 +2932,7 @@ export function resolveGeometry3DScene(
         error: err,
       });
 
-    let valDeg = NaN;
+    let valDeg: number;
     let vertex3D: Vec3 | null = null;
     let arcPoints: Vec2[] = [];
     let labelPos: Vec2 = [width / 2, height / 2];
@@ -3501,7 +3737,9 @@ export function generateGeometry3DTikz(resolved: ResolvedGeometry3DScene): strin
       const path = ang.arcPoints.map((p) => toCm(p)).join(' -- ');
       lines.push(`  \\draw[${color}] ${path};`);
     }
-    lines.push(`  \\node[${color},font=\\scriptsize] at ${toCm(ang.labelPos)} {${ang.displayText}};`);
+    lines.push(
+      `  \\node[${color},font=\\scriptsize] at ${toCm(ang.labelPos)} {${ang.displayText}};`,
+    );
   }
 
   // Vertex dots & labels
@@ -3518,10 +3756,7 @@ export function generateGeometry3DTikz(resolved: ResolvedGeometry3DScene): strin
 
   const trimmedTitle = resolved.title.trim();
   if (trimmedTitle) {
-    const maxY = Math.max(
-      ...resolved.vertices.map((v) => (originY - v.screen[1]) / pxPerCm),
-      2,
-    );
+    const maxY = Math.max(...resolved.vertices.map((v) => (originY - v.screen[1]) / pxPerCm), 2);
     lines.push(`  \\node[above] at (0,${(maxY + 0.7).toFixed(2)}) {$\\text{${trimmedTitle}}$};`);
   }
 

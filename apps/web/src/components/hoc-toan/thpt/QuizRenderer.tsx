@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TracNghiem from './TracNghiem';
 import TracNghiemDong from './TracNghiemDong';
 import CauHoiDungSai from './CauHoiDungSai';
@@ -12,11 +12,18 @@ interface QuizItem {
 export default function QuizRenderer({ items }: { items: QuizItem[] }) {
   // Incrementing resetKey forces all child components to remount (full state reset)
   const [resetKey, setResetKey] = useState(0);
+  // Generate random options only once the browser can grade the displayed answers.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  if (!ready) {
+    return <div role="status" style={{ minHeight: '12rem' }}>Đang tải câu hỏi…</div>;
+  }
 
   function handleResetAll() {
     setResetKey(k => k + 1);
     // Scroll back to top of quiz section smoothly
-    document.getElementById('panel-trac-nghiem')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const heading = document.getElementById('bai-tap-trac-nghiem') ?? document.getElementById('panel-trac-nghiem');
+    heading?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   return (

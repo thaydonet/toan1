@@ -613,6 +613,15 @@ export interface LearningStreakUpsert {
 
 export type ArenaRoomStatus = 'waiting' | 'playing' | 'finished';
 
+export interface ArenaSession {
+  id: string;
+  user_id: string | null;
+  grade: string;
+  answers_json: string;
+  started_ms: number;
+  expires_ms: number;
+}
+
 export interface ArenaRunRow {
   id: string;
   user_id: string | null;
@@ -1030,13 +1039,21 @@ export interface Toan1Repository {
   markAllNotificationsRead(userId: string): Promise<number>;
 
   // Learning Progress & Streaks (/hoc-toan/)
+  listLearningPage(
+    userId: string,
+    afterId: string | null,
+    limit: number,
+  ): Promise<LearningEventRow[]>;
+  learningActivity(userId: string): Promise<{ dates: string[]; stars: number }>;
   listLearningEvents(userId: string, grade?: number): Promise<LearningEventRow[]>;
   upsertLearningEvents(items: readonly LearningEventInsert[]): Promise<{ inserted: number }>;
   getLearningStreak(userId: string): Promise<LearningStreakRow | null>;
   upsertLearningStreak(streak: LearningStreakUpsert): Promise<LearningStreakRow>;
 
   // Arena Game Show (/dau-truong-toan/)
-  insertArenaRun(run: ArenaRunInsert): Promise<ArenaRunRow>;
+  startArenaSession(session: ArenaSession): Promise<void>;
+  getArenaSession(id: string): Promise<ArenaSession | null>;
+  insertArenaRun(run: ArenaRunInsert): Promise<ArenaRunRow | null>;
   listArenaLeaderboard(grade: string, format: string, limit?: number): Promise<ArenaRunRow[]>;
   createArenaRoom(room: ArenaRoomInsert): Promise<ArenaRoomRow>;
   getArenaRoomByPin(pinCode: string): Promise<ArenaRoomRow | null>;

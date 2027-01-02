@@ -2,23 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { PublicUser } from '@toan1/shared';
 import { apiRequest, ApiError, getStoredAuthToken, setStoredAuthToken } from './api-client';
 
-export const AUTH_USER_KEY = 'toan1:auth-user';
-export const AUTH_UPDATED_EVENT = 'toan1:auth-updated';
-
-export function getStoredUser(): PublicUser | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(AUTH_USER_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PublicUser>;
-    if (!parsed || typeof parsed.id !== 'string' || typeof parsed.email !== 'string') {
-      return null;
-    }
-    return parsed as PublicUser;
-  } catch {
-    return null;
-  }
-}
+import { AUTH_UPDATED_EVENT, AUTH_USER_KEY, getStoredUser } from './auth-storage';
+export { AUTH_UPDATED_EVENT, AUTH_USER_KEY, getStoredUser };
 
 export function setStoredAuthSession(token: string | null, user: PublicUser | null): void {
   setStoredAuthToken(token);
@@ -45,9 +30,11 @@ export async function fetchCurrentUser(): Promise<PublicUser | null> {
 
   try {
     const res = await apiRequest<{ user: PublicUser }>('/api/v1/auth/me', { token });
+    if (token !== getStoredAuthToken()) return getStoredUser();
     setStoredAuthSession(token, res.user);
     return res.user;
   } catch (err) {
+    if (token !== getStoredAuthToken()) return getStoredUser();
     if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
       setStoredAuthSession(null, null);
       return null;

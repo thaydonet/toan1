@@ -141,8 +141,9 @@ export function MathLearningView({
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    setActivityChecks({});
     try {
-      const raw = window.localStorage.getItem(ACTIVITY_STORAGE_KEY);
+      const raw = window.localStorage.getItem(`${ACTIVITY_STORAGE_KEY}:${progress.owner}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Record<string, boolean[]>;
         if (parsed && typeof parsed === 'object') setActivityChecks(parsed);
@@ -150,7 +151,7 @@ export function MathLearningView({
     } catch {
       // Ignore storage errors
     }
-  }, []);
+  }, [progress.owner]);
 
   const ageBand =
     lesson?.ageBand ?? (resolvedGrade <= 2 ? 'early' : resolvedGrade === 3 ? 'middle' : 'upper');
@@ -250,13 +251,17 @@ export function MathLearningView({
       const next = { ...prev, [actSlug]: nextSteps };
       if (typeof window !== 'undefined') {
         try {
-          window.localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(next));
+          window.localStorage.setItem(
+            `${ACTIVITY_STORAGE_KEY}:${progress.owner}`,
+            JSON.stringify(next),
+          );
         } catch {
           // Ignore storage error
         }
       }
       if (nextSteps.every(Boolean)) {
         awardLearningAction({
+          owner: progress.owner,
           kind: 'activity',
           target: `activity-${resolvedGrade}-${actSlug}`,
           grade: resolvedGrade,
@@ -295,6 +300,7 @@ export function MathLearningView({
 
   const handlePracticeReward = (targetSlug: string) => {
     awardLearningAction({
+      owner: progress.owner,
       kind: 'practice',
       target: targetSlug,
       grade: resolvedGrade,

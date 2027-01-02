@@ -365,37 +365,6 @@ const jsonLd = {
       }
     });
 
-    // Local progress toggle
-    const STORAGE_KEY = 'toan1:hoc-toan-secondary-progress:v1';
-    const doneBtn = document.getElementById('thptMarkCompleteBtn');
-    const key = doneBtn?.getAttribute('data-key');
-    const readMap = () => {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
-      } catch {
-        return {};
-      }
-    };
-    const syncBtn = () => {
-      if (!doneBtn || !key) return;
-      const done = Boolean(readMap()[key]);
-      doneBtn.classList.toggle('is-done', done);
-      doneBtn.textContent = done ? '✅ Đã học xong bài này' : '✓ Đánh dấu đã học xong';
-    };
-    syncBtn();
-    doneBtn?.addEventListener('click', () => {
-      if (!key) return;
-      const map = readMap();
-      if (map[key]) delete map[key];
-      else map[key] = new Date().toISOString();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-      } catch {
-        /* ignore */
-      }
-      syncBtn();
-    });
-
     // TOC scrollspy
     const tocLinks = scope.querySelectorAll('.thpt-toc-list a');
     const headings = scope.querySelectorAll('.lmdx-content h2, .lmdx-content h3');
@@ -440,4 +409,9 @@ const jsonLd = {
       ensureMath();
     }
   })();
+</script>
+
+<script>
+  import { bindLessonProgress } from '../lib/hoc-toan/secondary-progress';
+  bindLessonProgress('thptMarkCompleteBtn');
 </script>

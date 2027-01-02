@@ -17,6 +17,7 @@ import type {
   ArenaRoomRow,
   ArenaRoomStatus,
   ArenaRunInsert,
+  ArenaSession,
   ArenaRunRow,
   AssignmentInsert,
   AttemptInsert,
@@ -374,6 +375,7 @@ export function createMemoryRepository(
   const notifications = new Map<string, UserNotification>();
   const learningEvents = new Map<string, LearningEventRow>();
   const learningStreaks = new Map<string, LearningStreakRow>();
+  const arenaSessions = new Map<string, ArenaSession>();
   const arenaRuns: ArenaRunRow[] = [];
   const arenaRooms = new Map<string, ArenaRoomRow>();
   const arenaRoomPlayers = new Map<string, ArenaRoomPlayerRow>();
@@ -1929,6 +1931,29 @@ export function createMemoryRepository(
       return count;
     },
 
+    async listLearningPage(userId, afterId, limit) {
+      const rows = [...learningEvents.values()].filter((row) => row.user_id === userId);
+      const start = rows.findIndex((row) => row.id === afterId) + 1;
+      return rows.slice(start, start + limit);
+    },
+    async learningActivity(userId) {
+      const dates = new Set<string>(),
+        reads = new Set<string>(),
+        practices = new Set<string>(),
+        passed = new Set<string>();
+      for (const row of learningEvents.values()) {
+        if (row.user_id !== userId) continue;
+        const ms = Date.parse(row.created_at);
+        const date = Number.isFinite(ms)
+          ? new Date(ms + 7 * 3600000).toISOString().slice(0, 10)
+          : null;
+        if (date) dates.add(date);
+        if (row.kind === 'read') reads.add(row.target);
+        if (row.kind === 'practice' && date) practices.add(date + ':' + row.target);
+        if (row.kind === 'check' && (row.score_pct ?? 0) >= 80) passed.add(row.target);
+      }
+      return { dates: [...dates].sort(), stars: reads.size + 2 * practices.size + 5 * passed.size };
+    },
     async listLearningEvents(userId: string, grade?: number): Promise<LearningEventRow[]> {
       const hasGrade = typeof grade === 'number' && Number.isInteger(grade);
       return [...learningEvents.values()]
@@ -1975,7 +2000,17 @@ export function createMemoryRepository(
       return row;
     },
 
-    async insertArenaRun(run: ArenaRunInsert): Promise<ArenaRunRow> {
+    async startArenaSession(session) {
+      for (const [id, item] of arenaSessions) {
+        if (item.expires_ms <= session.started_ms) arenaSessions.delete(id);
+      }
+      arenaSessions.set(session.id, session);
+    },
+    async getArenaSession(id) {
+      return arenaSessions.get(id) ?? null;
+    },
+    async insertArenaRun(run: ArenaRunInsert): Promise<ArenaRunRow | null> {
+      if (!arenaSessions.delete(run.id)) return null;
       const row: ArenaRunRow = {
         id: run.id,
         user_id: run.userId,

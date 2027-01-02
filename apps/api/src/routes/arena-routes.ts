@@ -1,3 +1,4 @@
+import { createRankedQuestions, publicResult } from '../services/ranked-arena.js';
 import type { ExamQuestion } from '@toan1/shared';
 import { readJsonBodyWithLimit } from '../middleware/body-limit.js';
 import { getClientRateKey } from '../middleware/rate-limit.js';
@@ -124,87 +125,106 @@ export async function handleArenaRoutes(
 ): Promise<Response | null> {
   const method = request.method;
 
-  // POST /api/v1/arena/runs
-  if (method === 'POST' && path === '/api/v1/arena/runs') {
-    const rate = ctx.rateLimiter.check(getClientRateKey(request, 'arena-runs'), 30, 60_000);
-    if (!rate.allowed) {
-      return jsonResponse({ error: 'Rate limit exceeded. Please try again later.' }, 429, {
-        'retry-after': String(rate.retryAfterSeconds),
-      });
-    }
-
-    const parsedBody = await readJsonBodyWithLimit(request);
-    if (!parsedBody.ok) {
-      return jsonResponse({ error: parsedBody.error }, parsedBody.status);
-    }
-    if (!isPlainObject(parsedBody.data)) {
-      return jsonResponse({ error: 'Dữ liệu không hợp lệ.' }, 400);
-    }
-
-    const body = parsedBody.data;
-    const grade = typeof body.grade === 'string' ? body.grade.trim() : '';
-    const format = typeof body.format === 'string' ? body.format.trim() : '';
-    const mode = typeof body.mode === 'string' && body.mode === 'nhom' ? 'nhom' : 'don';
-    const seed = typeof body.seed === 'string' ? body.seed.slice(0, 80) : null;
-    const score = Number(body.score);
-    const correctCount = Number(body.correctCount);
-    const totalCount = Number(body.totalCount);
-    const bestCombo = Number(body.bestCombo ?? 0);
-    const durationSeconds = Number(body.durationSeconds ?? 0);
-
-    if (!VALID_GRADES.has(grade) || !VALID_FORMATS.has(format)) {
-      return jsonResponse({ error: 'Lớp hoặc format Game Show không hợp lệ.' }, 400);
-    }
-    if (
-      !Number.isFinite(score) ||
-      score < 0 ||
-      !Number.isFinite(correctCount) ||
-      correctCount < 0 ||
-      !Number.isFinite(totalCount) ||
-      totalCount < 0
-    ) {
-      return jsonResponse({ error: 'Điểm số hoặc số câu không hợp lệ.' }, 400);
-    }
-
+  const starting = path === '/api/v1/arena/sessions';
+  if (method === 'POST' && (starting || path === '/api/v1/arena/runs')) {
+    const rate = ctx.rateLimiter.check(
+      getClientRateKey(request, starting ? 'arena-start' : 'arena-runs'),
+      30,
+      60_000,
+    );
+    if (!rate.allowed) return jsonResponse({ error: 'Vui lòng thử lại sau.' }, 429);
+    const parsed = await readJsonBodyWithLimit(request);
+    if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
+    const body = parsed.data;
+    if (!isPlainObject(body)) return jsonResponse({ error: 'Dữ liệu không hợp lệ.' }, 400);
     const auth = await authenticateRequest(request, ctx.repo);
-    const nicknameRaw =
-      typeof body.nickname === 'string' && body.nickname.trim()
-        ? body.nickname.trim().slice(0, 40)
-        : auth?.user.full_name || 'Học sinh';
-
-    const saved = await ctx.repo.insertArenaRun({
-      id: createId(),
-      userId: auth?.user.id ?? null,
-      nickname: nicknameRaw,
-      grade,
-      format,
-      mode,
-      seed,
-      score: Math.round(score),
-      correctCount: Math.round(correctCount),
-      totalCount: Math.round(totalCount),
-      bestCombo: Math.max(0, Math.round(bestCombo)),
-      durationSeconds: Math.max(0, Math.round(durationSeconds)),
-      createdAt: new Date().toISOString(),
+    const userId = auth?.user.id ?? null;
+    const now = Date.now();
+    if (starting) {
+      const grade = body.grade;
+      if (typeof grade !== 'string' || !VALID_GRADES.has(grade))
+        return jsonResponse({ error: 'Lớp không hợp lệ.' }, 400);
+      const questions = createRankedQuestions(Number(grade.slice(4)));
+      const sessionId = crypto.randomUUID();
+      const durationMs = 300_000;
+      const expiresAt = now + durationMs;
+      await ctx.repo.startArenaSession({
+        id: sessionId,
+        user_id: userId,
+        grade,
+        started_ms: now,
+        expires_ms: expiresAt,
+        answers_json: JSON.stringify(questions.map((q) => q.answer)),
+      });
+      return jsonResponse(
+        {
+          sessionId,
+          expiresAt,
+          durationMs,
+          questions: questions.map(({ prompt, options }) => ({ prompt, options })),
+        },
+        201,
+      );
+    }
+    const { sessionId, answers } = body;
+    if (
+      typeof sessionId !== 'string' ||
+      !Array.isArray(answers) ||
+      answers.length !== 10 ||
+      !answers.every((v) => Number.isInteger(v) && v >= 0 && v < 4) ||
+      Object.keys(body).some((k) => !['sessionId', 'answers', 'nickname'].includes(k))
+    ) {
+      return jsonResponse({ error: 'Chỉ gửi mã lượt thi, biệt danh và 10 lựa chọn.' }, 400);
+    }
+    const session = await ctx.repo.getArenaSession(sessionId);
+    if (!session || session.user_id !== userId || session.expires_ms <= now) {
+      return jsonResponse({ error: 'Lượt thi đã kết thúc hoặc không hợp lệ.' }, 409);
+    }
+    const key: number[] = JSON.parse(session.answers_json);
+    let correctCount = 0,
+      combo = 0,
+      bestCombo = 0;
+    for (const [i, answer] of key.entries()) {
+      if (answers[i] === answer) {
+        correctCount++;
+        combo++;
+        bestCombo = Math.max(combo, bestCombo);
+      } else combo = 0;
+    }
+    const run = await ctx.repo.insertArenaRun({
+      id: session.id,
+      userId,
+      nickname:
+        typeof body.nickname === 'string' && body.nickname.trim()
+          ? body.nickname.trim().slice(0, 24)
+          : 'Học sinh',
+      grade: session.grade,
+      format: 'ranked',
+      mode: 'don',
+      seed: null,
+      score: correctCount * 10,
+      correctCount,
+      totalCount: key.length,
+      bestCombo,
+      durationSeconds: Math.max(1, Math.ceil((now - session.started_ms) / 1000)),
+      createdAt: new Date(now).toISOString(),
     });
-
-    return jsonResponse({ run: saved }, 201);
+    if (!run) return jsonResponse({ error: 'Lượt thi đã được chấm.' }, 409);
+    return jsonResponse({ run: publicResult(run) }, 201);
   }
 
-  // GET /api/v1/arena/leaderboard
   if (method === 'GET' && path === '/api/v1/arena/leaderboard') {
-    const grade = url.searchParams.get('grade')?.trim() ?? 'lop-1';
-    const format = url.searchParams.get('format')?.trim() ?? 'millionaire';
-    if (!VALID_GRADES.has(grade) || !VALID_FORMATS.has(format)) {
-      return jsonResponse({ error: 'Tham số grade hoặc format không hợp lệ.' }, 400);
-    }
+    const grade = url.searchParams.get('grade') ?? 'lop-1';
+    const format = url.searchParams.get('format') ?? 'ranked';
+    if (!VALID_GRADES.has(grade) || (format !== 'ranked' && !VALID_FORMATS.has(format)))
+      return jsonResponse({ error: 'Bảng điểm không hợp lệ.' }, 400);
     const limit = Number(url.searchParams.get('limit') ?? 20);
     const items = await ctx.repo.listArenaLeaderboard(
       grade,
       format,
       Number.isFinite(limit) ? limit : 20,
     );
-    return jsonResponse({ items }, 200);
+    return jsonResponse({ items: items.map(publicResult) }, 200);
   }
 
   // POST /api/v1/arena/rooms (teacher or admin)

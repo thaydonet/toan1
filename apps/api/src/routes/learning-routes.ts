@@ -4,6 +4,7 @@ import type {
   LearningProgressResponse,
   LearningProgressSummary,
   LearningProgressSyncResponse,
+  LearningSyncPage,
   LearningStreakSummary,
   SyncedLearningEvent,
 } from '@toan1/shared';
@@ -136,7 +137,10 @@ function computeStreakAndStars(
     readTargets.size * 1 + practiceTargetDays.size * 2 + passedCheckTargets.size * 5;
   const stars = Math.max(existing?.stars ?? 0, computedStars);
 
-  const sortedDates = [...activeDates].sort();
+  return summarizeDays([...activeDates].sort(), stars, existing);
+}
+
+function summarizeDays(sortedDates: string[], stars: number, existing: LearningStreakRow | null) {
   let longestRun = 0;
   let trailingRun = 0;
 
@@ -357,12 +361,56 @@ export async function handleLearningRoutes(
       return jsonResponse({ error: parsedBody.error }, parsedBody.status);
     }
 
+    const body = parsedBody.data;
+    if (isPlainObject(body) && body.ownerId !== undefined && body.ownerId !== auth.user.id) {
+      return jsonResponse({ error: 'Tài khoản đã thay đổi. Vui lòng tải lại trang.' }, 409);
+    }
     const validation = validateSyncBody(parsedBody.data, auth.user.id);
     if (!validation.ok) {
       return jsonResponse({ error: 'Validation failed', details: validation.details }, 400);
     }
 
+    const paged = isPlainObject(body) && 'cursor' in body;
+    const cursor = paged ? body.cursor : null;
+    if (
+      cursor !== null &&
+      (typeof cursor !== 'string' || !EVENT_ID_RE.test(cursor) || cursor.length > 128)
+    ) {
+      return jsonResponse({ error: 'Invalid cursor' }, 400);
+    }
     const { inserted } = await deps.repo.upsertLearningEvents(validation.items);
+    if (paged) {
+      const userId = auth.user.id;
+      const limit = 100;
+      const [rows, previous] = await Promise.all([
+        deps.repo.listLearningPage(userId, cursor, limit + 1),
+        deps.repo.getLearningStreak(userId),
+      ]);
+      let streak = previous;
+      // A retry can follow a completed insert but a failed streak update.
+      if (validation.items.length || (!previous && rows.length)) {
+        const activity = await deps.repo.learningActivity(userId);
+        const computed = summarizeDays(
+          activity.dates,
+          Math.max(previous?.stars ?? 0, activity.stars),
+          previous,
+        );
+        streak = await deps.repo.upsertLearningStreak({
+          userId,
+          ...computed,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      const events = rows.slice(0, limit).map(rowToSyncedEvent);
+      const payload: LearningSyncPage = {
+        syncedCount: inserted,
+        events,
+        hasMore: rows.length > limit,
+        cursor: events.at(-1)?.id ?? cursor,
+        streak: toStreakSummary(streak),
+      };
+      return jsonResponse(payload, 200);
+    }
     const [allRows, existingStreak] = await Promise.all([
       deps.repo.listLearningEvents(auth.user.id),
       deps.repo.getLearningStreak(auth.user.id),

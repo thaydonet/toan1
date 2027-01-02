@@ -384,10 +384,7 @@ export default function Geometry3DDrawer() {
     [showTikz, resolved],
   );
 
-  const availablePointIds = useMemo(
-    () => Object.keys(resolved.allPoints),
-    [resolved.allPoints],
-  );
+  const availablePointIds = useMemo(() => Object.keys(resolved.allPoints), [resolved.allPoints]);
 
   // Keep form point selectors valid when solid preset changes
   useEffect(() => {
@@ -398,7 +395,8 @@ export default function Geometry3DDrawer() {
     const ensure = (curr: string, fallbackIdx: number) =>
       availablePointIds.includes(curr)
         ? curr
-        : (availablePointIds[Math.min(fallbackIdx, availablePointIds.length - 1)] ?? availablePointIds[0]!);
+        : (availablePointIds[Math.min(fallbackIdx, availablePointIds.length - 1)] ??
+          availablePointIds[0]!);
     setAuxA((c) => ensure(c, 0));
     setAuxB((c) => ensure(c, 1));
     setAuxC((c) => ensure(c, 2));
@@ -416,10 +414,14 @@ export default function Geometry3DDrawer() {
       const valid = prev.filter((id) => availablePointIds.includes(id));
       return valid.length >= 3 ? valid : availablePointIds.slice(0, 3);
     });
-    setNewDistPts((prev) => ensurePointsArray(prev, distanceSlotLabels(newDistKind).length, availablePointIds));
-    setNewAngPts((prev) => ensurePointsArray(prev, angleSlotLabels(newAngKind).length, availablePointIds));
+    setNewDistPts((prev) =>
+      ensurePointsArray(prev, distanceSlotLabels(newDistKind).length, availablePointIds),
+    );
+    setNewAngPts((prev) =>
+      ensurePointsArray(prev, angleSlotLabels(newAngKind).length, availablePointIds),
+    );
     setAuxLabel(suggestAuxLabel(new Set(availablePointIds), presetId === 'tu-do'));
-  }, [presetId, availablePointIds.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [presetId, availablePointIds.length]);
 
   const currentPreset = SOLID_PRESETS.find((p) => p.id === presetId) ?? INITIAL_PRESET;
   const isFreeMode = presetId === 'tu-do';
@@ -513,8 +515,7 @@ export default function Geometry3DDrawer() {
 
   // Pointer handlers for panning, orbiting camera (+ click-to-place in free mode)
   const handleCanvasPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    const wantsPan =
-      panMode || e.button === 1 || e.button === 2 || e.shiftKey;
+    const wantsPan = panMode || e.button === 1 || e.button === 2 || e.shiftKey;
     if (wantsPan) {
       panRef.current = {
         pointerId: e.pointerId,
@@ -616,7 +617,10 @@ export default function Geometry3DDrawer() {
           0.5,
         );
         if (!pt3D) {
-          showTempNotice('error', 'Góc nhìn quá ngang — hãy nghiêng camera lên một chút để đặt điểm.');
+          showTempNotice(
+            'error',
+            'Góc nhìn quá ngang — hãy nghiêng camera lên một chút để đặt điểm.',
+          );
         } else {
           const used = new Set(availablePointIds);
           const cleanLabel =
@@ -805,10 +809,7 @@ export default function Geometry3DDrawer() {
     showTempNotice('ok', `Đã thêm khoảng cách ${newDistLabel.trim() || autoLabel}.`);
   };
 
-  const handleUpdateDistance = (
-    id: string,
-    patch: Partial<DistanceAnnotationSpec>,
-  ) => {
+  const handleUpdateDistance = (id: string, patch: Partial<DistanceAnnotationSpec>) => {
     setDistanceAnnotations((prev) =>
       prev.map((d) => {
         if (d.id !== id) return d;
@@ -920,11 +921,7 @@ export default function Geometry3DDrawer() {
     }
   };
 
-  const renderPointSelect = (
-    value: string,
-    onChange: (val: string) => void,
-    label: string,
-  ) => (
+  const renderPointSelect = (value: string, onChange: (val: string) => void, label: string) => (
     <label className="flex flex-col gap-0.5 text-[10px] font-medium text-slate-600">
       <span>{label}</span>
       <select
@@ -953,13 +950,9 @@ export default function Geometry3DDrawer() {
 
   const hasSlant = presetId === 'lang-tru-tam-giac' || presetId === 'hinh-hop';
   const isSquareBase =
-    (presetId === 'chop-tu-giac-sa' || presetId === 'hinh-hop') &&
-    params.baseShape === 'square';
+    (presetId === 'chop-tu-giac-sa' || presetId === 'hinh-hop') && params.baseShape === 'square';
   const hasWidth =
-    !isFreeMode &&
-    presetId !== 'chop-tu-giac-deu' &&
-    presetId !== 'chop-cut-deu' &&
-    !isSquareBase;
+    !isFreeMode && presetId !== 'chop-tu-giac-deu' && presetId !== 'chop-cut-deu' && !isSquareBase;
   const hasDiagonalsOption =
     presetId === 'chop-tu-giac-sa' ||
     presetId === 'chop-tu-giac-deu' ||
@@ -1302,9 +1295,7 @@ export default function Geometry3DDrawer() {
                       <label className="text-[11px] text-slate-700">
                         <div className="flex justify-between font-medium">
                           <span>Nghiêng xiên (X)</span>
-                          <span className="font-mono text-sky-800">
-                            {fmtNum(params.slantX, 1)}
-                          </span>
+                          <span className="font-mono text-sky-800">{fmtNum(params.slantX, 1)}</span>
                         </div>
                         <input
                           type="range"
@@ -1701,7 +1692,9 @@ export default function Geometry3DDrawer() {
                         title={c.label}
                         onClick={() => setAuxColor(c.value)}
                         className={`w-4 h-4 rounded-full border cursor-pointer ${
-                          auxColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
+                          auxColor === c.value
+                            ? 'ring-2 ring-sky-500 border-white'
+                            : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
                       />
@@ -1747,7 +1740,9 @@ export default function Geometry3DDrawer() {
                         title={c.label}
                         onClick={() => setSegColor(c.value)}
                         className={`w-4 h-4 rounded-full border cursor-pointer ${
-                          segColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
+                          segColor === c.value
+                            ? 'ring-2 ring-sky-500 border-white'
+                            : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
                       />
@@ -1782,7 +1777,9 @@ export default function Geometry3DDrawer() {
                         title={c.label}
                         onClick={() => setRaColor(c.value)}
                         className={`w-4 h-4 rounded-full border cursor-pointer ${
-                          raColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
+                          raColor === c.value
+                            ? 'ring-2 ring-sky-500 border-white'
+                            : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
                       />
@@ -1857,7 +1854,9 @@ export default function Geometry3DDrawer() {
                         </div>
                       )}
                       {resolved.auxErrors[ap.id] && (
-                        <span className="text-[10px] text-red-600">⚠️ {resolved.auxErrors[ap.id]}</span>
+                        <span className="text-[10px] text-red-600">
+                          ⚠️ {resolved.auxErrors[ap.id]}
+                        </span>
                       )}
                     </div>
                   ))}
@@ -1874,7 +1873,8 @@ export default function Geometry3DDrawer() {
                             borderStyle: seg.style === 'dashed' ? 'dashed' : 'solid',
                           }}
                         />
-                        {seg.from}{seg.to}
+                        {seg.from}
+                        {seg.to}
                       </span>
                       <button
                         type="button"
@@ -1891,7 +1891,9 @@ export default function Geometry3DDrawer() {
                       className="flex items-center justify-between gap-1 rounded bg-slate-50 px-1.5 py-0.5 text-[10px]"
                     >
                       <span className="font-medium text-slate-800">
-                        ∠{ra.a}{ra.vertex}{ra.b} ⊥
+                        ∠{ra.a}
+                        {ra.vertex}
+                        {ra.b} ⊥
                       </span>
                       <button
                         type="button"
@@ -1941,7 +1943,9 @@ export default function Geometry3DDrawer() {
                         title={c.label}
                         onClick={() => setCsColor(c.value)}
                         className={`w-4 h-4 rounded-full border cursor-pointer ${
-                          csColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
+                          csColor === c.value
+                            ? 'ring-2 ring-sky-500 border-white'
+                            : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
                       />
@@ -1998,7 +2002,9 @@ export default function Geometry3DDrawer() {
                         title={c.label}
                         onClick={() => setManualPlaneColor(c.value)}
                         className={`w-4 h-4 rounded-full border cursor-pointer ${
-                          manualPlaneColor === c.value ? 'ring-2 ring-teal-500 border-white' : 'border-slate-300'
+                          manualPlaneColor === c.value
+                            ? 'ring-2 ring-teal-500 border-white'
+                            : 'border-slate-300'
                         }`}
                         style={{ backgroundColor: c.value }}
                       />
@@ -2083,7 +2089,9 @@ export default function Geometry3DDrawer() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setShadedPlanes((prev) => prev.filter((x) => x.id !== sp.id))}
+                        onClick={() =>
+                          setShadedPlanes((prev) => prev.filter((x) => x.id !== sp.id))
+                        }
                         className="text-slate-400 hover:text-red-600 cursor-pointer"
                       >
                         ✕
@@ -2198,7 +2206,11 @@ export default function Geometry3DDrawer() {
                           const k = e.target.value as DistanceAnnotationKind;
                           setNewDistKind(k);
                           setNewDistPts((prev) =>
-                            ensurePointsArray(prev, distanceSlotLabels(k).length, availablePointIds),
+                            ensurePointsArray(
+                              prev,
+                              distanceSlotLabels(k).length,
+                              availablePointIds,
+                            ),
                           );
                         }}
                         className="col-span-2 rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px]"
@@ -2248,7 +2260,9 @@ export default function Geometry3DDrawer() {
                             type="button"
                             onClick={() => setNewDistColor(c.value)}
                             className={`w-3.5 h-3.5 rounded-full border cursor-pointer ${
-                              newDistColor === c.value ? 'ring-2 ring-sky-500 border-white' : 'border-slate-300'
+                              newDistColor === c.value
+                                ? 'ring-2 ring-sky-500 border-white'
+                                : 'border-slate-300'
                             }`}
                             style={{ backgroundColor: c.value }}
                           />
@@ -2417,7 +2431,9 @@ export default function Geometry3DDrawer() {
                             type="button"
                             onClick={() => setNewAngColor(c.value)}
                             className={`w-3.5 h-3.5 rounded-full border cursor-pointer ${
-                              newAngColor === c.value ? 'ring-2 ring-teal-500 border-white' : 'border-slate-300'
+                              newAngColor === c.value
+                                ? 'ring-2 ring-teal-500 border-white'
+                                : 'border-slate-300'
                             }`}
                             style={{ backgroundColor: c.value }}
                           />
@@ -2586,7 +2602,9 @@ export default function Geometry3DDrawer() {
                 resolved.faces.map((face) => (
                   <polygon
                     key={face.id}
-                    points={face.points.map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ')}
+                    points={face.points
+                      .map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`)
+                      .join(' ')}
                     fill={face.isBase ? '#dbeafe' : '#bae6fd'}
                     fillOpacity={face.fillOpacity}
                     stroke="none"
@@ -2883,9 +2901,7 @@ export default function Geometry3DDrawer() {
                     type="button"
                     onClick={() => setExportScale(s)}
                     className={`rounded px-1.5 py-0.5 font-semibold cursor-pointer ${
-                      exportScale === s
-                        ? 'bg-sky-600 text-white'
-                        : 'text-slate-600 hover:bg-sky-50'
+                      exportScale === s ? 'bg-sky-600 text-white' : 'text-slate-600 hover:bg-sky-50'
                     }`}
                   >
                     {s}×

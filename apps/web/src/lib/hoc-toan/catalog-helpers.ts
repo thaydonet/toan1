@@ -595,7 +595,12 @@ export function summarizeLearningInCatalog(
   };
 }
 
-export function learningStorageKey(owner = 'guest'): string {
+// The legacy guest key can hold several accounts. Never upload it automatically.
+export function learningOwner(id?: string) {
+  return id ? `user:${id}` : 'guest:v2';
+}
+
+export function learningStorageKey(owner = learningOwner()): string {
   return `math-learning-v1:${owner}`;
 }
 

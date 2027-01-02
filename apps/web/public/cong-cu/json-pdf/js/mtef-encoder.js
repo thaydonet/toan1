@@ -1,3 +1,4 @@
+/* global DOMParser */
 /**
  * MathType MTEF v5 & OLE2 Compound File Binary (CFB v3) Encoder (browser & Node).
  * Produces genuine `oleObject*.bin` streams (ProgID: Equation.DSMT4) containing:
@@ -8,12 +9,12 @@
  * Exposes: window.ExamPDF.mtef
  */
 (function (ns) {
-  "use strict";
+  'use strict';
 
-  const NOSTREAM = 0xFFFFFFFF;
-  const ENDOFCHAIN = 0xFFFFFFFE;
-  const FATSECT = 0xFFFFFFFD;
-  const FREESECT = 0xFFFFFFFF;
+  const NOSTREAM = 0xffffffff;
+  const ENDOFCHAIN = 0xfffffffe;
+  const FATSECT = 0xfffffffd;
+  const FREESECT = 0xffffffff;
 
   const SEC_SIZE = 512;
   const MINI_SIZE = 64;
@@ -21,11 +22,7 @@
 
   // CLSID {0002CE02-0000-0000-C000-000000000046} (MathType / Equation Editor)
   const MATHTYPE_CLSID = new Uint8Array([
-    0x02, 0xCE, 0x02, 0x00,
-    0x00, 0x00,
-    0x00, 0x00,
-    0xC0, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x46
+    0x02, 0xce, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46,
   ]);
 
   // MTEF v5 Record tags
@@ -48,9 +45,6 @@
   const FN_SYMBOL = 6;
   const FN_VECTOR = 7;
   const FN_NUMBER = 8;
-  const FN_USER1 = 9;
-  const FN_USER2 = 10;
-  const FN_MTEXTRA = 11;
 
   // MTEF v5 Template selectors
   const TM_ANGLE = 0;
@@ -96,65 +90,199 @@
   const TV_VE_RIGHT = 0x02;
 
   const NARY_OPS = new Set([
-    "\u222B", "\u222C", "\u222D", "\u222E", "\u222F", "\u2230",
-    "\u2211", "\u220F", "\u2210", "\u22C3", "\u22C2", "\u2A01", "\u2A02"
+    '\u222B',
+    '\u222C',
+    '\u222D',
+    '\u222E',
+    '\u222F',
+    '\u2230',
+    '\u2211',
+    '\u220F',
+    '\u2210',
+    '\u22C3',
+    '\u22C2',
+    '\u2A01',
+    '\u2A02',
   ]);
 
-  const LIMIT_FUNCS = new Set(["lim", "liminf", "limsup", "max", "min", "sup", "inf", "det", "gcd"]);
-  const OPEN_FENCES = new Set(["(", "[", "{", "|", "\u2016", "\u27E8", "\u230A", "\u2308"]);
-  const CLOSE_FENCES = new Set([")", "]", "}", "|", "\u2016", "\u27E9", "\u230B", "\u2309"]);
+  const LIMIT_FUNCS = new Set([
+    'lim',
+    'liminf',
+    'limsup',
+    'max',
+    'min',
+    'sup',
+    'inf',
+    'det',
+    'gcd',
+  ]);
+  const OPEN_FENCES = new Set(['(', '[', '{', '|', '\u2016', '\u27E8', '\u230A', '\u2308']);
+  const CLOSE_FENCES = new Set([')', ']', '}', '|', '\u2016', '\u27E9', '\u230B', '\u2309']);
   const NARY_STOP_OPS = new Set([
-    "+", "-", "\u2212", "=", "<", ">",
-    "\u2264", "\u2265", "\u2260", "\u2248", "\u2261",
-    "\u21D4", "\u21D2", "\u21D0", "\u2192",
-    ",", ";", ":", "\u2228", "\u2227"
+    '+',
+    '-',
+    '\u2212',
+    '=',
+    '<',
+    '>',
+    '\u2264',
+    '\u2265',
+    '\u2260',
+    '\u2248',
+    '\u2261',
+    '\u21D4',
+    '\u21D2',
+    '\u21D0',
+    '\u2192',
+    ',',
+    ';',
+    ':',
+    '\u2228',
+    '\u2227',
   ]);
 
   const DOUBLE_STRUCK_MAP = {
-    A: "\uD835\uDD38", B: "\uD835\uDD39", C: "\u2102", D: "\uD835\uDD3B",
-    E: "\uD835\uDD3C", F: "\uD835\uDD3D", G: "\uD835\uDD3E", H: "\u210D",
-    I: "\uD835\uDD40", J: "\uD835\uDD41", K: "\uD835\uDD42", L: "\uD835\uDD43",
-    M: "\uD835\uDD44", N: "\u2115", O: "\uD835\uDD46", P: "\u2119",
-    Q: "\u211A", R: "\u211D", S: "\uD835\uDD4A", T: "\uD835\uDD4B",
-    U: "\uD835\uDD4C", V: "\uD835\uDD4D", W: "\uD835\uDD4E", X: "\uD835\uDD4F",
-    Y: "\uD835\uDD50", Z: "\u2124"
+    A: '\uD835\uDD38',
+    B: '\uD835\uDD39',
+    C: '\u2102',
+    D: '\uD835\uDD3B',
+    E: '\uD835\uDD3C',
+    F: '\uD835\uDD3D',
+    G: '\uD835\uDD3E',
+    H: '\u210D',
+    I: '\uD835\uDD40',
+    J: '\uD835\uDD41',
+    K: '\uD835\uDD42',
+    L: '\uD835\uDD43',
+    M: '\uD835\uDD44',
+    N: '\u2115',
+    O: '\uD835\uDD46',
+    P: '\u2119',
+    Q: '\u211A',
+    R: '\u211D',
+    S: '\uD835\uDD4A',
+    T: '\uD835\uDD4B',
+    U: '\uD835\uDD4C',
+    V: '\uD835\uDD4D',
+    W: '\uD835\uDD4E',
+    X: '\uD835\uDD4F',
+    Y: '\uD835\uDD50',
+    Z: '\u2124',
   };
 
   // Map double-struck BMP/astral back to ASCII/BMP MTCode for MTEF compatibility
   const DOUBLE_STRUCK_TO_BMP = {
-    "\u2102": 0x2102, "\u210D": 0x210D, "\u2115": 0x2115, "\u2119": 0x2119,
-    "\u211A": 0x211A, "\u211D": 0x211D, "\u2124": 0x2124
+    '\u2102': 0x2102,
+    '\u210D': 0x210d,
+    '\u2115': 0x2115,
+    '\u2119': 0x2119,
+    '\u211A': 0x211a,
+    '\u211D': 0x211d,
+    '\u2124': 0x2124,
   };
 
   const FALLBACK_SYMBOLS = {
-    "\\alpha": "\u03B1", "\\beta": "\u03B2", "\\gamma": "\u03B3", "\\delta": "\u03B4",
-    "\\varepsilon": "\u03B5", "\\epsilon": "\u03F5", "\\zeta": "\u03B6", "\\eta": "\u03B7",
-    "\\theta": "\u03B8", "\\vartheta": "\u03D1", "\\iota": "\u03B9", "\\kappa": "\u03BA",
-    "\\lambda": "\u03BB", "\\mu": "\u03BC", "\\nu": "\u03BD", "\\xi": "\u03BE",
-    "\\pi": "\u03C0", "\\rho": "\u03C1", "\\sigma": "\u03C3", "\\tau": "\u03C4",
-    "\\upsilon": "\u03C5", "\\varphi": "\u03C6", "\\phi": "\u03D5", "\\chi": "\u03C7",
-    "\\psi": "\u03C8", "\\omega": "\u03C9",
-    "\\Gamma": "\u0393", "\\Delta": "\u0394", "\\Theta": "\u0398", "\\Lambda": "\u039B",
-    "\\Xi": "\u039E", "\\Pi": "\u03A0", "\\Sigma": "\u03A3", "\\Upsilon": "\u03A5",
-    "\\Phi": "\u03A6", "\\Psi": "\u03A8", "\\Omega": "\u03A9",
-    "\\le": "\u2264", "\\leq": "\u2264", "\\leqslant": "\u2264",
-    "\\ge": "\u2265", "\\geq": "\u2265", "\\geqslant": "\u2265",
-    "\\ne": "\u2260", "\\neq": "\u2260", "\\approx": "\u2248", "\\equiv": "\u2261",
-    "\\sim": "\u223C", "\\simeq": "\u2243", "\\cong": "\u2245",
-    "\\infty": "\u221E", "\\pm": "\u00B1", "\\mp": "\u2213",
-    "\\times": "\u00D7", "\\div": "\u00F7", "\\cdot": "\u22C5", "\\circ": "\u2218",
-    "\\to": "\u2192", "\\rightarrow": "\u2192", "\\leftarrow": "\u2190", "\\leftrightarrow": "\u2194",
-    "\\Rightarrow": "\u21D2", "\\implies": "\u21D2", "\\Leftarrow": "\u21D0",
-    "\\Leftrightarrow": "\u21D4", "\\iff": "\u21D4",
-    "\\in": "\u2208", "\\notin": "\u2209", "\\subset": "\u2282", "\\subseteq": "\u2286",
-    "\\supset": "\u2283", "\\supseteq": "\u2287", "\\setminus": "\u2216",
-    "\\cup": "\u222A", "\\cap": "\u2229", "\\emptyset": "\u2205", "\\varnothing": "\u2205",
-    "\\forall": "\u2200", "\\exists": "\u2203", "\\partial": "\u2202", "\\nabla": "\u2207",
-    "\\angle": "\u2220", "\\perp": "\u22A5", "\\parallel": "\u2225",
-    "\\ldots": "\u2026", "\\cdots": "\u22EF", "\\dots": "\u2026",
-    "\\{": "{", "\\}": "}", "\\left": "", "\\right": "",
-    "\\quad": "  ", "\\qquad": "    ", "\\,": " ", "\\;": " ", "\\:": " ", "\\!": "",
-    "\\displaystyle": "", "\\textstyle": "", "\\scriptstyle": "", "\\scriptscriptstyle": ""
+    '\\alpha': '\u03B1',
+    '\\beta': '\u03B2',
+    '\\gamma': '\u03B3',
+    '\\delta': '\u03B4',
+    '\\varepsilon': '\u03B5',
+    '\\epsilon': '\u03F5',
+    '\\zeta': '\u03B6',
+    '\\eta': '\u03B7',
+    '\\theta': '\u03B8',
+    '\\vartheta': '\u03D1',
+    '\\iota': '\u03B9',
+    '\\kappa': '\u03BA',
+    '\\lambda': '\u03BB',
+    '\\mu': '\u03BC',
+    '\\nu': '\u03BD',
+    '\\xi': '\u03BE',
+    '\\pi': '\u03C0',
+    '\\rho': '\u03C1',
+    '\\sigma': '\u03C3',
+    '\\tau': '\u03C4',
+    '\\upsilon': '\u03C5',
+    '\\varphi': '\u03C6',
+    '\\phi': '\u03D5',
+    '\\chi': '\u03C7',
+    '\\psi': '\u03C8',
+    '\\omega': '\u03C9',
+    '\\Gamma': '\u0393',
+    '\\Delta': '\u0394',
+    '\\Theta': '\u0398',
+    '\\Lambda': '\u039B',
+    '\\Xi': '\u039E',
+    '\\Pi': '\u03A0',
+    '\\Sigma': '\u03A3',
+    '\\Upsilon': '\u03A5',
+    '\\Phi': '\u03A6',
+    '\\Psi': '\u03A8',
+    '\\Omega': '\u03A9',
+    '\\le': '\u2264',
+    '\\leq': '\u2264',
+    '\\leqslant': '\u2264',
+    '\\ge': '\u2265',
+    '\\geq': '\u2265',
+    '\\geqslant': '\u2265',
+    '\\ne': '\u2260',
+    '\\neq': '\u2260',
+    '\\approx': '\u2248',
+    '\\equiv': '\u2261',
+    '\\sim': '\u223C',
+    '\\simeq': '\u2243',
+    '\\cong': '\u2245',
+    '\\infty': '\u221E',
+    '\\pm': '\u00B1',
+    '\\mp': '\u2213',
+    '\\times': '\u00D7',
+    '\\div': '\u00F7',
+    '\\cdot': '\u22C5',
+    '\\circ': '\u2218',
+    '\\to': '\u2192',
+    '\\rightarrow': '\u2192',
+    '\\leftarrow': '\u2190',
+    '\\leftrightarrow': '\u2194',
+    '\\Rightarrow': '\u21D2',
+    '\\implies': '\u21D2',
+    '\\Leftarrow': '\u21D0',
+    '\\Leftrightarrow': '\u21D4',
+    '\\iff': '\u21D4',
+    '\\in': '\u2208',
+    '\\notin': '\u2209',
+    '\\subset': '\u2282',
+    '\\subseteq': '\u2286',
+    '\\supset': '\u2283',
+    '\\supseteq': '\u2287',
+    '\\setminus': '\u2216',
+    '\\cup': '\u222A',
+    '\\cap': '\u2229',
+    '\\emptyset': '\u2205',
+    '\\varnothing': '\u2205',
+    '\\forall': '\u2200',
+    '\\exists': '\u2203',
+    '\\partial': '\u2202',
+    '\\nabla': '\u2207',
+    '\\angle': '\u2220',
+    '\\perp': '\u22A5',
+    '\\parallel': '\u2225',
+    '\\ldots': '\u2026',
+    '\\cdots': '\u22EF',
+    '\\dots': '\u2026',
+    '\\{': '{',
+    '\\}': '}',
+    '\\left': '',
+    '\\right': '',
+    '\\quad': '  ',
+    '\\qquad': '    ',
+    '\\,': ' ',
+    '\\;': ' ',
+    '\\:': ' ',
+    '\\!': '',
+    '\\displaystyle': '',
+    '\\textstyle': '',
+    '\\scriptstyle': '',
+    '\\scriptscriptstyle': '',
   };
 
   // ==================== BYTE WRITER ====================
@@ -163,21 +291,21 @@
     this.buf = [];
   }
   ByteWriter.prototype.u8 = function (v) {
-    this.buf.push(v & 0xFF);
+    this.buf.push(v & 0xff);
   };
   ByteWriter.prototype.u16 = function (v) {
-    this.buf.push(v & 0xFF, (v >>> 8) & 0xFF);
+    this.buf.push(v & 0xff, (v >>> 8) & 0xff);
   };
   ByteWriter.prototype.u32 = function (v) {
-    this.buf.push(v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF);
+    this.buf.push(v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff);
   };
   ByteWriter.prototype.bytes = function (arr) {
-    for (let i = 0; i < arr.length; i++) this.buf.push(arr[i] & 0xFF);
+    for (let i = 0; i < arr.length; i++) this.buf.push(arr[i] & 0xff);
   };
   ByteWriter.prototype.cstr = function (str) {
     for (let i = 0; i < str.length; i++) {
       const code = str.charCodeAt(i);
-      this.buf.push(code <= 0x7F ? code : 0x3F);
+      this.buf.push(code <= 0x7f ? code : 0x3f);
     }
     this.buf.push(0);
   };
@@ -216,21 +344,21 @@
     // [MS-OLEDS] §2.3.8
     const w = new ByteWriter();
     // CompObjHeader (28 bytes)
-    w.u32(0xFFFE0001); // Reserved1 (LE bytes: 01 00 FE FF)
-    w.u32(0x00000A03); // Version
-    w.u32(0xFFFFFFFF); // Reserved2
+    w.u32(0xfffe0001); // Reserved1 (LE bytes: 01 00 FE FF)
+    w.u32(0x00000a03); // Version
+    w.u32(0xffffffff); // Reserved2
     w.bytes(MATHTYPE_CLSID); // 16-byte CLSID
 
     // ANSI strings
-    writeLenPrefixedAnsi(w, "MathType 6.0 Equation");
-    writeLenPrefixedAnsi(w, "MathType EF");
-    writeLenPrefixedAnsi(w, "Equation.DSMT4");
+    writeLenPrefixedAnsi(w, 'MathType 6.0 Equation');
+    writeLenPrefixedAnsi(w, 'MathType EF');
+    writeLenPrefixedAnsi(w, 'Equation.DSMT4');
 
     // UnicodeMarker + Unicode strings
-    w.u32(0x71B239F4);
-    writeLenPrefixedUtf16(w, "MathType 6.0 Equation");
-    writeLenPrefixedUtf16(w, "MathType EF");
-    writeLenPrefixedUtf16(w, "Equation.DSMT4");
+    w.u32(0x71b239f4);
+    writeLenPrefixedUtf16(w, 'MathType 6.0 Equation');
+    writeLenPrefixedUtf16(w, 'MathType EF');
+    writeLenPrefixedUtf16(w, 'Equation.DSMT4');
     return w.toUint8Array();
   }
 
@@ -238,14 +366,14 @@
     const payload = mtefBytes instanceof Uint8Array ? mtefBytes : new Uint8Array(mtefBytes);
     const w = new ByteWriter();
     // EQNOLEFILEHDR (28 bytes)
-    w.u16(28);            // cbHdr
-    w.u32(0x00020000);    // version 2.0
-    w.u16(0x0000);        // cf
-    w.u32(payload.length);// cbObject
-    w.u32(0);             // reserved1
-    w.u32(0);             // reserved2
-    w.u32(0);             // reserved3
-    w.u32(0);             // reserved4
+    w.u16(28); // cbHdr
+    w.u32(0x00020000); // version 2.0
+    w.u16(0x0000); // cf
+    w.u32(payload.length); // cbObject
+    w.u32(0); // reserved1
+    w.u32(0); // reserved2
+    w.u32(0); // reserved3
+    w.u32(0); // reserved4
     w.bytes(payload);
     return w.toUint8Array();
   }
@@ -253,7 +381,7 @@
   // ==================== OLE2 CFB v3 WRITER ====================
 
   function writeDirEntry(buf, offset, opts) {
-    const name = opts.name || "";
+    const name = opts.name || '';
     const dv = new DataView(buf.buffer, buf.byteOffset + offset, 128);
     if (name.length > 0) {
       for (let i = 0; i < name.length && i < 31; i++) {
@@ -263,7 +391,7 @@
     } else {
       dv.setUint16(64, 0, true);
     }
-    buf[offset + 66] = opts.type || 0;      // 5=root, 2=stream, 0=unallocated
+    buf[offset + 66] = opts.type || 0; // 5=root, 2=stream, 0=unallocated
     buf[offset + 67] = opts.color !== undefined ? opts.color : 1; // 0=red, 1=black
     dv.setUint32(68, opts.left !== undefined ? opts.left : NOSTREAM, true);
     dv.setUint32(72, opts.right !== undefined ? opts.right : NOSTREAM, true);
@@ -293,9 +421,16 @@
     //   2: "\x01CompObj" (len 8, BLACK, left=1, right=3)
     //   3: "Equation Native" (len 15, RED)
     const entries = [
-      { id: 1, name: "\x01Ole", data: oleData, color: 0, left: NOSTREAM, right: NOSTREAM },
-      { id: 2, name: "\x01CompObj", data: compObjData, color: 1, left: 1, right: 3 },
-      { id: 3, name: "Equation Native", data: eqNativeData, color: 0, left: NOSTREAM, right: NOSTREAM }
+      { id: 1, name: '\x01Ole', data: oleData, color: 0, left: NOSTREAM, right: NOSTREAM },
+      { id: 2, name: '\x01CompObj', data: compObjData, color: 1, left: 1, right: 3 },
+      {
+        id: 3,
+        name: 'Equation Native',
+        data: eqNativeData,
+        color: 0,
+        left: NOSTREAM,
+        right: NOSTREAM,
+      },
     ];
 
     const miniFat = [];
@@ -360,7 +495,7 @@
     if (miniFat.length > 0) {
       numMiniFat = Math.ceil((miniFat.length * 4) / SEC_SIZE);
       const mfBytes = new Uint8Array(numMiniFat * SEC_SIZE);
-      mfBytes.fill(0xFF); // FREESECT
+      mfBytes.fill(0xff); // FREESECT
       const mfdv = new DataView(mfBytes.buffer);
       for (let i = 0; i < miniFat.length; i++) {
         mfdv.setUint32(i * 4, miniFat[i], true);
@@ -380,7 +515,7 @@
 
     // Populate directory sector
     writeDirEntry(dirSector, 0, {
-      name: "Root Entry",
+      name: 'Root Entry',
       type: 5,
       color: 1,
       left: NOSTREAM,
@@ -388,7 +523,7 @@
       child: 2,
       clsid: MATHTYPE_CLSID,
       startSector: rootStartSector,
-      size: miniStreamBytes.length
+      size: miniStreamBytes.length,
     });
     for (const e of entries) {
       writeDirEntry(dirSector, e.id * 128, {
@@ -399,7 +534,7 @@
         right: e.right,
         child: NOSTREAM,
         startSector: e.startSector,
-        size: e.data.length
+        size: e.data.length,
       });
     }
 
@@ -420,19 +555,19 @@
     const hdv = new DataView(output.buffer, 0, SEC_SIZE);
 
     // Header (512 bytes)
-    output.set([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1], 0);
-    hdv.setUint16(24, 0x003E, true); // minor version
+    output.set([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1], 0);
+    hdv.setUint16(24, 0x003e, true); // minor version
     hdv.setUint16(26, 0x0003, true); // major version 3 (512-byte sectors)
-    hdv.setUint16(28, 0xFFFE, true); // little-endian
-    hdv.setUint16(30, 9, true);      // sectorShift (512)
-    hdv.setUint16(32, 6, true);      // miniSectorShift (64)
+    hdv.setUint16(28, 0xfffe, true); // little-endian
+    hdv.setUint16(30, 9, true); // sectorShift (512)
+    hdv.setUint16(32, 6, true); // miniSectorShift (64)
     hdv.setUint32(44, numFatSectors, true);
     hdv.setUint32(48, dirStart, true);
     hdv.setUint32(56, MINI_CUTOFF, true);
     hdv.setUint32(60, miniFatStart, true);
     hdv.setUint32(64, numMiniFat, true);
     hdv.setUint32(68, ENDOFCHAIN, true); // difatStart
-    hdv.setUint32(72, 0, true);          // numDifat
+    hdv.setUint32(72, 0, true); // numDifat
     for (let i = 0; i < 109; i++) {
       hdv.setUint32(76 + i * 4, i < fatSectorIds.length ? fatSectorIds[i] : FREESECT, true);
     }
@@ -462,24 +597,24 @@
     w.u8(dims.length);
     const nibbles = [];
     for (const d of dims) {
-      nibbles.push(d.unit & 0x0F);
+      nibbles.push(d.unit & 0x0f);
       const s = String(d.val);
       for (let i = 0; i < s.length; i++) {
         const ch = s[i];
-        if (ch >= "0" && ch <= "9") nibbles.push(ch.charCodeAt(0) - 48);
-        else if (ch === ".") nibbles.push(0x0A);
-        else if (ch === "-") nibbles.push(0x0B);
+        if (ch >= '0' && ch <= '9') nibbles.push(ch.charCodeAt(0) - 48);
+        else if (ch === '.') nibbles.push(0x0a);
+        else if (ch === '-') nibbles.push(0x0b);
       }
-      nibbles.push(0x0F); // terminator
+      nibbles.push(0x0f); // terminator
     }
     if (nibbles.length % 2 === 1) nibbles.push(0x00);
     for (let i = 0; i < nibbles.length; i += 2) {
-      w.u8(((nibbles[i] & 0x0F) << 4) | (nibbles[i + 1] & 0x0F));
+      w.u8(((nibbles[i] & 0x0f) << 4) | (nibbles[i + 1] & 0x0f));
     }
   }
 
   function writeMtefPreamble(w, displayMode, opts) {
-    const fontName = (opts && opts.fontName) || "Times New Roman";
+    const fontName = (opts && opts.fontName) || 'Times New Roman';
     const fontSizePt = Math.max(8, Math.min(24, Number((opts && opts.fontSizePt) || 12)));
 
     // 5-byte MTEF v5 header
@@ -488,25 +623,31 @@
     w.u8(0); // product: MathType
     w.u8(6); // product version 6
     w.u8(0); // product subversion 0
-    w.cstr("DSMT6"); // application key
+    w.cstr('DSMT6'); // application key
     w.u8(displayMode ? 0 : 1); // equation options: 0=display, 1=inline
 
     // FONT_DEF records (1-indexed)
-    w.u8(REC_FONT_DEF); w.u8(1); w.cstr(fontName);    // Font 1: text/math
-    w.u8(REC_FONT_DEF); w.u8(2); w.cstr("Symbol");    // Font 2: Symbol
-    w.u8(REC_FONT_DEF); w.u8(3); w.cstr("MT Extra");  // Font 3: MT Extra
+    w.u8(REC_FONT_DEF);
+    w.u8(1);
+    w.cstr(fontName); // Font 1: text/math
+    w.u8(REC_FONT_DEF);
+    w.u8(2);
+    w.cstr('Symbol'); // Font 2: Symbol
+    w.u8(REC_FONT_DEF);
+    w.u8(3);
+    w.cstr('MT Extra'); // Font 3: MT Extra
 
     // EQN_PREFS record
     w.u8(REC_EQN_PREFS);
     w.u8(0x00); // options
     writeDimArray(w, [
       { unit: 2, val: String(fontSizePt) }, // Full (pt)
-      { unit: 4, val: "58" },               // Subscript (%)
-      { unit: 4, val: "42" },               // Sub-subscript (%)
-      { unit: 4, val: "150" },              // Symbol (%)
-      { unit: 4, val: "100" },              // Sub-symbol (%)
-      { unit: 4, val: "75" },               // User 1 (%)
-      { unit: 4, val: "150" }               // User 2 (%)
+      { unit: 4, val: '58' }, // Subscript (%)
+      { unit: 4, val: '42' }, // Sub-subscript (%)
+      { unit: 4, val: '150' }, // Symbol (%)
+      { unit: 4, val: '100' }, // Sub-symbol (%)
+      { unit: 4, val: '75' }, // User 1 (%)
+      { unit: 4, val: '150' }, // User 2 (%)
     ]);
     w.u8(0); // spaces count = 0 (use MathType defaults)
     // styles count = 11 (fnTEXT..fnMTEXTRA)
@@ -521,7 +662,7 @@
       [1, 0x00], // 8: NUMBER
       [1, 0x00], // 9: USER1
       [1, 0x00], // 10: USER2
-      [3, 0x00]  // 11: MTEXTRA
+      [3, 0x00], // 11: MTEXTRA
     ];
     w.u8(styles.length);
     for (const [fontIdx, charStyle] of styles) {
@@ -537,8 +678,8 @@
     if (cp == null) return;
     w.u8(REC_CHAR);
     w.u8(0x00); // options: no nudge, no embell, includes 16-bit MTCode
-    w.u8((fn + 128) & 0xFF); // biased typeface
-    w.u16(cp & 0xFFFF);
+    w.u8((fn + 128) & 0xff); // biased typeface
+    w.u16(cp & 0xffff);
   }
 
   function writeNullLine(w) {
@@ -554,12 +695,12 @@
   function writeTmplStart(w, selector, variation) {
     w.u8(REC_TMPL);
     w.u8(0x00); // options
-    w.u8(selector & 0xFF);
-    if (variation <= 0x7F) {
-      w.u8(variation & 0x7F);
+    w.u8(selector & 0xff);
+    if (variation <= 0x7f) {
+      w.u8(variation & 0x7f);
     } else {
-      w.u8((variation & 0x7F) | 0x80);
-      w.u8((variation >>> 8) & 0xFF);
+      w.u8((variation & 0x7f) | 0x80);
+      w.u8((variation >>> 8) & 0xff);
     }
     w.u8(0x00); // template options byte
   }
@@ -567,34 +708,42 @@
   function classifyCharStyle(ch, contextFn) {
     if (contextFn) return contextFn;
     const cp = ch.charCodeAt(0);
-    if ((cp >= 0x03B1 && cp <= 0x03C9) || cp === 0x03D1 || cp === 0x03D5 || cp === 0x03F5) return FN_LCGREEK;
-    if (cp >= 0x0391 && cp <= 0x03A9) return FN_UCGREEK;
+    if ((cp >= 0x03b1 && cp <= 0x03c9) || cp === 0x03d1 || cp === 0x03d5 || cp === 0x03f5)
+      return FN_LCGREEK;
+    if (cp >= 0x0391 && cp <= 0x03a9) return FN_UCGREEK;
     if (cp >= 0x30 && cp <= 0x39) return FN_NUMBER;
-    if ((cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A)) return FN_VARIABLE;
+    if ((cp >= 0x41 && cp <= 0x5a) || (cp >= 0x61 && cp <= 0x7a)) return FN_VARIABLE;
     if (cp >= 0x2000) return FN_SYMBOL;
-    if ("+-=<>*/!()[]{}|,:;.".includes(ch)) return FN_SYMBOL;
+    if ('+-=<>*/!()[]{}|,:;.'.includes(ch)) return FN_SYMBOL;
     return FN_TEXT;
   }
 
   function writeTextChars(w, str, fnOverride) {
-    const chars = Array.from(String(str == null ? "" : str));
+    const chars = Array.from(String(str == null ? '' : str));
     for (const ch of chars) {
-      if (ch === "\u2061" || ch === "\u2062" || ch === "\u2063" || ch === "\u2064" || ch === "\uFEFF") continue;
+      if (
+        ch === '\u2061' ||
+        ch === '\u2062' ||
+        ch === '\u2063' ||
+        ch === '\u2064' ||
+        ch === '\uFEFF'
+      )
+        continue;
       if (DOUBLE_STRUCK_TO_BMP[ch]) {
         writeChar(w, DOUBLE_STRUCK_TO_BMP[ch], FN_TEXT);
         continue;
       }
       // Handle surrogate pairs (e.g. mathematical double-struck letters outside BMP)
       const cp = ch.codePointAt(0);
-      if (cp > 0xFFFF) {
-        if (cp >= 0x1D538 && cp <= 0x1D551) {
-          writeChar(w, 65 + (cp - 0x1D538), FN_VECTOR);
-        } else if (cp >= 0x1D552 && cp <= 0x1D56B) {
-          writeChar(w, 97 + (cp - 0x1D552), FN_VECTOR);
+      if (cp > 0xffff) {
+        if (cp >= 0x1d538 && cp <= 0x1d551) {
+          writeChar(w, 65 + (cp - 0x1d538), FN_VECTOR);
+        } else if (cp >= 0x1d552 && cp <= 0x1d56b) {
+          writeChar(w, 97 + (cp - 0x1d552), FN_VECTOR);
         }
         continue;
       }
-      const normCp = cp === 0x00A0 ? 0x20 : cp;
+      const normCp = cp === 0x00a0 ? 0x20 : cp;
       writeChar(w, normCp, classifyCharStyle(ch, fnOverride));
     }
   }
@@ -604,12 +753,12 @@
   function findBalancedBrace(str, openIdx) {
     let depth = 0;
     for (let i = openIdx; i < str.length; i++) {
-      if (str[i] === "\\" && i + 1 < str.length) {
+      if (str[i] === '\\' && i + 1 < str.length) {
         i++;
         continue;
       }
-      if (str[i] === "{") depth++;
-      else if (str[i] === "}") {
+      if (str[i] === '{') depth++;
+      else if (str[i] === '}') {
         depth--;
         if (depth === 0) return i;
       }
@@ -620,7 +769,7 @@
   function protectNonAsciiMathText(latex) {
     const tokens = [];
     const cmdRe = /\\(text|textbf|textit|textrm|mbox)\s*\{/g;
-    let out = "";
+    let out = '';
     let lastIdx = 0;
     let m;
     while ((m = cmdRe.exec(latex)) !== null) {
@@ -628,7 +777,7 @@
       const closeIdx = findBalancedBrace(latex, openIdx);
       if (closeIdx === -1) break;
       const inner = latex.slice(openIdx + 1, closeIdx);
-      if (/[^\x00-\x7F]/.test(inner)) {
+      if (/[\x80-\uFFFF]/.test(inner)) {
         const token = `VNTXTTOKEN${tokens.length}Z`;
         tokens.push({ token, value: inner });
         out += latex.slice(lastIdx, m.index) + `\\${m[1]}{${token}}`;
@@ -665,21 +814,24 @@
   }
 
   function tagOf(node) {
-    if (!node || node.nodeType !== 1) return "";
-    return String(node.localName || node.tagName || "").toLowerCase();
+    if (!node || node.nodeType !== 1) return '';
+    return String(node.localName || node.tagName || '').toLowerCase();
   }
 
   function textOf(node) {
-    return String(node && node.textContent ? node.textContent : "").replace(/[\u2061-\u2064\uFEFF]/g, "");
+    return String(node && node.textContent ? node.textContent : '').replace(
+      /[\u2061-\u2064\uFEFF]/g,
+      '',
+    );
   }
 
   function isFenceMo(node, kind) {
-    if (!node || tagOf(node) !== "mo") return false;
+    if (!node || tagOf(node) !== 'mo') return false;
     const txt = textOf(node).trim();
-    const fenceAttr = node.getAttribute && node.getAttribute("fence");
-    if (fenceAttr === "true") {
-      if (kind === "open") return OPEN_FENCES.has(txt);
-      if (kind === "close") return CLOSE_FENCES.has(txt) || txt === "";
+    const fenceAttr = node.getAttribute && node.getAttribute('fence');
+    if (fenceAttr === 'true') {
+      if (kind === 'open') return OPEN_FENCES.has(txt);
+      if (kind === 'close') return CLOSE_FENCES.has(txt) || txt === '';
       return true;
     }
     return false;
@@ -688,11 +840,11 @@
   function isNaryBase(node) {
     if (!node) return null;
     const t = tagOf(node);
-    if (t === "mo") {
+    if (t === 'mo') {
       const txt = textOf(node).trim();
       if (NARY_OPS.has(txt)) return txt;
     }
-    if (t === "mrow" || t === "mstyle") {
+    if (t === 'mrow' || t === 'mstyle') {
       const ch = getElChildren(node);
       if (ch.length === 1) return isNaryBase(ch[0]);
     }
@@ -702,12 +854,12 @@
   function isLimitFuncBase(node) {
     if (!node) return false;
     const t = tagOf(node);
-    if (t === "mi" || t === "mo" || t === "mtext") {
+    if (t === 'mi' || t === 'mo' || t === 'mtext') {
       return LIMIT_FUNCS.has(textOf(node).trim());
     }
-    if (t === "mrow" || t === "mstyle") {
+    if (t === 'mrow' || t === 'mstyle') {
       const ch = getElChildren(node);
-      const nonEmpty = ch.filter((c) => textOf(c).trim() !== "");
+      const nonEmpty = ch.filter((c) => textOf(c).trim() !== '');
       if (nonEmpty.length === 1) return isLimitFuncBase(nonEmpty[0]);
     }
     return false;
@@ -716,8 +868,8 @@
   function unwrapSingleMtable(node) {
     if (!node) return null;
     const t = tagOf(node);
-    if (t === "mtable") return node;
-    if (t === "mstyle" || t === "mpadded" || t === "mrow") {
+    if (t === 'mtable') return node;
+    if (t === 'mstyle' || t === 'mpadded' || t === 'mrow') {
       const ch = getElChildren(node);
       if (ch.length === 1) return unwrapSingleMtable(ch[0]);
     }
@@ -725,16 +877,16 @@
   }
 
   function fenceSelectorAndChars(beg, end) {
-    const pair = `${beg || ""}|${end || ""}`;
-    if (beg === "(" || end === ")") return { sel: TM_PAREN, l: "(", r: ")" };
-    if (beg === "[" || end === "]") return { sel: TM_BRACK, l: "[", r: "]" };
-    if (beg === "{" || end === "}") return { sel: TM_BRACE, l: "{", r: "}" };
-    if (beg === "\u2016" || end === "\u2016") return { sel: TM_DBAR, l: "\u2016", r: "\u2016" };
-    if (beg === "|" || end === "|") return { sel: TM_BAR, l: "|", r: "|" };
-    if (beg === "\u27E8" || end === "\u27E9") return { sel: TM_ANGLE, l: "\u27E8", r: "\u27E9" };
-    if (beg === "\u230A" || end === "\u230B") return { sel: TM_FLOOR, l: "\u230A", r: "\u230B" };
-    if (beg === "\u2308" || end === "\u2309") return { sel: TM_CEIL, l: "\u2308", r: "\u2309" };
-    return { sel: TM_PAREN, l: pair ? (beg || "(") : "(", r: end || ")" };
+    const pair = `${beg || ''}|${end || ''}`;
+    if (beg === '(' || end === ')') return { sel: TM_PAREN, l: '(', r: ')' };
+    if (beg === '[' || end === ']') return { sel: TM_BRACK, l: '[', r: ']' };
+    if (beg === '{' || end === '}') return { sel: TM_BRACE, l: '{', r: '}' };
+    if (beg === '\u2016' || end === '\u2016') return { sel: TM_DBAR, l: '\u2016', r: '\u2016' };
+    if (beg === '|' || end === '|') return { sel: TM_BAR, l: '|', r: '|' };
+    if (beg === '\u27E8' || end === '\u27E9') return { sel: TM_ANGLE, l: '\u27E8', r: '\u27E9' };
+    if (beg === '\u230A' || end === '\u230B') return { sel: TM_FLOOR, l: '\u230A', r: '\u230B' };
+    if (beg === '\u2308' || end === '\u2309') return { sel: TM_CEIL, l: '\u2308', r: '\u2309' };
+    return { sel: TM_PAREN, l: pair ? beg || '(' : '(', r: end || ')' };
   }
 
   function emitFenceTmpl(w, beg, end, bodyFn) {
@@ -750,17 +902,31 @@
   }
 
   function emitBigOp(w, opChr, subNode, supNode, operandNodes, isSumStyle, tokens) {
-    let sel = TM_SUM;
+    let sel;
     let vr = 0;
-    if (opChr === "\u222B") { sel = TM_INTEG; vr = TV_INT_1; }
-    else if (opChr === "\u222C") { sel = TM_INTEG; vr = TV_INT_2; }
-    else if (opChr === "\u222D") { sel = TM_INTEG; vr = TV_INT_3; }
-    else if (opChr === "\u222E" || opChr === "\u222F" || opChr === "\u2230") { sel = TM_INTEG; vr = TV_INT_1 | TV_INT_LOOP; }
-    else if (opChr === "\u220F") { sel = TM_PROD; }
-    else if (opChr === "\u2210") { sel = TM_COPROD; }
-    else if (opChr === "\u22C3") { sel = TM_UNION; }
-    else if (opChr === "\u22C2") { sel = TM_INTER; }
-    else { sel = TM_SUM; }
+    if (opChr === '\u222B') {
+      sel = TM_INTEG;
+      vr = TV_INT_1;
+    } else if (opChr === '\u222C') {
+      sel = TM_INTEG;
+      vr = TV_INT_2;
+    } else if (opChr === '\u222D') {
+      sel = TM_INTEG;
+      vr = TV_INT_3;
+    } else if (opChr === '\u222E' || opChr === '\u222F' || opChr === '\u2230') {
+      sel = TM_INTEG;
+      vr = TV_INT_1 | TV_INT_LOOP;
+    } else if (opChr === '\u220F') {
+      sel = TM_PROD;
+    } else if (opChr === '\u2210') {
+      sel = TM_COPROD;
+    } else if (opChr === '\u22C3') {
+      sel = TM_UNION;
+    } else if (opChr === '\u22C2') {
+      sel = TM_INTER;
+    } else {
+      sel = TM_SUM;
+    }
 
     if (subNode) vr |= TV_BO_LOWER;
     if (supNode) vr |= TV_BO_UPPER;
@@ -797,19 +963,21 @@
   }
 
   function emitMtable(w, tableNode, tokens) {
-    const rows = getElChildren(tableNode).filter((c) => tagOf(c) === "mtr" || tagOf(c) === "mlabeledtr");
+    const rows = getElChildren(tableNode).filter(
+      (c) => tagOf(c) === 'mtr' || tagOf(c) === 'mlabeledtr',
+    );
     if (!rows.length) return;
     let maxCols = 1;
     const parsedRows = rows.map((tr) => {
-      const cells = getElChildren(tr).filter((c) => tagOf(c) === "mtd");
+      const cells = getElChildren(tr).filter((c) => tagOf(c) === 'mtd');
       if (cells.length > maxCols) maxCols = cells.length;
       return cells;
     });
 
     // Single-column tables (e.g. \begin{cases} equations) -> PILE
     if (maxCols === 1) {
-      const alignAttr = (tableNode.getAttribute && tableNode.getAttribute("columnalign")) || "left";
-      const halign = alignAttr.startsWith("left") ? 1 : (alignAttr.startsWith("right") ? 3 : 2);
+      const alignAttr = (tableNode.getAttribute && tableNode.getAttribute('columnalign')) || 'left';
+      const halign = alignAttr.startsWith('left') ? 1 : alignAttr.startsWith('right') ? 3 : 2;
       w.u8(REC_PILE);
       w.u8(0x00);
       w.u8(halign);
@@ -856,7 +1024,7 @@
   function emitMathmlNode(w, node, tokens) {
     if (!node) return;
     if (node.nodeType === 3) {
-      const txt = restoreTokensInText(node.nodeValue || "", tokens);
+      const txt = restoreTokensInText(node.nodeValue || '', tokens);
       if (txt.trim()) writeTextChars(w, txt, FN_TEXT);
       return;
     }
@@ -866,34 +1034,34 @@
     const ch = getElChildren(node);
 
     switch (tag) {
-      case "math":
-      case "semantics": {
-        const first = ch.find((c) => tagOf(c) !== "annotation" && tagOf(c) !== "annotation-xml");
+      case 'math':
+      case 'semantics': {
+        const first = ch.find((c) => tagOf(c) !== 'annotation' && tagOf(c) !== 'annotation-xml');
         if (first) emitMathmlNode(w, first, tokens);
         break;
       }
-      case "annotation":
-      case "annotation-xml":
+      case 'annotation':
+      case 'annotation-xml':
         break;
 
-      case "mstyle":
-      case "mpadded":
-      case "mphantom":
-      case "merror":
-      case "menclose":
+      case 'mstyle':
+      case 'mpadded':
+      case 'mphantom':
+      case 'merror':
+      case 'menclose':
         emitSequence(w, ch, tokens);
         break;
 
-      case "mi": {
+      case 'mi': {
         const txt = restoreTokensInText(textOf(node), tokens);
         if (!txt) break;
-        const mv = (node.getAttribute && node.getAttribute("mathvariant")) || "";
-        if (mv === "double-struck") {
+        const mv = (node.getAttribute && node.getAttribute('mathvariant')) || '';
+        if (mv === 'double-struck') {
           const ds = DOUBLE_STRUCK_MAP[txt] || txt;
           writeTextChars(w, ds, FN_TEXT);
-        } else if (mv === "bold" || mv === "bold-italic") {
+        } else if (mv === 'bold' || mv === 'bold-italic') {
           writeTextChars(w, txt, FN_VECTOR);
-        } else if (mv === "normal" || Array.from(txt).length > 1) {
+        } else if (mv === 'normal' || Array.from(txt).length > 1) {
           writeTextChars(w, txt, FN_FUNCTION);
         } else {
           writeTextChars(w, txt, null);
@@ -901,68 +1069,94 @@
         break;
       }
 
-      case "mn": {
+      case 'mn': {
         const txt = textOf(node);
         if (txt) writeTextChars(w, txt, FN_NUMBER);
         break;
       }
 
-      case "mo": {
+      case 'mo': {
         const txt = textOf(node);
         if (!txt) break;
-        writeTextChars(w, txt === "\u2019" ? "'" : txt, FN_SYMBOL);
+        writeTextChars(w, txt === '\u2019' ? "'" : txt, FN_SYMBOL);
         break;
       }
 
-      case "mtext": {
-        const txt = restoreTokensInText(textOf(node).replace(/\u00A0/g, " "), tokens);
+      case 'mtext': {
+        const txt = restoreTokensInText(textOf(node).replace(/\u00A0/g, ' '), tokens);
         if (txt) writeTextChars(w, txt, FN_TEXT);
         break;
       }
 
-      case "mspace":
+      case 'mspace':
         writeChar(w, 0x20, FN_TEXT);
         break;
 
-      case "mfrac": {
-        if (ch.length < 2) { emitSequence(w, ch, tokens); break; }
-        const lt = (node.getAttribute && node.getAttribute("linethickness")) || "";
-        if (lt === "0" || lt === "0px" || lt === "0em" || lt === "0pt") {
+      case 'mfrac': {
+        if (ch.length < 2) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
+        const lt = (node.getAttribute && node.getAttribute('linethickness')) || '';
+        if (lt === '0' || lt === '0px' || lt === '0em' || lt === '0pt') {
           // \binom without bar -> PILE
-          w.u8(REC_PILE); w.u8(0x00); w.u8(2); w.u8(1);
-          writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
-          writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+          w.u8(REC_PILE);
+          w.u8(0x00);
+          w.u8(2);
+          w.u8(1);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[0], tokens);
+          w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[1], tokens);
+          w.u8(REC_END);
           w.u8(REC_END);
           break;
         }
         writeTmplStart(w, TM_FRACT, 0x00);
-        writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
-        writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[0], tokens);
+        w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[1], tokens);
+        w.u8(REC_END);
         w.u8(REC_END);
         break;
       }
 
-      case "msqrt": {
+      case 'msqrt': {
         writeTmplStart(w, TM_ROOT, TV_ROOT_SQ);
         // Official MTEF v5 RootBoxClass order: Slot 0 = radicand (main), Slot 1 = nth-root (null)
-        writeLineStart(w); emitSequence(w, ch, tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitSequence(w, ch, tokens);
+        w.u8(REC_END);
         writeNullLine(w);
         w.u8(REC_END);
         break;
       }
 
-      case "mroot": {
-        if (ch.length < 2) { emitSequence(w, ch, tokens); break; }
+      case 'mroot': {
+        if (ch.length < 2) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
         writeTmplStart(w, TM_ROOT, TV_ROOT_NTH);
         // Official MTEF v5 RootBoxClass order: Slot 0 = radicand (ch[0]), Slot 1 = index (ch[1])
-        writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
-        writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[0], tokens);
+        w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[1], tokens);
+        w.u8(REC_END);
         w.u8(REC_END);
         break;
       }
 
-      case "msub": {
-        if (ch.length < 2) { emitSequence(w, ch, tokens); break; }
+      case 'msub': {
+        if (ch.length < 2) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
         const nary = isNaryBase(ch[0]);
         if (nary) {
           emitBigOp(w, nary, ch[1], null, null, false, tokens);
@@ -970,22 +1164,31 @@
         }
         if (isLimitFuncBase(ch[0])) {
           writeTmplStart(w, TM_LIM, 0x00);
-          writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
-          writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[0], tokens);
+          w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[1], tokens);
+          w.u8(REC_END);
           writeNullLine(w);
           w.u8(REC_END);
           break;
         }
         emitMathmlNode(w, ch[0], tokens);
         writeTmplStart(w, TM_SUB, 0x00);
-        writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[1], tokens);
+        w.u8(REC_END);
         writeNullLine(w);
         w.u8(REC_END);
         break;
       }
 
-      case "msup": {
-        if (ch.length < 2) { emitSequence(w, ch, tokens); break; }
+      case 'msup': {
+        if (ch.length < 2) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
         const nary = isNaryBase(ch[0]);
         if (nary) {
           emitBigOp(w, nary, null, ch[1], null, false, tokens);
@@ -994,13 +1197,18 @@
         emitMathmlNode(w, ch[0], tokens);
         writeTmplStart(w, TM_SUP, 0x00);
         writeNullLine(w);
-        writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[1], tokens);
+        w.u8(REC_END);
         w.u8(REC_END);
         break;
       }
 
-      case "msubsup": {
-        if (ch.length < 3) { emitSequence(w, ch, tokens); break; }
+      case 'msubsup': {
+        if (ch.length < 3) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
         const nary = isNaryBase(ch[0]);
         if (nary) {
           emitBigOp(w, nary, ch[1], ch[2], null, false, tokens);
@@ -1008,90 +1216,123 @@
         }
         emitMathmlNode(w, ch[0], tokens);
         writeTmplStart(w, TM_SUBSUP, 0x00);
-        writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
-        writeLineStart(w); emitMathmlNode(w, ch[2], tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[1], tokens);
+        w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[2], tokens);
+        w.u8(REC_END);
         w.u8(REC_END);
         break;
       }
 
-      case "mover": {
-        if (ch.length < 2) { emitSequence(w, ch, tokens); break; }
+      case 'mover': {
+        if (ch.length < 2) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
         const top = textOf(ch[1]).trim();
-        if (["\u203E", "\u00AF", "\u2015", "\u0304", "\u0305", "_"].includes(top)) {
+        if (['\u203E', '\u00AF', '\u2015', '\u0304', '\u0305', '_'].includes(top)) {
           writeTmplStart(w, TM_OBAR, 0x00);
-        } else if (["\u20D7", "\u2192", "\u27F6", "\u21C0"].includes(top)) {
+        } else if (['\u20D7', '\u2192', '\u27F6', '\u21C0'].includes(top)) {
           writeTmplStart(w, TM_VEC, TV_VE_RIGHT);
-        } else if (top === "\u2190") {
+        } else if (top === '\u2190') {
           writeTmplStart(w, TM_VEC, TV_VE_LEFT);
-        } else if (top === "\u2194") {
+        } else if (top === '\u2194') {
           writeTmplStart(w, TM_VEC, TV_VE_LEFT | TV_VE_RIGHT);
-        } else if (["^", "\u02C6", "\u0302"].includes(top)) {
+        } else if (['^', '\u02C6', '\u0302'].includes(top)) {
           writeTmplStart(w, TM_HAT, 0x00);
-        } else if (["~", "\u02DC", "\u0303"].includes(top)) {
+        } else if (['~', '\u02DC', '\u0303'].includes(top)) {
           writeTmplStart(w, TM_TILDE, 0x00);
-        } else if (["\u23DC", "\u2322", "\u23E0"].includes(top)) {
+        } else if (['\u23DC', '\u2322', '\u23E0'].includes(top)) {
           writeTmplStart(w, TM_ARC, 0x00);
-        } else if (["\u23DE", "\uFE37"].includes(top)) {
+        } else if (['\u23DE', '\uFE37'].includes(top)) {
           writeTmplStart(w, TM_HBRACE, TV_HB_TOP);
         } else {
           writeTmplStart(w, TM_LIM, 0x00);
-          writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[0], tokens);
+          w.u8(REC_END);
           writeNullLine(w);
-          writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[1], tokens);
+          w.u8(REC_END);
           w.u8(REC_END);
           break;
         }
-        writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[0], tokens);
+        w.u8(REC_END);
         w.u8(REC_END);
         break;
       }
 
-      case "munder": {
-        if (ch.length < 2) { emitSequence(w, ch, tokens); break; }
+      case 'munder': {
+        if (ch.length < 2) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
         const nary = isNaryBase(ch[0]);
         if (nary) {
           emitBigOp(w, nary, ch[1], null, null, true, tokens);
           break;
         }
         const bot = textOf(ch[1]).trim();
-        if (["_", "\u2015", "\u203E", "\u00AF", "\u0332"].includes(bot)) {
+        if (['_', '\u2015', '\u203E', '\u00AF', '\u0332'].includes(bot)) {
           writeTmplStart(w, TM_UBAR, 0x00);
-          writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[0], tokens);
           w.u8(REC_END);
-        } else if (["\u23DF", "\uFE38"].includes(bot)) {
+          w.u8(REC_END);
+        } else if (['\u23DF', '\uFE38'].includes(bot)) {
           writeTmplStart(w, TM_HBRACE, 0x00);
-          writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[0], tokens);
+          w.u8(REC_END);
           w.u8(REC_END);
         } else {
           writeTmplStart(w, TM_LIM, 0x00);
-          writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
-          writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[0], tokens);
+          w.u8(REC_END);
+          writeLineStart(w);
+          emitMathmlNode(w, ch[1], tokens);
+          w.u8(REC_END);
           writeNullLine(w);
           w.u8(REC_END);
         }
         break;
       }
 
-      case "munderover": {
-        if (ch.length < 3) { emitSequence(w, ch, tokens); break; }
+      case 'munderover': {
+        if (ch.length < 3) {
+          emitSequence(w, ch, tokens);
+          break;
+        }
         const nary = isNaryBase(ch[0]);
         if (nary) {
           emitBigOp(w, nary, ch[1], ch[2], null, true, tokens);
           break;
         }
         writeTmplStart(w, TM_LIM, 0x00);
-        writeLineStart(w); emitMathmlNode(w, ch[0], tokens); w.u8(REC_END);
-        writeLineStart(w); emitMathmlNode(w, ch[1], tokens); w.u8(REC_END);
-        writeLineStart(w); emitMathmlNode(w, ch[2], tokens); w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[0], tokens);
+        w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[1], tokens);
+        w.u8(REC_END);
+        writeLineStart(w);
+        emitMathmlNode(w, ch[2], tokens);
+        w.u8(REC_END);
         w.u8(REC_END);
         break;
       }
 
-      case "mrow":
+      case 'mrow':
         emitMrow(w, ch, tokens);
         break;
 
-      case "mtable":
+      case 'mtable':
         emitMtable(w, node, tokens);
         break;
 
@@ -1104,25 +1345,40 @@
   function emitMrow(w, children, tokens) {
     if (!children.length) return;
     // Opening fence + mtable (\begin{cases})
-    if (children.length === 2 && isFenceMo(children[0], "open") && unwrapSingleMtable(children[1])) {
+    if (
+      children.length === 2 &&
+      isFenceMo(children[0], 'open') &&
+      unwrapSingleMtable(children[1])
+    ) {
       const beg = textOf(children[0]).trim();
-      emitFenceTmpl(w, beg, "", () => emitMtable(w, unwrapSingleMtable(children[1]), tokens));
+      emitFenceTmpl(w, beg, '', () => emitMtable(w, unwrapSingleMtable(children[1]), tokens));
       return;
     }
     // mtable + closing fence
-    if (children.length === 2 && unwrapSingleMtable(children[0]) && isFenceMo(children[1], "close")) {
+    if (
+      children.length === 2 &&
+      unwrapSingleMtable(children[0]) &&
+      isFenceMo(children[1], 'close')
+    ) {
       const end = textOf(children[1]).trim();
-      emitFenceTmpl(w, "", end, () => emitMtable(w, unwrapSingleMtable(children[0]), tokens));
+      emitFenceTmpl(w, '', end, () => emitMtable(w, unwrapSingleMtable(children[0]), tokens));
       return;
     }
     // Matching outer fences
-    if (children.length >= 2 && isFenceMo(children[0], "open") && isFenceMo(children[children.length - 1], "close")) {
+    if (
+      children.length >= 2 &&
+      isFenceMo(children[0], 'open') &&
+      isFenceMo(children[children.length - 1], 'close')
+    ) {
       let depth = 0;
       let matchedOuter = true;
       for (let i = 0; i < children.length - 1; i++) {
-        if (isFenceMo(children[i], "open") && !isFenceMo(children[i], "close")) depth++;
-        else if (isFenceMo(children[i], "close") && !isFenceMo(children[i], "open")) depth--;
-        if (i > 0 && depth === 0) { matchedOuter = false; break; }
+        if (isFenceMo(children[i], 'open') && !isFenceMo(children[i], 'close')) depth++;
+        else if (isFenceMo(children[i], 'close') && !isFenceMo(children[i], 'open')) depth--;
+        if (i > 0 && depth === 0) {
+          matchedOuter = false;
+          break;
+        }
       }
       if (matchedOuter) {
         const beg = textOf(children[0]).trim();
@@ -1147,33 +1403,56 @@
 
       // N-ary operator + optional operand siblings
       const isNaryNode =
-        (tag === "mo" && NARY_OPS.has(textOf(cur).trim())) ||
-        ((tag === "msub" || tag === "msup" || tag === "msubsup" || tag === "munder" || tag === "munderover") &&
-          curCh.length >= 1 && isNaryBase(curCh[0]));
+        (tag === 'mo' && NARY_OPS.has(textOf(cur).trim())) ||
+        ((tag === 'msub' ||
+          tag === 'msup' ||
+          tag === 'msubsup' ||
+          tag === 'munder' ||
+          tag === 'munderover') &&
+          curCh.length >= 1 &&
+          isNaryBase(curCh[0]));
 
       if (isNaryNode) {
-        let opChr = "";
+        let opChr;
         let subNode = null;
         let supNode = null;
         let isSumStyle = false;
-        if (tag === "mo") {
+        if (tag === 'mo') {
           opChr = textOf(cur).trim();
         } else {
-          opChr = isNaryBase(curCh[0]) || "\u222B";
-          if (tag === "msub" && curCh.length >= 2) subNode = curCh[1];
-          if (tag === "msup" && curCh.length >= 2) supNode = curCh[1];
-          if (tag === "msubsup" && curCh.length >= 3) { subNode = curCh[1]; supNode = curCh[2]; }
-          if (tag === "munder" && curCh.length >= 2) { subNode = curCh[1]; isSumStyle = true; }
-          if (tag === "munderover" && curCh.length >= 3) { subNode = curCh[1]; supNode = curCh[2]; isSumStyle = true; }
+          opChr = isNaryBase(curCh[0]) || '\u222B';
+          if (tag === 'msub' && curCh.length >= 2) subNode = curCh[1];
+          if (tag === 'msup' && curCh.length >= 2) supNode = curCh[1];
+          if (tag === 'msubsup' && curCh.length >= 3) {
+            subNode = curCh[1];
+            supNode = curCh[2];
+          }
+          if (tag === 'munder' && curCh.length >= 2) {
+            subNode = curCh[1];
+            isSumStyle = true;
+          }
+          if (tag === 'munderover' && curCh.length >= 3) {
+            subNode = curCh[1];
+            supNode = curCh[2];
+            isSumStyle = true;
+          }
         }
         const operandNodes = [];
         let j = i + 1;
         while (j < children.length) {
           const nxt = children[j];
           const nt = tagOf(nxt);
-          if (nt === "mo" && NARY_STOP_OPS.has(textOf(nxt).trim())) break;
-          if (nt === "mo" && NARY_OPS.has(textOf(nxt).trim())) break;
-          if ((nt === "msub" || nt === "msup" || nt === "msubsup" || nt === "munder" || nt === "munderover") && isNaryBase(getElChildren(nxt)[0])) break;
+          if (nt === 'mo' && NARY_STOP_OPS.has(textOf(nxt).trim())) break;
+          if (nt === 'mo' && NARY_OPS.has(textOf(nxt).trim())) break;
+          if (
+            (nt === 'msub' ||
+              nt === 'msup' ||
+              nt === 'msubsup' ||
+              nt === 'munder' ||
+              nt === 'munderover') &&
+            isNaryBase(getElChildren(nxt)[0])
+          )
+            break;
           operandNodes.push(nxt);
           j++;
         }
@@ -1183,15 +1462,18 @@
       }
 
       // Matched fences inside a flat sequence
-      if (isFenceMo(cur, "open") && !isFenceMo(cur, "close")) {
+      if (isFenceMo(cur, 'open') && !isFenceMo(cur, 'close')) {
         let matchIdx = -1;
         let depth = 1;
         for (let k = i + 1; k < children.length; k++) {
           const ck = children[k];
-          if (isFenceMo(ck, "open") && !isFenceMo(ck, "close")) depth++;
-          else if (isFenceMo(ck, "close") && !isFenceMo(ck, "open")) {
+          if (isFenceMo(ck, 'open') && !isFenceMo(ck, 'close')) depth++;
+          else if (isFenceMo(ck, 'close') && !isFenceMo(ck, 'open')) {
             depth--;
-            if (depth === 0) { matchIdx = k; break; }
+            if (depth === 0) {
+              matchIdx = k;
+              break;
+            }
           }
         }
         if (matchIdx > i) {
@@ -1215,13 +1497,13 @@
   // ==================== OFFLINE FALLBACK LATEX -> MTEF ====================
 
   function emitFallbackLatex(w, latex) {
-    const s = String(latex || "").trim();
+    const s = String(latex || '').trim();
     let i = 0;
 
     const readGroup = () => {
-      while (i < s.length && s[i] === " ") i++;
-      if (i >= s.length) return "";
-      if (s[i] === "{") {
+      while (i < s.length && s[i] === ' ') i++;
+      if (i >= s.length) return '';
+      if (s[i] === '{') {
         const end = findBalancedBrace(s, i);
         if (end !== -1) {
           const inner = s.slice(i + 1, end);
@@ -1229,9 +1511,12 @@
           return inner;
         }
       }
-      if (s[i] === "\\") {
+      if (s[i] === '\\') {
         const m = s.slice(i).match(/^\\[a-zA-Z]+|^\\./);
-        if (m) { i += m[0].length; return m[0]; }
+        if (m) {
+          i += m[0].length;
+          return m[0];
+        }
       }
       return s[i++];
     };
@@ -1240,92 +1525,132 @@
       let sub = null;
       let sup = null;
       while (i < s.length) {
-        while (i < s.length && s[i] === " ") i++;
-        if (s[i] === "_" && sub === null) { i++; sub = readGroup(); }
-        else if (s[i] === "^" && sup === null) { i++; sup = readGroup(); }
-        else break;
+        while (i < s.length && s[i] === ' ') i++;
+        if (s[i] === '_' && sub === null) {
+          i++;
+          sub = readGroup();
+        } else if (s[i] === '^' && sup === null) {
+          i++;
+          sup = readGroup();
+        } else break;
       }
       if (sub !== null && sup !== null) {
         writeTmplStart(w, TM_SUBSUP, 0x00);
-        writeLineStart(w); emitFallbackLatex(w, sub); w.u8(REC_END);
-        writeLineStart(w); emitFallbackLatex(w, sup); w.u8(REC_END);
+        writeLineStart(w);
+        emitFallbackLatex(w, sub);
+        w.u8(REC_END);
+        writeLineStart(w);
+        emitFallbackLatex(w, sup);
+        w.u8(REC_END);
         w.u8(REC_END);
       } else if (sub !== null) {
         writeTmplStart(w, TM_SUB, 0x00);
-        writeLineStart(w); emitFallbackLatex(w, sub); w.u8(REC_END);
+        writeLineStart(w);
+        emitFallbackLatex(w, sub);
+        w.u8(REC_END);
         writeNullLine(w);
         w.u8(REC_END);
       } else if (sup !== null) {
         writeTmplStart(w, TM_SUP, 0x00);
         writeNullLine(w);
-        writeLineStart(w); emitFallbackLatex(w, sup); w.u8(REC_END);
+        writeLineStart(w);
+        emitFallbackLatex(w, sup);
+        w.u8(REC_END);
         w.u8(REC_END);
       }
     };
 
     while (i < s.length) {
       const ch = s[i];
-      if (ch === " " || ch === "\t" || ch === "\n") { i++; continue; }
-      if (ch === "\\") {
+      if (ch === ' ' || ch === '\t' || ch === '\n') {
+        i++;
+        continue;
+      }
+      if (ch === '\\') {
         const m = s.slice(i).match(/^\\[a-zA-Z]+|^\\./);
         if (m) {
           const cmd = m[0];
           i += cmd.length;
-          if (cmd === "\\frac" || cmd === "\\dfrac" || cmd === "\\tfrac") {
+          if (cmd === '\\frac' || cmd === '\\dfrac' || cmd === '\\tfrac') {
             const num = readGroup();
             const den = readGroup();
             writeTmplStart(w, TM_FRACT, 0x00);
-            writeLineStart(w); emitFallbackLatex(w, num); w.u8(REC_END);
-            writeLineStart(w); emitFallbackLatex(w, den); w.u8(REC_END);
+            writeLineStart(w);
+            emitFallbackLatex(w, num);
+            w.u8(REC_END);
+            writeLineStart(w);
+            emitFallbackLatex(w, den);
+            w.u8(REC_END);
             w.u8(REC_END);
             maybeEmitScripts();
             continue;
           }
-          if (cmd === "\\sqrt") {
-            while (i < s.length && s[i] === " ") i++;
-            let deg = "";
-            if (s[i] === "[") {
-              const eb = s.indexOf("]", i);
-              if (eb !== -1) { deg = s.slice(i + 1, eb); i = eb + 1; }
+          if (cmd === '\\sqrt') {
+            while (i < s.length && s[i] === ' ') i++;
+            let deg = '';
+            if (s[i] === '[') {
+              const eb = s.indexOf(']', i);
+              if (eb !== -1) {
+                deg = s.slice(i + 1, eb);
+                i = eb + 1;
+              }
             }
             const rad = readGroup();
             if (deg) {
               writeTmplStart(w, TM_ROOT, TV_ROOT_NTH);
-              writeLineStart(w); emitFallbackLatex(w, rad); w.u8(REC_END);
-              writeLineStart(w); emitFallbackLatex(w, deg); w.u8(REC_END);
+              writeLineStart(w);
+              emitFallbackLatex(w, rad);
+              w.u8(REC_END);
+              writeLineStart(w);
+              emitFallbackLatex(w, deg);
+              w.u8(REC_END);
               w.u8(REC_END);
             } else {
               writeTmplStart(w, TM_ROOT, TV_ROOT_SQ);
-              writeLineStart(w); emitFallbackLatex(w, rad); w.u8(REC_END);
+              writeLineStart(w);
+              emitFallbackLatex(w, rad);
+              w.u8(REC_END);
               writeNullLine(w);
               w.u8(REC_END);
             }
             maybeEmitScripts();
             continue;
           }
-          if (cmd === "\\text" || cmd === "\\textbf" || cmd === "\\textit" || cmd === "\\textrm" || cmd === "\\mbox") {
+          if (
+            cmd === '\\text' ||
+            cmd === '\\textbf' ||
+            cmd === '\\textit' ||
+            cmd === '\\textrm' ||
+            cmd === '\\mbox'
+          ) {
             writeTextChars(w, readGroup(), FN_TEXT);
             continue;
           }
-          if (cmd === "\\mathbb") {
+          if (cmd === '\\mathbb') {
             writeTextChars(w, readGroup(), FN_VECTOR);
             continue;
           }
-          if (cmd === "\\vec" || cmd === "\\overrightarrow") {
+          if (cmd === '\\vec' || cmd === '\\overrightarrow') {
             writeTmplStart(w, TM_VEC, TV_VE_RIGHT);
-            writeLineStart(w); emitFallbackLatex(w, readGroup()); w.u8(REC_END);
+            writeLineStart(w);
+            emitFallbackLatex(w, readGroup());
+            w.u8(REC_END);
             w.u8(REC_END);
             continue;
           }
-          if (cmd === "\\widehat" || cmd === "\\hat") {
+          if (cmd === '\\widehat' || cmd === '\\hat') {
             writeTmplStart(w, TM_HAT, 0x00);
-            writeLineStart(w); emitFallbackLatex(w, readGroup()); w.u8(REC_END);
+            writeLineStart(w);
+            emitFallbackLatex(w, readGroup());
+            w.u8(REC_END);
             w.u8(REC_END);
             continue;
           }
-          if (cmd === "\\overline" || cmd === "\\bar") {
+          if (cmd === '\\overline' || cmd === '\\bar') {
             writeTmplStart(w, TM_OBAR, 0x00);
-            writeLineStart(w); emitFallbackLatex(w, readGroup()); w.u8(REC_END);
+            writeLineStart(w);
+            emitFallbackLatex(w, readGroup());
+            w.u8(REC_END);
             w.u8(REC_END);
             continue;
           }
@@ -1340,12 +1665,12 @@
           continue;
         }
       }
-      if (ch === "{") {
+      if (ch === '{') {
         emitFallbackLatex(w, readGroup());
         maybeEmitScripts();
         continue;
       }
-      if (ch === "_" || ch === "^") {
+      if (ch === '_' || ch === '^') {
         maybeEmitScripts();
         continue;
       }
@@ -1358,26 +1683,29 @@
   // ==================== PUBLIC API ====================
 
   function latexToMtefBytes(latex, displayMode, opts) {
-    const raw = String(latex == null ? "" : latex).trim();
+    const raw = String(latex == null ? '' : latex).trim();
     const w = new ByteWriter();
     writeMtefPreamble(w, !!displayMode, opts);
     writeLineStart(w);
 
-    const katexObj = (opts && opts.katex) || (typeof window !== "undefined" ? window.katex : null);
-    const DOMParserCtor = (opts && opts.DOMParser) || (typeof window !== "undefined" ? window.DOMParser : null) || (typeof DOMParser !== "undefined" ? DOMParser : null);
+    const katexObj = (opts && opts.katex) || (typeof window !== 'undefined' ? window.katex : null);
+    const DOMParserCtor =
+      (opts && opts.DOMParser) ||
+      (typeof window !== 'undefined' ? window.DOMParser : null) ||
+      (typeof DOMParser !== 'undefined' ? DOMParser : null);
     let converted = false;
 
-    if (raw && katexObj && typeof katexObj.renderToString === "function" && DOMParserCtor) {
+    if (raw && katexObj && typeof katexObj.renderToString === 'function' && DOMParserCtor) {
       try {
         const protectedData = protectNonAsciiMathText(raw);
         const mathmlHtml = katexObj.renderToString(protectedData.latex, {
-          output: "mathml",
+          output: 'mathml',
           displayMode: !!displayMode,
           throwOnError: false,
-          strict: false
+          strict: false,
         });
-        const doc = new DOMParserCtor().parseFromString(mathmlHtml, "text/html");
-        const mathEl = doc.querySelector("math");
+        const doc = new DOMParserCtor().parseFromString(mathmlHtml, 'text/html');
+        const mathEl = doc.querySelector('math');
         if (mathEl) {
           emitMathmlNode(w, mathEl, protectedData.tokens);
           converted = true;
@@ -1401,7 +1729,7 @@
     return buildOleCfb({
       ole: buildOleStream(),
       compObj: buildCompObjStream(),
-      equationNative: buildEquationNativeStream(mtefBytes)
+      equationNative: buildEquationNativeStream(mtefBytes),
     });
   }
 
@@ -1411,6 +1739,6 @@
     buildCompObjStream,
     buildEquationNativeStream,
     latexToMtefBytes,
-    latexToOleBin
+    latexToOleBin,
   };
-})(window.ExamPDF = window.ExamPDF || {});
+})((window.ExamPDF = window.ExamPDF || {}));

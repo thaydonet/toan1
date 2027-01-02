@@ -78,9 +78,14 @@ export function LearningCourseOverview() {
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
+  }, []);
 
+  useEffect(() => {
+    setSecondaryDoneMap({});
     try {
-      const raw = window.localStorage.getItem(SECONDARY_PROGRESS_STORAGE_KEY);
+      const raw = window.localStorage.getItem(
+        `${SECONDARY_PROGRESS_STORAGE_KEY}:${progress.owner}`,
+      );
       if (raw) {
         const parsed = JSON.parse(raw) as Record<string, string>;
         if (parsed && typeof parsed === 'object') setSecondaryDoneMap(parsed);
@@ -88,7 +93,7 @@ export function LearningCourseOverview() {
     } catch {
       // Ignore storage errors
     }
-  }, []);
+  }, [progress.owner]);
 
   const currentLevelMeta =
     EDUCATION_LEVELS.find((item) => item.id === level) ?? EDUCATION_LEVELS[0]!;
@@ -524,6 +529,7 @@ export function LearningCourseOverview() {
                     }
                     onComplete={() => {
                       awardLearningAction({
+                        owner: progress.owner,
                         kind: 'practice',
                         target: `quick-challenge-lop-${catalog.grade}`,
                         grade: catalog.grade,
@@ -531,6 +537,7 @@ export function LearningCourseOverview() {
                     }}
                     onPracticeReward={() => {
                       awardLearningAction({
+                        owner: progress.owner,
                         kind: 'practice',
                         target: `quick-challenge-lop-${catalog.grade}`,
                         grade: catalog.grade,

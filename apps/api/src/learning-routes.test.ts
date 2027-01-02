@@ -77,6 +77,17 @@ describe('Learning Progress D1 Sync API', () => {
     expect(syncRes.status).toBe(401);
   });
 
+  it('rejects progress intended for another signed-in account', async () => {
+    const { fetch, env } = makeApp();
+    const { token } = await registerUser(fetch, env, 'owner@test.com', 'Student');
+    const res = await req(fetch, env, '/api/v1/learning/progress/sync', {
+      method: 'POST',
+      token,
+      body: { ownerId: 'different-user', events: [] },
+    });
+    expect(res.status).toBe(409);
+  });
+
   it('syncs events, computes stars and multi-day streaks, and summarizes by grade', async () => {
     const { fetch, env } = makeApp();
     const { token } = await registerUser(fetch, env, 'hocsinh1@toan1.com', 'Bé An');
@@ -329,4 +340,40 @@ describe('Learning Progress D1 Sync API', () => {
     expect(aBody.events[0]?.grade).toBe(5);
     expect(aBody.events[0]?.scorePct).toBe(95);
   });
+});
+
+it('syncs only new events after a cursor, including offline backfill', async () => {
+  const { fetch, env } = makeApp();
+  const { token, user } = await registerUser(fetch, env, 'sync-page@example.com', 'Student');
+  const sync = async (cursor: string | null, events: unknown[]) => {
+    const res = await req(fetch, env, '/api/v1/learning/progress/sync', {
+      method: 'POST',
+      token,
+      body: { ownerId: user.id, cursor, events },
+    });
+    expect(res.status).toBe(200);
+    return (await res.json()) as import('@toan1/shared').LearningSyncPage;
+  };
+  const events = Array.from({ length: 101 }, (_, i) => ({
+    id: 'id-' + i,
+    grade: 1,
+    target: 'lesson',
+    kind: 'read',
+    createdAt: '2026-01-01T00:00:00Z',
+  }));
+  const first = await sync(null, events);
+  expect(first).toMatchObject({ cursor: 'id-99', syncedCount: 101, hasMore: true });
+  expect(first.events).toHaveLength(100);
+  const second = await sync(first.cursor, events);
+  expect(second).toMatchObject({
+    cursor: 'id-100',
+    syncedCount: 0,
+    hasMore: false,
+    events: [{ id: 'id-100' }],
+  });
+  const empty = await sync(second.cursor, []);
+  expect(empty).toMatchObject({ events: [], cursor: 'id-100', streak: { stars: 1 } });
+  expect(
+    await sync(empty.cursor, [{ ...events[0], id: 'late', createdAt: '2025-12-31T00:00:00Z' }]),
+  ).toMatchObject({ events: [{ id: 'late' }], streak: { stars: 1, currentStreak: 2 } });
 });
