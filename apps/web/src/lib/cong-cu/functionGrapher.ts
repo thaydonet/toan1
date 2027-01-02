@@ -1,9 +1,4 @@
-import {
-  MathEngineError,
-  evaluateAst,
-  parseExpression,
-  type AstNode,
-} from '@toan1/math-engine';
+import { MathEngineError, evaluateAst, parseExpression, type AstNode } from '@toan1/math-engine';
 import {
   HATCH_ANGLES_DEG,
   clipBoundaryLineToViewport,
@@ -380,8 +375,7 @@ function convertAbsoluteValueBars(input: string): string {
     }
 
     if (ch === '|') {
-      const shouldOpen =
-        openCount === 0 || lastKind === 'operator' || lastKind === 'open_bar';
+      const shouldOpen = openCount === 0 || lastKind === 'operator' || lastKind === 'open_bar';
 
       if (shouldOpen) {
         if (lastKind === 'value') {
@@ -409,7 +403,16 @@ function convertAbsoluteValueBars(input: string): string {
     }
 
     out += ch;
-    if (ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '^' || ch === '(' || ch === ',' || ch === '=') {
+    if (
+      ch === '+' ||
+      ch === '-' ||
+      ch === '*' ||
+      ch === '/' ||
+      ch === '^' ||
+      ch === '(' ||
+      ch === ',' ||
+      ch === '='
+    ) {
       lastKind = 'operator';
     } else {
       lastKind = 'value';
@@ -476,7 +479,16 @@ function convertAbsoluteValueBarsWithFuncWrap(input: string): string {
     }
 
     out += ch;
-    if (ch === '+' || ch === '-' || ch === '*' || ch === '/' || ch === '^' || ch === '(' || ch === ',' || ch === '=') {
+    if (
+      ch === '+' ||
+      ch === '-' ||
+      ch === '*' ||
+      ch === '/' ||
+      ch === '^' ||
+      ch === '(' ||
+      ch === ',' ||
+      ch === '='
+    ) {
       lastKind = 'operator';
     } else {
       lastKind = 'value';
@@ -538,10 +550,7 @@ export function preprocessGraphExpression(raw: string): string {
   expr = rewriteCotCalls(expr);
 
   // Convert shorthand calls without parentheses: e.g. `sin x`, `cos 2x`
-  expr = expr.replace(
-    /\b(sin|cos|tan|ln|sqrt|abs)\s+([a-zA-Z0-9.]+)/g,
-    '$1($2)',
-  );
+  expr = expr.replace(/\b(sin|cos|tan|ln|sqrt|abs)\s+([a-zA-Z0-9.]+)/g, '$1($2)');
 
   // Convert absolute value bars `|...|` -> `abs(...)`
   expr = convertAbsoluteValueBars(expr);
@@ -681,11 +690,7 @@ export function sampleGraphFunction(
     basePoints[i] = Number.isFinite(y) ? { x, y } : null;
   }
 
-  const bisectDomainEdge = (
-    finiteX: number,
-    finiteY: number,
-    invalidX: number,
-  ): Point2D => {
+  const bisectDomainEdge = (finiteX: number, finiteY: number, invalidX: number): Point2D => {
     let fx = finiteX;
     let fy = finiteY;
     let ix = invalidX;
@@ -735,8 +740,7 @@ export function sampleGraphFunction(
     }
 
     if (depth >= maxDepth || dx <= minDx) {
-      const straddlesOpposite =
-        (p1.y > yMax && p2.y < yMin) || (p1.y < yMin && p2.y > yMax);
+      const straddlesOpposite = (p1.y > yMax && p2.y < yMin) || (p1.y < yMin && p2.y > yMax);
       if (dy > ySpan * 0.6 || straddlesOpposite) {
         flush();
         current.push(p2);
@@ -1249,8 +1253,7 @@ export function sampleAllFunctions(
         visible: item.visible,
         segments: [],
         asymptotes: [],
-        error:
-          err instanceof Error ? err.message : 'Biểu thức chưa hợp lệ, vui lòng kiểm tra lại.',
+        error: err instanceof Error ? err.message : 'Biểu thức chưa hợp lệ, vui lòng kiểm tra lại.',
       };
     }
   });
@@ -1272,9 +1275,10 @@ export function computeNiceTickStep(span: number, targetTicks = 10): number {
 export function formatTickNumber(value: number): string {
   if (Math.abs(value) < 1e-10) return '0';
   const rounded = Number(value.toPrecision(10));
-  const fixed = Math.abs(rounded) >= 1e6 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-4)
-    ? rounded.toExponential(2)
-    : String(Number(rounded.toFixed(6)));
+  const fixed =
+    Math.abs(rounded) >= 1e6 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-4)
+      ? rounded.toExponential(2)
+      : String(Number(rounded.toFixed(6)));
   return fixed.replace('-', '\u2212');
 }
 
@@ -1410,7 +1414,10 @@ function stealthArrowUpPoints(tipX: number, tipY: number): string {
   return `${tipX.toFixed(2)},${tipY.toFixed(2)} ${(tipX - 3.6).toFixed(2)},${(tipY + 10).toFixed(2)} ${tipX.toFixed(2)},${(tipY + 7.5).toFixed(2)} ${(tipX + 3.6).toFixed(2)},${(tipY + 10).toFixed(2)}`;
 }
 
-export function segmentsToSvgPath(segments: readonly (readonly Point2D[])[], layout: GraphLayout): string {
+export function segmentsToSvgPath(
+  segments: readonly (readonly Point2D[])[],
+  layout: GraphLayout,
+): string {
   const parts: string[] = [];
   for (const seg of segments) {
     if (seg.length < 2) continue;
@@ -1474,9 +1481,7 @@ export function buildGraphSvgMarkup(
   const activeIneqs = ineqScene
     ? ineqScene.inequalities.filter((q) => q.visible && !q.error && q.expression.trim().length > 0)
     : [];
-  const feasiblePoly = ineqScene
-    ? computeFeasiblePolygon(activeIneqs, layout.viewport)
-    : [];
+  const feasiblePoly = ineqScene ? computeFeasiblePolygon(activeIneqs, layout.viewport) : [];
   const feasibleVertices =
     ineqScene && ineqScene.showVertices
       ? computeFeasibleVertices(activeIneqs, layout.viewport)
@@ -1488,7 +1493,9 @@ export function buildGraphSvgMarkup(
       // Subtle highlight on the unhatched feasible solution region
       if (feasiblePoly.length >= 3) {
         const pts = feasiblePoly
-          .map((p) => `${layout.mathToPixelX(p.x).toFixed(2)},${layout.mathToPixelY(p.y).toFixed(2)}`)
+          .map(
+            (p) => `${layout.mathToPixelX(p.x).toFixed(2)},${layout.mathToPixelY(p.y).toFixed(2)}`,
+          )
           .join(' ');
         parts.push(`<polygon points="${pts}" fill="rgba(16,185,129,0.08)" stroke="none"/>`);
       }
@@ -1569,16 +1576,12 @@ export function buildGraphSvgMarkup(
   parts.push(
     `<line x1="${plotLeft.toFixed(2)}" y1="${xAxisY.toFixed(2)}" x2="${(oxEnd - 2).toFixed(2)}" y2="${xAxisY.toFixed(2)}" stroke="#111827" stroke-width="1.5"/>`,
   );
-  parts.push(
-    `<polygon points="${stealthArrowRightPoints(oxEnd, xAxisY)}" fill="#111827"/>`,
-  );
+  parts.push(`<polygon points="${stealthArrowRightPoints(oxEnd, xAxisY)}" fill="#111827"/>`);
   // Y axis line & stealth arrowhead
   parts.push(
     `<line x1="${yAxisX.toFixed(2)}" y1="${plotBottom.toFixed(2)}" x2="${yAxisX.toFixed(2)}" y2="${(oyTop + 2).toFixed(2)}" stroke="#111827" stroke-width="1.5"/>`,
   );
-  parts.push(
-    `<polygon points="${stealthArrowUpPoints(yAxisX, oyTop)}" fill="#111827"/>`,
-  );
+  parts.push(`<polygon points="${stealthArrowUpPoints(yAxisX, oyTop)}" fill="#111827"/>`);
 
   // Tick marks & numbers
   const showO = options.showOrigin && layout.xAxisVisible && layout.yAxisVisible;
@@ -1662,7 +1665,9 @@ export function buildGraphSvgMarkup(
   }
 
   // Optional TikZ legend box (top-right inside plot area)
-  const visibleCurves = curves.filter((c) => c.visible && !c.error && c.expression.trim().length > 0);
+  const visibleCurves = curves.filter(
+    (c) => c.visible && !c.error && c.expression.trim().length > 0,
+  );
   const legendRows: Array<{
     label: string;
     color: string;
@@ -1780,9 +1785,7 @@ export function renderGraphToCanvas(
   const activeIneqs = ineqScene
     ? ineqScene.inequalities.filter((q) => q.visible && !q.error && q.expression.trim().length > 0)
     : [];
-  const feasiblePoly = ineqScene
-    ? computeFeasiblePolygon(activeIneqs, layout.viewport)
-    : [];
+  const feasiblePoly = ineqScene ? computeFeasiblePolygon(activeIneqs, layout.viewport) : [];
   const feasibleVertices =
     ineqScene && ineqScene.showVertices
       ? computeFeasibleVertices(activeIneqs, layout.viewport)
@@ -2063,7 +2066,9 @@ export function renderGraphToCanvas(
   }
 
   // Optional TikZ legend box
-  const visibleCurves = curves.filter((c) => c.visible && !c.error && c.expression.trim().length > 0);
+  const visibleCurves = curves.filter(
+    (c) => c.visible && !c.error && c.expression.trim().length > 0,
+  );
   const legendRows: Array<{
     label: string;
     color: string;

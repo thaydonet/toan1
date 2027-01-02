@@ -1294,9 +1294,7 @@ export function isTaxonomyLevel(value: string): value is TaxonomyLevel {
   return (ALL_TAXONOMY_LEVELS as readonly string[]).includes(value);
 }
 
-export function validateRenameTaxonomyPayload(
-  input: unknown,
-): ValidationResult<{ name: string }> {
+export function validateRenameTaxonomyPayload(input: unknown): ValidationResult<{ name: string }> {
   if (!isPlainObject(input)) {
     return { ok: false, errors: ['Dữ liệu phải là JSON object.'] };
   }
@@ -1315,7 +1313,10 @@ export function validateReorderTaxonomyPayload(
   }
   const level = asTrimmedString(input.level);
   if (!(CHILD_TAXONOMY_LEVELS as readonly string[]).includes(level)) {
-    return { ok: false, errors: ['Cấp chuyên mục không hợp lệ (chapter | lesson | question_type).'] };
+    return {
+      ok: false,
+      errors: ['Cấp chuyên mục không hợp lệ (chapter | lesson | question_type).'],
+    };
   }
   const parentId = asOptionalPositiveInt(input.parentId);
   if (parentId === undefined) {
@@ -1354,7 +1355,10 @@ export function validateMoveTaxonomyPayload(
   }
   const level = asTrimmedString(input.level);
   if (!(CHILD_TAXONOMY_LEVELS as readonly string[]).includes(level)) {
-    return { ok: false, errors: ['Cấp chuyên mục không hợp lệ (chapter | lesson | question_type).'] };
+    return {
+      ok: false,
+      errors: ['Cấp chuyên mục không hợp lệ (chapter | lesson | question_type).'],
+    };
   }
   const id = asOptionalPositiveInt(input.id);
   const targetParentId = asOptionalPositiveInt(input.targetParentId);

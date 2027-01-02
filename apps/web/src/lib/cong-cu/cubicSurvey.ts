@@ -742,7 +742,9 @@ export function tokenizePoly(expr: string): PolyToken[] {
       continue;
     }
 
-    throw new Error(`Ký tự không hợp lệ: "${ch}". Vui lòng chỉ nhập biến x và các phép toán cơ bản.`);
+    throw new Error(
+      `Ký tự không hợp lệ: "${ch}". Vui lòng chỉ nhập biến x và các phép toán cơ bản.`,
+    );
   }
 
   // Insert implicit multiplication tokens: e.g. 3x, 2(x-1), (x-1)(x+2), x(x-1), 1/3 x^3
@@ -764,8 +766,7 @@ export function tokenizePoly(expr: string): PolyToken[] {
 }
 
 export type ParseCubicResult =
-  | { ok: true; coeffs: CubicCoefficients }
-  | { ok: false; error: string };
+  { ok: true; coeffs: CubicCoefficients } | { ok: false; error: string };
 
 export function parseCubicExpression(raw: string): ParseCubicResult {
   try {
@@ -799,7 +800,9 @@ export function parseCubicExpression(raw: string): ParseCubicResult {
           left = polyMul(left, right);
         } else {
           if (polyDegree(right) > 0) {
-            throw new Error('Không hỗ trợ chia cho biểu thức chứa x. Vui lòng nhập hàm đa thức bậc ba.');
+            throw new Error(
+              'Không hỗ trợ chia cho biểu thức chứa x. Vui lòng nhập hàm đa thức bậc ba.',
+            );
           }
           if (isZeroF(right[0])) {
             throw new Error('Phép chia cho 0 không hợp lệ.');
@@ -1007,11 +1010,7 @@ function solveQuadEquationExact(a2: Frac, b2: Frac, c2: Frac): QuadNum[] {
   return [r1, r2];
 }
 
-function bisectRoot(
-  f: (x: number) => number,
-  leftInit: number,
-  rightInit: number,
-): number {
+function bisectRoot(f: (x: number) => number, leftInit: number, rightInit: number): number {
   let lo = leftInit;
   let hi = rightInit;
   let fLo = f(lo);
@@ -1114,8 +1113,16 @@ function solveCubicRoots(
         ];
         if (quadRoots.length === 1 && isZeroF(disc)) {
           // Double root from quadratic factor
-          list.push({ xNumeric: quadToNumeric(quadRoots[0]!), xExact: quadRoots[0]!, isApprox: false });
-          list.push({ xNumeric: quadToNumeric(quadRoots[0]!), xExact: quadRoots[0]!, isApprox: false });
+          list.push({
+            xNumeric: quadToNumeric(quadRoots[0]!),
+            xExact: quadRoots[0]!,
+            isApprox: false,
+          });
+          list.push({
+            xNumeric: quadToNumeric(quadRoots[0]!),
+            xExact: quadRoots[0]!,
+            isApprox: false,
+          });
         } else {
           for (const qr of quadRoots) {
             list.push({

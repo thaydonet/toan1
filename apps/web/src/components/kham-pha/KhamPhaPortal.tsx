@@ -194,11 +194,7 @@ export function KhamPhaPortal({
           <h2 className="m-0 text-xl font-extrabold">Bộ lọc 4 Cánh cửa Khám phá</h2>
           <div className="flex flex-wrap items-center gap-3">
             {hasActiveFilter && (
-              <button
-                type="button"
-                className="btn btn-ghost kp-touch-btn"
-                onClick={resetFilters}
-              >
+              <button type="button" className="btn btn-ghost kp-touch-btn" onClick={resetFilters}>
                 ↺ Đặt lại bộ lọc
               </button>
             )}

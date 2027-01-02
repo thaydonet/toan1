@@ -287,9 +287,7 @@ export function ThptBankPracticePanel({
         setQuestions(res.questions);
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Không tải được câu hỏi từ Ngân hàng D1.',
-      );
+      setError(err instanceof Error ? err.message : 'Không tải được câu hỏi từ Ngân hàng D1.');
       setQuestions([]);
     } finally {
       setLoading(false);
@@ -304,10 +302,7 @@ export function ThptBankPracticePanel({
   }).length;
 
   return (
-    <section
-      className="thpt-d1-panel"
-      aria-label={`Luyện tập nhanh Toán ${grade} từ Ngân hàng`}
-    >
+    <section className="thpt-d1-panel" aria-label={`Luyện tập nhanh Toán ${grade} từ Ngân hàng`}>
       <div className="thpt-d1-head">
         <div>
           <div className="thpt-d1-badge-row">
@@ -320,12 +315,8 @@ export function ThptBankPracticePanel({
           </div>
           <h3 className="thpt-d1-title">
             Luyện tập nhanh{' '}
-            {currentLesson
-              ? currentLesson.name
-              : lessonTitle
-                ? lessonTitle
-                : `Toán ${grade}`}{' '}
-            (Trắc nghiệm &amp; Lời giải chi tiết)
+            {currentLesson ? currentLesson.name : lessonTitle ? lessonTitle : `Toán ${grade}`} (Trắc
+            nghiệm &amp; Lời giải chi tiết)
           </h3>
         </div>
       </div>

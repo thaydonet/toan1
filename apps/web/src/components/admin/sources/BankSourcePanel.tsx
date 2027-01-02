@@ -517,8 +517,7 @@ export function BankSourcePanel({
         const convertedPool = pool.map((q) => toExamQuestion(q, { materializeDynamic: false }));
         const chosen = pickRandomQuestionsByMode(convertedPool, state);
         if (!detectedSubject) {
-          detectedSubject =
-            mysqlTypeDetailsCache[key]?.subjectName || pool[0]?.subjectName || '';
+          detectedSubject = mysqlTypeDetailsCache[key]?.subjectName || pool[0]?.subjectName || '';
         }
 
         const groupKey = `d1:${key}`;

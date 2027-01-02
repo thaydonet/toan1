@@ -59,12 +59,7 @@ export function MathTex({
     }
   }, [tex, display]);
 
-  return (
-    <span
-      className={className}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 export function RichMathLine({ text }: { text: string }) {
@@ -256,16 +251,16 @@ function VariationTable({ survey }: { survey: CubicSurveyResult }) {
 
               {/* Corner & extrema labels positioned cleanly in overlay */}
               <div
-                className={`absolute left-3 text-sm leading-none ${
-                  aPos ? 'bottom-3' : 'top-3'
-                }`}
+                className={`absolute left-3 text-sm leading-none ${aPos ? 'bottom-3' : 'top-3'}`}
               >
                 <MathTex tex={aPos ? '-\\infty' : '+\\infty'} />
               </div>
 
               <div
                 className={`absolute left-[36.2%] -translate-x-1/2 text-sm leading-none bg-white/90 px-1 rounded ${
-                  aPos ? 'top-2.5 font-semibold text-red-700' : 'bottom-2.5 font-semibold text-emerald-700'
+                  aPos
+                    ? 'top-2.5 font-semibold text-red-700'
+                    : 'bottom-2.5 font-semibold text-emerald-700'
                 }`}
               >
                 <MathTex tex={critical1.yShortLatex} />
@@ -273,16 +268,16 @@ function VariationTable({ survey }: { survey: CubicSurveyResult }) {
 
               <div
                 className={`absolute left-[63.4%] -translate-x-1/2 text-sm leading-none bg-white/90 px-1 rounded ${
-                  aPos ? 'bottom-2.5 font-semibold text-emerald-700' : 'top-2.5 font-semibold text-red-700'
+                  aPos
+                    ? 'bottom-2.5 font-semibold text-emerald-700'
+                    : 'top-2.5 font-semibold text-red-700'
                 }`}
               >
                 <MathTex tex={critical2.yShortLatex} />
               </div>
 
               <div
-                className={`absolute right-3 text-sm leading-none ${
-                  aPos ? 'top-3' : 'bottom-3'
-                }`}
+                className={`absolute right-3 text-sm leading-none ${aPos ? 'top-3' : 'bottom-3'}`}
               >
                 <MathTex tex={aPos ? '+\\infty' : '-\\infty'} />
               </div>
@@ -744,7 +739,12 @@ function CubicGraphSvg({
           </g>
 
           {/* Dashed orthogonal projections for key points */}
-          <g clipPath="url(#cubic-plot-clip)" stroke="#64748b" strokeWidth="1.1" strokeDasharray="4 3">
+          <g
+            clipPath="url(#cubic-plot-clip)"
+            stroke="#64748b"
+            strokeWidth="1.1"
+            strokeDasharray="4 3"
+          >
             {markers.map((m) => {
               if (!m.project) return null;
               const px = toPx(m.x);
@@ -785,7 +785,14 @@ function CubicGraphSvg({
               const ly = Math.min(Math.max(py + m.dy, PAD_TOP + 12), PAD_TOP + plotH - 6);
               return (
                 <g key={`pt-${m.key}`}>
-                  <circle cx={px} cy={py} r="4.2" fill={m.color} stroke="#ffffff" strokeWidth="1.5" />
+                  <circle
+                    cx={px}
+                    cy={py}
+                    r="4.2"
+                    fill={m.color}
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                  />
                   <text
                     x={lx}
                     y={ly}
@@ -973,9 +980,7 @@ export default function CubicFunctionSurvey() {
                 key={key}
                 className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm"
               >
-                <span className="font-serif italic font-bold text-slate-700 w-6">
-                  {key} =
-                </span>
+                <span className="font-serif italic font-bold text-slate-700 w-6">{key} =</span>
                 <input
                   type="text"
                   value={coeffInputs[key]}
@@ -1130,9 +1135,7 @@ export default function CubicFunctionSurvey() {
                   </p>
                   <p className="m-0 mt-1">
                     Vậy hàm số{' '}
-                    <strong>
-                      {survey.signA === 'positive' ? 'đồng biến' : 'nghịch biến'}
-                    </strong>{' '}
+                    <strong>{survey.signA === 'positive' ? 'đồng biến' : 'nghịch biến'}</strong>{' '}
                     trên <MathTex tex="(-\infty; +\infty)" />.
                   </p>
                 </>
@@ -1153,9 +1156,7 @@ export default function CubicFunctionSurvey() {
                   </p>
                   <p className="m-0 mt-1">
                     Vậy hàm số{' '}
-                    <strong>
-                      {survey.signA === 'positive' ? 'đồng biến' : 'nghịch biến'}
-                    </strong>{' '}
+                    <strong>{survey.signA === 'positive' ? 'đồng biến' : 'nghịch biến'}</strong>{' '}
                     trên <MathTex tex="(-\infty; +\infty)" />.
                   </p>
                 </>
@@ -1253,7 +1254,8 @@ export default function CubicFunctionSurvey() {
             {/* Bảng giá trị */}
             <div className="cubic-print-block">
               <p className="m-0 mb-2 font-semibold text-slate-800">
-                c) Bảng giá trị (5 điểm đặc biệt đối xứng qua tâm <MathTex tex="I" />):
+                c) Bảng giá trị (5 điểm đặc biệt đối xứng qua tâm <MathTex tex="I" />
+                ):
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full max-w-[600px] border-collapse border border-slate-400 text-center text-sm bg-white">
@@ -1346,14 +1348,18 @@ export default function CubicFunctionSurvey() {
               </li>
             )}
             <li>
-              <strong>Tiếp tuyến tại tâm đối xứng <MathTex tex="I" />:</strong>{' '}
+              <strong>
+                Tiếp tuyến tại tâm đối xứng <MathTex tex="I" />:
+              </strong>{' '}
               <MathTex tex={`y = ${survey.inflectionTangent.latex}`} />.
             </li>
             <li>
               <strong>Giao với trục hoành:</strong> {survey.oxIntersectionDescription}
             </li>
             <li>
-              <strong>Biện luận số nghiệm phương trình <MathTex tex="f(x) = m" />:</strong>
+              <strong>
+                Biện luận số nghiệm phương trình <MathTex tex="f(x) = m" />:
+              </strong>
               <ul className="m-0 mt-1 pl-5 list-[circle] space-y-0.5 text-[14px]">
                 {survey.equationDiscussion.map((line, i) => (
                   <li key={i}>
@@ -1364,7 +1370,8 @@ export default function CubicFunctionSurvey() {
             </li>
             <li>
               <strong>Tập giá trị:</strong> <MathTex tex="T = \mathbb{R}" /> (hàm số không có giá
-              trị lớn nhất và nhỏ nhất trên <MathTex tex="\mathbb{R}" />).
+              trị lớn nhất và nhỏ nhất trên <MathTex tex="\mathbb{R}" />
+              ).
             </li>
           </ul>
         </section>

@@ -49,9 +49,7 @@ export function DiscoveryMediaTab() {
 
   const videos = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = gradeCatalogs
-      .filter((c) => c.grade === gradeFilter)
-      .flatMap((c) => c.videos);
+    const list = gradeCatalogs.filter((c) => c.grade === gradeFilter).flatMap((c) => c.videos);
     if (!q) return list;
     return list.filter(
       (v) =>
@@ -61,7 +59,12 @@ export function DiscoveryMediaTab() {
     );
   }, [gradeFilter, search]);
 
-  const getDraft = (slug: string, fallbackProvider: DiscoveryMediaProvider, fallbackSource: string, fallbackPoster: string): DraftState => {
+  const getDraft = (
+    slug: string,
+    fallbackProvider: DiscoveryMediaProvider,
+    fallbackSource: string,
+    fallbackPoster: string,
+  ): DraftState => {
     if (drafts[slug]) return drafts[slug]!;
     const ov = overrides[slug];
     if (ov) {
@@ -197,7 +200,13 @@ export function DiscoveryMediaTab() {
           placeholder="Tìm tên video hoặc slug..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{ minWidth: 220, flex: 1, padding: '0.45rem 0.7rem', borderRadius: 8, border: '1px solid #cbd5e1' }}
+          style={{
+            minWidth: 220,
+            flex: 1,
+            padding: '0.45rem 0.7rem',
+            borderRadius: 8,
+            border: '1px solid #cbd5e1',
+          }}
         />
       </div>
 
@@ -222,11 +231,22 @@ export function DiscoveryMediaTab() {
                   gap: '0.65rem',
                 }}
               >
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.5rem' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                  }}
+                >
                   <div>
                     <strong>{vid.title}</strong>{' '}
                     <span className="admin-badge">{vid.chapterTitle}</span>
-                    {existing && <span className="admin-badge" style={{ marginLeft: 6 }}>✓ Đang dùng D1</span>}
+                    {existing && (
+                      <span className="admin-badge" style={{ marginLeft: 6 }}>
+                        ✓ Đang dùng D1
+                      </span>
+                    )}
                     <div style={{ fontSize: '0.78rem', color: '#5c756a', marginTop: 2 }}>
                       Slug: <code>{vid.slug}</code> ·{' '}
                       <a href={`/kham-pha/video/${vid.slug}/`} target="_blank" rel="noreferrer">
@@ -264,9 +284,7 @@ export function DiscoveryMediaTab() {
                           ? 'https://youtu.be/... hoặc ID 11 ký tự'
                           : 'videos/lop-1/ten-video.mp4'
                       }
-                      onChange={(e) =>
-                        setDraftField(vid.slug, draft, { sourceId: e.target.value })
-                      }
+                      onChange={(e) => setDraftField(vid.slug, draft, { sourceId: e.target.value })}
                     />
                   </label>
 

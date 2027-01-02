@@ -481,19 +481,19 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
           <>
             {antiCheatEnabled &&
               (autoSubmitReason === 'tab_violation' || tabSwitchCount >= maxTabViolations) && (
-              <div className="exam-notice is-error" role="alert">
-                <ShieldAlert size={20} />
-                <div>
-                  <strong>
-                    Bài thi đã tự động nộp do rời tab {tabSwitchCount}/{maxTabViolations} lần
-                  </strong>
-                  <p>
-                    Hệ thống chống gian lận đã ghi nhận số lần chuyển khỏi màn hình làm bài đạt
-                    ngưỡng quy định nên bài làm được khóa và nộp tự động.
-                  </p>
+                <div className="exam-notice is-error" role="alert">
+                  <ShieldAlert size={20} />
+                  <div>
+                    <strong>
+                      Bài thi đã tự động nộp do rời tab {tabSwitchCount}/{maxTabViolations} lần
+                    </strong>
+                    <p>
+                      Hệ thống chống gian lận đã ghi nhận số lần chuyển khỏi màn hình làm bài đạt
+                      ngưỡng quy định nên bài làm được khóa và nộp tự động.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
             <section className="exam-result exam-panel" aria-labelledby="exam-result-title">
               <div className="exam-certificate-border">
                 <div className="exam-certificate-heading">
@@ -709,7 +709,9 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
                               : 'Thông tin học sinh')}
                         </strong>
                         <span className="exam-muted">
-                          {!isPracticeMode && draft.studentCode ? `SBD: ${draft.studentCode} · ` : ''}
+                          {!isPracticeMode && draft.studentCode
+                            ? `SBD: ${draft.studentCode} · `
+                            : ''}
                           {trimmedStudentClass
                             ? isPracticeMode
                               ? `Lớp ${trimmedStudentClass}`
@@ -1184,8 +1186,8 @@ export default function ExamWorkspace(props: ExamWorkspaceProps) {
         )}
         {uploadingImages > 0 && (
           <p className="exam-confirm-marked" role="status">
-            <LoaderCircle className="exam-spin" size={15} /> Đang tải {uploadingImages} ảnh bài
-            làm lên Cloudinary, vui lòng đợi hoàn tất trước khi xác nhận nộp.
+            <LoaderCircle className="exam-spin" size={15} /> Đang tải {uploadingImages} ảnh bài làm
+            lên Cloudinary, vui lòng đợi hoàn tất trước khi xác nhận nộp.
           </p>
         )}
         <div className="exam-actions">

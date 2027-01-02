@@ -544,9 +544,7 @@ export async function fetchQuizBankTypeCounts(
   return counts;
 }
 
-export async function fetchQuizBankSources(
-  forceRefresh = false,
-): Promise<QuizBankSourceSummary[]> {
+export async function fetchQuizBankSources(forceRefresh = false): Promise<QuizBankSourceSummary[]> {
   if (sourcesCache && !forceRefresh) return sourcesCache;
   const endpoint = withMetaCacheQuery('/api/v1/quizbank/questions/sources', forceRefresh);
   const res = await apiRequest<ApiEnvelope<QuizBankSourceSummary[]>>(endpoint, {

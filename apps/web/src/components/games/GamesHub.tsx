@@ -10,14 +10,7 @@ import { RewardsBar } from './RewardsBar';
 import './games.css';
 
 type EntertainmentGameId =
-  | 'caro'
-  | 'chess'
-  | 'xiangqi'
-  | 'sudoku'
-  | '2048'
-  | 'math-match'
-  | 'number-match'
-  | 'snake';
+  'caro' | 'chess' | 'xiangqi' | 'sudoku' | '2048' | 'math-match' | 'number-match' | 'snake';
 
 interface EntertainmentGameMeta {
   id: EntertainmentGameId;
@@ -176,8 +169,8 @@ export function GamesHub() {
             </h1>
             <p className="section-subtitle">
               Thư giãn và rèn tư duy với Cờ Caro, Cờ Vua, Cờ Tướng, Sudoku 9×9, 2048, Number Match,
-              Rắn Săn Mồi cùng 3 thử thách logic. Chọn một trò chơi để mở màn chơi riêng. Tích
-              điểm, mở huy hiệu và dùng chung ví Xu / Sao với{' '}
+              Rắn Săn Mồi cùng 3 thử thách logic. Chọn một trò chơi để mở màn chơi riêng. Tích điểm,
+              mở huy hiệu và dùng chung ví Xu / Sao với{' '}
               <a className="font-bold text-brand underline" href="/dau-truong-toan/">
                 Đấu trường Toán Game Show
               </a>

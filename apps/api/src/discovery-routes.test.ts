@@ -70,28 +70,38 @@ describe('discovery media routes', () => {
     expect(await emptyRes.json()).toEqual({ items: [] });
 
     // Unauthenticated PUT -> 401
-    const unauthPut = await req(fetch, env, '/api/v1/admin/discovery/media/vi-sao-so-0-quan-trong', {
-      method: 'PUT',
-      body: {
-        kind: 'video',
-        grade: 1,
-        provider: 'youtube-nocookie',
-        sourceId: 'dQw4w9WgXcQ',
+    const unauthPut = await req(
+      fetch,
+      env,
+      '/api/v1/admin/discovery/media/vi-sao-so-0-quan-trong',
+      {
+        method: 'PUT',
+        body: {
+          kind: 'video',
+          grade: 1,
+          provider: 'youtube-nocookie',
+          sourceId: 'dQw4w9WgXcQ',
+        },
       },
-    });
+    );
     expect(unauthPut.status).toBe(401);
 
     // Student PUT -> 403
-    const studentPut = await req(fetch, env, '/api/v1/admin/discovery/media/vi-sao-so-0-quan-trong', {
-      method: 'PUT',
-      token: studentToken,
-      body: {
-        kind: 'video',
-        grade: 1,
-        provider: 'youtube-nocookie',
-        sourceId: 'dQw4w9WgXcQ',
+    const studentPut = await req(
+      fetch,
+      env,
+      '/api/v1/admin/discovery/media/vi-sao-so-0-quan-trong',
+      {
+        method: 'PUT',
+        token: studentToken,
+        body: {
+          kind: 'video',
+          grade: 1,
+          provider: 'youtube-nocookie',
+          sourceId: 'dQw4w9WgXcQ',
+        },
       },
-    });
+    );
     expect(studentPut.status).toBe(403);
 
     // Validation rejects javascript: URL

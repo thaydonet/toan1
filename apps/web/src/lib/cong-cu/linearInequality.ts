@@ -260,9 +260,7 @@ export function parseLinearInequality(item: InequalityItem): ParsedInequality {
       visible: item.visible,
     };
   } catch (err) {
-    return baseFail(
-      err instanceof Error ? err.message : 'Bất phương trình chưa đúng cú pháp.',
-    );
+    return baseFail(err instanceof Error ? err.message : 'Bất phương trình chưa đúng cú pháp.');
   }
 }
 

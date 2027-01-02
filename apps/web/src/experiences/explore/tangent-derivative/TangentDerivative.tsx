@@ -309,7 +309,8 @@ export default function TangentDerivative({ manifest }: ExperienceComponentProps
               id: 'stationary',
               title: "Kéo điểm tiếp xúc x₀ tới gần một điểm cực trị (f'(x₀) ≈ 0)",
               hint: 'Trên đường bậc ba mặc định, kéo x₀ về khoảng ±1.38 (hoặc trên Parabol kéo về x₀ = 0).',
-              completed: view.ok && (view.monotonicity === 'stationary' || Math.abs(view.slope) < 0.08),
+              completed:
+                view.ok && (view.monotonicity === 'stationary' || Math.abs(view.slope) < 0.08),
             },
             {
               id: 'switch-fn',

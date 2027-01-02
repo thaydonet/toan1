@@ -172,7 +172,14 @@ function ObliqueVariationTable({ survey }: { survey: ObliqueRationalSurveyResult
               >
                 {segs.map((s, i) => (
                   <g key={i}>
-                    <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="#1e293b" strokeWidth="1.5" />
+                    <line
+                      x1={s.x1}
+                      y1={s.y1}
+                      x2={s.x2}
+                      y2={s.y2}
+                      stroke="#1e293b"
+                      strokeWidth="1.5"
+                    />
                     <polygon points={arrowPolygon(s.x1, s.y1, s.x2, s.y2, 8, 3.6)} fill="#1e293b" />
                   </g>
                 ))}
@@ -266,7 +273,14 @@ function ObliqueVariationTable({ survey }: { survey: ObliqueRationalSurveyResult
             >
               {[seg1, seg2].map((s, i) => (
                 <g key={i}>
-                  <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="#1e293b" strokeWidth="1.5" />
+                  <line
+                    x1={s.x1}
+                    y1={s.y1}
+                    x2={s.x2}
+                    y2={s.y2}
+                    stroke="#1e293b"
+                    strokeWidth="1.5"
+                  />
                   <polygon points={arrowPolygon(s.x1, s.y1, s.x2, s.y2, 8.5, 3.8)} fill="#1e293b" />
                 </g>
               ))}
@@ -512,7 +526,14 @@ function ObliqueGraphSvg({
               <line key={`gy-${t}`} x1={PAD_LEFT} y1={toPy(t)} x2={PAD_LEFT + plotW} y2={toPy(t)} />
             ))}
           </g>
-          <rect x={PAD_LEFT} y={PAD_TOP} width={plotW} height={plotH} fill="none" stroke="#cbd5e1" />
+          <rect
+            x={PAD_LEFT}
+            y={PAD_TOP}
+            width={plotW}
+            height={plotH}
+            fill="none"
+            stroke="#cbd5e1"
+          />
 
           <line
             x1={PAD_LEFT - 10}
@@ -631,8 +652,14 @@ function ObliqueGraphSvg({
             )}
             {obliqueSeg && (
               <text
-                x={Math.min(Math.max(toPx(obliqueSeg[1].x) - 6, PAD_LEFT + 60), PAD_LEFT + plotW - 6)}
-                y={Math.min(Math.max(toPy(obliqueSeg[1].y) + (mNum > 0 ? 16 : -8), PAD_TOP + 16), PAD_TOP + plotH - 8)}
+                x={Math.min(
+                  Math.max(toPx(obliqueSeg[1].x) - 6, PAD_LEFT + 60),
+                  PAD_LEFT + plotW - 6,
+                )}
+                y={Math.min(
+                  Math.max(toPy(obliqueSeg[1].y) + (mNum > 0 ? 16 : -8), PAD_TOP + 16),
+                  PAD_TOP + plotH - 8,
+                )}
                 textAnchor="end"
                 stroke="#ffffff"
                 strokeWidth="3"
@@ -703,7 +730,14 @@ function ObliqueGraphSvg({
               const ly = Math.min(Math.max(py + m.dy, PAD_TOP + 12), PAD_TOP + plotH - 6);
               return (
                 <g key={`pt-${m.key}`}>
-                  <circle cx={px} cy={py} r="4.2" fill={m.color} stroke="#ffffff" strokeWidth="1.5" />
+                  <circle
+                    cx={px}
+                    cy={py}
+                    r="4.2"
+                    fill={m.color}
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                  />
                   <text
                     x={lx}
                     y={ly}
@@ -752,7 +786,8 @@ function buildCoeffs(
   if (isZeroF(computeRemainder(co))) {
     return {
       ok: false,
-      error: 'Tử số chia hết cho mẫu số — hàm suy biến thành đường thẳng, không phải phân thức b2/b1.',
+      error:
+        'Tử số chia hết cho mẫu số — hàm suy biến thành đường thẳng, không phải phân thức b2/b1.',
     };
   }
   return { ok: true, coeffs: co };
@@ -996,8 +1031,9 @@ export default function ObliqueRationalSurvey() {
               {survey.caseType === 'two_extrema' && survey.critical1 && survey.critical2 ? (
                 <>
                   <p className="m-0 mt-1">
-                    Giải <MathTex tex={`y' = 0 \\Leftrightarrow ${survey.derivativeNumLatex} = 0`} />{' '}
-                    có hai nghiệm phân biệt{' '}
+                    Giải{' '}
+                    <MathTex tex={`y' = 0 \\Leftrightarrow ${survey.derivativeNumLatex} = 0`} /> có
+                    hai nghiệm phân biệt{' '}
                     <MathTex
                       tex={`x_1 = ${survey.critical1.xLatex},\\quad x_2 = ${survey.critical2.xLatex}`}
                     />
@@ -1147,7 +1183,8 @@ export default function ObliqueRationalSurvey() {
 
             <div className="cubic-print-block">
               <p className="m-0 mb-2 font-semibold text-slate-800">
-                c) Bảng giá trị (các điểm đối xứng qua tâm <MathTex tex="I" />):
+                c) Bảng giá trị (các điểm đối xứng qua tâm <MathTex tex="I" />
+                ):
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full max-w-[640px] border-collapse border border-slate-400 text-center text-sm bg-white">

@@ -164,8 +164,7 @@ function qPow(base: QPoly, exp: number): QPoly {
 }
 
 export type ParseQuarticResult =
-  | { ok: true; coeffs: QuarticCoefficients }
-  | { ok: false; error: string };
+  { ok: true; coeffs: QuarticCoefficients } | { ok: false; error: string };
 
 export function parseQuarticExpression(raw: string): ParseQuarticResult {
   try {
@@ -496,11 +495,7 @@ export function analyzeQuarticFunction(co: QuarticCoefficients): QuarticSurveyRe
     yT = subF(c, divF(mulF(b, b), mulF(frac(4n), a)));
     sideXLatex = quadToLatex(x0);
     extrema = aPos
-      ? [
-          makeExtremum('CT', negQ(x0), yT),
-          makeExtremum('CD', zeroQ, c),
-          makeExtremum('CT', x0, yT),
-        ]
+      ? [makeExtremum('CT', negQ(x0), yT), makeExtremum('CD', zeroQ, c), makeExtremum('CT', x0, yT)]
       : [
           makeExtremum('CD', negQ(x0), yT),
           makeExtremum('CT', zeroQ, c),
@@ -543,7 +538,10 @@ export function analyzeQuarticFunction(co: QuarticCoefficients): QuarticSurveyRe
     for (const m of multipliers) {
       const xq = mulQ(quadFromFrac(frac(m)), x0);
       const y = evalQuarticAtSquare(co, mulF(frac(m * m), x0sq));
-      const ext = Math.abs(m) <= 1 ? extrema.find((e) => Math.abs(e.xNumeric - quadToNumeric(xq)) < 1e-9) : undefined;
+      const ext =
+        Math.abs(m) <= 1
+          ? extrema.find((e) => Math.abs(e.xNumeric - quadToNumeric(xq)) < 1e-9)
+          : undefined;
       valueTable.push({
         xNumeric: quadToNumeric(xq),
         yNumeric: toNumberF(y),

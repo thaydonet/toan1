@@ -202,13 +202,43 @@ export function D1TaxonomyManagerModal({
 
   // Flat candidate lists for merge targets
   const allByLevel = useMemo(() => {
-    const subjects: Array<{ id: number; name: string; pathLabel: string; count: number; parentId: number }> = [];
-    const chapters: Array<{ id: number; name: string; pathLabel: string; count: number; parentId: number }> = [];
-    const lessons: Array<{ id: number; name: string; pathLabel: string; count: number; parentId: number }> = [];
-    const questionTypes: Array<{ id: number; name: string; pathLabel: string; count: number; parentId: number }> = [];
+    const subjects: Array<{
+      id: number;
+      name: string;
+      pathLabel: string;
+      count: number;
+      parentId: number;
+    }> = [];
+    const chapters: Array<{
+      id: number;
+      name: string;
+      pathLabel: string;
+      count: number;
+      parentId: number;
+    }> = [];
+    const lessons: Array<{
+      id: number;
+      name: string;
+      pathLabel: string;
+      count: number;
+      parentId: number;
+    }> = [];
+    const questionTypes: Array<{
+      id: number;
+      name: string;
+      pathLabel: string;
+      count: number;
+      parentId: number;
+    }> = [];
 
     for (const s of hierarchy) {
-      subjects.push({ id: s.id, name: s.name, pathLabel: s.name, count: getNodeCount(s), parentId: 0 });
+      subjects.push({
+        id: s.id,
+        name: s.name,
+        pathLabel: s.name,
+        count: getNodeCount(s),
+        parentId: 0,
+      });
       for (const c of s.chapters) {
         chapters.push({
           id: c.id,
@@ -309,7 +339,9 @@ export function D1TaxonomyManagerModal({
       (item) => item.parentId === parentId && normName(item.name) === normName(currentName),
     );
     const firstSibling = candidates.find((item) => item.parentId === parentId);
-    setMergeTargetId(preferredTargetId ?? sameNameSibling?.id ?? firstSibling?.id ?? candidates[0]?.id ?? 0);
+    setMergeTargetId(
+      preferredTargetId ?? sameNameSibling?.id ?? firstSibling?.id ?? candidates[0]?.id ?? 0,
+    );
     setError('');
   };
 
@@ -1021,7 +1053,10 @@ export function D1TaxonomyManagerModal({
                                           {les.question_types.map((qt, qtIdx) => (
                                             <div key={qt.id} className="qb-tax-node">
                                               <div className="qb-tax-row qb-tax-row--qt">
-                                                <div className="qb-tax-toggle" style={{ cursor: 'default' }}>
+                                                <div
+                                                  className="qb-tax-toggle"
+                                                  style={{ cursor: 'default' }}
+                                                >
                                                   <span className="qb-dot qb-dot--medium" />
                                                   <span className="qb-tax-name">{qt.name}</span>
                                                   <span className="qb-tax-meta">

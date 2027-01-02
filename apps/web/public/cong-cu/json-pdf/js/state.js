@@ -1,14 +1,14 @@
 (function (ns) {
-  "use strict";
+  'use strict';
 
-  const STORAGE_KEY = "exampdf_studio_settings_v1";
+  const STORAGE_KEY = 'exampdf_studio_settings_v1';
 
   const state = {
     currentData: null,
     resolvedQuestions: [],
     zoom: 1,
-    theme: "texpage",
-    batchCache: null
+    theme: 'texpage',
+    batchCache: null,
   };
 
   function shuffleArray(a) {
@@ -23,24 +23,26 @@
   function shuffleCurrentExam() {
     if (!state.currentData || !Array.isArray(state.currentData.questions)) return false;
 
-    state.currentData.questions = shuffleArray(state.currentData.questions).map(q => {
-      if ((q.type || "").toLowerCase() !== "mcq") return q;
-      const keys = ["A", "B", "C", "D"];
+    state.currentData.questions = shuffleArray(state.currentData.questions).map((q) => {
+      if ((q.type || '').toLowerCase() !== 'mcq') return q;
+      const keys = ['A', 'B', 'C', 'D'];
       const shuffled = shuffleArray([
-        { k: "A", v: q.option_a },
-        { k: "B", v: q.option_b },
-        { k: "C", v: q.option_c },
-        { k: "D", v: q.option_d }
+        { k: 'A', v: q.option_a },
+        { k: 'B', v: q.option_b },
+        { k: 'C', v: q.option_c },
+        { k: 'D', v: q.option_d },
       ]);
-      const orig = String(q.correct_option || "").trim().toUpperCase();
-      const idx = shuffled.findIndex(o => o.k === orig);
+      const orig = String(q.correct_option || '')
+        .trim()
+        .toUpperCase();
+      const idx = shuffled.findIndex((o) => o.k === orig);
       return {
         ...q,
         option_a: shuffled[0].v,
         option_b: shuffled[1].v,
         option_c: shuffled[2].v,
         option_d: shuffled[3].v,
-        correct_option: idx >= 0 ? keys[idx] : q.correct_option
+        correct_option: idx >= 0 ? keys[idx] : q.correct_option,
       };
     });
     return true;
@@ -67,6 +69,6 @@
   ns.store = {
     shuffleCurrentExam,
     saveSettings,
-    loadSettings
+    loadSettings,
   };
-})(window.ExamPDF = window.ExamPDF || {});
+})((window.ExamPDF = window.ExamPDF || {}));

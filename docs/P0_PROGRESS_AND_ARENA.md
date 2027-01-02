@@ -1,4 +1,3 @@
-
 # Phát hành tiến độ cá nhân và thi xếp hạng
 
 ## Thứ tự cập nhật

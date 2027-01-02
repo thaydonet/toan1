@@ -259,9 +259,7 @@ export default function EssayAnswerInput({
       /* fallback to keyboard shortcut hint */
     }
     textareaRef.current?.focus();
-    setClipboardHint(
-      'Hãy nhấn Ctrl+V (hoặc Cmd+V) để dán ảnh vừa chụp/sao chép vào ô bài làm.',
-    );
+    setClipboardHint('Hãy nhấn Ctrl+V (hoặc Cmd+V) để dán ảnh vừa chụp/sao chép vào ô bài làm.');
   };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -373,11 +371,7 @@ export default function EssayAnswerInput({
       {uploadError && (
         <div className="exam-essay-alert is-error" role="alert">
           <span>{uploadError}</span>
-          <button
-            type="button"
-            aria-label="Đóng thông báo lỗi"
-            onClick={() => setUploadError('')}
-          >
+          <button type="button" aria-label="Đóng thông báo lỗi" onClick={() => setUploadError('')}>
             <X size={14} />
           </button>
         </div>
@@ -386,11 +380,7 @@ export default function EssayAnswerInput({
       {clipboardHint && !uploadError && (
         <div className="exam-essay-alert is-info" role="status">
           <span>{clipboardHint}</span>
-          <button
-            type="button"
-            aria-label="Đóng gợi ý"
-            onClick={() => setClipboardHint('')}
-          >
+          <button type="button" aria-label="Đóng gợi ý" onClick={() => setClipboardHint('')}>
             <X size={14} />
           </button>
         </div>

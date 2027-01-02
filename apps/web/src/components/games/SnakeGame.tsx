@@ -31,12 +31,7 @@ const DIR_ARROW: Record<SnakeDir, string> = {
   right: '→',
 };
 
-function drawSnake(
-  ctx: CanvasRenderingContext2D,
-  state: SnakeState,
-  cell: number,
-  pulse: number,
-) {
+function drawSnake(ctx: CanvasRenderingContext2D, state: SnakeState, cell: number, pulse: number) {
   const { cols, rows } = state;
 
   // Board background + checkerboard.
@@ -150,15 +145,18 @@ export function SnakeGame({ onReward }: SnakeGameProps) {
     }
   }, []);
 
-  const startNewRun = useCallback((nextDifficulty: SnakeDifficulty = difficulty) => {
-    const fresh = createSnakeState(nextDifficulty);
-    rewardedRef.current = false;
-    scoreRef.current = 0;
-    setState(fresh);
-    // Wait for the player's first key/swipe/tap before the snake starts moving.
-    setRunning(false);
-    setTouchHint(null);
-  }, [difficulty]);
+  const startNewRun = useCallback(
+    (nextDifficulty: SnakeDifficulty = difficulty) => {
+      const fresh = createSnakeState(nextDifficulty);
+      rewardedRef.current = false;
+      scoreRef.current = 0;
+      setState(fresh);
+      // Wait for the player's first key/swipe/tap before the snake starts moving.
+      setRunning(false);
+      setTouchHint(null);
+    },
+    [difficulty],
+  );
 
   const changeDifficulty = (next: SnakeDifficulty) => {
     setDifficulty(next);
@@ -324,7 +322,11 @@ export function SnakeGame({ onReward }: SnakeGameProps) {
             disabled={!state.alive}
             onClick={() => setRunning((r) => !r)}
           >
-            {running ? '⏸ Tạm dừng' : state.score === 0 && state.eaten === 0 ? '▶ Bắt đầu' : '▶ Tiếp tục'}
+            {running
+              ? '⏸ Tạm dừng'
+              : state.score === 0 && state.eaten === 0
+                ? '▶ Bắt đầu'
+                : '▶ Tiếp tục'}
           </button>
           <button type="button" className="btn btn-primary" onClick={() => startNewRun()}>
             Ván mới
@@ -337,10 +339,8 @@ export function SnakeGame({ onReward }: SnakeGameProps) {
           <div className="game-status-banner is-warn mb-3">
             <span>
               💥 Hết lượt! Điểm: <strong>{state.score}</strong> · Dài {length} ·{' '}
-              {state.score >= best && state.score > 0
-                ? 'Kỷ lục mới!'
-                : `Kỷ lục hiện tại ${best}`}{' '}
-              — bấm Ván mới để chơi lại.
+              {state.score >= best && state.score > 0 ? 'Kỷ lục mới!' : `Kỷ lục hiện tại ${best}`} —
+              bấm Ván mới để chơi lại.
             </span>
           </div>
         )}

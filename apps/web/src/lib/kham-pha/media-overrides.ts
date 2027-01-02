@@ -2,10 +2,7 @@ import { apiRequest } from '../api-client';
 
 export type DiscoveryMediaKind = 'video' | 'visual';
 export type DiscoveryMediaProvider =
-  | 'youtube-nocookie'
-  | 'r2-mp4'
-  | 'cloudflare-stream'
-  | 'asset-url';
+  'youtube-nocookie' | 'r2-mp4' | 'cloudflare-stream' | 'asset-url';
 
 export interface DiscoveryMediaOverride {
   slug: string;

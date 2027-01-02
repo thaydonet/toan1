@@ -250,9 +250,7 @@ export function InteractiveHotspotImage({ item }: { item: VisualIllustrationItem
 
         <div className="mt-4 flex flex-wrap gap-2 items-center">
           <button
-            className={
-              quizMode ? 'btn btn-accent kp-touch-btn' : 'btn btn-secondary kp-touch-btn'
-            }
+            className={quizMode ? 'btn btn-accent kp-touch-btn' : 'btn btn-secondary kp-touch-btn'}
             type="button"
             onClick={toggleQuizMode}
           >

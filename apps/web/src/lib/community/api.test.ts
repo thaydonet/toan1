@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  CLOUDINARY_FOLDER,
-  CLOUDINARY_PRESET,
-  CLOUDINARY_URL,
-} from '../exam/cloudinaryConfig';
+import { CLOUDINARY_FOLDER, CLOUDINARY_PRESET, CLOUDINARY_URL } from '../exam/cloudinaryConfig';
 import { clearEssayImageUploadCache } from '../exam/essayImageUpload';
 import { uploadCommunityImageToCloudinary } from './api';
 

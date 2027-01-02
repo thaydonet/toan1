@@ -51,7 +51,14 @@ describe('snake engine', () => {
   });
 
   it('dies on a wall and on its own body', () => {
-    const wall = makeState({ snake: [{ r: 0, c: 0 }, { r: 0, c: 1 }], dir: 'up', nextDir: 'up' });
+    const wall = makeState({
+      snake: [
+        { r: 0, c: 0 },
+        { r: 0, c: 1 },
+      ],
+      dir: 'up',
+      nextDir: 'up',
+    });
     const wallRes = stepSnake(wall);
     expect(wallRes.died).toBe(true);
     expect(wallRes.state.alive).toBe(false);

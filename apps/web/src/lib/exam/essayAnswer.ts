@@ -88,9 +88,7 @@ export function parseEssayAnswer(raw: string): ParsedEssayAnswer {
 }
 
 export function serializeEssayAnswer(text: string, images: readonly string[]): string {
-  const validImages = images
-    .map((url) => url.trim())
-    .filter((url) => HTTP_URL_RE.test(url));
+  const validImages = images.map((url) => url.trim()).filter((url) => HTTP_URL_RE.test(url));
 
   if (validImages.length === 0) {
     return text;

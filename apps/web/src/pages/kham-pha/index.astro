@@ -70,7 +70,8 @@ const portalItems: DiscoveryCardData[] = gradeCatalogs.flatMap((catalog) => {
       id: exp.id,
       grade: catalog.grade,
       type: 'lab' as const,
-      chapterTitle: catalog.labChapters?.[exp.id] ?? catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
+      chapterTitle:
+        catalog.labChapters?.[exp.id] ?? catalog.chapters[0] ?? `Toán lớp ${catalog.grade}`,
       title: exp.title,
       summary: exp.summary,
       href: getExperiencePath(exp),
@@ -101,7 +102,11 @@ const featured: DiscoveryCardData[] = [
 ].filter((item): item is DiscoveryCardData => Boolean(item));
 
 const gradeBands = [
-  { id: 'tieu-hoc', label: 'Tiểu học', grades: discoveryIndex.filter((e) => e.levelId === 'tieu-hoc') },
+  {
+    id: 'tieu-hoc',
+    label: 'Tiểu học',
+    grades: discoveryIndex.filter((e) => e.levelId === 'tieu-hoc'),
+  },
   { id: 'thcs', label: 'THCS', grades: discoveryIndex.filter((e) => e.levelId === 'thcs') },
   { id: 'thpt', label: 'THPT', grades: discoveryIndex.filter((e) => e.levelId === 'thpt') },
 ];

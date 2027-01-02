@@ -1135,17 +1135,20 @@ export class DynamicQuestionEngine {
       for (const [name, value] of Object.entries(values)) {
         processedTag = processedTag.replace(new RegExp(`!${name}!`, 'g'), String(value));
       }
-      processedTag = processedTag.replace(/\{[tT][iI][nN][hH]:\s*([^}]+)\}/g, (full, expr: string) => {
-        try {
-          let evalExpr = expr.trim();
-          for (const [name, value] of Object.entries(values)) {
-            evalExpr = evalExpr.replace(new RegExp(`!${name}!`, 'g'), String(value));
+      processedTag = processedTag.replace(
+        /\{[tT][iI][nN][hH]:\s*([^}]+)\}/g,
+        (full, expr: string) => {
+          try {
+            let evalExpr = expr.trim();
+            for (const [name, value] of Object.entries(values)) {
+              evalExpr = evalExpr.replace(new RegExp(`!${name}!`, 'g'), String(value));
+            }
+            return formatEvalValue(this.evalExpr(evalExpr, values, rng));
+          } catch {
+            return full;
           }
-          return formatEvalValue(this.evalExpr(evalExpr, values, rng));
-        } catch {
-          return full;
-        }
-      });
+        },
+      );
       result = result.replace(placeholder, () => processedTag);
     }
     return result;

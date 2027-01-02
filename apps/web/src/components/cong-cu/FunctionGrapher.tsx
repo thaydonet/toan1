@@ -433,7 +433,8 @@ export default function FunctionGrapher() {
   };
 
   const handleInsertToken = (insert: string, cursorOffset = 0) => {
-    const targetId = focusedId && functions.some((f) => f.id === focusedId) ? focusedId : functions[0]?.id;
+    const targetId =
+      focusedId && functions.some((f) => f.id === focusedId) ? focusedId : functions[0]?.id;
     if (!targetId) return;
     const input = inputRefs.current[targetId];
     const targetFn = functions.find((f) => f.id === targetId);
@@ -645,7 +646,8 @@ export default function FunctionGrapher() {
   const oyTop = layout.plotTop - 14;
   const showO = renderOptions.showOrigin && layout.xAxisVisible && layout.yAxisVisible;
   const visibleAsymptotes = useMemo(
-    () => (plotMode === 'functions' && showAsymptotes ? collectVisibleAsymptotes(sampledCurves) : []),
+    () =>
+      plotMode === 'functions' && showAsymptotes ? collectVisibleAsymptotes(sampledCurves) : [],
     [plotMode, showAsymptotes, sampledCurves],
   );
   const visibleLegendCurves = sampledCurves.filter(
@@ -715,8 +717,8 @@ export default function FunctionGrapher() {
               📈 Vẽ đồ thị hàm số &amp; Miền nghiệm BPT chuẩn TikZ / SGK
             </h1>
             <p className="text-[11px] text-teal-800/85 mt-0.5 mb-0 leading-snug">
-              Vẽ đồ thị hàm số (tự tính tiệm cận Toán 12) hoặc miền nghiệm bất phương trình bậc
-              nhất (Toán 10), tải ảnh PNG nét cao.
+              Vẽ đồ thị hàm số (tự tính tiệm cận Toán 12) hoặc miền nghiệm bất phương trình bậc nhất
+              (Toán 10), tải ảnh PNG nét cao.
             </p>
           </div>
 
@@ -822,195 +824,199 @@ export default function FunctionGrapher() {
           {plotMode === 'functions' ? (
             /* Function List */
             <div>
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-bold text-slate-800 m-0">
-                Danh sách hàm số ({functions.length}/{MAX_FUNCTIONS})
-              </h2>
-              <button
-                type="button"
-                onClick={handleAddFunction}
-                disabled={functions.length >= MAX_FUNCTIONS}
-                className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
-              >
-                + Thêm hàm
-              </button>
-            </div>
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-sm font-bold text-slate-800 m-0">
+                  Danh sách hàm số ({functions.length}/{MAX_FUNCTIONS})
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleAddFunction}
+                  disabled={functions.length >= MAX_FUNCTIONS}
+                  className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                >
+                  + Thêm hàm
+                </button>
+              </div>
 
-            <div className="flex flex-col gap-2">
-              {functions.map((fn, idx) => {
-                const sampled = sampledCurves[idx];
-                const isPopoverOpen = openColorId === fn.id;
-                return (
-                  <div
-                    key={fn.id}
-                    className={`rounded-xl border p-2.5 bg-white shadow-2xs transition-colors ${
-                      sampled?.error
-                        ? 'border-red-300 bg-red-50/30'
-                        : focusedId === fn.id
-                          ? 'border-teal-500 ring-1 ring-teal-200'
-                          : 'border-slate-200'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {/* Color swatch popover */}
-                      <div className="relative shrink-0" data-color-popover>
+              <div className="flex flex-col gap-2">
+                {functions.map((fn, idx) => {
+                  const sampled = sampledCurves[idx];
+                  const isPopoverOpen = openColorId === fn.id;
+                  return (
+                    <div
+                      key={fn.id}
+                      className={`rounded-xl border p-2.5 bg-white shadow-2xs transition-colors ${
+                        sampled?.error
+                          ? 'border-red-300 bg-red-50/30'
+                          : focusedId === fn.id
+                            ? 'border-teal-500 ring-1 ring-teal-200'
+                            : 'border-slate-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        {/* Color swatch popover */}
+                        <div className="relative shrink-0" data-color-popover>
+                          <button
+                            type="button"
+                            onClick={() => setOpenColorId(isPopoverOpen ? null : fn.id)}
+                            aria-label={`Chọn màu hàm số ${idx + 1}`}
+                            title="Đổi màu đường cong"
+                            className="w-6 h-6 rounded-md border border-slate-300 shadow-xs flex items-center justify-center cursor-pointer"
+                            style={{ backgroundColor: fn.color }}
+                          />
+                          {isPopoverOpen && (
+                            <div className="absolute left-0 top-9 z-30 w-48 rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
+                              <div className="grid grid-cols-4 gap-1.5 mb-2">
+                                {TIKZ_CURVE_COLORS.map((c) => (
+                                  <button
+                                    key={c.value}
+                                    type="button"
+                                    title={c.label}
+                                    onClick={() => {
+                                      updateFunction(fn.id, { color: c.value });
+                                      setOpenColorId(null);
+                                    }}
+                                    className={`w-8 h-7 rounded-md border cursor-pointer ${
+                                      fn.color.toLowerCase() === c.value.toLowerCase()
+                                        ? 'border-slate-900 ring-2 ring-teal-400'
+                                        : 'border-slate-200'
+                                    }`}
+                                    style={{ backgroundColor: c.value }}
+                                  />
+                                ))}
+                              </div>
+                              <label className="flex items-center justify-between text-xs text-slate-600 cursor-pointer pt-1 border-t border-slate-100">
+                                <span>Màu tùy chỉnh</span>
+                                <input
+                                  type="color"
+                                  value={fn.color}
+                                  onChange={(e) => updateFunction(fn.id, { color: e.target.value })}
+                                  className="w-7 h-6 p-0 border-0 rounded cursor-pointer bg-transparent"
+                                />
+                              </label>
+                            </div>
+                          )}
+                        </div>
+
+                        <span
+                          className="text-sm italic text-slate-700 shrink-0 select-none"
+                          style={{ fontFamily: FONT_MATH }}
+                        >
+                          y =
+                        </span>
+
+                        <input
+                          ref={(el) => {
+                            inputRefs.current[fn.id] = el;
+                          }}
+                          type="text"
+                          value={fn.expression}
+                          onFocus={() => setFocusedId(fn.id)}
+                          onChange={(e) => updateFunction(fn.id, { expression: e.target.value })}
+                          placeholder="Ví dụ: x^2 - 2x + 1"
+                          aria-label={`Biểu thức hàm số ${idx + 1}`}
+                          spellCheck={false}
+                          autoComplete="off"
+                          className="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-teal-500 outline-none font-mono text-sm text-slate-900"
+                        />
+
                         <button
                           type="button"
-                          onClick={() => setOpenColorId(isPopoverOpen ? null : fn.id)}
-                          aria-label={`Chọn màu hàm số ${idx + 1}`}
-                          title="Đổi màu đường cong"
-                          className="w-6 h-6 rounded-md border border-slate-300 shadow-xs flex items-center justify-center cursor-pointer"
-                          style={{ backgroundColor: fn.color }}
-                        />
-                        {isPopoverOpen && (
-                          <div className="absolute left-0 top-9 z-30 w-48 rounded-xl border border-slate-200 bg-white p-2.5 shadow-xl">
-                            <div className="grid grid-cols-4 gap-1.5 mb-2">
-                              {TIKZ_CURVE_COLORS.map((c) => (
-                                <button
-                                  key={c.value}
-                                  type="button"
-                                  title={c.label}
-                                  onClick={() => {
-                                    updateFunction(fn.id, { color: c.value });
-                                    setOpenColorId(null);
-                                  }}
-                                  className={`w-8 h-7 rounded-md border cursor-pointer ${
-                                    fn.color.toLowerCase() === c.value.toLowerCase()
-                                      ? 'border-slate-900 ring-2 ring-teal-400'
-                                      : 'border-slate-200'
-                                  }`}
-                                  style={{ backgroundColor: c.value }}
-                                />
-                              ))}
-                            </div>
-                            <label className="flex items-center justify-between text-xs text-slate-600 cursor-pointer pt-1 border-t border-slate-100">
-                              <span>Màu tùy chỉnh</span>
-                              <input
-                                type="color"
-                                value={fn.color}
-                                onChange={(e) => updateFunction(fn.id, { color: e.target.value })}
-                                className="w-7 h-6 p-0 border-0 rounded cursor-pointer bg-transparent"
-                              />
-                            </label>
-                          </div>
-                        )}
+                          onClick={() =>
+                            updateFunction(fn.id, {
+                              lineStyle: (fn.lineStyle === 'solid'
+                                ? 'dashed'
+                                : 'solid') as CurveLineStyle,
+                            })
+                          }
+                          title={
+                            fn.lineStyle === 'solid'
+                              ? 'Đang dùng nét liền (bấm đổi nét đứt)'
+                              : 'Đang dùng nét đứt (bấm đổi nét liền)'
+                          }
+                          aria-label={`Đổi kiểu nét hàm số ${idx + 1}`}
+                          className="w-7 h-7 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-mono text-slate-700 shrink-0 cursor-pointer"
+                        >
+                          {fn.lineStyle === 'solid' ? '—' : '---'}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => updateFunction(fn.id, { visible: !fn.visible })}
+                          title={fn.visible ? 'Ẩn đường cong' : 'Hiện đường cong'}
+                          aria-label={
+                            fn.visible ? `Ẩn hàm số ${idx + 1}` : `Hiện hàm số ${idx + 1}`
+                          }
+                          className={`w-7 h-7 rounded-md border text-xs shrink-0 cursor-pointer ${
+                            fn.visible
+                              ? 'border-slate-200 bg-white hover:bg-slate-100 text-slate-700'
+                              : 'border-slate-200 bg-slate-100 text-slate-400'
+                          }`}
+                        >
+                          {fn.visible ? '👁' : '◌'}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFunction(fn.id)}
+                          disabled={functions.length <= 1}
+                          title="Xóa hàm số"
+                          aria-label={`Xóa hàm số ${idx + 1}`}
+                          className="w-7 h-7 rounded-md border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-slate-500 text-[11px] disabled:opacity-35 shrink-0 cursor-pointer"
+                        >
+                          ✕
+                        </button>
                       </div>
 
-                      <span
-                        className="text-sm italic text-slate-700 shrink-0 select-none"
-                        style={{ fontFamily: FONT_MATH }}
-                      >
-                        y =
-                      </span>
-
-                      <input
-                        ref={(el) => {
-                          inputRefs.current[fn.id] = el;
-                        }}
-                        type="text"
-                        value={fn.expression}
-                        onFocus={() => setFocusedId(fn.id)}
-                        onChange={(e) => updateFunction(fn.id, { expression: e.target.value })}
-                        placeholder="Ví dụ: x^2 - 2x + 1"
-                        aria-label={`Biểu thức hàm số ${idx + 1}`}
-                        spellCheck={false}
-                        autoComplete="off"
-                        className="min-w-0 flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-teal-500 outline-none font-mono text-sm text-slate-900"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateFunction(fn.id, {
-                            lineStyle: (fn.lineStyle === 'solid' ? 'dashed' : 'solid') as CurveLineStyle,
-                          })
-                        }
-                        title={
-                          fn.lineStyle === 'solid'
-                            ? 'Đang dùng nét liền (bấm đổi nét đứt)'
-                            : 'Đang dùng nét đứt (bấm đổi nét liền)'
-                        }
-                        aria-label={`Đổi kiểu nét hàm số ${idx + 1}`}
-                        className="w-7 h-7 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-[11px] font-mono text-slate-700 shrink-0 cursor-pointer"
-                      >
-                        {fn.lineStyle === 'solid' ? '—' : '---'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => updateFunction(fn.id, { visible: !fn.visible })}
-                        title={fn.visible ? 'Ẩn đường cong' : 'Hiện đường cong'}
-                        aria-label={fn.visible ? `Ẩn hàm số ${idx + 1}` : `Hiện hàm số ${idx + 1}`}
-                        className={`w-7 h-7 rounded-md border text-xs shrink-0 cursor-pointer ${
-                          fn.visible
-                            ? 'border-slate-200 bg-white hover:bg-slate-100 text-slate-700'
-                            : 'border-slate-200 bg-slate-100 text-slate-400'
-                        }`}
-                      >
-                        {fn.visible ? '👁' : '◌'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveFunction(fn.id)}
-                        disabled={functions.length <= 1}
-                        title="Xóa hàm số"
-                        aria-label={`Xóa hàm số ${idx + 1}`}
-                        className="w-7 h-7 rounded-md border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-slate-500 text-[11px] disabled:opacity-35 shrink-0 cursor-pointer"
-                      >
-                        ✕
-                      </button>
-                    </div>
-
-                    {sampled?.error && (
-                      <p role="alert" className="mt-1.5 mb-0 text-xs text-red-700 font-medium">
-                        ⚠️ {sampled.error}
-                      </p>
-                    )}
-
-                    {showAsymptotes &&
-                      sampled &&
-                      !sampled.error &&
-                      sampled.asymptotes.length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-rose-50/80 border border-rose-200/80 px-2.5 py-1.5 text-[11px] text-rose-900">
-                          <span className="font-semibold text-rose-700">Tiệm cận:</span>
-                          {sampled.asymptotes.map((a) => (
-                            <span
-                              key={`${a.kind}-${a.equation}`}
-                              className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 border border-rose-200 font-mono text-[11px] text-slate-800 shadow-xs"
-                            >
-                              <span
-                                className="inline-block w-3 border-t-2 border-dashed"
-                                style={{ borderColor: a.color }}
-                                aria-hidden="true"
-                              />
-                              {a.label}
-                            </span>
-                          ))}
-                        </div>
+                      {sampled?.error && (
+                        <p role="alert" className="mt-1.5 mb-0 text-xs text-red-700 font-medium">
+                          ⚠️ {sampled.error}
+                        </p>
                       )}
-                  </div>
-                );
-              })}
-            </div>
 
-            {/* Quick math keypad */}
-            <div className="mt-2">
-              <div className="text-[10px] font-medium text-slate-500 mb-1">Chèn nhanh:</div>
-              <div className="flex flex-wrap gap-1">
-                {KEYPAD_BUTTONS.map((btn) => (
-                  <button
-                    key={btn.label}
-                    type="button"
-                    onClick={() => handleInsertToken(btn.insert, btn.cursorOffset ?? 0)}
-                    className="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-300 text-[11px] font-mono text-slate-700 cursor-pointer"
-                  >
-                    {btn.label}
-                  </button>
-                ))}
+                      {showAsymptotes &&
+                        sampled &&
+                        !sampled.error &&
+                        sampled.asymptotes.length > 0 && (
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg bg-rose-50/80 border border-rose-200/80 px-2.5 py-1.5 text-[11px] text-rose-900">
+                            <span className="font-semibold text-rose-700">Tiệm cận:</span>
+                            {sampled.asymptotes.map((a) => (
+                              <span
+                                key={`${a.kind}-${a.equation}`}
+                                className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 border border-rose-200 font-mono text-[11px] text-slate-800 shadow-xs"
+                              >
+                                <span
+                                  className="inline-block w-3 border-t-2 border-dashed"
+                                  style={{ borderColor: a.color }}
+                                  aria-hidden="true"
+                                />
+                                {a.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Quick math keypad */}
+              <div className="mt-2">
+                <div className="text-[10px] font-medium text-slate-500 mb-1">Chèn nhanh:</div>
+                <div className="flex flex-wrap gap-1">
+                  {KEYPAD_BUTTONS.map((btn) => (
+                    <button
+                      key={btn.label}
+                      type="button"
+                      onClick={() => handleInsertToken(btn.insert, btn.cursorOffset ?? 0)}
+                      className="px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-300 text-[11px] font-mono text-slate-700 cursor-pointer"
+                    >
+                      {btn.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
           ) : (
             /* Grade 10 Linear Inequalities List */
             <div>
@@ -1133,7 +1139,10 @@ export default function FunctionGrapher() {
                       </div>
 
                       {parsed?.error ? (
-                        <p role="alert" className="mt-1.5 mb-0 text-[11px] text-red-700 font-medium">
+                        <p
+                          role="alert"
+                          className="mt-1.5 mb-0 text-[11px] text-red-700 font-medium"
+                        >
                           ⚠️ {parsed.error}
                         </p>
                       ) : (
@@ -1292,7 +1301,11 @@ export default function FunctionGrapher() {
             </div>
 
             {plotMode === 'inequalities' ? (
-              <div className="grid grid-cols-2 gap-1" role="group" aria-label="Cách biểu diễn miền nghiệm">
+              <div
+                className="grid grid-cols-2 gap-1"
+                role="group"
+                aria-label="Cách biểu diễn miền nghiệm"
+              >
                 {(
                   [
                     { key: 'sgk', label: 'Gạch bỏ (SGK)' },
@@ -1680,7 +1693,8 @@ export default function FunctionGrapher() {
                   if (Math.abs(x) < 1e-10) return null;
                   const px = layout.mathToPixelX(x);
                   if (px < layout.plotLeft + 1 || px > layout.plotRight - 1) return null;
-                  const labelY = layout.xAxisY + 17 > GRAPH_HEIGHT - 4 ? layout.xAxisY - 7 : layout.xAxisY + 17;
+                  const labelY =
+                    layout.xAxisY + 17 > GRAPH_HEIGHT - 4 ? layout.xAxisY - 7 : layout.xAxisY + 17;
                   return (
                     <g key={`tx-${x}`}>
                       <line
@@ -1952,10 +1966,14 @@ export default function FunctionGrapher() {
           <p className="text-[11px] text-slate-500 m-0 leading-snug">
             {plotMode === 'functions' ? (
               <>
-                <strong>Chỉ dẫn:</strong> Kéo chuột để di chuyển, cuộn chuột để phóng to/thu nhỏ.
-                Hỗ trợ: <code>x^3 - 3x^2 + 1</code>, <code>(2x-1)/(x-1)</code>, <code>|x-2|</code>,{' '}
+                <strong>Chỉ dẫn:</strong> Kéo chuột để di chuyển, cuộn chuột để phóng to/thu nhỏ. Hỗ
+                trợ: <code>x^3 - 3x^2 + 1</code>, <code>(2x-1)/(x-1)</code>, <code>|x-2|</code>,{' '}
                 <code>sqrt(x)</code>, <code>sin(x)</code>, <code>log_2(x)</code>, <code>2^x</code>,{' '}
-                <code>\frac{'{1}'}{'{x}'}</code>.
+                <code>
+                  \frac{'{1}'}
+                  {'{x}'}
+                </code>
+                .
               </>
             ) : (
               <>

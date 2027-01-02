@@ -824,9 +824,7 @@ describe('Auth, Exams, Results & Bank API', () => {
       token: adminToken,
     });
     expect(
-      ((await sharedAfterCustom.json()) as { items: Array<{ id: string }> }).items.map(
-        (i) => i.id,
-      ),
+      ((await sharedAfterCustom.json()) as { items: Array<{ id: string }> }).items.map((i) => i.id),
     ).not.toContain(t1CustomId);
 
     const t2AfterCustom = await req(fetch, env, '/api/v1/admin/bank?scope=teacher', {
@@ -2844,21 +2842,16 @@ describe('Auth, Exams, Results & Bank API', () => {
     });
     expect(gStart1.status).toBe(201);
     const gAttempt1 = ((await gStart1.json()) as { attempt: SubmissionAttempt }).attempt;
-    const gSubmit1 = await req(
-      fetch,
-      env,
-      `/api/v1/exam-attempts/${gAttempt1.attemptId}/submit`,
-      {
-        method: 'POST',
-        body: {
-          attemptToken: gAttempt1.attemptToken,
-          studentName: 'Khách A',
-          studentClass: '12C1',
-          studentCode: '015',
-          answers: { q1: '2' },
-        },
+    const gSubmit1 = await req(fetch, env, `/api/v1/exam-attempts/${gAttempt1.attemptId}/submit`, {
+      method: 'POST',
+      body: {
+        attemptToken: gAttempt1.attemptToken,
+        studentName: 'Khách A',
+        studentClass: '12C1',
+        studentCode: '015',
+        answers: { q1: '2' },
       },
-    );
+    });
     expect(gSubmit1.status).toBe(201);
 
     const gStart2 = await req(fetch, env, `/api/v1/exams/${guestExam.id}/attempts`, {
@@ -2944,15 +2937,10 @@ describe('Auth, Exams, Results & Bank API', () => {
       },
     });
     const futurePractice = ((await futurePracticeRes.json()) as { exam: AdminExamDetail }).exam;
-    const earlyGrade = await req(
-      fetch,
-      env,
-      `/api/v1/exams/${futurePractice.id}/practice-grade`,
-      {
-        method: 'POST',
-        body: { answers: { q1: '3' }, practiceMeta: [{ id: 'q1', sourceIndex: 0 }] },
-      },
-    );
+    const earlyGrade = await req(fetch, env, `/api/v1/exams/${futurePractice.id}/practice-grade`, {
+      method: 'POST',
+      body: { answers: { q1: '3' }, practiceMeta: [{ id: 'q1', sourceIndex: 0 }] },
+    });
     expect(earlyGrade.status).toBe(403);
 
     // 7. Password brute-force rate limit blocks after 15 failures (returns 429 on subsequent tries, even if correct)
@@ -3102,10 +3090,26 @@ describe('Auth, Exams, Results & Bank API', () => {
 
     // Teacher is blocked (403) on all taxonomy endpoints
     for (const call of [
-      { method: 'PATCH', path: `/api/v1/admin/bank/taxonomy/lesson/${lHk1Keep.id}`, body: { name: 'Hack' } },
-      { method: 'POST', path: '/api/v1/admin/bank/taxonomy/reorder', body: { level: 'lesson', parentId: chExam.id, orderedIds: [lHk2.id, lHk1Keep.id] } },
-      { method: 'POST', path: '/api/v1/admin/bank/taxonomy/move', body: { level: 'lesson', id: lHk2.id, targetParentId: chOther.id } },
-      { method: 'POST', path: '/api/v1/admin/bank/taxonomy/merge', body: { level: 'lesson', sourceId: lHk1Dup.id, targetId: lHk1Keep.id } },
+      {
+        method: 'PATCH',
+        path: `/api/v1/admin/bank/taxonomy/lesson/${lHk1Keep.id}`,
+        body: { name: 'Hack' },
+      },
+      {
+        method: 'POST',
+        path: '/api/v1/admin/bank/taxonomy/reorder',
+        body: { level: 'lesson', parentId: chExam.id, orderedIds: [lHk2.id, lHk1Keep.id] },
+      },
+      {
+        method: 'POST',
+        path: '/api/v1/admin/bank/taxonomy/move',
+        body: { level: 'lesson', id: lHk2.id, targetParentId: chOther.id },
+      },
+      {
+        method: 'POST',
+        path: '/api/v1/admin/bank/taxonomy/merge',
+        body: { level: 'lesson', sourceId: lHk1Dup.id, targetId: lHk1Keep.id },
+      },
     ]) {
       const forbidden = await req(fetch, env, call.path, {
         method: call.method,

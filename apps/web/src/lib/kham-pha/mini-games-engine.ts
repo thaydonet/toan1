@@ -433,7 +433,8 @@ export function evaluateParabolaShot(
       feedback: `Vào rổ! Tại x = ${hx}, bóng đạt độ cao y = ${yAtHoop.toFixed(2)} (rổ ở ${hy}).`,
     };
   }
-  const dir = yAtHoop < hy ? 'hơi thấp — thử tăng a (bớt âm) hoặc tăng b' : 'hơi cao — thử giảm a (âm hơn)';
+  const dir =
+    yAtHoop < hy ? 'hơi thấp — thử tăng a (bớt âm) hoặc tăng b' : 'hơi cao — thử giảm a (âm hơn)';
   return {
     hit: false,
     yAtHoop,

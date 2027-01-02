@@ -122,14 +122,7 @@ export function VideoPosterSvg({
 
       {/* Duration pill */}
       <rect x="650" y="28" width="116" height="38" rx="19" fill="#0f172a" fillOpacity="0.72" />
-      <text
-        x="708"
-        y="53"
-        textAnchor="middle"
-        fontSize="18"
-        fontWeight="800"
-        fill="#fbbf24"
-      >
+      <text x="708" y="53" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fbbf24">
         {escapeXml(durationLabel)}
       </text>
 
@@ -138,25 +131,11 @@ export function VideoPosterSvg({
         <>
           <circle cx="400" cy="195" r="48" fill={pal.accent} />
           <polygon points="388,172 388,218 426,195" fill="#ffffff" />
-          <text
-            x="400"
-            y="296"
-            textAnchor="middle"
-            fontSize="26"
-            fontWeight="800"
-            fill="#ffffff"
-          >
+          <text x="400" y="296" textAnchor="middle" fontSize="26" fontWeight="800" fill="#ffffff">
             {safeTitle}
           </text>
           {safeChapter && (
-            <text
-              x="400"
-              y="336"
-              textAnchor="middle"
-              fontSize="17"
-              fontWeight="600"
-              fill="#e2e8f0"
-            >
+            <text x="400" y="336" textAnchor="middle" fontSize="17" fontWeight="600" fill="#e2e8f0">
               {safeChapter}
             </text>
           )}

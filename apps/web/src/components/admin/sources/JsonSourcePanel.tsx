@@ -208,7 +208,8 @@ export function JsonSourcePanel({
     const nextBankOptions: JsonBankImportDraft = {
       ...bankImportOptions,
       grade:
-        resolvedBankGrade && (!bankImportOptions.grade.trim() || bankImportOptions.grade === 'Toán 12')
+        resolvedBankGrade &&
+        (!bankImportOptions.grade.trim() || bankImportOptions.grade === 'Toán 12')
           ? resolvedBankGrade
           : bankImportOptions.grade,
       chapter:
@@ -246,9 +247,9 @@ export function JsonSourcePanel({
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#166534' }}>
             {bankImportOptions.enabled ? (
               <>
-                Sau khi bấm <strong>Xuất bản đề lên D1</strong>, các câu hỏi JSON sẽ tự động ghi
-                vào <strong>{isAdmin ? 'Ngân hàng D1' : 'Ngân hàng GV (cá nhân)'}</strong> theo
-                Lớp, Chương, Bài và Dạng đã chọn bên dưới.
+                Sau khi bấm <strong>Xuất bản đề lên D1</strong>, các câu hỏi JSON sẽ tự động ghi vào{' '}
+                <strong>{isAdmin ? 'Ngân hàng D1' : 'Ngân hàng GV (cá nhân)'}</strong> theo Lớp,
+                Chương, Bài và Dạng đã chọn bên dưới.
               </>
             ) : (
               <>

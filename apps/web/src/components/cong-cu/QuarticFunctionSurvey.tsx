@@ -61,14 +61,17 @@ interface BbtNode {
   tone: 'inf' | 'max' | 'min';
 }
 
-function buildBbt(survey: QuarticSurveyResult): { nodes: BbtNode[]; signs: string[]; xs: number[] } {
+function buildBbt(survey: QuarticSurveyResult): {
+  nodes: BbtNode[];
+  signs: string[];
+  xs: number[];
+} {
   const aPos = survey.signA === 'positive';
   const infLevel: Level = aPos ? 'top' : 'bottom';
   const infTex = aPos ? '+\\infty' : '-\\infty';
   const nodes: BbtNode[] = [{ xLatex: '-\\infty', yLatex: infTex, level: infLevel, tone: 'inf' }];
   for (const e of survey.extrema) {
-    const level: Level =
-      e.kind === 'CT' ? (aPos ? 'bottom' : 'mid') : aPos ? 'mid' : 'top';
+    const level: Level = e.kind === 'CT' ? (aPos ? 'bottom' : 'mid') : aPos ? 'mid' : 'top';
     nodes.push({
       xLatex: e.xLatex,
       yLatex: e.yLatex,
@@ -347,22 +350,10 @@ function QuarticGraphSvg({
 
           <g stroke="#e2e8f0" strokeWidth="1">
             {xTicks.map((t) => (
-              <line
-                key={`gx-${t}`}
-                x1={toPx(t)}
-                y1={PAD_TOP}
-                x2={toPx(t)}
-                y2={PAD_TOP + plotH}
-              />
+              <line key={`gx-${t}`} x1={toPx(t)} y1={PAD_TOP} x2={toPx(t)} y2={PAD_TOP + plotH} />
             ))}
             {yTicks.map((t) => (
-              <line
-                key={`gy-${t}`}
-                x1={PAD_LEFT}
-                y1={toPy(t)}
-                x2={PAD_LEFT + plotW}
-                y2={toPy(t)}
-              />
+              <line key={`gy-${t}`} x1={PAD_LEFT} y1={toPy(t)} x2={PAD_LEFT + plotW} y2={toPy(t)} />
             ))}
           </g>
           <rect
@@ -511,7 +502,14 @@ function QuarticGraphSvg({
               const ly = Math.min(Math.max(py + m.dy, PAD_TOP + 12), PAD_TOP + plotH - 6);
               return (
                 <g key={`pt-${m.key}`}>
-                  <circle cx={px} cy={py} r="4.2" fill={m.color} stroke="#ffffff" strokeWidth="1.5" />
+                  <circle
+                    cx={px}
+                    cy={py}
+                    r="4.2"
+                    fill={m.color}
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                  />
                   <text
                     x={lx}
                     y={ly}
@@ -779,25 +777,32 @@ export default function QuarticFunctionSurvey() {
             <div>
               <p className="m-0 font-semibold text-slate-800">a) Đạo hàm và chiều biến thiên:</p>
               <p className="m-0 mt-1">
-                Ta có <MathTex tex={`y' = ${survey.derivativeLatex} = ${survey.derivativeFactoredLatex}`} />.
+                Ta có{' '}
+                <MathTex
+                  tex={`y' = ${survey.derivativeLatex} = ${survey.derivativeFactoredLatex}`}
+                />
+                .
               </p>
               {three ? (
                 <p className="m-0 mt-1">
                   Vì <MathTex tex="ab < 0" /> nên <MathTex tex="y' = 0" /> có 3 nghiệm phân biệt{' '}
-                  <MathTex tex={`x = -${survey.sideXLatex},\\ x = 0,\\ x = ${survey.sideXLatex}`} />.
+                  <MathTex tex={`x = -${survey.sideXLatex},\\ x = 0,\\ x = ${survey.sideXLatex}`} />
+                  .
                 </p>
               ) : (
                 <p className="m-0 mt-1">
-                  Vì <MathTex tex="ab \ge 0" /> nên <MathTex tex="y' = 0" /> chỉ có đúng một
-                  nghiệm <MathTex tex="x = 0" />.
+                  Vì <MathTex tex="ab \ge 0" /> nên <MathTex tex="y' = 0" /> chỉ có đúng một nghiệm{' '}
+                  <MathTex tex="x = 0" />.
                 </p>
               )}
               <ul className="m-0 mt-1.5 pl-5 list-disc space-y-1">
                 <li>
-                  Hàm số <strong>đồng biến</strong> trên {joinIntervals(survey.increasingIntervals)}.
+                  Hàm số <strong>đồng biến</strong> trên {joinIntervals(survey.increasingIntervals)}
+                  .
                 </li>
                 <li>
-                  Hàm số <strong>nghịch biến</strong> trên {joinIntervals(survey.decreasingIntervals)}.
+                  Hàm số <strong>nghịch biến</strong> trên{' '}
+                  {joinIntervals(survey.decreasingIntervals)}.
                 </li>
               </ul>
             </div>
@@ -846,8 +851,9 @@ export default function QuarticFunctionSurvey() {
                 </li>
                 <li>
                   Với trục hoành <MathTex tex="Ox" />: cho <MathTex tex="y = 0" />, đặt{' '}
-                  <MathTex tex="t = x^2 \ (t \ge 0)" /> được phương trình bậc hai theo <MathTex tex="t" />
-                  , có <MathTex tex={`\\Delta = b^2 - 4ac = ${survey.deltaLatex}`} />
+                  <MathTex tex="t = x^2 \ (t \ge 0)" /> được phương trình bậc hai theo{' '}
+                  <MathTex tex="t" />, có{' '}
+                  <MathTex tex={`\\Delta = b^2 - 4ac = ${survey.deltaLatex}`} />
                   {survey.xIntercepts.length === 0 ? (
                     <>
                       {' '}
@@ -881,14 +887,15 @@ export default function QuarticFunctionSurvey() {
               <p className="m-0 font-semibold text-slate-800">b) Tính đối xứng:</p>
               <p className="m-0 mt-1">
                 Hàm số <MathTex tex="y = f(x)" /> là hàm số <strong>chẵn</strong> vì{' '}
-                <MathTex tex="f(-x) = f(x)" /> nên đồ thị nhận trục tung <MathTex tex="Oy" /> làm trục
-                đối xứng.
+                <MathTex tex="f(-x) = f(x)" /> nên đồ thị nhận trục tung <MathTex tex="Oy" /> làm
+                trục đối xứng.
               </p>
             </div>
 
             <div className="cubic-print-block">
               <p className="m-0 mb-2 font-semibold text-slate-800">
-                c) Bảng giá trị (đối xứng qua trục <MathTex tex="Oy" />):
+                c) Bảng giá trị (đối xứng qua trục <MathTex tex="Oy" />
+                ):
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full max-w-[600px] border-collapse border border-slate-400 text-center text-sm bg-white">

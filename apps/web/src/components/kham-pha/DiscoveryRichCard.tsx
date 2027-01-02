@@ -100,11 +100,7 @@ export function DiscoveryRichCard({
           />
         ) : (
           <>
-            <polygon
-              points="255,34 295,88 228,96"
-              fill={palette.accent}
-              fillOpacity="0.16"
-            />
+            <polygon points="255,34 295,88 228,96" fill={palette.accent} fillOpacity="0.16" />
             <rect
               x="28"
               y="128"
@@ -117,7 +113,15 @@ export function DiscoveryRichCard({
             />
           </>
         )}
-        <circle cx="160" cy="84" r="38" fill="#ffffff" stroke={palette.primary} strokeOpacity="0.22" strokeWidth="2" />
+        <circle
+          cx="160"
+          cy="84"
+          r="38"
+          fill="#ffffff"
+          stroke={palette.primary}
+          strokeOpacity="0.22"
+          strokeWidth="2"
+        />
         <text x="160" y="96" textAnchor="middle" fontSize="36">
           {meta.icon}
         </text>

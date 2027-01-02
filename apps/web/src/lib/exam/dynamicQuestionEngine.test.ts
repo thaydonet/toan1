@@ -102,9 +102,7 @@ describe('DynamicQuestionEngine', () => {
     expect(powRes.option_a).not.toContain('[ERROR]');
 
     // 2. LaTeX \iff (...) must NOT be treated as dynamic iff()
-    expect(isDynamicQuestionTemplate({ question: 'Ta có $x = 1 \\iff (x - 1 = 0)$.' })).toBe(
-      false,
-    );
+    expect(isDynamicQuestionTemplate({ question: 'Ta có $x = 1 \\iff (x - 1 = 0)$.' })).toBe(false);
     const latexIffRes = processDynamicQuestion({
       question: 'Giải: $x = 1 \\iff (x - 1 = 0)$.',
       explanation: '$A \\iff (x > 0)$',

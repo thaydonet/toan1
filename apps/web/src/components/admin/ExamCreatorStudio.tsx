@@ -235,11 +235,7 @@ export function ExamCreatorStudio({
                 {src.icon} {src.title}
               </strong>
               <span>
-                {src.id === 'bank'
-                  ? isAdmin
-                    ? 'Ngân hàng D1'
-                    : 'Ngân hàng D1 · GV'
-                  : src.sub}
+                {src.id === 'bank' ? (isAdmin ? 'Ngân hàng D1' : 'Ngân hàng D1 · GV') : src.sub}
               </span>
             </button>
           ))}

@@ -241,8 +241,7 @@ function scaleToIntegers(co: ObliqueRationalCoefficients): ObliqueRationalCoeffi
 }
 
 export type ParseObliqueResult =
-  | { ok: true; coeffs: ObliqueRationalCoefficients }
-  | { ok: false; error: string };
+  { ok: true; coeffs: ObliqueRationalCoefficients } | { ok: false; error: string };
 
 export function parseObliqueExpression(raw: string): ParseObliqueResult {
   try {

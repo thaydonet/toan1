@@ -24,14 +24,7 @@ import { QuizBankTab } from './quizbank/QuizBankTab';
 import './admin.css';
 
 type AdminTab =
-  | 'overview'
-  | 'bank'
-  | 'create'
-  | 'exams'
-  | 'results'
-  | 'students'
-  | 'discovery'
-  | 'users';
+  'overview' | 'bank' | 'create' | 'exams' | 'results' | 'students' | 'discovery' | 'users';
 type CreatorSourceId = 'bank' | 'json' | 'latex' | 'word' | 'pdf' | 'ai';
 
 interface PendingBankImport {
@@ -110,8 +103,7 @@ export function AdminWorkspace() {
         <div>
           <h1>🛠️ Admin Studio — Tạo Đề, Chấm Thi &amp; Quản Lý D1</h1>
           <p>
-            Cổng quản trị hợp nhất: Ngân hàng D1 · JSON · LaTeX · Word · PDF · AI ·
-            Teacher Results
+            Cổng quản trị hợp nhất: Ngân hàng D1 · JSON · LaTeX · Word · PDF · AI · Teacher Results
           </p>
         </div>
         <div className="admin-header__user">

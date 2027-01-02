@@ -61,24 +61,24 @@ describe('uploadEssayImageToCloudinary', () => {
     const mockFetch = vi.fn<typeof fetch>();
 
     const textFile = new Blob(['hello'], { type: 'text/plain' });
-    await expect(
-      uploadEssayImageToCloudinary(textFile, 'notes.txt', mockFetch),
-    ).rejects.toThrow(/hình ảnh/i);
+    await expect(uploadEssayImageToCloudinary(textFile, 'notes.txt', mockFetch)).rejects.toThrow(
+      /hình ảnh/i,
+    );
 
     const oversized = new Blob([new Uint8Array((ESSAY_MAX_IMAGE_MB + 1) * 1024 * 1024)], {
       type: 'image/png',
     });
-    await expect(
-      uploadEssayImageToCloudinary(oversized, 'huge.png', mockFetch),
-    ).rejects.toThrow(/quá lớn/i);
+    await expect(uploadEssayImageToCloudinary(oversized, 'huge.png', mockFetch)).rejects.toThrow(
+      /quá lớn/i,
+    );
 
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('throws a Vietnamese error instead of falling back to base64 when upload fails', async () => {
-    const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response('Server Error', { status: 500 }),
-    );
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response('Server Error', { status: 500 }));
 
     const blob = new Blob([new Uint8Array([5, 6, 7])], { type: 'image/png' });
     await expect(uploadEssayImageToCloudinary(blob, 'fail.png', mockFetch)).rejects.toThrow(

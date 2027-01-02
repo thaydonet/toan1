@@ -341,8 +341,7 @@ export default function FunctionExplorer({ manifest }: ExperienceComponentProps)
               id: 'change-param',
               title: 'Thay đổi tham số a, b hoặc c để quan sát đồ thị biến đổi',
               hint: 'Kéo bất kỳ thanh trượt a, b hoặc c khác với giá trị mặc định.',
-              completed:
-                a !== DEFAULT_PRESET.a || b !== DEFAULT_PRESET.b || c !== DEFAULT_PRESET.c,
+              completed: a !== DEFAULT_PRESET.a || b !== DEFAULT_PRESET.b || c !== DEFAULT_PRESET.c,
             },
             {
               id: 'switch-preset',

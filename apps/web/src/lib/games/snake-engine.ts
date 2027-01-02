@@ -140,10 +140,7 @@ export interface SnakeStepResult {
 }
 
 /** Advances the snake by one cell. */
-export function stepSnake(
-  state: SnakeState,
-  rng: () => number = Math.random,
-): SnakeStepResult {
+export function stepSnake(state: SnakeState, rng: () => number = Math.random): SnakeStepResult {
   if (!state.alive) return { state, ate: false, died: false };
 
   const dir = state.nextDir;
@@ -152,12 +149,7 @@ export function stepSnake(
   const nextHead: SnakeCell = { r: head.r + delta.r, c: head.c + delta.c };
 
   // Wall collision.
-  if (
-    nextHead.r < 0 ||
-    nextHead.r >= state.rows ||
-    nextHead.c < 0 ||
-    nextHead.c >= state.cols
-  ) {
+  if (nextHead.r < 0 || nextHead.r >= state.rows || nextHead.c < 0 || nextHead.c >= state.cols) {
     return {
       state: { ...state, dir, nextDir: dir, alive: false },
       ate: false,

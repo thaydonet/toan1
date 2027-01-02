@@ -64,10 +64,7 @@ export async function hydrateBankQuestionsIfNeeded(
     return { questions: [...questions], changed: false };
   }
 
-  const fetchedMap = new Map<
-    number,
-    Awaited<ReturnType<Toan1Repository['getBankQuestionById']>>
-  >();
+  const fetchedMap = new Map<number, Awaited<ReturnType<Toan1Repository['getBankQuestionById']>>>();
   await Promise.all(
     Array.from(idsToFetch).map(async (bankId) => {
       const row = await ctx.repo.getBankQuestionById(String(bankId));

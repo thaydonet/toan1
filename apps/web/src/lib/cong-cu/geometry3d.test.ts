@@ -84,7 +84,9 @@ describe('buildSolid & computeSolidMetrics', () => {
     expect(cube.surfaceArea).toBeCloseTo(96, 6);
 
     // Frustum (a=4, top=2, h=6): S1=16, S2=4, V = (1/3)*6*(16+4+8) = 56
-    const fr = computeSolidMetrics(buildSolid('chop-cut-deu', { ...base, a: 4, topRatio: 0.5, h: 6 }));
+    const fr = computeSolidMetrics(
+      buildSolid('chop-cut-deu', { ...base, a: 4, topRatio: 0.5, h: 6 }),
+    );
     expect(fr.baseArea).toBeCloseTo(16, 6);
     expect(fr.topArea).toBeCloseTo(4, 6);
     expect(fr.volume).toBeCloseTo(56, 6);
@@ -145,9 +147,7 @@ describe('camera basis & hidden-line occlusion', () => {
     });
 
     const edgeByPair = (u: string, v: string) =>
-      resolved.edges.find(
-        (e) => (e.from === u && e.to === v) || (e.from === v && e.to === u),
-      );
+      resolved.edges.find((e) => (e.from === u && e.to === v) || (e.from === v && e.to === u));
 
     expect(edgeByPair('A', 'D')?.dashed).toBe(true);
     expect(edgeByPair('A', 'C')?.dashed).toBe(true);
@@ -222,13 +222,12 @@ describe('cross-section solver', () => {
       a: 4,
       h: 6,
     });
-    const cs = computeSolidCrossSection(
-      solid,
-      [0, 0, 3],
-      [1, 0, 3],
-      [0, 1, 3],
-      { id: 'mid', label: 'Mid', color: '#dc2626', opacity: 0.25 },
-    );
+    const cs = computeSolidCrossSection(solid, [0, 0, 3], [1, 0, 3], [0, 1, 3], {
+      id: 'mid',
+      label: 'Mid',
+      color: '#dc2626',
+      opacity: 0.25,
+    });
     expect(cs.error).toBeUndefined();
     expect(cs.vertices).toHaveLength(4);
     expect(cs.area).toBeCloseTo(4, 5); // (4/2)^2
@@ -528,7 +527,10 @@ describe('square base, free-drawing mode, dynamic demos, annotations & grid', ()
   });
 
   it('keeps distance demo foot H locked to true orthogonal projection across camera rotations and base shapes', () => {
-    const cases: Array<{ presetId: typeof SOLID_PRESETS[number]['id']; patch: Partial<SolidParams> }> = [
+    const cases: Array<{
+      presetId: (typeof SOLID_PRESETS)[number]['id'];
+      patch: Partial<SolidParams>;
+    }> = [
       { presetId: 'chop-tu-giac-sa', patch: { baseShape: 'square', a: 4, b: 4, h: 4 } },
       { presetId: 'chop-tu-giac-sa', patch: { baseShape: 'rect', a: 5, b: 2.5, h: 3.8 } },
       { presetId: 'chop-tu-giac-sa', patch: { baseShape: 'parallelogram', a: 4.5, b: 3, h: 4 } },
@@ -538,8 +540,14 @@ describe('square base, free-drawing mode, dynamic demos, annotations & grid', ()
       { presetId: 'tu-dien', patch: { pyramidType: 'regular', a: 4, h: 3.5 } },
       { presetId: 'tu-dien', patch: { pyramidType: 'general', a: 4.2, b: 3.0, h: 3.6 } },
       { presetId: 'lang-tru-tam-giac', patch: { a: 4.2, b: 2.8, h: 3.6 } },
-      { presetId: 'hinh-hop', patch: { baseShape: 'rect', a: 5, b: 2.5, h: 3.5, slantX: 0, slantY: 0 } },
-      { presetId: 'hinh-hop', patch: { baseShape: 'parallelogram', a: 4.2, b: 2.8, h: 3.6, slantX: 1.2, slantY: 0.4 } },
+      {
+        presetId: 'hinh-hop',
+        patch: { baseShape: 'rect', a: 5, b: 2.5, h: 3.5, slantX: 0, slantY: 0 },
+      },
+      {
+        presetId: 'hinh-hop',
+        patch: { baseShape: 'parallelogram', a: 4.2, b: 2.8, h: 3.6, slantX: 1.2, slantY: 0.4 },
+      },
       { presetId: 'chop-cut-deu', patch: { a: 4.4, topRatio: 0.5, h: 3.4 } },
     ];
 

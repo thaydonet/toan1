@@ -85,7 +85,9 @@ export function AdminOverviewTab({ onOpenCreate, onOpenTab, isAdmin }: AdminOver
           </div>
           <div className="admin-kpi">
             <span>Ngân hàng D1</span>
-            <strong>{loading ? '...' : (stats?.totalBankQuestions ?? 0).toLocaleString('vi-VN')}</strong>
+            <strong>
+              {loading ? '...' : (stats?.totalBankQuestions ?? 0).toLocaleString('vi-VN')}
+            </strong>
           </div>
           {isAdmin && (
             <div className="admin-kpi">

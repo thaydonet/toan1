@@ -528,9 +528,7 @@ export async function handleAdminRoutes(
         } catch (err) {
           console.error('[admin-routes] bank auto-import failed:', err);
           bankImportError =
-            err instanceof Error
-              ? err.message
-              : 'Không thể ghi câu hỏi vào Ngân hàng D1.';
+            err instanceof Error ? err.message : 'Không thể ghi câu hỏi vào Ngân hàng D1.';
         }
       }
     }
@@ -827,11 +825,10 @@ export async function handleAdminRoutes(
         const sameQType =
           sameLesson && (!q.questionType || q.questionType === validation.data.questionType);
 
-        const requestedSource = (
-          q.source?.trim() ||
-          validation.data.source?.trim() ||
-          ''
-        ).slice(0, 200);
+        const requestedSource = (q.source?.trim() || validation.data.source?.trim() || '').slice(
+          0,
+          200,
+        );
         const sanitizedSource =
           requestedSource && requestedSource !== TEACHER_PRIVATE_BANK_SOURCE
             ? requestedSource
@@ -910,7 +907,10 @@ export async function handleAdminRoutes(
       const validation = validateReorderTaxonomyPayload(parsedBody.data);
       if (!validation.ok) {
         return jsonResponse(
-          { error: validation.errors[0] ?? 'Dữ liệu sắp xếp không hợp lệ.', details: validation.errors },
+          {
+            error: validation.errors[0] ?? 'Dữ liệu sắp xếp không hợp lệ.',
+            details: validation.errors,
+          },
           400,
         );
       }
@@ -930,7 +930,10 @@ export async function handleAdminRoutes(
       const validation = validateMoveTaxonomyPayload(parsedBody.data);
       if (!validation.ok) {
         return jsonResponse(
-          { error: validation.errors[0] ?? 'Dữ liệu chuyển chuyên mục không hợp lệ.', details: validation.errors },
+          {
+            error: validation.errors[0] ?? 'Dữ liệu chuyển chuyên mục không hợp lệ.',
+            details: validation.errors,
+          },
           400,
         );
       }
@@ -953,7 +956,10 @@ export async function handleAdminRoutes(
       const validation = validateMergeTaxonomyPayload(parsedBody.data);
       if (!validation.ok) {
         return jsonResponse(
-          { error: validation.errors[0] ?? 'Dữ liệu gộp chuyên mục không hợp lệ.', details: validation.errors },
+          {
+            error: validation.errors[0] ?? 'Dữ liệu gộp chuyên mục không hợp lệ.',
+            details: validation.errors,
+          },
           400,
         );
       }

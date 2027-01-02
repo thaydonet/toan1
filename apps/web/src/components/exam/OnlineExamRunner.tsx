@@ -193,7 +193,7 @@ export function OnlineExamRunner() {
       }
 
       const attemptAntiCheat = isAntiCheatEnabled({
-        isOfficialExam: isOfficial ?? (next.practiceMode !== true),
+        isOfficialExam: isOfficial ?? next.practiceMode !== true,
         practiceMode: next.practiceMode,
       });
 
@@ -225,12 +225,12 @@ export function OnlineExamRunner() {
       isAwayRef.current = false;
       lastViolationAtRef.current = 0;
       clock.current = { server: next.serverTime, local: Date.now() };
-      setRemaining(next.deadlineAt === null ? null : Math.max(0, next.deadlineAt - next.serverTime));
+      setRemaining(
+        next.deadlineAt === null ? null : Math.max(0, next.deadlineAt - next.serverTime),
+      );
       autoSubmitted.current = shouldLockForViolation;
       setMarked(new Set());
-      setSaveStatus(
-        next.practiceMode ? 'Chế độ thực hành (không lưu D1)' : 'Đã đồng bộ lượt thi',
-      );
+      setSaveStatus(next.practiceMode ? 'Chế độ thực hành (không lưu D1)' : 'Đã đồng bộ lượt thi');
     },
     [],
   );
@@ -736,7 +736,12 @@ export function OnlineExamRunner() {
       clearBlurTimer();
       blurTimerRef.current = window.setTimeout(() => {
         blurTimerRef.current = null;
-        if (!document.hasFocus() && !document.hidden && !isAwayRef.current && !filePickerOpenRef.current) {
+        if (
+          !document.hasFocus() &&
+          !document.hidden &&
+          !isAwayRef.current &&
+          !filePickerOpenRef.current
+        ) {
           recordViolation();
         }
       }, BLUR_GRACE_MS);

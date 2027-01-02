@@ -173,8 +173,7 @@ function rConstValue(u: R): Frac | null {
 }
 
 export type ParseHomographicResult =
-  | { ok: true; coeffs: HomographicCoefficients }
-  | { ok: false; error: string };
+  { ok: true; coeffs: HomographicCoefficients } | { ok: false; error: string };
 
 function gcdB(a: bigint, b: bigint): bigint {
   let x = a < 0n ? -a : a;

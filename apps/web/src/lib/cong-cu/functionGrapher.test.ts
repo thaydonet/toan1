@@ -281,7 +281,14 @@ describe('symbolic rational asymptotes (Grade 12 b1/b1 & b2/b1)', () => {
       { x: 6, y: 2 },
     ]);
     const obliqueSeg = clipAsymptoteToViewport(
-      { kind: 'oblique', m: 1, n: -1, equation: 'y = x − 1', label: 'TCX: y = x − 1', color: '#dc2626' },
+      {
+        kind: 'oblique',
+        m: 1,
+        n: -1,
+        equation: 'y = x − 1',
+        label: 'TCX: y = x − 1',
+        color: '#dc2626',
+      },
       vp,
     );
     expect(obliqueSeg).not.toBeNull();

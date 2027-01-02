@@ -140,7 +140,14 @@ function HomographicVariationTable({ survey }: { survey: HomographicSurveyResult
             >
               {[seg1, seg2].map((s, i) => (
                 <g key={i}>
-                  <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke="#1e293b" strokeWidth="1.5" />
+                  <line
+                    x1={s.x1}
+                    y1={s.y1}
+                    x2={s.x2}
+                    y2={s.y2}
+                    stroke="#1e293b"
+                    strokeWidth="1.5"
+                  />
                   <polygon points={arrowPolygon(s.x1, s.y1, s.x2, s.y2, 8.5, 3.8)} fill="#1e293b" />
                 </g>
               ))}
@@ -334,7 +341,14 @@ function HomographicGraphSvg({
               <line key={`gy-${t}`} x1={PAD_LEFT} y1={toPy(t)} x2={PAD_LEFT + plotW} y2={toPy(t)} />
             ))}
           </g>
-          <rect x={PAD_LEFT} y={PAD_TOP} width={plotW} height={plotH} fill="none" stroke="#cbd5e1" />
+          <rect
+            x={PAD_LEFT}
+            y={PAD_TOP}
+            width={plotW}
+            height={plotH}
+            fill="none"
+            stroke="#cbd5e1"
+          />
 
           <line
             x1={PAD_LEFT - 10}
@@ -479,7 +493,14 @@ function HomographicGraphSvg({
               const ly = Math.min(Math.max(py + m.dy, PAD_TOP + 12), PAD_TOP + plotH - 6);
               return (
                 <g key={`pt-${m.key}`}>
-                  <circle cx={px} cy={py} r="4.2" fill={m.color} stroke="#ffffff" strokeWidth="1.5" />
+                  <circle
+                    cx={px}
+                    cy={py}
+                    r="4.2"
+                    fill={m.color}
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                  />
                   <text
                     x={lx}
                     y={ly}
@@ -518,7 +539,8 @@ function buildCoeffs(
   if (!a) return { ok: false, error: 'Hệ số a không hợp lệ (ví dụ: 2, -1, 1/2).' };
   if (!b) return { ok: false, error: 'Hệ số b không hợp lệ.' };
   if (!c) return { ok: false, error: 'Hệ số c không hợp lệ.' };
-  if (isZeroF(c)) return { ok: false, error: 'Hệ số c phải khác 0 (nếu c = 0 thì không phải hàm nhất biến).' };
+  if (isZeroF(c))
+    return { ok: false, error: 'Hệ số c phải khác 0 (nếu c = 0 thì không phải hàm nhất biến).' };
   if (!d) return { ok: false, error: 'Hệ số d không hợp lệ.' };
   if (isZeroF(subF(mulF(a, d), mulF(b, c)))) {
     return { ok: false, error: 'Cần ad − bc ≠ 0 (nếu ad − bc = 0 thì hàm số là hằng số).' };
@@ -621,8 +643,8 @@ export default function HomographicFunctionSurvey() {
             </h1>
             <p className="m-0 mt-0.5 text-xs sm:text-sm text-slate-600">
               Nhập hàm <MathTex tex="y = \frac{ax + b}{cx + d}" /> (
-              <MathTex tex="c \neq 0,\ ad - bc \neq 0" />) để khảo sát từng bước chuẩn SGK, lập
-              bảng biến thiên, vẽ đồ thị có tiệm cận, nhận xét và in PDF.
+              <MathTex tex="c \neq 0,\ ad - bc \neq 0" />) để khảo sát từng bước chuẩn SGK, lập bảng
+              biến thiên, vẽ đồ thị có tiệm cận, nhận xét và in PDF.
             </p>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">
@@ -755,11 +777,13 @@ export default function HomographicFunctionSurvey() {
             <div>
               <p className="m-0 font-semibold text-slate-800">a) Đạo hàm và chiều biến thiên:</p>
               <p className="m-0 mt-1">
-                Ta có <MathTex tex={`y' = \\frac{ad - bc}{(cx + d)^2} = ${survey.derivativeLatex}`} />{' '}
-                với <MathTex tex={survey.detLatex} />.
+                Ta có{' '}
+                <MathTex tex={`y' = \\frac{ad - bc}{(cx + d)^2} = ${survey.derivativeLatex}`} /> với{' '}
+                <MathTex tex={survey.detLatex} />.
               </p>
               <p className="m-0 mt-1">
-                Vì <MathTex tex={up ? 'y\' > 0' : 'y\' < 0'} />, <MathTex tex={`\\forall x \\neq ${survey.x0Latex}`} /> nên hàm số{' '}
+                Vì <MathTex tex={up ? "y' > 0" : "y' < 0"} />,{' '}
+                <MathTex tex={`\\forall x \\neq ${survey.x0Latex}`} /> nên hàm số{' '}
                 <strong>{up ? 'đồng biến' : 'nghịch biến'}</strong> trên{' '}
                 {joinIntervals(up ? survey.increasingIntervals : survey.decreasingIntervals)}.
               </p>
@@ -772,16 +796,15 @@ export default function HomographicFunctionSurvey() {
               <p className="m-0 font-semibold text-slate-800">b) Giới hạn và tiệm cận:</p>
               <ul className="m-0 mt-1 pl-5 list-disc space-y-1">
                 <li>
-                  <MathTex
-                    tex={`\\lim_{x \\to \\pm\\infty} y = ${survey.y0Latex}`}
-                  />{' '}
-                  nên đồ thị có <strong>tiệm cận ngang</strong> <MathTex tex={`y = ${survey.y0Latex}`} />.
+                  <MathTex tex={`\\lim_{x \\to \\pm\\infty} y = ${survey.y0Latex}`} /> nên đồ thị có{' '}
+                  <strong>tiệm cận ngang</strong> <MathTex tex={`y = ${survey.y0Latex}`} />.
                 </li>
                 <li>
                   <MathTex
                     tex={`\\lim_{x \\to ${survey.x0Latex}^-} y = ${survey.limLeftLatex}, \\quad \\lim_{x \\to ${survey.x0Latex}^+} y = ${survey.limRightLatex}`}
                   />{' '}
-                  nên đồ thị có <strong>tiệm cận đứng</strong> <MathTex tex={`x = ${survey.x0Latex}`} />.
+                  nên đồ thị có <strong>tiệm cận đứng</strong>{' '}
+                  <MathTex tex={`x = ${survey.x0Latex}`} />.
                 </li>
               </ul>
             </div>
@@ -803,8 +826,9 @@ export default function HomographicFunctionSurvey() {
                   Với trục tung <MathTex tex="Oy" />:{' '}
                   {survey.yIntercept ? (
                     <>
-                      cho <MathTex tex="x = 0" /> suy ra <MathTex tex={`y = ${survey.yIntercept.yLatex}`} />,
-                      điểm <MathTex tex={`\\left(0; ${survey.yIntercept.yLatex}\\right)`} />.
+                      cho <MathTex tex="x = 0" /> suy ra{' '}
+                      <MathTex tex={`y = ${survey.yIntercept.yLatex}`} />, điểm{' '}
+                      <MathTex tex={`\\left(0; ${survey.yIntercept.yLatex}\\right)`} />.
                     </>
                   ) : (
                     <>
@@ -817,13 +841,15 @@ export default function HomographicFunctionSurvey() {
                   Với trục hoành <MathTex tex="Ox" />:{' '}
                   {survey.xIntercept ? (
                     <>
-                      cho <MathTex tex="y = 0" /> suy ra <MathTex tex={`x = ${survey.xIntercept.xLatex}`} />,
-                      điểm <MathTex tex={`\\left(${survey.xIntercept.xLatex}; 0\\right)`} />.
+                      cho <MathTex tex="y = 0" /> suy ra{' '}
+                      <MathTex tex={`x = ${survey.xIntercept.xLatex}`} />, điểm{' '}
+                      <MathTex tex={`\\left(${survey.xIntercept.xLatex}; 0\\right)`} />.
                     </>
                   ) : (
                     <>
-                      tử số là hằng số khác 0 nên <MathTex tex="y \neq 0" /> với mọi <MathTex tex="x" />;
-                      đồ thị <strong>không cắt</strong> trục <MathTex tex="Ox" />.
+                      tử số là hằng số khác 0 nên <MathTex tex="y \neq 0" /> với mọi{' '}
+                      <MathTex tex="x" />; đồ thị <strong>không cắt</strong> trục{' '}
+                      <MathTex tex="Ox" />.
                     </>
                   )}
                 </li>
@@ -841,7 +867,8 @@ export default function HomographicFunctionSurvey() {
 
             <div className="cubic-print-block">
               <p className="m-0 mb-2 font-semibold text-slate-800">
-                c) Bảng giá trị (các điểm đối xứng qua tâm <MathTex tex="I" />):
+                c) Bảng giá trị (các điểm đối xứng qua tâm <MathTex tex="I" />
+                ):
               </p>
               <div className="overflow-x-auto">
                 <table className="w-full max-w-[640px] border-collapse border border-slate-400 text-center text-sm bg-white">

@@ -659,9 +659,27 @@ export function buildPresetBodyMarkup(item: VisualArtInput, hideLabels: boolean)
 
     case 'linear-systems': {
       const panels = [
-        { x: 65, title: 'Cắt nhau (1 nghiệm)', lineA: 'M 85 280 L 245 120', lineB: 'M 85 130 L 245 270', dot: [165, 198] },
-        { x: 305, title: 'Song song (Vô nghiệm)', lineA: 'M 325 270 L 485 140', lineB: 'M 325 220 L 485 90', dot: null },
-        { x: 545, title: 'Trùng nhau (Vô số)', lineA: 'M 565 275 L 725 120', lineB: 'M 565 275 L 725 120', dot: null },
+        {
+          x: 65,
+          title: 'Cắt nhau (1 nghiệm)',
+          lineA: 'M 85 280 L 245 120',
+          lineB: 'M 85 130 L 245 270',
+          dot: [165, 198],
+        },
+        {
+          x: 305,
+          title: 'Song song (Vô nghiệm)',
+          lineA: 'M 325 270 L 485 140',
+          lineB: 'M 325 220 L 485 90',
+          dot: null,
+        },
+        {
+          x: 545,
+          title: 'Trùng nhau (Vô số)',
+          lineA: 'M 565 275 L 725 120',
+          lineB: 'M 565 275 L 725 120',
+          dot: null,
+        },
       ];
       return (
         panels

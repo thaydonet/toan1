@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import {
   ANGLE_ROUNDS,
   FRACTION_DENOMINATOR_CHOICES,
@@ -29,7 +35,13 @@ function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number): 
   return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
 }
 
-function buildPizzaSlicePath(cx: number, cy: number, r: number, idx: number, total: number): string {
+function buildPizzaSlicePath(
+  cx: number,
+  cy: number,
+  r: number,
+  idx: number,
+  total: number,
+): string {
   const startDeg = 90 - (idx * 360) / total;
   const endDeg = 90 - ((idx + 1) * 360) / total;
   const [x1, y1] = polarToCartesian(cx, cy, r, startDeg);
@@ -135,7 +147,13 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
       res = evaluateAngleShot(shotDeg, r.targetDeg);
     } else if (game.slug === 'cat-banh-phan-so') {
       const r = FRACTION_ROUNDS[roundIdx]!;
-      res = evaluateFractionOrder(selectedSlices.length, pizzaDen, r.targetNum, r.targetDen, r.minDen);
+      res = evaluateFractionOrder(
+        selectedSlices.length,
+        pizzaDen,
+        r.targetNum,
+        r.targetDen,
+        r.minDen,
+      );
     } else if (game.slug === 'lai-tau-toa-do') {
       const r = LINEAR_ROUNDS[roundIdx]!;
       res = evaluateLinearTrajectory(linA, linB, r.gates);
@@ -256,9 +274,23 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
             const [lx, ly] = polarToCartesian(cx, cy, radius + 20, deg);
             return (
               <g key={deg}>
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#0f766e" strokeWidth={deg % 45 === 0 ? 3 : 1.5} />
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke="#0f766e"
+                  strokeWidth={deg % 45 === 0 ? 3 : 1.5}
+                />
                 {deg % 30 === 0 && (
-                  <text x={lx} y={ly + 5} textAnchor="middle" fontSize="13" fontWeight="700" fill="#0f766e">
+                  <text
+                    x={lx}
+                    y={ly + 5}
+                    textAnchor="middle"
+                    fontSize="13"
+                    fontWeight="700"
+                    fill="#0f766e"
+                  >
                     {deg}°
                   </text>
                 )}
@@ -268,13 +300,35 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
           {/* Base ray */}
           <line x1={cx} y1={cy} x2={cx + radius} y2={cy} stroke="#0f172a" strokeWidth="4" />
           {/* Target bullseye */}
-          <circle cx={tx} cy={ty} r="18" fill="rgba(239, 68, 68, 0.22)" stroke="#dc2626" strokeWidth="2.5" />
+          <circle
+            cx={tx}
+            cy={ty}
+            r="18"
+            fill="rgba(239, 68, 68, 0.22)"
+            stroke="#dc2626"
+            strokeWidth="2.5"
+          />
           <circle cx={tx} cy={ty} r="7" fill="#dc2626" />
           {/* Live aimed ray */}
-          <line x1={cx} y1={cy} x2={ax} y2={ay} stroke="#2563eb" strokeWidth="4" strokeDasharray="8 5" />
+          <line
+            x1={cx}
+            y1={cy}
+            x2={ax}
+            y2={ay}
+            stroke="#2563eb"
+            strokeWidth="4"
+            strokeDasharray="8 5"
+          />
           <circle cx={ax} cy={ay} r="9" fill="#2563eb" />
           <circle cx={cx} cy={cy} r="7" fill="#0f172a" />
-          <text x={cx} y={cy + 34} textAnchor="middle" fontSize="18" fontWeight="800" fill="#1d4ed8">
+          <text
+            x={cx}
+            y={cy + 34}
+            textAnchor="middle"
+            fontSize="18"
+            fontWeight="800"
+            fill="#1d4ed8"
+          >
             Góc hiện tại: {shotDeg}°
           </text>
         </svg>
@@ -294,7 +348,9 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
               <button
                 key={val}
                 type="button"
-                className={shotDeg === val ? 'btn btn-primary kp-touch-btn' : 'btn btn-ghost kp-touch-btn'}
+                className={
+                  shotDeg === val ? 'btn btn-primary kp-touch-btn' : 'btn btn-ghost kp-touch-btn'
+                }
                 onClick={() => setShotDeg(val)}
               >
                 {val}°
@@ -327,7 +383,9 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
               <button
                 key={d}
                 type="button"
-                className={pizzaDen === d ? 'btn btn-primary kp-touch-btn' : 'btn btn-secondary kp-touch-btn'}
+                className={
+                  pizzaDen === d ? 'btn btn-primary kp-touch-btn' : 'btn btn-secondary kp-touch-btn'
+                }
                 onClick={() => {
                   setPizzaDen(d);
                   setSelectedSlices([]);
@@ -339,7 +397,10 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
           </div>
         </div>
 
-        <svg viewBox="0 0 600 330" className="w-full rounded-xl bg-amber-50 border border-amber-200">
+        <svg
+          viewBox="0 0 600 330"
+          className="w-full rounded-xl bg-amber-50 border border-amber-200"
+        >
           {Array.from({ length: pizzaDen }, (_, idx) => {
             const active = selectedSlices.includes(idx);
             return (
@@ -354,7 +415,15 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
               />
             );
           })}
-          <circle cx={cx} cy={cy} r={radius + 6} fill="none" stroke="#b45309" strokeWidth="6" pointerEvents="none" />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={radius + 6}
+            fill="none"
+            stroke="#b45309"
+            strokeWidth="6"
+            pointerEvents="none"
+          />
           <text x={cx} y={316} textAnchor="middle" fontSize="20" fontWeight="800" fill="#78350f">
             Đang lấy: {selectedSlices.length} / {pizzaDen} · Mục tiêu: {r.targetNum}/{r.targetDen}
           </text>
@@ -373,7 +442,10 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
 
     return (
       <div className="space-y-4">
-        <svg viewBox="0 0 600 340" className="w-full rounded-xl bg-slate-950 border border-slate-700">
+        <svg
+          viewBox="0 0 600 340"
+          className="w-full rounded-xl bg-slate-950 border border-slate-700"
+        >
           {Array.from({ length: 11 }, (_, i) => i - 5).map((n) => (
             <g key={n}>
               <line x1={sx(n)} y1={10} x2={sx(n)} y2={330} stroke="#1e293b" strokeWidth="1" />
@@ -394,7 +466,14 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
           {/* Target gates */}
           {r.gates.map(([gx, gy], idx) => (
             <g key={idx}>
-              <circle cx={sx(gx)} cy={sy(gy)} r="14" fill="rgba(250, 204, 21, 0.25)" stroke="#facc15" strokeWidth="3" />
+              <circle
+                cx={sx(gx)}
+                cy={sy(gy)}
+                r="14"
+                fill="rgba(250, 204, 21, 0.25)"
+                stroke="#facc15"
+                strokeWidth="3"
+              />
               <circle cx={sx(gx)} cy={sy(gy)} r="5" fill="#facc15" />
               <text x={sx(gx) + 16} y={sy(gy) - 8} fill="#fde047" fontSize="14" fontWeight="700">
                 {idx === 0 ? 'A' : 'B'}({gx}; {gy})
@@ -409,11 +488,27 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="font-semibold">Hệ số góc a = {linA}</span>
-            <input type="range" min={-3} max={3} step={0.5} value={linA} onChange={(e) => setLinA(Number(e.target.value))} className="w-full" />
+            <input
+              type="range"
+              min={-3}
+              max={3}
+              step={0.5}
+              value={linA}
+              onChange={(e) => setLinA(Number(e.target.value))}
+              className="w-full"
+            />
           </label>
           <label className="block">
             <span className="font-semibold">Tung độ gốc b = {linB}</span>
-            <input type="range" min={-4} max={4} step={0.5} value={linB} onChange={(e) => setLinB(Number(e.target.value))} className="w-full" />
+            <input
+              type="range"
+              min={-4}
+              max={4}
+              step={0.5}
+              value={linB}
+              onChange={(e) => setLinB(Number(e.target.value))}
+              className="w-full"
+            />
           </label>
         </div>
       </div>
@@ -437,7 +532,10 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
 
     return (
       <div className="space-y-4">
-        <svg viewBox="0 0 600 320" className="w-full rounded-xl bg-slate-50 border border-slate-200">
+        <svg
+          viewBox="0 0 600 320"
+          className="w-full rounded-xl bg-slate-50 border border-slate-200"
+        >
           <line x1={30} y1={oy} x2={580} y2={oy} stroke="#334155" strokeWidth="3" />
           <line x1={ox} y1={20} x2={ox} y2={305} stroke="#94a3b8" strokeWidth="2" />
           {r.obstacle && (
@@ -451,13 +549,34 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
               fillOpacity="0.82"
             />
           )}
-          <path d={pts.join(' ')} fill="none" stroke="#2563eb" strokeWidth="4" strokeDasharray="8 5" />
+          <path
+            d={pts.join(' ')}
+            fill="none"
+            stroke="#2563eb"
+            strokeWidth="4"
+            strokeDasharray="8 5"
+          />
           {/* Player */}
           <circle cx={sx(0)} cy={sy(0)} r="10" fill="#0f766e" />
           {/* Hoop */}
-          <line x1={sx(r.hoop[0]) - 22} y1={sy(r.hoop[1])} x2={sx(r.hoop[0]) + 22} y2={sy(r.hoop[1])} stroke="#ea580c" strokeWidth="6" strokeLinecap="round" />
+          <line
+            x1={sx(r.hoop[0]) - 22}
+            y1={sy(r.hoop[1])}
+            x2={sx(r.hoop[0]) + 22}
+            y2={sy(r.hoop[1])}
+            stroke="#ea580c"
+            strokeWidth="6"
+            strokeLinecap="round"
+          />
           <circle cx={sx(r.hoop[0])} cy={sy(r.hoop[1])} r="6" fill="#ea580c" />
-          <text x={sx(r.hoop[0])} y={sy(r.hoop[1]) - 16} textAnchor="middle" fontSize="14" fontWeight="800" fill="#c2410c">
+          <text
+            x={sx(r.hoop[0])}
+            y={sy(r.hoop[1]) - 16}
+            textAnchor="middle"
+            fontSize="14"
+            fontWeight="800"
+            fill="#c2410c"
+          >
             Rổ ({r.hoop[0]}; {r.hoop[1]})
           </text>
           <text x="16" y="30" fontSize="16" fontWeight="800" fill="#1d4ed8">
@@ -468,7 +587,15 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="font-semibold">Bề lõm a = {parA.toFixed(2)}</span>
-            <input type="range" min={-1} max={-0.05} step={0.05} value={parA} onChange={(e) => setParA(Number(e.target.value))} className="w-full" />
+            <input
+              type="range"
+              min={-1}
+              max={-0.05}
+              step={0.05}
+              value={parA}
+              onChange={(e) => setParA(Number(e.target.value))}
+              className="w-full"
+            />
           </label>
           <label className="block">
             <span className="font-semibold">
@@ -498,7 +625,9 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
     const sx = (x: number) => ox + x * sc;
     const sy = (y: number) => oy - y * sc;
     const res: [number, number] =
-      r.mode === 'sub' ? [r.u[0] - vecV[0], r.u[1] - vecV[1]] : [r.u[0] + vecV[0], r.u[1] + vecV[1]];
+      r.mode === 'sub'
+        ? [r.u[0] - vecV[0], r.u[1] - vecV[1]]
+        : [r.u[0] + vecV[0], r.u[1] + vecV[1]];
 
     return (
       <div className="space-y-4">
@@ -526,18 +655,52 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
             u({r.u[0]}; {r.u[1]})
           </text>
           {/* Vector v */}
-          <line x1={ox} y1={oy} x2={sx(vecV[0])} y2={sy(vecV[1])} stroke="#c084fc" strokeWidth="4" />
+          <line
+            x1={ox}
+            y1={oy}
+            x2={sx(vecV[0])}
+            y2={sy(vecV[1])}
+            stroke="#c084fc"
+            strokeWidth="4"
+          />
           <circle cx={sx(vecV[0])} cy={sy(vecV[1])} r="11" fill="rgba(192,132,252,0.3)" />
           <circle cx={sx(vecV[0])} cy={sy(vecV[1])} r="6" fill="#c084fc" />
-          <text x={sx(vecV[0]) + 10} y={sy(vecV[1]) + 14} fill="#e9d5ff" fontSize="14" fontWeight="800">
+          <text
+            x={sx(vecV[0]) + 10}
+            y={sy(vecV[1]) + 14}
+            fill="#e9d5ff"
+            fontSize="14"
+            fontWeight="800"
+          >
             v({vecV[0]}; {vecV[1]})
           </text>
           {/* Resultant */}
           {r.mode !== 'ortho' && (
             <>
-              <line x1={ox} y1={oy} x2={sx(res[0])} y2={sy(res[1])} stroke="#34d399" strokeWidth="3.5" strokeDasharray="6 4" />
-              <circle cx={sx(r.target[0])} cy={sy(r.target[1])} r="12" fill="rgba(250,204,21,0.22)" stroke="#facc15" strokeWidth="3" />
-              <text x={sx(r.target[0]) + 12} y={sy(r.target[1]) - 6} fill="#fde047" fontSize="14" fontWeight="700">
+              <line
+                x1={ox}
+                y1={oy}
+                x2={sx(res[0])}
+                y2={sy(res[1])}
+                stroke="#34d399"
+                strokeWidth="3.5"
+                strokeDasharray="6 4"
+              />
+              <circle
+                cx={sx(r.target[0])}
+                cy={sy(r.target[1])}
+                r="12"
+                fill="rgba(250,204,21,0.22)"
+                stroke="#facc15"
+                strokeWidth="3"
+              />
+              <text
+                x={sx(r.target[0]) + 12}
+                y={sy(r.target[1]) - 6}
+                fill="#fde047"
+                fontSize="14"
+                fontWeight="700"
+              >
                 Đích ({r.target[0]}; {r.target[1]})
               </text>
             </>
@@ -547,11 +710,27 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="font-semibold">Tọa độ x của v: {vecV[0]}</span>
-            <input type="range" min={-5} max={5} step={1} value={vecV[0]} onChange={(e) => setVecV([Number(e.target.value), vecV[1]])} className="w-full" />
+            <input
+              type="range"
+              min={-5}
+              max={5}
+              step={1}
+              value={vecV[0]}
+              onChange={(e) => setVecV([Number(e.target.value), vecV[1]])}
+              className="w-full"
+            />
           </label>
           <label className="block">
             <span className="font-semibold">Tọa độ y của v: {vecV[1]}</span>
-            <input type="range" min={-5} max={5} step={1} value={vecV[1]} onChange={(e) => setVecV([vecV[0], Number(e.target.value)])} className="w-full" />
+            <input
+              type="range"
+              min={-5}
+              max={5}
+              step={1}
+              value={vecV[1]}
+              onChange={(e) => setVecV([vecV[0], Number(e.target.value)])}
+              className="w-full"
+            />
           </label>
         </div>
       </div>
@@ -603,12 +782,15 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
           <circle cx={sx(tanX0)} cy={sy(y0)} r="12" fill="rgba(5,150,105,0.2)" />
           <circle cx={sx(tanX0)} cy={sy(y0)} r="6.5" fill="#059669" />
           <text x="20" y="32" fontSize="16" fontWeight="800" fill="#1e3a8a">
-            {r.formulaLabel} · f&apos;({tanX0.toFixed(2)}) = {slope.toFixed(2)} (Mục tiêu k = {r.targetSlope})
+            {r.formulaLabel} · f&apos;({tanX0.toFixed(2)}) = {slope.toFixed(2)} (Mục tiêu k ={' '}
+            {r.targetSlope})
           </text>
         </svg>
 
         <label className="block">
-          <span className="font-semibold">Hoành độ tiếp điểm x₀ = {tanX0.toFixed(2)} (kéo trên đồ thị hoặc trượt)</span>
+          <span className="font-semibold">
+            Hoành độ tiếp điểm x₀ = {tanX0.toFixed(2)} (kéo trên đồ thị hoặc trượt)
+          </span>
           <input
             type="range"
             min={-3.5}
@@ -632,10 +814,17 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
           {passed ? 'Chiến thắng!' : 'Cố lên, thử lại nhé!'}
         </h2>
         <p className="text-lg m-0">
-          Bạn vượt qua <strong>{score}/{TOTAL_ROUNDS}</strong> vòng thử thách.
+          Bạn vượt qua{' '}
+          <strong>
+            {score}/{TOTAL_ROUNDS}
+          </strong>{' '}
+          vòng thử thách.
         </p>
         {passed && (
-          <div className="badge badge--accent" style={{ fontSize: '0.95rem', padding: '0.45rem 1rem' }}>
+          <div
+            className="badge badge--accent"
+            style={{ fontSize: '0.95rem', padding: '0.45rem 1rem' }}
+          >
             ✓ Hộ chiếu Khám phá đã ghi nhận +{game.rewardStars} ⭐ · +{game.rewardCoins} xu
           </div>
         )}
@@ -698,7 +887,11 @@ export function MiniGameArena({ game }: { game: DiscoveryMiniGameMeta }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {!roundCleared ? (
-            <button type="button" className="btn btn-accent kp-touch-btn" onClick={evaluateCurrentRound}>
+            <button
+              type="button"
+              className="btn btn-accent kp-touch-btn"
+              onClick={evaluateCurrentRound}
+            >
               {game.slug === 'ban-bong-parabol' ? '🏀 Ném bóng!' : '✓ Kiểm tra kết quả'}
             </button>
           ) : (

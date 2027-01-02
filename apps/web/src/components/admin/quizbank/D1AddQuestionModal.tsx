@@ -111,11 +111,7 @@ function buildMergedTaxonomyTree(
     return node;
   };
 
-  const ensureQuestionType = (
-    lessonNode: TaxonomyLessonNode,
-    name: string,
-    id?: number,
-  ): void => {
+  const ensureQuestionType = (lessonNode: TaxonomyLessonNode, name: string, id?: number): void => {
     const trimmed = name.trim();
     if (!trimmed) return;
     const key = normTaxonomyName(trimmed);
@@ -367,8 +363,7 @@ function BankTaxonomyFields({
   const chapterLabel = chapter.trim() || 'Chung';
   const lessonLabel =
     lesson.trim() || (mode === 'json' ? 'Tự động theo JSON (dang_toan)' : 'Chung');
-  const qTypeLabel =
-    questionType.trim() || (mode === 'json' ? 'Giữ nguyên dang_toan' : 'Mặc định');
+  const qTypeLabel = questionType.trim() || (mode === 'json' ? 'Giữ nguyên dang_toan' : 'Mặc định');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
@@ -386,9 +381,7 @@ function BankTaxonomyFields({
                 {g.name}
               </option>
             ))}
-            {allowCustomGrade && (
-              <option value={CREATE_NEW_OPTION}>+ Tạo lớp / môn mới...</option>
-            )}
+            {allowCustomGrade && <option value={CREATE_NEW_OPTION}>+ Tạo lớp / môn mới...</option>}
           </select>
           {isGradeCustom && (
             <input

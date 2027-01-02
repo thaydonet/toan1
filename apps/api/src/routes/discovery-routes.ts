@@ -60,11 +60,9 @@ export async function handleDiscoveryRoutes(
     }
 
     const rows = await deps.repo.listDiscoveryMedia(gradeFilter);
-    return jsonResponse(
-      { items: rows.map(toPublicMedia) },
-      200,
-      { 'cache-control': 'public, max-age=120' },
-    );
+    return jsonResponse({ items: rows.map(toPublicMedia) }, 200, {
+      'cache-control': 'public, max-age=120',
+    });
   }
 
   // Teacher / Admin upsert or delete override
@@ -75,7 +73,10 @@ export async function handleDiscoveryRoutes(
       return jsonResponse({ error: 'Yêu cầu đăng nhập.' }, 401);
     }
     if (auth.user.role !== 'admin' && auth.user.role !== 'teacher') {
-      return jsonResponse({ error: 'Chỉ giáo viên hoặc quản trị viên được phép cập nhật media.' }, 403);
+      return jsonResponse(
+        { error: 'Chỉ giáo viên hoặc quản trị viên được phép cập nhật media.' },
+        403,
+      );
     }
 
     const slug = adminMatch[1]!;
@@ -91,7 +92,11 @@ export async function handleDiscoveryRoutes(
       return jsonResponse({ deleted: true, slug }, 200);
     }
 
-    const rate = deps.rateLimiter.check(getClientRateKey(request, 'admin-discovery-media'), 60, 60_000);
+    const rate = deps.rateLimiter.check(
+      getClientRateKey(request, 'admin-discovery-media'),
+      60,
+      60_000,
+    );
     if (!rate.allowed) {
       return jsonResponse({ error: 'Quá giới hạn yêu cầu. Vui lòng thử lại sau.' }, 429, {
         'retry-after': String(rate.retryAfterSeconds),

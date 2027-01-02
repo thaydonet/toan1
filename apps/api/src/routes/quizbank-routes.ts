@@ -33,11 +33,7 @@ function parseOptionalBoolean(raw: string | null): boolean | undefined {
   return undefined;
 }
 
-function quizBankJson(
-  payload: unknown,
-  status = 200,
-  cacheControl = 'no-store',
-): Response {
+function quizBankJson(payload: unknown, status = 200, cacheControl = 'no-store'): Response {
   return jsonResponse(payload, status, {
     'cache-control': cacheControl,
   });

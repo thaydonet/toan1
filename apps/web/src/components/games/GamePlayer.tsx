@@ -18,13 +18,7 @@ import { SudokuGame } from './SudokuGame';
 import './games.css';
 
 export type PlayableGameId =
-  | 'caro'
-  | 'chess'
-  | 'sudoku'
-  | '2048'
-  | 'math-match'
-  | 'number-match'
-  | 'snake';
+  'caro' | 'chess' | 'sudoku' | '2048' | 'math-match' | 'number-match' | 'snake';
 
 interface GamePlayerProps {
   gameId: PlayableGameId;

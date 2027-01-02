@@ -85,12 +85,15 @@ export function renderMathHtml(text: string): string {
     remaining = remaining.slice(closeIdx + matchedDelim.right.length);
 
     try {
-      result += katex.renderToString(normalizeInlineLimitOperators(mathContent, matchedDelim.display), {
-        displayMode: matchedDelim.display,
-        throwOnError: false,
-        strict: false,
-        trust: false,
-      });
+      result += katex.renderToString(
+        normalizeInlineLimitOperators(mathContent, matchedDelim.display),
+        {
+          displayMode: matchedDelim.display,
+          throwOnError: false,
+          strict: false,
+          trust: false,
+        },
+      );
     } catch {
       result += escapeHtml(matchedDelim.left + mathContent + matchedDelim.right);
     }

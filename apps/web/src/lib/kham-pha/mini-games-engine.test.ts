@@ -54,8 +54,13 @@ describe('kham-pha mini-games engine', () => {
     for (const r of FRACTION_ROUNDS) {
       const factor = r.minDen ? Math.ceil(r.minDen / r.targetDen) : 1;
       expect(
-        evaluateFractionOrder(r.targetNum * factor, r.targetDen * factor, r.targetNum, r.targetDen, r.minDen)
-          .hit,
+        evaluateFractionOrder(
+          r.targetNum * factor,
+          r.targetDen * factor,
+          r.targetNum,
+          r.targetDen,
+          r.minDen,
+        ).hit,
       ).toBe(true);
     }
   });

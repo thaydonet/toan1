@@ -49,7 +49,7 @@ export default function OxyzSpaceLab({ manifest }: ExperienceComponentProps) {
     if (!dragRef.current) return;
     const dx = e.clientX - dragRef.current.x;
     const dy = e.clientY - dragRef.current.y;
-    const nextYaw = (((dragRef.current.yaw + dx * 0.55) % 360) + 540) % 360 - 180;
+    const nextYaw = ((((dragRef.current.yaw + dx * 0.55) % 360) + 540) % 360) - 180;
     const nextPitch = Math.max(5, Math.min(75, dragRef.current.pitch + dy * 0.35));
     setYaw(Math.round(nextYaw));
     setPitch(Math.round(nextPitch));

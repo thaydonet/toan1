@@ -301,7 +301,9 @@ export async function handleExamRoutes(
           { 'retry-after': String(peekResult.retryAfterSeconds) },
         );
       }
-      const pwValid = data.password ? await verifyPassword(data.password, exam.password_hash) : false;
+      const pwValid = data.password
+        ? await verifyPassword(data.password, exam.password_hash)
+        : false;
       if (!pwValid) {
         const failRate = ctx.rateLimiter.check(
           pwRateKey,
@@ -579,10 +581,7 @@ export async function handleExamRoutes(
       attempt.deadline_at !== null &&
       nowSecDraft > attempt.deadline_at + DRAFT_DEADLINE_GRACE_SECONDS
     ) {
-      return jsonResponse(
-        { error: 'Đã hết thời gian làm bài. Không thể lưu thêm bản nháp.' },
-        403,
-      );
+      return jsonResponse({ error: 'Đã hết thời gian làm bài. Không thể lưu thêm bản nháp.' }, 403);
     }
     if ((attempt.tab_switch_count ?? 0) >= MAX_OFFICIAL_TAB_VIOLATIONS) {
       return jsonResponse(
