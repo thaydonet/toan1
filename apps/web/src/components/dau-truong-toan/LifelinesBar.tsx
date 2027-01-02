@@ -50,7 +50,7 @@ export function LifelinesBar(props: LifelinesBarProps) {
           onClick={props.onOwlHint}
           title="Nhận gợi ý công thức hoặc bước đầu tiên"
         >
-          🦉 Hỏi Cú Toán 1
+          🦉 Gợi ý
         </button>
         <button
           type="button"
@@ -59,7 +59,7 @@ export function LifelinesBar(props: LifelinesBarProps) {
           onClick={props.onAudiencePoll}
           title="Xem % bình chọn mô phỏng từ khán giả"
         >
-          📊 Khảo sát khán giả
+          📊 Khán giả
         </button>
         <button
           type="button"
@@ -68,7 +68,7 @@ export function LifelinesBar(props: LifelinesBarProps) {
           onClick={props.onSkip}
           title="Đổi sang câu hỏi khác cùng mức độ"
         >
-          🔄 Đổi câu hỏi
+          🔄 Đổi câu
         </button>
       </div>
     );

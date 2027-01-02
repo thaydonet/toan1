@@ -601,8 +601,9 @@ export function GameShowRunner({
   const handleAdvanceManual = useCallback(() => {
     if (!locked || isFinished) return;
     const advanceFn = pendingAdvanceRef.current;
+    if (!advanceFn) return;
     pendingAdvanceRef.current = null;
-    advanceFn?.();
+    advanceFn();
     setPickedOption(null);
     setLocked(false);
     setInlineHint(null);
@@ -690,7 +691,7 @@ export function GameShowRunner({
   // Golden Bell pre-start variant screen
   if (format === 'golden-bell' && !gbStarted) {
     return (
-      <div className={`dt-stage ${isPrimary ? 'dt-stage--bright' : 'dt-stage--studio'}`}>
+      <div className={`dt-stage dt-solo ${isPrimary ? 'dt-stage--bright' : 'dt-stage--studio'}`}>
         <div className="dt-stage__bar">
           <span className="dt-stage-pill">🔔 Rung Chuông Vàng · {grade.label}</span>
           <button type="button" className="dt-close-btn" onClick={onBackToLobby}>
@@ -792,7 +793,7 @@ export function GameShowRunner({
     }
 
     return (
-      <div className={`dt-stage ${isPrimary ? 'dt-stage--bright' : 'dt-stage--studio'}`}>
+      <div className={`dt-stage dt-solo ${isPrimary ? 'dt-stage--bright' : 'dt-stage--studio'}`}>
         <ScorePodium
           kind="solo"
           icon={icon}
@@ -814,15 +815,6 @@ export function GameShowRunner({
     );
   }
 
-  const formatTitle =
-    format === 'millionaire'
-      ? '💎 Ai là Triệu phú Toán'
-      : format === 'golden-bell'
-        ? '🔔 Rung Chuông Vàng'
-        : format === 'speed60'
-          ? '⚡ Tăng tốc 60s'
-          : '🏔️ Đường lên Đỉnh Toán Học';
-
   const activeTimer =
     format === 'speed60'
       ? speed60.timeLeft
@@ -843,15 +835,18 @@ export function GameShowRunner({
 
   return (
     <div
-      className={`dt-stage ${isPrimary ? 'dt-stage--bright' : 'dt-stage--studio'} ${
+      className={`dt-stage dt-solo ${isPrimary ? 'dt-stage--bright' : 'dt-stage--studio'} ${
         format === 'speed60' && speed60.feverActive ? 'is-fever' : ''
       }`}
     >
       {/* Top Stage Header */}
       <div className="dt-stage__bar">
         <div className="dt-stage__meta">
-          <span className="dt-stage-pill">{formatTitle}</span>
-          <span className="dt-stage-pill">{grade.label}</span>
+          {format === 'millionaire' && (
+            <span className="dt-score">
+              Câu {millionaire.currentIndex + 1}/15 · {millionaire.earnedScore}đ
+            </span>
+          )}
           {format === 'speed60' && speed60.feverActive && (
             <span className="dt-stage-pill is-gold">🔥 COMBO FEVER ×2</span>
           )}
@@ -881,10 +876,6 @@ export function GameShowRunner({
             aria-label={soundOn ? 'Tắt âm thanh' : 'Bật âm thanh'}
           >
             {soundOn ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            {soundOn ? ' Âm thanh' : ' Đã tắt'}
-          </button>
-          <button type="button" className="dt-mini-btn" onClick={onBackToLobby}>
-            ✕ Thoát
           </button>
         </div>
       </div>
@@ -1051,30 +1042,49 @@ export function GameShowRunner({
           </button>
         </div>
       ) : (
-        /* Main Question Stage (with Millionaire sidebar when format === 'millionaire') */
+        /* Main question stage */
         <div className={format === 'millionaire' ? 'dt-millionaire-layout' : ''}>
           <div className="dt-stage-main">
             {/* Score & Progress Strip */}
-            <div className="dt-quiz__meta">
-              <span>
-                {format === 'millionaire' &&
-                  `Câu ${millionaire.currentIndex + 1}/15 · Mốc hiện tại: ${millionaire.earnedScore}đ`}
-                {format === 'golden-bell' &&
-                  `Câu ${goldenBell.currentIndex + 1}/${goldenBell.questions.length} · Điểm: ${goldenBell.score}`}
-                {format === 'speed60' &&
-                  `Đã trả lời: ${speed60.answeredCount} · Đúng: ${speed60.correctCount} · Điểm: ${speed60.score}`}
-                {format === 'olympia' &&
-                  (olympia.round === 'khoi-dong'
-                    ? `Vòng 1 Khởi động (${olympia.warmupIndex + 1}/5) · Điểm: ${olympia.score}`
-                    : olympia.round === 'tang-toc'
-                      ? `Vòng 3 Tăng tốc (${olympia.speedIndex + 1}/3 · ${olympiaSpeedElapsed}s) · Điểm: ${olympia.score}`
-                      : `Vòng 4 Về đích (Gói ${olympia.activePack}đ${olympia.hopeStarActiveOnCurrent ? ' · ⭐' : ''}) · Điểm: ${olympia.score}`)}
-              </span>
+            {format === 'millionaire' ? (
+              <div
+                className="dt-track"
+                aria-label={`Câu này trị giá ${MILLIONAIRE_LADDER[millionaire.currentIndex]} điểm`}
+              >
+                {MILLIONAIRE_LADDER.map((value, index) => (
+                  <span
+                    key={index}
+                    title={`Câu ${index + 1} · ${value}đ`}
+                    className={
+                      index === millionaire.currentIndex
+                        ? 'current'
+                        : index < millionaire.currentIndex
+                          ? 'passed'
+                          : ''
+                    }
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="dt-quiz__meta">
+                <span>
+                  {format === 'golden-bell' &&
+                    `Câu ${goldenBell.currentIndex + 1}/${goldenBell.questions.length} · Điểm: ${goldenBell.score}`}
+                  {format === 'speed60' &&
+                    `Đã trả lời: ${speed60.answeredCount} · Đúng: ${speed60.correctCount} · Điểm: ${speed60.score}`}
+                  {format === 'olympia' &&
+                    (olympia.round === 'khoi-dong'
+                      ? `Vòng 1 Khởi động (${olympia.warmupIndex + 1}/5) · Điểm: ${olympia.score}`
+                      : olympia.round === 'tang-toc'
+                        ? `Vòng 3 Tăng tốc (${olympia.speedIndex + 1}/3 · ${olympiaSpeedElapsed}s) · Điểm: ${olympia.score}`
+                        : `Vòng 4 Về đích (Gói ${olympia.activePack}đ${olympia.hopeStarActiveOnCurrent ? ' · ⭐' : ''}) · Điểm: ${olympia.score}`)}
+                </span>
 
-              {activeTimer !== null && (
-                <span className={`dt-timer-pill ${timerUrgentClass}`}>⏱️ {activeTimer}s</span>
-              )}
-            </div>
+                {activeTimer !== null && (
+                  <span className={`dt-timer-pill ${timerUrgentClass}`}>⏱️ {activeTimer}s</span>
+                )}
+              </div>
+            )}
 
             {/* Lifelines or Boosters */}
             {format === 'millionaire' ? (
@@ -1135,7 +1145,7 @@ export function GameShowRunner({
             {/* Question Prompt */}
             {currentQuestion && (
               <>
-                <div className="dt-quiz__prompt">
+                <div key={currentQuestion.id} className="dt-quiz__prompt">
                   {currentQuestion.topic && (
                     <span className="dt-topic-tag">🎯 {currentQuestion.topic}</span>
                   )}
@@ -1143,7 +1153,11 @@ export function GameShowRunner({
                 </div>
 
                 {/* 4 Options */}
-                <div className="dt-quiz__options">
+                <div
+                  key={`options-${currentQuestion.id}`}
+                  className="dt-quiz__options"
+                  data-wide={currentQuestion.options.some((option) => option.length > 16)}
+                >
                   {currentQuestion.options.map((opt, idx) => {
                     const isEliminated = activeEliminated.includes(idx);
                     const showOutcome = pickedOption !== null && format !== 'speed60';
@@ -1164,7 +1178,7 @@ export function GameShowRunner({
                         disabled={locked || isEliminated}
                         onClick={() => handlePickOption(idx)}
                       >
-                        <span className="dt-opt-letter">{LETTERS[idx]}.</span>
+                        <span className="dt-opt-letter">{LETTERS[idx]}</span>
                         <ExamMathContent content={opt} inline />
                       </button>
                     );
@@ -1196,17 +1210,19 @@ export function GameShowRunner({
                       </div>
                     )}
                     <button type="button" className="dt-cta-btn" onClick={handleAdvanceManual}>
-                      Câu tiếp theo (Space) →
+                      Câu tiếp theo →
                     </button>
                   </div>
                 )}
             </div>
           </div>
 
-          {/* 15-Milestone Ladder Sidebar for Millionaire */}
+          {/* Millionaire milestones */}
           {format === 'millionaire' && (
-            <aside className="dt-ladder" aria-label="15 mốc Triệu phú">
-              <div className="dt-ladder__title">15 Mốc Triệu phú</div>
+            <details className="dt-ladder" aria-label="15 mốc Triệu phú">
+              <summary className="dt-ladder__title">
+                15 mốc điểm · Câu này {MILLIONAIRE_LADDER[millionaire.currentIndex]}đ
+              </summary>
               <ol className="dt-ladder__list">
                 {[...MILLIONAIRE_LADDER].reverse().map((val, revIdx) => {
                   const step = 15 - revIdx;
@@ -1228,7 +1244,7 @@ export function GameShowRunner({
                   );
                 })}
               </ol>
-            </aside>
+            </details>
           )}
         </div>
       )}

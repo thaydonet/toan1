@@ -3,16 +3,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ExamDifficulty, ExamQuestion } from '@toan1/shared';
 import {
   ArrowLeft,
-  CheckCircle2,
+  ArrowRight,
+  SlidersHorizontal,
   Link2,
   Radio,
   RefreshCw,
   Sparkles,
   Trophy,
-  X,
 } from 'lucide-react';
 import {
-  ARENA_LEVEL_SECTIONS,
   getArenaGradeById,
   getArenaLevelSections,
   type ArenaBankQuestion,
@@ -52,20 +51,18 @@ import { ClassroomShowStage } from './ClassroomShowStage';
 import { GameShowRunner, type SoloGameShowFormat } from './GameShowRunner';
 
 const FILTER_OPTIONS: readonly { id: ArenaLevelFilter; label: string }[] = [
-  { id: 'all', label: 'Tất cả (12 lớp)' },
-  { id: 'tieu-hoc', label: '🌱 Tiểu học (Lớp 1–5)' },
-  { id: 'thcs', label: '📐 THCS (Lớp 6–9)' },
-  { id: 'thpt', label: '🎓 THPT (Lớp 10–12)' },
+  { id: 'all', label: 'Tất cả' },
+  { id: 'tieu-hoc', label: 'Tiểu học' },
+  { id: 'thcs', label: 'THCS' },
+  { id: 'thpt', label: 'THPT' },
 ];
 
 type PlayChannel = 'ranked' | 'don' | 'nhom' | 'challenge';
 
 interface FormatCardMeta {
-  id: SoloGameShowFormat | 'classroom';
+  id: SoloGameShowFormat;
   icon: string;
   title: string;
-  badge: string;
-  summary: string;
 }
 
 const FORMAT_CARDS: readonly FormatCardMeta[] = [
@@ -73,36 +70,21 @@ const FORMAT_CARDS: readonly FormatCardMeta[] = [
     id: 'millionaire',
     icon: '💎',
     title: 'Ai là Triệu phú Toán',
-    badge: '15 mốc · 4 trợ giúp',
-    summary: 'Leo thang 3 chặng, mốc an toàn #5 & #10, 50:50, Hỏi Cú Toán 1 & Khảo sát khán giả.',
   },
   {
     id: 'golden-bell',
     icon: '🔔',
     title: 'Rung Chuông Vàng',
-    badge: '20 câu sinh tồn',
-    summary: 'Chọn 3 tim hoặc 1 mạng khắc nghiệt, đồng hồ rút ngắn dần & nhân Combo tối đa ×3.',
   },
   {
     id: 'speed60',
     icon: '⚡',
     title: 'Tăng tốc 60 Giây',
-    badge: 'Combo Fever ×2',
-    summary: 'Fast Turn không delay, đúng 5 câu liên tiếp bùng nổ ×2 điểm cùng thẻ +15s.',
   },
   {
     id: 'olympia',
     icon: '🏔️',
     title: 'Đường lên Đỉnh Toán Học',
-    badge: '4 Vòng Olympia',
-    summary: 'Khởi động · Vượt chướng ngại vật (Matching) · Tăng tốc theo giây · Về đích ⭐.',
-  },
-  {
-    id: 'classroom',
-    icon: '🎙️',
-    title: 'Sân khấu Lớp học',
-    badge: '2–6 Đội · Buzzer',
-    summary: 'Chế độ Máy chiếu toàn màn hình, bấm chuông phím 1–6 giành quyền & Bục vinh quang.',
   },
 ];
 
@@ -155,6 +137,7 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
 
   const [roomQuestions, setRoomQuestions] = useState<ArenaBankQuestion[]>([]);
   const [roomSourceLabel, setRoomSourceLabel] = useState('');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [roomLoading, setRoomLoading] = useState(false);
   const [roomNonce, setRoomNonce] = useState(0);
   const [seedInput, setSeedInput] = useState<string>('toan1-show');
@@ -366,16 +349,32 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
       url.searchParams.set('format', activeFormat);
       window.history.replaceState({}, '', url.toString());
       window.requestAnimationFrame(() => {
-        roomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        roomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
   };
 
   const clearSelectedGrade = () => {
+    setSettingsOpen(false);
     setSelectedGradeId(null);
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
-      url.searchParams.delete('lop');
+      url.pathname = '/dau-truong-toan/';
+      for (const key of [
+        'lop',
+        'cap',
+        'format',
+        'game',
+        'mode',
+        'challenge',
+        'seed',
+        'topic',
+        'chuyen-de',
+      ]) {
+        url.searchParams.delete(key);
+      }
+      window.scrollTo(0, 0);
+      setLevelFilter('all');
       window.history.replaceState({}, '', url.toString());
     }
   };
@@ -424,61 +423,43 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
 
   return (
     <div className="dt-shell">
-      <section className="dt-hero">
-        <nav className="dt-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Trang chủ</a>
-          <span aria-hidden="true">/</span>
-          <a href="/thi-toan/">Thi Toán</a>
-          <span aria-hidden="true">/</span>
-          <span>Đấu trường Toán Game Show</span>
-        </nav>
+      {!selectedGrade && (
+        <>
+          <section className="dt-hero">
+            <span className="dt-badge">★ &nbsp; LỚP 1 – 12</span>
+            <h1 className="dt-title">
+              Đấu trường <em>Toán</em>
+            </h1>
+            <p className="dt-sub">Chọn lớp để thi đấu hoặc nhập mã PIN để chơi cùng bạn bè.</p>
+            <div className="dt-hero__actions">
+              <a href="/dau-truong-toan/phong/" className="dt-pin-link">
+                <Radio size={16} /> Vào phòng PIN
+              </a>
+              <a href="/thi-toan/" className="dt-back-link">
+                <ArrowLeft size={16} /> Kho đề thi
+              </a>
+            </div>
+          </section>
 
-        <div className="dt-hero__row">
-          <div>
-            <span className="dt-badge">🏆 TRUNG TÂM GAME SHOW TOÁN HỌC (LỚP 1–12)</span>
-            <h1 className="dt-title">Đấu Trường Toán Lớp 1 – 12</h1>
-            <p className="dt-sub">
-              5 Format Game Show truyền hình: Ai là Triệu phú (15 mốc), Rung Chuông Vàng (20 câu),
-              Tăng tốc 60s, Olympia 4 vòng và Đấu lớp Máy chiếu 2–6 đội.
-            </p>
+          <div className="dt-lobby-tools">
+            <h2>Chọn lớp thi đấu</h2>{' '}
+            <div className="dt-filter-bar" role="tablist" aria-label="Lọc theo cấp học">
+              {FILTER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={levelFilter === opt.id}
+                  className={`dt-filter-btn ${levelFilter === opt.id ? 'is-active' : ''}`}
+                  onClick={() => setLevelFilter(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
-
-          <div className="dt-hero__actions">
-            <a href="/dau-truong-toan/phong/" className="dt-pin-link">
-              <Radio size={16} /> Phòng PIN 6 số
-            </a>
-            <a href="/thi-toan/" className="dt-back-link">
-              <ArrowLeft size={16} /> Kho đề /thi-toan/
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <RewardsBar
-        rewards={rewards}
-        toastMessage={toastMessage}
-        onClearToast={() => setToastMessage(null)}
-        onRewardsChange={(next, message) => {
-          setRewards(next);
-          if (message) setToastMessage(message);
-        }}
-      />
-
-      <div className="dt-filter-bar" role="tablist" aria-label="Lọc theo cấp học">
-        {FILTER_OPTIONS.map((opt) => (
-          <button
-            key={opt.id}
-            type="button"
-            role="tab"
-            aria-selected={levelFilter === opt.id}
-            className={`dt-filter-btn ${levelFilter === opt.id ? 'is-active' : ''}`}
-            onClick={() => setLevelFilter(opt.id)}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-
+        </>
+      )}
       {selectedGrade && (
         <section
           ref={roomRef}
@@ -486,157 +467,154 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
           aria-label={`Sân khấu Đấu trường ${selectedGrade.label}`}
         >
           <div className="dt-room__head">
-            <div>
-              <span className="arena-badge">
-                {ARENA_LEVEL_SECTIONS.find((s) => s.id === selectedGrade.level)?.emoji}{' '}
-                {ARENA_LEVEL_SECTIONS.find((s) => s.id === selectedGrade.level)?.title}
-              </span>
-              <h2 className="dt-room__title">Đấu trường Toán {selectedGrade.label}</h2>
-              <p className="dt-room__sub">
-                Trọng tâm: {selectedGrade.sub}
-                {playChannel !== 'ranked' && roomSourceLabel ? ` · Nguồn: ${roomSourceLabel}` : ''}
-                {playChannel !== 'ranked' && currentRecord
-                  ? ` · Kỷ lục: ${currentRecord.bestScore}đ`
-                  : ''}
-              </p>
-            </div>
-
-            <button type="button" className="dt-close-btn" onClick={clearSelectedGrade}>
-              <X size={15} /> Chọn lớp khác
+            <button
+              type="button"
+              className="dt-return"
+              aria-label="Chọn lớp khác"
+              onClick={clearSelectedGrade}
+            >
+              <ArrowLeft size={18} />
+              {selectedGrade.label}
             </button>
+            <h1 className="dt-room__title">Đấu trường Toán</h1>
+            {playChannel !== 'ranked' && (
+              <button
+                className="dt-settings-toggle"
+                type="button"
+                aria-expanded={settingsOpen}
+                onClick={() => setSettingsOpen(!settingsOpen)}
+              >
+                <SlidersHorizontal size={16} /> Bộ đề
+              </button>
+            )}
           </div>
-
           {/* Play channels */}
-          <div className="dt-channel-tabs" role="tablist" aria-label="Hình thức thi đấu">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={playChannel === 'don'}
-              className={`dt-mode-chip ${playChannel === 'don' ? 'is-active' : ''}`}
-              onClick={() => setPlayChannel('don')}
-            >
-              👤 Chơi đơn (luyện tập)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={playChannel === 'nhom'}
-              className={`dt-mode-chip ${playChannel === 'nhom' ? 'is-active' : ''}`}
-              onClick={() => setPlayChannel('nhom')}
-            >
-              🎙️ Đấu lớp / Máy chiếu (2–6 đội)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={playChannel === 'challenge'}
-              className={`dt-mode-chip ${playChannel === 'challenge' ? 'is-active' : ''}`}
-              onClick={() => setPlayChannel('challenge')}
-            >
-              🔗 Thách đấu bạn bè (Seed)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={playChannel === 'ranked'}
-              className={`dt-mode-chip ${playChannel === 'ranked' ? 'is-active' : ''}`}
-              onClick={() => setPlayChannel('ranked')}
-            >
-              🏆 Thi xếp hạng
-            </button>
+          <div className="dt-choices">
+            <div className="dt-channel-tabs" role="tablist" aria-label="Hình thức thi đấu">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={playChannel === 'don'}
+                className={`dt-mode-chip ${playChannel === 'don' ? 'is-active' : ''}`}
+                onClick={() => setPlayChannel('don')}
+              >
+                Chơi đơn
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={playChannel === 'nhom'}
+                className={`dt-mode-chip ${playChannel === 'nhom' ? 'is-active' : ''}`}
+                onClick={() => setPlayChannel('nhom')}
+              >
+                Đấu đội
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={playChannel === 'challenge'}
+                className={`dt-mode-chip ${playChannel === 'challenge' ? 'is-active' : ''}`}
+                onClick={() => setPlayChannel('challenge')}
+              >
+                Thách đấu
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={playChannel === 'ranked'}
+                className={`dt-mode-chip ${playChannel === 'ranked' ? 'is-active' : ''}`}
+                onClick={() => setPlayChannel('ranked')}
+              >
+                Thi xếp hạng
+              </button>
+            </div>
+            {(playChannel === 'don' || playChannel === 'challenge') && (
+              <select
+                className="dt-game-select"
+                aria-label="Chọn trò chơi"
+                value={activeFormat}
+                onChange={(e) => {
+                  const format = e.target.value as SoloGameShowFormat;
+                  setActiveFormat(format);
+                  const url = new URL(window.location.href);
+                  url.searchParams.set('format', format);
+                  window.history.replaceState({}, '', url.toString());
+                }}
+              >
+                {FORMAT_CARDS.map((card) => (
+                  <option key={card.id} value={card.id}>
+                    {card.icon} {card.title}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
           {playChannel === 'ranked' ? (
             <RankedArena key={selectedGrade.id} grade={selectedGrade.id} />
           ) : (
             <>
-              {/* 5 Game Show Formats */}
-              <div className="dt-format-grid" role="tablist" aria-label="Chọn 5 Format Game Show">
-                {FORMAT_CARDS.map((card) => {
-                  const isSelected =
-                    card.id === 'classroom'
-                      ? playChannel === 'nhom'
-                      : playChannel !== 'nhom' && activeFormat === card.id;
-                  return (
-                    <button
-                      key={card.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      className={`dt-format-card ${isSelected ? 'is-active' : ''}`}
-                      onClick={() => {
-                        if (card.id === 'classroom') {
-                          setPlayChannel('nhom');
-                        } else {
-                          if (playChannel === 'nhom') setPlayChannel('don');
-                          setActiveFormat(card.id);
-                        }
-                      }}
+              {settingsOpen && (
+                <div className="dt-settings">
+                  <p className="dt-room__sub">
+                    {selectedGrade.sub} · {roomSourceLabel}
+                    {currentRecord && ` · Kỷ lục ${currentRecord.bestScore}đ`}
+                  </p>
+                  <div className="dt-controls-row">
+                    {gradeNumber >= 10 && gradeNumber <= 12 && thptChapters.length > 0 ? (
+                      <select
+                        aria-label="Lọc theo chuyên đề / chương"
+                        className="dt-select"
+                        value={selectedChapterId}
+                        onChange={(e) => setSelectedChapterId(Number(e.target.value))}
+                      >
+                        <option value={0}>🎯 Theo chuyên đề: Tất cả chương</option>
+                        {thptChapters.map((ch) => (
+                          <option key={ch.id} value={ch.id}>
+                            {ch.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <select
+                        aria-label="Lọc theo chuyên đề"
+                        className="dt-select"
+                        value={selectedTopic}
+                        onChange={(e) => setSelectedTopic(e.target.value)}
+                      >
+                        <option value="all">🎯 Theo chuyên đề: Tất cả</option>
+                        {localTopics.map((topic) => (
+                          <option key={topic.id} value={topic.id}>
+                            {topic.label}
+                            {topic.count > 0 ? ` (${topic.count})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
+                    <select
+                      aria-label="Mức độ câu hỏi"
+                      className="dt-select"
+                      value={selectedDifficulty}
+                      onChange={(e) =>
+                        setSelectedDifficulty(e.target.value as ArenaDifficultyFilter)
+                      }
                     >
-                      <div className="dt-format-card__head">
-                        <span>{card.icon}</span>
-                        <span className="dt-format-badge">{card.badge}</span>
-                      </div>
-                      <strong>{card.title}</strong>
-                      <p>{card.summary}</p>
+                      <option value="all">Mức độ: Tổng hợp</option>
+                      <option value="co-ban">Cơ bản</option>
+                      <option value="trung-binh">Thông hiểu</option>
+                      <option value="nang-cao">Vận dụng / Nâng cao</option>
+                    </select>
+
+                    <button
+                      type="button"
+                      className="dt-mode-chip"
+                      onClick={() => setRoomNonce((n) => n + 1)}
+                    >
+                      <RefreshCw size={14} /> Đổi bộ đề mới
                     </button>
-                  );
-                })}
-              </div>
-
-              {/* Topic + Difficulty + Seed Filter Row (All 12 Grades) */}
-              <div className="dt-controls-row">
-                {gradeNumber >= 10 && gradeNumber <= 12 && thptChapters.length > 0 ? (
-                  <select
-                    aria-label="Lọc theo chuyên đề / chương"
-                    className="dt-select"
-                    value={selectedChapterId}
-                    onChange={(e) => setSelectedChapterId(Number(e.target.value))}
-                  >
-                    <option value={0}>🎯 Theo chuyên đề: Tất cả chương</option>
-                    {thptChapters.map((ch) => (
-                      <option key={ch.id} value={ch.id}>
-                        {ch.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <select
-                    aria-label="Lọc theo chuyên đề"
-                    className="dt-select"
-                    value={selectedTopic}
-                    onChange={(e) => setSelectedTopic(e.target.value)}
-                  >
-                    <option value="all">🎯 Theo chuyên đề: Tất cả</option>
-                    {localTopics.map((topic) => (
-                      <option key={topic.id} value={topic.id}>
-                        {topic.label}
-                        {topic.count > 0 ? ` (${topic.count})` : ''}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
-                <select
-                  aria-label="Mức độ câu hỏi"
-                  className="dt-select"
-                  value={selectedDifficulty}
-                  onChange={(e) => setSelectedDifficulty(e.target.value as ArenaDifficultyFilter)}
-                >
-                  <option value="all">Mức độ: Tổng hợp</option>
-                  <option value="co-ban">Cơ bản</option>
-                  <option value="trung-binh">Thông hiểu</option>
-                  <option value="nang-cao">Vận dụng / Nâng cao</option>
-                </select>
-
-                <button
-                  type="button"
-                  className="dt-mode-chip"
-                  onClick={() => setRoomNonce((n) => n + 1)}
-                >
-                  <RefreshCw size={14} /> Đổi bộ đề mới
-                </button>
-              </div>
-
+                  </div>
+                </div>
+              )}
               {/* Seed Sharing Bar for Challenge Mode */}
               {playChannel === 'challenge' && (
                 <div className="dt-seed-bar">
@@ -712,71 +690,86 @@ export function DauTruongToanHub({ initialGrade }: { initialGrade?: ArenaClassGr
         </section>
       )}
 
-      {/* 12 Grade Cards */}
-      <div className="dt-sections">
-        {visibleSections.map((section) => (
-          <section key={section.id} className="dt-section" aria-label={section.title}>
-            <div className="dt-section__head">
-              <div>
-                <h2 className="dt-section__title">
-                  {section.emoji} {section.title}
-                </h2>
-                <p className="dt-section__sub">{section.subtitle}</p>
-              </div>
-              <span className="dt-section__count">{section.grades.length} lớp</span>
-            </div>
+      {!selectedGrade && (
+        <>
+          <div className="dt-sections">
+            {visibleSections.map((section) => (
+              <section
+                key={section.id}
+                className="dt-section"
+                data-level={section.id}
+                aria-label={section.title}
+              >
+                <div className="dt-section__head">
+                  <div>
+                    <h2 className="dt-section__title">
+                      {section.emoji} {section.title}
+                    </h2>
+                    <p className="dt-section__sub">{section.subtitle}</p>
+                  </div>
+                  <span className="dt-section__count">{section.grades.length} lớp</span>
+                </div>
 
-            <div className="dt-grade-grid">
-              {section.grades.map((item) => {
-                const match = /(\d+)/.exec(item.id);
-                const gNum = match?.[1] ? Number.parseInt(match[1], 10) : 0;
-                const liveCount = getThptLiveCount(gNum);
-                const isSelected = selectedGradeId === item.id;
-                const formatsPlayed = (
-                  [
-                    'millionaire',
-                    'golden-bell',
-                    'speed60',
-                    'olympia',
-                    'classroom',
-                  ] as ArenaShowFormat[]
-                ).reduce((best, fmt) => {
-                  const rec = records[`${item.id}:${fmt}`];
-                  return rec ? Math.max(best, rec.bestScore) : best;
-                }, 0);
+                <div className="dt-grade-grid">
+                  {section.grades.map((item) => {
+                    const match = /(\d+)/.exec(item.id);
+                    const gNum = match?.[1] ? Number.parseInt(match[1], 10) : 0;
+                    const liveCount = getThptLiveCount(gNum);
+                    const formatsPlayed = (
+                      [
+                        'millionaire',
+                        'golden-bell',
+                        'speed60',
+                        'olympia',
+                        'classroom',
+                      ] as ArenaShowFormat[]
+                    ).reduce((best, fmt) => {
+                      const rec = records[`${item.id}:${fmt}`];
+                      return rec ? Math.max(best, rec.bestScore) : best;
+                    }, 0);
 
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`dt-grade-card ${isSelected ? 'is-selected' : ''}`}
-                    aria-pressed={isSelected}
-                    onClick={() => selectGrade(item.id)}
-                  >
-                    <div className="dt-grade-card__top">
-                      <span className="dt-grade-card__title">{item.label}</span>
-                      <Trophy size={16} opacity={isSelected ? 1 : 0.45} />
-                    </div>
-                    <p className="dt-grade-card__sub">{item.sub}</p>
-                    <span className="dt-status-pill is-ready">
-                      <CheckCircle2 size={13} />{' '}
-                      {formatsPlayed > 0
-                        ? `Kỷ lục ${formatsPlayed}đ`
-                        : liveCount !== null && liveCount > 0
-                          ? `${liveCount.toLocaleString('vi-VN')} câu THPT`
-                          : gNum <= 5
-                            ? `Kho Toán ${gNum} + Game Show`
-                            : gNum <= 9
-                              ? 'Kho THCS + Game Show'
-                              : '5 Format Game Show'}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className="dt-grade-card"
+                        onClick={() => selectGrade(item.id)}
+                      >
+                        <div className="dt-grade-card__top">
+                          <span className="dt-grade-card__title">{item.label}</span>
+                          <ArrowRight size={18} />
+                        </div>
+                        <p className="dt-grade-card__sub">{item.sub}</p>
+                        {formatsPlayed > 0 ? (
+                          <span className="dt-status-pill">
+                            <Trophy size={14} /> {formatsPlayed}đ
+                          </span>
+                        ) : liveCount ? (
+                          <span className="dt-status-pill">
+                            {liveCount.toLocaleString('vi-VN')} câu
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+          <details className="dt-rewards">
+            <summary>Thành tích và phần thưởng</summary>{' '}
+            <RewardsBar
+              rewards={rewards}
+              toastMessage={toastMessage}
+              onClearToast={() => setToastMessage(null)}
+              onRewardsChange={(next, message) => {
+                setRewards(next);
+                if (message) setToastMessage(message);
+              }}
+            />
+          </details>
+        </>
+      )}
     </div>
   );
 }
