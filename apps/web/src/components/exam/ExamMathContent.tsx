@@ -18,6 +18,26 @@ const DELIMITERS = [
   { left: '$', right: '$', display: false },
 ] as const;
 
+const PROTECTED_NEWLINE_BLOCK_RE = /<(svg|table|pre)\b[\s\S]*?<\/\1>/gi;
+
+function convertNewlinesToBreaks(html: string): string {
+  if (!html.includes('\n')) return html;
+
+  let result = '';
+  let lastIndex = 0;
+  PROTECTED_NEWLINE_BLOCK_RE.lastIndex = 0;
+
+  let match: RegExpExecArray | null;
+  while ((match = PROTECTED_NEWLINE_BLOCK_RE.exec(html)) !== null) {
+    result += html.slice(lastIndex, match.index).replace(/\r?\n/g, '<br />');
+    result += match[0];
+    lastIndex = match.index + match[0].length;
+  }
+
+  result += html.slice(lastIndex).replace(/\r?\n/g, '<br />');
+  return result;
+}
+
 export function renderRichMathHtml(rawText: string): string {
   if (!rawText) return '';
 
@@ -71,7 +91,7 @@ export function renderRichMathHtml(rawText: string): string {
     output += token;
   }
 
-  let sanitized = sanitizeQuestionHtml(output.replace(/\n/g, '<br />'));
+  let sanitized = sanitizeQuestionHtml(convertNewlinesToBreaks(output));
   for (let i = 0; i < placeholders.length; i += 1) {
     const replacement = placeholders[i] ?? '';
     sanitized = sanitized.replace(`TOAN1MATHPLACEHOLDER${i}END`, () => replacement);

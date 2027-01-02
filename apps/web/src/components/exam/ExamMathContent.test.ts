@@ -34,4 +34,22 @@ describe('ExamMathContent inline limit rendering', () => {
       '\\lim_{x \\to 0} f(x)',
     );
   });
+
+  it('does not inject <br /> tags inside multiline inline SVG tables', () => {
+    const raw = [
+      'Một vườn thú ghi lại tuổi thọ:<br/><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 68" width="540" height="68">',
+      '<rect x="1" y="1" width="538" height="66" fill="#ffffff"/>',
+      '<text x="75" y="23" font-size="14">Tuổi thọ (năm)</text>',
+      '</svg><br/>Câu hỏi phía sau',
+      'Dòng tiếp theo',
+    ].join('\n');
+
+    const html = renderRichMathHtml(raw);
+    const svgMatch = /<svg[\s\S]*?<\/svg>/i.exec(html);
+    expect(svgMatch).not.toBeNull();
+    expect(svgMatch?.[0]).not.toContain('<br');
+    expect(svgMatch?.[0]).toContain('<rect');
+    expect(svgMatch?.[0]).toContain('Tuổi thọ (năm)');
+    expect(html).toContain('Câu hỏi phía sau<br />Dòng tiếp theo');
+  });
 });
